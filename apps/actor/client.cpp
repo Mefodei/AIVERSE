@@ -19,6 +19,8 @@
 #include "engine/world/TerraWeaveHorizonFrameTimingBridge.h"
 #include "engine/platform/ContentReader.h"
 #include "engine/render/Renderer3D.h"
+#include "engine/render/BakedLighting.h"
+#include "engine/bake/LightmapData.h"
 #include "engine/fx/SpectraFxSceneHost.h"
 #include "engine/animation/MotionWeave.h"
 #include "engine/animation/TraversalPresentation.h"
@@ -42,6 +44,7 @@
 #include "imgui.h"
 #include "engine/audio/Audio.h"
 #include "engine/platform/EngineDir.h"
+#include "engine/view/game/TopDownControls.h"   // game::VirtualStick: touch movement
 #include <fstream>
 #include <unordered_map>
 #include <algorithm>
@@ -55,6 +58,9 @@
 #include <cmath>
 #include <cstdio>
 
+#if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
+namespace aiverse::gfx { extern uint64_t g_glSpikeDraws, g_glSpikeTriangles; }   // engine/gfx/gl/GfxGL.cpp (spike)
+#endif
 using namespace aiverse;
 namespace ein = aiverse::lib::gameplay::inputflow;
 namespace {
@@ -62,6 +68,39 @@ render::float3 visual(Vec3 v){return {float(v.x.toDouble()),float(v.y.toDouble()
 struct App {
     Json rules,map;actor::Config config;
     Json hapticsBlock;   // game.json "haptics" (engine/platform/HapticsData.h)
+    std::string mapFile;   // the map's file in the project: its baked lighting is "<map>.bake" next to it
+    render::BakedLighting baked;
+    void loadMapLighting(gfx::Device& device) {
+        // Map "lighting": the renderer's sun / sky / fog (indoor maps: a dim sky, no sun).
+        const Json& l=map["lighting"];
+        auto vec=[&](const char* key,render::float3& v){const Json& a=l[key];if(a.isArray()&&a.size()==3)v={float(a[0].toDouble(v.x)),float(a[1].toDouble(v.y)),float(a[2].toDouble(v.z))};};
+        if(l.isObject()){
+            vec("sunDir",renderer.lighting.sunDir);vec("sunColor",renderer.lighting.sunColor);vec("skyColor",renderer.lighting.skyColor);
+            vec("groundColor",renderer.lighting.groundColor);vec("fogColor",renderer.lighting.fogColor);
+            renderer.lighting.sunIntensity=float(l["sunIntensity"].toDouble(renderer.lighting.sunIntensity));
+            renderer.lighting.fogDensity=float(l["fogDensity"].toDouble(renderer.lighting.fogDensity));
+        }
+        // Baked lightmaps / probes (engine/bake, docs/lightbake.md): "<map>.bake/" next to the map file.
+        if(mapFile.empty())return;
+        const std::string folder=bake::bakeFolderFor(projectPrefix()+mapFile);
+        auto read=[](const std::string& p,std::string& out){return platform::readContentFile(p,out);};
+        std::string probe,err;bake::LightmapData data;
+        if(!read(folder+"/lightmap.json",probe))return;
+        if(!bake::loadLightmapData(folder,read,data,err)){std::fprintf(stderr,"baked lighting: %s\n",err.c_str());return;}
+        if(baked.upload(device,std::move(data)))renderer.setBakedLighting(&baked);
+        std::fprintf(stderr,"baked lighting: %s\n",folder.c_str());
+    }
+    void addMapLights(world::Cell origin) {
+        // Map "lights": [{"pos":[x,y,z],"color":[r,g,b],"radius":r,"intensity":i}] as realtime point lights.
+        // "bake": "baked" lights live only in the loaded lightmap / probes, as in the game client.
+        for(const auto& l:map["lights"].items()){
+            if(renderer.bakedLighting()&&l.getStr("bake","mixed")=="baked")continue;
+            const auto p=visual(world::relativeTo(world::worldVector(l["pos"],100000_fx),origin,32));
+            const Json& c=l["color"];
+            const render::float3 color=c.isArray()&&c.size()==3?render::float3{float(c[0].toDouble(1)),float(c[1].toDouble(1)),float(c[2].toDouble(1))}:render::float3{1,0.6f,0.3f};
+            renderer.lights.add(p,float(l["radius"].toDouble(8)),color,float(l["intensity"].toDouble(1)));
+        }
+    }
     std::unique_ptr<net::authority::Server> server;
     std::unique_ptr<net::authority::Client> client;
 #ifndef __EMSCRIPTEN__
@@ -70,6 +109,8 @@ struct App {
     struct RotatedBox{Vec3 center{},half{};Real yaw{};};
     std::vector<RotatedBox> rotatedBoxes;   // map colliders with "yaw": drawn as oriented boxes (collision holds their triangles)
     world::SpatialWorld geometry;world::ChunkScene chunks;std::unique_ptr<world::WorldScene> streamedScene;std::string projectRoot;
+    // Packaged mobile / web clients read the project from the content root (projectRoot is empty there).
+    std::string projectPrefix() const {return projectRoot.empty()?std::string():projectRoot+"/";}
     terraweave::HorizonFrameTimingBridge horizonFrameTiming; // optional, native stream QoS
     platform::ContentReader contentReader;
     render::GeometryScene staticGeometry;
@@ -217,6 +258,32 @@ struct App {
     render::CameraLook look;render::CameraChaseSettings chase;
     render::CameraShoulder shoulder;
     uint32_t shoulderLife=0;
+    // Touch (phones, tablets): floating move stick on the left half, look drag on the right half,
+    // attack and jump buttons in the bottom-right corner. A touch session needs no pointer lock.
+    bool touchMode=platform::isTouchDevice();
+    game::VirtualStick touchMove;
+    int64_t lookFinger=-1,attackFinger=-1;float lookX=0,lookY=0;bool touchAttack=false;
+    struct TouchButton{float x,y,r;};
+    TouchButton attackButton() const {float w=float(platform::windowWidth()),h=float(platform::windowHeight());return {w-96,h-110,56};}
+    TouchButton jumpButton() const {float w=float(platform::windowWidth()),h=float(platform::windowHeight());return {w-210,h-70,40};}
+    static bool inside(const TouchButton& b,float x,float y){return (x-b.x)*(x-b.x)+(y-b.y)*(y-b.y)<=b.r*b.r;}
+    void touchEvent(const platform::Event& e) {
+        using E=platform::EventType;
+        const float w=float(platform::windowWidth()),h=float(platform::windowHeight());
+        if(e.type==E::TouchBegin) {
+            if(inside(attackButton(),e.x,e.y)){attackFinger=e.touchId;touchAttack=true;fireQueued=true;return;}
+            if(inside(jumpButton(),e.x,e.y)){jumpQueued=true;return;}
+            if(touchMove.begin(e.touchId,e.x,e.y,w,h))return;
+            if(lookFinger==-1&&e.x>=w*0.4f){lookFinger=e.touchId;lookX=e.x;lookY=e.y;}
+        }else if(e.type==E::TouchMove) {
+            touchMove.move(e.touchId,e.x,e.y);
+            if(e.touchId==lookFinger){look.motion((e.x-lookX)*2.5f,(e.y-lookY)*2.5f,aimHeld);lookX=e.x;lookY=e.y;}
+        }else{
+            touchMove.end(e.touchId);
+            if(e.touchId==lookFinger)lookFinger=-1;
+            if(e.touchId==attackFinger){attackFinger=-1;touchAttack=false;}
+        }
+    }
     net::authority::Snapshot previousSnapshot,received;uint32_t lastSnapshotTick=0;double snapshotAge=0;
 
     // Data-driven semantic mapping: games may replace this context with their own JSON assets.
@@ -232,7 +299,7 @@ struct App {
         std::string text,error;
         // A project asset is a complete mapping scheme. Never store authored
         // keys inside the OS user profile.
-        if(platform::readContentFile(projectRoot+"/input/actions.json",text)){
+        if(platform::readContentFile(projectPrefix()+"input/actions.json",text)){
             try{
                 cfg::Asset asset;
                 if(!cfg::readAsset(Json::parse(text),asset,&error) ||
@@ -393,10 +460,11 @@ struct App {
         chase=render::cameraChaseFrom(cameraBlock("chase"));
         shoulder=render::CameraShoulder::from(cameraBlock("shoulder"));
         renderer.init(device);renderer.setShadowQuality(render::ShadowQuality::Low);
+        loadMapLighting(device);
         if(!fxScene.init(device,
              [this](const std::string& p,std::string& out) {
-                 return platform::readContentFile(projectRoot+"/"+p,out);
-             },projectRoot+"/")) {
+                 return platform::readContentFile(projectPrefix()+p,out);
+             },projectPrefix())) {
             std::fprintf(stderr,"SpectraFX FPS scene: %s\n",
                          fxScene.lastError().c_str());
         }
@@ -407,12 +475,12 @@ struct App {
             std::fprintf(stderr,"SpectraFX entity effects: %s\n",
                          fxScene.lastError().c_str());
         if (const auto file=map.getStr("geometryScene"); !file.empty()) {
-            auto reader=[&](const std::string& path,std::string& text){return platform::readContentFile(projectRoot+"/"+path,text);};
+            auto reader=[&](const std::string& path,std::string& text){return platform::readContentFile(projectPrefix()+path,text);};
             std::string text;if(!reader(file,text))throw std::runtime_error("geometryScene: file not found: "+file);
             staticGeometry.load(device,Json::parse(text),reader);
         }
         if(map["roadNetwork"].isObject()) {   // the same spline roads as every other client (rules "roadTypes": cellMeters 1 on a metre map)
-            roads.init(device,rules["roadTypes"],[this](const std::string& path,std::string& text){return platform::readContentFile(projectRoot+"/"+path,text);});
+            roads.init(device,rules["roadTypes"],[this](const std::string& path,std::string& text){return platform::readContentFile(projectPrefix()+path,text);});
             roads.setMap(map);hasRoads=true;
         }
         gui.init(device,"engine/assets/fonts/ui.ttf",17);
@@ -429,7 +497,7 @@ struct App {
         if(const char* mode=std::getenv("AIVERSE_AUDIO")){ac.openDevice=std::string(mode)!="off";ac.nullBackend=std::string(mode)=="null";}
         if(const char* wav=std::getenv("AIVERSE_AUDIO_CAPTURE"))ac.capturePath=wav;
         audio.init(ac);std::string bank,error;
-        if(platform::readContentFile(projectRoot+"/audio.json",bank)||platform::readContentFile("engine/assets/actor_audio.json",bank))if(!audio.loadBank(Json::parse(bank),[](const auto& file,auto& out){return platform::readContentFile(file,out);},&error))std::fprintf(stderr,"FPS audio: %s\n",error.c_str());
+        if(platform::readContentFile(projectPrefix()+"audio.json",bank)||platform::readContentFile("engine/assets/actor_audio.json",bank))if(!audio.loadBank(Json::parse(bank),[](const auto& file,auto& out){return platform::readContentFile(file,out);},&error))std::fprintf(stderr,"FPS audio: %s\n",error.c_str());
     }
 
     // Source-owned resource publication; MotionWeave and the presentation
@@ -483,7 +551,7 @@ struct App {
             auto reader=[](const std::string& path,std::string& text) {
                 return platform::readContentFile(path,text);
             };
-            pendingModel=render::loadModel(projectRoot+"/"+file,reader,&warnings);
+            pendingModel=render::loadModel(projectPrefix()+file,reader,&warnings);
             auto& model=pendingModel;
             if (!model || !render::uploadModel(device,*model))
                 throw std::runtime_error("model upload failed");
@@ -861,6 +929,8 @@ struct App {
     void event(const platform::Event& e) {
         using E=platform::EventType; using K=platform::Key;
         gui.handleEvent(e);
+        if(e.type==E::TouchBegin||e.type==E::TouchMove||e.type==E::TouchEnd||e.type==E::TouchCancel){touchMode=true;touchEvent(e);return;}
+        if(e.type==E::FocusLost){touchMove.cancel();lookFinger=attackFinger=-1;touchAttack=false;}
         if(e.type==E::KeyDown&&e.key==K::F10&&!e.repeat){
             settingsOpen=!settingsOpen;
             rebindMapping=0;
@@ -899,8 +969,25 @@ struct App {
         if(platform::pointerLocked()||e.type==E::KeyUp||e.type==E::MouseUp)
             inputAdapter.onEvent(e);
     }
+    // Spike measurements: every 2 s one "spike-perf" line (stderr / logcat): frame time from the frame interval,
+    // GL draw calls and triangles per frame (all passes), model triangles of the main view, GPU time when available.
+    struct SpikePerf{double time=0,maxDt=0;int frames=0;uint64_t draws=0,tris=0;double gpu=0;} spikePerf;
+    void spikeMeasure(gfx::Device& device,double dt){
+        static uint64_t lastDraws=0,lastTris=0;
+        uint64_t draws=0,tris=0;
+#if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
+        draws=gfx::g_glSpikeDraws-lastDraws;tris=gfx::g_glSpikeTriangles-lastTris;lastDraws=gfx::g_glSpikeDraws;lastTris=gfx::g_glSpikeTriangles;
+#endif
+        auto& p=spikePerf;p.time+=dt;p.maxDt=std::max(p.maxDt,dt);++p.frames;p.draws+=draws;p.tris+=tris;p.gpu+=device.gpuFrameMs();
+        if(p.time<2.0)return;
+        std::fprintf(stderr,"spike-perf fps %.1f frame %.2f ms (max %.2f) gpu %.2f ms draws/frame %.0f tris/frame %.0f modelTris %llu fb %dx%d baked %d\n",
+            p.frames/p.time,1000.0*p.time/p.frames,1000.0*p.maxDt,p.gpu/p.frames,double(p.draws)/p.frames,double(p.tris)/p.frames,
+            (unsigned long long)renderer.modelStats().triangles,device.framebufferWidth(),device.framebufferHeight(),renderer.bakedLighting()?1:0);
+        p=SpikePerf{};
+    }
     void frame(gfx::Device& device,double dt, std::optional<unsigned> fixedSteps = {}) {
         const auto frameStarted=terraweave::HorizonFrameTimingBridge::Clock::now();
+        spikeMeasure(device,dt);
         // Shader variants invalidated by quality/instance changes belong
         // to the host Device and retire only after real GPU completion.
         if(renderer.pendingProgramRetirements()!=0)
@@ -917,7 +1004,7 @@ struct App {
         }
 #endif
         client->updateStreaming();client->poll(now);if(server)server->poll(now);
-        const bool playing=platform::pointerLocked() && !settingsOpen;
+        const bool playing=(platform::pointerLocked()||touchMode) && !settingsOpen;
         if(settingsOpen) {
             platform::pollGamepads();
             if(rebindMapping){
@@ -963,7 +1050,7 @@ struct App {
                 }
             }
             auto held=[&](const char* name){const auto* state=actions.state(name);return state&&state->active;};
-            fireHeld=held("Fire");aimHeld=held("Aim");
+            fireHeld=held("Fire")||(touchAttack&&!config.melee.enabled);aimHeld=held("Aim");
             if(const auto* mouse=actions.state("Look");mouse&&mouse->active)
                 look.motion(mouse->value.x,mouse->value.y,aimHeld);
             if(const auto* stick=actions.state("LookStick");stick&&stick->active){
@@ -976,6 +1063,7 @@ struct App {
             input.buttons=0;input.action=actor::Action::None;
             fireHeld=fireQueued=jumpQueued=aimHeld=false;
         }
+        if(!playing)touchAttack=false;
         auto held=[&](const char* name){const auto* state=actions.state(name);return state&&state->active;};
         if (fixedSteps) accumulated=double(*fixedSteps)/config.tickRate;
         else accumulated+=std::min(dt,0.25);
@@ -984,6 +1072,7 @@ struct App {
             const auto* move=actions.state("Move");
             input.forward=move?int32_t(std::clamp(move->value.y,-1.0f,1.0f)*1000):0;
             input.right=move?int32_t(std::clamp(move->value.x,-1.0f,1.0f)*1000):0;
+            if(touchMove.active()){float sx=0,sy=0;touchMove.value(sx,sy);input.forward=int32_t(-sy*1000);input.right=int32_t(sx*1000);}
             input.buttons&=uint32_t(actor::WeaponMask);
             if(jumpQueued)input.buttons|=actor::Jump;
             if(aimHeld)input.buttons|=actor::Aim;
@@ -993,7 +1082,7 @@ struct App {
             if(held("Sprint"))input.buttons|=actor::Sprint;
             if(held("Reload"))input.buttons|=actor::Reload;
             if(config.melee.enabled){
-                if(held("Melee"))input.buttons|=actor::Melee;
+                if(held("Melee")||touchAttack)input.buttons|=actor::Melee;
                 if(held("Block"))input.buttons|=actor::Block;
                 if(held("LockOn"))input.buttons|=actor::LockOn;
             }
@@ -1066,7 +1155,9 @@ struct App {
 
         if(client->snapshot().tick!=lastSnapshotTick){previousSnapshot=received;received=client->snapshot();lastSnapshotTick=received.tick;snapshotAge=0;}
         float interpolation=float(std::min(1.0,snapshotAge*config.snapshotRate));
-        world::Cell origin=geometry.cell(actor.pos);
+        // Map "floatingOrigin": false keeps the render origin at the world origin: small maps (a raid of a few hundred
+        // metres) need no rebasing, and static GeometryScene draws and lightmap keys stay in absolute coordinates.
+        world::Cell origin=map.getBool("floatingOrigin",true)?geometry.cell(actor.pos):world::Cell{0,0,0};
         bool fxOriginReady=true;
         if(fxOriginValid && origin!=fxOrigin) {
             if(!fxScene.resetScene()) fxOriginReady=false;
@@ -1144,13 +1235,14 @@ struct App {
         if(fxOriginReady) fxScene.prepareGpu(float(std::clamp(dt,0.0,0.1)),cam);
         genericSceneView.beginScene(renderer,cam,
             device.framebufferWidth(),device.framebufferHeight());
+        addMapLights(origin);
         if(fxOriginReady)
             fxScene.prepareCpu(float(std::clamp(dt,0.0,0.1)),cam,renderer.viewProj(),
                                device.framebufferWidth(),device.framebufferHeight());
         if(streamedScene)streamedScene->draw(renderer,origin,32);
         staticGeometry.draw(renderer);
         if(hasRoads){roads.collectRetired(device);roads.setWorldShift(visual(world::relativeTo(Vec3{},origin,32)));roads.draw(renderer,[](float,float){return 0.f;});}
-        chunks.update(actor.pos,2,2,[&](const auto& file,auto& data){return platform::readContentFile(projectRoot+"/"+file,data);});
+        chunks.update(actor.pos,2,2,[&](const auto& file,auto& data){return platform::readContentFile(projectPrefix()+file,data);});
         for(const auto& [cell,boxes]:chunks.chunks())for(const auto& b:boxes) {
             (void)cell;
             auto base=Vec3{(b.min.x+b.max.x)/2,b.min.y,(b.min.z+b.max.z)/2};
@@ -1163,7 +1255,9 @@ struct App {
             auto transform=render::mat4::translate(visual(world::relativeTo(base,origin,32)))*render::mat4::rotateY(float(r.yaw.toDouble())*6.28318530718f)*render::mat4::scale(visual(r.half*2_fx));
             drawSceneMesh(transform,{0.4f,0.46f,0.5f,1});
         }
-        for(auto id:geometry.query({actor.pos-extent,actor.pos+extent})) {
+        // Map "drawColliders": false: the map's look comes from its geometryScene models (lightmapped static meshes);
+        // collider boxes stay collision only.
+        if(map.getBool("drawColliders",true))for(auto id:geometry.query({actor.pos-extent,actor.pos+extent})) {
             if(chunks.enabled()&&id!=1&&id<actor::kBuildingColliderBase)continue;   // generated buildings are not in the chunk files
             if(id>=actor::kRotatedColliderBase&&!rotatedBoxes.empty())continue;      // triangles of rotated boxes: drawn above
             const auto& b=geometry.colliders().at(id).bounds;
@@ -1387,6 +1481,14 @@ struct App {
         ImGui::End();
         drawInputSettings();
         auto* draw=ImGui::GetForegroundDrawList();float x=platform::windowWidth()/2,y=platform::windowHeight()/2;
+        if(touchMode){
+            float bx=0,by=0,kx=0,ky=0;touchMove.geometry(float(platform::windowWidth()),float(platform::windowHeight()),bx,by,kx,ky);
+            draw->AddCircle({bx,by},touchMove.config().radius,IM_COL32(255,255,255,90),48,3);
+            draw->AddCircleFilled({kx,ky},26,IM_COL32(255,255,255,touchMove.active()?150:70));
+            const auto a=attackButton(),j=jumpButton();
+            draw->AddCircleFilled({a.x,a.y},a.r,IM_COL32(200,70,50,touchAttack?220:130));
+            draw->AddCircleFilled({j.x,j.y},j.r,IM_COL32(90,140,200,130));
+        }
         if(!ride){   // no crosshair and no weapon while racing at the wheel
         draw->AddLine({x-5,y},{x+5,y},IM_COL32_WHITE,1.5f);draw->AddLine({x,y-5},{x,y+5},IM_COL32_WHITE,1.5f);
         if(hitFlash>0) {
@@ -1436,6 +1538,7 @@ struct App {
         staticGeometry.shutdown(device);
         if(hasRoads)roads.shutdown(device);
         platform::setPointerLock(false);
+        renderer.setBakedLighting(nullptr);baked.release();
         audio.shutdown();gui.shutdown();renderer.shutdown();
         device.destroyBuffer(cube.vb);
         device.destroyBuffer(cube.ib);
@@ -1449,6 +1552,7 @@ void configureProject(App& app,const std::string& project,const actor::Project& 
     app.projectRoot=project;
     app.contentReader=platform::makeContentReader(project);
     app.rules=data.rules;
+    app.mapFile=data.mapFile;
     app.map=data.map;
     app.config=actor::readConfig(app.rules);
     app.hapticsBlock=data.manifest["haptics"];
@@ -1532,15 +1636,24 @@ std::unique_ptr<client::HostedActorClient> client::HostedActorClient::open(gfx::
 // Actor projects (game.json "module": "actor") in the one game client (apps/client/main.cpp dispatches here).
 int actorClientMain(int argc,char** argv) {
     try {
-        App app;auto engineRoot=platform::resolveEngineDir(AIVERSE_SOURCE_DIR,argv[0]);
+        App app;
+#if defined(AIVERSE_SOURCE_DIR)
+        auto engineRoot=platform::resolveEngineDir(AIVERSE_SOURCE_DIR,argv[0]);
+        std::string project=aiverse::platform::templatesDir(engineRoot)+"/fps_training";
+#else
+        // Packaged client (Android, iOS, web): the project is the content root of the package.
+        std::string project;
+#endif
         size_t mapIndex=0;
-        std::string sessionTokenFile;std::string project=aiverse::platform::templatesDir(engineRoot)+"/fps_training",connect;
+        std::string sessionTokenFile,connect;
         for(int i=1;i<argc;++i){std::string arg=argv[i];if(arg=="--project"&&i+1<argc)project=argv[++i];else if(arg=="--connect"&&i+1<argc)connect=argv[++i];else if(arg=="--map-index"&&i+1<argc){const std::string index=argv[++i];if(index.empty()||index.find_first_not_of("0123456789")!=std::string::npos)throw std::runtime_error("Invalid map index");mapIndex=std::stoull(index);}else if(arg=="--session-token-file"&&i+1<argc)sessionTokenFile=argv[++i];else if(arg=="--listen")app.listen=true;else throw std::runtime_error("usage: AiverseGame --project DIR [--map-index N] [--connect udp://host:27100 | --listen] [--session-token-file FILE]");}
+#if defined(AIVERSE_SOURCE_DIR)
         project=std::filesystem::absolute(project).string();
         std::filesystem::current_path(engineRoot);
+#endif
         if(!sessionTokenFile.empty()&&(app.listen||connect.empty()))throw std::runtime_error("session token requires --connect");
         if(app.listen&&!connect.empty())throw std::runtime_error("choose --listen or --connect");
-        auto data=actor::readProject([&](const auto& file,auto& text){return platform::readContentFile(project+"/"+file,text);},mapIndex);
+        auto data=actor::readProject([&](const auto& file,auto& text){return platform::readContentFile((project.empty()?std::string():project+"/")+file,text);},mapIndex);
         configureProject(app,project,data);
         if(connect.empty()) {
             openLocalAuthority(app);
@@ -1550,7 +1663,9 @@ int actorClientMain(int argc,char** argv) {
         } else {auto conn=net::connectTo(connect);if(!conn)throw std::runtime_error("invalid server address");if(!sessionTokenFile.empty()){std::ifstream tokenFile(sessionTokenFile);std::string token;std::getline(tokenFile,token);if(!tokenFile||!aiverse::lib::session::detail::tokenValid(token))throw std::runtime_error("invalid session token file");conn=std::make_unique<aiverse::lib::session::ClientAdmission>(std::move(conn),std::move(token));}app.client=std::make_unique<net::authority::Client>(app.rules,app.map,std::move(conn),app.contentReader);}
         platform::AppConfig cfg;cfg.title="AIVERSE FPS";cfg.width=1280;cfg.height=720;
         // The shared loading screen (game.json "splash"; apps/client/HostBoot.h) shows while the app loads.
+#if defined(AIVERSE_SOURCE_DIR)
         client::useEngineAssets(engineRoot);
+#endif
         platform::AppCallbacks cb;client::HostBoot boot;boot.install(cb,app,data.manifest["splash"],project);
         return platform::run(cfg,cb);
     }catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());return 1;}

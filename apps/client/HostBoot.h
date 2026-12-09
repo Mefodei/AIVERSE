@@ -45,7 +45,7 @@ struct HostBoot {
             // Project files are relative to the project folder; "engine/x" is the engine's own art.
             auto read = [project](const std::string& path, std::string& out) {
                 if (path.rfind("engine/", 0) == 0 && platform::readContentFile(path, out)) return true;
-                return platform::readContentFile(project + "/" + path, out);
+                return platform::readContentFile(project.empty() ? path : project + "/" + path, out);
             };
             boot.init(d, splashValue, hostBootMode(), read, std::move(h));
         };

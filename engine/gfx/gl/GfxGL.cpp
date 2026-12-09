@@ -49,6 +49,8 @@ bool loadGLFunctions() {
 #endif
 
 namespace aiverse::gfx {
+// Spike (DungeonRealm engine-client-spike): cumulative GL draw calls / primitives for frame measurements.
+uint64_t g_glSpikeDraws = 0, g_glSpikeTriangles = 0;
 namespace {
 
 // desktop GL only (ES / WebGL always encode into sRGB attachments); GLES headers lack the name
@@ -3022,6 +3024,7 @@ public:
     void draw(uint32_t count, uint32_t first) override {
         if (!pipelines_.get(pipelineId_)) return;
         applyAttribs(0);
+        ++g_glSpikeDraws; g_glSpikeTriangles += count / 3;
         glDrawArrays(prim(), GLint(first), GLsizei(count));
     }
     void drawIndexed(uint32_t count, uint32_t firstIndex, int32_t baseVertex, uint32_t instances) override {
@@ -3031,6 +3034,7 @@ public:
         const size_t off = ibOffset_ + size_t(firstIndex) * (u32 ? 4 : 2);
         const GLenum indexType = u32 ? GL_UNSIGNED_INT : GL_UNSIGNED_SHORT;
         const void* indices = reinterpret_cast<const void*>(off);
+        ++g_glSpikeDraws; g_glSpikeTriangles += uint64_t(count / 3) * std::max<uint32_t>(instances, 1);
         if (baseVertex != 0 && drawElementsBaseVertex_) {
             // Native base vertex: the attribute layout stays bound across pooled meshes.
             applyAttribs(0);

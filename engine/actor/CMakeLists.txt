@@ -46,6 +46,15 @@ if(TARGET aiverse_client AND AIVERSE_DESKTOP AND NOT AIVERSE_SCENE_CLIENT AND AI
     target_compile_definitions(aiverse_client PRIVATE AIVERSE_CLIENT_ACTOR=1)
     target_link_libraries(aiverse_client PRIVATE aiverse_authority aiverse_render2d aiverse_audio aiverse_fx AIVERSE::MotionWeave AIVERSE::View aiverse_roads_view)
 endif()
+# Spike (DungeonRealm engine-client-spike): the same actor host in packaged Android (`main`) and web clients.
+# The project is the package content root there (apps/fps/client.cpp without AIVERSE_SOURCE_DIR).
+option(AIVERSE_ACTOR_MOBILE_CLIENT "Actor host in the packaged Android / web client (spike)" OFF)
+if(AIVERSE_ACTOR_MOBILE_CLIENT AND NOT AIVERSE_SCENE_CLIENT AND (AIVERSE_PLATFORM STREQUAL "android" OR EMSCRIPTEN) AND TARGET ${AIVERSE_CLIENT_TARGET})
+    target_sources(${AIVERSE_CLIENT_TARGET} PRIVATE ../../apps/fps/client.cpp)
+    target_link_libraries(${AIVERSE_CLIENT_TARGET} PRIVATE AIVERSE::libraries)
+    target_compile_definitions(${AIVERSE_CLIENT_TARGET} PRIVATE AIVERSE_CLIENT_ACTOR=1)
+    target_link_libraries(${AIVERSE_CLIENT_TARGET} PRIVATE aiverse_authority aiverse_render2d aiverse_audio aiverse_fx AIVERSE::MotionWeave AIVERSE::View aiverse_roads_view aiverse_game_view)
+endif()
 if(AIVERSE_BUILD_TESTS AND NOT EMSCRIPTEN)
     add_executable(aiverse_actor_transport_tests ../../tests/actor/transport.cpp)
     target_link_libraries(aiverse_actor_transport_tests PRIVATE aiverse_authority)
@@ -102,4 +111,11 @@ endif()
 # Optional host admission wrappers; existing anonymous/offline modes remain compatible.
 if(TARGET aiverse_actor_server)
     target_link_libraries(aiverse_actor_server PRIVATE AIVERSE::session)
+endif()
+
+# Spike (DungeonRealm engine-client-spike): headless light bake of an actor map's geometryScene (tools/actorbake).
+if(TARGET aiverse_bake AND AIVERSE_DESKTOP)
+    add_executable(aiverse_actor_bake ../../tools/actorbake/main.cpp)
+    target_link_libraries(aiverse_actor_bake PRIVATE aiverse_bake aiverse_models aiverse_engine aiverse_zstd_dec)
+    target_include_directories(aiverse_actor_bake PRIVATE ${PROJECT_SOURCE_DIR})
 endif()
