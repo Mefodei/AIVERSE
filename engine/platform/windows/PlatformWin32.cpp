@@ -307,10 +307,14 @@ int run(const AppConfig& cfgIn, AppCallbacks cb) {
     AdjustWindowRect(&r, style, FALSE);
     // AIVERSE_NO_FOCUS / AIVERSE_BACKGROUND (WindowPresence.h): agent and test runs show the window without taking
     // the foreground from the person at this computer; background windows never activate, not even on a click.
+    // AIVERSE_HIDDEN_WINDOW=1 (captures, CI): the window is never shown, never activated and has no taskbar
+    // button; frames still render and AIVERSE_SCREENSHOT reads them back as usual.
     const WindowPresence presence = windowPresenceFromEnv();
-    const bool takesFocus = windowTakesFocus(presence);
-    const DWORD exStyle = presence == WindowPresence::Background ? WS_EX_NOACTIVATE : 0;
-    g_hwnd = CreateWindowExW(exStyle, wc.lpszClassName, widen(cfg.title).c_str(), style, CW_USEDEFAULT, CW_USEDEFAULT,
+    const bool hidden = getenvW(L"AIVERSE_HIDDEN_WINDOW") == "1";
+    const bool takesFocus = !hidden && windowTakesFocus(presence);
+    const DWORD exStyle = hidden ? DWORD(WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW)
+                        : presence == WindowPresence::Background ? DWORD(WS_EX_NOACTIVATE) : 0u;
+    g_hwnd = CreateWindowExW(exStyle, wc.lpszClassName, widen(cfg.title).c_str(), style & ~DWORD(WS_VISIBLE), CW_USEDEFAULT, CW_USEDEFAULT,
                              r.right - r.left, r.bottom - r.top, nullptr, nullptr, inst, nullptr);
     g_hdc = GetDC(g_hwnd);
     std::unique_ptr<gfx::Device> device;
@@ -327,7 +331,9 @@ int run(const AppConfig& cfgIn, AppCallbacks cb) {
 #endif
     const bool vulkan = device != nullptr;
     if (!vulkan && !createGLContext()) { MessageBoxW(nullptr, L"OpenGL 3.3 is required", L"AIVERSE", MB_ICONERROR); return 1; }
-    if (!takesFocus) {
+    if (hidden) {
+        // never shown: no ShowWindow at all
+    } else if (!takesFocus) {
         // the asked windowed size, shown without activation (maximized / fullscreen would activate and cover the screen)
         ShowWindow(g_hwnd, SW_SHOWNOACTIVATE);
     } else {
@@ -342,6 +348,16 @@ int run(const AppConfig& cfgIn, AppCallbacks cb) {
     const detail::CaptureRequest capture = detail::captureRequestFromEnv();
     detail::FrameClock clock(capture.active());
     long frameNo = 0;
+    // Batch: AIVERSE_SCREENSHOT_EVERY=N with a "%d" in the path also saves every Nth frame (shot 0, 1, ...)
+    // in the same run, so a series of poses needs one launch.
+    long every = 0;
+    if (std::string e = getenvW(L"AIVERSE_SCREENSHOT_EVERY"); !e.empty() && capture.path.find("%d") != std::string::npos)
+        every = std::max(1L, std::atol(e.c_str()));
+    auto shotPath = [&](long index) {
+        std::string p = capture.path;
+        if (const size_t at = p.find("%d"); at != std::string::npos) p.replace(at, 2, std::to_string(index));
+        return p;
+    };
     while (!S.quit) {
         MSG m;
         while (PeekMessageW(&m, nullptr, 0, 0, PM_REMOVE)) {
@@ -351,8 +367,11 @@ int run(const AppConfig& cfgIn, AppCallbacks cb) {
         if (S.quit) break;
         if (IsIconic(g_hwnd) || S.fbW <= 0 || S.fbH <= 0) { Sleep(16); clock.reset(); continue; }
         double dt = clock.tick(std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count());
-        if (vulkan && capture.active() && frameNo + 1 >= capture.frames && !capture.path.empty()) {
-            const std::string path = capture.path;   // Vulkan: read back inside endFrame (top-down rows)
+        const bool lastFrame = capture.active() && frameNo + 1 >= capture.frames;
+        const bool batchFrame = every > 0 && (frameNo + 1) % every == 0;
+        const long shotIndex = every > 0 ? (frameNo + 1) / every - 1 : 0;
+        if (vulkan && (lastFrame || batchFrame) && !capture.path.empty()) {
+            const std::string path = shotPath(batchFrame ? shotIndex : 0);   // Vulkan: read back inside endFrame (top-down rows)
             device->captureNextFrame([path](int w, int h, std::vector<uint8_t> px) {
                 const size_t row = size_t(w) * 4;
                 std::vector<uint8_t> up(px.size());
@@ -364,14 +383,12 @@ int run(const AppConfig& cfgIn, AppCallbacks cb) {
         if (S.cb.frame) S.cb.frame(*device, dt);
         device->endFrame();
         if (S.cb.afterFrame) S.cb.afterFrame(*device);
-        if (capture.active() && ++frameNo >= capture.frames) {
-            if (!capture.path.empty() && !vulkan) {
-                std::vector<unsigned char> px(size_t(S.fbW) * size_t(S.fbH) * 4);
-                glReadPixels(0, 0, S.fbW, S.fbH, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
-                detail::writePPM(capture.path, S.fbW, S.fbH, px.data());
-            }
-            S.quit = true;
+        if (!vulkan && (lastFrame || batchFrame) && !capture.path.empty()) {
+            std::vector<unsigned char> px(size_t(S.fbW) * size_t(S.fbH) * 4);
+            glReadPixels(0, 0, S.fbW, S.fbH, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+            detail::writePPM(shotPath(batchFrame ? shotIndex : 0), S.fbW, S.fbH, px.data());
         }
+        if (capture.active() && ++frameNo >= capture.frames) S.quit = true;
         if (!vulkan) SwapBuffers(g_hdc);
     }
     if (S.cb.shutdown) S.cb.shutdown();

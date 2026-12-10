@@ -46,6 +46,9 @@
 #include "engine/audio/Audio.h"
 #include "engine/platform/EngineDir.h"
 #include "engine/view/game/TopDownControls.h"   // game::VirtualStick: touch movement
+#ifdef DUNGEONREALM_RAID_VIEW
+#include "RaidView.h"   // DungeonRealm raid presentation (game checkout client/, engine-migration stage 2)
+#endif
 #include <fstream>
 #include <unordered_map>
 #include <algorithm>
@@ -99,6 +102,15 @@ struct App {
         // Map "lights": [{"pos":[x,y,z],"color":[r,g,b],"radius":r,"intensity":i,"halo":size}] as realtime point lights.
         // "bake": "baked" lights live only in the loaded lightmap / probes, as in the game client; their flame
         // keeps a flickering glow sprite ("halo", world size) so a baked lamp still reads as a light source.
+        // Halo brightness is display-space additive. On the phone tier PRISMA runs without the HDR exposure that
+        // dims it on PC, so a map can give the phone its own value ("haloAlphaMobile"); default 0.85 both.
+        float haloAlpha=float(map["haloAlpha"].toDouble(0.85));
+        bool mobileView=false;
+#if defined(__ANDROID__) || (defined(__APPLE__) && TARGET_OS_IPHONE)
+        mobileView=true;
+#endif
+        if(const char* m=std::getenv("AIVERSE_RAID_MOBILE_VIEW"))mobileView=*m=='1';
+        if(mobileView&&map["haloAlphaMobile"].isNumber())haloAlpha=float(map["haloAlphaMobile"].toDouble(0.85));
         int index=0;
         for(const auto& l:map["lights"].items()){
             const auto p=visual(world::relativeTo(world::worldVector(l["pos"],100000_fx),origin,32));
@@ -107,7 +119,7 @@ struct App {
             const float halo=float(l["halo"].toDouble(0));
             ++index;
             if(renderer.bakedLighting()&&l.getStr("bake","mixed")=="baked"){
-                if(halo>0)renderer.lights.addHalo(p,halo*(1.0f+0.08f*flickerAt(lightClock,float(index))),color,0.85f);
+                if(halo>0)renderer.lights.addHalo(p,halo*(1.0f+0.08f*flickerAt(lightClock,float(index))),color,haloAlpha);
                 continue;
             }
             render::PointLight light{p,float(l["radius"].toDouble(8)),color,float(l["intensity"].toDouble(1))};
@@ -127,6 +139,19 @@ struct App {
         render::PointLight light{eye+right*(-o.x)+render::float3{0,o.y,0}+render::float3{forward.x,0,forward.z}*o.z,
             float(l["radius"].toDouble(6)),vec("color",{1,0.7f,0.36f}),float(l["intensity"].toDouble(1.5))};
         light.intensity*=1.0f+float(l["flicker"].toDouble(0))*flickerAt(lightClock,0.37f);
+#ifdef DUNGEONREALM_RAID_VIEW
+        // "clearance": a character closer than this to the lamp would burn out white at point-blank range;
+        // the lamp slides back over the hero's shoulder instead (up to "maxPull" metres).
+        if(raidView){
+            const float clearance=float(l["clearance"].toDouble(2.5));
+            const float d=raidView->nearestCharacter(light.pos);
+            if(d<clearance){const float pull=std::min(clearance-d,float(l["maxPull"].toDouble(1.2)));
+                light.pos=light.pos-render::float3{forward.x,0,forward.z}*pull+render::float3{0,pull*.25f,0};
+                // and dims with the square of the remaining distance, down to "closeDim" of its strength
+                const float t=std::clamp(d/clearance,0.f,1.f);
+                light.intensity*=std::max(float(l["closeDim"].toDouble(.45)),t*t);}
+        }
+#endif
         light.key=0x4c414e54u;light.rank=100;light.priority=100;   // keeps its per-pixel slot
         renderer.lights.add(light);
     }
@@ -337,6 +362,13 @@ struct App {
     std::unique_ptr<motionweave::MotionWeaveScheduler> characterScheduler;
     motionweave::MotionWeaveScheduleStats lastAnimationStats{};
     std::filesystem::path characterGraphFile;
+#ifdef DUNGEONREALM_RAID_VIEW
+    // Map "raid": the raid library runs in the client as the offline transport; the actor simulation only
+    // keeps the host's collision and streaming. Characters, camera and HUD follow the raid's snapshots.
+    std::unique_ptr<dungeonrealm::RaidView> raidView;
+    double raidAccumulated=0;float raidAlpha=0;
+    bool raidAttackQueued=false,raidInteractQueued=false,raidSkillQueued=false;
+#endif
     std::filesystem::file_time_type characterGraphStamp{};
     bool characterGraphHasStamp=false;
     unsigned animationReloadFrame=0;
@@ -595,6 +627,15 @@ struct App {
         gui.init(device,"engine/assets/fonts/ui.ttf",17);
         render::MeshBuilder builder;builder.color(render::rgba(255,255,255)).box({0,0.5f,0},{1,1,1});cube=builder.upload(device);
         loadAnimatedCharacter(device);
+#ifdef DUNGEONREALM_RAID_VIEW
+        if(map["raid"].isObject()){
+            const auto raidStart=std::chrono::steady_clock::now();
+            raidView=dungeonrealm::RaidView::open(device,projectPrefix(),map["raid"],
+                [](const std::string& path,std::string& text){return platform::readContentFile(path,text);});
+            std::fprintf(stderr,"[load] raid view %s %.2f s\n",raidView?"on":"off",
+                std::chrono::duration<double>(std::chrono::steady_clock::now()-raidStart).count());
+        }
+#endif
         lang.load([](const auto& path,auto& out){return platform::readContentFile(path,out);},"en",{"engine/assets/lang"});
         const auto simStart=std::chrono::steady_clock::now();
         Simulation sim({1,config.tickRate,0},std::make_unique<game::GameCore>());sim.setup(rules,map);
@@ -1094,6 +1135,9 @@ struct App {
         std::fprintf(stderr,"spike-perf fps %.1f frame %.2f ms (max %.2f) gpu %.2f ms draws/frame %.0f tris/frame %.0f modelTris %llu fb %dx%d baked %d\n",
             p.frames/p.time,1000.0*p.time/p.frames,1000.0*p.maxDt,p.gpu/p.frames,double(p.draws)/p.frames,double(p.tris)/p.frames,
             (unsigned long long)renderer.modelStats().triangles,device.framebufferWidth(),device.framebufferHeight(),renderer.bakedLighting()?1:0);
+#ifdef DUNGEONREALM_RAID_VIEW
+        if(raidView)std::fprintf(stderr,"spike-perf skinned %zu\n",raidView->skinnedDraws());
+#endif
         p=SpikePerf{};
     }
     void frame(gfx::Device& device,double dt, std::optional<unsigned> fixedSteps = {}) {
@@ -1140,6 +1184,11 @@ struct App {
                 if(e.phase!=ein::Phase::Triggered)continue;
                 const auto& name=e.action;
                 if(name=="Jump")jumpQueued=true;
+#ifdef DUNGEONREALM_RAID_VIEW
+                if(raidView&&(name=="Fire"||name=="Melee"))raidAttackQueued=true;
+                if(raidView&&name=="Interact")raidInteractQueued=true;
+                if(raidView&&(name=="Frag"||name=="Heal"))raidSkillQueued=true;
+#endif
                 else if(name=="Fire")fireQueued=true;
                 else if(name=="Prone")prone=!prone;
                 else if(name=="Frag")input.action=actor::Action::Frag;
@@ -1246,6 +1295,69 @@ struct App {
             if(server){server->poll(now);if(!server->step()){accumulated=0;break;}client->poll(now);}
             accumulated-=1.0/config.tickRate;
         }
+#ifdef DUNGEONREALM_RAID_VIEW
+        if(raidView){
+            const double step=1.0/std::max(1,raidView->tickRate());
+            raidAccumulated+=fixedSteps?double(*fixedSteps)/config.tickRate:std::min(dt,0.25);
+            int raidBudget=6;
+            while(raidAccumulated>=step&&raidBudget--){
+                dungeonrealm::RaidInput in;
+                if(playing){
+                    const auto* move=actions.state("Move");
+                    in.forward=move?std::clamp(move->value.y,-1.0f,1.0f):0.f;
+                    in.strafe=move?-std::clamp(move->value.x,-1.0f,1.0f):0.f;
+                    if(touchMove.active()){float sx=0,sy=0;touchMove.value(sx,sy);in.forward=-sy;in.strafe=-sx;}
+                    in.block=held("Block")||aimHeld;
+                    in.attack=raidAttackQueued||fireHeld||touchAttack||held("Melee");
+                    in.interact=raidInteractQueued;in.skill=raidSkillQueued;
+                }
+                // Same reproducible test drivers as the actor path, in raid coordinates.
+                in.yaw=look.yaw*6.28318530718f;in.pitch=look.pitch*6.28318530718f;
+                if(static const char* routeEnv=std::getenv("AIVERSE_RAID_ROUTE");routeEnv&&*routeEnv){
+                    static std::vector<std::pair<float,float>> route;static size_t next=0;static bool parsed=false;
+                    if(!parsed){parsed=true;float x,z;const char* c=routeEnv;int n=0;
+                        while(std::sscanf(c,"%f,%f%n",&x,&z,&n)==2){route.push_back({x,z});c+=n;if(*c==';')++c;else break;}}
+                    render::float3 eye;float heading=0;
+                    if(next<route.size()&&raidView->heroEye(1,eye,heading)){
+                        const float dx=route[next].first-eye.x,dz=route[next].second-eye.z;
+                        if(std::sqrt(dx*dx+dz*dz)<0.6f){std::fprintf(stderr,"raid-route waypoint %zu at %.2f %.2f\n",next,eye.x,eye.z);++next;}
+                        else{look.yaw=std::atan2(dx,dz)/6.28318530718f;if(look.yaw<0)look.yaw+=1;in.yaw=std::atan2(dx,dz);in.forward=1;in.strafe=0;}
+                    }
+                }
+                // Screenshots: AIVERSE_RAID_WATCH=1 turns the hero to the nearest living foe in sight range.
+                if(std::getenv("AIVERSE_RAID_WATCH")){render::float3 eye,foe;float heading=0;
+                    if(raidView->heroEye(1,eye,heading)&&raidView->nearestFoe(eye,foe)){
+                        const float dx=foe.x-eye.x,dz=foe.z-eye.z,dy=foe.y+1.1f-eye.y;
+                        in.yaw=std::atan2(dx,dz);look.yaw=in.yaw/6.28318530718f;if(look.yaw<0)look.yaw+=1;
+                        look.pitch=std::atan2(dy,std::sqrt(dx*dx+dz*dz))/6.28318530718f;in.pitch=look.pitch*6.28318530718f;}}
+                // AIVERSE_RAID_HUNT=1: walk the tile grid to the nearest foe and fight it (the raid decides the rest).
+                if(std::getenv("AIVERSE_RAID_HUNT")){render::float3 eye,foe;float heading=0;
+                    if(raidView->heroEye(1,eye,heading)&&raidView->nearestFoe(eye,foe)){
+                        // AIVERSE_RAID_GOTO=x,z: walk the grid to that point first, hunt only once within 12 m of it.
+                        static float gotoX=0,gotoZ=0;static int gotoSet=-1;
+                        if(gotoSet<0){const char* g=std::getenv("AIVERSE_RAID_GOTO");gotoSet=g&&std::sscanf(g,"%f,%f",&gotoX,&gotoZ)==2?1:0;}
+                        bool travelling=false;
+                        if(gotoSet==1&&std::hypot(gotoX-eye.x,gotoZ-eye.z)>12.f&&std::hypot(foe.x-eye.x,foe.z-eye.z)>6.f){foe={gotoX,eye.y,gotoZ};travelling=true;}
+                        const float dx=foe.x-eye.x,dz=foe.z-eye.z;
+                        static int huntLog=0;
+                        if(++huntLog%20==0)std::fprintf(stderr,"raid-hunt at %.2f %.2f %.2f foe %.2f %.2f %.2f\n",eye.x,eye.y,eye.z,foe.x,foe.y,foe.z);
+                        if((travelling||std::sqrt(dx*dx+dz*dz)>2.0f)&&raidView->steer(eye,foe,heading)){
+                            // Props (carts, crates) sit inside open tiles: when the hero stops, sidestep for half a second.
+                            static float lastX=0,lastZ=0;static int still=0,sidestep=0;
+                            still=std::hypot(eye.x-lastX,eye.z-lastZ)<0.02f?still+1:0;lastX=eye.x;lastZ=eye.z;
+                            if(still>8){sidestep=10;still=0;}
+                            if(sidestep>0){--sidestep;in.strafe=-1;}
+                            in.yaw=heading;in.forward=1;look.yaw=heading/6.28318530718f;if(look.yaw<0)look.yaw+=1;look.pitch=-0.02f;in.pitch=look.pitch*6.28318530718f;
+                        }else in.attack=true;}}
+                if(std::getenv("AIVERSE_RAID_FIGHT"))in.attack=true;   // screenshots: the hero swings whenever ready
+                if(std::getenv("AIVERSE_RAID_BLOCK")){in.block=true;in.attack=false;}   // screenshots: hold the block
+                raidView->tick(in);
+                raidAttackQueued=raidInteractQueued=raidSkillQueued=false;
+                raidAccumulated-=step;
+            }
+            raidAlpha=float(std::clamp(raidAccumulated*raidView->tickRate(),0.0,1.0));
+        }
+#endif
         // Streamed WorldScene GPU ownership is retired only at this
         // real device-frame boundary, before any new scene submissions.
         if(streamedScene && streamedScene->pendingGpuRetirements()!=0)
@@ -1312,6 +1424,9 @@ struct App {
             float v[5]{};if(std::sscanf(pose,"%f,%f,%f,%f,%f",&v[0],&v[1],&v[2],&v[3],&v[4])==5){
                 localEye={v[0],v[1],v[2]};cameraLook.yaw=std::fmod(v[3]/360.0f+1.0f,1.0f);cameraLook.pitch=v[4]/360.0f;}
         }
+#ifdef DUNGEONREALM_RAID_VIEW
+        if(raidView&&!std::getenv("AIVERSE_ACTOR_POSE")){render::float3 raidEye;float heading=0;if(raidView->heroEye(raidAlpha,raidEye,heading))localEye=raidEye;}
+#endif
         auto cam=cameraLook.camera(localEye);
         bool showLocalBody=false;
         if(actor.life!=shoulderLife || actor.vehicle || actor.health<=0)shoulder.reset();
@@ -1379,6 +1494,13 @@ struct App {
         addMapLights(origin);
         addLantern(cam,localEye);
         addLampFlicker(localEye,origin);
+#ifdef DUNGEONREALM_RAID_VIEW
+        if(raidView){
+            std::vector<dungeonrealm::RaidLight> raidLights;raidView->lights(raidLights,raidAlpha,localEye);
+            uint32_t key=0x52414400u;
+            for(const auto& l:raidLights){render::PointLight light{l.pos,l.radius,l.color,l.intensity};light.key=++key;light.rank=l.intensity;renderer.lights.add(light);}
+        }
+#endif
         updateAmbientFx(cam,float(std::clamp(dt,0.0,0.1)),device.framebufferWidth(),device.framebufferHeight());
         if(fxOriginReady)
             fxScene.prepareCpu(float(std::clamp(dt,0.0,0.1)),cam,renderer.viewProj(),
@@ -1514,6 +1636,23 @@ struct App {
         // View::update: the client has already advanced MotionWeave once
         // and copying them into another presentation World would double
         // animate or reset montage/phase state.
+#ifdef DUNGEONREALM_RAID_VIEW
+        if(raidView){
+            raidView->animate(dt,raidAlpha,localEye);
+            raidView->submit(remotePackets,raidAlpha,localEye);
+            if(!std::getenv("AIVERSE_ACTOR_POSE"))
+            {
+                dungeonrealm::RaidView::ViewFrame vf;
+                vf.worldFovY=cam.fovY;vf.dt=float(dt);
+                vf.aspect=float(device.framebufferWidth())/float(std::max(1,int(device.framebufferHeight())));
+#if defined(__ANDROID__) || (defined(__APPLE__) && TARGET_OS_IPHONE)
+                vf.mobile=true;
+#endif
+                if(const char* m=std::getenv("AIVERSE_RAID_MOBILE_VIEW"))vf.mobile=*m=='1';
+                raidView->submitViewModel(remotePackets,localEye,cameraLook.yaw*6.28318530718f,cameraLook.pitch*6.28318530718f,vf);
+            }
+        }
+#endif
         genericSceneView.submitPackets(renderer,remotePackets);
         // Generic ordered View packet stream: the host creates ordinary
         // geometry draws without exposing gameplay meaning to the renderer.
@@ -1590,7 +1729,11 @@ struct App {
         if(post)renderer.resolvePrisma();
         if(prismaOn)prisma.collectGpuRetirements();
         static const bool hideUi=std::getenv("AIVERSE_HIDE_UI")!=nullptr;   // clean look screenshots
-        ImGui::SetNextWindowPos(hideUi?ImVec2{-4000,-4000}:ImVec2{16,16});ImGui::SetNextWindowBgAlpha(0.65f);
+        bool offscreenHud=hideUi;
+#ifdef DUNGEONREALM_RAID_VIEW
+        offscreenHud=offscreenHud||raidView!=nullptr;   // the raid draws its own HUD
+#endif
+        ImGui::SetNextWindowPos(offscreenHud?ImVec2{-4000,-4000}:ImVec2{16,16});ImGui::SetNextWindowBgAlpha(0.65f);
         ImGui::Begin("##fps",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_AlwaysAutoResize|ImGuiWindowFlags_NoInputs);
         auto text=lang.tr("actor.status",i18n::Args().num("health",actor.health).num("ammo",actor.ammo).num("reserve",actor.reserve).num("tick",client->snapshot().tick));
         if(!client->snapshot().race.enabled)ImGui::TextUnformatted(text.c_str());   // a race shows its own HUD (engine/ui/RaceHud.h), no weapons
@@ -1640,7 +1783,24 @@ struct App {
             draw->AddCircleFilled({a.x,a.y},a.r,IM_COL32(200,70,50,touchAttack?220:130));
             draw->AddCircleFilled({j.x,j.y},j.r,IM_COL32(90,140,200,130));
         }
-        if(!ride){   // no crosshair and no weapon while racing at the wheel
+        bool raidMode=false;
+#ifdef DUNGEONREALM_RAID_VIEW
+        if(raidView){
+            // Raid HUD (placeholder until stage 4): health and stamina bars, the raid's last message.
+            raidMode=true;
+            const auto hud=raidView->hud();
+            const float w=float(platform::windowWidth()),h=float(platform::windowHeight());
+            draw->AddCircleFilled({x,y},2.5f,IM_COL32(230,220,200,200));
+            const float bw=std::min(360.f,w*0.3f),bx=24,by=h-46;
+            draw->AddRectFilled({bx,by},{bx+bw,by+12},IM_COL32(20,24,28,200),3);
+            if(hud.maxHp>0)draw->AddRectFilled({bx,by},{bx+bw*std::clamp(float(hud.hp)/float(hud.maxHp),0.f,1.f),by+12},IM_COL32(178,34,22,235),3);
+            draw->AddRectFilled({bx,by+16},{bx+bw*std::clamp(hud.stamina/100.f,0.f,1.f),by+21},IM_COL32(210,170,90,200),2);
+            char line[256];std::snprintf(line,sizeof line,"%s  %d/%d   foes near %d   %s",hud.heroClass.c_str(),hud.hp,hud.maxHp,hud.foesNear,hud.message.c_str());
+            draw->AddText({bx,by-22},IM_COL32(230,220,200,230),line);
+            if(!hud.alive)draw->AddText({x-60,y-40},IM_COL32(255,90,60,255),hud.status.c_str());
+        }
+#endif
+        if(!ride&&!raidMode){   // no crosshair and no weapon while racing at the wheel
         draw->AddLine({x-5,y},{x+5,y},IM_COL32_WHITE,1.5f);draw->AddLine({x,y-5},{x,y+5},IM_COL32_WHITE,1.5f);
         if(hitFlash>0) {
             for(float sign:{-1.f,1.f}){draw->AddLine({x+sign*8,y+8},{x+sign*14,y+14},IM_COL32(255,100,60,255),2);draw->AddLine({x+sign*8,y-8},{x+sign*14,y-14},IM_COL32(255,100,60,255),2);}
@@ -1673,6 +1833,9 @@ struct App {
         if(ambientFxOn){ambientFx.shutdown();ambientFxOn=false;}
         fxScene.shutdown();
         characterScheduler.reset();
+#ifdef DUNGEONREALM_RAID_VIEW
+        if(raidView){raidView->release(device);raidView.reset();}
+#endif
         characterEntities.clear();
         characterLives.clear();
         characterActions.clear();

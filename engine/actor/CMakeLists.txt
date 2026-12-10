@@ -55,6 +55,18 @@ if(AIVERSE_ACTOR_MOBILE_CLIENT AND NOT AIVERSE_SCENE_CLIENT AND (AIVERSE_PLATFOR
     target_compile_definitions(${AIVERSE_CLIENT_TARGET} PRIVATE AIVERSE_CLIENT_ACTOR=1)
     target_link_libraries(${AIVERSE_CLIENT_TARGET} PRIVATE aiverse_authority aiverse_render2d aiverse_audio aiverse_fx AIVERSE::MotionWeave AIVERSE::View aiverse_roads_view aiverse_game_view)
 endif()
+# Spike (DungeonRealm engine migration, stage 2): the game's raid presentation module and its raid library,
+# linked into the actor client from the game checkout (DUNGEONREALM_DIR/client/raid_view.cmake).
+set(DUNGEONREALM_DIR "" CACHE PATH "DungeonRealm checkout whose raid view is linked into the actor client")
+if(DUNGEONREALM_DIR)
+    include("${DUNGEONREALM_DIR}/client/raid_view.cmake")
+    if(TARGET aiverse_client AND AIVERSE_DESKTOP AND NOT AIVERSE_SCENE_CLIENT)
+        dungeonrealm_raid_view(aiverse_client)
+    endif()
+    if(AIVERSE_ACTOR_MOBILE_CLIENT AND NOT AIVERSE_SCENE_CLIENT AND (AIVERSE_PLATFORM STREQUAL "android" OR EMSCRIPTEN) AND TARGET ${AIVERSE_CLIENT_TARGET})
+        dungeonrealm_raid_view(${AIVERSE_CLIENT_TARGET})
+    endif()
+endif()
 if(AIVERSE_BUILD_TESTS AND NOT EMSCRIPTEN)
     add_executable(aiverse_actor_transport_tests ../../tests/actor/transport.cpp)
     target_link_libraries(aiverse_actor_transport_tests PRIVATE aiverse_authority)
