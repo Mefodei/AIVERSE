@@ -2,6 +2,7 @@
 #include "engine/core/HashPrimitives.h"
 #include "GeometryScene.h"
 #include "SunShadowRigidPose.h"
+#include "ModelTextureCache.h"
 #include "StrataAutoSelect.h"
 #include "Renderer3D.h"
 #include "LumaRigidModelCasterSource.h"
@@ -1021,11 +1022,13 @@ void GeometryScene::loadImpl(gfx::Device& dev,const Json& json,const FileReader&
             vertices+=m->vertices.size();
         }
         if(vertices>vertexBudget)throw std::runtime_error("geometry scene: exceeds source vertex budget");
+        // One texture cache per scene: models sharing an atlas upload it once (decoded and on the GPU).
+        auto sharedTextures=std::make_shared<ModelTextureCache>();
         for(auto& i:json["instances"].items()){
             const auto file=i.getStr("model");
             if(!models_.count(file)){
                 if(!read)throw std::runtime_error("geometry scene: missing prepared source "+file);
-                auto m=loadModel(file,read,&warnings_);
+                auto m=loadModel(file,read,&warnings_,sharedTextures);
                 if(!m->skins.empty()||!m->clips.empty())throw std::runtime_error("geometry scene: animated model '"+file+"' must use ordinary entities");
                 for(auto& mesh:m->meshes)for(auto& p:mesh.primitives)if(p.morphTargets)throw std::runtime_error("geometry scene: morph model must use ordinary entities");
                 vertices+=m->vertices.size();if(vertices>vertexBudget)throw std::runtime_error("geometry scene: exceeds source vertex budget");

@@ -130,6 +130,68 @@ struct App {
         light.key=0x4c414e54u;light.rank=100;light.priority=100;   // keeps its per-pixel slot
         renderer.lights.add(light);
     }
+    // Map "lampFlicker": {"count":3,"radius":5,"intensity":0.4,"range":24}: the nearest baked lamps (those with a
+    // "halo") get a small realtime light whose strength follows the flame flicker, on top of their baked pool.
+    void addLampFlicker(render::float3 eye,world::Cell origin) {
+        const Json& f=map["lampFlicker"];
+        if(!f.isObject()||!renderer.bakedLighting())return;
+        const int count=int(f["count"].toDouble(3));const float range=float(f["range"].toDouble(24));
+        struct Lamp{float d2;render::float3 p,c;int index;};std::vector<Lamp> lamps;int index=0;
+        for(const auto& l:map["lights"].items()){
+            ++index;
+            if(l.getStr("bake","mixed")!="baked"||l["halo"].toDouble(0)<=0)continue;
+            const auto p=visual(world::relativeTo(world::worldVector(l["pos"],100000_fx),origin,32));
+            const auto d=p-eye;const float d2=d.x*d.x+d.y*d.y+d.z*d.z;
+            if(d2>range*range)continue;
+            const Json& c=l["color"];
+            lamps.push_back({d2,p,c.isArray()&&c.size()==3?render::float3{float(c[0].toDouble(1)),float(c[1].toDouble(1)),float(c[2].toDouble(1))}:render::float3{1,0.6f,0.3f},index});
+        }
+        std::sort(lamps.begin(),lamps.end(),[](const Lamp& a,const Lamp& b){return a.d2<b.d2;});
+        for(int i=0;i<int(lamps.size())&&i<count;++i){
+            const auto& n=lamps[size_t(i)];
+            render::PointLight light{n.p,float(f["radius"].toDouble(5)),n.c,
+                float(f["intensity"].toDouble(0.4))*(0.5f+0.5f*flickerAt(lightClock,float(n.index)))};
+            light.key=0x464c0000u+uint32_t(n.index);light.rank=float(f["intensity"].toDouble(0.4));
+            renderer.lights.add(light);
+        }
+    }
+    // Map "ambientFx": [{"effect":"lamp_fire","pos":[x,y,z],"scale":1}]: looping presentation-only particle effects
+    // (fx/<name>.json, docs/particles.md) at fixed places: flames, embers, dust in lamp light. An effect runs only
+    // within "ambientFxRange" metres of the camera (stopped 4 m further out), so a raid of lamps costs the nearby few.
+    fx::ParticleSystem ambientFx;bool ambientFxOn=false;float ambientRange=28;
+    struct AmbientFx{int effect=-1;render::float3 pos;float scale=1;fx::FxHandle h;};
+    std::vector<AmbientFx> ambient;
+    void initAmbientFx(gfx::Device& device) {
+        const Json& list=map["ambientFx"];
+        if(!list.isArray()||list.size()==0)return;
+        ambientFx.setFileReader([this](const std::string& p,std::string& out){return platform::readContentFile(projectPrefix()+p,out);});
+        ambientFx.setQuality(fx::defaultQualityFor(device,platform::isTouchDevice()));
+        if(!ambientFx.init(&device)){std::fprintf(stderr,"ambientFx: %s\n",ambientFx.lastError().c_str());return;}
+        ambientRange=float(map["ambientFxRange"].toDouble(28));
+        for(const auto& e:list.items()){
+            AmbientFx a;a.effect=ambientFx.effect(e.getStr("effect",""));
+            const Json& p=e["pos"];
+            if(a.effect<0||!p.isArray()||p.size()!=3)continue;
+            a.pos={float(p[0].toDouble(0)),float(p[1].toDouble(0)),float(p[2].toDouble(0))};a.scale=float(e["scale"].toDouble(1));
+            ambient.push_back(a);
+        }
+        for(const auto& err:ambientFx.errors())std::fprintf(stderr,"ambientFx: %s\n",err.c_str());
+        std::fprintf(stderr,"ambientFx: %zu placed\n",ambient.size());
+        ambientFxOn=true;
+    }
+    void updateAmbientFx(const render::Camera& cam,float dt,int width,int height) {
+        if(!ambientFxOn)return;
+        const auto eye=cam.eye();const float on=ambientRange*ambientRange,off=(ambientRange+4)*(ambientRange+4);
+        for(auto& a:ambient){
+            const auto d=a.pos-eye;const float d2=d.x*d.x+d.y*d.y+d.z*d.z;
+            const bool playing=ambientFx.playing(a.h);
+            if(!playing&&d2<on)a.h=ambientFx.play(a.effect,a.pos,{0,1,0},a.scale);
+            else if(playing&&d2>off)ambientFx.stop(a.h);
+        }
+        ambientFx.setLightDir(renderer.lighting.sunDir);
+        ambientFx.setView(cam,renderer.viewProj(),width,height);
+        ambientFx.update(std::clamp(dt,0.0f,0.1f));
+    }
     // Map / game "postfx" (PRISMA, docs/prisma.md): tone curve, grade, vignette, bloom; quality by device.
     render::Prisma prisma;bool prismaOn=false;
     void initPostFx(gfx::Device& device) {
@@ -514,6 +576,7 @@ struct App {
         }
         // Data-declared entity effects (rules/map "spectraFx", inline
         // "spectraFx" on rules fps.weapons -> selector "weapon:<index>").
+        initAmbientFx(device);
         if(!fxScene.configureEntityEffects(rules,map,
                {{"weapon:",&rules["actor"]["weapons"],"id"}}))
             std::fprintf(stderr,"SpectraFX entity effects: %s\n",
@@ -521,7 +584,9 @@ struct App {
         if (const auto file=map.getStr("geometryScene"); !file.empty()) {
             auto reader=[&](const std::string& path,std::string& text){return platform::readContentFile(projectPrefix()+path,text);};
             std::string text;if(!reader(file,text))throw std::runtime_error("geometryScene: file not found: "+file);
+            const auto loadStart=std::chrono::steady_clock::now();
             staticGeometry.load(device,Json::parse(text),reader);
+            std::fprintf(stderr,"[load] geometryScene %.2f s\n",std::chrono::duration<double>(std::chrono::steady_clock::now()-loadStart).count());
         }
         if(map["roadNetwork"].isObject()) {   // the same spline roads as every other client (rules "roadTypes": cellMeters 1 on a metre map)
             roads.init(device,rules["roadTypes"],[this](const std::string& path,std::string& text){return platform::readContentFile(projectPrefix()+path,text);});
@@ -531,7 +596,9 @@ struct App {
         render::MeshBuilder builder;builder.color(render::rgba(255,255,255)).box({0,0.5f,0},{1,1,1});cube=builder.upload(device);
         loadAnimatedCharacter(device);
         lang.load([](const auto& path,auto& out){return platform::readContentFile(path,out);},"en",{"engine/assets/lang"});
+        const auto simStart=std::chrono::steady_clock::now();
         Simulation sim({1,config.tickRate,0},std::make_unique<game::GameCore>());sim.setup(rules,map);
+        std::fprintf(stderr,"[load] simulation setup %.2f s\n",std::chrono::duration<double>(std::chrono::steady_clock::now()-simStart).count());
         geometry=actor::host(sim).collision();
         rotatedBoxes.clear();
         for(const auto& b:map["colliders"].items())if(b.has("yaw"))rotatedBoxes.push_back({world::worldVector(b["center"],100000_fx),world::worldVector(b["half"],100000_fx),b["yaw"].fx()});
@@ -1311,6 +1378,8 @@ struct App {
         lightClock+=std::clamp(dt,0.0,0.1);
         addMapLights(origin);
         addLantern(cam,localEye);
+        addLampFlicker(localEye,origin);
+        updateAmbientFx(cam,float(std::clamp(dt,0.0,0.1)),device.framebufferWidth(),device.framebufferHeight());
         if(fxOriginReady)
             fxScene.prepareCpu(float(std::clamp(dt,0.0,0.1)),cam,renderer.viewProj(),
                                device.framebufferWidth(),device.framebufferHeight());
@@ -1517,6 +1586,7 @@ struct App {
         const bool post=prismaOn&&prisma.active();
         renderer.render(pass,post?&prisma:nullptr);
         if(fxOriginReady) fxScene.render(renderer.lighting,renderer.viewProj(),cam,&renderer);
+        if(ambientFxOn)ambientFx.renderScene(renderer,{renderer.lighting.fogColor,renderer.lighting.fogDensity});
         if(post)renderer.resolvePrisma();
         if(prismaOn)prisma.collectGpuRetirements();
         static const bool hideUi=std::getenv("AIVERSE_HIDE_UI")!=nullptr;   // clean look screenshots
@@ -1600,6 +1670,7 @@ struct App {
         if(!gpuLifetime || !gpuLifetime->lease().validFor(device))
             throw std::logic_error("FPS shutdown GPU device generation expired");
         horizonFrameTiming.detach(device);
+        if(ambientFxOn){ambientFx.shutdown();ambientFxOn=false;}
         fxScene.shutdown();
         characterScheduler.reset();
         characterEntities.clear();
