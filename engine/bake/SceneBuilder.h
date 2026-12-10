@@ -29,7 +29,8 @@ public:
     int unwrapped = 0;   // models that got generated lightmap UVs
 private:
     struct Loaded { std::unique_ptr<render::Model> model; std::vector<int> meshIndex; std::map<int, int> material; };
-    Loaded* load(const std::string& path, std::string& error);
+    // unwrap=false: an occluder-only model (addModel receive=false) keeps its missing UV2; no xatlas, no sidecar.
+    Loaded* load(const std::string& path, std::string& error, bool unwrap = true);
     int material(Loaded& l, const render::Material& m, int key);
     BakeScene& scene_;
     render::FileReader read_;

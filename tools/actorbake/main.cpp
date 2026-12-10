@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <string>
 #include "engine/actor/Project.h"
@@ -73,8 +74,17 @@ int main(int argc, char** argv) {
         if (!read(sceneFile, text)) throw std::runtime_error("geometryScene not found: " + sceneFile);
         const Json scene = Json::parse(text);
         constexpr float deg = .0174532925199433f;
+        std::set<std::string> excluded;
+        for (const auto& id : map["bakeExclude"].items()) excluded.insert(id.str());
+        // Map "bakeOccluders": ids of placements that shade the bake but receive no lightmap (detailed props: lit by
+        // the probes at runtime, which keeps the lightmap pages for the large surfaces).
+        std::set<std::string> occluders;
+        for (const auto& id : map["bakeOccluders"].items()) occluders.insert(id.str());
         std::map<std::string, std::unique_ptr<render::Model>> models;
         for (const auto& i : scene["instances"].items()) {
+            // Map "bakeExclude": ids of placements that can change at runtime (breakables): probe-lit, neither
+            // lightmap receivers nor occluders, so they leave no baked shadow once they are gone.
+            if (excluded.count(i.getStr("id"))) continue;
             const std::string file = i.getStr("model");
             auto& model = models[file];
             if (!model) {
@@ -89,6 +99,7 @@ int main(int argc, char** argv) {
             d.path = file;
             for (const auto& node : model->bindWorld) d.nodeWorld.push_back(world * node);
             d.still.assign(d.nodeWorld.size(), 1);
+            d.receive = !occluders.count(i.getStr("id"));
             in.draws.push_back(std::move(d));
         }
         const Json& lighting = map["lighting"];

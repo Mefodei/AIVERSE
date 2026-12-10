@@ -106,7 +106,7 @@ CapturedBakeResult runCapturedBake(const CapturedBake& in, const ReadFn& read,
     };
     std::set<std::string> failed;
     for (const auto& d : in.draws)
-        if (!failed.count(d.path) && !sb.addModel(d.path, d.nodeWorld, d.materials.empty() ? nullptr : &d.materials, true, 1, err, &d.still)) {
+        if (!failed.count(d.path) && !sb.addModel(d.path, d.nodeWorld, d.materials.empty() ? nullptr : &d.materials, d.receive, 1, err, &d.still)) {
             result.warnings += err + "\n";   // once per model
             failed.insert(d.path);
         }

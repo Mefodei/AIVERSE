@@ -20,6 +20,7 @@
 #include "engine/platform/ContentReader.h"
 #include "engine/render/Renderer3D.h"
 #include "engine/render/BakedLighting.h"
+#include "engine/render/Prisma.h"
 #include "engine/bake/LightmapData.h"
 #include "engine/fx/SpectraFxSceneHost.h"
 #include "engine/animation/MotionWeave.h"
@@ -66,7 +67,7 @@ namespace ein = aiverse::lib::gameplay::inputflow;
 namespace {
 render::float3 visual(Vec3 v){return {float(v.x.toDouble()),float(v.y.toDouble()),float(v.z.toDouble())};}
 struct App {
-    Json rules,map;actor::Config config;
+    Json rules,map,manifest;actor::Config config;
     Json hapticsBlock;   // game.json "haptics" (engine/platform/HapticsData.h)
     std::string mapFile;   // the map's file in the project: its baked lighting is "<map>.bake" next to it
     render::BakedLighting baked;
@@ -90,16 +91,54 @@ struct App {
         if(baked.upload(device,std::move(data)))renderer.setBakedLighting(&baked);
         std::fprintf(stderr,"baked lighting: %s\n",folder.c_str());
     }
+    double lightClock=0;   // presentation time for flicker (not simulation state)
+    static float flickerAt(double t,float seed){   // smooth irregular flame flicker in [-1, 1]
+        return float(0.55*std::sin(t*7.3+seed*12.9)+0.3*std::sin(t*13.1+seed*4.1)+0.15*std::sin(t*23.7+seed*7.7));
+    }
     void addMapLights(world::Cell origin) {
-        // Map "lights": [{"pos":[x,y,z],"color":[r,g,b],"radius":r,"intensity":i}] as realtime point lights.
-        // "bake": "baked" lights live only in the loaded lightmap / probes, as in the game client.
+        // Map "lights": [{"pos":[x,y,z],"color":[r,g,b],"radius":r,"intensity":i,"halo":size}] as realtime point lights.
+        // "bake": "baked" lights live only in the loaded lightmap / probes, as in the game client; their flame
+        // keeps a flickering glow sprite ("halo", world size) so a baked lamp still reads as a light source.
+        int index=0;
         for(const auto& l:map["lights"].items()){
-            if(renderer.bakedLighting()&&l.getStr("bake","mixed")=="baked")continue;
             const auto p=visual(world::relativeTo(world::worldVector(l["pos"],100000_fx),origin,32));
             const Json& c=l["color"];
             const render::float3 color=c.isArray()&&c.size()==3?render::float3{float(c[0].toDouble(1)),float(c[1].toDouble(1)),float(c[2].toDouble(1))}:render::float3{1,0.6f,0.3f};
-            renderer.lights.add(p,float(l["radius"].toDouble(8)),color,float(l["intensity"].toDouble(1)));
+            const float halo=float(l["halo"].toDouble(0));
+            ++index;
+            if(renderer.bakedLighting()&&l.getStr("bake","mixed")=="baked"){
+                if(halo>0)renderer.lights.addHalo(p,halo*(1.0f+0.08f*flickerAt(lightClock,float(index))),color,0.85f);
+                continue;
+            }
+            render::PointLight light{p,float(l["radius"].toDouble(8)),color,float(l["intensity"].toDouble(1))};
+            light.halo=halo;light.key=uint32_t(index);
+            renderer.lights.add(light);
         }
+    }
+    // Map "lantern": the player's carried lamp, the one dynamic light of a lit raid (Art Bible D, item 9):
+    // {"color":[r,g,b],"radius":m,"intensity":i,"offset":[right,up,forward],"flicker":0..1}.
+    void addLantern(const render::Camera& cam,render::float3 eye) {
+        const Json& l=map["lantern"];
+        if(!l.isObject())return;
+        auto vec=[&](const char* key,render::float3 v){const Json& a=l[key];return a.isArray()&&a.size()==3?render::float3{float(a[0].toDouble(v.x)),float(a[1].toDouble(v.y)),float(a[2].toDouble(v.z))}:v;};
+        const render::float3 forward=render::normalize(cam.target-cam.eye());
+        const render::float3 right=render::normalize(render::float3{forward.z,0,-forward.x});
+        const auto o=vec("offset",{-0.3f,-0.25f,0.45f});
+        render::PointLight light{eye+right*(-o.x)+render::float3{0,o.y,0}+render::float3{forward.x,0,forward.z}*o.z,
+            float(l["radius"].toDouble(6)),vec("color",{1,0.7f,0.36f}),float(l["intensity"].toDouble(1.5))};
+        light.intensity*=1.0f+float(l["flicker"].toDouble(0))*flickerAt(lightClock,0.37f);
+        light.key=0x4c414e54u;light.rank=100;light.priority=100;   // keeps its per-pixel slot
+        renderer.lights.add(light);
+    }
+    // Map / game "postfx" (PRISMA, docs/prisma.md): tone curve, grade, vignette, bloom; quality by device.
+    render::Prisma prisma;bool prismaOn=false;
+    void initPostFx(gfx::Device& device) {
+        if(!manifest.has("postfx")&&!map.has("postfx"))return;
+        if(!prisma.init(device)){std::fprintf(stderr,"postfx: PRISMA init failed\n");return;}
+        std::vector<std::string> issues;prisma.configure(manifest["postfx"],map["postfx"],&issues);
+        for(const auto& i:issues)std::fprintf(stderr,"[prisma] %s\n",i.c_str());
+        prisma.setQuality(render::Prisma::defaultQualityFor(device,platform::isTouchDevice()));
+        prismaOn=true;
     }
     std::unique_ptr<net::authority::Server> server;
     std::unique_ptr<net::authority::Client> client;
@@ -460,7 +499,12 @@ struct App {
         chase=render::cameraChaseFrom(cameraBlock("chase"));
         shoulder=render::CameraShoulder::from(cameraBlock("shoulder"));
         renderer.init(device);renderer.setShadowQuality(render::ShadowQuality::Low);
+        // Map "lighting.shadows": "off" for sunless interiors whose shadows are baked (saves the sun shadow pass).
+        if(const std::string q=map["lighting"].getStr("shadows","");!q.empty()){
+            renderer.setShadowQuality(q=="off"?render::ShadowQuality::Off:q=="medium"?render::ShadowQuality::Medium:
+                                      q=="high"?render::ShadowQuality::High:render::ShadowQuality::Low);}
         loadMapLighting(device);
+        initPostFx(device);
         if(!fxScene.init(device,
              [this](const std::string& p,std::string& out) {
                  return platform::readContentFile(projectPrefix()+p,out);
@@ -1103,6 +1147,29 @@ struct App {
                     if(dist>0.5f&&dist<best){best=dist;look.yaw=std::atan2(d.x,d.z)/6.28318530718f;if(look.yaw<0)look.yaw+=1;look.pitch=-0.01f;}
                 }
             }
+            // Testing (walkthroughs): AIVERSE_ACTOR_ROUTE="x,z;x,z;..." walks the local actor through map waypoints
+            // with ordinary move/look commands (the simulation decides collision, steps and falls) and logs
+            // "actor-route" lines: position once per second, each reached waypoint, "stuck" and "done".
+            if(static const char* routeEnv=std::getenv("AIVERSE_ACTOR_ROUTE");routeEnv&&*routeEnv){
+                static std::vector<std::pair<float,float>> route;static size_t next=0;static int ticks=0,stuckTicks=0;
+                static float lastX=0,lastZ=0;static bool parsed=false,done=false;
+                if(!parsed){parsed=true;float x,z;const char* c=routeEnv;int n=0;
+                    while(std::sscanf(c,"%f,%f%n",&x,&z,&n)==2){route.push_back({x,z});c+=n;if(*c==';')++c;else break;}}
+                const auto& self=client->predicted();const auto at=visual(self.pos);
+                if(!done&&next<route.size()){
+                    const float dx=route[next].first-at.x,dz=route[next].second-at.z,dist=std::sqrt(dx*dx+dz*dz);
+                    if(dist<0.6f){std::fprintf(stderr,"actor-route waypoint %zu reached at %.2f %.2f %.2f\n",next,at.x,at.y,at.z);++next;}
+                    else{look.yaw=std::atan2(dx,dz)/6.28318530718f;if(look.yaw<0)look.yaw+=1;look.pitch=0;
+                        input.forward=1000;input.right=0;}
+                    if(++ticks%config.tickRate==0){
+                        const float moved=std::hypot(at.x-lastX,at.z-lastZ);lastX=at.x;lastZ=at.z;
+                        std::fprintf(stderr,"actor-route pos %.2f %.2f %.2f -> wp %zu (%.1f m)\n",at.x,at.y,at.z,next,dist);
+                        stuckTicks=moved<0.3f?stuckTicks+1:0;
+                        if(stuckTicks>=4){std::fprintf(stderr,"actor-route stuck at %.2f %.2f %.2f before wp %zu\n",at.x,at.y,at.z,next);done=true;}
+                    }
+                }else if(!done){done=true;std::fprintf(stderr,"actor-route done at %.2f %.2f %.2f\n",at.x,at.y,at.z);}
+                if(done){input.forward=0;input.right=0;}
+            }
             input.yaw=fromQ16(int64_t(look.yaw*65536));input.pitch=fromQ16(int64_t(look.pitch*65536));
             if(client->submit(input)){
                 fireQueued=jumpQueued=false;
@@ -1172,6 +1239,12 @@ struct App {
         Vec3 eye=actor.pos+Vec3{{},actor::stanceHeight(actor,config.motor)-Real::fromRatio(1,10),{}};
         auto localEye=visual(world::relativeTo(eye,origin,32));
         auto cameraLook=look;cameraLook.pitch+=float(actor.recoil.toDouble());
+        // AIVERSE_ACTOR_POSE="x,y,z,yawDeg,pitchDeg": presentation-only camera for reproducible look screenshots
+        // (absolute map metres; floatingOrigin false). Simulation and input are unchanged.
+        if(static const char* pose=std::getenv("AIVERSE_ACTOR_POSE");pose&&*pose){
+            float v[5]{};if(std::sscanf(pose,"%f,%f,%f,%f,%f",&v[0],&v[1],&v[2],&v[3],&v[4])==5){
+                localEye={v[0],v[1],v[2]};cameraLook.yaw=std::fmod(v[3]/360.0f+1.0f,1.0f);cameraLook.pitch=v[4]/360.0f;}
+        }
         auto cam=cameraLook.camera(localEye);
         bool showLocalBody=false;
         if(actor.life!=shoulderLife || actor.vehicle || actor.health<=0)shoulder.reset();
@@ -1235,7 +1308,9 @@ struct App {
         if(fxOriginReady) fxScene.prepareGpu(float(std::clamp(dt,0.0,0.1)),cam);
         genericSceneView.beginScene(renderer,cam,
             device.framebufferWidth(),device.framebufferHeight());
+        lightClock+=std::clamp(dt,0.0,0.1);
         addMapLights(origin);
+        addLantern(cam,localEye);
         if(fxOriginReady)
             fxScene.prepareCpu(float(std::clamp(dt,0.0,0.1)),cam,renderer.viewProj(),
                                device.framebufferWidth(),device.framebufferHeight());
@@ -1437,9 +1512,15 @@ struct App {
         actor::view::drawZoneWall(renderer,cube,client->snapshot().lastStanding,actor.pos,origin,visual);
         for(const auto& c:client->snapshot().lastStanding.crates)box(c,{1.2f,1.2f,1.2f},{0.95f,0.6f,0.1f,1});
         genericSceneView.submitPackets(renderer,worldPackets);
-        gfx::PassDesc pass;pass.clearColor[0]=0.2f;pass.clearColor[1]=0.28f;pass.clearColor[2]=0.36f;renderer.render(pass);
+        gfx::PassDesc pass;pass.clearColor[0]=0.2f;pass.clearColor[1]=0.28f;pass.clearColor[2]=0.36f;
+        if(map["lighting"].isObject()){const auto f=renderer.lighting.fogColor;pass.clearColor[0]=f.x;pass.clearColor[1]=f.y;pass.clearColor[2]=f.z;}   // indoor maps: the void is the fog
+        const bool post=prismaOn&&prisma.active();
+        renderer.render(pass,post?&prisma:nullptr);
         if(fxOriginReady) fxScene.render(renderer.lighting,renderer.viewProj(),cam,&renderer);
-        ImGui::SetNextWindowPos({16,16});ImGui::SetNextWindowBgAlpha(0.65f);
+        if(post)renderer.resolvePrisma();
+        if(prismaOn)prisma.collectGpuRetirements();
+        static const bool hideUi=std::getenv("AIVERSE_HIDE_UI")!=nullptr;   // clean look screenshots
+        ImGui::SetNextWindowPos(hideUi?ImVec2{-4000,-4000}:ImVec2{16,16});ImGui::SetNextWindowBgAlpha(0.65f);
         ImGui::Begin("##fps",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_AlwaysAutoResize|ImGuiWindowFlags_NoInputs);
         auto text=lang.tr("actor.status",i18n::Args().num("health",actor.health).num("ammo",actor.ammo).num("reserve",actor.reserve).num("tick",client->snapshot().tick));
         if(!client->snapshot().race.enabled)ImGui::TextUnformatted(text.c_str());   // a race shows its own HUD (engine/ui/RaceHud.h), no weapons
@@ -1539,6 +1620,7 @@ struct App {
         if(hasRoads)roads.shutdown(device);
         platform::setPointerLock(false);
         renderer.setBakedLighting(nullptr);baked.release();
+        if(prismaOn){prisma.shutdown();prismaOn=false;}
         audio.shutdown();gui.shutdown();renderer.shutdown();
         device.destroyBuffer(cube.vb);
         device.destroyBuffer(cube.ib);
@@ -1552,6 +1634,7 @@ void configureProject(App& app,const std::string& project,const actor::Project& 
     app.projectRoot=project;
     app.contentReader=platform::makeContentReader(project);
     app.rules=data.rules;
+    app.manifest=data.manifest;
     app.mapFile=data.mapFile;
     app.map=data.map;
     app.config=actor::readConfig(app.rules);

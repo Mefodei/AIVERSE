@@ -10,6 +10,7 @@ struct CapturedBake {
         std::vector<mat4> nodeWorld;
         std::vector<render::Material> materials;
         std::vector<uint8_t> still;
+        bool receive = true;   // false: occluder only (casts baked shadow and bounce, lit by probes at runtime)
     };
     std::vector<Draw> draws;
     // Pure CPU factory. Do not capture a live editor, device or model pointers.

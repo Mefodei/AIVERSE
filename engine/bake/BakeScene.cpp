@@ -106,7 +106,7 @@ bool settingsFromJson(const std::string& text, BakeSettings& s, std::string& err
 
 // ---------------------------------------------------------------- scene builder
 
-SceneBuilder::Loaded* SceneBuilder::load(const std::string& path, std::string& error) {
+SceneBuilder::Loaded* SceneBuilder::load(const std::string& path, std::string& error, bool unwrap) {
     if (auto it = models_.find(path); it != models_.end()) return it->second.model ? &it->second : nullptr;
     Loaded& l = models_[path];
     try {
@@ -132,7 +132,7 @@ SceneBuilder::Loaded* SceneBuilder::load(const std::string& path, std::string& e
     }
     render::Model& m = *l.model;
     std::string sidecar, err;
-    const int n = unwrapLightmapUvs(m, tpu_, 2, sidecar, err);
+    const int n = unwrap ? unwrapLightmapUvs(m, tpu_, 2, sidecar, err) : 0;
     if (n < 0) warnings.push_back(err);
     if (n > 0) {
         ++unwrapped;
@@ -199,7 +199,7 @@ int SceneBuilder::material(Loaded& l, const render::Material& mt, int) {
 
 bool SceneBuilder::addModel(const std::string& path, const std::vector<mat4>& nodeWorld, const std::vector<render::Material>* overrides,
                             bool receive, float scale, std::string& error, const std::vector<uint8_t>* nodeMask) {
-    Loaded* l = load(path, error);
+    Loaded* l = load(path, error, receive);
     if (!l) return false;
     const render::Model& m = *l->model;
     const auto& mats = overrides && overrides->size() >= m.materials.size() ? *overrides : m.materials;
