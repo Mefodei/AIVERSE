@@ -1498,7 +1498,10 @@ struct App {
         if(raidView){
             std::vector<dungeonrealm::RaidLight> raidLights;raidView->lights(raidLights,raidAlpha,localEye);
             uint32_t key=0x52414400u;
-            for(const auto& l:raidLights){render::PointLight light{l.pos,l.radius,l.color,l.intensity};light.key=++key;light.rank=l.intensity;renderer.lights.add(light);}
+            for(const auto& l:raidLights){
+                if(l.halo>0)renderer.lights.addHalo(l.pos,l.halo,l.color,l.haloAlpha);
+                if(l.intensity<=0)continue;
+                render::PointLight light{l.pos,l.radius,l.color,l.intensity};light.key=++key;light.rank=l.intensity;renderer.lights.add(light);}
         }
 #endif
         updateAmbientFx(cam,float(std::clamp(dt,0.0,0.1)),device.framebufferWidth(),device.framebufferHeight());
