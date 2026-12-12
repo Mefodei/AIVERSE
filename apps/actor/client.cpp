@@ -190,7 +190,8 @@ struct App {
     std::vector<AmbientFx> ambient;
     void initAmbientFx(gfx::Device& device) {
         const Json& list=map["ambientFx"];
-        if(!list.isArray()||list.size()==0)return;
+        // the raid view plays its effects (bolts, hits, auras) on the same system, with or without lamps
+        if((!list.isArray()||list.size()==0)&&!map["raid"].isObject())return;
         ambientFx.setFileReader([this](const std::string& p,std::string& out){return platform::readContentFile(projectPrefix()+p,out);});
         ambientFx.setQuality(fx::defaultQualityFor(device,platform::isTouchDevice()));
         if(!ambientFx.init(&device)){std::fprintf(stderr,"ambientFx: %s\n",ambientFx.lastError().c_str());return;}
@@ -206,6 +207,30 @@ struct App {
         std::fprintf(stderr,"ambientFx: %zu placed\n",ambient.size());
         ambientFxOn=true;
     }
+#ifdef DUNGEONREALM_RAID_VIEW
+    // The raid view's effects of this frame (stage 2): one-shots, and loops kept under the view's key to move or stop.
+    std::map<std::string,int> raidFxIds;std::map<uint64_t,fx::FxHandle> raidFxLive;
+    void raidEffects() {
+        std::vector<dungeonrealm::RaidFx> list;raidView->effects(list);
+        if(!ambientFxOn)return;
+        static const bool log=std::getenv("AIVERSE_RAID_FX_LOG")!=nullptr;
+        for(const auto& f:list){
+            if(f.op==dungeonrealm::RaidFx::Play){
+                auto id=raidFxIds.find(f.effect);
+                if(id==raidFxIds.end()){id=raidFxIds.emplace(f.effect,ambientFx.effect(f.effect)).first;
+                    for(const auto& err:ambientFx.errors())std::fprintf(stderr,"raid fx %s: %s\n",f.effect.c_str(),err.c_str());
+                    ambientFx.clearErrors();}
+                if(id->second<0)continue;
+                const auto h=ambientFx.play(id->second,f.pos,f.dir,f.scale);
+                if(f.key)raidFxLive[f.key]=h;
+                if(log)std::fprintf(stderr,"raid-fx play %s at %.2f %.2f %.2f\n",f.effect.c_str(),f.pos.x,f.pos.y,f.pos.z);
+            } else if(auto it=raidFxLive.find(f.key);it!=raidFxLive.end()){
+                if(f.op==dungeonrealm::RaidFx::Move)ambientFx.move(it->second,f.pos,f.dir);
+                else {ambientFx.stop(it->second);raidFxLive.erase(it);}
+            }
+        }
+    }
+#endif
     void updateAmbientFx(const render::Camera& cam,float dt,int width,int height) {
         if(!ambientFxOn)return;
         const auto eye=cam.eye();const float on=ambientRange*ambientRange,off=(ambientRange+4)*(ambientRange+4);
@@ -1537,7 +1562,15 @@ struct App {
                         const float dx=other.x-eye.x,dz=other.z-eye.z,d=std::hypot(dx,dz);
                         if(seen!=otherId){seen=otherId;std::fprintf(stderr,"raid-meet sees raider %d at %.2f %.2f, %.1f m\n",otherId,other.x,other.z,d);}
                         if(++meetLog%40==0)std::fprintf(stderr,"raid-meet at %.2f %.2f raider %d at %.2f %.2f dist %.2f tick %d\n",eye.x,eye.z,otherId,other.x,other.z,d,raidView->hud().tick);
-                        if(d>2.5f&&raidView->steer(eye,other,heading)){
+                        // AIVERSE_RAID_MEET=fight: at the stop distance (AIVERSE_RAID_MEET_RANGE, 2.5 m) swing every 1.5 s and
+                        // cast skill 1..3 in turn every 4 s (the stage 2 check: run, swing, bolt and hit seen by the other)
+                        static const bool fight=std::string(std::getenv("AIVERSE_RAID_MEET"))=="fight";
+                        static const float stopAt=std::getenv("AIVERSE_RAID_MEET_RANGE")?float(std::atof(std::getenv("AIVERSE_RAID_MEET_RANGE"))):2.5f;
+                        const int tick=raidView->hud().tick;
+                        if(fight&&d<=stopAt+.3f){static int lastTick=-1,turn=0;
+                            if(tick!=lastTick){lastTick=tick;
+                                if(tick%80==40){in.skillSlot=turn%3+1;in.skill=true;++turn;}else if(tick%30==0)in.attack=true;}}
+                        if(d>stopAt&&raidView->steer(eye,other,heading)){
                             static float lastX=0,lastZ=0;static int still=0,sidestep=0;
                             still=std::hypot(eye.x-lastX,eye.z-lastZ)<0.02f?still+1:0;lastX=eye.x;lastZ=eye.z;
                             if(still>8){sidestep=10;still=0;}
@@ -1666,7 +1699,11 @@ struct App {
                 localEye={v[0],v[1],v[2]};cameraLook.yaw=std::fmod(v[3]/360.0f+1.0f,1.0f);cameraLook.pitch=v[4]/360.0f;}
         }
 #ifdef DUNGEONREALM_RAID_VIEW
-        if(raidView&&!std::getenv("AIVERSE_ACTOR_POSE")){render::float3 raidEye;float heading=0;if(raidView->heroEye(raidAlpha,raidEye,heading))localEye=raidEye;}
+        if(raidView&&!std::getenv("AIVERSE_ACTOR_POSE")){render::float3 raidEye;float heading=0;if(raidView->heroEye(raidAlpha,raidEye,heading))localEye=raidEye;
+            // fallen: the view's death camera over the body (no first-person look)
+            float deadYaw=0,deadPitch=0;
+            if(raidView->deathView(raidAlpha,raidEye,deadYaw,deadPitch)){localEye=raidEye;
+                cameraLook.yaw=std::fmod(deadYaw/6.28318530718f+1.0f,1.0f);cameraLook.pitch=deadPitch/6.28318530718f;}}
 #endif
         auto cam=cameraLook.camera(localEye);
         bool showLocalBody=false;
@@ -1883,6 +1920,7 @@ struct App {
 #ifdef DUNGEONREALM_RAID_VIEW
         if(raidView){
             raidView->animate(raidLeft||(raidHud&&raidHud->pauses()&&raidView->local())?0.0:dt,raidAlpha,localEye);
+            raidEffects();
             raidView->submit(remotePackets,raidAlpha,localEye);
             if(!std::getenv("AIVERSE_ACTOR_POSE"))
             {
@@ -2043,6 +2081,13 @@ struct App {
 #endif
                 raidHud->layout(*raidUi,device.framebufferWidth(),device.framebufferHeight());
                 if(raidHud->phone()){float sx=0,sy=0;if(touchMove.active())touchMove.value(sx,sy);raidHud->setStick(touchMove.active(),sx,sy);}
+                {const render::mat4 vp=renderer.viewProj();
+                 raidHud->setProjector([vp](render::float3 p,float& u,float& v){
+                    const float x=vp.at(0,0)*p.x+vp.at(0,1)*p.y+vp.at(0,2)*p.z+vp.at(0,3);
+                    const float y=vp.at(1,0)*p.x+vp.at(1,1)*p.y+vp.at(1,2)*p.z+vp.at(1,3);
+                    const float w=vp.at(3,0)*p.x+vp.at(3,1)*p.y+vp.at(3,2)*p.z+vp.at(3,3);
+                    if(w<.05f)return false;
+                    u=x/w*.5f+.5f;v=.5f-y/w*.5f;return true;});}
                 raidHud->update(raidView->hud(),dt);
                 const auto hudFilled=std::chrono::steady_clock::now();
                 raidUi->update();
