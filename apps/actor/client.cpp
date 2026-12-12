@@ -48,6 +48,8 @@
 #include "engine/view/game/TopDownControls.h"   // game::VirtualStick: touch movement
 #ifdef DUNGEONREALM_RAID_VIEW
 #include "RaidView.h"   // DungeonRealm raid presentation (game checkout client/, engine-migration stage 2)
+#include "RaidHudUi.h"  // its HUD on RmlUi (stage 4): ui/hud.rml of the project
+#include "engine/ui/UiLayer.h"
 #endif
 #include <fstream>
 #include <unordered_map>
@@ -368,6 +370,36 @@ struct App {
     std::unique_ptr<dungeonrealm::RaidView> raidView;
     double raidAccumulated=0;float raidAlpha=0;
     bool raidAttackQueued=false,raidInteractQueued=false,raidSkillQueued=false;
+    // Stage 4: the raid HUD is an RmlUi document over the 3D view; on a touch device it also lays out the
+    // touch controls, which are hit-tested here against the document's boxes (RaidHudUi::touchButton).
+    std::unique_ptr<ui::UiLayer> raidUi;
+    std::unique_ptr<dungeonrealm::RaidHudUi> raidHud;
+    int raidSkillSlot=0;bool raidTechniqueQueued=false,raidSwapQueued=false,raidTouchBlock=false;
+    int64_t raidBlockFinger=-1;
+    bool raidTouch(const platform::Event& e) {
+        using E=platform::EventType;
+        if(!raidHud||!raidHud->phone())return false;
+        // touch points are logical; the document works in framebuffer pixels
+        const float sx=float(platform::framebufferWidth())/std::max(1.f,float(platform::windowWidth()));
+        const float sy=float(platform::framebufferHeight())/std::max(1.f,float(platform::windowHeight()));
+        auto hit=[&](const char* name){float x=0,y=0,r=0;
+            return raidHud->touchButton(name,x,y,r)&&(e.x*sx-x)*(e.x*sx-x)+(e.y*sy-y)*(e.y*sy-y)<=r*r*1.1f;};
+        if(e.type==E::TouchBegin) {
+            if(hit("attack")){attackFinger=e.touchId;touchAttack=true;raidAttackQueued=true;raidHud->setPressed("attack",true);return true;}
+            if(hit("block")){raidBlockFinger=e.touchId;raidTouchBlock=true;raidHud->setPressed("block",true);return true;}
+            if(hit("skill1")){raidSkillSlot=1;return true;}
+            if(hit("skill2")){raidSkillSlot=2;return true;}
+            if(hit("skill3")){raidSkillSlot=3;return true;}
+            if(hit("technique")){raidTechniqueQueued=true;return true;}
+            if(hit("swap")){raidSwapQueued=true;return true;}
+            if(hit("use")){raidInteractQueued=true;return true;}
+            if(hit("menu"))return true;   // the pause menu comes with the rest of stage 4
+        }else if(e.type==E::TouchEnd||e.type==E::TouchCancel) {
+            if(e.touchId==attackFinger){attackFinger=-1;touchAttack=false;raidHud->setPressed("attack",false);return true;}
+            if(e.touchId==raidBlockFinger){raidBlockFinger=-1;raidTouchBlock=false;raidHud->setPressed("block",false);return true;}
+        }
+        return false;
+    }
 #endif
     std::filesystem::file_time_type characterGraphStamp{};
     bool characterGraphHasStamp=false;
@@ -403,6 +435,14 @@ struct App {
     void touchEvent(const platform::Event& e) {
         using E=platform::EventType;
         const float w=float(platform::windowWidth()),h=float(platform::windowHeight());
+#ifdef DUNGEONREALM_RAID_VIEW
+        if(raidTouch(e))return;
+        if(raidHud&&raidHud->phone()&&e.type==E::TouchBegin) {   // the raid has its own buttons: no jump, no old attack
+            if(touchMove.begin(e.touchId,e.x,e.y,w,h))return;
+            if(lookFinger==-1&&e.x>=w*0.4f){lookFinger=e.touchId;lookX=e.x;lookY=e.y;}
+            return;
+        }
+#endif
         if(e.type==E::TouchBegin) {
             if(inside(attackButton(),e.x,e.y)){attackFinger=e.touchId;touchAttack=true;fireQueued=true;return;}
             if(inside(jumpButton(),e.x,e.y)){jumpQueued=true;return;}
@@ -634,6 +674,18 @@ struct App {
                 [](const std::string& path,std::string& text){return platform::readContentFile(path,text);});
             std::fprintf(stderr,"[load] raid view %s %.2f s\n",raidView?"on":"off",
                 std::chrono::duration<double>(std::chrono::steady_clock::now()-raidStart).count());
+            const char* hudEnv=std::getenv("AIVERSE_RAID_HUD");   // "off": no HUD at all (frame-time baseline)
+            if(raidView&&!(hudEnv&&std::string(hudEnv)=="off")){
+                // engine/... stays an engine path; everything else is the project's (ui/hud.rml, fonts/ui.ttf)
+                const std::string prefix=projectPrefix();
+                auto read=[prefix](const std::string& path,std::string& out){
+                    return path.rfind("engine/",0)==0?platform::readContentFile(path,out):platform::readContentFile(prefix+path,out);};
+                raidUi=std::make_unique<ui::UiLayer>();
+                raidHud=std::make_unique<dungeonrealm::RaidHudUi>();
+                const bool phone=platform::isTouchDevice()||std::getenv("AIVERSE_RAID_PHONE_HUD")!=nullptr;
+                if(!raidUi->init(device,"fonts/ui.ttf",read)||!raidHud->init(*raidUi,phone,read)){
+                    std::fprintf(stderr,"raid hud off\n");raidHud.reset();if(raidUi)raidUi->shutdown();raidUi.reset();}
+            }
         }
 #endif
         lang.load([](const auto& path,auto& out){return platform::readContentFile(path,out);},"en",{"engine/assets/lang"});
@@ -1083,6 +1135,13 @@ struct App {
         gui.handleEvent(e);
         if(e.type==E::TouchBegin||e.type==E::TouchMove||e.type==E::TouchEnd||e.type==E::TouchCancel){touchMode=true;touchEvent(e);return;}
         if(e.type==E::FocusLost){touchMove.cancel();lookFinger=attackFinger=-1;touchAttack=false;}
+#ifdef DUNGEONREALM_RAID_VIEW
+        // raid skills: Q R C (class skills), V (technique), 1 (swap weapons), as the JS client and the HUD keys
+        if(raidView&&e.type==E::KeyDown&&!e.repeat&&platform::pointerLocked()&&!settingsOpen){
+            if(e.key==K::Q)raidSkillSlot=1;else if(e.key==K::R)raidSkillSlot=2;else if(e.key==K::C)raidSkillSlot=3;
+            else if(e.key==K::V)raidTechniqueQueued=true;else if(e.key==K::Num1)raidSwapQueued=true;
+        }
+#endif
         if(e.type==E::KeyDown&&e.key==K::F10&&!e.repeat){
             settingsOpen=!settingsOpen;
             rebindMapping=0;
@@ -1123,7 +1182,7 @@ struct App {
     }
     // Spike measurements: every 2 s one "spike-perf" line (stderr / logcat): frame time from the frame interval,
     // GL draw calls and triangles per frame (all passes), model triangles of the main view, GPU time when available.
-    struct SpikePerf{double time=0,maxDt=0;int frames=0;uint64_t draws=0,tris=0;double gpu=0;} spikePerf;
+    struct SpikePerf{double time=0,maxDt=0;int frames=0;uint64_t draws=0,tris=0;double gpu=0,hudMs=0,hudFillMs=0,hudUpdateMs=0;uint64_t hudDraws=0;} spikePerf;
     void spikeMeasure(gfx::Device& device,double dt){
         static uint64_t lastDraws=0,lastTris=0;
         uint64_t draws=0,tris=0;
@@ -1137,6 +1196,7 @@ struct App {
             (unsigned long long)renderer.modelStats().triangles,device.framebufferWidth(),device.framebufferHeight(),renderer.bakedLighting()?1:0);
 #ifdef DUNGEONREALM_RAID_VIEW
         if(raidView)std::fprintf(stderr,"spike-perf skinned %zu\n",raidView->skinnedDraws());
+        if(raidHud)std::fprintf(stderr,"spike-perf hud cpu %.3f ms (fill %.3f, rml update %.3f) draws/frame %.0f\n",p.hudMs/p.frames,p.hudFillMs/p.frames,p.hudUpdateMs/p.frames,double(p.hudDraws)/p.frames);
 #endif
         p=SpikePerf{};
     }
@@ -1307,9 +1367,10 @@ struct App {
                     in.forward=move?std::clamp(move->value.y,-1.0f,1.0f):0.f;
                     in.strafe=move?-std::clamp(move->value.x,-1.0f,1.0f):0.f;
                     if(touchMove.active()){float sx=0,sy=0;touchMove.value(sx,sy);in.forward=-sy;in.strafe=-sx;}
-                    in.block=held("Block")||aimHeld;
+                    in.block=held("Block")||aimHeld||raidTouchBlock;
                     in.attack=raidAttackQueued||fireHeld||touchAttack||held("Melee");
                     in.interact=raidInteractQueued;in.skill=raidSkillQueued;
+                    in.skillSlot=raidSkillSlot;in.technique=raidTechniqueQueued;in.swap=raidSwapQueued;
                 }
                 // Same reproducible test drivers as the actor path, in raid coordinates.
                 in.yaw=look.yaw*6.28318530718f;in.pitch=look.pitch*6.28318530718f;
@@ -1349,10 +1410,70 @@ struct App {
                             if(sidestep>0){--sidestep;in.strafe=-1;}
                             in.yaw=heading;in.forward=1;look.yaw=heading/6.28318530718f;if(look.yaw<0)look.yaw+=1;look.pitch=-0.02f;in.pitch=look.pitch*6.28318530718f;
                         }else in.attack=true;}}
+                // AIVERSE_RAID_MEET=1: walk the tile grid to the nearest other raider (another client in the same
+                // network raid), stop 2.5 m short and face it. Logs "raid-meet ..." lines: the joint-raid check of stage 3.
+                if(std::getenv("AIVERSE_RAID_MEET")){render::float3 eye,other;float heading=0;int otherId=0;static int meetLog=0,seen=-1;
+                    if(raidView->heroEye(1,eye,heading)&&raidView->nearestPlayer(eye,other,otherId)){
+                        const float dx=other.x-eye.x,dz=other.z-eye.z,d=std::hypot(dx,dz);
+                        if(seen!=otherId){seen=otherId;std::fprintf(stderr,"raid-meet sees raider %d at %.2f %.2f, %.1f m\n",otherId,other.x,other.z,d);}
+                        if(++meetLog%40==0)std::fprintf(stderr,"raid-meet at %.2f %.2f raider %d at %.2f %.2f dist %.2f tick %d\n",eye.x,eye.z,otherId,other.x,other.z,d,raidView->hud().tick);
+                        if(d>2.5f&&raidView->steer(eye,other,heading)){
+                            static float lastX=0,lastZ=0;static int still=0,sidestep=0;
+                            still=std::hypot(eye.x-lastX,eye.z-lastZ)<0.02f?still+1:0;lastX=eye.x;lastZ=eye.z;
+                            if(still>8){sidestep=10;still=0;}
+                            if(sidestep>0){--sidestep;in.strafe=-1;}
+                            in.yaw=heading;in.forward=1;look.yaw=heading/6.28318530718f;if(look.yaw<0)look.yaw+=1;look.pitch=-0.02f;in.pitch=look.pitch*6.28318530718f;
+                        }else{in.yaw=std::atan2(dx,dz);look.yaw=in.yaw/6.28318530718f;if(look.yaw<0)look.yaw+=1;look.pitch=0;in.pitch=0;}
+                    }else if(++meetLog%100==0)std::fprintf(stderr,"raid-meet no other raider tick %d\n",raidView->hud().tick);}
+                // AIVERSE_RAID_EXTRACT=<lift|hatch>[,loot]: walk the tile grid (to the nearest loot first with ",loot",
+                // picking it up), then to that exit and use it until the raid reports the hero extracted. Swings at a
+                // foe in reach on the way. Logs "raid-extract ..." lines: the playthrough check of stage 3.
+                if(static const char* exitEnv=std::getenv("AIVERSE_RAID_EXTRACT");exitEnv&&*exitEnv){
+                    static std::string target;static int phase=-1,pause=0,bagBefore=0,logEvery=0;static std::string lastMessage;
+                    const auto hud=raidView->hud();
+                    if(phase<0){const std::string spec=exitEnv;target=spec.substr(0,spec.find(','));
+                        phase=spec.find(",loot")!=std::string::npos?0:1;bagBefore=hud.bag;
+                        std::fprintf(stderr,"raid-extract start exit %s loot %d tick %d\n",target.c_str(),phase==0,hud.tick);}
+                    render::float3 eye,goal,foe;float heading=0;
+                    if(phase<2&&(hud.status=="extracted"||!hud.alive)){
+                        std::fprintf(stderr,"raid-extract done status %s exit %s bag %d tick %d\n",hud.status.c_str(),hud.exit.c_str(),hud.bag,hud.tick);phase=2;}
+                    if(hud.message!=lastMessage){lastMessage=hud.message;if(!hud.message.empty())std::fprintf(stderr,"raid-extract message \"%s\" tick %d\n",hud.message.c_str(),hud.tick);}
+                    if(phase<2&&raidView->heroEye(1,eye,heading)){
+                        if(phase==0&&(!raidView->nearestLoot(eye,goal)||std::hypot(goal.x-eye.x,goal.z-eye.z)>40.f)){
+                            std::fprintf(stderr,"raid-extract no loot near, to the exit\n");phase=1;}
+                        if(phase==0&&hud.bag>bagBefore){std::fprintf(stderr,"raid-extract picked up, bag %d tick %d\n",hud.bag,hud.tick);phase=1;}
+                        if(phase==0)raidView->nearestLoot(eye,goal);
+                        if(phase==1&&!raidView->exitPoint(target,goal)){std::fprintf(stderr,"raid-extract no exit %s\n",target.c_str());phase=2;}
+                        if(phase<2){
+                            const float d=std::hypot(goal.x-eye.x,goal.z-eye.z);
+                            if(++logEvery%40==0)std::fprintf(stderr,"raid-extract at %.2f %.2f %.2f goal %.2f %.2f dist %.2f phase %d tick %d\n",eye.x,eye.y,eye.z,goal.x,goal.z,d,phase,hud.tick);
+                            if(d>1.2f&&raidView->steer(eye,goal,heading)){
+                                static float lastX=0,lastZ=0;static int still=0,sidestep=0;
+                                still=std::hypot(eye.x-lastX,eye.z-lastZ)<0.02f?still+1:0;lastX=eye.x;lastZ=eye.z;
+                                if(still>8){sidestep=10;still=0;}
+                                if(sidestep>0){--sidestep;in.strafe=-1;}
+                                in.yaw=heading;in.forward=1;look.yaw=heading/6.28318530718f;if(look.yaw<0)look.yaw+=1;look.pitch=-0.03f;in.pitch=look.pitch*6.28318530718f;
+                            }else if(pause--<=0){
+                                // AIVERSE_RAID_LOOT_WAIT=<ticks>: stand at the loot that long before taking it (HUD prompt shots)
+                                static int lootWait=-1;
+                                if(lootWait<0){const char* w=std::getenv("AIVERSE_RAID_LOOT_WAIT");lootWait=w?std::max(0,std::atoi(w)):0;}
+                                if(phase==0&&lootWait>0){--lootWait;pause=0;}
+                                else{in.interact=true;pause=10;}
+                            }
+                            if(raidView->nearestFoe(eye,foe)&&std::hypot(foe.x-eye.x,foe.z-eye.z)<2.4f){
+                                in.attack=true;
+                                // AIVERSE_RAID_USE_SKILLS=1: also the class skills in turn (HUD cooldown shots)
+                                static int skillTurn=0;
+                                if(std::getenv("AIVERSE_RAID_USE_SKILLS")&&hud.tick%9==0){in.attack=false;in.skillSlot=skillTurn%3+1;++skillTurn;}
+                            }
+                        }
+                    }
+                }
                 if(std::getenv("AIVERSE_RAID_FIGHT"))in.attack=true;   // screenshots: the hero swings whenever ready
                 if(std::getenv("AIVERSE_RAID_BLOCK")){in.block=true;in.attack=false;}   // screenshots: hold the block
                 raidView->tick(in);
                 raidAttackQueued=raidInteractQueued=raidSkillQueued=false;
+                raidSkillSlot=0;raidTechniqueQueued=raidSwapQueued=false;
                 raidAccumulated-=step;
             }
             raidAlpha=float(std::clamp(raidAccumulated*raidView->tickRate(),0.0,1.0));
@@ -1778,7 +1899,11 @@ struct App {
         ImGui::End();
         drawInputSettings();
         auto* draw=ImGui::GetForegroundDrawList();float x=platform::windowWidth()/2,y=platform::windowHeight()/2;
-        if(touchMode){
+        bool raidTouchUi=false;
+#ifdef DUNGEONREALM_RAID_VIEW
+        raidTouchUi=raidHud&&raidHud->phone();   // the raid HUD draws its own stick and buttons
+#endif
+        if(touchMode&&!raidTouchUi){
             float bx=0,by=0,kx=0,ky=0;touchMove.geometry(float(platform::windowWidth()),float(platform::windowHeight()),bx,by,kx,ky);
             draw->AddCircle({bx,by},touchMove.config().radius,IM_COL32(255,255,255,90),48,3);
             draw->AddCircleFilled({kx,ky},26,IM_COL32(255,255,255,touchMove.active()?150:70));
@@ -1789,18 +1914,28 @@ struct App {
         bool raidMode=false;
 #ifdef DUNGEONREALM_RAID_VIEW
         if(raidView){
-            // Raid HUD (placeholder until stage 4): health and stamina bars, the raid's last message.
+            // Raid HUD: ui/hud.rml on RmlUi (stage 4), drawn after the scene and under ImGui's debug windows.
             raidMode=true;
-            const auto hud=raidView->hud();
-            const float w=float(platform::windowWidth()),h=float(platform::windowHeight());
-            draw->AddCircleFilled({x,y},2.5f,IM_COL32(230,220,200,200));
-            const float bw=std::min(360.f,w*0.3f),bx=24,by=h-46;
-            draw->AddRectFilled({bx,by},{bx+bw,by+12},IM_COL32(20,24,28,200),3);
-            if(hud.maxHp>0)draw->AddRectFilled({bx,by},{bx+bw*std::clamp(float(hud.hp)/float(hud.maxHp),0.f,1.f),by+12},IM_COL32(178,34,22,235),3);
-            draw->AddRectFilled({bx,by+16},{bx+bw*std::clamp(hud.stamina/100.f,0.f,1.f),by+21},IM_COL32(210,170,90,200),2);
-            char line[256];std::snprintf(line,sizeof line,"%s  %d/%d   foes near %d   %s",hud.heroClass.c_str(),hud.hp,hud.maxHp,hud.foesNear,hud.message.c_str());
-            draw->AddText({bx,by-22},IM_COL32(230,220,200,230),line);
-            if(!hud.alive)draw->AddText({x-60,y-40},IM_COL32(255,90,60,255),hud.status.c_str());
+            if(raidHud&&raidUi&&!hideUi){
+                const auto hudStart=std::chrono::steady_clock::now();
+#if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
+                const uint64_t hudDraws0=gfx::g_glSpikeDraws;
+#endif
+                raidHud->layout(*raidUi,device.framebufferWidth(),device.framebufferHeight());
+                if(raidHud->phone()){float sx=0,sy=0;if(touchMove.active())touchMove.value(sx,sy);raidHud->setStick(touchMove.active(),sx,sy);}
+                raidHud->update(raidView->hud(),dt);
+                const auto hudFilled=std::chrono::steady_clock::now();
+                raidUi->update();
+                const auto hudUpdated=std::chrono::steady_clock::now();
+                spikePerf.hudFillMs+=std::chrono::duration<double,std::milli>(hudFilled-hudStart).count();
+                spikePerf.hudUpdateMs+=std::chrono::duration<double,std::milli>(hudUpdated-hudFilled).count();
+                raidUi->render();
+                // CPU time of the HUD (model fill, layout, RmlUi update and draw submission) and its draw calls
+                spikePerf.hudMs+=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-hudStart).count();
+#if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
+                spikePerf.hudDraws+=gfx::g_glSpikeDraws-hudDraws0;
+#endif
+            }
         }
 #endif
         if(!ride&&!raidMode){   // no crosshair and no weapon while racing at the wheel
@@ -1837,7 +1972,9 @@ struct App {
         fxScene.shutdown();
         characterScheduler.reset();
 #ifdef DUNGEONREALM_RAID_VIEW
-        if(raidView){raidView->release(device);raidView.reset();}
+        raidHud.reset();
+        if(raidUi){raidUi->shutdown();raidUi.reset();}
+                if(raidView){raidView->release(device);raidView.reset();}
 #endif
         characterEntities.clear();
         characterLives.clear();
@@ -1982,6 +2119,8 @@ int actorClientMain(int argc,char** argv) {
 #endif
         } else {auto conn=net::connectTo(connect);if(!conn)throw std::runtime_error("invalid server address");if(!sessionTokenFile.empty()){std::ifstream tokenFile(sessionTokenFile);std::string token;std::getline(tokenFile,token);if(!tokenFile||!aiverse::lib::session::detail::tokenValid(token))throw std::runtime_error("invalid session token file");conn=std::make_unique<aiverse::lib::session::ClientAdmission>(std::move(conn),std::move(token));}app.client=std::make_unique<net::authority::Client>(app.rules,app.map,std::move(conn),app.contentReader);}
         platform::AppConfig cfg;cfg.title="AIVERSE FPS";cfg.width=1280;cfg.height=720;
+        // AIVERSE_WINDOW_SIZE=WxH: the window size (captures in a phone's aspect, e.g. 1600x737 for 2.17:1)
+        if(const char* size=std::getenv("AIVERSE_WINDOW_SIZE")){int w=0,h=0;if(std::sscanf(size,"%dx%d",&w,&h)==2&&w>0&&h>0){cfg.width=w;cfg.height=h;}}
         // The shared loading screen (game.json "splash"; apps/client/HostBoot.h) shows while the app loads.
 #if defined(AIVERSE_SOURCE_DIR)
         client::useEngineAssets(engineRoot);
