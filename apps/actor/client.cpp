@@ -376,14 +376,113 @@ struct App {
     std::unique_ptr<dungeonrealm::RaidHudUi> raidHud;
     int raidSkillSlot=0;bool raidTechniqueQueued=false,raidSwapQueued=false,raidTouchBlock=false;
     int64_t raidBlockFinger=-1;
+    // Stage 4, part 2: the screens over the HUD (RaidHudUi: pause menu, map, bag, results). While one is open the
+    // hero gets no commands, the pointer and every touch go to the document; offline the pause menu stops the raid.
+    dungeonrealm::RaidScreen raidScreenSeen=dungeonrealm::RaidScreen::None;
+    std::string raidDrop;          // the bag's drop: a carried item's id for the next command
+    bool raidLeft=false;           // the hero left the raid from the pause menu (the raid is not stepped any more)
+    Json raidRules;                // the map's "raid" block: "В лагерь" opens the raid again from it
+    float raidBaseSensitivity=0;   // the map's look sensitivity; the settings scale it
+    dungeonrealm::RaidSettings raidApplied{0,0,-1};   // fov -1: apply on the first frame
+    // AIVERSE_RAID_UI="<frame>:key:<Esc|M|Tab|I>;<frame>:click:<element id>;<frame>:tap:<element id>;...": scripted
+    // presses through the same event path as a player's (screenshots of every screen, the leave and drop checks).
+    // "t<tick>:..." waits for that raid tick instead of a frame.
+    void raidUiScript() {
+        static std::vector<std::tuple<int,std::string,std::string>> steps;static std::vector<bool> fired;
+        static bool parsed=false;static int frameNo=0;
+        if(!parsed){parsed=true;
+            if(const char* env=std::getenv("AIVERSE_RAID_UI"))
+                for(std::string rest=env;!rest.empty();) {
+                    const size_t semi=rest.find(';');const std::string item=rest.substr(0,semi);
+                    rest=semi==std::string::npos?"":rest.substr(semi+1);
+                    const size_t a=item.find(':'),b=item.find(':',a+1);
+                    // a tick step is stored negative
+                    if(a!=std::string::npos&&b!=std::string::npos)steps.emplace_back(item[0]=='t'?-std::atoi(item.c_str()+1):std::atoi(item.c_str()),
+                        item.substr(a+1,b-a-1),item.substr(b+1));
+                }
+            fired.assign(steps.size(),false);}
+        ++frameNo;
+        if(steps.empty())return;
+        const int tick=raidView->hud().tick;
+        using E=platform::EventType;using K=platform::Key;
+        for(size_t i=0;i<steps.size();++i) {
+            const auto& [at,kind,arg]=steps[i];
+            if(fired[i]||(at>=0?at!=frameNo:tick<-at))continue;
+            fired[i]=true;
+            std::fprintf(stderr,"raid-ui-script frame %d tick %d %s %s\n",frameNo,tick,kind.c_str(),arg.c_str());
+            platform::Event e{};
+            if(kind=="key") {
+                e.type=E::KeyDown;e.key=arg=="Esc"?K::Escape:arg=="M"?K::M:arg=="Tab"?K::Tab:arg=="I"?K::I:K::Unknown;
+                event(e);
+            }else if(kind=="click"||kind=="tap") {
+                float x=0,y=0,r=0;
+                if(!raidHud||!raidHud->element(arg,x,y,r)){std::fprintf(stderr,"raid-ui-script: no element %s\n",arg.c_str());continue;}
+                std::fprintf(stderr,"raid-ui-script element %s at %.0f %.0f r %.0f (framebuffer px)\n",arg.c_str(),x,y,r);
+                const float sx=float(platform::framebufferWidth())/std::max(1.f,float(platform::windowWidth()));
+                const float sy=float(platform::framebufferHeight())/std::max(1.f,float(platform::windowHeight()));
+                if(kind=="click"){const float d=std::max(0.01f,platform::dpiScale());e.x=x/d;e.y=y/d;
+                    e.type=E::MouseMove;event(e);e.button=0;e.type=E::MouseDown;event(e);e.type=E::MouseUp;event(e);}
+                else{e.x=x/sx;e.y=y/sy;e.touchId=77;e.type=E::TouchBegin;event(e);e.type=E::TouchEnd;event(e);}
+            }
+        }
+    }
+    void raidKeyLog(const char* what){std::fprintf(stderr,"raid-key %s screen %d\n",what,int(raidHud?raidHud->screen():dungeonrealm::RaidScreen::None));}
+    // Once a frame: the open screen's pointer and touches, the buttons that need the host, the settings.
+    void raidScreens(gfx::Device& device) {
+        using S=dungeonrealm::RaidScreen;
+        const S now=raidHud->screen();
+        if(now!=raidScreenSeen) {
+            if(now!=S::None) {   // let go of everything held: the hero stands while a screen is open
+                platform::setPointerLock(false);inputAdapter.focusLost();
+                fireHeld=fireQueued=jumpQueued=aimHeld=false;input.buttons=0;
+                touchMove.cancel();lookFinger=attackFinger=raidBlockFinger=-1;touchAttack=raidTouchBlock=false;
+                raidHud->setPressed("attack",false);raidHud->setPressed("block",false);raidHud->setStick(false,0,0);
+                raidAttackQueued=raidInteractQueued=raidSkillQueued=raidTechniqueQueued=raidSwapQueued=false;raidSkillSlot=0;
+            }else if(!touchMode)platform::setPointerLock(true);
+            raidScreenSeen=now;
+        }
+        for(std::string a=raidHud->takeAction();!a.empty();a=raidHud->takeAction()) {
+            std::fprintf(stderr,"raid-action %s\n",a.c_str());
+            if(a=="leave"){raidView->leave();raidLeft=true;}
+            else if(a.rfind("drop:",0)==0)raidDrop=a.substr(5);
+            else if(a=="camp") {   // "В лагерь": no camp yet, the raid starts again
+                const std::string prefix=projectPrefix();
+                raidView->release(device);raidView.reset();
+                raidView=dungeonrealm::RaidView::open(device,prefix,raidRules,
+                    [](const std::string& path,std::string& text){return platform::readContentFile(path,text);});
+                raidHud->reset();raidLeft=false;raidAccumulated=0;raidDrop.clear();
+                std::fprintf(stderr,"raid-restart %s\n",raidView?"ok":"failed");
+                if(!raidView)return;
+            }
+        }
+        if(raidBaseSensitivity<=0) {   // the map's own look: the settings start from it
+            raidBaseSensitivity=look.settings.sensitivity;
+            auto start=raidHud->settings();start.fov=std::round(look.settings.fovY/0.0174532925f);raidHud->setSettings(start);
+        }
+        const auto& set=raidHud->settings();
+        if(set.look!=raidApplied.look||set.fov!=raidApplied.fov||set.volume!=raidApplied.volume||raidApplied.fov<0) {
+            look.settings.sensitivity=raidBaseSensitivity*set.look;
+            look.settings.fovY=set.fov*0.0174532925f;
+            audio.setMasterVolume(set.volume);
+            raidApplied=set;
+            std::fprintf(stderr,"raid-settings look %.2f volume %.2f fov %.0f\n",set.look,set.volume,set.fov);
+        }
+    }
     bool raidTouch(const platform::Event& e) {
-        using E=platform::EventType;
+        using E=platform::EventType;using S=dungeonrealm::RaidScreen;
         if(!raidHud||!raidHud->phone())return false;
         // touch points are logical; the document works in framebuffer pixels
         const float sx=float(platform::framebufferWidth())/std::max(1.f,float(platform::windowWidth()));
         const float sy=float(platform::framebufferHeight())/std::max(1.f,float(platform::windowHeight()));
+        if(raidHud->screen()!=S::None) {   // a screen is open: every touch is the document's (UiLayer scales by dpiScale)
+            if(raidUi){platform::Event u=e;const float d=std::max(0.01f,platform::dpiScale());u.x=e.x*sx/d;u.y=e.y*sy/d;raidUi->handleEvent(u);}
+            if(e.type==E::TouchBegin)std::fprintf(stderr,"raid-touch ui %.0f %.0f\n",e.x*sx,e.y*sy);
+            return true;
+        }
         auto hit=[&](const char* name){float x=0,y=0,r=0;
-            return raidHud->touchButton(name,x,y,r)&&(e.x*sx-x)*(e.x*sx-x)+(e.y*sy-y)*(e.y*sy-y)<=r*r*1.1f;};
+            const bool in=raidHud->touchButton(name,x,y,r)&&(e.x*sx-x)*(e.x*sx-x)+(e.y*sy-y)*(e.y*sy-y)<=r*r*1.1f;
+            if(in)std::fprintf(stderr,"raid-touch %s\n",name);   // the emulator tap checks read these back
+            return in;};
         if(e.type==E::TouchBegin) {
             if(hit("attack")){attackFinger=e.touchId;touchAttack=true;raidAttackQueued=true;raidHud->setPressed("attack",true);return true;}
             if(hit("block")){raidBlockFinger=e.touchId;raidTouchBlock=true;raidHud->setPressed("block",true);return true;}
@@ -393,7 +492,9 @@ struct App {
             if(hit("technique")){raidTechniqueQueued=true;return true;}
             if(hit("swap")){raidSwapQueued=true;return true;}
             if(hit("use")){raidInteractQueued=true;return true;}
-            if(hit("menu"))return true;   // the pause menu comes with the rest of stage 4
+            if(hit("menu")){raidHud->open(S::Pause);return true;}
+            if(hit("bag")){raidHud->toggle(S::Bag);return true;}
+            if(hit("compass")){raidHud->toggle(S::Map);return true;}
         }else if(e.type==E::TouchEnd||e.type==E::TouchCancel) {
             if(e.touchId==attackFinger){attackFinger=-1;touchAttack=false;raidHud->setPressed("attack",false);return true;}
             if(e.touchId==raidBlockFinger){raidBlockFinger=-1;raidTouchBlock=false;raidHud->setPressed("block",false);return true;}
@@ -450,7 +551,7 @@ struct App {
             if(lookFinger==-1&&e.x>=w*0.4f){lookFinger=e.touchId;lookX=e.x;lookY=e.y;}
         }else if(e.type==E::TouchMove) {
             touchMove.move(e.touchId,e.x,e.y);
-            if(e.touchId==lookFinger){look.motion((e.x-lookX)*2.5f,(e.y-lookY)*2.5f,aimHeld);lookX=e.x;lookY=e.y;}
+            if(e.touchId==lookFinger){look.motion((e.x-lookX)*2.5f,(e.y-lookY)*2.5f,aimHeld);lookX=e.x;lookY=e.y;}   // sensitivity: raid settings
         }else{
             touchMove.end(e.touchId);
             if(e.touchId==lookFinger)lookFinger=-1;
@@ -670,6 +771,7 @@ struct App {
 #ifdef DUNGEONREALM_RAID_VIEW
         if(map["raid"].isObject()){
             const auto raidStart=std::chrono::steady_clock::now();
+            raidRules=map["raid"];
             raidView=dungeonrealm::RaidView::open(device,projectPrefix(),map["raid"],
                 [](const std::string& path,std::string& text){return platform::readContentFile(path,text);});
             std::fprintf(stderr,"[load] raid view %s %.2f s\n",raidView?"on":"off",
@@ -1136,6 +1238,19 @@ struct App {
         if(e.type==E::TouchBegin||e.type==E::TouchMove||e.type==E::TouchEnd||e.type==E::TouchCancel){touchMode=true;touchEvent(e);return;}
         if(e.type==E::FocusLost){touchMove.cancel();lookFinger=attackFinger=-1;touchAttack=false;}
 #ifdef DUNGEONREALM_RAID_VIEW
+        // the raid's screens: Esc (Android Back) pause menu / back, M or Tab map, I bag; an open screen owns the mouse
+        if(raidView&&raidHud&&!settingsOpen) {
+            using S=dungeonrealm::RaidScreen;
+            if(e.type==E::KeyDown&&!e.repeat) {
+                if(e.key==K::Escape){raidKeyLog("Esc");if(raidHud->screen()==S::None)raidHud->open(S::Pause);else raidHud->back();return;}
+                if(e.key==K::M||e.key==K::Tab){raidKeyLog(e.key==K::M?"M":"Tab");raidHud->toggle(S::Map);return;}
+                if(e.key==K::I){raidKeyLog("I");raidHud->toggle(S::Bag);return;}
+            }
+            if(raidHud->screen()!=S::None) {
+                if(raidUi&&(e.type==E::MouseMove||e.type==E::MouseDown||e.type==E::MouseUp||e.type==E::MouseWheel))raidUi->handleEvent(e);
+                if(e.type!=E::FocusLost&&e.type!=E::KeyUp&&e.type!=E::MouseUp)return;
+            }
+        }
         // raid skills: Q R C (class skills), V (technique), 1 (swap weapons), as the JS client and the HUD keys
         if(raidView&&e.type==E::KeyDown&&!e.repeat&&platform::pointerLocked()&&!settingsOpen){
             if(e.key==K::Q)raidSkillSlot=1;else if(e.key==K::R)raidSkillSlot=2;else if(e.key==K::C)raidSkillSlot=3;
@@ -1356,13 +1471,18 @@ struct App {
             accumulated-=1.0/config.tickRate;
         }
 #ifdef DUNGEONREALM_RAID_VIEW
+        if(raidView&&raidHud){raidUiScript();raidScreens(device);}
         if(raidView){
             const double step=1.0/std::max(1,raidView->tickRate());
-            raidAccumulated+=fixedSteps?double(*fixedSteps)/config.tickRate:std::min(dt,0.25);
+            // offline the pause menu stops the raid (a network raid runs on); after a leave it is not stepped
+            const bool raidHold=raidLeft||(raidHud&&raidHud->pauses()&&raidView->local());
+            if(raidHold)raidAccumulated=0;
+            else raidAccumulated+=fixedSteps?double(*fixedSteps)/config.tickRate:std::min(dt,0.25);
             int raidBudget=6;
             while(raidAccumulated>=step&&raidBudget--){
                 dungeonrealm::RaidInput in;
-                if(playing){
+                in.dropItem=std::move(raidDrop);raidDrop.clear();
+                if(playing&&(!raidHud||raidHud->screen()==dungeonrealm::RaidScreen::None)){
                     const auto* move=actions.state("Move");
                     in.forward=move?std::clamp(move->value.y,-1.0f,1.0f):0.f;
                     in.strafe=move?-std::clamp(move->value.x,-1.0f,1.0f):0.f;
@@ -1762,7 +1882,7 @@ struct App {
         // animate or reset montage/phase state.
 #ifdef DUNGEONREALM_RAID_VIEW
         if(raidView){
-            raidView->animate(dt,raidAlpha,localEye);
+            raidView->animate(raidLeft||(raidHud&&raidHud->pauses()&&raidView->local())?0.0:dt,raidAlpha,localEye);
             raidView->submit(remotePackets,raidAlpha,localEye);
             if(!std::getenv("AIVERSE_ACTOR_POSE"))
             {
