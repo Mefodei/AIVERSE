@@ -47,10 +47,10 @@ if(TARGET aiverse_client AND AIVERSE_DESKTOP AND NOT AIVERSE_SCENE_CLIENT AND AI
     target_link_libraries(aiverse_client PRIVATE aiverse_authority aiverse_render2d aiverse_audio aiverse_fx AIVERSE::MotionWeave AIVERSE::View aiverse_roads_view)
 endif()
 # Spike (DungeonRealm engine-client-spike): the same actor host in packaged Android (`main`) and web clients.
-# The project is the package content root there (apps/fps/client.cpp without AIVERSE_SOURCE_DIR).
+# The project is the package content root there (apps/actor/client.cpp without AIVERSE_SOURCE_DIR).
 option(AIVERSE_ACTOR_MOBILE_CLIENT "Actor host in the packaged Android / web client (spike)" OFF)
 if(AIVERSE_ACTOR_MOBILE_CLIENT AND NOT AIVERSE_SCENE_CLIENT AND (AIVERSE_PLATFORM STREQUAL "android" OR EMSCRIPTEN) AND TARGET ${AIVERSE_CLIENT_TARGET})
-    target_sources(${AIVERSE_CLIENT_TARGET} PRIVATE ../../apps/fps/client.cpp)
+    target_sources(${AIVERSE_CLIENT_TARGET} PRIVATE ../../apps/actor/client.cpp)
     target_link_libraries(${AIVERSE_CLIENT_TARGET} PRIVATE AIVERSE::libraries)
     target_compile_definitions(${AIVERSE_CLIENT_TARGET} PRIVATE AIVERSE_CLIENT_ACTOR=1)
     target_link_libraries(${AIVERSE_CLIENT_TARGET} PRIVATE aiverse_authority aiverse_render2d aiverse_audio aiverse_fx AIVERSE::MotionWeave AIVERSE::View aiverse_roads_view aiverse_game_view)
