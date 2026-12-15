@@ -45,7 +45,7 @@
 #include "imgui.h"
 #include "engine/audio/Audio.h"
 #include "engine/platform/EngineDir.h"
-#include "engine/view/game/TopDownControls.h"   // game::VirtualStick: touch movement
+#include "engine/view/game/DirectControls.h"   // game::VirtualStick: touch movement
 #ifdef DUNGEONREALM_RAID_VIEW
 #include "RaidView.h"   // DungeonRealm raid presentation (game checkout client/, engine-migration stage 2)
 #include "RaidHudUi.h"  // its HUD on RmlUi (stage 4): ui/hud.rml of the project
