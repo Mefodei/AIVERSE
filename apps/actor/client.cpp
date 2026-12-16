@@ -58,6 +58,7 @@
 #include <iterator>
 #include <chrono>
 #include <optional>
+#include "HostProject.h"
 #include <map>
 #include <memory>
 #include <cstdlib>
@@ -71,8 +72,14 @@ using namespace aiverse;
 namespace ein = aiverse::lib::gameplay::inputflow;
 namespace {
 render::float3 visual(Vec3 v){return {float(v.x.toDouble()),float(v.y.toDouble()),float(v.z.toDouble())};}
+// AIVERSE_RAID_EXTRACT's walk state: one per App, so a project opened later starts its own walk.
+struct RaidExtractWalk {
+    std::string target,lastMessage;int phase=-1,pause=0,bagBefore=0,logEvery=0;
+    float lastX=0,lastZ=0;int still=0,sidestep=0,lootWait=-1,skillTurn=0;
+};
 struct App {
     Json rules,map,manifest;actor::Config config;
+    RaidExtractWalk extractWalk;
     Json hapticsBlock;   // game.json "haptics" (engine/platform/HapticsData.h)
     std::string mapFile;   // the map's file in the project: its baked lighting is "<map>.bake" next to it
     render::BakedLighting baked;
@@ -1582,7 +1589,8 @@ struct App {
                 // picking it up), then to that exit and use it until the raid reports the hero extracted. Swings at a
                 // foe in reach on the way. Logs "raid-extract ..." lines: the playthrough check of stage 3.
                 if(static const char* exitEnv=std::getenv("AIVERSE_RAID_EXTRACT");exitEnv&&*exitEnv){
-                    static std::string target;static int phase=-1,pause=0,bagBefore=0,logEvery=0;static std::string lastMessage;
+                    std::string& target=extractWalk.target;std::string& lastMessage=extractWalk.lastMessage;
+                    int& phase=extractWalk.phase;int& pause=extractWalk.pause;int& bagBefore=extractWalk.bagBefore;int& logEvery=extractWalk.logEvery;
                     const auto hud=raidView->hud();
                     if(phase<0){const std::string spec=exitEnv;target=spec.substr(0,spec.find(','));
                         phase=spec.find(",loot")!=std::string::npos?0:1;bagBefore=hud.bag;
@@ -1601,14 +1609,14 @@ struct App {
                             const float d=std::hypot(goal.x-eye.x,goal.z-eye.z);
                             if(++logEvery%40==0)std::fprintf(stderr,"raid-extract at %.2f %.2f %.2f goal %.2f %.2f dist %.2f phase %d tick %d\n",eye.x,eye.y,eye.z,goal.x,goal.z,d,phase,hud.tick);
                             if(d>1.2f&&raidView->steer(eye,goal,heading)){
-                                static float lastX=0,lastZ=0;static int still=0,sidestep=0;
+                                float& lastX=extractWalk.lastX;float& lastZ=extractWalk.lastZ;int& still=extractWalk.still;int& sidestep=extractWalk.sidestep;
                                 still=std::hypot(eye.x-lastX,eye.z-lastZ)<0.02f?still+1:0;lastX=eye.x;lastZ=eye.z;
                                 if(still>8){sidestep=10;still=0;}
                                 if(sidestep>0){--sidestep;in.strafe=-1;}
                                 in.yaw=heading;in.forward=1;look.yaw=heading/6.28318530718f;if(look.yaw<0)look.yaw+=1;look.pitch=-0.03f;in.pitch=look.pitch*6.28318530718f;
                             }else if(pause--<=0){
                                 // AIVERSE_RAID_LOOT_WAIT=<ticks>: stand at the loot that long before taking it (HUD prompt shots)
-                                static int lootWait=-1;
+                                int& lootWait=extractWalk.lootWait;
                                 if(lootWait<0){const char* w=std::getenv("AIVERSE_RAID_LOOT_WAIT");lootWait=w?std::max(0,std::atoi(w)):0;}
                                 if(phase==0&&lootWait>0){--lootWait;pause=0;}
                                 else{in.interact=true;pause=10;}
@@ -1616,7 +1624,7 @@ struct App {
                             if(raidView->nearestFoe(eye,foe)&&std::hypot(foe.x-eye.x,foe.z-eye.z)<2.4f){
                                 in.attack=true;
                                 // AIVERSE_RAID_USE_SKILLS=1: also the class skills in turn (HUD cooldown shots)
-                                static int skillTurn=0;
+                                int& skillTurn=extractWalk.skillTurn;
                                 if(std::getenv("AIVERSE_RAID_USE_SKILLS")&&hud.tick%9==0){in.attack=false;in.skillSlot=skillTurn%3+1;++skillTurn;}
                             }
                         }
@@ -2185,6 +2193,43 @@ void openLocalAuthority(App& app) {
     app.server->attach(1,std::move(pair.first));
     app.client=std::make_unique<net::authority::Client>(app.rules,app.map,std::move(pair.second),app.contentReader);
 }
+namespace {
+struct ProjectSwitch {bool pending=false,local=true;std::string next,current;size_t mapIndex=0;};
+ProjectSwitch& projectSwitch() {static ProjectSwitch s;return s;}
+actor::Project readActorProject(const std::string& project,size_t mapIndex) {
+    return actor::readProject([&](const auto& file,auto& text){
+        return platform::readContentFile((project.empty()?std::string():project+"/")+file,text);},mapIndex);
+}
+// The App of the open project, replaced between frames when the game asks for another project.
+struct ActorHost {
+    std::unique_ptr<App> app=std::make_unique<App>();
+    void init(gfx::Device& device){app->init(device);}
+    void frame(gfx::Device& device,double dt) {
+        if(projectSwitch().pending)open(device);
+        app->frame(device,dt);
+    }
+    void event(const platform::Event& e){app->event(e);}
+    void shutdown(gfx::Device& device){app->shutdown(device);}
+    void open(gfx::Device& device) {
+        auto& sw=projectSwitch();
+        sw.pending=false;
+        const auto start=std::chrono::steady_clock::now();
+        // Read the next project first: a missing one leaves the open project running.
+        actor::Project data;
+        try {data=readActorProject(sw.next,sw.mapIndex);}
+        catch(const std::exception& e){std::fprintf(stderr,"[project] cannot open %s: %s\n",sw.next.c_str(),e.what());return;}
+        device.waitForResourceIdle();
+        app->shutdown(device);
+        app=std::make_unique<App>();
+        configureProject(*app,sw.next,data);
+        openLocalAuthority(*app);
+        app->init(device);
+        sw.current=sw.next;
+        std::fprintf(stderr,"[project] opened %s in %.2f s\n",sw.current.c_str(),
+                     std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count());
+    }
+};
+}
 struct ActorViewScope {
     platform::HostedView* previous=platform::hostedView();
     ImGuiContext* context=ImGui::GetCurrentContext();
@@ -2251,6 +2296,18 @@ private:
     bool initialized_=false,paused_=false,stepPending_=false;
 };
 }
+void client::requestProject(const std::string& project,size_t mapIndex) {
+    auto& sw=projectSwitch();
+    if(!sw.local){std::fprintf(stderr,"[project] %s refused: a network client keeps its project\n",project.c_str());return;}
+    sw.pending=true;sw.next=project;sw.mapIndex=mapIndex;
+    std::fprintf(stderr,"[project] requested %s\n",project.c_str());
+}
+const std::string& client::currentProject() {return projectSwitch().current;}
+std::string client::siblingProject(const std::string& name) {
+    const std::string& current=projectSwitch().current;
+    const size_t slash=current.find_last_of("/\\");
+    return slash==std::string::npos?name:current.substr(0,slash+1)+name;
+}
 std::unique_ptr<client::HostedActorClient> client::HostedActorClient::open(gfx::Device& device,
         const std::string& project,const std::string& assets,size_t mapIndex) {
     return std::make_unique<StudioActorClient>(device,project,assets,mapIndex);
@@ -2258,7 +2315,7 @@ std::unique_ptr<client::HostedActorClient> client::HostedActorClient::open(gfx::
 // Actor projects (game.json "module": "actor") in the one game client (apps/client/main.cpp dispatches here).
 int actorClientMain(int argc,char** argv) {
     try {
-        App app;
+        ActorHost host;App& app=*host.app;
 #if defined(AIVERSE_SOURCE_DIR)
         auto engineRoot=platform::resolveEngineDir(AIVERSE_SOURCE_DIR,argv[0]);
         std::string project=aiverse::platform::templatesDir(engineRoot)+"/fps_training";
@@ -2275,8 +2332,11 @@ int actorClientMain(int argc,char** argv) {
 #endif
         if(!sessionTokenFile.empty()&&(app.listen||connect.empty()))throw std::runtime_error("session token requires --connect");
         if(app.listen&&!connect.empty())throw std::runtime_error("choose --listen or --connect");
-        auto data=actor::readProject([&](const auto& file,auto& text){return platform::readContentFile((project.empty()?std::string():project+"/")+file,text);},mapIndex);
+        // A package with several projects names the first in the content root's game.json "project".
+        if(project.empty()){std::string text;if(platform::readContentFile("game.json",text))project=Json::parse(text).getStr("project");}
+        auto data=readActorProject(project,mapIndex);
         configureProject(app,project,data);
+        projectSwitch().current=project;projectSwitch().local=connect.empty()&&!app.listen;
         if(connect.empty()) {
             openLocalAuthority(app);
 #ifndef __EMSCRIPTEN__
@@ -2290,7 +2350,7 @@ int actorClientMain(int argc,char** argv) {
 #if defined(AIVERSE_SOURCE_DIR)
         client::useEngineAssets(engineRoot);
 #endif
-        platform::AppCallbacks cb;client::HostBoot boot;boot.install(cb,app,data.manifest["splash"],project);
+        platform::AppCallbacks cb;client::HostBoot boot;boot.install(cb,host,data.manifest["splash"],project);
         return platform::run(cfg,cb);
     }catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());return 1;}
 }
