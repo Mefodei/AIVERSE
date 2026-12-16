@@ -13,6 +13,7 @@ void Boot::init(gfx::Device& dev, const Json& splash, Mode mode, SplashScreen::R
     // until the new device has completed all initialization steps.
     phase_ = Phase::Loading;
     step_ = -1;
+    waitFrames_ = 0;
     fade_ = 1;
     error_.clear();
     hooks_ = std::move(hooks);
@@ -77,7 +78,7 @@ void Boot::frame(gfx::Device& dev, double dt) {
         if (hooks_.overlayFades && hooks_.overlay) hooks_.overlay(dev, dt, screen_.shownProgress(), step_);
         return;
     }
-    // Loading: the first frame only shows the screen; then one load step per frame.
+    // Loading: the first frames only show the screen; then one load step per frame.
     const bool stepsDone = step_ >= hooks_.steps;
     const bool done = stepsDone && !(hooks_.moreLoading && hooks_.moreLoading());
     screen_.update(dt, !done);
@@ -86,7 +87,10 @@ void Boot::frame(gfx::Device& dev, double dt) {
         if (hooks_.stepUntil) stepFinished = hooks_.stepUntil(dev, step_);
         else if (hooks_.step) hooks_.step(dev, step_);
     }
-    if (!stepsDone && stepFinished) ++step_;
+    // The first load step waits a few frames for the screen's images (one decodes per frame): a step blocks
+    // its frame, so an image not decoded by then - a title over the art - would be missing for all of it.
+    const bool waitImages = step_ < 0 && !screen_.imagesLoaded() && ++waitFrames_ < 12;
+    if (!stepsDone && stepFinished && !waitImages) ++step_;
     screen_.setProgress(progress());
     const bool leave = mode_ == Mode::LoadingOnly ? done && screen_.imagesLoaded() : screen_.readyToLeave(done);
     if (leave) { finish(dev, dt); return; }

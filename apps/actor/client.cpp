@@ -2200,33 +2200,71 @@ actor::Project readActorProject(const std::string& project,size_t mapIndex) {
     return actor::readProject([&](const auto& file,auto& text){
         return platform::readContentFile((project.empty()?std::string():project+"/")+file,text);},mapIndex);
 }
-// The App of the open project, replaced between frames when the game asks for another project.
+// The App of the open project, replaced between frames when the game asks for another project. The switch
+// runs behind the next project's loading screen (game.json "splash" "mapLoading", splash::resolveMapBlock):
+// the first frame draws the screen, the next closes the open App, the next opens the new one, then it fades in.
 struct ActorHost {
     std::unique_ptr<App> app=std::make_unique<App>();
-    void init(gfx::Device& device){app->init(device);}
+    bool ready=false;                      // app is initialised (shutdown must not touch a half-made one)
+    std::unique_ptr<splash::Boot> loading;  // the switch in progress
+    std::chrono::steady_clock::time_point started;
+    void init(gfx::Device& device){app->init(device);ready=true;}
     void frame(gfx::Device& device,double dt) {
-        if(projectSwitch().pending)open(device);
-        app->frame(device,dt);
+        if(!loading&&projectSwitch().pending)begin(device);
+        if(!loading){app->frame(device,dt);return;}
+        loading->frame(device,dt);
+        if(!loading->booting()){loading.reset();}
     }
-    void event(const platform::Event& e){app->event(e);}
-    void shutdown(gfx::Device& device){app->shutdown(device);}
-    void open(gfx::Device& device) {
+    void event(const platform::Event& e) {
+        if(!loading){app->event(e);return;}
+        using E=platform::EventType;
+        if(loading->loading()){if(e.type==E::MouseDown||e.type==E::TouchBegin||(e.type==E::KeyDown&&!e.repeat))loading->skip();return;}
+        if(ready)app->event(e);   // fading in: the new project already plays
+    }
+    void shutdown(gfx::Device& device) {
+        if(loading){loading->shutdown();loading.reset();}
+        if(ready)app->shutdown(device);
+        ready=false;
+    }
+    void begin(gfx::Device& device) {
         auto& sw=projectSwitch();
         sw.pending=false;
-        const auto start=std::chrono::steady_clock::now();
+        started=std::chrono::steady_clock::now();
         // Read the next project first: a missing one leaves the open project running.
-        actor::Project data;
-        try {data=readActorProject(sw.next,sw.mapIndex);}
+        auto data=std::make_shared<actor::Project>();
+        try {*data=readActorProject(sw.next,sw.mapIndex);}
         catch(const std::exception& e){std::fprintf(stderr,"[project] cannot open %s: %s\n",sw.next.c_str(),e.what());return;}
-        device.waitForResourceIdle();
-        app->shutdown(device);
-        app=std::make_unique<App>();
-        configureProject(*app,sw.next,data);
-        openLocalAuthority(*app);
-        app->init(device);
-        sw.current=sw.next;
-        std::fprintf(stderr,"[project] opened %s in %.2f s\n",sw.current.c_str(),
-                     std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count());
+        const std::string next=sw.next;
+        splash::Choice choice;
+        try {choice=splash::resolveMapBlock(data->manifest["splash"]);}
+        catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());choice.block=splash::defaultBlock();}
+        splash::Boot::Hooks h;
+        h.steps=2;
+        h.weight=[](int i){return i==0?.2f:.8f;};
+        h.step=[this,data,next](gfx::Device& dev,int i) {
+            if(i==0) {
+                dev.waitForResourceIdle();
+                if(ready)app->shutdown(dev);
+                ready=false;
+                app=std::make_unique<App>();
+                configureProject(*app,next,*data);
+                openLocalAuthority(*app);
+            } else {
+                app->init(dev);ready=true;
+                projectSwitch().current=next;
+                std::fprintf(stderr,"[project] opened %s in %.2f s\n",next.c_str(),
+                             std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count());
+            }
+        };
+        h.frame=[this](gfx::Device& dev,double dt){if(ready)app->frame(dev,dt);};
+        h.pixelScale=[]{return platform::dpiScale();};
+        auto read=[next](const std::string& path,std::string& out) {
+            if(path.rfind("engine/",0)==0&&platform::readContentFile(path,out))return true;
+            return platform::readContentFile(next.empty()?path:next+"/"+path,out);
+        };
+        loading=std::make_unique<splash::Boot>();
+        loading->init(device,choice.off?Json::fromBool(false):choice.block,client::hostBootMode(),read,std::move(h));
+        if(!loading->booting())loading.reset();   // no screen ("mapLoading": false): the steps ran inside init
     }
 };
 }

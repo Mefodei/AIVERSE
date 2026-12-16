@@ -1,5 +1,6 @@
 // Client startup behind the loading screen, shared by every host client (game, actor, voxel): the first
-// frame only draws the screen, then one load step runs per frame while it animates and its bar follows
+// frames only draw the screen (until its images are decoded, at most 12), then one load step runs per frame
+// while it animates and its bar follows
 // the real work; once loading is done and the minimum time has passed (or the player skipped), the game
 // fades in under it. What is shown comes from game.json "splash" through splash::resolveBlock - a project
 // can keep the engine screen, change parts of it, replace it or switch it off ("splash": false).
@@ -58,7 +59,8 @@ private:
     SplashScreen screen_;
     Mode mode_ = Mode::Full;
     Phase phase_ = Phase::Loading;
-    int step_ = -1;   // -1: the first frame only draws
+    int step_ = -1;   // -1: the first frames only draw (until the screen's images are decoded)
+    int waitFrames_ = 0;
     float fade_ = 1;
     bool off_ = false;
     std::string error_;

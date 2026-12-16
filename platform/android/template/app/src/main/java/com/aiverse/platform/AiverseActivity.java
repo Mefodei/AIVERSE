@@ -14,12 +14,14 @@ import android.content.pm.PackageManager;
 import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.text.InputType;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.ViewGroup;
 import android.view.DisplayCutout;
 import android.view.WindowInsets;
@@ -57,6 +59,7 @@ public class AiverseActivity extends NativeActivity {
     private TextSink sink;
     private boolean active;     // the game asked for text input
     private int keyboardPx;     // last reported keyboard height
+    private volatile boolean firstFrame;   // the engine has presented a frame (firstFrameShown)
 
     @Override
     protected void onCreate(Bundle state) {
@@ -64,6 +67,7 @@ public class AiverseActivity extends NativeActivity {
         super.onCreate(state);
         sink = new TextSink(this);
         addContentView(sink, new ViewGroup.LayoutParams(1, 1));
+        if (Build.VERSION.SDK_INT >= 31) holdSplashUntilFirstFrame();
         if (Build.VERSION.SDK_INT >= 28) {
             // draw under the camera cutout too; safeAreaInsets() tells the UI where it is
             WindowManager.LayoutParams lp = getWindow().getAttributes();
@@ -84,6 +88,28 @@ public class AiverseActivity extends NativeActivity {
                 onKeyboardHeight(h > decor.getRootView().getHeight() / 8 ? h : 0); // ignore nav bar
             });
         }
+    }
+
+    // Android 12+ shows the app's launch window (the theme's windowSplashScreen* icon and colour) until the
+    // activity draws. A NativeActivity "draws" at once and the screen goes black while the engine starts, so the
+    // window's draws are held until the engine presents its first frame - or for at most 8 s.
+    private void holdSplashUntilFirstFrame() {
+        final View content = findViewById(android.R.id.content);
+        if (content == null) return;
+        final long until = SystemClock.uptimeMillis() + 8000;
+        content.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                if (!firstFrame && SystemClock.uptimeMillis() < until) return false;
+                content.getViewTreeObserver().removeOnPreDrawListener(this);
+                return true;
+            }
+        });
+    }
+
+    // Game thread (JNI): the engine presented its first frame (engine/platform/android/PlatformAndroid.cpp).
+    public void firstFrameShown() {
+        firstFrame = true;
+        runOnUiThread(() -> { View content = findViewById(android.R.id.content); if (content != null) content.invalidate(); });
     }
 
     private void readPluginManifest() {

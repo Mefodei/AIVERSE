@@ -758,6 +758,17 @@ int run(const AppConfig& cfg, AppCallbacks cb) {
         if (g_vulkan && !g_device->gpuHealthy()) { loopExitReason = "Vulkan endFrame unhealthy"; break; }
         if (S.cb.afterFrame) S.cb.afterFrame(*g_device);
         if (!g_vulkan) eglSwapBuffers(g_dpy, g_surf);
+        static bool firstFrameReported = false;
+        if (!firstFrameReported) {   // AiverseActivity holds the launch window until this (Android 12+)
+            firstFrameReported = true;
+            if (JNIEnv* env = gameThreadEnv()) {
+                jobject act = g_app->activity->clazz;
+                jclass cls = env->GetObjectClass(act);
+                if (jmethodID m = env->GetMethodID(cls, "firstFrameShown", "()V")) env->CallVoidMethod(act, m);
+                if (env->ExceptionCheck()) env->ExceptionClear();   // an older activity without the method
+                env->DeleteLocalRef(cls);
+            }
+        }
         const double frameEnd = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
         if (g_perf.frame(frameStart, (frameEnd - frameStart) * 1000.0)) {
             loopExitReason = "benchmark frame limit"; S.quit = true;
