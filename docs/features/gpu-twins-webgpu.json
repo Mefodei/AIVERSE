@@ -157,6 +157,7 @@
     "studio_methods": []
   },
   "test_reports": [
+    "docs/evidence/webgpu-647-chrome-metal.json",
     "docs/evidence/webgpu-twins-50-93b620.json",
     "docs/evidence/webgpu-skirmish-50-65d3.json",
     "docs/evidence/webgpu-fix-metal-chrome-965387.json",

@@ -1,0 +1,10 @@
+{
+  "sha": "2e637dacc697dcd2fecf6e49f842f3b5bc3be539",
+  "argv": [
+    "bash",
+    "$WEBNEW/confirm.sh"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/webgpu-647-chrome-metal.log.txt",
+  "sha256": "8fac0352194a3decfdb01010aad0130929a41b8da9c0620c05259d13eb352ccf"
+}

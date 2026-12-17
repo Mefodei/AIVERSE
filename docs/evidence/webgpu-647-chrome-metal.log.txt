@@ -1,0 +1,36 @@
+Retained 270 mappings and added 6 new compute programs
+compute-gpu-web.wasm 56ea44ac39492721d51db9a97c96e1fea7d74123d9c846a604723d0add767956
+shaders.wgslpack 523781d314dea2bf786e1d63a4aa1ad678c52c73290cfc4ff518ab45d8bae029
+misses this run: 0, new pairs written: 0
+TWINS device: WebGPU apple metal-3
+TWIN noise PASS 711 ms
+TWIN grid-fields PASS 1159 ms
+TWIN bc PASS 753 ms
+TWIN gen PASS 279 ms
+TWIN bake-sdf PASS 1736 ms
+TWIN vision PASS 83 ms
+TWIN caves PASS 7006 ms
+TWIN modeling-sdf PASS 5071 ms
+TWIN modeling-bake PASS 692 ms
+TWIN terrain-brush PASS 356 ms
+TWIN modeling-image PASS 105 ms
+TWIN fx-evolution PASS 511 ms
+TWIN video-color PASS 1148 ms
+TWIN speech PASS 352 ms
+TWIN audio-notes PASS 2414 ms
+TWIN neural PASS 388 ms
+TWIN destruction PASS 970 ms
+TWIN voice-denoise PASS 134 ms
+TWIN liqua PASS 4447 ms
+TWIN liqua   LIQUA flood fixed 385 exact masks
+TWIN liqua   LIQUA flood float 385 exact masks
+TWIN liqua   D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+TWIN liqua   D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+TWIN liqua   LIQUA mesh 184 edges, exact topology, max error 3.09008e-06
+TWIN liqua   FLIP 12 steps, 288 particles, bit-exact, max error 0
+TWIN liqua   APIC 12 steps, 288 particles, bit-exact, max error 0
+TWIN liqua   FLIP 4 steps, 288 particles, float, max error 4.74656e-07
+TWIN liqua   APIC 4 steps, 288 particles, float, max error 6.50114e-07
+TWIN gi PASS 54 ms
+TWIN orca PASS 49 ms
+TWINS 21/21 passed, 0 skipped
