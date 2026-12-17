@@ -58,6 +58,34 @@ class PreviewWorkflowTests(unittest.TestCase):
         self.assertIn("project_compatibility.py --packaged --studio $studio --mcp $mcp --template $template $scenario", checks)
         self.assertIn("if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }", checks)
 
+    def test_windows_physical_scenarios(self):
+        import runpy
+        from unittest.mock import patch
+        import os
+        script = (ROOT / 'apps/studio-native/tests/stage_windows_launch.ps1').read_text(encoding='utf-8')
+        self.assertIn("$scenario -in '--hierarchy','--play'", script)
+        self.assertIn("@('--windows-physical')", script)
+        self.assertIn('$scenario @physical', script)
+        physical = runpy.run_path(str(ROOT / 'tests/studio_plugins/windows_physical.py'))
+        with patch.dict(os.environ, {'RUNNER_ENVIRONMENT': 'self-hosted'}):
+            self.assertFalse(physical['allowed']())
+            with self.assertRaises(RuntimeError):
+                physical['Desktop'](None, None)
+        point = physical['row_point']
+        state = {'width': 1440, 'height': 900, 'rows': [
+            {'clear': True, 'x': 115, 'y': 148, 'h': 25},
+            {'clear': True, 'x': 115, 'y': 173, 'h': 25}]}
+        self.assertEqual(point(state, 0, 1440, 900), (115, 148))
+        self.assertEqual(point(state, 1, 2160, 1350, True), (172, 269))
+        state['rows'][0]['clear'] = False
+        with self.assertRaises(AssertionError):
+            point(state, 0, 1440, 900)
+        island = physical['island']
+        self.assertEqual(island(393, 852, True), (196, 30))
+        self.assertEqual(island(852, 393, False), (30, 196))
+        with self.assertRaises(AssertionError):
+            island(852, 393, True)
+
     def test_feature_branch_runs_studio_workflow(self):
         push = self.source.split("\n  push:\n", 1)[1].split("\n  pull_request:\n", 1)[0]
         self.assertRegex(push, r"branches: \[[^\n]*feature/studio-preview-sessions(?:,|\])")

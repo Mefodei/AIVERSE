@@ -4,6 +4,7 @@
   "owner": "build",
   "changed_paths": [
     "tests/studio_plugins/lua_inspector_workflow.py",
+    "tests/studio_plugins/windows_physical.py",
     ".github/workflows/ci.yml",
     ".github/workflows/studio-html5-web.yml",
     "apps/studio-native/tests/stage_windows_launch.ps1",

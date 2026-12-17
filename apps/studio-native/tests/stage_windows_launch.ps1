@@ -42,8 +42,12 @@ if ($SoftwareGL) {
     )) {
         $template = Join-Path $env:AIVERSE_TEMPLATES_DIR $case.Template
         $scenario = $case.Scenario
-        Write-Output "WebView2 acceptance $scenario"
-        python -B -u tests/studio_plugins/project_compatibility.py --packaged --studio $studio --mcp $mcp --template $template $scenario
+        $physical = @()
+        if ($env:RUNNER_ENVIRONMENT -eq 'github-hosted' -and $scenario -in '--hierarchy','--play') {
+            $physical = @('--windows-physical')
+        }
+        Write-Output "WebView2 acceptance $scenario $physical"
+        python -B -u tests/studio_plugins/project_compatibility.py --packaged --studio $studio --mcp $mcp --template $template $scenario @physical
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
 }

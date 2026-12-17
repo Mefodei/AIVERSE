@@ -198,6 +198,10 @@ def run(args, work, stack):
     before = snapshot()
     conflict = project / 'district.json'
     widgets = WIDGETS
+    if args.windows_physical:
+        import windows_physical
+        env.pop('AIVERSE_NO_FOCUS', None)
+        widgets = windows_physical.WIDGETS + widgets
     if args.lua_inspector:
         import lua_inspector_workflow
         widgets = lua_inspector_workflow.WIDGETS + widgets
@@ -218,7 +222,8 @@ def run(args, work, stack):
         port = str(sock.getsockname()[1])
     log = stack.enter_context(open(args.log, 'wb')) if args.log else subprocess.DEVNULL
     if args.studio:
-        host = subprocess.Popen([args.studio, '--no-focus', '--listen', port, '--project', str(project)],
+        presence = [] if args.windows_physical else ['--no-focus']
+        host = subprocess.Popen([args.studio, *presence, '--listen', port, '--project', str(project)],
                                 env=env, cwd=work, stdout=log, stderr=log)
         stack.callback(stop, host)
 
@@ -321,6 +326,8 @@ def run(args, work, stack):
         controls('later')
         until(lambda: not controls()['visible'], 'Later')
         assert snapshot() == before, 'Later modified project files'
+        if args.windows_physical:
+            desktop = windows_physical.Desktop(host, until)
         if args.window_inventory:
             sys.path.insert(0, str(ROOT / 'tools/studio'))
             from migration_audit import verify_windows
@@ -333,6 +340,9 @@ def run(args, work, stack):
             lua_inspector_workflow.check(call, until, frame, project)
             return
         if args.hierarchy:
+            if args.windows_physical:
+                desktop.hierarchy(call)
+                assert snapshot() == before, 'Hierarchy interaction modified authored files'
             hierarchy_groups.check(call, until, frame)
             return
         call('editor_ui', panel='project')
@@ -520,9 +530,13 @@ def run(args, work, stack):
         change('Portrait')
         until(lambda: oriented(True), 'portrait viewport and safe insets')
         frame('portrait')
+        if args.windows_physical:
+            desktop.game(True)
         change('Landscape')
         until(lambda: oriented(False), 'landscape viewport and safe insets')
         frame('landscape')
+        if args.windows_physical:
+            desktop.game(False)
         before_safe = device()['safe']
         for expected in [not before_safe, before_safe]:
             change('safe')
@@ -576,7 +590,13 @@ if __name__ == '__main__':
     parser.add_argument('--rules', action='store_true', help='Verify Rules editing in a migrated Road Circuit copy')
     parser.add_argument('--hierarchy', action='store_true', help='Exercise owner and type groups on Road Circuit only')
     parser.add_argument('--lua-inspector', action='store_true', help='Author a custom Lua inspector in Road Circuit')
+    parser.add_argument('--windows-physical', action='store_true',
+                        help='Use real Windows input on a disposable GitHub-hosted desktop only')
     options = parser.parse_args()
+    if options.windows_physical:
+        import windows_physical
+        if not windows_physical.allowed() or not options.packaged or not (options.play or options.hierarchy):
+            parser.error('--windows-physical requires packaged --play or --hierarchy on hosted Windows')
     if options.lua_inspector and (not options.studio or not options.template or options.template.name != 'road_race'
                                   or options.hierarchy or options.window_inventory or options.play or options.fx or options.rules):
         parser.error('--lua-inspector requires --studio and road_race as a separate scenario')
