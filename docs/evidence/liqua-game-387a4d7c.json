@@ -1,0 +1,11 @@
+{
+  "sha": "387a4d7c70697c83053e43e685641571d0ef4716",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport B=\"$NATIVE_BUILD\"\ncmake --build \"$B\" --target aiverse_compute_gpu_metal aiverse_liqua_render_metal -j 4 >\"$W/build.log\" 2>&1\npython3.12 -B tools/compute/check_liqua_gpu.py \"$B\" --metal\nctest --test-dir \"$B\" -R '^liqua_render_metal$' --no-tests=error --output-on-failure |grep -E 'Passed|failed|Skipped'\nctest --test-dir \"$C\" -R '^liqua_' --no-tests=error --output-on-failure |grep -E 'Passed|failed|Skipped'\n\"$C/engine/fluid/aiverse_liqua_game_view_tests\" --metal-passes\npython3.12 -B tests/fluid/liqua_gpu_runner_test.py -v\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/liqua-game-387a4d7c.log.txt",
+  "sha256": "9e128305bfedd84e8f3a5ee41a346a38a53cbea0d38fb6543229a0bb84e3b07e"
+}

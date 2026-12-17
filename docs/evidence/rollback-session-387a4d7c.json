@@ -1,0 +1,11 @@
+{
+  "sha": "387a4d7c70697c83053e43e685641571d0ef4716",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\n\"$C/aiverse_ecs_cow_rollback_session_test\" >\"$W/cow.log\" 2>&1\ntail -4 \"$W/cow.log\"\n\"$C/aiverse_net_tests\" net_render_alpha >\"$W/net.log\" 2>&1\ngrep -E 'OK|checks,' \"$W/net.log\"\ngrep -q '129 checks, 0 failed' \"$W/net.log\"\npython3.12 -B tests/perf/a05s_fps30_test.py -v >\"$W/budget.log\" 2>&1\ntail -4 \"$W/budget.log\"\ngrep -qx OK \"$W/budget.log\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/rollback-session-387a4d7c.log.txt",
+  "sha256": "2bfa1ddcef52fcb5c1034187e5987c31e5b7d8a532c7ba24a2e5d41cf0b5fcca"
+}

@@ -1,0 +1,11 @@
+{
+  "sha": "387a4d7c70697c83053e43e685641571d0ef4716",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nfor t in view_visual_position_follows_presented_unit openwar_player_colors_flat_lighting_view_camera view_selection_request_is_local_and_bounded fog_memory lighting_quality_governor_strata_triangle_budget; do\n \"$C/aiverse_tests\" \"$t\" >\"$W/check-$t.log\" 2>&1\n grep -E 'OK|checks,|tests passed' \"$W/check-$t.log\" |tail -6\n grep -Fq \"[ OK ] $t\" \"$W/check-$t.log\"\n grep -q 'checks, 0 failed' \"$W/check-$t.log\"\ndone\n\"$C/aiverse_net_tests\" net_render_alpha >\"$W/net.log\" 2>&1\ngrep -E 'OK|checks,' \"$W/net.log\"\ngrep -q '129 checks, 0 failed' \"$W/net.log\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/rollback-view-387a4d7c.log.txt",
+  "sha256": "167c05c07abc849d166f24c1074ba4ee5e613c97453f353795d7c4748a991e55"
+}

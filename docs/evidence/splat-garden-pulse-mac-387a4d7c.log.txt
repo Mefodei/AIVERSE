@@ -1,0 +1,14 @@
+scan1 complete
+control1 complete
+control2 complete
+scan2 complete
+scan1 startup 30 unmatched GPU 0 {'frames': 451, 'p50Ms': 8.3411, 'p95Ms': 8.831, 'p99Ms': 8.8674, 'gpuP95Ms': 2.0208, 'gpuSamples': 451, 'overBudget': 1}
+scan1 ppm 5a3309fdc8afa947e3532f584a1aa58d8771330661d8d5b8d0c647d0980bc3c9
+control1 startup 30 unmatched GPU 0 {'frames': 451, 'p50Ms': 8.377, 'p95Ms': 9.1019, 'p99Ms': 9.1367, 'gpuP95Ms': 0.5016, 'gpuSamples': 451, 'overBudget': 0}
+control1 ppm ba88b0cae820e2f1d60e22f2c63f0736e4a24b8da608b27858c901be05004873
+control2 startup 30 unmatched GPU 0 {'frames': 451, 'p50Ms': 8.371, 'p95Ms': 9.6267, 'p99Ms': 10.158, 'gpuP95Ms': 0.5939, 'gpuSamples': 451, 'overBudget': 1}
+control2 ppm ba88b0cae820e2f1d60e22f2c63f0736e4a24b8da608b27858c901be05004873
+scan2 startup 30 unmatched GPU 0 {'frames': 451, 'p50Ms': 8.3241, 'p95Ms': 8.9675, 'p99Ms': 9.5749, 'gpuP95Ms': 1.9865, 'gpuSamples': 451, 'overBudget': 0}
+scan2 ppm 5a3309fdc8afa947e3532f584a1aa58d8771330661d8d5b8d0c647d0980bc3c9
+pair 1 pixels changed over 16 on any RGB channel 49364
+pair 2 pixels changed over 16 on any RGB channel 49364

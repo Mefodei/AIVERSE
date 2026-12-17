@@ -1,0 +1,11 @@
+{
+  "sha": "387a4d7c70697c83053e43e685641571d0ef4716",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport D=\"$LIQUA_FIXTURES\"\nexport LIQUA_DEMO=\"$W/output/playwright/demos/liqua-optics\"\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,json,hashlib,sys\nsys.path.insert(0,'tools/site')\nfrom web_demos import copy_web_demos,check_portable\nroot=Path(os.environ['D'])\nfolder=root/'site-demos'/'liqua-optics'\npins=json.loads(Path('site/manifest.json').read_text())['webDemos']['liqua-optics']\nfor name,digest in pins.items():\n data=(folder/name).read_bytes()\n check_portable(data,name)\n assert hashlib.sha256(data).hexdigest()==digest\n print(name,len(data),digest)\nout=Path(os.environ['W'])/'output/playwright'\nout.mkdir(parents=True)\ncopy_web_demos({'liqua-optics':pins},out,root/'site-demos',Path.cwd())\nassert b'index.js?v=' in (out/'demos/liqua-optics/index.html').read_bytes()\nprint('LIQUA pinned site copy and portability PASS')\nPY\nexport NODE_PATH=\"$D/node_modules:${NODE_PATH:-}\"\nnode tests/fluid/liqua_web.cjs\nfor view in mesh repeat straight splats spread reset; do cmp -s \"$D/site-demos/liqua-optics/$view.png\" \"$LIQUA_DEMO/$view.png\";done\ncmp -s \"$LIQUA_DEMO/spread.png\" docs/devlog/media/2026-12-16-liqua-optics/wave.png\necho 'All six frames match saved reference bytes, including published wave PASS'\necho 'Separate WebGPU repeat using archived focused F29 fixture, current browser runner'\nfor f in focused.cpp compute-gpu-web.wasm shaders.wgslpack;do shasum -a 256 \"$D/web29/$f\"|cut -d' ' -f1; done\ncp tools/webgpu/{record_misses,twin_results,chrome_flags}.mjs \"$W/\"\nln -s \"$D/node_modules\" \"$W/node_modules\"\nnode \"$W/record_misses.mjs\" --dir \"$D/web29\" --corpus \"$W/web-misses\" --channel chrome --check-twins 1 --require-adapter metal --query \"&only=liqua&log=1\" --seconds 120 >\"$W/browser.log\" 2>&1\ngrep -E \"^TWINS |^TWIN liqua |^misses \" \"$W/browser.log\"\ntest \"$(grep -c \"^TWIN liqua   \" \"$W/browser.log\")\" = 9\ngrep -q \"^TWINS 1/1 passed, 0 skipped\" \"$W/browser.log\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/liqua-optics-387a4d7c.log.txt",
+  "sha256": "911ceaec3e1d5ab7825a02322f055de3b6f675f8b02ba9690cd1e6b47ebe7548"
+}

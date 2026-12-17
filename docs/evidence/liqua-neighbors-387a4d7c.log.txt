@@ -1,0 +1,31 @@
+1/8 Test  #861: simd_neighbor ....................   Passed    0.04 sec
+2/8 Test  #866: spatium_gpu_metal ................   Passed   22.77 sec
+3/8 Test #1037: liqua_cpu ........................   Passed    3.46 sec
+4/8 Test #1038: liqua_mesh .......................   Passed    0.20 sec
+5/8 Test #1039: liqua_lattice ....................   Passed    0.41 sec
+6/8 Test #1040: liqua_flip .......................   Passed    0.41 sec
+7/8 Test #1041: liqua_ecs ........................   Passed    0.47 sec
+8/8 Test #1043: liqua_data .......................   Passed    2.06 sec
+100% tests passed, 0 tests failed out of 8
+neighbor parity scalar PASS
+neighbor parity sse2 PASS
+neighbor parity auto PASS
+SPATIUM native GPU neighbour grid parity PASS (clamped, hashed, k-nearest)
+LIQUA mesh PASS: 256 cases, 350 vertices and 696 triangles, closed, aspect 1.595
+LIQUA smoke fixed: 8192 cells, 2654208 payload bytes, 4.2899 ms/step (8), sealed
+LIQUA smoke float: 8192 cells, 2654208 payload bytes, 1.7618 ms/step (8), sealed
+LIQUA tank fixed PBF: 1000 particles, 0.244140625 m3, front 0.67329 m, 3.2093 ms/step (12)
+LIQUA tank fixed FLIP: 512 particles, 0.244140625 m3, front 0.64792 m, 0.0777 ms/step (12)
+LIQUA tank fixed APIC: 512 particles, 0.244140625 m3, front 0.64377 m, 0.2495 ms/step (12)
+LIQUA tank float PBF: 1000 particles, 0.244140625 m3, front 0.67334 m, 1.1702 ms/step (12)
+LIQUA tank float FLIP: 512 particles, 0.244140625 m3, front 0.64795 m, 0.0391 ms/step (12)
+LIQUA tank float APIC: 512 particles, 0.244140625 m3, front 0.64379 m, 0.1405 ms/step (12)
+LIQUA Compute Profiler PASS 7 independent catalogue counters, mesh tolerance, six exact twins
+compute_profile: OK (252 catalogued algorithms)
+compute_policy: OK
+compute_twin_catalog: OK, 252 algorithms (62 bit-exact, 59 tolerance/conservative, 131 exempt), 40 support headers
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+Validated 342 skills, 27 intents and isolated library mappings
+319 entries, 0 errors

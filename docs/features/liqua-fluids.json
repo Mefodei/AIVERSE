@@ -56,16 +56,20 @@
     "docs/evidence/liqua-f9-half-vulkan.png",
     "docs/evidence/liqua-f9-slope-vulkan.png",
     "docs/evidence/liqua-f9-walls-vulkan.png",
-    "docs/evidence/liqua-game-f30.json",
-    "docs/evidence/liqua-game-f30.log.txt",
+    "docs/evidence/liqua-game-387a4d7c.json",
+    "docs/evidence/liqua-game-387a4d7c.log.txt",
+    "docs/evidence/liqua-live-387a4d7c.json",
+    "docs/evidence/liqua-live-387a4d7c.log.txt",
     "docs/evidence/liqua-mesh-f23-metal-75.png",
     "docs/evidence/liqua-mesh-f23-splats-75.png",
-    "docs/evidence/liqua-neighbors-f30.json",
-    "docs/evidence/liqua-neighbors-f30.log.txt",
-    "docs/evidence/liqua-optics-f30.json",
-    "docs/evidence/liqua-optics-f30.log.txt",
+    "docs/evidence/liqua-neighbors-387a4d7c.json",
+    "docs/evidence/liqua-neighbors-387a4d7c.log.txt",
+    "docs/evidence/liqua-optics-387a4d7c.json",
+    "docs/evidence/liqua-optics-387a4d7c.log.txt",
     "docs/evidence/liqua-pbf-f28.json",
     "docs/evidence/liqua-pbf-f28.log.txt",
+    "docs/evidence/liqua-solver-387a4d7c.json",
+    "docs/evidence/liqua-solver-387a4d7c.log.txt",
     "docs/features/liqua-fluids.json",
     "docs/liqua.md",
     "docs/simd.md",
@@ -217,7 +221,7 @@
         "docs/evidence/liqua-alloc-f27.json",
         "docs/agent-handoffs/liqua-authoring-f25.md",
         "docs/evidence/liqua-pbf-f28.json",
-        "docs/evidence/liqua-optics-f30.json"
+        "docs/evidence/liqua-optics-387a4d7c.json"
       ]
     },
     "platforms": {
@@ -227,7 +231,8 @@
         "docs/evidence/liqua-base-f27.json",
         "docs/evidence/liqua-authoring-f26.json",
         "docs/agent-handoffs/liqua-authoring-f25.md",
-        "docs/evidence/liqua-optics-f30.json"
+        "docs/evidence/liqua-optics-387a4d7c.json",
+        "docs/evidence/liqua-solver-387a4d7c.json"
       ]
     },
     "dependencies": {
@@ -236,7 +241,7 @@
       "evidence": [
         "docs/evidence/liqua-base-f27.json",
         "docs/evidence/liqua-authoring-f26.json",
-        "docs/evidence/liqua-neighbors-f30.json"
+        "docs/evidence/liqua-neighbors-387a4d7c.json"
       ]
     },
     "headless": {
@@ -260,14 +265,16 @@
     },
     "tests": {
       "status": "pass",
-      "note": "F26 and F27 checked the scene API, solver, native rendering and related host operations. Earlier device runs retain their own scope. F30 reran the bounded CPU and Metal neighbour cases, full LIQUA solver fixture and nine browser compute comparisons. No skipped WebGPU family. The frozen 294-particle Metal A/B changed 4539 sun-depth texels and 5467 reflection pixels with no duplicate opaque draw.",
+      "note": "F26 and F27 checked the scene API, solver, native rendering and related host operations. Earlier device runs retain their own scope. F30 reran the bounded CPU and Metal neighbour cases, full LIQUA solver fixture and nine browser compute comparisons. No skipped WebGPU family. The frozen 294-particle Metal A/B changed 4539 sun-depth texels and 5467 reflection pixels with no duplicate opaque draw. On 387a4d7c70 the native Metal solver, neighbour grid, game view and render cases passed. Chrome repeated the six pinned WebGL2 views and nine comparisons using the archived F29 WebGPU fixture. No new device result.",
       "evidence": [
         "docs/evidence/liqua-authoring-f26.json",
         "docs/evidence/liqua-base-f27.json",
         "docs/evidence/liqua-alloc-f27.json",
-        "docs/evidence/liqua-neighbors-f30.json",
-        "docs/evidence/liqua-optics-f30.json",
-        "docs/evidence/liqua-game-f30.json"
+        "docs/evidence/liqua-neighbors-387a4d7c.json",
+        "docs/evidence/liqua-optics-387a4d7c.json",
+        "docs/evidence/liqua-game-387a4d7c.json",
+        "docs/evidence/liqua-solver-387a4d7c.json",
+        "docs/evidence/liqua-live-387a4d7c.json"
       ]
     },
     "handoff": {
@@ -288,16 +295,17 @@
     },
     "publishing": {
       "status": "pass",
-      "note": "Local publishing materials verified. RU and EN entry with real frames and regenerated feed. WebGL2 demo built and checked through the site packaging code with a cold load, repeat visit, two surface modes, a refraction comparison, a second simulation step and reset. First deployment belongs to the main integrator. Nothing published from this branch.",
+      "note": "Local publishing materials verified. RU and EN entry with real frames and regenerated feed. WebGL2 demo built and checked through the site packaging code with a cold load, repeat visit, two surface modes, a refraction comparison, a second simulation step and reset. Verified all 19 published files for both demos against the site pins.",
       "evidence": [
         "docs/devlog/entries/2026-12-16-liqua-optics.json",
         "docs/devlog/media/2026-12-16-liqua-optics/metal.png",
         "docs/devlog/media/2026-12-16-liqua-optics/post.png",
         "docs/devlog/media/2026-12-16-liqua-optics/wave.png",
         "demos/liqua-optics/README.md",
-        "docs/evidence/liqua-optics-f30.json",
-        "docs/evidence/liqua-game-f30.json",
-        "site/manifest.json"
+        "docs/evidence/liqua-optics-387a4d7c.json",
+        "docs/evidence/liqua-game-387a4d7c.json",
+        "site/manifest.json",
+        "docs/evidence/liqua-live-387a4d7c.json"
       ]
     }
   },
@@ -321,8 +329,10 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/liqua-neighbors-f30.json",
-    "docs/evidence/liqua-optics-f30.json",
-    "docs/evidence/liqua-game-f30.json"
+    "docs/evidence/liqua-neighbors-387a4d7c.json",
+    "docs/evidence/liqua-optics-387a4d7c.json",
+    "docs/evidence/liqua-game-387a4d7c.json",
+    "docs/evidence/liqua-solver-387a4d7c.json",
+    "docs/evidence/liqua-live-387a4d7c.json"
   ]
 }

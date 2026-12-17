@@ -1,0 +1,8 @@
+PASS RollbackSession deep-vs-incremental COW parity including late confirmations
+[ OK ] net_render_alpha_follows_session_clock
+[ OK ] net_render_alpha_survives_late_input_and_rate_change
+129 checks, 0 failed
+----------------------------------------------------------------------
+Ran 29 tests in 0.007s
+
+OK

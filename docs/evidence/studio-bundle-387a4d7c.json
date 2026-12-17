@@ -1,0 +1,11 @@
+{
+  "sha": "387a4d7c70697c83053e43e685641571d0ef4716",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_STUDIO_WEB_DIST=\"$WEB7\"\ntest -f \"$AIVERSE_STUDIO_WEB_DIST/index.html\"\npython3.12 -B -m unittest discover -s tools/studio -p 'test_*.py' -v >\"$W/studio.log\" 2>&1\ngrep 'test_bundled_es_modules_resolve_to_local_files' \"$W/studio.log\"\ntail -4 \"$W/studio.log\"\ngrep -q '^Ran 85 tests' \"$W/studio.log\"\ngrep -qx OK \"$W/studio.log\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-bundle-387a4d7c.log.txt",
+  "sha256": "91c06925d6772eb5b4e38d766066f1b98fc5ed47a100d26c9412ed53f714a42f"
+}

@@ -1,0 +1,11 @@
+{
+  "sha": "387a4d7c70697c83053e43e685641571d0ef4716",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport B=\"$NATIVE_BUILD\"\ncmake --build \"$B\" --target aiverse_liqua_tests aiverse_liqua_mesh_tests aiverse_liqua_lattice_tests aiverse_liqua_flip_tests aiverse_liqua_ecs_tests aiverse_liqua_data_tests aiverse_simd_neighbor_tests aiverse_spatium_gpu_metal -j 2 >\"$W/build.log\" 2>&1\nctest --test-dir \"$B\" -R '^(liqua_cpu|liqua_mesh|liqua_lattice|liqua_flip|liqua_ecs|liqua_data|simd_neighbor|spatium_gpu_metal)$' --no-tests=error >\"$W/tests.log\" 2>&1\ngrep -E 'Test +#|tests passed' \"$W/tests.log\"\ntest \"$(grep -cE 'Test +#.*Passed' \"$W/tests.log\")\" = 8\ngrep -Ei 'neighbor parity|neighbo[u]?r grid|^LIQUA tank|^LIQUA mesh PASS|^LIQUA smoke ' \"$B/Testing/Temporary/LastTest.log\" |head -20\nfor src in tests/fluid/liqua_profile_test.cpp tests/compute/compute_profile_test.cpp tests/compute/compute_policy_test.cpp;do\nname=$(basename \"$src\" .cpp)\nclang++ -I. -O2 -Wall -Wextra -Werror -std=c++20 \"$src\" -o \"$W/$name\" >\"$W/$name-build.log\" 2>&1\n\"$W/$name\"\ndone\npython3.12 -B tools/compute/check_twin_catalog.py\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/skills/catalog.py check\npython3.12 -B tools/site/build.py check\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/liqua-neighbors-387a4d7c.log.txt",
+  "sha256": "5d60c0ded691e31116d7157064fba9c500b1bfcca45a34b33e141eac56bbc0a5"
+}

@@ -1,0 +1,11 @@
+{
+  "sha": "387a4d7c70697c83053e43e685641571d0ef4716",
+  "argv": [
+    "bash",
+    "-ec",
+    "export SITE_TMP=\"$W/preview\" READY_E=\"$W\" PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=\"$PW\" AIVERSE_COLLAB_WEB_HOST=\"$C/aiverse_collab_web_host\" PYTHONDONTWRITEBYTECODE=1\nmkdir -p \"$SITE_TMP\"\npython3.12 -B - <<'PY'\nimport os,json,hashlib\nfrom pathlib import Path\nsrc=Path('docs/evidence/site-tooling-rc-toolkit.json').read_bytes()\nassert hashlib.sha256(src).hexdigest()=='a1f4c4df7e5a15c5f401aa9b06a81ac17bf61001fe5c7dc2b2065e363ba9c7e5'\ns=json.loads(src)['argv'][2]\na=s.index('python3.12 -B tests/site_web_demos.py')\nb=s.index('\\n)\\n(\\nset -euo pipefail',a)\n(Path(os.environ['W'])/'checks.sh').write_text('set -eo pipefail\\n(\\n'+s[a:b]+'\\n)\\n')\nPY\nbash -e \"$W/checks.sh\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/site-tooling-387a4d7c.log.txt",
+  "sha256": "45a925cc92130deee75b9b9c52fd7d08610020e3239e6da99fa89a319aee4109"
+}

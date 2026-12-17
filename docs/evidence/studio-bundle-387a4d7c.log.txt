@@ -1,0 +1,5 @@
+test_bundled_es_modules_resolve_to_local_files (test_web_bundle.StudioBundleTests.test_bundled_es_modules_resolve_to_local_files) ... ok
+
+OK
+PASS local Vulkan loader and Lavapipe on Game
+PASS local Vulkan loader and Lavapipe on Fx

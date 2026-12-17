@@ -1,0 +1,23 @@
+LIQUA flood fixed 385 exact masks
+LIQUA flood float 385 exact masks
+D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+LIQUA mesh 184 edges, exact topology, max error 5.32227e-06
+FLIP 12 steps, 288 particles, bit-exact, max error 0
+APIC 12 steps, 288 particles, bit-exact, max error 0
+FLIP 4 steps, 288 particles, float, max error 3.79945e-07
+APIC 4 steps, 288 particles, float, max error 5.66253e-07
+  liqua fixed: 564 particles (120 touching the SDF bowl, 898 body contacts, 36 frozen lava), 40 substeps, positions, velocities, temperatures and body impulses bit-identical
+  liqua stepper: 48 live substeps, 367..564 particles (emitted 115, drained 312), state hash and body impulses bit-identical
+  liqua batched: 12 ticks x 4 substeps, 11 GPU frames, 1 reserve retries, 406 particles (emitted 115, drained 273), state hash bit-identical
+  liqua open: hashed grid, 30 ticks x 4 substeps, 29 GPU frames, 1 reserve retries, 180 -> 235 particles (emitted 220, removed at the limit 165), state hash bit-identical
+  liqua zone: 20 ticks x 2 substeps, zone moved 0.8 m, 620 -> 557 particles (spawned 1100, given back 543), state hash bit-identical
+  liqua float: 564 particles, one substep, max error x 7.92718e-07 v 9.11137e-05 T 6.78288e-05 (tolerance 1e-4 / 1e-2 / 0.05)
+COMPUTE GPU liqua PASS
+LIQUA resident geometry: 1 particles, 228 triangles, exact indices, max error 8.36813e-07
+LIQUA resident geometry: 3 particles, 364 triangles, exact indices, max error 5.3222739e-06
+LIQUA resident geometry: 1 particles, 228 triangles, exact indices, max error 8.36813e-07
+LIQUA mesh optics coverage 0.1206, refracted 0.0523, mesh vs splats 0.0400, speckle 0.0044
+occlusion: post 9346 px, water behind it 3037 px, leaked through 0 px
+occlusion: post 9346 px, water behind it 3050 px, leaked through 0 px
+LIQUA render PASS: water/mud/lava surfaces on metal

@@ -155,7 +155,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "At 2f3aa5322f, 29 measurement parser and budget tests passed. Older evidence retains its original scope. Focused Mac retest after the network clock change passed perf_a05s_fps30 and lighting_quality_governor_strata_triangle_budget. Previous evidence follows with its original scope. 29 probe tests, 7 isolated QualityGovernor cases (263 checks) and 6 focused STRATA CTests passed. Full integrated Mac and CI gates remain separate. Mac a161f04800 passed perf_a05s_fps30, strata_portable. See the combined handoff for scope and historical reports. On 1da6f21ff6, Mac passed perf_a05s_fps30, strata_portable. Earlier results remain in the evidence history.",
+      "note": "At 2f3aa5322f, 29 measurement parser and budget tests passed. Older evidence retains its original scope. Focused Mac retest after the network clock change passed perf_a05s_fps30 and lighting_quality_governor_strata_triangle_budget. Previous evidence follows with its original scope. 29 probe tests, 7 isolated QualityGovernor cases (263 checks) and 6 focused STRATA CTests passed. Full integrated Mac and CI gates remain separate. Mac a161f04800 passed perf_a05s_fps30, strata_portable. See the combined handoff for scope and historical reports. On 1da6f21ff6, Mac passed perf_a05s_fps30, strata_portable. Earlier results remain in the evidence history. The 387a4d7c70 host run repeated all 29 parser and budget tests plus the lighting budget case. Physical device FPS remains unverified for this build.",
       "evidence": [
         "tests/perf/a05s_fps30_test.py",
         "docs/evidence/a05s-fps30-stage9.json",
@@ -165,8 +165,9 @@
         "docs/evidence/combined-5-capture-dec16.json",
         "docs/evidence/combined-5-clock-platforms.json",
         "docs/evidence/combined-5-clock-view.json",
-        "docs/evidence/combined-5-sync-view.json",
-        "docs/evidence/combined-5-session-refresh.json"
+        "docs/evidence/rollback-view-387a4d7c.json",
+        "docs/evidence/combined-5-session-refresh.json",
+        "docs/evidence/rollback-session-387a4d7c.json"
       ]
     },
     "handoff": {
@@ -201,6 +202,7 @@
   },
   "test_reports": [
     "docs/evidence/combined-5-session-refresh.json",
-    "docs/evidence/combined-5-sync-view.json"
+    "docs/evidence/rollback-view-387a4d7c.json",
+    "docs/evidence/rollback-session-387a4d7c.json"
   ]
 }

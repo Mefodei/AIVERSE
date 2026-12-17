@@ -1,0 +1,11 @@
+{
+  "sha": "387a4d7c70697c83053e43e685641571d0ef4716",
+  "argv": [
+    "bash",
+    "-ec",
+    "export LIVE7=\"$DX/site7\";python3.12 -B - <<'PY'\nimport os,json,subprocess as sp,hashlib,concurrent.futures as cf\nfrom pathlib import Path\nw=Path(os.environ['LIVE7'])\nurl='https://chromealex.github.io/AIVERSE/'\ndef read(u):\n return sp.check_output(['curl','-fsSL','--max-time','35','--retry','2',url+u])\ndef day(pair):\n lang,n=pair\n raw=read(('ru/' if lang=='ru' else '')+'devlog/2026-12-'+n+'.json')\n (w/(lang+'-'+n+'.json')).write_bytes(raw)\n return {e['id']:e for e in json.loads(raw)['entries']}\ndef fetch(src):\n assert src.startswith(('docs/devlog/media/','docs/evidence/')) and '..' not in src\n data=read('media/'+src)\n return src,hashlib.sha256(data).hexdigest()==hashlib.sha256(Path(src).read_bytes()).hexdigest()\nwith cf.ThreadPoolExecutor(5) as pool:\n ru16,en16,ru17,en17=pool.map(day,[('ru','16'),('en','16'),('ru','17'),('en','17')])\n ru={**ru16,**ru17};en={**en16,**en17}\n desired=['2026-12-16-'+s for s in ['ui-howto-menu','lighting-mobile-sky','terraweave-seasonal-cover','studio-project-migration','markup-causal-chains','liqua-optics']]+['2026-12-17-'+s for s in ['studio-effects-modules-50','studio-hierarchy-50','studio-lua-inspector','sky-dome-snow']]\n media=set()\n for key in desired:\n  if key not in ru or key not in en:\n   print('PENDING',key);continue\n  d=json.loads(Path('docs/devlog/entries/'+key+'.json').read_bytes())\n  files=[m['src'] for m in d.get('media',[])]\n  assert all(all(any(m['src'].endswith('/'+src) for m in entry['media']) for src in files) for entry in [ru[key],en[key]])\n  print('RU EN',key,len(files))\n  media.update(files)\n verified=list(pool.map(fetch,sorted(media)))\n print('media matching source',sum(ok for _,ok in verified),'of',len(verified))\n for k,ok in verified:\n  if not ok:print('DIFF',k)\nPY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/site50-public-387a4d7c.log.txt",
+  "sha256": "8591c5fdbaefdaacb28e19112244a6de7e73465ee5c8bc2176fbdd907de23876"
+}
