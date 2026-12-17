@@ -4,6 +4,7 @@
   "owner": "build",
   "changed_paths": [
     "apps/studio-native/win/Main.cpp",
+    "apps/studio-native/tests/StudioSessionTests.cpp",
     "tools/studio/validate_staged_vulkan.py",
     "tests/studio_plugins/windows_batch_one.py",
     "tests/studio_plugins/windows_batch_two.py",
@@ -95,7 +96,7 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "The three groups exercise 45 panels and the FpsWindow alias on Mac. Windows physical input, WebView2 actions and isolated Vulkan Game and Effects checks require a fresh main CI run.",
+      "note": "The three groups exercise 45 panels and the FpsWindow alias on Mac. Main run 50133761483 failed studio_session on template ID recovery before WebView2 launch. Windows physical input, WebView2 actions and isolated Vulkan Game and Effects checks require a fresh main CI run.",
       "evidence": [
         "docs/evidence/combined-5-ci-windows-linux.json"
       ]

@@ -9677,8 +9677,8 @@
           "target": "5.0.0",
           "title": "Проверка записи клипов, речи и сетевой игры в Windows",
           "titleEn": "Clip recording, speech and online tests on Windows",
-          "text": "На машине без видеокарты тест записывает клип и повтор через программный OpenGL. Проверяем русские реплики, чтение проекта и закрытие баз после сетевой игры. В Studio проверяем открытие проекта, размер панели сцены и запуск игры в отдельном окне.",
-          "textEn": "On a runner without a GPU, record a clip and replay with software OpenGL. Verify Russian speech lines, project decoding and database cleanup after online play. In Studio, check project loading, Scene resizing and standalone player launch."
+          "text": "На машине без видеокарты тест записывает клип и повтор через программный OpenGL. Проверяем русские реплики, чтение проекта и закрытие баз после сетевой игры. В Studio проверяем восстановление проекта по имени при подключённом каталоге шаблонов, размер панели сцены и запуск игры в отдельном окне.",
+          "textEn": "On a runner without a GPU, record a clip and replay with software OpenGL. Verify Russian speech lines, project decoding and database cleanup after online play. In Studio, check project recovery by ID with an external template catalog, Scene resizing and standalone player launch."
         },
         {
           "id": "docs-only-main-gate",

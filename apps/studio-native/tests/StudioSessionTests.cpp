@@ -27,6 +27,7 @@
 #include <thread>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <set>
 #include <filesystem>
 #include <fstream>
@@ -916,7 +917,29 @@ void projectHistoryBudgetContract(){
     history.record({{"fixture.json",std::string(ProjectHistory::MaxBytes,'x'),"large"}},"Oversize");
     AIVERSE_TEST_CHECK(history.steps().empty()&&history.bytes()==0);
 }
+// Exercise engine-local template discovery even when the runner supplies
+// an unrelated package catalog. Keep the ID input and normal lookup rules.
+class RecoveryCatalogScope {
+    static constexpr const char* key = "AIVERSE_TEMPLATES_DIR";
+    const bool present = std::getenv(key) != nullptr;
+    const std::string previous = present ? std::getenv(key) : "";
+    static void assign(const char* value) {
+#ifdef _WIN32
+        const int result = _putenv_s(key, value ? value : "");
+#else
+        const int result = value ? setenv(key, value, 1) : unsetenv(key);
+#endif
+        AIVERSE_TEST_CHECK(result == 0);
+    }
+public:
+    RecoveryCatalogScope() { assign(nullptr); }
+    ~RecoveryCatalogScope() { assign(present ? previous.c_str() : nullptr); }
+    RecoveryCatalogScope(const RecoveryCatalogScope&) = delete;
+    RecoveryCatalogScope& operator=(const RecoveryCatalogScope&) = delete;
+};
+
 void projectFileRecoveryWorkflow() {
+    const RecoveryCatalogScope catalog;
     using namespace aiverse;
     namespace fs=std::filesystem;
     const auto root=fs::canonical(fs::temp_directory_path())/("studio-open-recovery-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));

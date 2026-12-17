@@ -659,3 +659,13 @@ docs/evidence/combined-5-reel-final.json and its log. The reel-video
 manifest also points to the video-color group in the combined browser run.
 The earlier session report remains in the history. Native Windows playback
 and the overall platform matrix are still open.
+
+### Windows recovery regression, main 387a4d7c
+
+Run 50133761483, job 154587705365 stopped on studio_session with an
+unresolved fixture ID. Of 1035 CTests, 1017 passed, 17 skipped and one
+failed. The packaged WebView2 stage did not run. Direct execution of
+the unchanged Mac test with a real external catalog lacking the temporary
+fixture reproduced the same error. Scope the test catalog to its own
+temporary root and exercise all four project inputs twice. Preserve
+production lookup priority, recovery and the inherited catalog afterwards.
