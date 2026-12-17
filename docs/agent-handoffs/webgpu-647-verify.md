@@ -94,3 +94,7 @@ echo "Rebuilt identical compute extension"
 ## Linux Mesa refresh
 
 The native Metal and packaging reports landed at 5670676f459dc59893fe8fdccb48db629752d4a2. On the identical code revision 2e637dacc6 the full Linux ARM64 Mesa GLES and Vulkan runs and the two LIQUA repeats exited 0. GLES skipped GI as expected. Vulkan GI had maximum absolute error 0.000431478. See webgpu-fix-mesa-2e637dac.json for the log. The included script uses variables for the container runtime directory and Vulkan driver location. Pre-redaction log SHA-256 b21552e6fab348fe7f3ab13ea0065b61de44f3077dd62bf80143d748dcc95357. Physical Android remains separate.
+
+## Web host and publication
+
+083bf04a22932b1ebf3390f09f4d7d5412eec04f contains the refreshed Mesa checks. bash tests/webgpu/run.sh passed on that clean commit, including the reader, graphics settings and 2/2 Studio card tests. Verified the deployed 2026-12-13-webgpu-web entry in the daily JSON for both languages, status done, and all three linked JPEGs (73312, 49266 and 74480 bytes). This confirms only the earlier WebGPU publication. New December 17 updates still require a successful Pages deployment. Safari, Firefox and Android Chrome are not covered by the Mac Chrome verification.

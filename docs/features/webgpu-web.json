@@ -158,7 +158,7 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "Headless Chromium (SwiftShader) and Chrome 158 on Mac (Metal, twins 18/19) checked; Safari, Firefox, Android Chrome pending (webgpu-game-web set for the Mac thread).",
+      "note": "Chrome on Mac (Metal) passed 21/21 groups and ran Skirmish on desktop and emulated touch profiles. Safari, Firefox and physical Android Chrome remain pending.",
       "evidence": [
         "docs/agent-handoffs/webgpu-web-w4.md"
       ]
@@ -213,8 +213,8 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Devlog entry and roadmap flip land with the squash; Site publish checked after the push.",
+      "status": "pass",
+      "note": "Roadmap done. Verified the published December 13 entry in both languages and fetched all three JPEGs.",
       "evidence": [
         "docs/devlog/entries/2026-12-13-webgpu-web.json"
       ]
@@ -237,6 +237,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/webgpu-web-w7-host.json"
+    "docs/evidence/webgpu-host-083bf04.json"
   ]
 }
