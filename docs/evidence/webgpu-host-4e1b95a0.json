@@ -1,0 +1,10 @@
+{
+  "sha": "4e1b95a0a9a713832e1a99ab3e2e67ca134d9f78",
+  "argv": [
+    "bash",
+    "tests/webgpu/run.sh"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/webgpu-host-4e1b95a0.log.txt",
+  "sha256": "29b12b3267af265119fd579a45576eb64dfa93252568d2cb11ce73d244be8747"
+}

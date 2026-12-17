@@ -1,0 +1,109 @@
+AiverseStudioHTML5 c6d7b584335c274a66bb5de031925864032cebc502e5d9e1b7040aa65de01f1a
+aiversemcp c5d7034cb03729052198b15abae8749ae8a1f277a5366b887892a642a210e9c1
+aiversebuild 0736a20d9db92059f81139185f6766ad6872326e9acf75f2ba21eba72b51c503
+PASS staged frontend byte comparison
+PASS packaged Studio Plugin Manager: offline catalog and signing enabled
+{"engine": "5.0.0", "apiVersion": "5.0", "projectFormat": 5}
+PASS fps_survival copy, 108 files, 3 reviewed changes, byte-stable second run
+PASS perk_arena copy, 7 files, 3 reviewed changes, byte-stable second run
+PASS road_race copy, 11 files, 3 reviewed changes, byte-stable second run
+PASS topdown_arena copy, 5 files, 3 reviewed changes, byte-stable second run
+PASS boss_arena copy, 6 files, 3 reviewed changes, byte-stable second run
+Mac standalone harbor
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone topdown_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone fps_survival
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS catalog copy, 108 files, two rule edits and one new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone perk_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS perk_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone road_race
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone boss_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS boss_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac linked harbor
+PASS offline Plugin Manager catalog and signing over MCP
+Studio activation legacy=awaiting-page reviewer=awaiting-page sandbox=awaiting-page
+Studio activation legacy=running reviewer=running sandbox=running
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Mac linked topdown_arena
+PASS offline Plugin Manager catalog and signing over MCP
+Studio activation legacy=awaiting-page reviewer=awaiting-page sandbox=awaiting-page
+Studio activation legacy=running reviewer=running sandbox=running
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS SpectraFX GPU capture step Metal GPU 187 256 4119
+PASS paused Game tick 6 -> 7
+PASS device chooser, portrait and landscape insets, safe area and free viewport
+PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop
+Mac linked fps_survival
+PASS offline Plugin Manager catalog and signing over MCP
+Studio activation legacy=awaiting-page reviewer=awaiting-page sandbox=awaiting-page
+Studio activation legacy=running reviewer=running sandbox=running
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS catalog copy, 108 files, two rule edits and one new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Mac linked perk_arena
+PASS offline Plugin Manager catalog and signing over MCP
+Studio activation legacy=awaiting-page reviewer=awaiting-page sandbox=awaiting-page
+Studio activation legacy=running reviewer=running sandbox=running
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS perk_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Mac linked road_race
+PASS offline Plugin Manager catalog and signing over MCP
+Studio activation legacy=awaiting-page reviewer=awaiting-page sandbox=awaiting-page
+Studio activation legacy=running reviewer=running sandbox=running
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Mac linked boss_arena
+PASS offline Plugin Manager catalog and signing over MCP
+Studio activation legacy=awaiting-page reviewer=awaiting-page sandbox=awaiting-page
+Studio activation legacy=running reviewer=running sandbox=running
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS boss_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence

@@ -1,0 +1,11 @@
+{
+  "sha": "d1d2791e207bee91341be71bff2374677b18326a",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_TEMPLATES_DIR=\"$T\" PYTHONDONTWRITEBYTECODE=1 TMPDIR=\"$W\"\ntest -f \"$T/skirmish/game.json\"\ntest ! -e \"$T/fixture/game.json\"\nweb=$(sed -n 's/^AIVERSE_STUDIO_WEB_DIST:PATH=//p' \"$B/CMakeCache.txt\")\ntest -f \"$web/index.html\"\ncmake -S . -B \"$W/build\" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DAIVERSE_BUILD_TESTS=ON -DAIVERSE_BUILD_CLIENT=ON -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_STUDIO_HTML5=ON -DAIVERSE_STUDIO_WEB_BUILD=OFF -DAIVERSE_STUDIO_WEB_DIST=\"$web\" -DAIVERSE_FETCH_TEMPLATES=OFF -DAIVERSE_TEMPLATES_DIR=\"$T\" > \"$W/config.log\" 2>&1\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,subprocess\nb=Path(os.environ['B']);dest=Path(os.environ['W'])/'build'\nsrc=Path(next(k.split('=',1)[1] for k in (b/'CMakeCache.txt').read_text().splitlines() if k.startswith('CMAKE_HOME_DIRECTORY:')))\nassert subprocess.check_output(['git','-C',src,'rev-parse','HEAD'],text=True).strip()=='26c351b2e53e2c718d2050094e5544f44c2d7170'\ndiff=subprocess.check_output(['git','diff','--name-only','26c351b2','--','apps','engine','libraries','third_party','CMakeLists.txt'],text=True).splitlines()\nassert set(diff)<=set(['apps/studio-native/CMakeLists.txt','apps/studio-native/tests/stage_windows_launch.ps1','apps/studio-native/win/Main.cpp']),diff\nassert 'AIVERSE_TEMPLATES_DIR=unset:' in (dest/'apps/studio-native/CTestTestfile.cmake').read_text()\nfor rel in ['.','apps/studio-native']:\n for fn in (b/rel).iterdir():\n  if fn.name.startswith(('aiverse_studio_','libaiverse_fake_plugin_','aiversemcp','aiversebuild')) and fn.is_file():\n   (dest/rel/fn.name).symlink_to(fn)\nprint('Verified unchanged Mac sources, reused Release arm64 binaries from 26c351b2')\nPY\nctest --test-dir \"$W/build\" -C Release -R '^studio_' --no-tests=error --output-on-failure -j2 >\"$W/studio-ctest.log\" 2>&1\ngrep -E 'Test +#|tests passed|Total Test time' \"$W/studio-ctest.log\"\ngrep -q '100% tests passed, 0 tests failed out of 73' \"$W/studio-ctest.log\"\nif grep -Eq 'Skipped|Not Run' \"$W/studio-ctest.log\";then exit 1;fi\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-studio-73-d1d2791e.log.txt",
+  "sha256": "5e98eff4a05438df06203d9902a0ad5f49a26749fa1297f55b5ec699ab424521"
+}

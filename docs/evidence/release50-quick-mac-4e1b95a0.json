@@ -1,0 +1,18 @@
+{
+  "sha": "4e1b95a0a9a713832e1a99ab3e2e67ca134d9f78",
+  "argv": [
+    "./run-tests.sh",
+    "--quick",
+    "--debug-info",
+    "none",
+    "--build-dir",
+    "$C",
+    "--jobs",
+    "5",
+    "--ctest-jobs",
+    "2"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-quick-mac-4e1b95a0.log.txt",
+  "sha256": "1880c0920f244dbf89e745bde7f2ad06e1e6643a4dd5d07d2638ff94604b16c0"
+}

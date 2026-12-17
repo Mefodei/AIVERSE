@@ -1,0 +1,6 @@
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=14 pipelines=21 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+[terraweave-metal-forest] near=6490 far=5831 holes=6433 resized=1504 azimuthA=0.00012 azimuthB=0.12512
+[terraweave-metal-forest] sky=65536 coat=12163 excluded=0 mixed=0 reverse=0 controls=12163
+[terraweave-metal-forest] failures=0
+PASS [terraweave-metal-forest] real Metal BranchLOD, masked 8-view impostor, RT resize and GPU-idle retirement

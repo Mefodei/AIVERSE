@@ -1,0 +1,11 @@
+{
+  "sha": "4985682985c3f41f488db27e191ca8acf1561fd8",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_TEMPLATES_DIR=\"$T\" TMPDIR=\"$W\" AIVERSE_NO_FOCUS=1 PYTHONDONTWRITEBYTECODE=1\nexport APP=\"$B/apps/studio-native/AiverseStudioHTML5.app/Contents\"\nexport SRC=$(sed -n 's/^CMAKE_HOME_DIRECTORY:INTERNAL=//p' \"$B/CMakeCache.txt\")\ntest \"$(git -C \"$SRC\" rev-parse HEAD)\" = 26c351b2e53e2c718d2050094e5544f44c2d7170\ngit diff --quiet 26c351b2 HEAD -- apps/studio-web apps/studio-native/mac apps/studio-native/StudioScene.cpp\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,hashlib\napp=Path(os.environ['APP'])\nweb=Path(next(k.split('=',1)[1] for k in (Path(os.environ['B'])/'CMakeCache.txt').read_text().splitlines() if k.startswith('AIVERSE_STUDIO_WEB_DIST:')))\nassert (web/'index.html').is_file()\nfor f in web.rglob('*'):\n if f.is_file():assert f.read_bytes()==(app/'Resources/studio-web'/f.relative_to(web)).read_bytes()\nfor n in ('AiverseStudioHTML5','aiversemcp','aiversebuild'):\n print(n,hashlib.sha256((app/'MacOS'/n).read_bytes()).hexdigest())\nprint('PASS staged frontend byte comparison')\nPY\npython3.12 -B tests/studio_plugins/bundle_tools.py --resources \"$APP/Resources\"\n\"$APP/MacOS/aiversebuild\" --version --json\nfor n in fps_survival perk_arena road_race topdown_arena boss_arena;do\n python3.12 -B tests/project_migrate_template.py --build-tool \"$APP/MacOS/aiversebuild\" --template \"$T/$n\"\ndone\nfor mode in standalone linked; do\n for n in harbor topdown_arena fps_survival perk_arena road_race boss_arena;do\n  set -- --packaged --mcp \"$APP/MacOS/aiversemcp\" --log \"$W/$mode-$n.log\"\n  if test \"$n\" != harbor;then set -- \"$@\" --template \"$T/$n\";fi\n  if test \"$mode\" = linked;then\n   set -- \"$@\" --studio \"$APP/MacOS/AiverseStudioHTML5\"\n   if test \"$n\" = topdown_arena;then set -- \"$@\" --play --fx; fi\n  fi\n  echo \"Mac $mode $n\"\n  python3.12 -B -u tests/studio_plugins/project_compatibility.py \"$@\" >\"$W/$mode-$n.out\" 2>&1\n  grep -E '^PASS|^Studio activation' \"$W/$mode-$n.out\"\n done\ndone\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-studio-package-49856829.log.txt",
+  "sha256": "4a211840a4ef2c9c31e09de7e731d34c92494af344104630e745132f80c232a0"
+}

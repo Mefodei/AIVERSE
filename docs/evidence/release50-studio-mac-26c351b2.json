@@ -1,0 +1,16 @@
+{
+  "sha": "26c351b2e53e2c718d2050094e5544f44c2d7170",
+  "argv": [
+    "ctest",
+    "--test-dir",
+    "$BUILD_ROOT",
+    "-C",
+    "Release",
+    "-R",
+    "^studio_(metal_lighting|scene_utf8_labels|asset_transfers|move_journal|panel_input|session|owner_history|asset_catalog)$",
+    "--no-tests=error"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-studio-mac-26c351b2.log.txt",
+  "sha256": "70c0aeba9416407ef8b8314ee8788da606eb429a6b1979d894baef015b6c2ad0"
+}

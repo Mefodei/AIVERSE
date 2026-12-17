@@ -1,0 +1,5 @@
+    Test #1090: studio_session ...................   Passed   16.71 sec
+    Test #1090: studio_session ...................   Passed   32.03 sec
+1/1 Test #1090: studio_session ...................   Passed   13.30 sec
+100% tests passed, 0 tests failed out of 1
+Total Test time (real) =  62.10 sec

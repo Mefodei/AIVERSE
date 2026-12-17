@@ -1,0 +1,18 @@
+{
+  "sha": "26c351b2e53e2c718d2050094e5544f44c2d7170",
+  "argv": [
+    "./run-tests.sh",
+    "--quick",
+    "--debug-info",
+    "none",
+    "--build-dir",
+    "$GATE50",
+    "--jobs",
+    "6",
+    "--ctest-jobs",
+    "2"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-mac-arm64-26c351b2.log.txt",
+  "sha256": "08ed8c1079841c09f31b11d333764b746cc7a588dc7130ecd499f1778b5c5d1b"
+}

@@ -1,0 +1,10 @@
+{
+  "sha": "26c351b2e53e2c718d2050094e5544f44c2d7170",
+  "argv": [
+    "bash",
+    "owners2.sh"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/sky-dome-snow-coat-linux-owners-26c351b2.log.txt",
+  "sha256": "df3c4559f661c49b01c24d4b9fcd3ed4127001eb6d435eed704eff1ad061b844"
+}

@@ -1,0 +1,11 @@
+{
+  "sha": "d1d2791e207bee91341be71bff2374677b18326a",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_TEMPLATES_DIR=\"$T\" PYTHONDONTWRITEBYTECODE=1 TMPDIR=\"$W\"\ntest -f \"$T/skirmish/game.json\"\ntest ! -e \"$T/fixture/game.json\"\ntest \"$(git rev-parse HEAD)\" = d1d2791e207bee91341be71bff2374677b18326a\ngrep -q 'AIVERSE_TEMPLATES_DIR=unset:' \"$W/build/apps/studio-native/CTestTestfile.cmake\"\nctest --test-dir \"$W/build\" -C Release -R '^studio_session$' --repeat until-fail:3 --no-tests=error --output-on-failure >\"$W/repeat.log\" 2>&1\ngrep -E 'Passed|tests passed|Total Test time' \"$W/repeat.log\"\ntest \"$(grep -c 'studio_session .*Passed' \"$W/repeat.log\")\" = 3\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-studio-recovery-d1d2791e.log.txt",
+  "sha256": "fea289dadf09b7af27b5274b641acd55a0575bef7090f22001c38c898b169901"
+}

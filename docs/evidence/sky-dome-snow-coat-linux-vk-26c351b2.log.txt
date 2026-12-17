@@ -1,0 +1,47 @@
+Linux arm64 Debug, GCC 13, Mesa software rendering, Vulkan / lavapipe (lvp ICD)
+Tested archive 26c351b2e53e2c718d2050094e5544f44c2d7170 in isolated scratch.
+Engine and test input files unchanged. Scratch harness extracted the checks and rendering
+from tests/terraweave_metal_forest.mm. Replaced the platform entry point, device creation,
+and Metal-only synchronous readback with gfx::Device::readTextureAsync. EGL initialization
+from tests/render/lumaweave_gles_pbr.cpp. Optional Metal-only coverage probes omitted.
+Recompiled all 24 Renderer3D units plus Model.cpp and Animation.cpp against the new ECS.h.
+Used compatible cached objects for unchanged dependencies. Verified linked object
+dependencies against the prior Ninja compilation database and the focused link map.
+No full CTest, hardware GPU or performance claim.
+Linux wrapper SHA256 44576a65275d6e2f2e19b4134218febe81ff10086bc0ed50b1d9f9ffb332e612.
+Environment: LP_NUM_THREADS=1 LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless
+VK_ICD_FILENAMES points to lvp_icd.aarch64.json.
+Command: AIVERSE_TERRAWEAVE_FOREST_CAPTURE=vk ./forest vk
+
+[gfx] Vulkan gpuTiming=0
+Vulkan: lavapipe ICD
+[terraweave-linux-forest] capture=vk-baseline.ppm
+[terraweave-linux-forest] capture=vk-branch-lod.ppm
+[terraweave-linux-forest] capture=vk-impostor-a.ppm
+[terraweave-linux-forest] capture=vk-impostor-b.ppm
+[terraweave-linux-forest] capture=vk-baseline-resized.ppm
+[terraweave-linux-forest] capture=vk-branch-resized.ppm
+[terraweave-linux-forest] near=6496 far=5832 holes=6432 resized=1504 azimuthA=0.00012 azimuthB=0.12512
+[terraweave-linux-forest] capture=vk-flat.ppm
+[terraweave-linux-forest] capture=vk-sky.ppm
+[terraweave-linux-forest] capture=vk-autumn.ppm
+[terraweave-linux-forest] capture=vk-snow.ppm
+[terraweave-linux-forest] capture=vk-excluded.ppm
+[terraweave-linux-forest] capture=vk-mixed.ppm
+[terraweave-linux-forest] capture=vk-mixed-control.ppm
+[terraweave-linux-forest] capture=vk-reverse.ppm
+[terraweave-linux-forest] capture=vk-reverse-control.ppm
+[terraweave-linux-forest] sky=65536 coat=12164 excluded=0 mixed=0 reverse=0 controls=12164
+[terraweave-linux-forest] failures=0
+PASS [terraweave-linux-forest] real Linux BranchLOD, masked 8-view impostor, RT resize and GPU-idle retirement
+
+SHA-256 RGB 256x256 PPM frames
+bfe2269ecb6b6ddee7a4dd49e048b09c457ff0a28c873a96b5003cd3b4af9067  vk-flat.ppm
+6d233dcc7d09bfc25e7affdb76a0e24a9f2d3e523a5cab440c1be117b46ddd39  vk-sky.ppm
+4c586f62c6b037115a38287e40f2efe75fe618a66ac041d19f21c39789c4835c  vk-autumn.ppm
+d955dee9adc7c7720dcd9a50daa5e364c9a4471daccb586c4c831d16ec59774e  vk-snow.ppm
+4c586f62c6b037115a38287e40f2efe75fe618a66ac041d19f21c39789c4835c  vk-excluded.ppm
+2ac8ebdef6a6d5e5a3d4da51dfc47f11b3a5d91347846314a059059789621821  vk-mixed.ppm
+2ac8ebdef6a6d5e5a3d4da51dfc47f11b3a5d91347846314a059059789621821  vk-mixed-control.ppm
+da5c8bfd6f3ace74cea4db3904407ee5c5589707230e0901f3994ec2ed080717  vk-reverse.ppm
+da5c8bfd6f3ace74cea4db3904407ee5c5589707230e0901f3994ec2ed080717  vk-reverse-control.ppm

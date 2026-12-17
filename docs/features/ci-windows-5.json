@@ -119,10 +119,13 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac cp1252 fixtures and all four MSVC and GCC regressions passed. CI 49754064859 covered ec9974923c.",
+      "note": "Mac cp1252 fixtures and all four MSVC and GCC regressions passed. CI 49754064859 covered ec9974923c. All four CP1252 cases, Windows workflow syntax and bundle tools passed on macOS. Historical CI evidence does not establish a Windows pass for these changes.",
       "evidence": [
         "docs/evidence/combined-5-win-fixtures.json",
-        "docs/evidence/combined-5-ci-windows-linux.json"
+        "docs/evidence/combined-5-ci-windows-linux.json",
+        "docs/evidence/ci-studio-msvc-main-50.json",
+        "docs/evidence/release50-windows-fixtures-0b04767c.json",
+        "docs/evidence/release50-history-web-0b04767c.json"
       ]
     },
     "handoff": {
@@ -162,8 +165,7 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/ci-studio-msvc-main-50.json",
-    "docs/evidence/combined-5-win-fixtures.json",
-    "docs/evidence/combined-5-ci-windows-linux.json"
+    "docs/evidence/release50-windows-fixtures-0b04767c.json",
+    "docs/evidence/release50-history-web-0b04767c.json"
   ]
 }

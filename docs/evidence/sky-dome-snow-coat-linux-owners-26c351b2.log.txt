@@ -1,0 +1,29 @@
+Linux arm64 Debug, GCC 13, isolated source archive 26c351b2e53e2c718d2050094e5544f44c2d7170.
+Focused owner rollback and lighting checks, not a full CTest or MSVC run.
+rows.cpp contains checkPresentationSources and checkAppearanceHistory extracted
+verbatim from tests/deferred_loading.cpp, including World, PublishedRows, SpriteHistory
+and AppearanceHistory rollback, access audits, COW isolation and generation reuse.
+noallocSized.cpp counts operator new/new[] calls in 1000 swaps each of six owners.
+focused.cpp contains four unmodified lighting test bodies extracted from tests/tests_view.cpp
+with the Skirmish rules fixture and a standalone CHECK harness. GameLightsData and
+GameTerrainLook recompiled with integrated headers. Cached Linux support libraries
+provide the rules parser, JSON and other unchanged dependencies.
+Commands: bash owners2.sh, which runs ./rows, ./noallocSized, and SKIRMISH=skirmish ./lights.
+All three exit codes 0.
+3603c8226ae545852b5e4977b65f6b376e3e24ea4d167de8f8a52b20b3309ab4  rows.cpp
+f9968c05e2d920155a91cb63fe09c185bc6c32c2fb450c26883cc163c464e603  noallocSized.cpp
+6ccd4673482ec21f2dab7a10aaa593263ad0c317f8163009e3280440833a5b61  focused.cpp
+d5cbbaf10b2b427ad11904ff00cc91ee4dbdc1dfd11b0b3d7f8617b236e4fee1  skirmish/rules.json
+cc2ecd114f31c12a6d024e7e95a3048ec18099cd45d7ae50c1067af05bee0da2  owners2.sh
+
+PASS animation, notify expiry, FX, event sources and native frames
+PASS 120 hierarchy frames, sprite expiry, gather snapshot and rollback
+PASS appearance history, generation, variants, placement, rollback, lifetime and capacity
+
+6000 owner exchanges: 0 allocations
+
+lighting_day_night_cycle
+lighting_sky_dome_and_snow_coat
+lighting_presets
+lighting_lightning_deterministic
+checks=40 fails=0

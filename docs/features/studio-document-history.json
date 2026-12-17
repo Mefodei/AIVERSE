@@ -190,13 +190,16 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Linux first-write regression under verification on shared and local filesystems. The current four native history cases and --asset-history-scale passed. Typecheck, 545 web cases including 10 history tests, Vite, 77 Studio tooling tests and the MCP registration audit passed. One earlier attempt timed out waiting for fixture-ready. The same test passed again without changing its timeout.",
+      "note": "Linux first-write regression under verification on shared and local filesystems. The current four native history cases and --asset-history-scale passed. Typecheck, 545 web cases including 10 history tests, Vite, 77 Studio tooling tests and the MCP registration audit passed. One earlier attempt timed out waiting for fixture-ready. The same test passed again without changing its timeout. Release arm64 passed 73 Studio tests with isolated fixture lookup. Indexed 4096 files, verified 31 linked queries. History, web tests, tools and MCP registry passed on 0b04767c.",
       "evidence": [
         "docs/agent-handoffs/studio-linked-history-index-2026-12-04.md",
         "apps/studio-native/tests/StudioSessionTests.cpp",
         "docs/evidence/studio-linked-scale-20261204.json",
         "docs/evidence/release50-studio-history-1217.json",
-        "docs/agent-handoffs/release50-studio-history-1217.md"
+        "docs/agent-handoffs/release50-studio-history-1217.md",
+        "docs/evidence/release50-studio-73-d1d2791e.json",
+        "docs/evidence/release50-history-native-26c351b2.json",
+        "docs/evidence/release50-history-web-0b04767c.json"
       ]
     },
     "handoff": {
@@ -225,6 +228,8 @@
     }
   },
   "test_reports": [
-    "docs/evidence/release50-studio-history-1217.json"
+    "docs/evidence/release50-studio-73-d1d2791e.json",
+    "docs/evidence/release50-history-native-26c351b2.json",
+    "docs/evidence/release50-history-web-0b04767c.json"
   ]
 }

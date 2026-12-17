@@ -173,7 +173,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Focused macOS checks of native policy, Workspace, Studio, offline fitting and dependencies.",
+      "note": "Focused macOS checks of native policy, Workspace, Studio, offline fitting and dependencies. Current Mac checks passed full and ordinary MCP trials, 400 synthetic players, 1024 levels, two rollback paths, policy and Studio tests. The quick and optional Metal suites cover the PULSE and compute dependencies.",
       "evidence": [
         "docs/agent-handoffs/difficulty-profiles.md",
         "docs/handoff/studio-html5/difficulty-profiles.md",
@@ -188,7 +188,10 @@
         "docs/evidence/detail-curve-study.json",
         "docs/evidence/detail-curve-server.json",
         "docs/evidence/roadmap-acceptance-mac.json",
-        "docs/evidence/tuning-main-mac.json"
+        "docs/evidence/tuning-main-mac.json",
+        "docs/evidence/release50-tuning-4e1b95a0.json",
+        "docs/evidence/release50-quick-mac-4e1b95a0.json",
+        "docs/evidence/release50-twins-metal-4e1b95a0.json"
       ]
     },
     "handoff": {
@@ -244,6 +247,8 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/tuning-main-mac.json"
+    "docs/evidence/release50-tuning-4e1b95a0.json",
+    "docs/evidence/release50-quick-mac-4e1b95a0.json",
+    "docs/evidence/release50-twins-metal-4e1b95a0.json"
   ]
 }

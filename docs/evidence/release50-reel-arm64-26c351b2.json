@@ -1,0 +1,17 @@
+{
+  "sha": "26c351b2e53e2c718d2050094e5544f44c2d7170",
+  "argv": [
+    "ctest",
+    "--test-dir",
+    "$BUILD_ROOT",
+    "-C",
+    "Release",
+    "-R",
+    "^video_clip_ops$",
+    "--no-tests=error",
+    "--output-on-failure"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-reel-arm64-26c351b2.log.txt",
+  "sha256": "3281e0a761c904d3f3b3ec71fbdfdb8805c9f93f672f222bc115809fa1e610a6"
+}

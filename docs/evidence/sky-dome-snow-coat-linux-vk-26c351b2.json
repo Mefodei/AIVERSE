@@ -1,0 +1,12 @@
+{
+  "sha": "26c351b2e53e2c718d2050094e5544f44c2d7170",
+  "argv": [
+    "env",
+    "AIVERSE_TERRAWEAVE_FOREST_CAPTURE=vk",
+    "./forest",
+    "vk"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/sky-dome-snow-coat-linux-vk-26c351b2.log.txt",
+  "sha256": "5e2ba286e762a4df290083d65371ede115752274decc680c0d6a4c03b6f234c5"
+}

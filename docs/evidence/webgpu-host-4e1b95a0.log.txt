@@ -1,0 +1,24 @@
+wgsl_pack: ok
+PASS web graphics settings
+TAP version 13
+# Subtest: web graphics mode defaults to auto; unknown values are auto
+ok 1 - web graphics mode defaults to auto; unknown values are auto
+  ---
+  duration_ms: 0.702041
+  type: 'test'
+  ...
+# Subtest: badge says what players get from the next web build
+ok 2 - badge says what players get from the next web build
+  ---
+  duration_ms: 0.704541
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 170.852375

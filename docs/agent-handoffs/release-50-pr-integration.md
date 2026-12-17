@@ -596,3 +596,32 @@ Browser fallback on Skirmish 2e637dacc6 with the combined 303-program pack is re
 7264b7656f0939378740f9058e34788a61720db3 recorded Firefox, Safari and WebKit fallback. 26c351b2e53e2c718d2050094e5544f44c2d7170 corrected create-only publication in apps/editor/core/ProjectDocumentJournal.h. Linux shared mounts previously failed to read a newly linked file after removing its staging alias (76/100 in a reduced case). With the isolated fix the native journal passed 80/80 on each filesystem and the GTK Lua Inspector passed 3/3 on each. On the integrated Mac arm64 tree five Studio tests passed, including move journal and session, plus the history scale check (23 owner, 6 asset and 2 agent list measurements).
 
 b7d6bf421eb68676bc37d211e23bef74ff62745c added three groups of panel actions, isolated Vulkan staging and LivePatch API corrections. Mac WKWebView passed 15, 15 and 16 panel routes including the alias. Nine workflow tests passed. Windows WebView2, physical interaction and Vulkan execution remain pending. The initial local runtime flags check detected the new Studio verification flag. Registered it and regenerated docs/runtime-flags.md. The ongoing Mac build began at b7d6bf421e. Only flag metadata and documentation changed before CTest.
+
+### Integrated Mac runs and remaining platform checks
+
+The Release arm64 Studio test configuration fix is d1d2791e207bee91341be71bff2374677b18326a.
+See docs/handoff/studio-html5/release50-recovery-catalog.md for the failed
+fixture lookup and retest. See docs/handoff/studio-html5/scene-model-sync-50.md
+for the corrected source contract and 85 tools checks.
+
+- 26c351b2e53e2c718d2050094e5544f44c2d7170 passed 1031 quick cases on arm64.
+  video_clip_ops skipped without a game client. It passed separately with the
+  Release client and MCP from the same commit. The two logs remain distinct.
+- The x86_64 quick build started at b7d6bf421eb68676bc37d211e23bef74ff62745c.
+  Documentation and flag registration landed at 4e1b95a0a9a713832e1a99ab3e2e67ca134d9f78
+  before CTest. All 1032 passed without skips in 2699.83 seconds. The quick
+  configuration excludes the HTML5 host. Studio-only test harness changes
+  during CTest were exercised separately. The quick tree already had a game
+  client, so the freshly linked arm64 clip check above is the client evidence.
+- The two deterministic builds produced identical AVS5 saves, cross-loaded
+  them, matched 2629 checksum rows across three Lua seeds and played 9221
+  ticks with 461 checkpoints. See release50-ecs-lua-4e1b95a0 in docs/evidence.
+- The optional Metal suite passed 11 tests. The 400-player and 1024-level
+  trials, both campaign rollbacks, 76 PULSE tests and three pipeline checks
+  passed. See release50-twins-metal-4e1b95a0 and release50-tuning-4e1b95a0.
+- The new active reports cover rerun checks. Older reports remain in the
+  tests evidence lists for their original revisions. Linux, MSVC and Apple
+  release CI still need the integrated main revision. Run 50088599994 on
+  336d4b37 failed two MSVC assertions in GameView.cpp, the layer check on
+  three Linux configurations and standalone, and the Apple linker.
+  Verify the fresh main and Site workflows before closing #647 or publishing.
