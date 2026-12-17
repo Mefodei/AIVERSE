@@ -1,0 +1,11 @@
+{
+  "sha": "218a45b17acb9b34c04f16f4179bc7507cf74ec4",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1 RC_BUILD=\"$C\"\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport hashlib,json,subprocess,re,os\np=Path('docs/evidence/release50-pool-count.json').read_bytes()\nassert hashlib.sha256(p).hexdigest()=='2544e509d5ab16d59653b52666e722720e16276f48c18b6fdb58e72b45f447a3'\nsubprocess.run(json.loads(p)['argv'],check=True)\nroot=Path(os.environ['RC_BUILD'])\nobj=root/'CMakeFiles/aiverse_game.dir/engine/game/Save.cpp.o'\nexe=root/'aiverse_tests'\nassert exe.stat().st_mtime>=max(obj.stat().st_mtime,Path('tests/tests_editor.cpp').stat().st_mtime)\nassert obj.stat().st_mtime>=max(Path('engine/game/Save.'+ext).stat().st_mtime for ext in ['cpp','h'])\nfor name,n in [('world_tree_describes_every_component_pool',6),('world_tree_map_scene_rows',13)]:\n p=subprocess.run([exe,name],text=True,capture_output=True,check=True)\n assert re.search(r'\\b'+str(n)+r' checks, 0 failed',p.stdout+p.stderr)\n print(name,n,'checks, 0 failed')\nPY\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/world-pools-218a45b1.log.txt",
+  "sha256": "affa0ed14760d83fe711337a559685a576f438cb57137d0aca77ecdaacfc1740"
+}

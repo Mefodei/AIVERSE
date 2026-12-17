@@ -1,0 +1,11 @@
+{
+  "sha": "218a45b17acb9b34c04f16f4179bc7507cf74ec4",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1\ngit diff --quiet 26c351b2 HEAD -- engine tests/ui_viewport.cpp libraries third_party CMakeLists.txt\ngrep -q '^CMAKE_BUILD_TYPE:STRING=Release' \"$B/CMakeCache.txt\"\ncmake --build \"$B\" --target aiverse_ui_viewport_tests aiverse_ui_sprite_tests -j 3 >\"$W/build.log\" 2>&1\nctest --test-dir \"$B\" --no-tests=error -R '^(aiverse_ui_viewport_tests|ui_sprites)$' --output-on-failure >\"$W/test.log\" 2>&1\ngrep -E 'Test +#|tests passed|Total Test time' \"$W/test.log\"\ngrep -q '100% tests passed, 0 tests failed out of 2' \"$W/test.log\"\nif grep -Eq 'Skipped|Not Run' \"$W/test.log\";then exit 1;fi\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/rmlui-mac-218a45b1.log.txt",
+  "sha256": "83f3b7f24599173dc301a613d84995c31e395c2358a43bf2e9df729b0b945434"
+}

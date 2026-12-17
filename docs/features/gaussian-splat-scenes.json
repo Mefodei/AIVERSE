@@ -125,7 +125,9 @@
     "engine/render/splat/SplatLightBake.h",
     "engine/render/splat/GpuSplatLight.h",
     "docs/agent-handoffs/gaussian-splat-scenes-g6e-placement.md",
-    "docs/handoff/studio-html5/gaussian-splat-g6e-placement-2026-12-16.md"
+    "docs/handoff/studio-html5/gaussian-splat-g6e-placement-2026-12-16.md",
+    "docs/evidence/live-media-218a45b1.json",
+    "docs/evidence/live-media-218a45b1.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -320,8 +322,10 @@
     },
     "publishing": {
       "status": "not_run",
-      "note": "Local roadmap feed updated. No publication or web demo for G6e.",
-      "evidence": []
+      "note": "Both languages and three images matched the live December 16 article. Interactive web demo coverage remains unverified.",
+      "evidence": [
+        "docs/evidence/live-media-218a45b1.json"
+      ]
     }
   },
   "integrations": {

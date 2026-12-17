@@ -8,7 +8,13 @@
     "CMakeLists.txt",
     "docs/agents/feature-policy.json",
     "docs/evidence/howto-menu-sync-625-50.json",
-    "docs/evidence/howto-menu-sync-625-50.log.txt"
+    "docs/evidence/howto-menu-sync-625-50.log.txt",
+    "docs/evidence/rmlui-mac-218a45b1.json",
+    "docs/evidence/rmlui-mac-218a45b1.log.txt",
+    "docs/evidence/rmlui-linux-218a45b1.json",
+    "docs/evidence/rmlui-linux-218a45b1.log.txt",
+    "docs/evidence/live-media-218a45b1.json",
+    "docs/evidence/live-media-218a45b1.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -101,10 +107,12 @@
     },
     "tests": {
       "status": "pass",
-      "note": "The Release viewport suite passed on Mac. It checks the closed document lets the pointer through and the open document wins the hit test above a focused menu. The initial handoff records the before and after results on Windows. At 7ecfa238e7 the rebuilt Mac Release viewport target passed its CTest in 1.00 second.",
+      "note": "The Release viewport suite passed on Mac. It checks the closed document lets the pointer through and the open document wins the hit test above a focused menu. The initial handoff records the before and after results on Windows. At 7ecfa238e7 the rebuilt Mac Release viewport target passed its CTest in 1.00 second. Repeated viewport and sprite tests on Mac arm64 Release and Linux arm64 Debug, two passed on each.",
       "evidence": [
         "docs/evidence/howto-menu-sync-625.json",
-        "docs/evidence/howto-menu-sync-625-50.json"
+        "docs/evidence/howto-menu-sync-625-50.json",
+        "docs/evidence/rmlui-mac-218a45b1.json",
+        "docs/evidence/rmlui-linux-218a45b1.json"
       ]
     },
     "handoff": {
@@ -123,10 +131,11 @@
     },
     "publishing": {
       "status": "not_run",
-      "note": "Bilingual devlog and a verified 1280 by 800 Mac Metal frame of the shipped menu are staged. Site publication awaits integration. No separate demo was requested.",
+      "note": "Both live languages include the menu article and its matching frame. Interactive web demo coverage remains unverified.",
       "evidence": [
         "docs/devlog/entries/2026-12-16-ui-howto-menu.json",
-        "docs/devlog/media/2026-12-16-ui-howto-menu/01.png"
+        "docs/devlog/media/2026-12-16-ui-howto-menu/01.png",
+        "docs/evidence/live-media-218a45b1.json"
       ]
     }
   },
@@ -137,6 +146,7 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/howto-menu-625-after-643.json"
+    "docs/evidence/rmlui-mac-218a45b1.json",
+    "docs/evidence/rmlui-linux-218a45b1.json"
   ]
 }

@@ -12,7 +12,11 @@
     "engine/ui/UiInternal.h",
     "tests/ui_viewport.cpp",
     "tests/ui_touch_scroll.cpp",
-    "docs/agents/feature-policy.json"
+    "docs/agents/feature-policy.json",
+    "docs/evidence/rmlui-linux-218a45b1.json",
+    "docs/evidence/rmlui-linux-218a45b1.log.txt",
+    "docs/evidence/rmlui-mac-218a45b1.json",
+    "docs/evidence/rmlui-mac-218a45b1.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -106,11 +110,13 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Windows MSVC Debug, local: ui_sprites and aiverse_ui_viewport_tests pass (output in the handoff); ui_constructor_review and ui_sprites_mcp were not run (their tools were not built, neither links RmlUi). tests/notices/notices_test.py runs on POSIX only; its inventory check was replayed on Windows and passes. New checks: a style attribute drops the custom properties and var() shorthands it no longer lists; a caught touch fling stays caught. No recorded test report under docs/evidence; Linux CI: clang ASan+UBSan and gcc run the 31 UI/RmlUi ctests, all pass; MinGW builds and aiverse_tests pass under Wine; the web build passes the smoke test. Merged tree (main 4688a4fa + PR, Linux clang Release): aiverse_ui_viewport_tests, aiverse_ui_sprite_tests and tests/notices/notices_test.py pass.",
+      "note": "Windows MSVC Debug, local: ui_sprites and aiverse_ui_viewport_tests pass (output in the handoff); ui_constructor_review and ui_sprites_mcp were not run (their tools were not built, neither links RmlUi). tests/notices/notices_test.py runs on POSIX only; its inventory check was replayed on Windows and passes. New checks: a style attribute drops the custom properties and var() shorthands it no longer lists; a caught touch fling stays caught. No recorded test report under docs/evidence; Linux CI: clang ASan+UBSan and gcc run the 31 UI/RmlUi ctests, all pass; MinGW builds and aiverse_tests pass under Wine; the web build passes the smoke test. Merged tree (main 4688a4fa + PR, Linux clang Release): aiverse_ui_viewport_tests, aiverse_ui_sprite_tests and tests/notices/notices_test.py pass. Linux arm64 Debug passed both tests and five notices cases, Mac arm64 Release passed both UI tests.",
       "evidence": [
         "docs/agent-handoffs/rmlui-6-3-initial.md",
         "docs/agent-handoffs/rmlui-6-3-landing.md",
-        "docs/evidence/rmlui-6-3-linux-merged.json"
+        "docs/evidence/rmlui-6-3-linux-merged.json",
+        "docs/evidence/rmlui-linux-218a45b1.json",
+        "docs/evidence/rmlui-mac-218a45b1.json"
       ]
     },
     "handoff": {
@@ -140,6 +146,7 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/rmlui-6-3-linux-merged.json"
+    "docs/evidence/rmlui-linux-218a45b1.json",
+    "docs/evidence/rmlui-mac-218a45b1.json"
   ]
 }

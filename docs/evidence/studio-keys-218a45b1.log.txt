@@ -1,0 +1,2 @@
+key {'tests': 10, 'pass': 10, 'fail': 0, 'skipped': 0, 'cancelled': 0, 'todo': 0}
+web {'tests': 552, 'pass': 552, 'fail': 0, 'skipped': 0, 'cancelled': 0, 'todo': 0}

@@ -1,0 +1,11 @@
+{
+  "sha": "218a45b17acb9b34c04f16f4179bc7507cf74ec4",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_COLLAB_WEB_HOST=\"$C/aiverse_collab_web_host\"\ntest -x \"$AIVERSE_COLLAB_WEB_HOST\"\nexport TMPDIR=\"$W\" PYTHONDONTWRITEBYTECODE=1\ndiff -qr apps/studio-web/src \"$WEB10/src\"\ndiff -qr apps/studio-web/tests \"$WEB10/tests\"\ncmp apps/studio-web/package.json \"$WEB10/package.json\"\ncd \"$WEB10\"\nnode --experimental-strip-types --test tests/keyboard.test.mjs tests/contributions.test.mjs >\"$W/key.log\" 2>&1\nnpm run test:web >\"$W/web.log\" 2>&1\npython3.12 -B - <<'PY'\nimport os,re,pathlib\nfor f,n in [('key',10),('web',552)]:\n lines=(pathlib.Path(os.environ['W'])/(f+'.log')).read_text()\n counts={k:sum(map(int,re.findall('^(?:\u2139|#) '+k+' ([0-9]+)',lines,re.M))) for k in ('tests','pass','fail','skipped','cancelled','todo')}\n print(f,counts)\n assert counts['tests']==counts['pass']==n and sum(counts.values())==n*2\n if f=='web':\n  assert 'browser participant joins a native session (relay)' in lines\nPY\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-keys-218a45b1.log.txt",
+  "sha256": "2e529ad477299d2dcf26db76372a31b60bee757ca4cd7f9cc952ef3cf9fbd912"
+}

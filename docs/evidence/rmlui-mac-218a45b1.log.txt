@@ -1,0 +1,4 @@
+1/2 Test #276: ui_sprites .......................   Passed    2.43 sec
+2/2 Test #280: aiverse_ui_viewport_tests ........   Passed    0.70 sec
+100% tests passed, 0 tests failed out of 2
+Total Test time (real) =   3.18 sec

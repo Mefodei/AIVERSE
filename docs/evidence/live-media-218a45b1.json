@@ -1,0 +1,11 @@
+{
+  "sha": "218a45b17acb9b34c04f16f4179bc7507cf74ec4",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport PYTHONDONTWRITEBYTECODE=1\npython3.12 -B - <<'PY'\nimport os,json,subprocess as sp,hashlib,concurrent.futures as cf\nfrom pathlib import Path\nw=Path(os.environ['W'])\nurl='https://chromealex.github.io/AIVERSE/'\ndef read(u):\n return sp.check_output(['curl','-fsSL','--max-time','35','--retry','2',url+u])\ndef day(pair):\n lang,n=pair\n raw=read(('ru/' if lang=='ru' else '')+'devlog/2026-12-'+n+'.json')\n (w/(lang+'-'+n+'.json')).write_bytes(raw)\n return {e['id']:e for e in json.loads(raw)['entries']}\ndef fetch(src):\n assert src.startswith(('docs/devlog/media/','docs/evidence/')) and '..' not in src\n data=read('media/'+src)\n return src,hashlib.sha256(data).hexdigest()==hashlib.sha256(Path(src).read_bytes()).hexdigest()\ndesired=['2026-12-'+k for k in ['13-video-mocap','16-mimic-video-review','16-splats-scans-studio','16-reel-metal-recording','14-reel-clip-recording','16-terraweave-seasonal-cover','16-lighting-mobile-sky','17-sky-dome-snow','16-ui-howto-menu']]\nwith cf.ThreadPoolExecutor(5) as pool:\n pairs=[(lang,n) for lang in ['ru','en'] for n in ['13','14','16','17']]\n days=dict(zip(pairs,pool.map(day,pairs)))\n media=set()\n for key in desired:\n  d=json.loads(Path('docs/devlog/entries/'+key+'.json').read_bytes())\n  files=[m['src'] for m in d.get('media',[])]\n  assert files\n  for lang in ['ru','en']:\n   entry=days[lang,key[8:10]][key]\n   assert entry['title']==d['titleEn' if lang=='en' else 'title'],key\n   assert all(any(m['src'].endswith('/'+src) for m in entry['media']) for src in files),key\n  print('RU EN',key,len(files),flush=True)\n  media.update(files)\n verified=list(pool.map(fetch,sorted(media)))\n assert all(ok for _,ok in verified)\n print('media matching source',len(verified),'of',len(media))\nPY\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/live-media-218a45b1.log.txt",
+  "sha256": "9be0d382e9133b59c844ee1b30c8e72dfd17cae03b03162ce9f99bbd587e4b8f"
+}

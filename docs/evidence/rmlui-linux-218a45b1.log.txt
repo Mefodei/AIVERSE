@@ -1,0 +1,6 @@
+Linux aarch64
+1/2 Test #296: ui_sprites .......................   Passed   10.96 sec
+2/2 Test #300: aiverse_ui_viewport_tests ........   Passed    0.70 sec
+100% tests passed, 0 tests failed out of 2
+Ran 5 tests in 7.261s
+OK

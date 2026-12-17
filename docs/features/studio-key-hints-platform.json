@@ -12,7 +12,9 @@
     "apps/studio-web/src/panels/AgentPanel.tsx",
     "apps/studio-web/src/panels/HierarchyPanel.tsx",
     "apps/studio-web/tests/keyboard.test.mjs",
-    "docs/agents/feature-policy.json"
+    "docs/agents/feature-policy.json",
+    "docs/evidence/studio-keys-218a45b1.json",
+    "docs/evidence/studio-keys-218a45b1.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -104,9 +106,10 @@
     },
     "tests": {
       "status": "pass",
-      "note": "On macOS, 10 keyboard and contribution cases and all 545 cases from npm run test:web passed. The two invocations overlap.",
+      "note": "Mac 218a45b1 passed 10 keyboard and contribution cases and all 552 web cases with the native collaboration host, zero skips. The two sets overlap. The first run without the host skipped five collaboration cases.",
       "evidence": [
-        "docs/evidence/release50-studio-web-mac.json"
+        "docs/evidence/release50-studio-web-mac.json",
+        "docs/evidence/studio-keys-218a45b1.json"
       ]
     },
     "handoff": {
@@ -136,6 +139,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/release50-studio-web-mac.json"
+    "docs/evidence/studio-keys-218a45b1.json"
   ]
 }

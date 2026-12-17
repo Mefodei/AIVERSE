@@ -1,0 +1,11 @@
+{
+  "sha": "218a45b17acb9b34c04f16f4179bc7507cf74ec4",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nfor f in tests/notices/notices_test.py tests/ui_viewport.cpp tests/ui_sprites.cpp CMakeLists.txt; do git show HEAD:\"$f\"|cmp -s - \"$G/source/$f\";done\ngit diff --quiet 387a4d7c HEAD -- ':!docs'\ndocker run --rm --pull=never --network=none --cpus=5 --read-only --tmpfs /tmp:exec,size=512m --workdir /bench --mount \"type=bind,source=$G/bench,target=/bench\" --mount \"type=bind,source=$G/source,target=/source,readonly\" --mount \"type=bind,source=$WEB7,target=/web,readonly\" --mount \"type=bind,source=$T,target=/catalog,readonly\" -i --entrypoint bash 4674059c7439 -es <<'INNER'\nset -euo pipefail\nexport HOME=/bench/home TMPDIR=/bench/tmp PYTHONDONTWRITEBYTECODE=1 AIVERSE_PACKAGES_OFFLINE=1 AIVERSE_TEMPLATES_DIR=/catalog\nuname -sm\nninja -C b -j2 aiverse_ui_viewport_tests aiverse_ui_sprite_tests >ui17build.log 2>&1\nctest --test-dir b -R '^(ui_sprites|aiverse_ui_viewport_tests)$' --output-on-failure --no-tests=error >ui17test.log 2>&1\ngrep -E 'Test +#|tests passed' ui17test.log\ngrep -q '100% tests passed, 0 tests failed out of 2' ui17test.log\nif grep -Eq 'Skipped|Not Run' ui17test.log;then exit 1;fi\ncd /source\npython3 -B tests/notices/notices_test.py >/bench/ui17notices.log 2>&1\ngrep -E '^Ran |^OK$' /bench/ui17notices.log\nINNER\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/rmlui-linux-218a45b1.log.txt",
+  "sha256": "ca7e17e78e79c2ce0153bd13b365b2b32388c9e70a549410b8490fb1983657f0"
+}
