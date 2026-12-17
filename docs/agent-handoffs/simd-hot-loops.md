@@ -119,3 +119,17 @@ Branch: claude/project-thread-wyewek restarted from main 67f600ec after the stag
   GridFields diffusion, NoiseSimd onto the shared layer + wasm path, web size SIMD on vs off.
 - Guards: check_layers OK, check_ecs PASS (none new). check_numeric_mode FAILS on main d43151bd already
   (engine/markup/MarkupCauses.h, engine/sim/ExecutionTrace.h from the 5.0 integration), not touched by this stage.
+
+## Fix: arm64 FMA contraction in the spatium_migration reference (2026-12-16)
+
+- Found by the first native arm64 Mac gate (r462): `spatium_migration` failed ("SPATIUM migration parity failure").
+  Clang contracts `a*b+c` into FMA by default on arm64; since stage 1 `planeRejectsAabb` never contracts
+  (AIVERSE_SIMD_NO_CONTRACT + AIVERSE_SIMD_STRICT_FP), while the test's reference formula did.
+- Fix: the test's exact / conservative / sphere references moved into helpers marked like the predicates;
+  `planeRejectsSphere` (engine/spatial/SpatialPredicates.h) is now strict too, so arm64 and x86 agree on it as well.
+- Evidence (Linux): clang++ --target=aarch64-linux-gnu -O2 under qemu: old FAIL, new PASS; aarch64 g++ PASS;
+  x86 g++ and clang++ PASS (planeQueries=51005).
+- Scan: other users of the strict predicates compare against the predicates themselves (spatial_query_simd_tests,
+  gpuQueryVisible) or are double-precision legacy formulas (spatium_migrations_render_legacy.h): not affected.
+  Any other float-equality test written as an inline formula can still differ on arm64 clang; a project-wide
+  `-ffp-contract=off` would close the class (not done: it changes float results on arm64 builds; owner decision).

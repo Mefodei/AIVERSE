@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/spatial/FloatVector.h"
+#include <cstring>
 
 namespace aiverse::render {
 
@@ -48,12 +49,20 @@ struct mat4 {
     float at(int row, int col) const { return m[col * 4 + row]; }
 
     mat4 operator*(const mat4& b) const {
+        // The operands go through local arrays. GCC 13 and 14 at -O2 vectorise the row loop of this nest and read a
+        // mat4 member with aligned SSE (mulps m128) even when the member sits 8 mod 16 inside a 16-aligned object:
+        // Renderer3D::lightViewProj_ * world crashed every Linux GCC client on the first model draw. mat4 is only
+        // 4-aligned, so the compiler must not assume more; local copies let it pick the alignment itself. Same
+        // products and sums in the same order: results are unchanged. Regression test: tests/render/math3d_alignment_test.cpp.
+        float a[16], bm[16];
+        std::memcpy(a, m, sizeof a);
+        std::memcpy(bm, b.m, sizeof bm);
         mat4 r;
         for (int c = 0; c < 4; ++c)
             for (int rr = 0; rr < 4; ++rr) {
                 float s = 0;
-                for (int k = 0; k < 4; ++k) s += at(rr, k) * b.at(k, c);
-                r.at(rr, c) = s;
+                for (int k = 0; k < 4; ++k) s += a[k * 4 + rr] * bm[c * 4 + k];
+                r.m[c * 4 + rr] = s;
             }
         return r;
     }

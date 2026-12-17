@@ -115,7 +115,11 @@ fragment float4 fs_main(VOut in [[stage_in]], constant U0& u [[buffer(1)]], text
 }
 )");
 
-void mul(const float* a, const float* b, float* out) { // column-major a * b
+void mul(const float* ap, const float* bp, float* out) { // column-major a * b
+    // local copies: see mat4::operator* (engine/render/Math3D.h) for the GCC -O2 aligned-SSE miscompile on members
+    float a[16], b[16];
+    std::memcpy(a, ap, sizeof a);
+    std::memcpy(b, bp, sizeof b);
     for (int c = 0; c < 4; ++c)
         for (int r = 0; r < 4; ++r) {
             float s = 0;

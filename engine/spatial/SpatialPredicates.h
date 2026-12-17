@@ -34,9 +34,12 @@ inline bool planeRejectsAabb(const std::array<float,4>& plane,
     }
 }
 
+// No FMA contraction either (clang contracts by default on arm64), so arm64 and x86 agree.
+AIVERSE_SIMD_NO_CONTRACT
 inline bool planeRejectsSphere(const std::array<float,4>& plane,
                               const std::array<float,3>& center,
                               float radius,float normalLength) noexcept {
+    AIVERSE_SIMD_STRICT_FP
     return plane[0]*center[0]+plane[1]*center[1]+plane[2]*center[2]+plane[3]<
            -radius*normalLength;
 }

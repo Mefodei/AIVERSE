@@ -35,6 +35,23 @@ on every vector path, so no compiler fuses `a*b+c` in one path and not in the ot
 - Autovectorization under `-msimd128` (and `-O2`/`-O3` elsewhere) never reassociates floats because the engine builds
   with `-fno-fast-math`.
 
+## Compiler pitfall: FMA contraction in reference formulas on arm64
+
+Clang contracts `a*b+c` into FMA by default on arm64 (`-ffp-contract=on`); x86 builds without FMA do not. A test
+that recomputes a strict kernel's float formula inline therefore passes on x86 and fails on an arm64 Mac. Put such
+reference formulas in a function marked `AIVERSE_SIMD_NO_CONTRACT` with `AIVERSE_SIMD_STRICT_FP` in its body, like
+the kernel (example: the references in `tests/libraries/spatium_migration.cpp`).
+
+## Compiler pitfall: GCC -O2 aligned SSE on 4-aligned members
+
+GCC 13 and 14 at `-O2` (not `-O3`, not Clang) vectorise the outer loop of a small matrix nest such as
+`for c / for row / for k: s += a[k*4+row] * b[c*4+k]` and read a member float array with aligned SSE (`mulps m128`)
+even when the member sits 8 mod 16 inside a 16-aligned object. `Renderer3D::lightViewProj_ * world` crashed every
+Linux GCC client and `aiverse_tests` this way (fixed 2026-12-16). The fix is to copy the operands into local arrays
+first (`mat4::operator*` in `engine/render/Math3D.h`, `mul` in `engine/ui/UiRender.cpp`); the sums stay identical.
+Write new small fixed-size nests on members the same way, or use the explicit SIMD layer. Regression test:
+`tests/render/math3d_alignment_test.cpp` (`math3d_alignment`), which crashes on the old code.
+
 ## Kernels
 
 | Kernel | Header | Scalar reference | Parity test | GPU twin |

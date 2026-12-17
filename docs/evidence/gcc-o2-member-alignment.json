@@ -1,0 +1,11 @@
+{
+  "sha": "1fa4e1db9298ea3c04c6de7ab89024e265759154",
+  "argv": [
+    "sh",
+    "-c",
+    "o=$(mktemp); (\"$BUILD_ROOT/aiverse_math3d_alignment_tests\" && \"$BUILD_ROOT/aiverse_spatium_migration_tests\" && ctest --test-dir \"$BUILD_ROOT\" -L \"SIMD|SPATIUM|NAV\" -E \"gpu|performance\") >\"$o\" 2>&1; r=$?; sed \"s#$BUILD_ROOT#\\$\"\"BUILD_ROOT#g\" \"$o\"; rm -f \"$o\"; exit $r"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/gcc-o2-member-alignment.log.txt",
+  "sha256": "bf91594e7d8cb930b83e5785b5b0f0561ace6c43cbbf30f5bd64084f25273d4f"
+}
