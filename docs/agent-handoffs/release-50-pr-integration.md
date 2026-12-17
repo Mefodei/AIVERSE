@@ -777,3 +777,22 @@ content pack. After warmup, 3240 frames averaged 8.757 ms each across
 27 complete sampling intervals. GPU samples averaged 0.640 ms. No
 shortcut events were injected. Next verify F9 and F10 exclusion at
 runtime. This sample cannot isolate recording overhead across architectures.
+
+### Studio, UI and video evidence refresh
+
+Stage 53b0d0ad7f2b5b51ca4230d86478b6b0448b52ab adds the
+docs/evidence/{world-pools,studio-keys,mimic-files,rmlui-mac,rmlui-linux,live-media}-218a45b1
+reports and logs and updates ten manifests in docs/features.
+The initial web run skipped five native collaboration cases. With the
+local host enabled all 552 passed, including relay. The 10 focused
+keyboard and contribution cases overlap. The original CTest selector
+missed ui_sprites. The corrected selector passed both UI tests on Mac
+Release and Linux Debug. Five Linux notices tests passed. Both pool
+cases passed 19 checks. MIMIC used only the two digest-checked files,
+with stable signatures and zero live allocation delta after closing.
+Verified nine live bilingual entries and all 23 images by digest.
+This does not establish interactive demo coverage. The strict check for
+webgpu-note-phase passed with the integrated Metal and numeric reports.
+The ten-manifest check still has 31 diagnostics, including stale reports
+for seasonal hardware, splats and two REEL reports. Next repeat those
+and collect the platform checks before considering release readiness.
