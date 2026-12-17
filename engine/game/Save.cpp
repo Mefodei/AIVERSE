@@ -303,6 +303,7 @@ using kPools = PoolList<Transform, Owner, Unit, Orders, Mobile, Combat, Cargo, P
 // Per-side components on the seat entities, saved by ioState (ECS-only E1.2/E1.3) and by the Career, Prompts and Raid
 // module streams (E1.4).
 using kScriptPools = PoolList<ScriptTimers, ScriptAreaMembership>;  // serialized by ioScripts
+static_assert(kScriptPools::count == kScriptComponentCount);
 using kSidePoolList = PoolList<PlayerEconomy, SideVision, SideVisibleCells, SideFogMemory, SideAutoBuilt, SideTerritory,
                                SideRoomCells, SideHand, SidePossessed, SideAbilities, SideCareer, SidePrompt, RaidPlayer,
                                SideFogSeen, SideDeck, SideAllyRequests, SideProgression, SideMatch,

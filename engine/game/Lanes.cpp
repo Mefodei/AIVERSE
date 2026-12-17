@@ -70,7 +70,7 @@ std::vector<int> connectingLanes(const World& w, Entity a, Entity b) {
     auto* gs = w.resourceConst<GameState>();
     std::vector<int> out;
     // SIMD: exempt — endpoint matching selects indices for a stable, offset-ordered list.
-    // GPU-TWIN: exempt — existing sparse lookup for an individual route query.
+    // No GPU twin (control code, out of the twin rule): existing sparse lookup for an individual route query.
     for (size_t i = 0; i < gs->lanes.size(); ++i) {
         const Lane& l = gs->lanes[i];
         if ((l.a == a && l.b == b) || (l.a == b && l.b == a)) out.push_back(int(i));

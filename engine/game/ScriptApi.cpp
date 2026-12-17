@@ -155,7 +155,7 @@ void buildSpatial(Vm& vm) {
     for (int32_t b : sp.used) sp.buckets[size_t(b)].clear();
     sp.used.clear();
     // SIMD: exempt — sparse component joins and data-dependent bucket insertion.
-    // GPU-TWIN: exempt — existing VM scratch index, consumed synchronously by the current callback.
+    // No GPU twin (control code, out of the twin rule): existing VM scratch index, consumed synchronously by the current callback.
     w.eachExistingConst<Unit>([&](Entity e, const Unit& u) {
         if (u.hp <= Real{} || (u.flags & kUnitOffMap) || !w.has<Owner>(e)) return;
         const auto* transform = w.tryGetConst<Transform>(e);
@@ -171,7 +171,7 @@ void buildSpatial(Vm& vm) {
 
 // Matching living units sorted by entity index (deterministic and independent of ECS history).
 // SIMD: exempt — sparse handle lookups and ordered Lua predicates with early exits.
-// GPU-TWIN: exempt — VM filtering observes pending script writes in the same handler.
+// No GPU twin (control code, out of the twin rule): VM filtering observes pending script writes in the same handler.
 std::vector<Entity> query(Vm& vm, const Filter& f) {
     const World& w = vm.sim->world();
     const Rules& R = *gameRules(w);

@@ -243,7 +243,7 @@ void commandAudit() {
     AIVERSE_TEST_CHECK(actual.resourceReads==baseline.resourceReads);
     const auto& trace=*traced.sim.executionTrace();
     const auto& change=trace.nodes().back();
-    AIVERSE_TEST_CHECK(change.kind==Kind::Change&&change.before.raw[0]==10&&change.after.raw[0]==37);
+    AIVERSE_TEST_CHECK(change.kind==Kind::Change&&change.before.words[0]==10&&change.after.words[0]==37);
     const auto* cause=trace.find(change.parent);
     AIVERSE_TEST_CHECK(cause&&cause->kind==Kind::Command&&cause->type==16&&cause->seq==41);
     Match declared;
@@ -294,7 +294,7 @@ void liveEdits() {
     AIVERSE_TEST_CHECK(local.sim.applyLiveEdit(edit)==LiveEditResult::Ok);
     const auto& trace=*local.sim.executionTrace();
     const auto& change=trace.nodes().back();
-    AIVERSE_TEST_CHECK(change.kind==Kind::Change&&change.before.raw[0]==10&&change.after.raw[0]==47);
+    AIVERSE_TEST_CHECK(change.kind==Kind::Change&&change.before.words[0]==10&&change.after.words[0]==47);
     const auto* origin=trace.find(change.parent);
     AIVERSE_TEST_CHECK(origin&&origin->kind==Kind::Command&&origin->type==kLiveEditCommand&&origin->player==0);
     const auto target=markup::ReproSelection{local.entity.packed(),false};

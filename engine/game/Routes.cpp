@@ -232,7 +232,7 @@ Real laneLength(const World& w, Entity from, Entity to) {
     auto lanes = matchingLanes(w, from, to, false);
     if (lanes.empty()) return Real::fromInt(-1);
     // SIMD: exempt — preserve the exact ordered Real sum over one selected polyline.
-    // GPU-TWIN: exempt — synchronous single-route lookup for an individual command or callback.
+    // No GPU twin (control code, out of the twin rule): synchronous single-route lookup for an individual command or callback.
     Real l{};
     const auto& pts = gs.lanes[size_t(lanes[0])].points;
     for (size_t i = 1; i < pts.size(); ++i) l += dist2D(pts[i], pts[i - 1]);

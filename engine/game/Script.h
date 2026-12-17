@@ -77,6 +77,8 @@ struct ScriptTimers {
 struct ScriptAreaMembership {
     std::vector<std::vector<uint64_t>> inside;  // handler index -> sorted packed entity handles
 };
+// Script component pools every save touches (ScriptTimers, ScriptAreaMembership; Save.cpp kScriptPools).
+inline constexpr size_t kScriptComponentCount = 2;
 
 // Script state of a match (a World resource, present only in games with scripts).
 struct ScriptStore {

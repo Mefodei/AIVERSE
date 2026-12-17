@@ -11,7 +11,7 @@ template<class T> struct SceneSample {
 
 // Reacquire on every call. Pool growth and removal can move existing rows.
 // SIMD: exempt — an individual sparse handle lookup with a generation check.
-// GPU-TWIN: exempt — sequential presentation history and entity lifetime control.
+// No GPU twin (control code, out of the twin rule): sequential presentation history and entity lifetime control.
 template<class T>
 const SceneSample<T>& sampleScene(Pool<SceneSample<T>>& rows, Entity e, const T& now,
                                   uint32_t tick, uint32_t frame, bool snap = false) {
@@ -30,7 +30,7 @@ const SceneSample<T>& sampleScene(Pool<SceneSample<T>>& rows, Entity e, const T&
 }
 
 // SIMD: exempt — swap removal changes the dense rows during traversal.
-// GPU-TWIN: exempt — infrequent host-side eviction, no simulation work.
+// No GPU twin (control code, out of the twin rule): infrequent host-side eviction, no simulation work.
 template<class T>
 void pruneScene(Pool<SceneSample<T>>& rows, uint32_t frame) {
     for (size_t i = rows.size(); i-- > 0;)

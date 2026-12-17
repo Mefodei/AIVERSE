@@ -18,7 +18,7 @@ public:
     enum class Kind { System, Command, Event, Delivery, Change };
     enum class Stop { Recording, User, TickLimit, Unavailable, ReaderFailed, DepthLimit };
     struct Value {
-        std::array<int64_t,3> raw{};
+        std::array<int64_t,3> words{};
         bool operator==(const Value&) const = default;
     };
     struct Node {
@@ -91,7 +91,7 @@ private:
             scratch_.clear();
             if(s.world().alive(entity_)&&field_->read(s,entity_,scratch_)&&
                scratch_.size()==liveEditArity(field_->kind)) {
-                std::copy(scratch_.begin(),scratch_.end(),out.raw.begin());
+                std::copy(scratch_.begin(),scratch_.end(),out.words.begin());
                 return true;
             }
             status_=Stop::Unavailable;

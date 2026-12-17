@@ -19,7 +19,7 @@ inline bool mobileGlslBackend(const gfx::Device& dev) {
 
 // Only the sky needs this native safety cap. A tablet and a Mac can report
 // the same Metal GPU, and Android Vulkan names need not match a known family.
-// GPU-TWIN: exempt — draw-time selection of an existing shader budget.
+// No GPU twin (control code, out of the twin rule): draw-time selection of an existing shader budget.
 inline constexpr bool nativeMobileSkyBackend(gfx::Backend backend) {
 #if defined(__ANDROID__)
     return backend == gfx::Backend::Vulkan;

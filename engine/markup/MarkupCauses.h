@@ -53,11 +53,11 @@ struct CauseReport {
 
     // Values use the existing inspector ABI. Decimal strings keep all 64 bits.
     std::string value(const ExecutionTrace::Value& v) const {
-        if(kind==LiveEditValue::Integer)return std::to_string(v.raw[0]);
+        if(kind==LiveEditValue::Integer)return std::to_string(v.words[0]);
         std::string text;
         for(std::size_t i=0;i<liveEditArity(kind);++i) {
             if(i)text+=", ";
-            const auto x=v.raw[i];
+            const auto x=v.words[i];
             const auto magnitude=x<0?std::uint64_t(-(x+1))+1:std::uint64_t(x);
             if(x<0)text+="-";
             text+=std::to_string(magnitude/65536);
