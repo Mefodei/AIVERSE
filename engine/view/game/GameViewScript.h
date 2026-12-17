@@ -118,6 +118,8 @@ public:
     void setScreen(const std::string& screen);
     // The last view.set_camera of this update (fields NaN = unchanged); false when there was none.
     bool takeCameraRequest(ViewCameraRequest& out);
+    // view.control_button(id, shown) calls since the last take: button id -> shown (DirectControls::setShown)
+    std::vector<std::pair<std::string, bool>> takeControlButtons();
     std::vector<ViewRequest> takeRequests();
     // view.send(id, args): script commands (kCmdScript) for the host to issue as the local player
     std::vector<Command> takeCommands();

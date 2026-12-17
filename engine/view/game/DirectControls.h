@@ -42,6 +42,14 @@ struct DirectControlButtonConfig {
     float anchor[2] = {1, 1};        // normalized screen point the offset starts from
     float offset[2] = {-110, -110};  // logical points
     float radius = 34;
+    // "action": a project InputFlow action instead of an ability. A tap / press sends the native module commands that
+    // directControl.moduleActions bind to it; "TopDownFire" (mode "hold") is held fire (sprint of a hero that reads
+    // fire as run). Keys keep their own InputFlow bindings in input/actions.json, so `key` is not used for it.
+    std::string action;
+    std::string id;                  // name for view.control_button(id, shown) (view scripts show / hide the button)
+    std::string icon;                // content image drawn inside the button ("" = none)
+    bool shown = true;               // "shown": false starts hidden until a view script shows it
+    float color[3] = {120 / 255.0f, 200 / 255.0f, 1.0f};   // "color": [r, g, b] 0..1 of the inner disc
 };
 
 // The follow camera is the shared LENS follow body (render::CameraFollowSettings / CameraFollow, CameraBehavior.h):
@@ -169,7 +177,11 @@ public:
     DirectControlEscapePreview& escape() { return escape_; }
     const DirectControlEscapePreview& escape() const { return escape_; }
     void worldMove(float& x, float& z) const { x = moveDirX_; z = moveDirZ_; }   // last composed move stick (world)
-    int buttonAt(float x, float y, float screenW, float screenH) const;   // -1: none
+    int buttonAt(float x, float y, float screenW, float screenH) const;   // -1: none (hidden buttons are skipped)
+    // view.control_button(id, shown): a hidden button is not drawn and takes no touches; hiding a held one releases it
+    void setShown(const std::string& id, bool shown);
+    bool shown(size_t button) const { return button < shown_.size() && shown_[button]; }
+    bool actionHeld(const std::string& action) const;   // an "action" button of that action is held by a finger
 
     // The input of this frame, camera-relative (cameraYaw radians, Camera convention), quantized like the sim.
     direct_control::Input compose(const DirectControlFrameInput& in, float cameraYaw);
@@ -204,6 +216,7 @@ private:
     std::vector<int64_t> buttonPointers_;   // per button: pointer holding it (-1 none)
     std::vector<float> dragX_, dragY_, downX_, downY_;   // per button: where the finger went down / is now
     std::vector<uint8_t> keyHeld_;          // per button: held by its key / pad button
+    std::vector<uint8_t> shown_;            // per button: drawn and touchable (setShown)
     std::vector<DirectControlButtonEvent> events_;
     DirectControlEscapePreview escape_;
     direct_control::Input sent_;

@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "id": "direct-control-action-buttons",
+  "owner": "gameplay",
+  "changed_paths": [
+    "engine/view/game/DirectControls.h",
+    "engine/view/game/DirectControls.cpp",
+    "engine/view/game/GameViewScript.h",
+    "engine/view/game/GameViewScript.cpp",
+    "apps/client/ClientDirectControl.cpp",
+    "apps/client/GameClient.cpp",
+    "tests/tests_direct_control.inc",
+    "tests/tests_script_commands.cpp",
+    "docs/direct-control.md",
+    "docs/scripting.md",
+    "skills/gameplay/aiverse-special-modes/SKILL.md"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-special-modes"
+    ],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/direct-control-action-buttons-2026-12-17.json"
+  ],
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "directControl.buttons[].action/id/icon/color/shown; DirectControls::setShown/actionHeld; client sends the moduleActions commands of a pressed action button and holds TopDownFire while held; view.control_button(id, shown).",
+      "evidence": [
+        "docs/evidence/direct-control-action-buttons-2026-12-17.log.txt"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Client presentation of touch controls only; the simulation receives the same module commands as the InputFlow key path (moduleActions). Keys stay InputFlow bindings. GPU-TWIN: exempt (UI event plumbing, no bulk computation). SIMD: exempt (no hot loop).",
+      "evidence": [
+        "docs/agent-handoffs/direct-control-action-buttons-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "DirectControlButtonConfig action/id/icon/color/shown, DirectControls::setShown/shown/actionHeld, ViewScripts::takeControlButtons.",
+      "evidence": [
+        "engine/view/game/DirectControls.h",
+        "engine/view/game/GameViewScript.h"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-special-modes names action buttons and view.control_button.",
+      "evidence": [
+        "skills/gameplay/aiverse-special-modes/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Authored as game.json data (rules/game.json MCP edits already cover it); no new runtime operation.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "game.json directControl has no dedicated Studio panel; edited as data.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Client UI state, not ECS.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Presentation state; not saved.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graphs.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "One extra textured quad per shown button with an icon; visibility is a byte per button.",
+      "evidence": [
+        "engine/view/game/DirectControls.cpp"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Linux client compiled and run with AIVERSE_TOUCH_CONTROLS=1; web through the Taiga CI build.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependencies.",
+      "evidence": [
+        "engine/view/game/DirectControls.cpp"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "Client only.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Taiga demo: run / swat / act / call touch buttons.",
+      "evidence": [
+        "docs/evidence/direct-control-action-buttons-2026-12-17.log.txt"
+      ]
+    },
+    "tests": {
+      "status": "not_run",
+      "note": "direct_control_action_buttons_show_hide_and_hold and view_control_button_requests authored; NOT RUN locally (aiverse_tests not built here).",
+      "evidence": [
+        "docs/evidence/direct-control-action-buttons-2026-12-17.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Initial handoff.",
+      "evidence": [
+        "docs/agent-handoffs/direct-control-action-buttons-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "docs/direct-control.md Action buttons, docs/scripting.md view.control_button.",
+      "evidence": [
+        "docs/direct-control.md",
+        "docs/scripting.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Devlog entry with frames when this reaches main (the integrator of #628); the Taiga demo shows the buttons.",
+      "evidence": []
+    }
+  }
+}

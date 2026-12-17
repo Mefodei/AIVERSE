@@ -7,6 +7,7 @@
 #include <map>
 #include <cmath>
 #include <algorithm>
+#include <utility>
 #include "../../game/GameCore.h"
 #include "../../game/ScriptInternal.h"
 #include "../../game/Progression.h"
@@ -49,6 +50,7 @@ struct ViewScripts::Impl {
     std::string screen = "playing";   // host screen state (view.screen()): playing | paused | over
     ViewCameraRequest cameraRequest{};
     bool cameraRequested = false;
+    std::vector<std::pair<std::string, bool>> controlButtons;   // view.control_button, in call order
     std::vector<ViewDrawBatch> draws;
     size_t drawVerts = 0;
     std::vector<ViewGroundBatch> groundDraws;
@@ -435,6 +437,15 @@ int vCamera(lua_State* L, Vm& vm) {
     lua_pushinteger(L, c.height); lua_setfield(L, -2, "height");
     lua_pushboolean(L, c.ortho); lua_setfield(L, -2, "ortho");
     return 1;
+}
+// view.control_button(id, shown): show or hide a touch button of game.json directControl.buttons by its "id" (default:
+// its "action"). Presentation only: a hidden button is not drawn and takes no touches (the host's DirectControls).
+int vControlButton(lua_State* L, Vm& vm) {
+    if (lua_type(L, 1) != LUA_TSTRING) return fail(vm, "view.control_button(id, shown)");
+    auto& list = viewOf(vm).controlButtons;
+    if (list.size() >= 4096) return fail(vm, "view.control_button: more than 4096 calls a frame");
+    list.emplace_back(lua_tostring(L, 1), lua_toboolean(L, 2) != 0);
+    return 0;
 }
 // view.set_camera{x =, z =, zoom =, pitch =, yaw =}: any subset; applied by the host after this frame's scripts.
 int vSetCamera(lua_State* L, Vm& vm) {
@@ -969,6 +980,8 @@ bool ViewScripts::takeCameraRequest(ViewCameraRequest& out) {
     return true;
 }
 
+std::vector<std::pair<std::string, bool>> ViewScripts::takeControlButtons() { return std::exchange(impl_->controlButtons, {}); }
+
 std::vector<ViewDrawBatch> ViewScripts::takeDraws() { impl_->drawVerts = 0; return std::move(impl_->draws); }
 std::vector<ViewGroundBatch> ViewScripts::takeGroundDraws() { impl_->groundVerts = 0; return std::move(impl_->groundDraws); }
 
@@ -1035,7 +1048,7 @@ bool ViewScripts::load(Simulation& sim, const Json& rules, const Json& map, uint
                                      {"send", bind<vSend>}, {"state", bind<vState>}, {"ui_call", bind<vUiCall>}, {"native_snapshot", bind<vNativeSnapshot>},
                                      {"progression_choose", bind<vProgressionChoose>}, {"progression_reroll", bind<vProgressionReroll>},
                                      {"render_texture", bind<vRenderTexture>}, {"paint_layer", bind<vPaintLayer>}, {"targeting", bind<vTargeting>}, {"set_map_drag_offset", bind<vSetMapDragOffset>},
-                                     {"camera", bind<vCamera>}, {"set_camera", bind<vSetCamera>},
+                                     {"camera", bind<vCamera>}, {"set_camera", bind<vSetCamera>}, {"control_button", bind<vControlButton>},
                                      {"visual_position", bind<vVisualPosition>}, {"to_screen", bind<vToScreen>}, {"draw", bind<vDraw>},
                                      {"draw_ground", bind<vDrawGround>}, {"entity_parent", bind<vEntityParent>}, {"entity_fx", bind<vEntityFx>}, {"animation", bind<vAnimation>}, {"animation_trait", bind<vAnimationTrait>},
                                      {"animation_load", bind<vAnimationLoad>}, {"animation_define", bind<vAnimationDefine>}, {"animation_use", bind<vAnimationUse>}, {"animation_status", bind<vAnimationStatus>}, {"animation_notifies", bind<vAnimationNotifies>}, {nullptr, nullptr}};

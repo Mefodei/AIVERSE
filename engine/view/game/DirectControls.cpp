@@ -127,6 +127,13 @@ DirectControlControlConfig parseDirectControls(const Json& g, const std::vector<
         readPair(bj["anchor"], b.anchor);
         readPair(bj["offset"], b.offset);
         b.radius = std::max(12.0f, float(bj["radius"].toDouble(b.radius)));
+        b.action = bj.getStr("action");
+        b.id = bj.getStr("id", b.action);
+        b.icon = bj.getStr("icon");
+        b.shown = bj.getBool("shown", true);
+        if (const Json& cj = bj["color"]; cj.isArray() && cj.items().size() >= 3)
+            for (int k = 0; k < 3; ++k) b.color[k] = std::clamp(float(cj[size_t(k)].toDouble(b.color[k])), 0.0f, 1.0f);
+        if (!b.action.empty()) b.abilityIndex = -1;   // an action button is never an ability
         c.buttons.push_back(b);
     }
     render::readCameraFollow(j["camera"], c.camera);
@@ -146,6 +153,8 @@ void DirectControls::configure(const Json& gameJson, const DirectControlRules& r
     buttonPointers_.assign(cfg_.buttons.size(), -1);
     dragX_.assign(cfg_.buttons.size(), 0); dragY_ = downX_ = downY_ = dragX_;
     keyHeld_.assign(cfg_.buttons.size(), 0);
+    shown_.assign(cfg_.buttons.size(), 1);
+    for (size_t i = 0; i < cfg_.buttons.size(); ++i) shown_[i] = cfg_.buttons[i].shown ? 1 : 0;
     events_.clear();
     escape_ = {};
     haveSent_ = false;
@@ -222,6 +231,7 @@ void DirectControls::buttonCenter(size_t i, float W, float H, float& x, float& y
 
 int DirectControls::buttonAt(float x, float y, float W, float H) const {
     for (size_t i = 0; i < cfg_.buttons.size(); ++i) {
+        if (!shown(i)) continue;
         float bx, by;
         buttonCenter(i, W, H, bx, by);
         if (std::hypot(x - bx, y - by) <= cfg_.buttons[i].radius) return int(i);
@@ -308,6 +318,23 @@ void DirectControls::buttonUp(int b) {
         }
     }
     events_.push_back(e);
+}
+
+void DirectControls::setShown(const std::string& id, bool on) {
+    for (size_t i = 0; i < cfg_.buttons.size() && i < shown_.size(); ++i) {
+        if (id.empty() || cfg_.buttons[i].id != id || bool(shown_[i]) == on) continue;
+        shown_[i] = on ? 1 : 0;
+        if (!on && buttonPointers_[i] >= 0) {   // a finger on a button that goes away: release it (hold stops)
+            buttonUp(int(i));
+            buttonPointers_[i] = -1;
+        }
+    }
+}
+
+bool DirectControls::actionHeld(const std::string& action) const {
+    for (size_t i = 0; i < cfg_.buttons.size() && i < buttonPointers_.size(); ++i)
+        if (buttonPointers_[i] >= 0 && cfg_.buttons[i].action == action) return true;
+    return false;
 }
 
 void DirectControls::screenToWorldDir(float sx, float sy, float yaw, float& wx, float& wz) { screenToWorld(sx, sy, yaw, wx, wz); }
@@ -474,14 +501,17 @@ std::vector<ViewDrawBatch> DirectControls::draw(float W, float H, const std::vec
     stick(move_);
     stick(aim_);
     for (size_t i = 0; i < cfg_.buttons.size(); ++i) {
+        if (!shown(i)) continue;
         float x, y;
         buttonCenter(i, W, H, x, y);
         const float r = cfg_.buttons[i].radius;
         const float charge = i < ready.size() ? std::clamp(ready[i], 0.0f, 1.0f) : 1.0f;
         const bool held = buttonPointers_[i] >= 0;
         disc(b, x, y, r, rgba(16, 20, 28, 150));
-        if (charge < 1) disc(b, x, y, r * 0.86f, rgba(120, 190, 255, 120), 0, charge);   // recharging: a pie
-        else disc(b, x, y, r * 0.86f, rgba(120, 200, 255, held ? 250 : 200));
+        const float* fc = cfg_.buttons[i].color;
+        const int cr = int(fc[0] * 255 + .5f), cg = int(fc[1] * 255 + .5f), cb = int(fc[2] * 255 + .5f);
+        if (charge < 1) disc(b, x, y, r * 0.86f, rgba(cr, std::max(0, cg - 10), cb, 120), 0, charge);   // recharging: a pie
+        else disc(b, x, y, r * 0.86f, rgba(cr, cg, cb, held ? 250 : 200));
         ring(b, x, y, r, 3, rgba(235, 240, 255, 200));
         if (const int ws = cfg_.buttons[i].weaponStep) {   // weapon switch: an arrow, right = next, left = previous
             const float s = r * 0.45f * float(ws);
@@ -500,6 +530,21 @@ std::vector<ViewDrawBatch> DirectControls::draw(float W, float H, const std::vec
             }
         }
     }
+    std::vector<ViewDrawBatch> icons;   // pushed after the escape fill below (`b` refers into `out`)
+    for (size_t i = 0; i < cfg_.buttons.size(); ++i) {   // icons: one textured quad per button, over the discs
+        const auto& bc = cfg_.buttons[i];
+        if (!shown(i) || bc.icon.empty()) continue;
+        float x, y;
+        buttonCenter(i, W, H, x, y);
+        const float s = bc.radius * 0.62f;
+        const uint32_t col = rgba(255, 255, 255, buttonPointers_[i] >= 0 ? 255 : 235);
+        ViewDrawBatch ib;
+        ib.image = bc.icon;
+        ib.layer = 101;
+        const ViewDrawVertex a{x - s, y - s, 0, 0, col}, b2{x + s, y - s, 1, 0, col}, c2{x + s, y + s, 1, 1, col}, d{x - s, y + s, 0, 1, col};
+        ib.verts = {a, b2, c2, a, c2, d};
+        icons.push_back(std::move(ib));
+    }
     if (escape_.active) {   // escape preview: the time left fills the escape button
         for (size_t i = 0; i < cfg_.buttons.size(); ++i)
             if (cfg_.buttons[i].abilityIndex == direct_control::kEscapeAbility) {
@@ -508,6 +553,7 @@ std::vector<ViewDrawBatch> DirectControls::draw(float W, float H, const std::vec
                 disc(b, x, y, cfg_.buttons[i].radius * 0.86f, rgba(255, 200, 90, 220), 0, std::clamp(escape_.progress(), 0.0f, 1.0f));
             }
     }
+    for (auto& ib : icons) out.push_back(std::move(ib));
     return out;
 }
 

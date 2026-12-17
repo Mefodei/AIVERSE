@@ -201,6 +201,18 @@ sticks and keys stay screen-relative). `"projection": "ortho"` draws orthographi
 (`"perspective"` forces perspective; absent: whatever the game's camera has). Test:
 `topdown_camera_fov_far_yaw_ortho_and_map_override`.
 
+**Action buttons** (`buttons[].action`). A touch button can stand for a project InputFlow action instead of an
+ability: `{"action": "TaigaSwat", "id": "swat", "icon": "ui/icons/swat.png", "color": [1, .8, .5], "shown": false,
+"anchor": [1, 1], "offset": [-150, -90], "radius": 30}`. A tap (or the press of a `hold` button) sends the native
+module commands that `moduleActions` bind to that action, exactly as its key does; `"action": "TopDownFire"` with
+`"mode": "hold"` holds fire while the finger stays (a hero that reads fire as run sprints). Keys keep their own
+bindings in `input/actions.json`, so an action button has no `key`. `icon` is a content image drawn inside the
+button, `color` the inner disc (default the ability blue). Contextual buttons: `"shown": false` starts hidden and a
+view script shows / hides a button by its `id` (default: its `action`) with `view.control_button(id, shown)`, e.g.
+from a native module's view snapshot; a hidden button is not drawn and takes no touches, and hiding a held button
+releases it. Presentation only. Tests: `direct_control_action_buttons_show_hide_and_hold`,
+`view_control_button_requests`.
+
 **Third-person view.** A hero steered like a character (forward / turn) with the camera behind it does not use
 `directControl.camera`: the main view comes from an ECS camera entity with a Shoulder rig and `CameraShoulderComponent`
 (game.json `"lens": {"screen": true}` + `cameras.json`, see [camera-behaviors.md](camera-behaviors.md#ecs-screen-camera)).

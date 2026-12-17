@@ -766,6 +766,11 @@ errors as `view.draw` (1048576 vertices a frame). Client only; presentation only
 OpenWar draws its ground ability areas, railways and nuclear target rings with it, as Unity's ground canvases under
 the units. Test: `view_draw_ground_world_triangles`.
 
+`view.control_button(id, shown)` shows or hides a touch button of game.json `directControl.buttons` (`topDown`) by
+its `id` (default: its `action`): contextual buttons such as "strike" only while a threat is near. The host applies
+the calls after the frame's scripts; a hidden button is not drawn and takes no touches (docs/direct-control.md
+"Action buttons"). Client only; presentation only. Test: `view_control_button_requests`.
+
 A unit type's view can carry a flat ground shadow image drawn through the same ground canvas (layer -1, before the
 view scripts' `draw_ground` batches of layer >= 0): `"groundShadow": {"image": "ui/shadows/Tank.png", "size": [w, d],
 "offset": [x, z], "color": [r, g, b, a], "lift": .05, "flip": [u, v]}` — `size` and `offset` in world units in the

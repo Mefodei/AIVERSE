@@ -899,6 +899,30 @@ end)
     CHECK(sim.checksum() == before);
 }
 
+TEST(view_control_button_requests) {
+    // view.control_button(id, shown) queues show / hide requests for the host's touch buttons in call order
+    Json rules = Json::parseFile(kSkirmish + "/rules.json");
+    rules.set("viewScripts", Json::parse(R"(["scripts/view/buttons.lua"])"));
+    Json sources = Json::object(); sources.set("scripts/view/buttons.lua", Json::string(R"LUA(
+view.on_frame(function()
+ view.control_button("swat", true)
+ view.control_button("call", false)
+ assert(not pcall(view.control_button, 5, true))
+end)
+)LUA")); rules.set("$scriptSources", sources);
+    Json map = Json::parseFile(kSkirmish + "/maps/valley.json");
+    Simulation sim(SimConfig{}, std::make_unique<game::GameCore>()); sim.setup(rules, map);
+    const auto before = sim.checksum();
+    game::ViewScripts view; CHECK(view.load(sim, rules, map, 1));
+    view.update(sim, .016f);
+    for (auto& e : view.log()) std::printf("  view log: %s\n", e.text.c_str());
+    CHECK(view.log().empty());
+    auto b = view.takeControlButtons();
+    CHECK(b.size() == 2 && b[0].first == "swat" && b[0].second && b[1].first == "call" && !b[1].second);
+    CHECK(view.takeControlButtons().empty());
+    CHECK(sim.checksum() == before);
+}
+
 TEST(view_ground_shadow_option) {
     // a type's "groundShadow" (OpenWar footprint sprites): image, size, offset, colour, lift, flips; invalid -> none
     auto s = game::GameView::parseGroundShadow(Json::parse(R"({"image": "ui/shadows/Tank.png", "size": [2, 3], "offset": [0, -0.5],

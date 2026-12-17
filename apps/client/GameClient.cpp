@@ -1085,6 +1085,7 @@ void GameClient::runViewScripts(float dt) {
     }
     canvas_ = viewScripts_.takeDraws();   // view.draw: drawn after the overlays, under the UI
     groundCanvas_ = viewScripts_.takeGroundDraws();   // view.draw_ground: in the 3D scene
+    for (const auto& [id, shown] : viewScripts_.takeControlButtons()) directControl_.setShown(id, shown);   // view.control_button
     if (game::ViewCameraRequest cr; viewScripts_.takeCameraRequest(cr)) {   // view.set_camera: presentation only
         if (std::isfinite(cr.x)) cam_.target.x = cr.x;
         if (std::isfinite(cr.z)) cam_.target.z = cr.z;

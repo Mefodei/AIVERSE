@@ -408,6 +408,50 @@ TEST(direct_control_module_actions_parse_and_reject_out_of_range) {
     CHECK(ma[1].action == "TaigaTrack" && ma[1].command == 65535 && ma[1].param == 9);
 }
 
+// Touch buttons of InputFlow actions (game.json directControl.buttons[].action): no ability, held state for
+// TopDownFire, icons, and view.control_button hiding (hidden buttons take no touches; hiding a held one releases it).
+TEST(direct_control_action_buttons_show_hide_and_hold) {
+    std::vector<std::string> ids = {"bear"};
+    game::DirectControlRules r = game::parseDirectControl(Json::parse(R"({"heroes": "bear"})"), ids);
+    game::Rules rts;
+    rts.types.resize(1);
+    rts.types[0].id = "bear";
+    game::DirectControls tc;
+    tc.configure(Json::parse(R"({"directControl": {"touchControls": "always", "buttons": [
+        {"action": "TopDownFire", "mode": "hold", "anchor": [1, 1], "offset": [-60, -60], "radius": 30,
+         "icon": "ui/run.png", "color": [1, 0.8, 0.5]},
+        {"action": "TaigaSwat", "id": "swat", "shown": false, "anchor": [1, 1], "offset": [-160, -60], "radius": 30}],
+        "moduleActions": [{"action": "TaigaSwat", "command": 32771, "param": 0}]}})"), r, rts);
+    const auto& bs = tc.config().buttons;
+    CHECK(bs.size() == 2 && bs[0].abilityIndex == -1 && bs[0].id == "TopDownFire" && bs[0].icon == "ui/run.png");
+    CHECK(bs[1].id == "swat" && !tc.shown(1) && tc.shown(0) && std::abs(bs[0].color[1] - 0.8f) < 1e-6f);
+    const float W = 1000, H = 600;
+    // hold: held while the finger stays
+    CHECK(!tc.actionHeld("TopDownFire"));
+    CHECK(tc.pointerDown(1, 940, 540, W, H, true));
+    CHECK(tc.actionHeld("TopDownFire"));
+    auto evs = tc.takeButtonEvents();
+    CHECK(evs.size() == 1 && evs[0].phase == direct_control::Phase::Press);
+    // the hidden swat button takes no touch and is not drawn
+    CHECK(tc.buttonAt(840, 540, W, H) == -1);
+    const auto hidden = tc.draw(W, H, {1.0f, 1.0f});
+    CHECK(hidden.size() == 2 && hidden[1].image == "ui/run.png" && hidden[1].verts.size() == 6);
+    tc.setShown("swat", true);
+    CHECK(tc.buttonAt(840, 540, W, H) == 1);
+    CHECK(tc.draw(W, H, {1.0f, 1.0f})[0].verts.size() > hidden[0].verts.size());
+    CHECK(tc.pointerDown(2, 840, 540, W, H, true));
+    evs = tc.takeButtonEvents();
+    CHECK(evs.size() == 1 && evs[0].button == 1 && evs[0].phase == direct_control::Phase::Tap);
+    tc.pointerUp(2, 840, 540);
+    // hiding a held button releases it
+    tc.setShown("TopDownFire", false);
+    CHECK(!tc.actionHeld("TopDownFire"));
+    evs = tc.takeButtonEvents();
+    CHECK(evs.size() == 1 && evs[0].button == 0 && evs[0].phase == direct_control::Phase::Release);
+    tc.pointerUp(1, 940, 540);
+    CHECK(tc.takeButtonEvents().empty());
+}
+
 TEST(direct_control_arena_template_bots_finish) {
     auto sim = makeSim(std::string(AIVERSE_TEMPLATES_DIR) + "/topdown_arena", "maps/arena.json", 1);
     game::ComputerPlayer a(1, 1), b(2, 1);

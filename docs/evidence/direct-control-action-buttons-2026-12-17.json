@@ -1,0 +1,9 @@
+{
+  "sha": "569c558a3e7912bdf33e343996bbad9781206f80",
+  "argv": [
+    "$BUILD_ROOT/AiverseGame"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/direct-control-action-buttons-2026-12-17.log.txt",
+  "sha256": "3710fd0ba573cc15ae7de4e644234f9a247cd3b07d241672da7a753b063dcfa7"
+}

@@ -206,6 +206,7 @@ void GameClient::directControlFrame(double dt) {
         }
         if(const auto* fire=input.state("TopDownFire"))in.fireKey=fire->active;
     }
+    if (directControl_.actionHeld("TopDownFire")) in.fireKey = true;   // a touch "action" button held for fire / run
     float3 g;
     const auto* aim=inputShortcuts_.system().state("TopDownAim");
     const bool wantMouse=directControl_.config().mouseAim==DirectControlControlConfig::MouseAim::Always ||
@@ -237,6 +238,13 @@ void GameClient::directControlFrame(double dt) {
     }
     for (const DirectControlButtonEvent& ev : directControl_.takeButtonEvents()) {
         const DirectControlButtonConfig& bc = directControl_.config().buttons[size_t(ev.button)];
+        if (!bc.action.empty()) {   // an InputFlow action's touch button: the module commands bound to that action
+            const bool press = ev.phase == direct_control::Phase::Tap || ev.phase == direct_control::Phase::Press;
+            if (press && !esc.active)
+                for (const auto& ma : directControl_.config().moduleActions)
+                    if (ma.action == bc.action) { Command c; c.type = ma.command; c.param = ma.param; issue(c); }
+            continue;
+        }
         if (bc.weaponStep != 0) {   // weapon switch buttons (rules "arsenal")
             const bool press = ev.phase == direct_control::Phase::Tap || ev.phase == direct_control::Phase::Press;
             if (press && game::arsenalRules(sim_->world())) { Command c; c.type = kCmdDirectControlWeapon; c.param = bc.weaponStep > 0 ? kWeaponNext : kWeaponPrev; issue(c); }
@@ -365,7 +373,7 @@ void GameClient::directControlDraw() {
     World& w = sim_->world();
     for (auto& b : directControl_.config().buttons) {
         float r = 1;
-        if (b.weaponStep != 0) r = 1;
+        if (b.weaponStep != 0 || !b.action.empty()) r = 1;
         else if (hero.valid() && b.abilityIndex >= 0) {
             const UnitType& t = rules_.types[w.get<Unit>(hero).type];
             auto* st = w.tryGet<AbilityState>(hero);

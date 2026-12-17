@@ -1,0 +1,8 @@
+Linux client (AiverseGame, linux-release, GLES over Mesa llvmpipe, Xvfb) built from this tree with the Taiga content
+(AIVERSE_CONTENT_DIR) and AIVERSE_TOUCH_CONTROLS=1:
+- game.json topDown.buttons: run (action TopDownFire, hold, icon ui/icons/run.png, colour) drawn bottom right with
+  its icon; swat / act / call (actions TaigaSwat / TaigaInteract / TaigaCall, "shown": false) hidden until the
+  view script calls view.control_button(id, true) from the taiga_family snapshot.
+- Weather preview match driven through the HUD (xdotool clicks) with the touch UI on: no Lua errors in the log.
+Unit tests direct_control_action_buttons_show_hide_and_hold and view_control_button_requests: authored, NOT RUN
+locally (aiverse_tests not built in this environment); CI Linux jobs run them.
