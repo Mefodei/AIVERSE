@@ -33,6 +33,24 @@ WIDGETS = """
     if (args.command === 'load' && load && !load.disabled) load.click();
     return {load: !!load && !load.disabled, starter: !!button && !button.disabled, preview: !!stage};
   }
+  if (args.action === 'device') {
+    const choices = [...document.querySelectorAll('.game-device-row')];
+    const orientations = [...document.querySelectorAll('.studio-game__orientation button')];
+    const phone = choices.find(b => b.querySelector('span')?.textContent === 'iPhone 14 Pro / 15 / 15 Pro / 16');
+    const free = choices.find(b => b.querySelector('span')?.textContent === 'Free size');
+    const picker = q('.studio-game__devices button[aria-haspopup=dialog]');
+    const safe = q('.studio-game__devices input[type=checkbox]');
+    const target = {choose: picker, phone, free, safe}[args.command] ||
+      orientations.find(b => b.textContent.trim() === args.command);
+    const surface = q('.studio-game__surface');
+    const dims = surface?.getBoundingClientRect();
+    const state = {ready: !!picker && !picker.disabled, accepted: !!target && !target.disabled,
+      framed: !!surface?.classList.contains('studio-game__surface--device'),
+      width: dims?.width, height: dims?.height, safe: safe?.checked,
+      insets: [...document.querySelectorAll('.studio-game__insets dd')].map(e => parseInt(e.textContent, 10))};
+    if (args.command && state.accepted) target.click();
+    return state;
+  }
   if (args.action === 'game') {
     const buttons = [...document.querySelectorAll('.header-game-controls button')];
     const button = name => buttons.find(b => b.getAttribute('aria-label') === name);
@@ -162,6 +180,9 @@ def run(args, work, stack):
     before = snapshot()
     conflict = project / 'district.json'
     widgets = WIDGETS
+    if args.rules:
+        import rules_workflow
+        widgets = rules_workflow.WIDGETS + widgets
     if args.hierarchy:
         import hierarchy_groups
         widgets = hierarchy_groups.WIDGETS + widgets
@@ -184,7 +205,8 @@ def run(args, work, stack):
             if host.poll() is not None:
                 raise RuntimeError('Studio stopped before listening')
             return (link / (port + '.token')).is_file()
-        until(listening, 'Studio')
+        # Cold package verification can delay the first process launch on busy CI hosts.
+        until(listening, 'Studio', 240)
     engine = ROOT
     if args.packaged:
         engine = work / 'empty-engine'
@@ -365,6 +387,8 @@ def run(args, work, stack):
     assert repeat['fromFormat'] == 5 and not repeat['changes'] and not repeat['errors']
     assert snapshot() == after
     print('PASS migration preview, conflict without writes, confirmed update and idempotence')
+    if args.rules:
+        rules_workflow.check(call, until, project)
     if args.fx:
         def fx_widget(command=None):
             return call('reviewer_controls', action='fx', command=command)
@@ -444,6 +468,36 @@ def run(args, work, stack):
         until(lambda: (state := paused_game()) and state['tick'] == tick + 1, 'one simulation tick')
         print('PASS paused Game tick', tick, '->', tick + 1)
         call('editor_ui', panel='hierarchy')
+        def device(command=None):
+            return call('reviewer_controls', action='device', command=command)
+
+        def change(command):
+            until(lambda: device(command)['accepted'], 'device control ' + command)
+
+        def oriented(portrait):
+            state = device()
+            return state['ready'] and state['framed'] and min(state['width'], state['height']) > 0 and (
+                state['height'] > state['width'] if portrait else state['width'] > state['height']
+            ) and state['insets'] == ([59, 0, 34, 0] if portrait else [0, 59, 21, 59])
+
+        change('choose')
+        change('phone')
+        until(lambda: device()['framed'], 'framed phone')
+        change('Portrait')
+        until(lambda: oriented(True), 'portrait viewport and safe insets')
+        frame('portrait')
+        change('Landscape')
+        until(lambda: oriented(False), 'landscape viewport and safe insets')
+        frame('landscape')
+        before_safe = device()['safe']
+        for expected in [not before_safe, before_safe]:
+            change('safe')
+            until(lambda: device()['safe'] == expected, 'safe area toggle')
+        change('choose')
+        change('free')
+        until(lambda: not device()['framed'], 'free viewport')
+        assert paused_game()['tick'] == tick + 1
+        print('PASS device chooser, portrait and landscape insets, safe area and free viewport')
         click('Live')
         until(lambda: game()['rows'] > 0, 'live hierarchy rows')
         # Other tools can occupy the Inspector dock after a panel change.
@@ -485,10 +539,14 @@ if __name__ == '__main__':
     parser.add_argument('--frames', type=Path)
     parser.add_argument('--log', type=Path)
     parser.add_argument('--fx', action='store_true', help='Verify native GPU readback in SpectraFX Graph')
+    parser.add_argument('--rules', action='store_true', help='Verify Rules editing in a migrated Road Circuit copy')
     parser.add_argument('--hierarchy', action='store_true', help='Exercise owner and type groups on Road Circuit only')
     options = parser.parse_args()
     if options.window_inventory and (not options.studio or not options.template or options.play or options.fx):
         parser.error('--window-inventory requires --studio and --template, without --play or --fx')
+    if options.rules and (not options.studio or not options.template or options.template.name != 'road_race'
+                          or options.hierarchy or options.window_inventory or options.play or options.fx):
+        parser.error('--rules requires --studio and road_race as a separate scenario')
     if options.hierarchy and options.window_inventory:
         parser.error("--hierarchy and --window-inventory are separate scenarios")
     if options.hierarchy and (not options.studio or not options.template or options.template.name != 'road_race'

@@ -25,3 +25,24 @@ if ($SoftwareGL) {
     $launch = $stage.FullName
 }
 & (Join-Path $PSScriptRoot 'windows_project_launch.ps1') -Package $launch -Project $project
+
+# The main job stages software GL and installs the catalog templates.
+# Each case creates its own profile, plugin fixtures and writable project copy.
+if ($SoftwareGL) {
+    if (!$env:AIVERSE_TEMPLATES_DIR) { throw 'Missing template directory for Studio acceptance.' }
+    $studio = Join-Path $launch 'AiverseStudio.exe'
+    $mcp = Join-Path $launch 'aiversemcp.exe'
+    $env:PYTHONUTF8 = '1'
+    foreach ($case in @(
+        @{ Template = 'road_race'; Scenario = '--window-inventory' }
+        @{ Template = 'road_race'; Scenario = '--hierarchy' }
+        @{ Template = 'road_race'; Scenario = '--rules' }
+        @{ Template = 'topdown_arena'; Scenario = '--play' }
+    )) {
+        $template = Join-Path $env:AIVERSE_TEMPLATES_DIR $case.Template
+        $scenario = $case.Scenario
+        Write-Output "WebView2 acceptance $scenario"
+        python -B -u tests/studio_plugins/project_compatibility.py --packaged --studio $studio --mcp $mcp --template $template $scenario
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
+}
