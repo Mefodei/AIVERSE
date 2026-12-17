@@ -1,0 +1,10 @@
+{
+  "sha": "2e637dacc697dcd2fecf6e49f842f3b5bc3be539",
+  "argv": [
+    "bash",
+    "$B/cloth.sh"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/compute-647-cloth-metal.log.txt",
+  "sha256": "701fb0568a4311c43bd6fcc29aa3aa13bdc61092a61f13b42623f2f4cc472f0f"
+}

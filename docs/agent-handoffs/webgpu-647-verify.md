@@ -98,3 +98,24 @@ The native Metal and packaging reports landed at 5670676f459dc59893fe8fdccb48db6
 ## Web host and publication
 
 083bf04a22932b1ebf3390f09f4d7d5412eec04f contains the refreshed Mesa checks. bash tests/webgpu/run.sh passed on that clean commit, including the reader, graphics settings and 2/2 Studio card tests. Verified the deployed 2026-12-13-webgpu-web entry in the daily JSON for both languages, status done, and all three linked JPEGs (73312, 49266 and 74480 bytes). This confirms only the earlier WebGPU publication. New December 17 updates still require a successful Pages deployment. Safari, Firefox and Android Chrome are not covered by the Mac Chrome verification.
+
+## Optional cloth and audio configuration
+
+9d5ae88db7db79f09b768d3648d451fddb79925b records the Studio card checks and verified December 13 publication. On 2e637dacc6 the Release Metal tree also passed 9/9 tests in 28.25 seconds with cloth enabled, including sound generation, compute policy and profiles, native cloth and GPU parity. No skip. This fresh run replaces the historical SDK reference for compute-gpu-twins. Run bash "$B/cloth.sh" in the configured Release tree with this script.
+
+```bash
+set -eo pipefail
+export PYTHONDONTWRITEBYTECODE=1
+python3.12 -B tools/skills/audit.py --strict
+python3.12 -B tests/skills/audit_test.py
+python3.12 -B tools/skills/catalog.py check
+python3.12 -B tests/skills/catalog_test.py
+python3.12 -B tools/compute/check_twin_catalog.py
+python3.12 -B tools/numeric/check_numeric_mode.py
+cmake -S . -B "$B" -DAIVERSE_ENABLE_CLOTH=ON -DAIVERSE_SPATIUM_METAL_GPU_TESTS=ON >"$B/cloth-config.log" 2>&1
+cmake --build "$B" --target aiverse_sound_gen_core_tests aiverse_compute_profile_test aiverse_compute_policy_test aiverse_cloth_tests aiverse_cloth_sleep_tests aiverse_cloth_gpu_tests aiverse_cloth_gpu_parity_metal aiverse_compute_gpu_metal --parallel 3 >"$B/cloth-build.log" 2>&1
+ctest --test-dir "$B" -C Release --output-on-failure --no-tests=error -R "^(audio_sound_gen_core|compute_twin_catalog|compute_profile|compute_policy|cloth_runtime|cloth_gpu|cloth_sleep|cloth_gpu_parity_metal|compute_gpu_metal)$" >"$B/cloth-ctest.log" 2>&1
+grep -E "Test +#|tests passed|Total Test time" "$B/cloth-ctest.log"
+grep -q "100% tests passed, 0 tests failed out of 9" "$B/cloth-ctest.log"
+! grep -Eq "Skipped|Not Run" "$B/cloth-ctest.log"
+```
