@@ -1,0 +1,12 @@
+c++ (GCC) 13.5.0
+aarch64
+2.50.6
+AiverseStudio 204b3e01fe361f8021b61eb4978b56cb9484b7cc37602210c88b179777ab867f
+aiversemcp 835e6fa2cc7ae31b764a8fdc72f8a857526265188be9591226365fe4398e944b
+PASS offline Plugin Manager catalog and signing over MCP
+Studio activation legacy=awaiting-page reviewer=awaiting-page sandbox=awaiting-page
+Studio activation legacy=running reviewer=running sandbox=running
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+FX control states ['start', 'loaded', 'edited', 'saved', 'invalid blocked', 'PASS']
+PASS seven forms, reread, invalid blocked, external file and draft preserved

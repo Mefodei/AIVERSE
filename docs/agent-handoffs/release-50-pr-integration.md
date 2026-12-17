@@ -1014,3 +1014,24 @@ The JSON registry had no content change. Local verification with
 python3 tools/flags/runtime_flags.py counted 388 flags and zero problems.
 python3 tools/layers/check_layers.py found zero tier inversions and
 zero debt. Include this fix in the next main update after CI triage.
+
+### 2026-12-18 Android throttling and Studio verification
+
+Commit `e8c7df80ed41df9ce7b0a3c2bd4442d43eb6f0b2` adds
+`.github/scripts/retry-maven.py` to Android APK and bundle calls in
+`.github/workflows/ci.yml` and `.github/workflows/release.yml`.
+Main job 154751398757 stopped on Maven Central HTTP 429 after the NDK
+build. The diagnostic matched the retry condition. The eight scenarios
+in `.github/scripts/test-retry-maven.py` passed locally. Both workflow
+files parsed and the affected Bash steps passed syntax checks. No hosted
+Android success is implied. Next check APK, emulator and plugins on main.
+
+Mac runs at 7dd034593b used the rebuilt Studio bundle. See
+`docs/evidence/studio-panels-mac-7dd03459.json` for Rules, Lua inspector
+and all three panel batches, including zero document overflow, and
+`docs/evidence/studio-effects-7dd03459.json` for all seven Effects forms.
+The same forms passed on Linux in
+`docs/evidence/studio-effects-gtk-e8c7df80.json`. Both site languages
+had all ten checked entries with 24 matching files in
+`docs/evidence/site50-public-e8c7df80.json`. Next check the camera with
+native Windows input in the isolated hosted runner. Keep parity open.
