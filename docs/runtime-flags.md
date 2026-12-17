@@ -349,7 +349,7 @@ Studio option or a command-line switch over a new environment variable, and give
 | `AIVERSE_TELEMETRY_INTERVAL` | engine/services | `engine/services/Telemetry.cpp` |  |
 | `AIVERSE_TELEMETRY_READ_TOKEN` | apps/studio-native | `apps/studio-native/StudioTelemetry.cpp` |  |
 | `AIVERSE_TELEMETRY_SERVER` | apps/studio-native | `apps/studio-native/StudioTelemetry.cpp` |  |
-| `AIVERSE_TEMPLATES_DIR` | engine/platform | `engine/platform/TemplatesDir.h` |  |
+| `AIVERSE_TEMPLATES_DIR` | engine/platform | `apps/studio-native/tests/StudioSessionTests.cpp`, `engine/platform/TemplatesDir.h` |  |
 | `AIVERSE_TERRA` | apps/renderbench | `apps/renderbench/BenchTerra.h` |  |
 | `AIVERSE_TERRAIN` | engine/view | `engine/view/game/GamePlanetRender.cpp`, `engine/view/game/GameTerrainRender.cpp` |  |
 | `AIVERSE_TERRAIN_STATS` | engine/view | `engine/view/game/GamePlanetRender.cpp`, `engine/view/game/GameTerrainDetailMesh.cpp`, `engine/view/game/GameTerrainRender.cpp` |  |
