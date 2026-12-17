@@ -26,7 +26,9 @@
     "tools/speech/bake_lines.py",
     "docs/agents/feature-policy.json",
     "docs/devlog/systems.json",
-    "docs/agent-handoffs/verify-5-stages-dec16.md"
+    "docs/agent-handoffs/verify-5-stages-dec16.md",
+    "tools/flags/runtime_flags.json",
+    "docs/runtime-flags.md"
   ],
   "traits": {
     "editable": false,

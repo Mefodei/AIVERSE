@@ -1341,6 +1341,10 @@
    "area": "apps/studio-native",
    "summary": ""
   },
+  "AIVERSE_STUDIO_VERIFY_VULKAN": {
+   "area": "apps/studio-native",
+   "summary": "Windows Studio packaging test. Record the Game and Effects surface backend and verify the isolated loader and driver."
+  },
   "AIVERSE_STUDIO_WIND_SHOTS": {
    "area": "apps/studio-native",
    "summary": ""
