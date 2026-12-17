@@ -560,3 +560,7 @@ tags or download URLs. GENESIS is outside this update.
 - 4805761486eb2bff3a91ec4f83bcbda6f0f6cefa updated docs/devlog and its generated live feed. Verified the deployed liqua-optics HTML with unversioned_index and versioned_index and both JavaScript and Wasm against site/manifest.json. The ae10f3f9b6 mesh, lattice, FLIP, NEREID, data, GameCore, game view and ECS executables passed individually. Site validation passed for 317 entries. The published demo uses WebGL2 and Wasm. Physical mobile results are separate.
 
 Next verify the main platform matrix and Studio workflows. Keep the ImGui editor until parity and keep the release tag on hold.
+
+### Studio integration 092e7d590b98644873eb8f15be1743fd52de59bd
+
+The native StudioSession, Scene, Host, InputFlow panel adapter, Hierarchy and Lua inspector changes are integrated together. See docs/agent-handoffs/studio-hierarchy-groups-50.md and docs/handoff/studio-html5/lua-inspector-50.md for paths and coverage. The joint studio_session failed on a retained object lock. The corrected test requires refusal before unlocking the fixture. The rebuilt full session and focused hierarchy groups both passed. The sandbox passed, as did 24 inspector and bridge checks and 552 Studio Web tests. The browser component used an isolated bridge. Native WKWebView inspector interaction, Windows and the full release gate remain separate checks. Rebuild consumers of StudioSession after its class layout change.
