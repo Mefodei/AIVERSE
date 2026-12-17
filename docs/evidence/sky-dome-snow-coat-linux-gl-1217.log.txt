@@ -1,0 +1,46 @@
+Linux arm64 Debug, GCC 13, Mesa software rendering, OpenGL ES 3 / EGL surfaceless / llvmpipe
+Tested archive 2e637dacc697dcd2fecf6e49f842f3b5bc3be539 in isolated scratch.
+Engine and test input files unchanged. Scratch harness extracted the checks and rendering
+from tests/terraweave_metal_forest.mm. Replaced the platform entry point, device creation,
+and Metal-only synchronous readback with gfx::Device::readTextureAsync. EGL initialization
+from tests/render/lumaweave_gles_pbr.cpp. Optional Metal-only coverage probes omitted.
+Recompiled 24 Renderer3D units plus 11 dependent units for the focused binary using
+the cached Debug target flags. The extra WorldScene.cpp build exceeded the container
+limit and was omitted. The link map confirms that object is not used by the test.
+No full CTest, hardware GPU or performance claim.
+Linux wrapper SHA256 44576a65275d6e2f2e19b4134218febe81ff10086bc0ed50b1d9f9ffb332e612.
+Environment: LP_NUM_THREADS=1 LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless
+VK_ICD_FILENAMES points to lvp_icd.aarch64.json.
+Command: AIVERSE_TERRAWEAVE_FOREST_CAPTURE=gl ./forest gl
+
+GLES: llvmpipe (LLVM 15.0.6, 128 bits) OpenGL ES 3.2 Mesa 22.3.6
+[terraweave-linux-forest] capture=gl-baseline.ppm
+[terraweave-linux-forest] capture=gl-branch-lod.ppm
+[terraweave-linux-forest] capture=gl-impostor-a.ppm
+[terraweave-linux-forest] capture=gl-impostor-b.ppm
+[terraweave-linux-forest] capture=gl-baseline-resized.ppm
+[terraweave-linux-forest] capture=gl-branch-resized.ppm
+[terraweave-linux-forest] near=6496 far=5832 holes=6432 resized=1504 azimuthA=0.00012 azimuthB=0.12512
+[terraweave-linux-forest] capture=gl-flat.ppm
+[terraweave-linux-forest] capture=gl-sky.ppm
+[terraweave-linux-forest] capture=gl-autumn.ppm
+[terraweave-linux-forest] capture=gl-snow.ppm
+[terraweave-linux-forest] capture=gl-excluded.ppm
+[terraweave-linux-forest] capture=gl-mixed.ppm
+[terraweave-linux-forest] capture=gl-mixed-control.ppm
+[terraweave-linux-forest] capture=gl-reverse.ppm
+[terraweave-linux-forest] capture=gl-reverse-control.ppm
+[terraweave-linux-forest] sky=65536 coat=12164 excluded=0 mixed=0 reverse=0 controls=12164
+[terraweave-linux-forest] failures=0
+PASS [terraweave-linux-forest] real Linux BranchLOD, masked 8-view impostor, RT resize and GPU-idle retirement
+
+SHA-256 RGB 256x256 PPM frames
+bfe2269ecb6b6ddee7a4dd49e048b09c457ff0a28c873a96b5003cd3b4af9067  gl-flat.ppm
+c62827b8331ec556d95a4c84b15303501940ed8d29440426f8498588337b0cec  gl-sky.ppm
+7207a7d68ae630f32a9e22a9e6eebc38eb82d21e3ca54fba5a3fef59f01446df  gl-autumn.ppm
+c752d34f98c232682152991d4176617cb581dcdcaeb1ab77a51b7fd2165b5b14  gl-snow.ppm
+7207a7d68ae630f32a9e22a9e6eebc38eb82d21e3ca54fba5a3fef59f01446df  gl-excluded.ppm
+f602ebd91bdbe4c694824fd4292bae062f87e872c6f832237b49cd044e3e62b6  gl-mixed.ppm
+f602ebd91bdbe4c694824fd4292bae062f87e872c6f832237b49cd044e3e62b6  gl-mixed-control.ppm
+77dbad4d0e3cf3b5aa4a6dbbe1024e41da9be48bd3e9c272d2049a33c1349386  gl-reverse.ppm
+77dbad4d0e3cf3b5aa4a6dbbe1024e41da9be48bd3e9c272d2049a33c1349386  gl-reverse-control.ppm
