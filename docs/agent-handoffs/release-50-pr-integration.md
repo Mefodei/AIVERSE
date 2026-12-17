@@ -849,3 +849,16 @@ four new game captures against the committed PNGs. All decoded pixels
 matched. The strict check has no stale reports. Implementation, performance,
 platforms and publishing remain open. Next address mobile measurements,
 web delivery, camera-dependent residency and mesh shadows.
+
+### Renderer3D model pass and ECS recheck
+
+Stage 2f6e1e4a30a0d6a8150a260f088bbfa55dc7149d updates
+docs/features/renderer3d-selection-pass.json and
+docs/evidence/renderer-model-{tests,metal,sources}-029ee254 (reports and logs).
+All 11 registered CTests ran without skips and the five groups passed
+173 checks. Metal in both staging modes reproduced all six reference
+digests, including 12 color/depth frames and the velocity data. The
+original split was traced at e2a1191a and the subsequent snow changes
+were checked with the forest test. Both generated targets list all
+seven source files once. Strict ECS, layers and the selection pass
+manifest passed. Retain the distinct platform checks for the release.
