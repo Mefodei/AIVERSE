@@ -1,0 +1,11 @@
+{
+  "sha": "b1656e04ef3cafb3d741d1841daffeeeb1c0126e",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\"\ngame=\"$C/AiverseGame.app/Contents/MacOS/AiverseGame\"\nsha=9436a2ecdf24877ecf03467f8002cf6431ac068f3b2dc2657f811744754109d9\ntest \"$(shasum -a 256 \"$game\"|cut -d' ' -f1)\" = \"$sha\"\necho \"Mac Debug, x86_64 on arm64, unmodified packed host test, SHA256 $sha\"\npython3.12 -B tests/markup/host_acceptance.py \"$game\" --measure >\"$W/perf.log\" 2>&1\ngrep -E '^(\\[host-test\\]|Sampled peak|Verified local)' \"$W/perf.log\"\ntest \"$(grep -c '^Verified local-only' \"$W/perf.log\")\" = 3\ntest \"$(shasum -a 256 \"$game\"|cut -d' ' -f1)\" = \"$sha\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-perf-b1656e04.log.txt",
+  "sha256": "e100cd3fc10071d6c229b6564879da246216db6e285c631ffdeaeb63e337e1d1"
+}

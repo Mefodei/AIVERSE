@@ -1,0 +1,66 @@
+Debug client test-only trace overlay, loopback only.
+PASS markup_studio_capture 2c8fc502d2a77234f2b50afea9d8521ff5a14efbe3197c8711d39cdcba97f2b1
+PASS markup_scene_capture 27991331b02756172c97b9c8a9be4746f01ceb809c3111bd71f5b3a2b696141e
+PASS markup_shortcut_input 48ec5ffd03a3659455a5512257ed5118daf2abb85c56b09b6cff0a32c5bd0bd5
+PASS markup_drawing_input 862c748a4a7e52f994cb5704d6207ac7b2423cf7e9622f8a6ad7b9b43a312813
+PASS markup_object_authority c5cf28feb0341c270e50641ac1026e5a464a8cfa029b705beb264d6a71641545
+PASS markup_object_transaction edd499ad04f93ae0b6a39d3a2748c7afa4f17b4933e7cd56aee1b8e0e38b1a8f
+PASS markup_object_outcome 1f1bc87ea9c4c026671125ee36bbb622870bf22880c93b29b3e5cc20171759f1
+PASS markup_reviewed_draft ba6cdfaeb8cf730d91b15946f19e11de8e63c59944a29ee2871b8267c1004ea3
+PASS markup_frame_delivery b72412b7bb477243b42133adcbad0e4f80b9c908879c3d85cbe6d2db8d050406
+PASS markup_refresh b366a046b1bfbbf8de518ab992f239d515f06e0f63f4d8620f257037598902fd
+PASS markup_session 1d48dffe222f2ff896aa437b86d780ecd9d7cc0a51462abdbb33fa829a8a9e0d
+PASS markup_history 1f74b4622013cd03657ac45f1bde5fd95118d046e9b6fcd69d5cde3caa740bcd
+PASS markup_agent_journal f38fc66f3ca2bb1768e441f88fc7db5c6e1c357e84cf939bb93f04da5e035b48
+PASS markup_agent_review 16c3901347d89ad765e9a10bd9d57358b2c26fc476a1c536c69cc76b57f5833b
+PASS markup_fresh_recheck 9e404684b443fad5b58e7aba52e5392b0982dcbcfc6eb68a2c05de0369761fc6
+PASS markup_post_execution 0173e811f8c9c5ac58466d5d53735072362cbfdf5d4b8cd089d805b8796215aa
+PASS markup_reactive_stats 7dae73eda16d76ae6a1d94a4fe326eef6a7d1b601f63d8042602b8c4b002240c
+PASS markup_perf 1435dc02d020bf311ab5be81fce443ba1986ef717d9478349e4e38badfccd6a8
+PASS livepatch_session 770b072ee9cf6e1786658662fb8688ea3f5febfa18db3e11ddf0bb9a52b44eb4
+PASS livepatch_material 317ef8648c9a3a2838d8b02f95a8bd0a8f95582d75d19546e210db4c0178c926
+PASS livepatch_effect db030470119f47af22b9d36b23d8ae712815dccbef0adf72c583d5e8a393dfe5
+PASS livepatch_object cba757d32446bfb13802510a067b5b5e3036bfb36a351d4415c31dbe429e333a
+PASS prisma_volume 3a6405013ca7b57287333a49d68fc4f856921b5448a0edaa4703af5ed4c3f185
+PASS prisma_graph 50eee5da144698d35fdb6d29b8337e6184461e82453256e702974fc11ea42860
+# tests 50
+# pass 50
+# fail 0
+# skipped 0
+Host-only Bridge SDK closure OK, pinned packages with license files 28
+Linux applicable local metadata entries 28
+Windows marker dependency absent from macOS SDK mcp -> pywin32>=311; sys_platform == 'win32'
+Windows applicable local metadata entries 28
+pywin32-311-cp312-cp312-win_amd64.whl b8c095edad5c211ff31c05223658e71bf7116daa0ecf3ad85f3201ea3190d067
+license metadata PSF None None requires None
+adodbapi/license.txt 5ea2f23c7f00c3006bacf267183e816d8d4b6dc95ea57a4ddb0ff81de6d8719e
+pythonwin/license.txt 11d8462e134e8efe8f4bd52372292a72ff0b670753d2f49f71675eed0dbfd085
+win32/license.txt 11d8462e134e8efe8f4bd52372292a72ff0b670753d2f49f71675eed0dbfd085
+win32com/License.txt c3bdfa1152a9b9d404ddc90b817e1b6945803879ac53a14d2dde30d677f883bd
+Portable Bridge package: metadata and skill only. No wheels, executables or Python runtime.
+tests/agent_bridge/test_store.py
+Ran 6 tests in 0.260s
+OK
+tests/notices/notices_test.py
+Ran 5 tests in 45.107s
+OK
+Content pack SHA-256 14c8c1071933fff78b43a70b353c536390013f317d6d288f8f9d693ca0cad0e8
+Only the test-only trace hook is extended. A synthetic restored local session waits for an HTTPS reply. No certificate, payload transfer or remote approval.
+Private traced Debug client SHA-256 c2a74b1ca59183249e8e877a641a6901a47190e971e66e0a680c04b3f91f1a1c
+[host-test] clip=0 frames=91 seconds=1.008 frame_ms=11.078 render_cpu_ms=1.109 gpu_ms=0.496
+[host-test] clip=1 frames=53 seconds=1.009 frame_ms=19.036 render_cpu_ms=1.107 gpu_ms=0.541
+[host-test] pixels=1280x760 requests=12 stored=12 discarded=0 timeouts=0 peak_rgba=5205984 readback_ms=60.302 downscale_ms=7.360 peak_downscale_ms=7.546
+[host-test] pending HTTPS feedback refused clip, live annotation and tick retained, disconnected
+[host-test] pending close, paused refresh and prior pause restored
+[host-test] passed remap=0
+Verified local-only historical export, redaction and resume
+[host-test] clip=0 frames=65 seconds=1.016 frame_ms=15.637 render_cpu_ms=1.148 gpu_ms=0.570
+[host-test] clip=1 frames=49 seconds=1.000 frame_ms=20.413 render_cpu_ms=1.182 gpu_ms=0.473
+[host-test] pixels=1280x760 requests=12 stored=12 discarded=0 timeouts=0 peak_rgba=5205984 readback_ms=52.218 downscale_ms=7.897 peak_downscale_ms=7.897
+[host-test] pending HTTPS feedback refused clip, live annotation and tick retained, disconnected
+[host-test] pending close, paused refresh and prior pause restored
+[host-test] passed remap=1
+Verified local-only historical export, redaction and resume
+Loopback TLS handshakes observed and left pending 2
+Packed client, two pauses, same generation, projectedCandidate Unit.hp script writes 8 tick 17
+Bridge MCP device submit, retry, exact agent task, frame and both PNGs passed

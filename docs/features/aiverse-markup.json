@@ -194,7 +194,13 @@
     "docs/evidence/markup-junit-a90879f0.json",
     "docs/evidence/markup-junit-a90879f0.log.txt",
     "docs/evidence/markup-native-a90879f0.json",
-    "docs/evidence/markup-native-a90879f0.log.txt"
+    "docs/evidence/markup-native-a90879f0.log.txt",
+    "docs/evidence/markup-deps-b1656e04.json",
+    "docs/evidence/markup-deps-b1656e04.log.txt",
+    "docs/evidence/markup-integration-b1656e04.json",
+    "docs/evidence/markup-integration-b1656e04.log.txt",
+    "docs/evidence/markup-perf-b1656e04.json",
+    "docs/evidence/markup-perf-b1656e04.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -398,7 +404,7 @@
     },
     "performance": {
       "status": "not_run",
-      "note": "Three measured 30 s off/on pairs on Mac Metal under concurrent compilation. All 438 requests retained initially, peak RGBA payload 14.89 MiB within 48 MiB, zero timeouts. Recording increased wall frame time by 13.955, 30.214 and 35.100 ms. Last readback reached 4233.673 ms. Repeat under stable load with separate production baseline before a performance verdict. The 2a6189b520 markup_perf fixture checks accounting only.",
+      "note": "Three measured 30 s off/on pairs on Mac Metal under concurrent compilation. All 438 requests retained initially, peak RGBA payload 14.89 MiB within 48 MiB, zero timeouts. Recording increased wall frame time by 13.955, 30.214 and 35.100 ms. Last readback reached 4233.673 ms. Repeat under stable load with separate production baseline before a performance verdict. The 2a6189b520 markup_perf fixture checks accounting only. On b1656e04ef, Mac15,14 M3 Ultra macOS 15.6, translated x86_64 Debug player, 1280x760 default camera map 0 with default graphics settings and audio disabled, the unmodified host fixture measured three 30 s off/on pairs after 40 warmup frames. Recording added 7.836, 7.628 and 7.902 ms per frame. Stored 995 of 995, no timeouts. Peak retained RGBA 20390104 bytes versus 48 MiB limit, maximum sampled process RSS 342064 KiB. See log for separate CPU, GPU and readback values. Release baseline and performance verdict remain open.",
       "evidence": [
         "docs/evidence/markup/stage12ic5g-surface-audit.md",
         "engine/markup/MarkupPerf.h",
@@ -406,7 +412,9 @@
         "docs/evidence/markup5-workload.json",
         "docs/evidence/markup5-workload.log.txt",
         "docs/evidence/markup5-accept-1217.json",
-        "docs/evidence/markup5-accept-1217.log.txt"
+        "docs/evidence/markup5-accept-1217.log.txt",
+        "docs/evidence/markup-perf-b1656e04.json",
+        "docs/evidence/markup-perf-b1656e04.log.txt"
       ]
     },
     "platforms": {
@@ -426,7 +434,7 @@
     },
     "dependencies": {
       "status": "not_run",
-      "note": "The 28 macOS CPython 3.12 SDK pins and license digests match. Linux markers selected the same metadata. Windows added pywin32>=311. Verified PyPI's CPython 3.12 x64 wheel for 311 by SHA-256 without executing it. Four license files include LGPL 2.1 text for adodbapi and redistribution terms for three other components. The portable plugin contains two JSON files and one skill. Five notices tests passed for bundled components. Actual Windows and Linux host installs, selected wheel versions and their delivered notices remain unverified.",
+      "note": "The 28 macOS CPython 3.12 SDK pins and license digests match. Linux markers selected the same metadata. Windows added pywin32>=311. Verified PyPI's CPython 3.12 x64 wheel for 311 by SHA-256 without executing it. Four license files include LGPL 2.1 text for adodbapi and redistribution terms for three other components. The portable plugin contains two JSON files and one skill. Five notices tests passed for bundled components. Actual Windows and Linux host installs, selected wheel versions and their delivered notices remain unverified. Repeated on b1656e04ef with 28 pinned packages, wheel hash, four license files, portable plugin inspection, six store and five notices tests.",
       "evidence": [
         "docs/evidence/markup/stage12ic5g-surface-audit.md",
         "tools/agent_bridge/requirements.txt",
@@ -441,7 +449,9 @@
         "tools/agent_bridge/package_plugin.py",
         "tests/agent_bridge/test_store.py",
         "docs/evidence/markup5-integration-436b.json",
-        "docs/evidence/markup5-integration-436b.log.txt"
+        "docs/evidence/markup5-integration-436b.log.txt",
+        "docs/evidence/markup-deps-b1656e04.json",
+        "docs/evidence/markup-deps-b1656e04.log.txt"
       ]
     },
     "headless": {
@@ -473,7 +483,7 @@
     },
     "tests": {
       "status": "not_run",
-      "note": "On 436bba4ec1, matching the 4412f941cb code, 24 native executables, 50 web tests, six Bridge store tests and five notices tests passed. The private packed Debug host passed default and rebound input, pending send, export, same-tick refresh, script tracing and local MCP retry/readback. Earlier reports retain the fixed dual MCP registry failure and private Studio relink. Packaged Release, current interactive Studio, live graph proposals, remaining platforms and production performance still need acceptance.",
+      "note": "On 436bba4ec1, matching the 4412f941cb code, 24 native executables, 50 web tests, six Bridge store tests and five notices tests passed. The private packed Debug host passed default and rebound input, pending send, export, same-tick refresh, script tracing and local MCP retry/readback. Earlier reports retain the fixed dual MCP registry failure and private Studio relink. Packaged Release, current interactive Studio, live graph proposals, remaining platforms and production performance still need acceptance. On b1656e04ef all 24 native cases and 50 web tests passed. The Debug packed client retained its pause and live annotation during two pending loopback TLS connections, including remapped controls. The trace followed eight script writes to Unit.hp. A local MCP retry returned the same task and frame with both images byte-identical.",
       "evidence": [
         "docs/evidence/markup/stage4a-mac-20cc1cb53.log",
         "docs/evidence/markup/stage5-8-mac-895b6da742.log",
@@ -542,7 +552,9 @@
         "docs/evidence/markup-junit-a90879f0.json",
         "docs/evidence/markup-junit-a90879f0.log.txt",
         "docs/evidence/markup-native-a90879f0.json",
-        "docs/evidence/markup-native-a90879f0.log.txt"
+        "docs/evidence/markup-native-a90879f0.log.txt",
+        "docs/evidence/markup-integration-b1656e04.json",
+        "docs/evidence/markup-integration-b1656e04.log.txt"
       ]
     },
     "handoff": {
@@ -638,7 +650,8 @@
     "docs/evidence/markup-numeric-c56ecb35.json",
     "docs/evidence/markup-replay-c56ecb35.json",
     "docs/evidence/markup-bridge-c56ecb35.json",
-    "docs/evidence/markup-toolkit-deps-1217.json",
-    "docs/evidence/markup-integration-50.json"
+    "docs/evidence/markup-deps-b1656e04.json",
+    "docs/evidence/markup-integration-b1656e04.json",
+    "docs/evidence/markup-perf-b1656e04.json"
   ]
 }

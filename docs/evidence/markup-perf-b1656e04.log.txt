@@ -1,0 +1,22 @@
+Mac Debug, x86_64 on arm64, unmodified packed host test, SHA256 9436a2ecdf24877ecf03467f8002cf6431ac068f3b2dc2657f811744754109d9
+[host-test] clip=0 frames=2303 seconds=30.000 frame_ms=13.027 render_cpu_ms=1.129 gpu_ms=0.584
+[host-test] clip=1 frames=1440 seconds=30.042 frame_ms=20.863 render_cpu_ms=1.185 gpu_ms=0.593
+[host-test] pixels=1280x760 requests=330 stored=330 discarded=0 timeouts=0 peak_rgba=20390104 readback_ms=60.014 downscale_ms=7.709 peak_downscale_ms=8.201
+[host-test] pending close, paused refresh and prior pause restored
+[host-test] passed remap=0
+Sampled peak process RSS KiB 327340
+Verified local-only historical export, redaction and resume
+[host-test] clip=0 frames=2486 seconds=30.007 frame_ms=12.070 render_cpu_ms=1.143 gpu_ms=0.585
+[host-test] clip=1 frames=1524 seconds=30.019 frame_ms=19.698 render_cpu_ms=1.191 gpu_ms=0.608
+[host-test] pixels=1280x760 requests=334 stored=334 discarded=0 timeouts=0 peak_rgba=20390104 readback_ms=68.551 downscale_ms=7.312 peak_downscale_ms=10.904
+[host-test] pending close, paused refresh and prior pause restored
+[host-test] passed remap=1
+Sampled peak process RSS KiB 342064
+Verified local-only historical export, redaction and resume
+[host-test] clip=0 frames=2444 seconds=30.008 frame_ms=12.278 render_cpu_ms=1.287 gpu_ms=0.583
+[host-test] clip=1 frames=1487 seconds=30.008 frame_ms=20.180 render_cpu_ms=1.332 gpu_ms=0.598
+[host-test] pixels=1280x760 requests=331 stored=331 discarded=0 timeouts=0 peak_rgba=20390104 readback_ms=67.310 downscale_ms=7.310 peak_downscale_ms=7.929
+[host-test] pending close, paused refresh and prior pause restored
+[host-test] passed remap=0
+Sampled peak process RSS KiB 336032
+Verified local-only historical export, redaction and resume

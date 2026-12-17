@@ -1,0 +1,17 @@
+Host-only Bridge SDK closure OK, pinned packages with license files 28
+Linux applicable local metadata entries 28
+Windows marker dependency absent from macOS SDK mcp -> pywin32>=311; sys_platform == 'win32'
+Windows applicable local metadata entries 28
+pywin32-311-cp312-cp312-win_amd64.whl b8c095edad5c211ff31c05223658e71bf7116daa0ecf3ad85f3201ea3190d067
+license metadata PSF None None requires None
+adodbapi/license.txt 5ea2f23c7f00c3006bacf267183e816d8d4b6dc95ea57a4ddb0ff81de6d8719e
+pythonwin/license.txt 11d8462e134e8efe8f4bd52372292a72ff0b670753d2f49f71675eed0dbfd085
+win32/license.txt 11d8462e134e8efe8f4bd52372292a72ff0b670753d2f49f71675eed0dbfd085
+win32com/License.txt c3bdfa1152a9b9d404ddc90b817e1b6945803879ac53a14d2dde30d677f883bd
+Portable Bridge package: metadata and skill only. No wheels, executables or Python runtime.
+tests/agent_bridge/test_store.py
+Ran 6 tests in 0.081s
+OK
+tests/notices/notices_test.py
+Ran 5 tests in 44.631s
+OK
