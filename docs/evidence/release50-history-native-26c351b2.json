@@ -1,0 +1,11 @@
+{
+  "sha": "26c351b2e53e2c718d2050094e5544f44c2d7170",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport TMPDIR=\"$W\" AIVERSE_AGENT_LINK_DIR=\"$W/link\" AIVERSE_NO_FOCUS=1\nmkdir -p \"$W/link\"\ntest \"$(git -C \"$(sed -n 's/^CMAKE_HOME_DIRECTORY:INTERNAL=//p' \"$B/CMakeCache.txt\")\" rev-parse HEAD)\" = 26c351b2e53e2c718d2050094e5544f44c2d7170\nbinary=\"$B/apps/studio-native/aiverse_studio_session_tests\"\n\"$binary\" --project-migration >\"$W/migrate.log\" 2>&1\ngrep 'Studio project migration PASS' \"$W/migrate.log\"\n\"$binary\" --asset-history-scale >\"$W/history.log\" 2>&1\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,re,statistics\ns=(Path(os.environ['W'])/'history.log').read_text()\nassert 'Studio large linked history PASS' in s and 'Indexed 4096 files in 32 folders' in s\nprint('Indexed 4096 files in 32 folders')\npairs=re.findall(r'^Linked (studio_(?:owner_history|asset_history|agent_history_list)) ([0-9.]+) ms',s,re.M)\nfor name,count in [('studio_owner_history',23),('studio_asset_history',6),('studio_agent_history_list',2)]:\n values=[float(v) for method,v in pairs if method==name]\n assert len(values)==count\n print(name,len(values),'calls, median',statistics.median(values),'ms')\nprint('Studio large linked history PASS')\nPY\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-history-native-26c351b2.log.txt",
+  "sha256": "33aa1ca0759e9f8355f414654e43f4a8d3750cff4286dd31e1d0981c796d5013"
+}
