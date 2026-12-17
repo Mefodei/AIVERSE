@@ -992,3 +992,14 @@ typecheck, ten history tests, 552 web tests, build, 85 Studio tooling
 tests and the history registry. Strict readiness now reports only the
 platform check. Next inspect the automatic Windows job after pushing
 main. Neither the release nor the editor removal is approved by these tests.
+
+### 2026-12-18 release decision for Galaxy A05s
+
+The owner confirmed the Samsung device is unavailable and requested
+skipping it for 5.0.0. Do not wait for, poll or schedule this device.
+The release decision excludes new A05s runs, including FPS, GPU timings,
+GLES and Vulkan probes, terrain, mobile sky and STRATA. Record the device
+as skipped by owner request. Retain historical measurements and failures
+with their original revisions. No current 30 FPS claim is supported.
+Keep Android builds, emulator checks and all other platform requirements.
+The Windows hosted workflows and Studio parity still gate editor removal.
