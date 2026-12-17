@@ -638,3 +638,37 @@ from the quick build, pulse_studio in the reconfigured arm64 inventory,
 76 Python checks, three pipeline tests and nine web checks. All passed.
 See docs/evidence/release50-pulse-261c8bdb.json. The earlier compute and
 tuning reports remain in the history. No additional device results claimed.
+
+### Local release evidence 8f53227e4ac92faf3ca59895155283f2217f6701
+
+The 13 report pairs in docs/evidence/ ending in -387a4d7c cover main
+387a4d7c70697c83053e43e685641571d0ef4716. The 11 edited records in
+docs/features/ keep all prior check statuses. Historical F30 reports stay
+in the tree. Five LIQUA records now cite the current Metal solver, neighbour
+grid, view and optics checks. The first solver link selected arm64 against
+x86_64 objects and failed. Its wrapper ran a separate render check and hid
+the error. Discarded that run. Repeated with explicit x86_64 and fail-fast
+shell options. Eight neighbour tests, ten Mac LIQUA cases, seven runner
+tests and the standalone Metal render and solver checks passed. WebGL2
+matched six saved frames. Nine WebGPU comparisons repeated the archived
+F29 fixture only. All 19 deployed demo assets matched their pins after
+undoing site versioning on HTML.
+
+The site suite passed 42 browser checks. The source-only guard run skipped
+two tests. Separate runs with the compiled mobile sky and Studio bundle
+passed all 12 and 85 tests respectively. The hierarchy scale report covers
+native session work only. PULSE recorded 1804 matched Mac gameplay frames
+across two scan and two reference runs. No Galaxy FPS inference.
+
+Network timer and late-input regressions passed 129 assertions. View tests
+passed 91, including 17 Lua assertions. The initial strict check of these
+11 manifests left 18 findings across a05s-30fps, anatomy-damage and
+rollback-view-clock. One was a stale combined session report. Repeating
+the four Studio session modes at 8f53227e with the matching session sources,
+29 budget tests, bundle tools, site validation and 12 CTests passed. The
+first invocation used an incomplete SHA and the second expected output
+from a silent success path. The final check uses the complete SHA and
+process exit status. See docs/evidence/session-refresh-8f53227e.json.
+
+Next check the remaining device matrix, Windows test results and publishing
+evidence. Keep the ImGui editor until replacement workflows pass.

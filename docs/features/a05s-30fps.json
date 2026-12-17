@@ -166,7 +166,7 @@
         "docs/evidence/combined-5-clock-platforms.json",
         "docs/evidence/combined-5-clock-view.json",
         "docs/evidence/rollback-view-387a4d7c.json",
-        "docs/evidence/combined-5-session-refresh.json",
+        "docs/evidence/session-refresh-8f53227e.json",
         "docs/evidence/rollback-session-387a4d7c.json"
       ]
     },
@@ -201,7 +201,7 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/combined-5-session-refresh.json",
+    "docs/evidence/session-refresh-8f53227e.json",
     "docs/evidence/rollback-view-387a4d7c.json",
     "docs/evidence/rollback-session-387a4d7c.json"
   ]

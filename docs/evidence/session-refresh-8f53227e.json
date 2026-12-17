@@ -1,0 +1,11 @@
+{
+  "sha": "8f53227e4ac92faf3ca59895155283f2217f6701",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_AGENT_LINK_DIR=\"$W/link\" AIVERSE_NO_FOCUS=1 AIVERSE_BACKGROUND=1 PYTHONDONTWRITEBYTECODE=1\nmkdir -p \"$W/link\"\nunset AIVERSE_TEMPLATES_DIR\nsrc=$(sed -n 's/^CMAKE_HOME_DIRECTORY:INTERNAL=//p' \"$B/CMakeCache.txt\")\ntest \"$(git -C \"$src\" rev-parse HEAD)\" = 26c351b2e53e2c718d2050094e5544f44c2d7170\ngit diff --quiet 26c351b2 HEAD -- apps/studio-native/StudioSession.cpp apps/studio-native/tests/StudioSessionTests.cpp\necho 'Using the 26c351b2e5 arm64 Studio test binary. StudioSession and session test sources match HEAD.'\nbinary=\"$B/apps/studio-native/aiverse_studio_session_tests\"\nfor action in project-migration pulse xr splats;do\n args=(\"--$action\")\n case \"$action\" in pulse|splats) args+=(\"$PWD\");;esac\n \"$binary\" \"${args[@]}\" >\"$W/$action.log\" 2>&1\n echo \"StudioSession --$action exit 0\"\ndone\npython3.12 -B tests/perf/a05s_fps30_test.py\npython3.12 -B tests/studio_plugins/bundle_tools.py\npython3.12 -B tools/site/build.py check\nctest --test-dir \"$C\" -C Debug --output-on-failure --no-tests=error -R '^(project_migrate|studio_plugin_.*|studio_bundle_tools|studio_frame_policy|pulse_recovery|xr_tools|xr_ar_native_mapping|xr_ar_session|video_clip|perf_a05s_fps30)$' >\"$W/ctest.log\" 2>&1\ngrep -E 'Test +#|tests passed|Total Test time' \"$W/ctest.log\"\ntest \"$(grep -cE 'Test +#.*Passed' \"$W/ctest.log\")\" -ge 12\nif grep -E 'Skipped|Not Run' \"$W/ctest.log\";then exit 1;fi\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/session-refresh-8f53227e.log.txt",
+  "sha256": "a361b6927e20582b2242a02301987b7f07aef09ae92eebcd6b4d6b1038054f40"
+}

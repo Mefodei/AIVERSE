@@ -1,0 +1,26 @@
+Using the 26c351b2e5 arm64 Studio test binary. StudioSession and session test sources match HEAD.
+StudioSession --project-migration exit 0
+StudioSession --pulse exit 0
+StudioSession --xr exit 0
+StudioSession --splats exit 0
+.............................
+----------------------------------------------------------------------
+Ran 29 tests in 0.006s
+
+OK
+PASS studio bundle tools: staged Plugin Manager Python imports and runs in isolation
+319 entries, 0 errors
+ 1/12 Test #204: perf_a05s_fps30 ..................   Passed    0.34 sec
+ 2/12 Test #218: pulse_recovery ...................   Passed    0.18 sec
+ 3/12 Test #281: project_migrate ..................   Passed    0.23 sec
+ 4/12 Test #309: xr_ar_session ....................   Passed    0.20 sec
+ 5/12 Test #310: xr_ar_native_mapping .............   Passed    0.17 sec
+ 6/12 Test #313: xr_tools .........................   Passed    0.20 sec
+ 7/12 Test #468: studio_plugin_manager ............   Passed    0.75 sec
+ 8/12 Test #469: studio_bundle_tools ..............   Passed    1.15 sec
+ 9/12 Test #471: studio_plugin_loader .............   Passed    8.30 sec
+10/12 Test #472: studio_plugin_op_calls ...........   Passed    0.89 sec
+11/12 Test #473: studio_frame_policy ..............   Passed    0.28 sec
+12/12 Test #523: video_clip .......................   Passed   11.66 sec
+100% tests passed, 0 tests failed out of 12
+Total Test time (real) =  24.38 sec
