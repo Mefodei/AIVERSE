@@ -564,3 +564,9 @@ Next verify the main platform matrix and Studio workflows. Keep the ImGui editor
 ### Studio integration 092e7d590b98644873eb8f15be1743fd52de59bd
 
 The native StudioSession, Scene, Host, InputFlow panel adapter, Hierarchy and Lua inspector changes are integrated together. See docs/agent-handoffs/studio-hierarchy-groups-50.md and docs/handoff/studio-html5/lua-inspector-50.md for paths and coverage. The joint studio_session failed on a retained object lock. The corrected test requires refusal before unlocking the fixture. The rebuilt full session and focused hierarchy groups both passed. The sandbox passed, as did 24 inspector and bridge checks and 552 Studio Web tests. The browser component used an isolated bridge. Native WKWebView inspector interaction, Windows and the full release gate remain separate checks. Rebuild consumers of StudioSession after its class layout change.
+
+### Studio verification at d151bd81e65f3dbe8eab45c0267d8fa157a82804
+
+The Mac Studio checks in tests/studio_plugins/project_compatibility.py and apps/studio-native/tests/StudioMetalLightingTests.mm covered the Lua inspector, external edit protection, project panel scrolling within a stationary document at 1440 × 900 and generated models. See docs/handoff/studio-html5/lua-inspector-50.md and docs/handoff/studio-html5/window-scroll-645.md. Windows interaction checks remain open. The Studio web suite at 336d4b37e874347a9f4dff92b8ccdd59a9cd5268 passed all 552 cases (docs/evidence/studio-release-checks-336d.json). The separate mobile sky browser run passed 12 cases including cold and repeat visits. Physical mobile measurements remain separate.
+
+Provenance for #628: source 569c558a3e7912bdf33e343996bbad9781206f80 is an ancestor of 59200e0c1a. Verified docs/evidence/direct-control-action-buttons-2026-12-17.log.txt SHA-256 3710fd0ba573cc15ae7de4e644234f9a247cd3b07d241672da7a753b063dcfa7. This identifies the original test tree only.
