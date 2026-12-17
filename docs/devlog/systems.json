@@ -60,6 +60,24 @@
       ],
       "roadmap": [
         {
+          "id": "terraweave-photo-foliage",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Растительность по одной фотографии",
+          "titleEn": "Foliage from a single photo",
+          "text": "Создавать по снимку растение с текстурами, маской ветра и уровнями детализации. Сохранять его в палитре Studio, переносить между проектами и смешивать несколько видов одним мазком кисти.",
+          "textEn": "Turn one photo into a textured plant with wind masks and levels of detail. Save it to the Studio palette, reuse it across projects and paint a mix of species in one stroke."
+        },
+        {
+          "id": "grass-ecosystem-traits",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Рост и наследование травы",
+          "titleEn": "Grass growth and inheritance",
+          "text": "Куртины травы созревают, дают семена и передают потомству признаки роста и потребности в воде.",
+          "textEn": "Grass clumps mature, seed new patches and pass on maturity and water traits."
+        },
+        {
           "id": "museum-tree-profiles",
           "status": "done",
           "target": null,
@@ -448,7 +466,7 @@
         },
         {
           "id": "living-ecosystem-traits",
-          "status": "planned",
+          "status": "in-progress",
           "target": "5.1.0",
           "title": "Рост и наследование в экосистемах",
           "titleEn": "Growth and inheritance in ecosystems",
@@ -3068,6 +3086,69 @@
       "id": "network",
       "roadmap": [
         {
+          "id": "multiplayer-wave-one",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Сетевые роли ECS и два клиента из Studio",
+          "titleEn": "ECS network roles and two clients from Studio",
+          "text": "Явные права мира, репликация общих и личных данных, локальный выделенный сервер и два клиента с переподключением.",
+          "textEn": "Explicit world permissions, public and private replication, a local dedicated server and two clients with reconnect."
+        },
+        {
+          "id": "project-place",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Сетевые сцены проекта в Studio",
+          "titleEn": "Project multiplayer scenes in Studio",
+          "text": "Выбор сцены Place из открытого проекта для выделенного сервера и двух клиентов.",
+          "textEn": "Choose a Place scene in the open project for a dedicated server and two clients."
+        },
+        {
+          "id": "replica-fields",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Поля ECS в сетевых сценах Place",
+          "titleEn": "ECS fields in Place multiplayer",
+          "text": "Настройка видимости и прав изменения целочисленных полей игроков в инспекторе Studio.",
+          "textEn": "Configure visibility and write permissions for player integer fields in Studio Inspector."
+        },
+        {
+          "id": "multiplayer-wave-two",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Сетевые префабы, анимация и события",
+          "titleEn": "Network prefabs, animation and events",
+          "text": "Модели и спрайты в Place, синхронизация клипов, удалённые вызовы и бинарные дельты.",
+          "textEn": "Place models and sprites, synchronized clips, remote calls and binary field deltas."
+        },
+        {
+          "id": "replica-visuals",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Сетевые объекты в Place",
+          "titleEn": "Replicated Place visuals",
+          "text": "Отображение публичных трансформаций ECS с интерполяцией и выбором формы в Studio.",
+          "textEn": "Show public ECS transforms with interpolated poses and a shape selector in Studio."
+        },
+        {
+          "id": "replica-mirrors",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Сетевые компоненты на клиенте",
+          "titleEn": "Client ECS mirrors",
+          "text": "Обновление компонентов клиента из сетевых данных и очистка при смене владельца.",
+          "textEn": "Update client components from replicated fields and clear private state on ownership changes."
+        },
+        {
+          "id": "typed-ecs-replication",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Репликация сущностей ECS и привязка компонентов",
+          "titleEn": "ECS entity replication and component bindings",
+          "text": "Типизированные поля сущностей, параметры трансформации и проверка прав в Place и Studio.",
+          "textEn": "Typed entity fields, transform bindings and access checks in Place and Studio."
+        },
+        {
           "id": "voxel-admit-null-conn",
           "status": "done",
           "date": "2026-12-08",
@@ -5414,6 +5495,15 @@
       },
       "roadmap": [
         {
+          "id": "sprite-deformation",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Деформация спрайтов и 3D-моделей в ECS",
+          "titleEn": "ECS sprite and 3D model deformation",
+          "text": "Произвольное число точек деформации на сетке спрайта с настраиваемой детализацией, предпросмотром в Studio, изменением формы объектов и перестройкой треугольных коллизий статических и динамических тел Box3D во время игры, непрерывной проверкой столкновений деформируемых сеток с расчётом импульсов, настраиваемым лимитом ударов за тик и защитой от пролёта сквозь движущиеся выпуклые тела с учётом криволинейного движения, контактных импульсов и времени остановки CCD после исчерпания лимита и локальным раскрытием деталей 3D-моделей.",
+          "textEn": "Free placement of multiple deformation points on adjustable sprite grids with Studio preview, runtime ECS triangle mesh updates for static and dynamic Box3D bodies, continuous mesh-to-mesh detection with impulse response, per-body limits and curved continuation with solver impulses and CCD stop times against moving convex obstacles after the limit and local reveal of interior 3D parts."
+        },
+        {
           "id": "howto-above-focused-menu",
           "status": "in-progress",
           "date": "2026-12-16",
@@ -7586,6 +7676,33 @@
         "Keep the web build size under control."
       ],
       "roadmap": [
+        {
+          "id": "web-transfer",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Сокращение загрузки веб-плеера",
+          "titleEn": "Web player transfer",
+          "text": "Ранний запрос WASM и данных в обычной сборке, поддержка Brotli на статическом хостинге.",
+          "textEn": "Early WASM and data requests for raw builds and optional Brotli for static hosts."
+        },
+        {
+          "id": "web-map-ready",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Переход к готовой карте в браузере",
+          "titleEn": "Web map readiness",
+          "text": "Рассчитывать границы обзора один раз при загрузке карты и завершать индикатор сразу после готовности ресурсов. На локальном сервере отдавать сжатые файлы и проверять актуальность кэша.",
+          "textEn": "Compute the view footprint once during map loading and finish progress when resources are ready. Serve compressed assets and revalidate the local preview cache."
+        },
+        {
+          "id": "web-parallel-bootstrap",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Параллельная загрузка веб-сборки",
+          "titleEn": "Parallel web startup",
+          "text": "Перекрыть загрузку движка и стартовых пакетов на статическом хостинге.",
+          "textEn": "Overlap runtime and data requests for statically hosted games."
+        },
         {
           "id": "agent-link-test-accept-race",
           "status": "in-progress",

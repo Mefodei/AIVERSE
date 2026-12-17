@@ -1,0 +1,33 @@
+{
+  "id": "2026-12-17-network-place",
+  "date": "2026-12-17",
+  "system": "network",
+  "title": "Как Place передаёт изменения полей в 5.1.0",
+  "titleEn": "How Place sends field updates in 5.1.0",
+  "summary": "При частых изменениях общих данных сервер может отправить только изменившийся участок. Для команд игрока разработчик выбирает поле и указывает, кто вправе его менять.",
+  "summaryEn": "When shared data changes frequently, the server can send just the changed range. Developers choose which field a player command can update and who may change it.",
+  "body": [
+    "Представьте ворота, которые может открыть только их владелец. Сервер проверяет, кому сейчас принадлежат ворота и подходит ли значение для поля. После успешного вызова владелец получает ответ и событие. Остальные игроки видят новое состояние, если поле открыто для чтения.",
+    "Когда игрок впервые видит объект, он получает полное значение. При следующих правках сервер сравнивает размер полного сообщения и разницы. В замере на 100 изменениях полей объём надёжных сообщений сократился с 6 992 до 2 411 байт."
+  ],
+  "bodyEn": [
+    "Consider a gate only its owner can open. The server checks current ownership and validates the field value. After a successful call, the owner receives a reply and an event. Other players see the new state if the field is public.",
+    "A player receives the full value when an object first becomes visible. On subsequent edits the server compares the size of the full message with the difference. In a measurement covering 100 field edits, reliable traffic fell from 6,992 to 2,411 bytes."
+  ],
+  "status": "in-progress",
+  "verified": "На macOS проверили вызовы из C++ и Lua, подключение во время игры и повторный вход двух клиентов Place.",
+  "verifiedEn": "On macOS we checked C++ and Lua calls, joining a running game and reconnection in a two-client Place session.",
+  "limits": "Замер относится к конкретной последовательности правок. Каждый вызов меняет одно разрешённое поле. Пример рассчитан на нативный клиент Place.",
+  "limitsEn": "The measurement covers one sequence of edits. Each call updates one permitted field. The example uses the native Place client.",
+  "branch": "5.1.0",
+  "author": "network",
+  "media": [],
+  "links": [
+    {
+      "title": "Пример и кадры из Place и Studio",
+      "titleEn": "Example and captures from Place and Studio",
+      "href": "https://github.com/chromealex/AIVERSE/blob/5.1.0/docs/multiplayer-wave-one.md#animated-place-entities-and-owner-rpcs-in-510"
+    }
+  ],
+  "commit": "0d4376b617"
+}
