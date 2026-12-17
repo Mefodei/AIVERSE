@@ -1,0 +1,10 @@
+{
+  "sha": "2e637dacc697dcd2fecf6e49f842f3b5bc3be539",
+  "argv": [
+    "bash",
+    "$WEBNEW/validate.sh"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/webgpu-647-skirmish.log.txt",
+  "sha256": "e6a0c07b48a08a05acafb6027e238eadbad510c437f57383e80b608b60361bc2"
+}

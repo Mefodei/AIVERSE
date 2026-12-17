@@ -1,0 +1,10 @@
+index.wasm 8f1eaeda037a70cde79350c613339a69a2b838338c6596b9e3174312fb121013
+shaders.wgslpack 93ac819f005657940463f57d18361cf29fc39ad05dae945382fb0a1c54b6a58c
+Preserved all 270 mappings, added six compute and 27 graphics programs
+desktop menu WebGPU, no missing program
+desktop ladder WebGPU, no missing program
+desktop play WebGPU, no missing program
+mobile menu WebGPU, no missing program
+mobile ladder WebGPU, no missing program
+mobile play WebGPU, no missing program
+Chrome Metal, 21/21 groups passed, 0 skipped
