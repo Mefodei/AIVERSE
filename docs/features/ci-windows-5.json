@@ -125,8 +125,9 @@
         "docs/evidence/combined-5-win-fixtures.json",
         "docs/evidence/combined-5-ci-windows-linux.json",
         "docs/evidence/ci-studio-msvc-main-50.json",
-        "docs/evidence/release50-windows-fixtures-0b04767c.json",
-        "docs/evidence/release50-history-web-0b04767c.json"
+        "docs/evidence/release50-windows-fixtures-4a5976b3.json",
+        "docs/evidence/release50-history-web-4a5976b3.json",
+        "docs/evidence/studio-catalog-928f408a.json"
       ]
     },
     "handoff": {
@@ -166,7 +167,8 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/release50-windows-fixtures-0b04767c.json",
-    "docs/evidence/release50-history-web-0b04767c.json"
+    "docs/evidence/release50-windows-fixtures-4a5976b3.json",
+    "docs/evidence/release50-history-web-4a5976b3.json",
+    "docs/evidence/studio-catalog-928f408a.json"
   ]
 }

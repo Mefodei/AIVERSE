@@ -1,0 +1,22 @@
+1: speech MCP: ok
+1/4 Test #1: speech_mcp .......................   Passed    1.94 sec
+2: online_backend: ok
+2/4 Test #2: online_backend ...................   Passed   11.69 sec
+3: REEL clip ops: PASS
+3/4 Test #3: video_clip_ops ...................   Passed   21.80 sec
+4: online_mcp: ok (project block, https rule, lockstep refusal, parties and voice, config written and accepted by server.py)
+4/4 Test #4: online_mcp .......................   Passed    1.09 sec
+100% tests passed, 0 tests failed out of 4
+Total Test time (real) =  36.53 sec
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.050s
+
+OK
+PASS local Vulkan loader and Lavapipe on Game
+PASS local Vulkan loader and Lavapipe on Fx
+.github/workflows/ci.yml: 13 Windows steps parsed
+.github/workflows/studio-html5-web.yml: 8 Windows steps parsed
+PASS studio bundle tools: staged Plugin Manager Python imports and runs in isolation
+319 entries, 0 errors
+Feature gate: 1 manifest(s), 0 error(s)

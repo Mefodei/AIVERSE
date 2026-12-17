@@ -1,0 +1,11 @@
+{
+  "sha": "4a5976b33d392e314f11504fb0b337590c04300a",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nset -euo pipefail\nexport TMPDIR=\"$W\" PYTHONDONTWRITEBYTECODE=1\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os\nb=Path(os.environ['C'])\nout=Path(os.environ['W'])\ntests=['speech_mcp','online_backend','online_mcp','video_clip_ops']\nselected=[l for l in (b/'CTestTestfile.cmake').read_text().splitlines() if any('[=['+t+']=]' in l for t in tests)]\nassert len(selected)==8\n(out/'CTestTestfile.cmake').write_text('\\n'.join(selected)+'\\n')\nPY\nPYTHONIOENCODING=cp1252:strict ctest --test-dir \"$W\" -C Debug --output-on-failure --no-tests=error -V >\"$W/fixtures.log\" 2>&1\ngrep -E 'Test +#|REEL clip ops|tests passed|Total Test time|speech MCP:|online_backend:|online_mcp:' \"$W/fixtures.log\"\ntest \"$(grep -cE 'Test +#.* Passed ' \"$W/fixtures.log\")\" = 4\npython3.12 -B -m unittest discover -s tools/studio -p 'test_preview_workflow.py'\nruby -ryaml -e '\nARGV.each do |file|\n  jobs=YAML.load_file(file).fetch(\"jobs\")\n  steps=jobs.fetch(file.end_with?(\"/ci.yml\") ? \"windows-msvc\" : \"windows-native\").fetch(\"steps\")\n  steps.select{|s| s[\"shell\"] == \"bash\"}.each do |s|\n    IO.popen([\"bash\",\"-n\"],\"w\"){|f| f.write(s[\"run\"])}\n    abort(\"bash syntax\") unless $?.success?\n  end\n  puts \"#{file}: #{steps.length} Windows steps parsed\"\nend' .github/workflows/ci.yml .github/workflows/studio-html5-web.yml\npython3.12 -B tests/studio_plugins/bundle_tools.py\npython3.12 -B tools/site/build.py check\npython3.12 -B tools/agents/check_feature.py docs/features/ci-windows-5.json\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-windows-fixtures-4a5976b3.log.txt",
+  "sha256": "a8a031e613d57b634333a09a23c9ba07295985bf92f1ffff3a2839443e2756e5"
+}
