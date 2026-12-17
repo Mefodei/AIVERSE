@@ -754,3 +754,16 @@ redaction on both surfaces, same-tick refresh, pause and restart checks,
 and history without submission. No certified selection was available.
 The strict manifest check still fails on nine pending checks and two
 stale reports. Recheck dependencies and packed integration next.
+
+### MARKUP packaged host and Bridge
+
+Stage eccff2e0c83f885db548e91efee8861126c13e8f updates
+docs/features/aiverse-markup.json and docs/evidence/markup-{deps,integration,perf}-b1656e04
+(report and log pairs). On the Debug packed player the two pending
+loopback checks, local MCP retry and trace, 24 native cases, 50 web
+tests and 11 store and notices tests passed. The unmodified measurement
+fixture retained all 995 frames across three 30 s off/on pairs.
+Recording added 7.628 to 7.902 ms per frame on translated Intel Debug.
+The test-only build configuration was restored. Strict readiness has
+zero stale reports and nine pending checks. Next verify a separate
+Release player and the missing interactive authoring cases.
