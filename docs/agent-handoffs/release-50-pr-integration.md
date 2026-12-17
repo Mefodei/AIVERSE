@@ -727,3 +727,17 @@ private frames stay outside the repository. Reports contain digests only.
 Both native hosts kept the outer document at viewport size while Project
 scrolled. All three strict manifests now require platform results only.
 Next verify the Windows interaction logs and the remaining acceptance rows.
+
+### MARKUP and simulation trace evidence 81a680561e1e7ae87063bb5db8e2c4b1af2381ff
+
+See docs/features/markup-entity-trace.json and trace-value-field-name.json.
+The report pairs ending in c56ecb35 in docs/evidence/ cover 30 MARKUP
+tests, 11 related cases including 33 Lua comparisons, 26 lockstep
+assertions, two numeric modes, profiling, MCP and Agent Bridge.
+The first old-field comparison failed to compile because the old fixture
+inherited the removed gameplay base. Keeping the current ECS fixture on
+both sides isolated the rename. Optimized assembly differed only by two
+assertion literals. The dependency-aware audit still reports the larger
+aiverse-markup prerequisite with 9 pending checks and 11 stale reports.
+The field rename remains pending on platforms. Next gather the remaining
+native, device and interaction evidence without changing those statuses.
