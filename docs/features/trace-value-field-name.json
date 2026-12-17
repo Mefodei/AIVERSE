@@ -28,14 +28,14 @@
       "note": "The trace and MARKUP read the same value array. The numeric representation baseline is unchanged.",
       "evidence": [
         "docs/agent-handoffs/trace-value-field-name-initial.md",
-        "docs/evidence/rc50-editor-trace-mac.json"
+        "docs/evidence/trace-field-c56ecb35.json"
       ]
     },
     "native_api": {
       "status": "pass",
       "note": "ExecutionTrace::Value::components replaces raw. Both in-tree native consumers compiled and the game trace test replayed the same causal report. Direct source users must update the member name.",
       "evidence": [
-        "docs/evidence/rc50-editor-trace-mac.json"
+        "docs/evidence/trace-field-c56ecb35.json"
       ]
     },
     "skill": {
@@ -62,7 +62,7 @@
       "status": "pass",
       "note": "markup_causes_game wrote and reopened the replay, replayed it into a fresh simulation and matched the saved causal trace.",
       "evidence": [
-        "docs/evidence/rc50-editor-trace-mac.json"
+        "docs/evidence/trace-field-c56ecb35.json"
       ]
     },
     "graphs": {
@@ -74,7 +74,7 @@
       "status": "pass",
       "note": "Mac Clang -O2 generated identical assembly for the MARKUP trace regression before and after the field rename except two assertion strings. No new instructions, dynamic allocation sites or GPU work in this workload. The diagnostic literals grew by 28 characters in test assembly.",
       "evidence": [
-        "docs/evidence/release50-trace-object.json"
+        "docs/evidence/trace-field-c56ecb35.json"
       ]
     },
     "platforms": {
@@ -93,7 +93,7 @@
       "status": "pass",
       "note": "markup_causes_game ran paired GameCore simulations without a renderer and compared script data and checksums with tracing enabled and disabled.",
       "evidence": [
-        "docs/evidence/rc50-editor-trace-mac.json"
+        "docs/evidence/trace-field-c56ecb35.json"
       ]
     },
     "examples": {
@@ -103,9 +103,10 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac Debug on the integrated revision passed numeric_mode_debt, markup_causes and markup_causes_game.",
+      "note": "Mac Debug on the integrated revision passed numeric_mode_debt, markup_causes and markup_causes_game. On c56ecb3538 the field comparison kept the current ECS fixture on both sides, switching only the field and references. Mac Debug and both arm64 numeric modes passed.",
       "evidence": [
-        "docs/evidence/rc50-editor-trace-mac.json"
+        "docs/evidence/trace-field-c56ecb35.json",
+        "docs/evidence/markup-numeric-c56ecb35.json"
       ]
     },
     "handoff": {
@@ -135,7 +136,7 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/rc50-editor-trace-mac.json",
-    "docs/evidence/release50-trace-object.json"
+    "docs/evidence/trace-field-c56ecb35.json",
+    "docs/evidence/markup-numeric-c56ecb35.json"
   ]
 }

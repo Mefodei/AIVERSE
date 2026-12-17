@@ -169,7 +169,7 @@
     },
     "performance": {
       "status": "pass",
-      "note": "Mac arm64 optimized sample of 601 ticks, two systems and a watched field. Deterministic off/on took 14/61 us and float 13/60 us. The 512 retained nodes use 128 bytes each before allocator and label overhead. The compact report measured 46,661 bytes. No GPU work for observation.",
+      "note": "On c56ecb3538 with optimized AppleClang arm64, a 601-tick sample with two systems took 13 us with watching off and 59 us with one watched field in each numeric mode. Retained 512 nodes at 128 bytes before allocator and label overhead. The compact report measured 46661 bytes. These are local samples.",
       "evidence": [
         "tests/markup/markup_causes.cpp",
         "docs/evidence/markup-causal-mac.log.txt",
@@ -178,7 +178,8 @@
         "docs/evidence/markup-causal-synced.log.txt",
         "docs/evidence/markup-causal-packed.log.txt",
         "docs/evidence/markup5-integrated-numeric.json",
-        "docs/evidence/markup5-integrated-numeric.log.txt"
+        "docs/evidence/markup5-integrated-numeric.log.txt",
+        "docs/evidence/markup-replay-c56ecb35.json"
       ]
     },
     "platforms": {
@@ -225,7 +226,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Recompiled arm64 causes, replay and simulation profile tests in float and deterministic modes. Both passed. Debug GameCore on the integrated ABI verified command 28763, captured event, Lua delivery, Owner.player 2 to 1, both ECS-backed script stores before checksum, equality to untraced control and identical replay. The packaged application and late Metal reports describe the earlier build. Open integrated host and platform checks belong to the prerequisite. The 5.0 numeric debt check reports three trace array accesses as Fixed operations. Verify the diagnostic field rename in both numeric modes. On 1e55ef247f the numeric mode guard, layers and site passed. AppleClang built and ran markup_causes and markup_repro in both float and deterministic modes. The game fixture passed syntax checking in both modes. Earlier packaged, workload and browser results apply to their original revisions.",
+      "note": "Recompiled arm64 causes, replay and simulation profile tests in float and deterministic modes. Both passed. Debug GameCore on the integrated ABI verified command 28763, captured event, Lua delivery, Owner.player 2 to 1, both ECS-backed script stores before checksum, equality to untraced control and identical replay. The packaged application and late Metal reports describe the earlier build. Open integrated host and platform checks belong to the prerequisite. The 5.0 numeric debt check reports three trace array accesses as Fixed operations. Verify the diagnostic field rename in both numeric modes. On 1e55ef247f the numeric mode guard, layers and site passed. AppleClang built and ran markup_causes and markup_repro in both float and deterministic modes. The game fixture passed syntax checking in both modes. Earlier packaged, workload and browser results apply to their original revisions. The c56ecb3538 repeat passed all 30 Mac MARKUP cases, both numeric modes with simulation profiling, 50 web and 50 Agent Bridge tests, MCP registry and negative checks. Replayed command 28763 and compared 33 Lua outcomes.",
       "evidence": [
         "docs/evidence/markup-causal-mac.json",
         "docs/evidence/markup-causal-mac.log.txt",
@@ -255,7 +256,10 @@
         "docs/evidence/markup5-integrated-game.log.txt",
         "docs/evidence/markup5-native.json",
         "docs/evidence/markup5-native.log.txt",
-        "docs/evidence/markup-components-50.json"
+        "docs/evidence/markup-components-50.json",
+        "docs/evidence/markup-bridge-c56ecb35.json",
+        "docs/evidence/markup-numeric-c56ecb35.json",
+        "docs/evidence/markup-replay-c56ecb35.json"
       ]
     },
     "handoff": {
@@ -299,9 +303,9 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/markup-fixed-float-abi3-50.json",
-    "docs/evidence/markup-mcp-bridge-50.json",
-    "docs/evidence/markup-native-modes-50.json",
-    "docs/evidence/native-lockstep-render-50.json"
+    "docs/evidence/markup-bridge-c56ecb35.json",
+    "docs/evidence/markup-numeric-c56ecb35.json",
+    "docs/evidence/markup-replay-c56ecb35.json",
+    "docs/evidence/trace-field-c56ecb35.json"
   ]
 }

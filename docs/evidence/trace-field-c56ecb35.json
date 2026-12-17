@@ -1,0 +1,11 @@
+{
+  "sha": "c56ecb3538eed55552b97e8f6cb3121a7a1fca91",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\" CHECK_STAGE=\"$W\" RC_BUILD=\"$C\" AIVERSE_AGENT_LINK_DIR=\"$W/link\" AIVERSE_NO_FOCUS=1 AIVERSE_AUDIO=off PYTHONDONTWRITEBYTECODE=1\nmkdir \"$W/link\"\npython3.12 -B - <<'PY'\nimport os,json,hashlib,subprocess\nfrom pathlib import Path\nfor name,digest in [('rc50-editor-trace-mac','fc816bd3b082531bd8ee00a2e68baf523735243061d35eff429c8fe9db04086f'),('release50-trace-object','3809ec8429a0d521ae6e3d5fe8daa85d1948152fd0b4b45cd7270a969afa936b')]:\n raw=Path('docs/evidence/'+name+'.json').read_bytes()\n assert hashlib.sha256(raw).hexdigest()==digest\n s=json.loads(raw)['argv']\n assert s[:2]==['python3','-c']\n code=s[-1]\n if name=='release50-trace-object':\n  code=code.replace(\"for rev in ['1e55ef247f^','HEAD']:\",\"for rev in ['current ECS fixture with original field','HEAD']:\")\n  code=code.replace(\"   p.write_bytes(sp.check_output(['git','show',rev+':'+name]))\",\"\"\"   content=sp.check_output(['git','show','HEAD:'+name])\n   if rev!='HEAD':\n    if name.startswith('tests/'):\n     assert content.count(b'.components[0]')==4\n     content=content.replace(b'.components[0]',b'.raw[0]')\n    else:\n     assert content==sp.check_output(['git','show','1e55ef247f:'+name])\n     content=sp.check_output(['git','show','1e55ef247f^:'+name])\n   p.write_bytes(content)\"\"\")\n result=subprocess.run(['python3.12','-B','-c',code])\n if result.returncode:raise SystemExit(result.returncode)\nPY\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/trace-field-c56ecb35.log.txt",
+  "sha256": "f1d4c5f01dfeb7e8a8dbb5a308a81463474a1f25aec1280e39ee1b190808e2fb"
+}
