@@ -876,3 +876,13 @@ Mac WKWebView opened its real sheet but the helper could not select
 the item in NSRemoteView. The sheet returned cancellation. Mac selection
 and Windows interaction remain separate checks. No system-wide input
 was used on the host. Next verify native selection on those platforms.
+
+### Studio hierarchy on Linux ARM64
+
+Stage `a6211e3af09813e99a3654452acb09517f40a936` updated
+`docs/studio-html5-parity.md` and `docs/evidence/studio-hierarchy-gtk-280fa610.{json,log.txt}`.
+On the packaged WebKitGTK host in isolated Xvfb, XTest mouse and keyboard
+events exercised the five road_race rows, focus, F2, Escape, insertion
+marker, reorder and reverse. The authored file stayed byte-identical.
+The Windows hosted-runner guard stayed intact. Next verify the Windows
+interaction run and remaining Game workflows before editor retirement.
