@@ -1003,3 +1003,14 @@ as skipped by owner request. Retain historical measurements and failures
 with their original revisions. No current 30 FPS claim is supported.
 Keep Android builds, emulator checks and all other platform requirements.
 The Windows hosted workflows and Studio parity still gate editor removal.
+
+### Runtime flag catalog after Studio recovery change
+
+Main run 50180381710, job 154751399338 reported a stale catalog.
+Stage `6972f8ed08ab17b6a5b1f6994396f2507c088cfb` regenerated
+docs/runtime-flags.md with python3 tools/flags/runtime_flags.py --update.
+Only the AIVERSE_TEMPLATES_DIR row gained the test source reference.
+The JSON registry had no content change. Local verification with
+python3 tools/flags/runtime_flags.py counted 388 flags and zero problems.
+python3 tools/layers/check_layers.py found zero tier inversions and
+zero debt. Include this fix in the next main update after CI triage.
