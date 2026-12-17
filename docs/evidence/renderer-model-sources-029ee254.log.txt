@@ -1,0 +1,7 @@
+Original implementation regions traced to model split e2a1191a0d6281d471f80e7a0c3d9747ee6dcb7f
+Current tree changes model pass and batches for snow coat, with sky and snow declarations in Renderer3D.h
+aiverse_runtime exactly seven model source inputs, each listed once
+aiverse_tests exactly seven model source inputs, each listed once
+[terraweave-metal-forest] sky=65536 coat=12163 excluded=0 mixed=0 reverse=0 controls=12163
+[terraweave-metal-forest] failures=0
+PASS [terraweave-metal-forest] real Metal BranchLOD, masked 8-view impostor, RT resize and GPU-idle retirement

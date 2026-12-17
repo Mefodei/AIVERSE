@@ -1,0 +1,29 @@
+PASS ecs_only_engine: zero findings
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+compute_twin_catalog: OK, 252 algorithms (62 bit-exact, 59 tolerance/conservative, 131 exempt), 40 support headers
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+[ OK ] model_shadow_batches_preserve_visible_geometry
+24 checks, 0 failed
+[ OK ] model_shadow_batches_material_overrides
+8 checks, 0 failed
+[ OK ] model_material_additive_policy
+7 checks, 0 failed
+[ OK ] view_entity_parent_frames
+128 checks, 0 failed
+[ OK ] structure_upgrade_appearance_projects_only_active_production
+6 checks, 0 failed
+ 1/11 Test  #91: aiverse_deferred_loading_tests ...   Passed    4.82 sec
+ 2/11 Test  #95: model_batching_policy ............   Passed    0.85 sec
+ 3/11 Test #233: rt_scene_contract ................   Passed    0.19 sec
+ 4/11 Test #578: sun_vsm_renderer_casters_metal ...   Passed  151.04 sec
+ 5/11 Test #588: gpu_icb_material_contract ........   Passed    0.29 sec
+ 6/11 Test #617: additive_blend_frame .............   Passed    5.05 sec
+ 7/11 Test #774: lumaweave_hybrid_ao_gpu_layout ...   Passed    1.26 sec
+ 8/11 Test #866: rt_deform_visibility_caster ......   Passed    1.12 sec
+ 9/11 Test #944: selection_window_metal ...........   Passed    1.45 sec
+10/11 Test #945: selection_outline_metal ..........   Passed    0.35 sec
+11/11 Test #947: markup_opaque_metal ..............   Passed    1.56 sec
+100% tests passed, 0 tests failed out of 11
+Total Test time (real) = 168.04 sec

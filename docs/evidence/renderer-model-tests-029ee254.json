@@ -1,0 +1,11 @@
+{
+  "sha": "029ee2548ea2d67d74b86f546c1efef0e9ff84c5",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_NO_FOCUS=1 AIVERSE_BACKGROUND=1 PYTHONDONTWRITEBYTECODE=1\ngit diff --quiet 387a4d7c HEAD -- ':!docs'\ntest ! -e tools/ecs/ecs_debt.json\npython3.12 -B tools/ecs/check_ecs.py\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/compute/check_twin_catalog.py .\npython3.12 -B tools/genre/check_registry.py\nfor case in model_shadow_batches_preserve_visible_geometry model_shadow_batches_material_overrides model_material_additive_policy view_entity_parent_frames structure_upgrade_appearance_projects_only_active_production; do\n \"$C/aiverse_tests\" \"$case\" >\"$W/$case.log\" 2>&1\n grep -F \"$case\" \"$W/$case.log\"\n grep -E '[1-9][0-9]* checks, 0 failed' \"$W/$case.log\"\ndone\nctest --test-dir \"$C\" --no-tests=error --output-on-failure -j1 -R '^(selection_window_metal|selection_outline_metal|additive_blend_frame|sun_vsm_renderer_casters_metal|rt_deform_visibility_caster|markup_opaque_metal|aiverse_deferred_loading_tests|rt_scene_contract|lumaweave_hybrid_ao_gpu_layout|model_batching_policy|gpu_icb_material_contract)$' >\"$W/ctest.log\" 2>&1\ngrep -E 'Test +#|tests passed|Total Test time' \"$W/ctest.log\"\ngrep -q '100% tests passed, 0 tests failed out of 11' \"$W/ctest.log\"\nif grep -Eq 'Skipped|Not Run' \"$W/ctest.log\";then exit 1;fi\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/renderer-model-tests-029ee254.log.txt",
+  "sha256": "329bdcb5b3db601f8dbd72fce1135add3e7b5af9002a40f094f3feb59e2595b8"
+}

@@ -1,0 +1,11 @@
+{
+  "sha": "029ee2548ea2d67d74b86f546c1efef0e9ff84c5",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_NO_FOCUS=1 AIVERSE_BACKGROUND=1 PYTHONDONTWRITEBYTECODE=1\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport hashlib,os,subprocess\nb=Path(os.environ['C'])\nd=Path(os.environ['W'])\nfor name in ('current','persistent'):\n env=dict(os.environ,AIVERSE_PERSISTENT_GPU_SCENE='1' if name=='persistent' else '0')\n with (d/(name+'.log')).open('wb') as l\u003a\n  subprocess.run([b/'aiverse_selection_outline_metal','--dump',d/(name+'.raw')],env=env,cwd=d,stdout=l,stderr=l,check=True)\n  subprocess.run([b/'aiverse_selection_window_metal','--capture',d/name],env=env,cwd=d,stdout=l,stderr=l,check=True)\n for line in (d/(name+'.log')).read_text().splitlines():\n  if line.startswith('Metal '):print(name,line)\nexpected=[l.split()[1:] for l in Path('docs/evidence/renderer3d-model-passes-mac.log.txt').read_text().splitlines() if l.startswith('Byte-matched ')]\nassert len(expected)==6\nfor suffix,size,digest in expected:\n data=(d/('current'+suffix)).read_bytes()\n assert data==(d/('persistent'+suffix)).read_bytes()\n sha=hashlib.sha256(data).hexdigest()\n print('Both modes identical',suffix,len(data),sha,'historic match',sha==digest,flush=True)\n assert len(data)==int(size) and sha==digest\nPY\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/renderer-model-metal-029ee254.log.txt",
+  "sha256": "19685c02132d44cf3c56d393b275b0384d44de0b4031d394e9c07ecbbaa4bcae"
+}

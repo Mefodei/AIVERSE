@@ -61,7 +61,13 @@
     "docs/evidence/renderer3d-submission-mac.json",
     "docs/evidence/renderer3d-submission-mac.log.txt",
     "docs/evidence/renderer3d-model-passes-mac.json",
-    "docs/evidence/renderer3d-model-passes-mac.log.txt"
+    "docs/evidence/renderer3d-model-passes-mac.log.txt",
+    "docs/evidence/renderer-model-tests-029ee254.json",
+    "docs/evidence/renderer-model-tests-029ee254.log.txt",
+    "docs/evidence/renderer-model-metal-029ee254.json",
+    "docs/evidence/renderer-model-metal-029ee254.log.txt",
+    "docs/evidence/renderer-model-sources-029ee254.json",
+    "docs/evidence/renderer-model-sources-029ee254.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -186,7 +192,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Six registered CTest passes including four Metal cases. All 12 raw color/depth frames and four skinned window images match the original renderer byte for byte. Site check passed. Earlier six-case results predate E7.4. At 62c16eca72 five current CTests passed. The two skinned poses produced 28819 moving pixels with byte-identical velocity, window images and offscreen color/depth. E7.5 at 559a253a41 repeats the five registered cases, color, depth, real window and motion-vector comparisons. These results predate the model submission extraction.\n2026-12-17 Mac recheck on b65f633f9d code. The original five registered cases passed twice. The 12 color/depth pairs matched the archived baseline. Four skinned window images and the post-cut velocity texture matched a freshly built pre-E7.4 control byte for byte on x86_64. The historical arm64 images and velocity differ from this x86_64 build. Hierarchy and appearance comparisons and full deferred loading passed.\nAt 6a520b4119 all eight focused CTest cases passed. At 206f124b7f after catalog registration, the report verifies those binary hashes and repeats the window and offscreen captures against 1a28b0babf, including persistent staging, plus 173 recording and ECS checks, deferred loading, deforming caster and catalog checks. At e2a1191a0d the model pass split passed 11 isolated CTests and five filtered groups. Twelve raw Metal color/depth frames, four skinned frames and velocity match the controls byte for byte. Mac x86_64 Debug only for rendering.",
+      "note": "Six registered CTest passes including four Metal cases. All 12 raw color/depth frames and four skinned window images match the original renderer byte for byte. Site check passed. Earlier six-case results predate E7.4. At 62c16eca72 five current CTests passed. The two skinned poses produced 28819 moving pixels with byte-identical velocity, window images and offscreen color/depth. E7.5 at 559a253a41 repeats the five registered cases, color, depth, real window and motion-vector comparisons. These results predate the model submission extraction.\n2026-12-17 Mac recheck on b65f633f9d code. The original five registered cases passed twice. The 12 color/depth pairs matched the archived baseline. Four skinned window images and the post-cut velocity texture matched a freshly built pre-E7.4 control byte for byte on x86_64. The historical arm64 images and velocity differ from this x86_64 build. Hierarchy and appearance comparisons and full deferred loading passed.\nAt 6a520b4119 all eight focused CTest cases passed. At 206f124b7f after catalog registration, the report verifies those binary hashes and repeats the window and offscreen captures against 1a28b0babf, including persistent staging, plus 173 recording and ECS checks, deferred loading, deforming caster and catalog checks. At e2a1191a0d the model pass split passed 11 isolated CTests and five filtered groups. Twelve raw Metal color/depth frames, four skinned frames and velocity match the controls byte for byte. Mac x86_64 Debug only for rendering. On 029ee254 all 11 CTests and 173 focused checks passed. Both staging modes matched the reference hashes for all 12 color/depth frames, four skinned frames and velocity data. The split source audit traced the original regions at e2a1191a and identified later snow handling changes in Batches and Pass. The Metal forest test confirmed snow exclusion in both orders. Strict ECS and layer audits returned zero findings.",
       "evidence": [
         "docs/evidence/renderer3d-passes-metal.json",
         "docs/evidence/renderer3d-passes-metal.log.txt",
@@ -209,7 +215,13 @@
         "docs/evidence/release50-selection-control-645.json",
         "docs/evidence/release50-render-history-ecs-645.json",
         "docs/evidence/renderer3d-model-passes-mac.json",
-        "docs/evidence/renderer3d-model-passes-mac.log.txt"
+        "docs/evidence/renderer3d-model-passes-mac.log.txt",
+        "docs/evidence/renderer-model-tests-029ee254.json",
+        "docs/evidence/renderer-model-tests-029ee254.log.txt",
+        "docs/evidence/renderer-model-metal-029ee254.json",
+        "docs/evidence/renderer-model-metal-029ee254.log.txt",
+        "docs/evidence/renderer-model-sources-029ee254.json",
+        "docs/evidence/renderer-model-sources-029ee254.log.txt"
       ]
     },
     "handoff": {
@@ -245,6 +257,8 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/renderer3d-model-passes-mac.json"
+    "docs/evidence/renderer-model-tests-029ee254.json",
+    "docs/evidence/renderer-model-metal-029ee254.json",
+    "docs/evidence/renderer-model-sources-029ee254.json"
   ]
 }
