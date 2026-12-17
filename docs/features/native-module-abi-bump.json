@@ -44,7 +44,9 @@
     "docs/evidence/native-abi3-ctest-mac-1217.log.txt",
     "docs/evidence/native-abi3-performance-1217.json",
     "docs/evidence/native-abi3-performance-1217.log.txt",
-    "docs/agent-handoffs/native-abi3-performance-50.md"
+    "docs/agent-handoffs/native-abi3-performance-50.md",
+    "docs/evidence/native-abi3-e109dc09.json",
+    "docs/evidence/native-abi3-e109dc09.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -58,8 +60,7 @@
       "note": "The loader checks ABI 3 before calling a factory. NativeModule binds static callbacks from an empty logic type.",
       "evidence": [
         "docs/agent-handoffs/native-abi3-50.md",
-        "docs/evidence/native-abi3-mac-1217.json",
-        "docs/evidence/native-abi3-ctest-mac-1217.json"
+        "docs/evidence/native-abi3-e109dc09.json"
       ]
     },
     "architecture": {
@@ -110,19 +111,17 @@
     },
     "performance": {
       "status": "pass",
-      "note": "120 repeats per ABI and platform. ABI 3 load median 0.504 ms on Mac ARM64 and 0.754 ms on Linux ARM64 tmpfs. First loads took 730.237 and 0.934 ms respectively. Descriptor registration alone took 31 and 80 ns at median.",
+      "note": "120 repeats per ABI and platform on e109dc095d. ABI 3 warm load median 0.807 ms on Mac ARM64 and 0.879 ms on Linux ARM64 tmpfs. First loads took 183.764 and 0.800 ms respectively. Median descriptor registration took 32 and 129 ns. Measured alongside a separate Studio build.",
       "evidence": [
         "docs/agent-handoffs/native-abi3-performance-50.md",
-        "docs/evidence/native-abi3-performance-1217.json"
+        "docs/evidence/native-abi3-e109dc09.json"
       ]
     },
     "platforms": {
       "status": "not_run",
       "note": "Mac and Linux ARM64 rejected ABI 1 and 2 before factory invocation and loaded ABI 3. Seven Mac Debug CTests passed. Windows and remaining release platforms pending.",
       "evidence": [
-        "docs/evidence/native-abi3-mac-1217.json",
-        "docs/evidence/native-abi3-ctest-mac-1217.json",
-        "docs/evidence/native-abi3-performance-1217.json"
+        "docs/evidence/native-abi3-e109dc09.json"
       ]
     },
     "dependencies": {
@@ -142,15 +141,14 @@
       "note": "Income and generated Pulse modules compiled with static registration.",
       "evidence": [
         "examples/native/income/Income.cpp",
-        "docs/evidence/native-abi3-mac-1217.json"
+        "docs/evidence/native-abi3-e109dc09.json"
       ]
     },
     "tests": {
       "status": "pass",
-      "note": "Mac rejected ABI 1 and 2, accepted ABI 3 and passed 11 generator tests plus seven CTest cases.",
+      "note": "Mac rejected ABI 1 and 2, accepted ABI 3 and passed 11 generator tests plus seven CTest cases. The e109dc095d repeat passed seven Mac Debug CTests, eleven generator cases, compiler checks and both ARM64 loader probes.",
       "evidence": [
-        "docs/evidence/native-abi3-mac-1217.json",
-        "docs/evidence/native-abi3-ctest-mac-1217.json"
+        "docs/evidence/native-abi3-e109dc09.json"
       ]
     },
     "handoff": {
@@ -182,8 +180,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/native-abi3-mac-1217.json",
-    "docs/evidence/native-abi3-ctest-mac-1217.json",
-    "docs/evidence/native-abi3-performance-1217.json"
+    "docs/evidence/native-abi3-e109dc09.json"
   ]
 }

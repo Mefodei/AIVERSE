@@ -1,0 +1,51 @@
+Native ABI 3 ctest-mac
+1/7 Test  #50: native_system ......................   Passed    0.80 sec
+2/7 Test #279: ecs_ai_director_encounters_test ....   Passed    0.30 sec
+3/7 Test #378: ecs_native_unit_integration_test ...   Passed    0.31 sec
+4/7 Test #875: region_gamecore_integration_test ...   Passed    0.41 sec
+5/7 Test #957: livepatch_native ...................   Passed    0.29 sec
+6/7 Test #960: livepatch_lua_twin .................   Passed    0.52 sec
+7/7 Test #962: livepatch_hot ......................   Passed    1.60 sec
+100% tests passed, 0 tests failed out of 7
+Native ABI 3 mac
+rejected: native module ABI 1 is incompatible, rebuild with the AIVERSE 5.0 SDK (ABI 3)
+rejected: native module ABI 2 is incompatible, rebuild with the AIVERSE 5.0 SDK (ABI 3)
+accepted ABI 3 with inferred command hook
+Ran 11 tests in 14.184s
+OK
+tests_script_commands.cpp 0
+tests_editor.cpp 0
+PASS engine/game/Native.cpp
+PASS engine/game/NativeLua.cpp
+PASS engine/game/NativeHotReload.cpp
+PASS examples/native/income/Income.cpp
+PASS tests/livepatch/generated/PulseModule.cpp
+PASS tests/livepatch/generated/v2/PulseModule.cpp
+PASS tests/game/native_system.cpp
+PASS tests/game/scene_history.cpp
+PASS tests/ecs_native_unit_integration_test.cpp
+PASS tests/ecs_ai_director_encounters_test.cpp
+PASS tests/world/region_gamecore_integration_test.cpp
+Native ABI 3 performance
+Darwin arm64
+Apple clang version 17.0.0 (clang-1700.6.4.2)
+ABI 1 bytes=50792 first_ns=184235584
+ABI 2 bytes=50792 first_ns=205048125
+ABI 3 bytes=73304 first_ns=183764000
+ABI 1 reject warm_load_ns samples=120 min=380417 p50=552125 p95=1069500 max=1923458
+ABI 2 reject warm_load_ns samples=120 min=381917 p50=560209 p95=1042000 max=3054375
+ABI 3 accept warm_load_ns samples=120 min=536833 p50=806500 p95=1298459 max=2753542
+ABI 3 create_batch_ns_per_registration count=1024 descriptor_bytes=464 samples=41 min=31 p50=32 p95=106 max=209
+engine/game/NativeHotReload.cpp: OK
+engine/game/NativeAbi.h: OK
+engine/game/Native.h: OK
+tests/livepatch/old_native_abi.cpp: OK
+Linux aarch64
+c++ (GCC) 13.5.0
+ABI 1 bytes=70224 first_ns=6855542
+ABI 2 bytes=70224 first_ns=716042
+ABI 3 bytes=81536 first_ns=799541
+ABI 1 reject warm_load_ns samples=120 min=627250 p50=694375 p95=1376834 max=1637291
+ABI 2 reject warm_load_ns samples=120 min=629917 p50=751542 p95=1289333 max=1425542
+ABI 3 accept warm_load_ns samples=120 min=731750 p50=879083 p95=1427500 max=1724625
+ABI 3 create_batch_ns_per_registration count=1024 descriptor_bytes=480 samples=41 min=75 p50=129 p95=161 max=319
