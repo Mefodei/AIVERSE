@@ -18,7 +18,7 @@ public:
     template<class Logic>
     static std::unique_ptr<NativeModule> installer() {
         auto module = std::make_unique<NativeModule>();
-        auto* system = &module->resource.emplace();
+        auto* system = &module->resource.emplace(NativeModule::ResourceOps{});
         system->init_ = &Logic::setup;
         system->hash_ = [](const World&, Hasher& hash) { hash.u32(0); hash.u32(0); };
         system->project_ = [](const World&) { return NativeState{}; };
@@ -42,7 +42,7 @@ private:
     static std::unique_ptr<NativeModule> bind() {
         using State = typename Logic::State;
         auto module = std::make_unique<NativeModule>();
-        auto* system = &module->resource.emplace();
+        auto* system = &module->resource.emplace(NativeModule::ResourceOps{});
         auto access = Logic::tickAccess();
         access.template writeResource<State>();
         module->tickAccess_ = std::move(access);
@@ -158,7 +158,7 @@ public:
     static std::unique_ptr<NativeModule> configured() {
         using Config = typename Logic::State;
         auto module = std::make_unique<NativeModule>();
-        auto* system = &module->resource.emplace();
+        auto* system = &module->resource.emplace(NativeModule::ResourceOps{});
         auto access = Logic::tickAccess();
         access.template readResource<Config>();
         module->tickAccess_ = std::move(access);
