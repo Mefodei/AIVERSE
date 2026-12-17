@@ -886,3 +886,14 @@ events exercised the five road_race rows, focus, F2, Escape, insertion
 marker, reorder and reverse. The authored file stayed byte-identical.
 The Windows hosted-runner guard stayed intact. Next verify the Windows
 interaction run and remaining Game workflows before editor retirement.
+
+### Studio Game on Linux ARM64
+
+Stage `4f5f847b12e36cca3e0bfba13afe6abaf10a19f4` updated
+`docs/studio-html5-parity.md` and `docs/evidence/studio-game-gtk-d6331b0c.{json,log.txt}`.
+Two packaged WebKitGTK runs under Xvfb exercised topdown_arena migration,
+Play, paused step, device insets, free size, live selection, Inspector,
+Resume and Stop. The second added XTest drags at 169 × 365 and 722 × 333.
+XGrabPointer returned AlreadyGrabbed during each drag and GrabSuccess
+before and after. This checks X11 state only. The Windows focus and capture
+owner checks remain necessary. Next inspect the main MSVC test results.
