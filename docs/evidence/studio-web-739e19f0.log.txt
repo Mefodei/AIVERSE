@@ -1,0 +1,24 @@
+PASS typecheck
+PASS test:history
+10 passed, no skipped tests
+PASS test:web
+552 passed, no skipped tests
+PASS build
+Ran 85 tests in 0.285s
+OK
+PASS Studio history registry
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.007s
+
+OK
+# tests 5
+# pass 5
+# fail 0
+# skipped 0
+PASS 960 620
+PASS 600 400
+PASS 1440 900
+new_react_component_count: 44
+new_native_imgui_violations: none
+Counts are static source metrics, not an indication of rendering or feature parity.

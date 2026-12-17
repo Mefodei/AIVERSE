@@ -1,0 +1,11 @@
+{
+  "sha": "739e19f00f4cf8f844e6d8330de6b6f6c9a92841",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nset -euo pipefail\nexport AIVERSE_COLLAB_WEB_HOST=\"$C/aiverse_collab_web_host\" PYTHONDONTWRITEBYTECODE=1 npm_config_offline=true npm_config_cache=\"$W/npm\" TMPDIR=\"$W\" AIVERSE_AGENT_LINK_DIR=\"$W/link\"\ntest -x \"$AIVERSE_COLLAB_WEB_HOST\"\ntest -f \"$WEB_MODULES/typescript/package.json\"\nmkdir -p \"$W/link\" \"$W/apps\"\ngit archive HEAD apps/studio-web | tar -xf - -C \"$W\"\nfor dir in apps/studio-native apps/editor engine;do ln -s \"$PWD/$dir\" \"$W/$dir\";done\nln -s \"$WEB_MODULES\" \"$W/apps/studio-web/node_modules\"\nfor task in typecheck test:history test:web build; do\n (cd \"$W/apps/studio-web\" && npm run \"$task\") >\"$W/$task.log\" 2>&1\n echo \"PASS $task\"\n if [[ \"$task\" == test:* ]]; then\n python3.12 -B - \"$W/$task.log\" <<'PY'\nimport re,sys,pathlib\ns=pathlib.Path(sys.argv[1]).read_text()\ncounts=[int(k) for k in re.findall(r'^[#\u2139] pass (\\d+)',s,re.M)]\nassert counts and all(counts) and not re.search(r'^[#\u2139] (skip\\w*|fail|cancelled) [1-9]',s,re.M)\nprint(sum(counts),'passed, no skipped tests')\nPY\n fi\ndone\nexport AIVERSE_STUDIO_WEB_DIST=\"$W/apps/studio-web/dist\"\npython3.12 -B -m unittest discover -v -s tools/studio -p 'test_*.py' >\"$W/tools.log\" 2>&1\ngrep -E 'Ran [0-9]+ tests|^OK$' \"$W/tools.log\"\ngrep -q '^OK$' \"$W/tools.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$C/aiversemcp\" --engine . --feature-manifest docs/features/studio-document-history.json >\"$W/registry.log\" 2>&1\necho 'PASS Studio history registry'\npython3.12 -B tools/studio/test_design_system.py\n(cd \"$W/apps/studio-web\"; node --experimental-strip-types --test tests/effectModules.test.mjs >\"$W/effects.log\" 2>&1;node tests/windowScroll.mjs >\"$W/scroll.log\" 2>&1)\ngrep -E '^(#|\u2139) (tests|pass|fail|skipped)' \"$W/effects.log\"\ngrep -E '^PASS|scroll' \"$W/scroll.log\" |tail -3\npython3.12 -B tools/studio/migration_audit.py --strict >\"$W/audit.log\" 2>&1\ntail -3 \"$W/audit.log\"\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-web-739e19f0.log.txt",
+  "sha256": "a20bca7ef50ce30fd6578767a1c28d0e01b3f355b97e668e189b1fcadb17582e"
+}

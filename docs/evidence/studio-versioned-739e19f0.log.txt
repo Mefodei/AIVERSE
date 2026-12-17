@@ -1,0 +1,31 @@
+5.0.0 macOS local ad hoc verification only. Current Vite assets match, arm64 host from 26c351b2.
+a9360e5a3cf0665a16f6e65cbabf7aea4ebcd7d30347654fa13edf0b88ac2fb6
+6c722b144765c27f8e97c20cc015bcecc5611429a121dd8ea38059e1ae03b5d6
+inventory
+PASS FpsWindow -> actor
+PASS Studio panel activation, authored project files unchanged
+PASS all 52 panel routes including the alias
+hierarchy
+PASS Road Circuit group duplication and deletion
+PASS Road Circuit trigger and area create, duplicate and delete
+fx
+PASS device chooser, portrait and landscape insets, safe area and free viewport
+PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop
+harbor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+fps_survival
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+perk_arena
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+road_race
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+topdown_arena
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+boss_arena
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only

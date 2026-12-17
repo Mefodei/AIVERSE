@@ -37,8 +37,8 @@
       "note": "Document groups, owner and type batch edits. Scoped group actions, map records and preview controls implemented. See the latest handoff for verification limits.",
       "evidence": [
         "docs/agent-handoffs/studio-hierarchy-groups-50.md",
-        "docs/evidence/studio-hierarchy-groups-50-web.json",
-        "docs/evidence/studio-hierarchy-groups-50-native.json"
+        "docs/evidence/studio-web-739e19f0.json",
+        "docs/evidence/studio-native-739e19f0.json"
       ]
     },
     "architecture": {
@@ -46,14 +46,14 @@
       "note": "MapDoc remains authoritative. Group flags are derived editor state and row selection uses InputFlow.",
       "evidence": [
         "docs/agent-handoffs/studio-hierarchy-groups-50.md",
-        "docs/evidence/studio-hierarchy-groups-50-native.json"
+        "docs/evidence/studio-native-739e19f0.json"
       ]
     },
     "native_api": {
       "status": "pass",
       "note": "StudioSession exercises scoped assignment and flags, duplicate IDs and stale document rejection.",
       "evidence": [
-        "docs/evidence/studio-hierarchy-groups-50-native.json"
+        "docs/evidence/studio-native-739e19f0.json"
       ]
     },
     "skill": {
@@ -68,28 +68,28 @@
       "status": "pass",
       "note": "Existing editor_select and entity_update registration audited. Native multi-edit uses the Studio bridge.",
       "evidence": [
-        "docs/evidence/studio-hierarchy-groups-50-native.json"
+        "docs/evidence/studio-native-739e19f0.json"
       ]
     },
     "studio": {
       "status": "pass",
       "note": "Two Mac WKWebView runs covered group edits, type changes, area and trigger creation, copying and deletion. See latest handoff.",
       "evidence": [
-        "docs/evidence/studio-hierarchy-groups-50-road.json"
+        "docs/evidence/studio-versioned-739e19f0.json"
       ]
     },
     "inspector": {
       "status": "pass",
       "note": "Selected driver refreshed to truck_red, followed by two matching rows.",
       "evidence": [
-        "docs/evidence/studio-hierarchy-groups-50-road.json"
+        "docs/evidence/studio-versioned-739e19f0.json"
       ]
     },
     "persistence": {
       "status": "pass",
       "note": "Save, reopen, undo, redo, no-op and transient flags verified.",
       "evidence": [
-        "docs/evidence/studio-hierarchy-groups-50-native.json"
+        "docs/evidence/studio-native-739e19f0.json"
       ]
     },
     "graphs": {
@@ -98,15 +98,17 @@
       "evidence": []
     },
     "performance": {
-      "status": "not_run",
-      "note": "No large-scene measurements yet.",
-      "evidence": []
+      "status": "pass",
+      "note": "Native StudioSession, 1024, 4096 and 10000 entities. Six runs per size with exact document and undo depth restoration. At 10000 entities the last five medians in ms for scope, hide, assign 128 and undo were 5.124, 8.276, 15.666, 11.958. Web paint and end-to-end frame times are outside this measurement.",
+      "evidence": [
+        "docs/evidence/studio-hierarchy-scale-387a4d7c.json"
+      ]
     },
     "platforms": {
       "status": "not_run",
       "note": "Mac native checks only. Linux and Windows interactions remain open.",
       "evidence": [
-        "docs/evidence/studio-hierarchy-groups-50-native.json"
+        "docs/evidence/studio-native-739e19f0.json"
       ]
     },
     "dependencies": {
@@ -120,7 +122,7 @@
       "status": "pass",
       "note": "StudioSession and InputFlow contracts without a graphical host.",
       "evidence": [
-        "docs/evidence/studio-hierarchy-groups-50-native.json"
+        "docs/evidence/studio-native-739e19f0.json"
       ]
     },
     "examples": {
@@ -133,10 +135,10 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Hierarchy, InputFlow and Web passed. Joint full StudioSession and focused groups passed after the locked fixture correction. See handoff.",
+      "note": "Hierarchy, InputFlow and Web passed. Joint full StudioSession and focused groups passed after the locked fixture correction. See handoff. The 739e19f00f Mac repeat passed all 73 Studio CTests and exercised group duplication and deletion, assignment, triggers and areas on Road Circuit.",
       "evidence": [
-        "docs/evidence/studio-hierarchy-groups-50-native.json",
-        "docs/evidence/studio-hierarchy-groups-50-web.json"
+        "docs/evidence/studio-native-739e19f0.json",
+        "docs/evidence/studio-web-739e19f0.json"
       ]
     },
     "handoff": {
@@ -154,10 +156,12 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Held for release integration. No site or CI run from this branch.",
+      "status": "pass",
+      "note": "Verified both language feeds on the public site and both Studio captures byte for byte against the checked-in files. This is an editor tool.",
       "evidence": [
-        "docs/agent-handoffs/studio-hierarchy-groups-50.md"
+        "docs/agent-handoffs/studio-hierarchy-groups-50.md",
+        "docs/devlog/entries/2026-12-17-studio-hierarchy-50.json",
+        "docs/evidence/site50-public-387a4d7c.json"
       ]
     }
   },
@@ -178,9 +182,10 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/studio-hierarchy-groups-50-web.json",
-    "docs/evidence/studio-hierarchy-groups-50-native.json",
-    "docs/evidence/studio-hierarchy-groups-50-road.json",
-    "docs/evidence/studio-versioned-mac-50.json"
+    "docs/evidence/studio-web-739e19f0.json",
+    "docs/evidence/studio-native-739e19f0.json",
+    "docs/evidence/studio-versioned-739e19f0.json",
+    "docs/evidence/site50-public-387a4d7c.json",
+    "docs/evidence/studio-hierarchy-scale-387a4d7c.json"
   ]
 }

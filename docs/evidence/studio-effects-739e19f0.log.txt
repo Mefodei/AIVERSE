@@ -1,0 +1,7 @@
+host.py 217530ecba50101353a4406aea7ae2505019df855df3e9f266f7515bb9a08e5c
+moduleQa.js 6f037bf6f33d396552fba1e81f44c82ec47320afd51bef610c6eb989ef05d80f
+Isolated WKWebView package matched current Vite output before adding QA driver
+Isolated Mac Studio c6d7b584335c274a66bb5de031925864032cebc502e5d9e1b7040aa65de01f1a
+WKWebView ['start', 'loaded', 'edited', 'saved', 'invalid blocked', 'PASS'] exit None
+PASS all seven module forms, native save and reread, validation and source conflict, preserved draft and disk
+PASS saved values, inherited burst, fixture comments and external update

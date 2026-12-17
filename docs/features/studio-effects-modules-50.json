@@ -40,7 +40,7 @@
       "evidence": [
         "apps/editor/core/FxOps.cpp",
         "engine/fx/FxEffect.cpp",
-        "docs/evidence/studio-effects-modules-50-mac.json"
+        "docs/evidence/studio-web-739e19f0.json"
       ]
     },
     "skill": {
@@ -54,7 +54,7 @@
       "status": "pass",
       "note": "Real native fx_list, fx_get, fx_set in a temporary project. Includes save, validation failure and source conflict.",
       "evidence": [
-        "docs/evidence/studio-effects-modules-50-mac.json",
+        "docs/evidence/studio-web-739e19f0.json",
         "apps/studio-native/StudioTools.h"
       ]
     },
@@ -63,10 +63,10 @@
       "note": "Actual Mac Studio WKWebView with isolated production web assets and native bridge. Edited all seven groups, saved and reloaded. Retained unsaved draft and external content on conflict.",
       "evidence": [
         "apps/studio-web/src/panels/StudioPanelRenderer.tsx",
-        "docs/evidence/studio-effects-modules-50-mac.json",
+        "docs/evidence/studio-web-739e19f0.json",
         "docs/evidence/studio-effects-modules-50-noise.png",
         "docs/evidence/studio-effects-modules-50-trail.png",
-        "docs/evidence/studio-effects-modules-50-wk.json"
+        "docs/evidence/studio-effects-739e19f0.json"
       ]
     },
     "inspector": {
@@ -76,17 +76,17 @@
         "apps/studio-web/src/panels/EffectModules.tsx",
         "docs/evidence/studio-effects-modules-50-noise.png",
         "docs/evidence/studio-effects-modules-50-trail.png",
-        "docs/evidence/studio-effects-modules-50-mac.json",
-        "docs/evidence/studio-effects-modules-50-wk.json"
+        "docs/evidence/studio-web-739e19f0.json",
+        "docs/evidence/studio-effects-739e19f0.json"
       ]
     },
     "persistence": {
       "status": "pass",
       "note": "Exact disk and fx_get readback, preserved line comments, trailing commas, failed save and external replacement without draft loss.",
       "evidence": [
-        "docs/evidence/studio-effects-modules-50-mac.json",
+        "docs/evidence/studio-web-739e19f0.json",
         "apps/studio-web/src/panels/effectModuleEdit.ts",
-        "docs/evidence/studio-effects-modules-50-wk.json"
+        "docs/evidence/studio-effects-739e19f0.json"
       ]
     },
     "graphs": {
@@ -101,10 +101,10 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "Mac Chrome and WKWebView passed with a previous native Studio executable and this stage’s built assets. Windows WebView2 and Linux GTK not run.",
+      "note": "Mac WKWebView passed with the 26c351b2 arm64 host and matching current Vite assets. Windows WebView2 and Linux GTK checks of all seven module forms remain open.",
       "evidence": [
-        "docs/evidence/studio-effects-modules-50-mac.json",
-        "docs/evidence/studio-effects-modules-50-wk.json"
+        "docs/evidence/studio-web-739e19f0.json",
+        "docs/evidence/studio-effects-739e19f0.json"
       ]
     },
     "dependencies": {
@@ -119,7 +119,7 @@
       "status": "pass",
       "note": "Existing MCP wrote and reloaded a temporary project with no editor process.",
       "evidence": [
-        "docs/evidence/studio-effects-modules-50-mac.json"
+        "docs/evidence/studio-web-739e19f0.json"
       ]
     },
     "examples": {
@@ -132,10 +132,10 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac TypeScript, Vite, design checks 8/8, JSONC 5/5, Chrome with native MCP and WKWebView in Studio. test:web 540 passed and 5 skipped initially, 545/545 with the isolated Collab helper.",
+      "note": "Mac TypeScript, Vite, design checks 8/8, JSONC 5/5, Chrome with native MCP and WKWebView in Studio. test:web 540 passed and 5 skipped initially, 545/545 with the isolated Collab helper. At 739e19f00f all 552 web tests passed. Seven module forms, save and reload, validation and external changes passed again in WKWebView with a private copy of the current production assets.",
       "evidence": [
-        "docs/evidence/studio-effects-modules-50-mac.json",
-        "docs/evidence/studio-effects-modules-50-wk.json"
+        "docs/evidence/studio-web-739e19f0.json",
+        "docs/evidence/studio-effects-739e19f0.json"
       ]
     },
     "handoff": {
@@ -154,11 +154,13 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Two real panel captures are staged for the devlog. Publication pending. This is a Studio editor tool.",
+      "status": "pass",
+      "note": "Verified both language feeds on the public site and both Studio captures byte for byte against the checked-in files. This is an editor tool.",
       "evidence": [
         "docs/evidence/studio-effects-modules-50-noise.png",
-        "docs/evidence/studio-effects-modules-50-trail.png"
+        "docs/evidence/studio-effects-modules-50-trail.png",
+        "docs/devlog/entries/2026-12-17-studio-effects-modules-50.json",
+        "docs/evidence/site50-public-387a4d7c.json"
       ]
     }
   },
@@ -179,8 +181,8 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/studio-full-web-abi3-50.json",
-    "docs/evidence/studio-effects-modules-50-mac.json",
-    "docs/evidence/studio-effects-modules-50-wk.json"
+    "docs/evidence/studio-web-739e19f0.json",
+    "docs/evidence/studio-effects-739e19f0.json",
+    "docs/evidence/site50-public-387a4d7c.json"
   ]
 }

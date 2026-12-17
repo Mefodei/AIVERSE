@@ -1,0 +1,11 @@
+{
+  "sha": "739e19f00f4cf8f844e6d8330de6b6f6c9a92841",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_AGENT_LINK_DIR=\"$W/link\" AIVERSE_NO_FOCUS=1 AIVERSE_BACKGROUND=1 AIVERSE_PACKAGES_OFFLINE=1 AIVERSE_AUDIO=off PYTHONDONTWRITEBYTECODE=1\nmkdir \"$W/link\"\napp=\"$W/Versioned.app\"\nditto \"$B/apps/studio-native/AiverseStudioHTML5.app\" \"$app\"\ngit diff --quiet 26c351b2 HEAD -- apps/studio-native/mac apps/studio-web\ndiff -qr \"$WEB10/dist\" \"$app/Contents/Resources/studio-web\"\nfor field in CFBundleShortVersionString CFBundleVersion;do test \"$(plutil -extract \"$field\" raw \"$app/Contents/Info.plist\")\" = 5.0.0;done\ncodesign --force --deep --sign - \"$app\" >\"$W/sign.log\" 2>&1\ncodesign --verify --deep --strict \"$app\" >\"$W/verify.log\" 2>&1\necho '5.0.0 macOS local ad hoc verification only. Current Vite assets match, arm64 host from 26c351b2.'\nbin=\"$app/Contents/MacOS\"\nshasum -a 256 \"$bin/AiverseStudioHTML5\" \"$bin/aiversemcp\" |cut -d' ' -f1\nrun_case() {\n local name=\"$1\"\n shift\n python3.12 -B -u tests/studio_plugins/project_compatibility.py --packaged --mcp \"$bin/aiversemcp\" --log \"$W/$name.host\" \"$@\" >\"$W/$name.out\" 2>&1\n echo \"$name\"\n grep '^PASS' \"$W/$name.out\" |tail -2|cut -c1-113\n}\nrun_case inventory --window-inventory --template \"$T/road_race\" --studio \"$bin/AiverseStudioHTML5\"\ntest \"$(grep -c ' -> ' \"$W/inventory.out\")\" -eq 52\necho 'PASS all 52 panel routes including the alias'\nrun_case hierarchy --template \"$T/road_race\" --studio \"$bin/AiverseStudioHTML5\" --hierarchy\nrun_case fx --template \"$T/topdown_arena\" --studio \"$bin/AiverseStudioHTML5\" --play --fx\nrun_case harbor\nfor item in fps_survival perk_arena road_race topdown_arena boss_arena;do run_case \"$item\" --template \"$T/$item\";done\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-versioned-739e19f0.log.txt",
+  "sha256": "0cbb9e7d23721b977a71dbb3fe09f6b68689b248b2ae09f748f19e02dfac34da"
+}
