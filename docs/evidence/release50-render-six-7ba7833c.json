@@ -1,0 +1,11 @@
+{
+  "sha": "7ba7833cf2ed3ab49738a0e68d6f7997fea646e4",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport CHECK_BUILD=\"$W/isolated\"\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,shutil\nb=Path(os.environ['C']);w=Path(os.environ['CHECK_BUILD'])\nfor f in b.rglob('CTestTestfile.cmake'):\n d=w/f.relative_to(b)\n d.parent.mkdir(parents=True,exist_ok=True)\n shutil.copyfile(f,d)\n assert f.read_bytes()==d.read_bytes()\nPY\nexport AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1 AIVERSE_LENS_METAL_VALIDATE=1 AIVERSE_PRISMA_COMPOSITOR_GPU=1\nexport AIVERSE_BSP_FRAME_PNG=\"$W/bsp.png\" AIVERSE_TRIPLANAR_CAPTURE=\"$W/triplanar\" AIVERSE_MATERIAL_TECHNIQUE_CAPTURE=\"$W/techniques\"\nmkdir -p \"$AIVERSE_TRIPLANAR_CAPTURE\" \"$AIVERSE_MATERIAL_TECHNIQUE_CAPTURE\"\nfor f in fps_pistol_animations.glb t77_handgun.glb akm.glb;do test -s \"$AIVERSE_MUSEUM_RANGE_ASSETS/$f\";done\ntest -s \"$AIVERSE_OPENARENA_BSP\"\nctest --test-dir \"$CHECK_BUILD\" -j1 --no-tests=error --output-on-failure -R '^(quake3_bsp_frame|museum_range_assets|lens_metal_frame|model_triplanar_frame|material_technique_frame|prisma_compositor_metal)$' >\"$W/all.log\" 2>&1\ngrep -E 'Test +#|tests passed|Total Test time' \"$W/all.log\"\ntest \"$(grep -cE 'Test +#.*Passed' \"$W/all.log\")\" = 6\ntest -s \"$AIVERSE_BSP_FRAME_PNG\"\necho 'Verified all three museum source models and BSP frame output'\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-render-six-7ba7833c.log.txt",
+  "sha256": "7203a1644c2162a0410d6b63380c0bc197771f0dddf86b3ec0181aceb3a02735"
+}

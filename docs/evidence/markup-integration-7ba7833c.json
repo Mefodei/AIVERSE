@@ -1,0 +1,11 @@
+{
+  "sha": "7ba7833cf2ed3ab49738a0e68d6f7997fea646e4",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nset -eo pipefail\nexport TMPDIR=\"$W\" MBUILD=\"$C\" AIVERSE_NO_FOCUS=1 PYTHONDONTWRITEBYTECODE=1\nexport SDK=\"$(python3.12 -B -c 'from pathlib import Path;import os;p,=Path(os.environ[\"S\"]).parent.glob(\"*/bridge-sdk\");print(p)')\"\nexport PACK=\"$(dirname \"$SDK\")/host/content.rpak\"\nexport X=\"$W\" web=\"$WEB10\"\nexport WHEEL_SOURCE=\"$(python3.12 -B -c 'from pathlib import Path;import os;p,=Path(os.environ[\"S\"]).parent.glob(\"*/pywin32-311-cp312-cp312-win_amd64.whl\");print(p.parent)')\"\ndiff -qr apps/studio-web/src \"$web/src\"\ndiff -qr apps/studio-web/tests \"$web/tests\"\nditto \"$(cat \"$DX/rc-mklink15-dir\")/AiverseGame.app\" \"$X/AiverseGame.app\"\nditto \"$(cat \"$DX/rc-mklink15-dir\")/overlay\" \"$X/overlay\"\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,json,subprocess,hashlib\nx=Path(os.environ['X'])\nfor f in ['pypi.json','pywin32-311-cp312-cp312-win_amd64.whl']:\n (x/f).symlink_to(Path(os.environ['WHEEL_SOURCE'])/f)\nf=Path('docs/evidence/markup5-integration-436b.json')\nassert hashlib.sha256(f.read_bytes()).hexdigest()=='b426c8edfb3e6296e33cee9ae2ca4bf5cdcf37ec0e84cee00ec9161ef810eac0'\nargs=json.loads(f.read_bytes())['argv']\nlines=args[-1].splitlines()\nassert lines[2].startswith('git diff') and lines[4].startswith('echo')\nassert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()=='7ba7833cf2ed3ab49738a0e68d6f7997fea646e4'\nargs[-1]='\\n'.join(lines[:2]+[lines[3]]+lines[5:])+'\\n'\nargs[-1]=args[-1].replace('c7478e80e92273ecfad48d02410a2b9da0c4e7ea4b340fc92eef72f63f0c1b0c','c678d46ef622c83e1a05ab9349d54817017752c7f2f1f6f386b042078b2d1ab2').replace('dc56653b4896526efb8d52fb9874fc6538854f652296697f7d71d41c3347d72b','c2a74b1ca59183249e8e877a641a6901a47190e971e66e0a680c04b3f91f1a1c').replace('cd apps/studio-web','cd \"$web\"')\nprint('Debug client test-only trace overlay, loopback only.',flush=True)\nraise SystemExit(subprocess.run(args).returncode)\nPY\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-integration-7ba7833c.log.txt",
+  "sha256": "968a16f3d5bd51c2eb79a02de2cb1365e965132668acf582c32fd48f60e961fe"
+}

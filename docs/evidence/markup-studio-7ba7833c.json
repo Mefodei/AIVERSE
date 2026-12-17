@@ -1,0 +1,11 @@
+{
+  "sha": "7ba7833cf2ed3ab49738a0e68d6f7997fea646e4",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nset -eo pipefail\nexport I=\"$W\" TMPDIR=\"$W\" PYTHONDONTWRITEBYTECODE=1\nexport B=\"$C\"\nditto \"$B/apps/studio-native/AiverseStudioHTML5.app\" \"$I/StudioLocal.app\"\ncodesign --force --deep --sign - \"$I/StudioLocal.app\" 2>\"$W/sign.log\"\ncodesign --verify --deep --strict \"$I/StudioLocal.app\"\ndiff -qr \"$WEB10/dist\" \"$I/StudioLocal.app/Contents/Resources/studio-web\"\ngit diff --quiet 26c351b2 HEAD -- apps/studio-native/StudioGameSurface.cpp apps/studio-native/StudioMarkupCapture.h apps/studio-native/mac apps/client/HostedClient.cpp apps/studio-web engine tests/markup\npython3.12 -B - <<'PY'\nimport os,hashlib\nfrom pathlib import Path\nw=Path(os.environ['I'])\norig=Path(os.environ['STUDIO_PROBE'])\nfor name,digest in [('check.js','0e5cd1cc9351c59f4f0c7d9cd66ea5f7b24dde6200cf1669ddb28852fe4e021c'),('run.py','b1c1a611189cad91b5a24ed4bb6bdbf9df1d80c34a87b2ad814fbdaa680d608c')]:\n raw=(orig/name).read_bytes()\n assert hashlib.sha256(raw).hexdigest()==digest\n (w/name).write_bytes(raw)\n print('Acceptance helper',name,digest)\n(w/'binary').write_text(str(Path(os.environ['B'])/'apps/studio-native/AiverseStudioHTML5.app/Contents/MacOS/AiverseStudioHTML5'))\nPY\npython3.12 -B \"$I/run.py\" >\"$W/studio.log\" 2>&1\ngrep -E '^(Debug binary hash|BOOT|PROJECT loaded|scene |game |GAME |REFUSED |HISTORY |A1 |END$|map unchanged)' \"$W/studio.log\"\nif grep -q '^FAIL' \"$W/studio.log\";then exit 1;fi\nfor expected in 'scene FOUR strokes' 'game FOUR strokes' 'GAME SAME TICK refresh' 'GAME pending close no stale' 'GAME previous pause remains' 'GAME restart old lease retired' 'HISTORY after stop unchanged game' 'HISTORY after stop unchanged scene' 'A1 native agent preview' 'map unchanged True executable unchanged True'; do grep -Fq \"$expected\" \"$W/studio.log\";done\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-studio-7ba7833c.log.txt",
+  "sha256": "403dc56a792eb6094ff72857496906249dbcd5309e8494744760938424ff2fdd"
+}

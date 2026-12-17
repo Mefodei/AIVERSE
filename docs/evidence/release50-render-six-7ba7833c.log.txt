@@ -1,0 +1,9 @@
+1/6 Test #168: museum_range_assets ..............   Passed    8.15 sec
+2/6 Test #618: material_technique_frame .........   Passed    0.69 sec
+3/6 Test #622: model_triplanar_frame ............   Passed    2.52 sec
+4/6 Test #623: prisma_compositor_metal ..........   Passed    0.71 sec
+5/6 Test #624: quake3_bsp_frame .................   Passed    4.59 sec
+6/6 Test #625: lens_metal_frame .................   Passed    2.98 sec
+100% tests passed, 0 tests failed out of 6
+Total Test time (real) =  19.70 sec
+Verified all three museum source models and BSP frame output

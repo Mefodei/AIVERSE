@@ -1,0 +1,11 @@
+{
+  "sha": "7ba7833cf2ed3ab49738a0e68d6f7997fea646e4",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nset -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_AGENT_LINK_DIR=\"$W/link\" AIVERSE_NO_FOCUS=1 AIVERSE_AUDIO=off PYTHONDONTWRITEBYTECODE=1\nmkdir \"$W/link\"\ngit diff --quiet c56ecb3538 HEAD -- engine apps tests libraries ':!apps/studio-native/tests/StudioSessionTests.cpp'\ngit diff --quiet 928f408a HEAD -- apps/studio-native/tests/StudioSessionTests.cpp\ngit diff --quiet 739e19f00f HEAD -- apps/studio-web\ncp -R \"$PREVIOUS_NUMERIC/markup-values\" \"$W/markup-values\"\npython3.12 -B - <<'PY'\nimport os,json,hashlib,subprocess\nfrom pathlib import Path\nfor name,digest in [('metal','a8d63ee2c24d003e8b453f24e28fc33b93cb667929a8001489cafeb9fe4a5dc0'),('portable','f018caaab20ca2b4457be1e34cf9958b05e60ac73992bc0a16cb93fc6dfaa8d5'),('standalone','205f28cfb28b12838c960003b61dd1ed0e7c8c78a5b2be092cd68ba8acd2724f')]:\n raw=Path('docs/evidence/markup-toolkit-'+name+'-1217.json').read_bytes()\n assert hashlib.sha256(raw).hexdigest()==digest\n s=json.loads(raw)['argv'][-1].replace('cd apps/studio-web','cd \"$WEB10\"')\n r=subprocess.run(['bash','-ec',s])\n if r.returncode:raise SystemExit(r.returncode)\nPY\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-native-7ba7833c.log.txt",
+  "sha256": "c324da301d40cdf5d7ccc8ac9c3c94545f3f0160c122c18daa9d6081861fc409"
+}
