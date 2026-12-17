@@ -536,7 +536,12 @@ if(AIVERSE_BUILD_TESTS AND APPLE)
     add_test(NAME pulse_studio COMMAND aiverse_studio_session_tests --pulse "${PROJECT_SOURCE_DIR}")
     set_tests_properties(pulse_studio PROPERTIES LABELS "EDITOR")
     add_test(NAME studio_session COMMAND aiverse_studio_session_tests)
-    set_tests_properties(studio_session PROPERTIES LABELS "EDITOR" ENVIRONMENT "AIVERSE_AGENT_LINK_DIR=${CMAKE_CURRENT_BINARY_DIR}/session-test-agent-link")
+    # The recovery test opens "fixture" by ID from its temporary engine root.
+    # An inherited package catalog would redirect that lookup outside the fixture.
+    set_tests_properties(studio_session PROPERTIES
+        LABELS "EDITOR"
+        ENVIRONMENT "AIVERSE_AGENT_LINK_DIR=${CMAKE_CURRENT_BINARY_DIR}/session-test-agent-link"
+        ENVIRONMENT_MODIFICATION "AIVERSE_TEMPLATES_DIR=unset:")
 endif()
 
 # Keep dependency-light input/history contracts in the ordinary CTest inventory.
