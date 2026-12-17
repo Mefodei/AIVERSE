@@ -1,0 +1,1 @@
+PASS inherited catalog reproduces missing fixture before fix

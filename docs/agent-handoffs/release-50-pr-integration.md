@@ -913,3 +913,21 @@ raw terminal sequences. The final collector parses the bytes in memory
 and emits only selected names and counts. Strict readiness still reports
 platforms and publishing for this fix. Next check Windows and refresh
 the Studio plugin and migration reports after the parity document changes.
+
+### Isolate Studio recovery from a foreign catalog
+
+Stage `928f408aad8079250df8f524db8ebc3725d128cf` changed
+`apps/studio-native/tests/StudioSessionTests.cpp`, the ci-windows-5
+manifest, verify-5-stages-dec16 handoff and systems.json with its live feed.
+The recovery test temporarily clears the catalog override and restores
+it on scope exit. The four inputs, journal checks and production resolver
+remain intact. Under docs/evidence see the paired logs and JSON reports
+studio-catalog-before-3675c5af, studio-catalog-928f408a and
+release50-msvc-contracts-387a4d7c. The direct Mac test reproduced the
+missing ID before and passed with the same external catalog after.
+Three CTest repeats passed in 122.86 seconds. Site check passed.
+The MSVC report verifies the original failed job and twelve independent
+passes only. It does not establish a Windows fix. The first local ARM64
+suite staged an empty configured application skeleton, so bundle validation
+failed. Next verify the real Studio bundle, complete the merged Mac gate,
+then test the correction and hosted interactions on main.

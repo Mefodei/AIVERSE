@@ -1,0 +1,11 @@
+{
+  "sha": "3675c5afcffcde2ce8472480c32af1bd9f88b6b5",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_TEMPLATES_DIR=\"$T\" AIVERSE_AGENT_LINK_DIR=\"$W/link\"\ntest -f \"$T/skirmish/game.json\";test ! -e \"$T/fixture/game.json\"\nrc=0\n\"$B/apps/studio-native/aiverse_studio_session_tests\" >\"$W/before.log\" 2>&1 || rc=$?\ntest \"$rc\" != 0\ngrep -Eq 'uncaught exception: not found: .*[/\\\\]fixture' \"$W/before.log\"\necho \"PASS inherited catalog reproduces missing fixture before fix\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-catalog-before-3675c5af.log.txt",
+  "sha256": "e7564c59ee6cd0e995d7b2add85cfe6ae64a6a000fdb521f2a5d1b07ba7faa2c"
+}

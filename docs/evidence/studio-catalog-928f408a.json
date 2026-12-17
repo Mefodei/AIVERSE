@@ -1,0 +1,11 @@
+{
+  "sha": "928f408aad8079250df8f524db8ebc3725d128cf",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_TEMPLATES_DIR=\"$T\" AIVERSE_AGENT_LINK_DIR=\"$W/link\"\ntest -f \"$T/skirmish/game.json\";test ! -e \"$T/fixture/game.json\"\n\"$C/apps/studio-native/aiverse_studio_session_tests\" >\"$W/after.log\" 2>&1\necho 'PASS direct Studio session with inherited package catalog and no fixture'\nctest --test-dir \"$C\" -R '^studio_session$' --repeat until-fail:3 --no-tests=error --output-on-failure >\"$W/repeat.log\" 2>&1\ntest \"$(grep -c 'studio_session .*Passed' \"$W/repeat.log\")\" = 3\ngrep -E 'Passed|tests passed|Total Test time' \"$W/repeat.log\"\npython3.12 -B tools/site/build.py check >\"$W/site.log\" 2>&1\necho 'PASS site check'\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-catalog-928f408a.log.txt",
+  "sha256": "ecc04f58c644b4f596eef788cfed5732df8c10ac5cc9c8618c297622dbe4a59a"
+}

@@ -1,0 +1,16 @@
+main 387a4d7c70697c83053e43e685641571d0ef4716 run 50133761483
+FAIL job Windows MSVC failed ['studio_session'] skipped 17
+FAIL studio_session missing fixture. No Windows WebView2 or package result.
+Windows MSVC 154587705365 Passed lines 1017
+PASS aiverse_ui_viewport_tests
+PASS view_appearance_prepared
+PASS view_appearance_registry
+PASS view_appearance_packet
+PASS view_appearance_choice
+PASS ecs_strict_gate
+PASS ecs_only_engine
+PASS lua_port_parity
+PASS project_migrate
+PASS studio_plugin_loader
+PASS studio_plugin_manager
+PASS studio_plugin_op_calls
