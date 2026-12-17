@@ -1,0 +1,11 @@
+{
+  "sha": "261c8bdb655c90aa39204b6d9fc1023c62658cc0",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_TEMPLATES_DIR=\"$T\" TMPDIR=\"$W\" AIVERSE_NO_FOCUS=1 PYTHONDONTWRITEBYTECODE=1\ngit diff --quiet 4e1b95a0 HEAD -- apps/client engine tests/pulse apps/studio-web\ngit diff --quiet d1d2791e HEAD -- apps/studio-native\nctest --test-dir \"$C\" -R '^pulse_' -j3 --no-tests=error --output-on-failure >\"$W/pulse.log\" 2>&1\nctest --test-dir \"$STUDIO\" -C Release -R '^pulse_studio$' --no-tests=error --output-on-failure >\"$W/panel.log\" 2>&1\ngrep -E 'Test +#|tests passed|Total Test time' \"$W/pulse.log\" \"$W/panel.log\" |sed -E 's#^.*\\.log:##'\ntest \"$(grep -c ' Passed ' \"$W/pulse.log\")\" = 18\ntest \"$(grep -c ' Passed ' \"$W/panel.log\")\" = 1\npython3.12 -B -m unittest discover -s tests/pulse -p 'test_*.py'\npython3.12 -B tests/pulse/pipeline.py \"$C/aiverse_pulse_recorder_test\" \"$C/aiversemcp\"\nnode --experimental-strip-types --test apps/studio-web/tests/pulse.test.mjs >\"$W/pulse-web.log\" 2>&1\ngrep -E '^# (pass|tests|fail|skipped) ' \"$W/pulse-web.log\"\ngrep -q '^# pass 9' \"$W/pulse-web.log\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-pulse-261c8bdb.log.txt",
+  "sha256": "57a5b868b07a38a0ac52c0e11ae81cbdaf51159be1903c3a512010ad1769f67e"
+}

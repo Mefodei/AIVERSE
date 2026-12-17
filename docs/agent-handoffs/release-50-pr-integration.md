@@ -631,3 +631,10 @@ historical reports still active on the shared difficulty-curve dependency.
 The same current tuning, quick and Metal reports cover that dependency and
 the PULSE manifests. All 18 PULSE cases in the quick suite passed. This does
 not supply in-game Galaxy A05s GPU timestamps. Those remain open.
+
+261c8bdb655c90aa39204b6d9fc1023c62658cc0 includes the updated Studio CTest
+environment. The PULSE scope includes that CMake file. Reran the 18 cases
+from the quick build, pulse_studio in the reconfigured arm64 inventory,
+76 Python checks, three pipeline tests and nine web checks. All passed.
+See docs/evidence/release50-pulse-261c8bdb.json. The earlier compute and
+tuning reports remain in the history. No additional device results claimed.
