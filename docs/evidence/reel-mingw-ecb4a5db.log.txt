@@ -1,0 +1,14 @@
+x86_64-w64-mingw32
+16.2.0
+Compiled windows/VideoCodecWindows
+Compiled windows/VideoEncoderWindows
+Compiled CodecConfig
+Compiled VideoCodec
+Compiled Mp4
+PE32+ executable (console) x86-64, for MS Windows
+Media Foundation linked for Windows x64, no Windows runtime execution
+	DLL Name: MFPlat.DLL
+	000694d8  <none>  0049  MFCreateMediaType
+	000694f8  <none>  00d5  MFStartup
+	00069500  <none>  00d9  MFTEnumEx
+	DLL Name: ole32.dll

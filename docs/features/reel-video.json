@@ -179,7 +179,13 @@
     "tools/skills/catalog.py",
     "engine/gfx/metal/GfxMetal.mm",
     "docs/evidence/live-media-218a45b1.json",
-    "docs/evidence/live-media-218a45b1.log.txt"
+    "docs/evidence/live-media-218a45b1.log.txt",
+    "docs/evidence/reel-interop-ecb4a5db.json",
+    "docs/evidence/reel-interop-ecb4a5db.log.txt",
+    "docs/evidence/reel-metal-ecb4a5db.json",
+    "docs/evidence/reel-metal-ecb4a5db.log.txt",
+    "docs/evidence/reel-mingw-ecb4a5db.json",
+    "docs/evidence/reel-mingw-ecb4a5db.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -190,7 +196,7 @@
   "checks": {
     "implementation": {
       "status": "not_run",
-      "note": "V1 core, V2 playback (player, texture, sound voice, ECS VideoSystem, in-world screens, map components.VideoSource, MCP video_*, Studio Video window, demo) and V3 code (CodecConfig, VideoToolbox/AudioToolbox, AMediaCodec, WebCodecs, Media Foundation opt-in, CameraCapture with AVFoundation/Camera2/V4L2/web/file backends, camera permission, MCP camera_*) and V4a clip recording (ClipRecorder, ClipCapture, AudioEngine output tap, Clip.Record in the game client, MCP clip_record / clip_list, Studio Record a clip) implemented. Run: Linux and headless Chromium (WebCodecs decode, web camera). Pending: Mac VideoToolbox/AVFoundation, phone MediaCodec/Camera2, real V4L2 webcam, Media Foundation; V4b platform H.264/AAC encoders, V5 instant replay.",
+      "note": "V1 core, V2 playback (player, texture, sound voice, ECS VideoSystem, in-world screens, map components.VideoSource, MCP video_*, Studio Video window, demo) and V3 code (CodecConfig, VideoToolbox/AudioToolbox, AMediaCodec, WebCodecs, Media Foundation opt-in, CameraCapture with AVFoundation/Camera2/V4L2/web/file backends, camera permission, MCP camera_*) and V4a clip recording (ClipRecorder, ClipCapture, AudioEngine output tap, Clip.Record in the game client, MCP clip_record / clip_list, Studio Record a clip) implemented. Run: Linux and headless Chromium (WebCodecs decode, web camera). Pending: Mac VideoToolbox/AVFoundation, phone MediaCodec/Camera2, real V4L2 webcam, Media Foundation; V4b platform H.264/AAC encoders, V5 instant replay. Later automated results include VideoToolbox H.264, AudioToolbox AAC, threaded and synchronous instant replay, audio priming and Metal recording on Mac. This supersedes those pending items only. Camera and other native platform results remain open.",
       "evidence": [
         "docs/evidence/reel-5-arm-metal.json"
       ]
@@ -206,7 +212,11 @@
       "status": "not_run",
       "note": "Public headers engine/video/*.h exercised by tests/video/video_core_test.cpp and video_player_test.cpp (player, system with audio, stalled mixer, persistence v2, VideoSource document, host.open). V3: CodecConfig.h (video_codec_config + ffmpeg interop video_codec_interop), CameraCapture.h (video_camera). V4a: ClipRecorder.h / ClipCapture.h / ClipInput.h, AudioEngine::outputTap (video_clip: sync, trim, padding, drops, threaded == unthreaded, tap). The arm64 playback and export checks passed. Camera APIs were outside the run, so the complete native API remains unverified.",
       "evidence": [
-        "docs/evidence/reel-5-interop.json"
+        "docs/evidence/reel-5-interop.json",
+        "docs/evidence/reel-interop-ecb4a5db.json",
+        "docs/evidence/reel-interop-ecb4a5db.log.txt",
+        "docs/evidence/reel-metal-ecb4a5db.json",
+        "docs/evidence/reel-metal-ecb4a5db.log.txt"
       ]
     },
     "skill": {
@@ -262,14 +272,18 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "Physical ARM64 Android API 35 and macOS passed H.264 + AAC recording, replay and playback sync tests. Android platform probe uses API 26 linkage. Windows Media Foundation and full game device runs are still pending. See the device report for the exact scope. Windows x64 cross-link passed. Device run still pending. Mac required MP4 mode passed and rejected the built-in fallback. MinGW-w64 compiled the Media Foundation codecs and linked an x64 executable with the expected Windows imports. No Windows runtime execution.",
+      "note": "Physical ARM64 Android API 35 and macOS passed H.264 + AAC recording, replay and playback sync tests. Android platform probe uses API 26 linkage. Windows Media Foundation and full game device runs are still pending. See the device report for the exact scope. Windows x64 cross-link passed. Device run still pending. Mac required MP4 mode passed and rejected the built-in fallback. MinGW-w64 compiled the Media Foundation codecs and linked an x64 executable with the expected Windows imports. No Windows runtime execution. The new Windows x64 cross-build compiled all five translation units and verified the Media Foundation imports. Runtime checks are still required.",
       "evidence": [
         "docs/evidence/reel-5-arm-metal.json",
         "docs/evidence/reel-5-interop.json",
         "docs/evidence/reel-5-metal-demo.json",
         "docs/evidence/reel-5-native-arm.json",
         "docs/evidence/reel-android-sync.json",
-        "docs/evidence/reel-strict-mp4.json"
+        "docs/evidence/reel-strict-mp4.json",
+        "docs/evidence/reel-metal-ecb4a5db.json",
+        "docs/evidence/reel-metal-ecb4a5db.log.txt",
+        "docs/evidence/reel-mingw-ecb4a5db.json",
+        "docs/evidence/reel-mingw-ecb4a5db.log.txt"
       ]
     },
     "dependencies": {
@@ -300,7 +314,7 @@
     },
     "tests": {
       "status": "not_run",
-      "note": "Mac arm64 core, player and strict H.264/AAC clip and replay checks passed. The earlier 29–30 of 45 game-clock result was repaired in 8886780e17. Verified 45/45 frames and 31 replay frames on both Metal drawable paths, moving video textures, mix and full-screen intro with the cached integration client. Earlier Linux and Android results retain their original scope. Full matrix including Windows playback remains open. Mac FFmpeg interoperability passed for MOV and MP4, including 275 identical frames across 11 H.264 and HEVC clips. A private arm64 client repeated both Metal paths with 45/45 pictures. Camera and Windows runtime coverage remains separate.",
+      "note": "Mac arm64 core, player and strict H.264/AAC clip and replay checks passed. The earlier 29–30 of 45 game-clock result was repaired in 8886780e17. Verified 45/45 frames and 31 replay frames on both Metal drawable paths, moving video textures, mix and full-screen intro with the cached integration client. Earlier Linux and Android results retain their original scope. Full matrix including Windows playback remains open. Mac FFmpeg interoperability passed for MOV and MP4, including 275 identical frames across 11 H.264 and HEVC clips. A private arm64 client repeated both Metal paths with 45/45 pictures. Camera and Windows runtime coverage remains separate. On ecb4a5db the rebuilt Mac arm64 Release tests passed core, playback, clip, MP4 and configuration checks. All 275 decoded frames across 11 H.264 and HEVC fixtures matched. Both Metal drawable modes passed clip operations and the two-screen demo passed. No live camera used.",
       "evidence": [
         "docs/evidence/reel-5-arm-metal.json",
         "docs/evidence/reel-5-interop.json",
@@ -315,7 +329,13 @@
         "docs/evidence/reel-video-v4a-linux.json",
         "docs/evidence/reel-video-v4b-linux.json",
         "docs/evidence/reel-video-v5-merged-linux.json",
-        "docs/evidence/reel-strict-mp4.json"
+        "docs/evidence/reel-strict-mp4.json",
+        "docs/evidence/reel-interop-ecb4a5db.json",
+        "docs/evidence/reel-interop-ecb4a5db.log.txt",
+        "docs/evidence/reel-metal-ecb4a5db.json",
+        "docs/evidence/reel-metal-ecb4a5db.log.txt",
+        "docs/evidence/reel-mingw-ecb4a5db.json",
+        "docs/evidence/reel-mingw-ecb4a5db.log.txt"
       ]
     },
     "handoff": {
@@ -367,7 +387,8 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/reel-5-arm-metal.json",
-    "docs/evidence/reel-5-interop.json"
+    "docs/evidence/reel-interop-ecb4a5db.json",
+    "docs/evidence/reel-metal-ecb4a5db.json",
+    "docs/evidence/reel-mingw-ecb4a5db.json"
   ]
 }

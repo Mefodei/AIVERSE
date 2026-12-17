@@ -1,0 +1,11 @@
+{
+  "sha": "ecb4a5dbe94ecca971ad4469ede161d815990968",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_ENGINE_DIR=\"$PWD\" AIVERSE_NO_FOCUS=1 AIVERSE_BACKGROUND=1 AIVERSE_AUDIO=null PYTHONDONTWRITEBYTECODE=1\ngit diff --quiet 26c351b2 HEAD -- engine apps/client apps/editor/core/VideoOps.cpp tests/video demos/video-screen CMakeLists.txt\nmkdir -p \"$W/home\" \"$W/reel\"\ncmake --build \"$B\" --target aiverse_video_core_test aiverse_video_player_test aiverse_video_clip_test aiverse_video_codec_config_test -j 4 >\"$W/build.log\" 2>&1\nexport HOME=\"$W/home\" CFFIXED_USER_HOME=\"$W/home\"\n(\ncd \"$W/reel\"\n\"$B/aiverse_video_core_test\"\n\"$B/aiverse_video_player_test\"\n\"$B/aiverse_video_clip_test\" --require-mp4\n\"$B/aiverse_video_codec_config_test\"\n) >\"$W/native.log\" 2>&1\ngrep -E '^(REEL |video_|  (sync:|platform|replay)|.*all checks)' \"$W/native.log\"\npython3.12 -B tests/video/video_ffmpeg_interop.py \"$B/aiverse_video_core_test\" >\"$W/ffmpeg.log\" 2>&1\npython3.12 -B tests/video/video_codec_interop.py \"$B/aiverse_video_codec_config_test\" >\"$W/codec.log\" 2>&1\ngrep -hE '^(REEL |video_|  (sync:|platform|replay|h264|hevc|ffmjpeg|rotated))' \"$W/ffmpeg.log\" \"$W/codec.log\"\npython3.12 -B tools/site/build.py check >\"$W/site.log\" 2>&1\necho 'PASS site check'\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/reel-interop-ecb4a5db.log.txt",
+  "sha256": "4804d196cd6d48789219f0eaa29f8ff1692c77097b05600eba02b74674b26109"
+}

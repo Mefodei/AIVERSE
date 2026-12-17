@@ -1,0 +1,11 @@
+{
+  "sha": "ecb4a5dbe94ecca971ad4469ede161d815990968",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\"\nR=\"$W\"\nx86_64-w64-mingw32-g++ -dumpmachine\nx86_64-w64-mingw32-g++ -dumpfullversion\nfor f in windows/VideoCodecWindows windows/VideoEncoderWindows CodecConfig VideoCodec Mp4; do\n x86_64-w64-mingw32-g++ -std=c++20 -DAIVERSE_VIDEO_WINDOWS=1 -I. -Ilibraries/include -c \"engine/video/$f.cpp\" -o \"$R/${f##*/}.obj\" >\"$W/${f##*/}.log\" 2>&1\n echo \"Compiled $f\"\ndone\nprintf '%s\\n' '#include \"engine/video/VideoCodecPlatform.h\"' 'int main(){using namespace aiverse::video; Track t{};return windowsVideoDecoder(t)||windowsAudioDecoder(t)||windowsVideoEncoder(Codec{})||windowsAudioEncoder(Codec{});}' > \"$R/link-mf.cpp\"\nx86_64-w64-mingw32-g++ -std=c++20 -DAIVERSE_VIDEO_WINDOWS=1 -I. \"$R/link-mf.cpp\" \"$R\"/{VideoCodecWindows,VideoEncoderWindows,CodecConfig,VideoCodec,Mp4}.obj -lmfplat -lmfuuid -lole32 -o \"$R/check-mf.exe\" >\"$W/link.log\" 2>&1\nfile -b \"$R/check-mf.exe\"\necho \"Media Foundation linked for Windows x64, no Windows runtime execution\"\nx86_64-w64-mingw32-objdump -p \"$R/check-mf.exe\" > \"$R/mf-imports\"\nfor symbol in MFPlat.DLL MFCreateMediaType MFStartup MFTEnumEx ole32.dll; do grep -F \"$symbol\" \"$R/mf-imports\"; done\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/reel-mingw-ecb4a5db.log.txt",
+  "sha256": "615fb580fc9b85f436b53d56a5e73de565e3bd8a6c03f4edb2dbd769954b35e6"
+}
