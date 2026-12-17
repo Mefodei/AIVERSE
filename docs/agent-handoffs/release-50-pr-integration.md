@@ -862,3 +862,17 @@ original split was traced at e2a1191a and the subsequent snow changes
 were checked with the forest test. Both generated targets list all
 seven source files once. Strict ECS, layers and the selection pass
 manifest passed. Retain the distinct platform checks for the release.
+
+### Snapshot Diff system file selection
+
+Stage 187c4dc32690fa268a37119072ea3516f7105517 updates the Snapshot
+Diff row in docs/studio-html5-parity.md and adds the
+docs/evidence/studio-snapshot-gtk-4d1b7505 report and log.
+The offline Linux ARM64 packaged host used a private Xvfb desktop and
+a disposable copy of Road Circuit. Native GTK cancel retained the
+project path, and opening a separate JSON file changed one name.
+Swap reversed the result. Both input byte sequences were unchanged.
+Mac WKWebView opened its real sheet but the helper could not select
+the item in NSRemoteView. The sheet returned cancellation. Mac selection
+and Windows interaction remain separate checks. No system-wide input
+was used on the host. Next verify native selection on those platforms.
