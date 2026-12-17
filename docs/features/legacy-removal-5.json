@@ -3,6 +3,8 @@
   "id": "legacy-removal-5",
   "owner": "build",
   "changed_paths": [
+    "tools/layers/engine_tiers.json",
+    "docs/architecture-layers.md",
     "tests/studio_plugins/lua_inspector_workflow.py",
     "apps/studio-native/StudioSession.h",
     "apps/studio-native/StudioLuaInspector.h",
