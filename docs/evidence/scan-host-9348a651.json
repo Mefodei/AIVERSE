@@ -1,0 +1,11 @@
+{
+  "sha": "9348a651ef05037ec7ad2832c75f9988e1a53091",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\" PYTHONDONTWRITEBYTECODE=1\ngit diff --quiet 26c351b2 HEAD -- apps/studio-native/mac apps/studio-native/StudioSession.cpp apps/studio-native/StudioTools.h apps/studio-web apps/editor/core engine libraries\ndiff -qr \"$WEB10/dist\" \"$QAAPP/Contents/Resources/studio-web\"\nditto \"$QAAPP\" \"$W/ScanCheck.app\"\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,subprocess,hashlib,shlex\nd=Path(os.environ['W'])\nb=Path(os.environ['B'])/'apps/studio-native'\nsrc=Path('apps/studio-native/mac/Main.mm')\ns=src.read_text()\na=(Path(os.environ['H19'])/'observe.inc').read_bytes()\nassert hashlib.sha256(a).hexdigest()=='c360a6a69daa311ea3772496d889159b3c3d20bf0902ec770d2b88a4ab28f133'\ncfg='WKWebViewConfiguration* cfg=[[WKWebViewConfiguration alloc] init];'\nready='core_->webReady(); }'\nassert s.count(cfg)==s.count(ready)==1\n(d/'Main.mm').write_text(s.replace(ready,ready+'\\n'+a.decode()).replace(cfg,cfg+'cfg.websiteDataStore=WKWebsiteDataStore.nonPersistentDataStore;'))\nt=b/'CMakeFiles/aiverse_studio.dir'\nflags=dict(line.split(' = ',1) for line in (t/'flags.make').read_text().splitlines() if ' = ' in line)\nargs=['clang++','-I'+str(src.parent.resolve())]\nfor key in ['OBJCXX_DEFINES','OBJCXX_INCLUDES','OBJCXX_FLAGS']:args.extend(shlex.split(flags[key]))\nwith (d/'compile.log').open('wb') as log:\n subprocess.run(args+['-fobjc-arc','-c',d/'Main.mm','-o',d/'Main.o'],cwd=b,stdout=log,stderr=subprocess.STDOUT,check=True)\nargs=shlex.split((t/'link.txt').read_text())\nmain,=[v for v in args if v.endswith('/Main.mm.o')]\nargs[args.index(main)]=d/'Main.o'\nexe=d/'ScanCheck.app/Contents/MacOS/AiverseStudioHTML5'\nargs[args.index('-o')+1]=exe\nwith (d/'link.log').open('wb') as log:subprocess.run(args,cwd=b,stdout=log,stderr=subprocess.STDOUT,check=True)\nprint('Test-only Studio host with WKWebView observer and ephemeral storage',hashlib.sha256(exe.read_bytes()).hexdigest())\nPY\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/scan-host-9348a651.log.txt",
+  "sha256": "e41e46fe4eaaa5f83106fd21126fcc86091370e7d889fdd51a3972db42b71713"
+}

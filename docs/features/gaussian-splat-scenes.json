@@ -137,7 +137,13 @@
     "docs/evidence/scan-ambient-3310b087/moved-original.png",
     "docs/evidence/scan-ambient-3310b087/moved-probe.png",
     "docs/evidence/scan-ambient-3310b087/original.png",
-    "docs/evidence/scan-ambient-3310b087/probe.png"
+    "docs/evidence/scan-ambient-3310b087/probe.png",
+    "docs/evidence/scan-host-9348a651.json",
+    "docs/evidence/scan-host-9348a651.log.txt",
+    "docs/evidence/scan-webview-9348a651.json",
+    "docs/evidence/scan-webview-9348a651.log.txt",
+    "docs/evidence/scan-ambient-9348a651.json",
+    "docs/evidence/scan-ambient-9348a651.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -282,7 +288,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "The G6e Mac run passed four CTests, the Metal fixture and garden, MCP, CLI, native Studio and TypeScript/Vite. Platform and visual acceptance remain separate. The initial missing catalog row and earlier reports are preserved as history. On 3310b087 the MCP-generated garden probe changed 593 soldier pixels by more than two RGB levels on at least one channel. Moving the soldier moved the effect to 571 pixels at a disjoint location. Both original image pairs repeated byte for byte.",
+      "note": "The G6e Mac run passed four CTests, the Metal fixture and garden, MCP, CLI, native Studio and TypeScript/Vite. Platform and visual acceptance remain separate. The initial missing catalog row and earlier reports are preserved as history. On 3310b087 the MCP-generated garden probe changed 593 soldier pixels by more than two RGB levels on at least one channel. Moving the soldier moved the effect to 571 pixels at a disjoint location. Both original image pairs repeated byte for byte. The 9348a651 rerun compared all four committed PNGs to new game frames pixel for pixel. Studio saved and reopened both documents and verified the hierarchy after undo and redo.",
       "evidence": [
         "docs/evidence/gaussian-splat-scenes-g6h.json",
         "docs/evidence/gaussian-splat-scenes-g6g-final.json",
@@ -325,7 +331,13 @@
         "docs/evidence/scan-ambient-3310b087/moved-original.png",
         "docs/evidence/scan-ambient-3310b087/moved-probe.png",
         "docs/evidence/scan-ambient-3310b087/original.png",
-        "docs/evidence/scan-ambient-3310b087/probe.png"
+        "docs/evidence/scan-ambient-3310b087/probe.png",
+        "docs/evidence/scan-host-9348a651.json",
+        "docs/evidence/scan-host-9348a651.log.txt",
+        "docs/evidence/scan-webview-9348a651.json",
+        "docs/evidence/scan-webview-9348a651.log.txt",
+        "docs/evidence/scan-ambient-9348a651.json",
+        "docs/evidence/scan-ambient-9348a651.log.txt"
       ]
     },
     "handoff": {
@@ -377,8 +389,8 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/scan-host-026f142a.json",
-    "docs/evidence/scan-webview-026f142a.json",
-    "docs/evidence/scan-ambient-3310b087.json"
+    "docs/evidence/scan-host-9348a651.json",
+    "docs/evidence/scan-webview-9348a651.json",
+    "docs/evidence/scan-ambient-9348a651.json"
   ]
 }

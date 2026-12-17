@@ -1,0 +1,15 @@
+Probe SHA256 5f5687a558234f99cb71f0e665e35dad44b65f3f2a0d23eced7b4082af56c775
+lit1 acf946ade9156154ec50629c19cde2f3f37f9d91689583f7aaf2d45bc90edc85
+unlit1 8633ec56dcbb3fc18b0fb467af67aa3f3f474ab0434ee693822ee050e840ffe2
+unlitmoved1 f688f10d5d0b0cd90e3408fb018ca5fcfda4063dddb92ef93c022e612cc21dfa
+litmoved1 6d7b5c7785d4756b0a88fba320fefc6d7410c0c7f2ce54c98e1ce60068d15443
+unlit2 8633ec56dcbb3fc18b0fb467af67aa3f3f474ab0434ee693822ee050e840ffe2
+lit2 acf946ade9156154ec50629c19cde2f3f37f9d91689583f7aaf2d45bc90edc85
+lit unlit bounds (532, 278, 562, 311) pixels above 2 593 peak 165
+litmoved unlitmoved bounds (421, 255, 448, 287) pixels above 2 571 peak 163
+lit litmoved bounds (94, 255, 564, 474) pixels above 2 1698 peak 192
+Probe-dependent pixels on soldier mask 593
+Committed fixture pixels match probe
+Committed fixture pixels match original
+Committed fixture pixels match moved-probe
+Committed fixture pixels match moved-original
