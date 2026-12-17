@@ -78,7 +78,7 @@
         "docs/agent-handoffs/nav-raycast-corner-exit-initial.md",
         "docs/evidence/mac-tools-lua-gl-619.json",
         "docs/evidence/linux-web-regressions-619.json",
-        "docs/evidence/release50-noise-619-mac-1217.json"
+        "docs/evidence/r50-noise-619-mac-1217.json"
       ]
     },
     "dependencies": {
@@ -105,7 +105,7 @@
         "docs/agent-handoffs/nav-raycast-corner-exit-initial.md",
         "docs/evidence/mac-tools-lua-gl-619.json",
         "docs/evidence/linux-web-regressions-619.json",
-        "docs/evidence/release50-noise-619-mac-1217.json"
+        "docs/evidence/r50-noise-619-mac-1217.json"
       ]
     },
     "handoff": {
@@ -136,6 +136,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/release50-noise-619-mac-1217.json"
+    "docs/evidence/r50-noise-619-mac-1217.json"
   ]
 }

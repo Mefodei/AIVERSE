@@ -1,0 +1,36 @@
+Verified source base 4eb594bf5ff519863ee5a28bf2237303830ee5f2 docs and unrelated native_system test delta f37fff2d97979151ada188b9cc63c30e7b4fcc73
+Current inputs rt_scene_contract
+Current inputs lumaweave_hybrid_ao_gpu_layout
+Current inputs render_cpu_device
+Current inputs rt_deform_visibility_caster
+Current inputs selection_outline_metal
+Current inputs selection_window_metal
+Current inputs additive_blend_frame
+PASS ten current Renderer3D passes, Metal and platform objects
+PASS Renderer3D.h public declaration comparison to cd91855d00
+Verified source base 4eb594bf5ff519863ee5a28bf2237303830ee5f2 docs and unrelated native_system test delta f37fff2d97979151ada188b9cc63c30e7b4fcc73
+1: packing/validation: 21 checks
+1: deforming: distance rate refits 9 over 8 changed frames (near 8 + far 1)
+1: rt_scene_contract: 144 checks, 0 failures
+1/7 Test #1: rt_scene_contract ................   Passed    0.54 sec
+2/7 Test #2: lumaweave_hybrid_ao_gpu_layout ...   Passed    1.57 sec
+3/7 Test #3: render_cpu_device ................   Passed    1.23 sec
+4/7 Test #4: rt_deform_visibility_caster ......   Passed    1.53 sec
+5: Metal RGBA8 96x96: 6 frames, 400 edge pixels, depth unchanged, occlusion and repeat OK
+5: Metal RGBA16F 128x128: 6 frames, 528 edge pixels, depth unchanged, occlusion and repeat OK
+5/7 Test #5: selection_outline_metal ..........   Passed    2.70 sec
+6: Metal moving skinned pixels 28819
+6: Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278
+6/7 Test #6: selection_window_metal ...........   Passed    4.36 sec
+7/7 Test #7: additive_blend_frame .............   Passed    5.98 sec
+PASS all seven registered cases, 0 skips
+PASS original five cases on repeat, 0 skips
+Verified source base 4eb594bf5ff519863ee5a28bf2237303830ee5f2 docs and unrelated native_system test delta f37fff2d97979151ada188b9cc63c30e7b4fcc73
+PASS focused renderbench translation unit
+Verified source base 4eb594bf5ff519863ee5a28bf2237303830ee5f2 docs and unrelated native_system test delta f37fff2d97979151ada188b9cc63c30e7b4fcc73
+PASS focused renderbench against current client runtime
+Verified source base 4eb594bf5ff519863ee5a28bf2237303830ee5f2 docs and unrelated native_system test delta f37fff2d97979151ada188b9cc63c30e7b4fcc73
+off complete True RT None hybrid None temporal None instances None BLAS cached None sha256 f2bcadef83c0e9cbd9dc0bcce6c22cf11f677d62efbc1375665a61807bbd94e4
+ssr complete True RT None hybrid None temporal None instances None BLAS cached None sha256 123b1d7b6926b3ab22014edb697d417a502bc06b7a3da6a105dbb80eea3c192b
+hybrid complete True RT True hybrid True temporal True instances 6 BLAS cached 6 sha256 c8c8f29aeb05869f8d8c1be8c939aeb16051bec73ef78acc230ea32b1e47d0f2
+full complete True RT True hybrid False temporal True instances 6 BLAS cached 6 sha256 599e7aa62ae3516756fe80906214bb1733e656bb0d5a7cc29e718c1c7956fcca

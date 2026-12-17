@@ -1,0 +1,60 @@
+Debug x86_64 on 4eb594bf5ff519863ee5a28bf2237303830ee5f2 with unrelated native_system test and documentation delta
+Original comparison executables match previous report digests
+Verified copy aiverse_tests 2b54048d3702253d91053c88d63a9f424ff81e5d688faebaea053a5eb73503d7
+Verified copy aiverse_selection_window_metal 62b8569a69cdccd7004d32bdecabe220dfb589b76ed312799d814f2e5594087d
+Verified copy aiverse_selection_outline_metal 8d5874598d0861a86aed3552bb2fddac23bc0ee81d52ad3347853cf31a6f324a
+Verified copy aiverse_additive_blend_frame 7da474de8e2b726a1b3f330bdb4d2dcaac1b83ed531e48f9b502ed37ad358000
+Verified copy aiverse_sun_vsm_renderer_casters_metal c04c41d5f5cb7e71e0da3974e75eef976fee4bafca2f59aeca235bd637a2b5f6
+Verified copy aiverse_markup_opaque_metal 627d38dd2812da4a41dec42e1e99cbd2a52485fc4e385f60e2399c05767741bf
+Verified copy aiverse_deferred_loading_tests 4399055b7b447eb75b6f0c568dfbe93c539995dd8760b9ff9d69a371acb859d2
+Verified copy aiverse_rt_deform_visibility_caster_test 1291e4d073961b4242679873ec52af643260badb6854c69580ed6be77ff4c9a5
+PASS 69 strong public text symbols aiverse_runtime
+PASS 69 strong public text symbols aiverse_tests
+Validated all implementation regions in the original 8060 lines, including unchanged methods, packers, shader setup, certificates, and STRATA request layout. Public Renderer3D.h unchanged.
+aiverse_runtime CMake generated each of seven model source inputs once
+aiverse_tests CMake generated each of seven model source inputs once
+before Metal RGBA8 96x96: 6 frames, 400 edge pixels, depth unchanged, occlusion and repeat OK
+before Metal RGBA16F 128x128: 6 frames, 528 edge pixels, depth unchanged, occlusion and repeat OK
+before Metal moving skinned pixels 28819
+before Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278
+after Metal RGBA8 96x96: 6 frames, 400 edge pixels, depth unchanged, occlusion and repeat OK
+after Metal RGBA16F 128x128: 6 frames, 528 edge pixels, depth unchanged, occlusion and repeat OK
+after Metal moving skinned pixels 28819
+after Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278
+persistent Metal moving skinned pixels 28819
+persistent Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278
+Byte-matched .raw 1622016 cd1b2390b357e08efec0dc4a14cbceca5ad00f495b73ea676213da674e44d3db
+Byte-matched 0.png 2458493 f4992c5f65a40c6d5ae3337d0284afcb236fa0a4123f7ade06ad6d03a0a42003
+Byte-matched 1.png 2458493 00796f2964e4b2e77bc0448249723a7f7436bc479e628c0045bb6bcb6d00720c
+Byte-matched 2.png 2458493 3bd40a1ee2f65798d8310a1c18094cc90a44a46b04ebf588bd76f4ce1ff8d65d
+Byte-matched 3.png 2458493 9a2db204c8ef46f052ee89d3bb191811172581cb6be386f591ca913adc39473d
+Byte-matched .velocity 4915200 8697f0d5e671c6b8adb5387d6a46e24300c85d0787798ff83b8d3db7089e620d
+[ OK ] model_shadow_batches_preserve_visible_geometry
+24 checks, 0 failed
+[ OK ] model_shadow_batches_material_overrides
+8 checks, 0 failed
+[ OK ] model_material_additive_policy
+7 checks, 0 failed
+[ OK ] view_entity_parent_frames
+128 checks, 0 failed
+[ OK ] structure_upgrade_appearance_projects_only_active_production
+6 checks, 0 failed
+PASS ecs_only_engine: zero findings
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+compute_twin_catalog: OK, 252 algorithms (62 bit-exact, 59 tolerance/conservative, 131 exempt), 40 support headers
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+ 1/11 Test  #1: selection_window_metal ...........   Passed    0.81 sec
+ 2/11 Test  #2: selection_outline_metal ..........   Passed    0.36 sec
+ 3/11 Test  #3: additive_blend_frame .............   Passed    1.96 sec
+ 4/11 Test  #4: sun_vsm_renderer_casters_metal ...   Passed  153.29 sec
+ 5/11 Test  #5: rt_deform_visibility_caster ......   Passed    1.45 sec
+ 6/11 Test  #6: markup_opaque_metal ..............   Passed    4.88 sec
+ 7/11 Test  #7: aiverse_deferred_loading_tests ...   Passed    5.56 sec
+ 8/11 Test  #8: rt_scene_contract ................   Passed    0.19 sec
+ 9/11 Test  #9: lumaweave_hybrid_ao_gpu_layout ...   Passed    1.28 sec
+10/11 Test #10: model_batching_policy ............   Passed    1.05 sec
+11/11 Test #11: gpu_icb_material_contract ........   Passed    0.34 sec
+100% tests passed, 0 tests failed out of 11
+Total Test time (real) = 171.19 sec

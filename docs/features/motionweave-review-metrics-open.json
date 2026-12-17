@@ -75,7 +75,7 @@
       "evidence": [
         "docs/agent-handoffs/motionweave-review-metrics-open-initial.md",
         "docs/evidence/motion-metrics-mac-619.json",
-        "docs/evidence/release50-noise-619-mac-1217.json"
+        "docs/evidence/r50-noise-619-mac-1217.json"
       ]
     },
     "dependencies": {
@@ -101,7 +101,7 @@
       "evidence": [
         "docs/agent-handoffs/motionweave-review-metrics-open-initial.md",
         "docs/evidence/motion-metrics-mac-619.json",
-        "docs/evidence/release50-noise-619-mac-1217.json"
+        "docs/evidence/r50-noise-619-mac-1217.json"
       ]
     },
     "handoff": {
@@ -132,6 +132,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/release50-noise-619-mac-1217.json"
+    "docs/evidence/r50-noise-619-mac-1217.json"
   ]
 }

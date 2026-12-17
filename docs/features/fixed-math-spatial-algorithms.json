@@ -143,7 +143,7 @@
       "note": "Current arm64 -O3 measurements cover 2D and 3D periodic and nonperiodic Value Noise, both layouts and error policies at 17, 1024 and 65536 points, seven trials per available backend. The report retains ns/sample and checksums. No general speedup is inferred.",
       "evidence": [
         "docs/evidence/pr124-shared-algorithms-13c013c7.log.txt",
-        "docs/evidence/release50-noise-619-mac-1217.json"
+        "docs/evidence/r50-noise-619-mac-1217.json"
       ]
     },
     "platforms": {
@@ -151,7 +151,7 @@
       "note": "Mac x86_64 library_noise regression and Apple Silicon native arm64 test plus benchmark. SSE2 and AVX2 are unavailable in the arm64 benchmark.",
       "evidence": [
         "docs/evidence/pr124-shared-algorithms-13c013c7.log.txt",
-        "docs/evidence/release50-noise-619-mac-1217.json"
+        "docs/evidence/r50-noise-619-mac-1217.json"
       ]
     },
     "dependencies": {
@@ -181,7 +181,7 @@
       "evidence": [
         "docs/evidence/pr124-shared-algorithms-13c013c7.log.txt",
         "docs/evidence/pr124-world-processes-48352ee2.json",
-        "docs/evidence/release50-noise-619-mac-1217.json"
+        "docs/evidence/r50-noise-619-mac-1217.json"
       ]
     },
     "handoff": {
@@ -202,6 +202,6 @@
     }
   },
   "test_reports": [
-    "docs/evidence/release50-noise-619-mac-1217.json"
+    "docs/evidence/r50-noise-619-mac-1217.json"
   ]
 }

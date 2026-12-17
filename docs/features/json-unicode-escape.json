@@ -79,7 +79,7 @@
         "docs/agent-handoffs/json-unicode-escape-initial.md",
         "docs/evidence/host-builds-619.json",
         "docs/evidence/focused-mac-619.json",
-        "docs/evidence/release50-noise-619-mac-1217.json"
+        "docs/evidence/r50-noise-619-mac-1217.json"
       ]
     },
     "dependencies": {
@@ -106,7 +106,7 @@
         "docs/agent-handoffs/json-unicode-escape-initial.md",
         "docs/evidence/host-builds-619.json",
         "docs/evidence/focused-mac-619.json",
-        "docs/evidence/release50-noise-619-mac-1217.json"
+        "docs/evidence/r50-noise-619-mac-1217.json"
       ]
     },
     "handoff": {
@@ -137,6 +137,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/release50-noise-619-mac-1217.json"
+    "docs/evidence/r50-noise-619-mac-1217.json"
   ]
 }
