@@ -931,3 +931,19 @@ passes only. It does not establish a Windows fix. The first local ARM64
 suite staged an empty configured application skeleton, so bundle validation
 failed. Next verify the real Studio bundle, complete the merged Mac gate,
 then test the correction and hosted interactions on main.
+
+### ARM64 Studio and Lua cross-load after the recovery fix
+
+Stage `dc1831acb78af8d24326c432d7d569b1353e8c89` updated
+docs/features/{api-version-policy,legacy-removal-5,project-migrate-5,
+ecs-only-migration,ecs-appearance-history,native-lua-api-v2,ui-debugger-on-demand}.json.
+The docs/evidence pairs studio-migrate-928f408a, studio-packaged-928f408a,
+studio-arm64-928f408a and release50-ecs-lua-3ade7260 record the runs.
+The initial empty CMake .app and a missing headless control in the Studio
+build were setup failures. Retested using the actual packaged app, the
+rebuilt Release session target and the verified ARM64 headless control.
+All 73 Studio CTests passed. The two architectures matched Lua saves,
+cross-loads, all three control logs and replay over 9221 ticks.
+Strict checks on the seven manifests reported 12 findings including
+four obsolete full Mac reports. Replace those only after the new run.
+Windows hosted Studio, physical Vulkan and UI debugger coverage remain open.
