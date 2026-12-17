@@ -1,0 +1,6 @@
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS native GTK file dialog cancel
+PASS native GTK file dialog open
+PASS Snapshot Diff read external JSON, one changed name, swap, unchanged files
