@@ -215,7 +215,16 @@ class StudioReferencePinZoomTests(unittest.TestCase):
         self.assertIn('!fs::is_regular_file(file,ec)||ec',resolver)
         self.assertIn('render::loadModel(path,read)',scene)
         self.assertIn('render::uploadModel(*device_,*model,true)',scene)
-        self.assertIn('syncDocumentModels(doc,projectPath,rules,proxies_)',scene)
+        # Preload has no hierarchy frame. Drawing must sync its own proxies before
+        # rebuilding the draw list, including hierarchy models on planar maps.
+        preload, frame = scene.split('void StudioScene::frame(', 1)
+        preload = preload.split('void StudioScene::preloadSceneModels(', 1)[1]
+        self.assertIn('syncDocumentModels(doc,projectPath,rules,proxies_);', ''.join(preload.split()))
+        frame = ''.join(frame.split())
+        sync = 'syncDocumentModels(doc,projectPath,rules,proxies_,!planetaryChart&&!fpsProject&&!map.worldSpace);'
+        self.assertLess(frame.index('proxies_=studioDocumentProxies(doc,fpsProject,levelHeight);'), frame.index(sync))
+        self.assertLess(frame.index(sync), frame.index('rebuildProxyDraws(doc);'))
+        self.assertIn('return studioPickSceneSurfaces(instances,proxies,origin,direction);', scene)
         self.assertIn('studioPickSceneSurfaces(modelInstances_,proxies,origin,direction)',scene)
         self.assertIn('renderer_.drawModel(draw)',scene)
         self.assertIn('draw.world=instance.world',scene)
