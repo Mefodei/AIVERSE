@@ -703,3 +703,27 @@ has separate native timing evidence up to 10000 rows. Published English
 and Russian entries each reference the verified pair of Studio frames.
 The strict gate left only platforms open on both records. Collect the
 Linux and Windows action results before reviewing ImGui retirement.
+
+### Native panel workflows 0dc1c4beb080334a9e9ad3b03ca7086730f7b693
+
+See docs/features/studio-window-scroll.json, studio-hierarchy-groups-50.json
+and studio-effects-modules-50.json. Report pairs in docs/evidence/ use
+studio-gtk-387a4d7c, studio-effects-gtk-387a4d7c, studio-panels-mac-8a362575
+and studio-geometry-8a362575. The Linux runner built the main archive with
+GCC 13.5.0 on ARM64. Three parallel compilers exhausted memory. A single
+worker completed the build. The first run failed batch two waiting for
+Shader Graph Validate. The isolated action, diagnostic group, two unchanged
+group repeats and the full clean-profile retry passed. Cause of that first
+timeout remains unknown. The final Linux run completed all 20 cases and
+the Vulkan preview test on Lavapipe. The seven effect forms passed in a
+separate test with an isolated plugin and a disposable project.
+
+The Mac walk recorded 52 route captures with 47 distinct panel targets.
+The selected tab and positive visible area were checked for every route.
+Hierarchy was already visible alongside Generate. Two FX names map to the
+same target. This checks activation, not keyboard focus or full parity.
+The separate action run covered Rules, Lua and three panel groups. The
+private frames stay outside the repository. Reports contain digests only.
+Both native hosts kept the outer document at viewport size while Project
+scrolled. All three strict manifests now require platform results only.
+Next verify the Windows interaction logs and the remaining acceptance rows.
