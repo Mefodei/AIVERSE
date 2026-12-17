@@ -1,0 +1,11 @@
+{
+  "sha": "a90879f01a1e229405fb0a63c777d9c8afe00d63",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_AGENT_LINK_DIR=\"$W/link\" AIVERSE_NO_FOCUS=1 AIVERSE_AUDIO=off PYTHONDONTWRITEBYTECODE=1\nmkdir \"$W/link\"\ngrep -q '^AIVERSE_GAME_WITH_USER_SCRIPTS:BOOL=ON' \"$C/CMakeCache.txt\"\ngrep -q '^CMAKE_BUILD_TYPE:STRING=Debug' \"$C/CMakeCache.txt\"\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport hashlib,json,os,subprocess,xml.etree.ElementTree as ET\narchive=Path('docs/evidence/markup-native-modes-50.log.txt')\nassert hashlib.sha256(archive.read_bytes()).hexdigest()==json.load(open('docs/evidence/markup-native-modes-50.json'))['sha256']\nline,=(s for s in archive.read_text().splitlines() if s.startswith('CTest passed 35 '))\nexpected=set(line.split()[3:]);assert len(expected)==35\nw=Path(os.environ['W'])\nfor n,cases in [('all',expected),('lua',{'markup_causes','markup_causes_game'}),('watch',{'markup_causes'})]:\n xml=w/(n+'.xml')\n with (w/(n+'.log')).open('wb') as out:\n  subprocess.run(['ctest','--test-dir',os.environ['C'],'-j1','-V','--output-junit',xml,'--no-tests=error','-R','^('+'|'.join(sorted(cases))+')$'],stdout=out,stderr=out,check=True)\n root=ET.parse(xml).getroot()\n assert len(list(root.iter('testcase')))==len(cases)\n for name in sorted(cases):\n  row,=(t for t in root.iter('testcase') if t.get('name')==name)\n  assert row.get('status')=='run' and all(row.find(k) is None for k in ('skipped','failure','error')),name\n  if name=='markup_causes_game':\n   assert 'Both Lua stores flushed before checksum. Replay matched.' in row.findtext('system-out','')\n   print('PASS Lua stores flushed and replay matched')\n print('CTest passed',len(cases),*sorted(cases))\n print(n,'JUnit SHA256',hashlib.sha256(xml.read_bytes()).hexdigest())\nPY\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-junit-a90879f0.log.txt",
+  "sha256": "00f0b7dc989a205cf5a781aa0f709b4b87b51aa0ca020771e8e1abc9838c6c44"
+}

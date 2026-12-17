@@ -188,7 +188,13 @@
     "docs/evidence/markup5-mcp-owners.json",
     "docs/evidence/markup5-mcp-owners.log.txt",
     "docs/evidence/markup5-studio-metal.json",
-    "docs/evidence/markup5-studio-metal.log.txt"
+    "docs/evidence/markup5-studio-metal.log.txt",
+    "docs/evidence/markup-studio-a90879f0.json",
+    "docs/evidence/markup-studio-a90879f0.log.txt",
+    "docs/evidence/markup-junit-a90879f0.json",
+    "docs/evidence/markup-junit-a90879f0.log.txt",
+    "docs/evidence/markup-native-a90879f0.json",
+    "docs/evidence/markup-native-a90879f0.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -310,7 +316,7 @@
     },
     "studio": {
       "status": "not_run",
-      "note": "On 436bba4ec1 all 50 web checks and targeted native capture, frame, history, review, journal and recheck fixtures passed. In an earlier isolated Studio Debug relink WebKit exercised Scene and Game delivery, cancellation, redaction, History reopen and text-only review. Current production panel interaction, human confirmation, a real agent, fresh recheck and retention still need acceptance. The 4412f941cb capture test passed 80 checks each in Debug and NDEBUG. Interactive checks repeated on the same earlier 78c8b6609456 Studio relink. Only the four capture overlay files were confirmed identical.",
+      "note": "On 436bba4ec1 all 50 web checks and targeted native capture, frame, history, review, journal and recheck fixtures passed. In an earlier isolated Studio Debug relink WebKit exercised Scene and Game delivery, cancellation, redaction, History reopen and text-only review. Current production panel interaction, human confirmation, a real agent, fresh recheck and retention still need acceptance. The 4412f941cb capture test passed 80 checks each in Debug and NDEBUG. Interactive checks repeated on the same earlier 78c8b6609456 Studio relink. Only the four capture overlay files were confirmed identical. On a90879f01a the Debug Mac Studio WebKit fixture exercised both surfaces, pixel and text redaction, paused refresh at the same tick, restart, history and local preview without submission. No certified target was available for object selection. Release with MARKUP disabled refused refresh as designed.",
       "evidence": [
         "docs/evidence/markup/stage12ib3-standalone-history.log",
         "docs/evidence/markup/stage12ic1-agent-review.log",
@@ -330,7 +336,9 @@
         "docs/evidence/markup5-integration-436b.json",
         "docs/evidence/markup5-integration-436b.log.txt",
         "docs/evidence/markup5-studio-4412.json",
-        "docs/evidence/markup5-studio-4412.log.txt"
+        "docs/evidence/markup5-studio-4412.log.txt",
+        "docs/evidence/markup-studio-a90879f0.json",
+        "docs/evidence/markup-studio-a90879f0.log.txt"
       ]
     },
     "inspector": {
@@ -530,7 +538,11 @@
         "docs/evidence/markup5-integration-436b.json",
         "docs/evidence/markup5-integration-436b.log.txt",
         "docs/evidence/markup5-studio-4412.json",
-        "docs/evidence/markup5-studio-4412.log.txt"
+        "docs/evidence/markup5-studio-4412.log.txt",
+        "docs/evidence/markup-junit-a90879f0.json",
+        "docs/evidence/markup-junit-a90879f0.log.txt",
+        "docs/evidence/markup-native-a90879f0.json",
+        "docs/evidence/markup-native-a90879f0.log.txt"
       ]
     },
     "handoff": {
@@ -620,16 +632,13 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/markup-toolkit-modes-1217.json",
-    "docs/evidence/markup-toolkit-mcp-1217.json",
-    "docs/evidence/markup-toolkit-bridge-1217.json",
-    "docs/evidence/markup-toolkit-standalone-1217.json",
-    "docs/evidence/markup-toolkit-portable-1217.json",
-    "docs/evidence/markup-toolkit-metal-1217.json",
-    "docs/evidence/markup-toolkit-optimized-1217.json",
+    "docs/evidence/markup-studio-a90879f0.json",
+    "docs/evidence/markup-junit-a90879f0.json",
+    "docs/evidence/markup-native-a90879f0.json",
+    "docs/evidence/markup-numeric-c56ecb35.json",
+    "docs/evidence/markup-replay-c56ecb35.json",
+    "docs/evidence/markup-bridge-c56ecb35.json",
     "docs/evidence/markup-toolkit-deps-1217.json",
-    "docs/evidence/markup-studio-current-50.json",
-    "docs/evidence/markup-integration-50.json",
-    "docs/evidence/markup-native-modes-50.json"
+    "docs/evidence/markup-integration-50.json"
   ]
 }

@@ -1,0 +1,48 @@
+Acceptance helper check.js 0e5cd1cc9351c59f4f0c7d9cd66ea5f7b24dde6200cf1669ddb28852fe4e021c
+Acceptance helper run.py b1c1a611189cad91b5a24ed4bb6bdbf9df1d80c34a87b2ad814fbdaa680d608c
+Debug binary hash 2580b40ae298a3b63f9affd2c29b54044c7e56416e9fd6056c922bd617f1916c
+BOOT
+PROJECT loaded graph=true entities=3
+scene FRAME 710x460 at 1 serial 31
+scene FOCUS true events dragCancel,dragStart,dragEnd
+REFUSED scene stale drawing
+REFUSED scene incorrect lease
+scene InputFlow cancels active drag
+scene resize active=true serial=31
+REFUSED scene outside frame
+scene FOUR strokes redaction text and pixels PASS
+scene candidates=0 certified=false refs=0 refresh=false scope=false
+REFUSED scene expired preview
+scene SAVE ok
+scene CLOSED
+GAME READY epoch=3 canControl=true
+game FRAME 710x460 at 4 serial 47
+game FOCUS true events dragCancel,dragStart,dragEnd
+REFUSED game stale drawing
+REFUSED game incorrect lease
+GAME pause=true tick=4 canControl=true
+REFUSED game step while captured
+game InputFlow cancels active drag
+REFUSED game outside frame
+GAME exact scout candidates=0 unavailable=true
+REFUSED inspection without certified owner
+game FOUR strokes redaction text and pixels PASS
+game candidates=0 certified=false refs=0 refresh=true scope=true
+REFUSED game expired preview
+game SAVE ok
+GAME tick remains fixed 4
+REFUSED game pre-refresh draft
+REFUSED game pre-refresh save
+GAME SAME TICK refresh 145
+game CLOSED
+GAME pending close no stale, resumed
+GAME previous pause remains at tick 11
+GAME READY epoch=7 canControl=true
+REFUSED pre-restart epoch
+GAME restart old lease retired
+HISTORY total 2
+HISTORY after stop unchanged scene no submission
+HISTORY after stop unchanged game no submission
+A1 native agent preview redacted text only no launch
+END
+map unchanged True executable unchanged True
