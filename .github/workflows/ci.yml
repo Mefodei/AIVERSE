@@ -356,8 +356,10 @@ jobs:
           export ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME
           cmake --preset android-arm64 -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_TOOLS=OFF -DAIVERSE_BUILD_HEADLESS=OFF -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
           cmake --build build/android-arm64
+      - name: Test Maven Central retry behavior
+        run: python3 .github/scripts/test-retry-maven.py
       - name: APK (aiversebuild → Gradle)
-        run: build/host/aiversebuild --project "$AIVERSE_TEMPLATES_DIR/skirmish" --target android --out dist
+        run: python3 .github/scripts/retry-maven.py build/host/aiversebuild --project "$AIVERSE_TEMPLATES_DIR/skirmish" --target android --out dist
       - uses: actions/upload-artifact@v4
         with: { name: game-android, path: dist/android/*.apk }
       - name: Enable KVM
@@ -429,7 +431,7 @@ jobs:
           cmake -S . -B build/host -G Ninja -DCMAKE_BUILD_TYPE=Release -DAIVERSE_BUILD_CLIENT=OFF -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_TESTS=OFF -DAIVERSE_BUILD_HEADLESS=OFF
           cmake --build build/host --target aiversebuild
           python3 .github/scripts/plugins-testgame.py build/plugins-game
-          build/host/aiversebuild --project build/plugins-game --target android --out build/plugins-dist --config Debug
+          python3 .github/scripts/retry-maven.py build/host/aiversebuild --project build/plugins-game --target android --out build/plugins-dist --config Debug
           ls -la build/plugins-dist/android/*.apk
       - name: Only selected plugins get into a build
         run: python3 .github/scripts/check-plugin-isolation.py build/host/aiversebuild build/isolation

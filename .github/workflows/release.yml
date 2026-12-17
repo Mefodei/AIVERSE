@@ -186,10 +186,10 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q ninja-build
           cmake -S . -B build/host -G Ninja -DCMAKE_BUILD_TYPE=Release -DAIVERSE_BUILD_CLIENT=OFF -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_TESTS=OFF -DAIVERSE_BUILD_HEADLESS=OFF
           cmake --build build/host --target aiversebuild
-          build/host/aiversebuild --project "$GAME" --target android --out dist --portable-paths
+          python3 .github/scripts/retry-maven.py build/host/aiversebuild --project "$GAME" --target android --out dist --portable-paths
           # aiversebuild leaves its Gradle project under <out>/.temp (dist/android only gets the APK)
           GRADLE_PROJECT="dist/.temp/build/android/$EXE"
-          (cd "$GRADLE_PROJECT" && ./gradlew bundleRelease --console=plain)
+          (cd "$GRADLE_PROJECT" && python3 "$GITHUB_WORKSPACE/.github/scripts/retry-maven.py" ./gradlew bundleRelease --console=plain)
           mkdir -p out
           cp "$(find dist/android -maxdepth 1 -name "*.apk" | head -1)" "out/$NAME-android.apk"
           cp "$GRADLE_PROJECT/app/build/outputs/bundle/release/app-release.aab" "out/$NAME-android.aab"
