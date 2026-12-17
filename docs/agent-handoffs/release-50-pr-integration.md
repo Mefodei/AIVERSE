@@ -767,3 +767,13 @@ Recording added 7.628 to 7.902 ms per frame on translated Intel Debug.
 The test-only build configuration was restored. Strict readiness has
 zero stale reports and nine pending checks. Next verify a separate
 Release player and the missing interactive authoring cases.
+
+### Standalone Release baseline
+
+Stage cae39ad08e9a001a8dc04a5b7ee6c5eae6a6b99b updates
+docs/features/aiverse-markup.json and docs/evidence/markup-release-b31bb670
+(report and log). The native arm64 Release application mounted the same
+content pack. After warmup, 3240 frames averaged 8.757 ms each across
+27 complete sampling intervals. GPU samples averaged 0.640 ms. No
+shortcut events were injected. Next verify F9 and F10 exclusion at
+runtime. This sample cannot isolate recording overhead across architectures.
