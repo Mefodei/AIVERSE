@@ -808,3 +808,20 @@ translation units compiled and linked with the expected imports. There
 was no Windows execution here and no live camera. The strict gate now
 reports eleven open checks with no stale test reports. Next collect
 native platform evidence and verify the remaining authoring workflows.
+
+### Studio scan placement and inspector replay
+
+Stage f2e750740fa1d3afe6a0abcad8ed9b7923265b01 updates
+docs/features/gaussian-splat-scenes.json and docs/evidence/scan-{host,webview}-026f142a
+(report and log pairs). The older fixture failed a hit test behind the
+project migration dialog. Dismissing the tour first and choosing Later
+restored the interaction. Placement, proxy (5110 triangles), ambient
+probe, inspector, undo, redo, save and reopen passed on a private copy.
+The first image matched. The reopened frame differed by 287 pixels in
+the size label only. Its 530 KB agreed with 543013 bytes on disk.
+During undo the bridge rejected a stale hierarchy read. A follow-up
+repeated the scenario with a 3300 ms wait after save and reopen and
+verified entity:0 remained visible with no .hier__error alert both times.
+No claim of a byte-identical reopened frame or complete visual parity.
+The strict gate reports four pending checks. Next verify in-game
+lighting, streaming, hardware and web delivery separately.
