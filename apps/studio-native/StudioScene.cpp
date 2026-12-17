@@ -1019,7 +1019,7 @@ void StudioScene::clearDocumentModels() {
 
 void StudioScene::syncDocumentModels(
     const editor::MapDoc& doc,const std::string& projectPath,
-    const Json& rules,const std::vector<StudioDocumentProxy>& proxies) {
+    const Json& rules,const std::vector<StudioDocumentProxy>& proxies,bool includeHierarchy) {
     modelInstances_.clear();
     terrainTileSurface_.reset();
     instanceTeams_.clear();
@@ -1160,11 +1160,26 @@ void StudioScene::syncDocumentModels(
     // One filesystem check per unique model path per sync: hundreds of entities
     // share one file and the project may live on a slow external disk.
     std::map<std::string,std::optional<fs::file_time_type>> checkedFiles;
-    for (const auto& proxy:proxies) {
-        if (proxy.id.rfind("entity:",0)!=0) continue;
-        const int index=studioMapEntityIndex(proxy.id,doc);
-       if(index<0)continue;
-       const auto& entity=entities[size_t(index)];
+    // Append generated rows after authored ones so they cannot displace document assets.
+    // They share the exact same shape, asset, terrain and material path, but no editor proxy.
+    const size_t extra=includeHierarchy && hierarchyFrame_ && hierarchyFrame_->document.path==doc.path &&
+        hierarchyFrame_->document.revision==doc.revision && hierarchyFrame_->document.project==projectPath ? hierarchyFrame_->items.size() : 0;
+    StudioDocumentProxy marker;
+    editor::DocEntity source;
+    for(size_t i=0;i<proxies.size()+extra;++i){
+        const bool generated=i>=proxies.size();
+        if(generated){
+            const auto& row=hierarchyFrame_->items[i-proxies.size()];
+            marker.id=row.id;
+            marker.center={row.x,terrainPreviewHeight(doc.data,row.x,row.z,terrainLevelHeight_)+marker.half.y,row.z};
+            source.type=row.type;
+            source.owner=row.owner;
+        }
+        const auto& proxy=generated?marker:proxies[i];
+        if(!generated && !proxy.id.starts_with("entity:"))continue;
+        const int index=generated?-1:studioMapEntityIndex(proxy.id,doc);
+        if(!generated && index<0)continue;
+        const auto& entity=generated?source:entities[size_t(index)];
        const render::mat4* planetFrame=nullptr;
        if(planetMode_){
            if(!planetPreview_)continue;
@@ -2428,9 +2443,10 @@ std::string StudioScene::pickWithCamera(const render::Camera& view,float x,float
             (index>=0 && map.data.entities[size_t(index)].extra["components"].has("NereidWater"));
     }),proxies.end());
     // These are the exact model instances submitted by the previous frame.
-    if(hidden_.empty() && locked_.empty())return studioPickSceneSurfaces(modelInstances_,proxies,origin,direction);
+    if(sceneCacheValid_ && !hierarchyFrame_ && hidden_.empty() && locked_.empty())return studioPickSceneSurfaces(modelInstances_,proxies,origin,direction);
     std::vector<StudioModelPickInstance> instances;
-    for(const auto& instance:modelInstances_)if(!hidden_.count(instance.id)&&!locked_.count(instance.id))instances.push_back(instance);
+    for(const auto& instance:modelInstances_)
+        if(!instance.id.starts_with("preview:")&&!hidden_.count(instance.id)&&!locked_.count(instance.id))instances.push_back(instance);
     return studioPickSceneSurfaces(instances,proxies,origin,direction);
 }
 std::vector<std::string> StudioScene::idsInRect(float x0,float y0,float x1,float y1,float width,float height,
@@ -4584,7 +4600,7 @@ void StudioScene::frame(int framebufferWidth, int framebufferHeight, const edito
                 nereid_.configure(fpsProject?Json::object():editor::authoredWaterDocument(doc));
             }
             sceneCacheValid_=false; // stays invalid if the sync below throws
-            syncDocumentModels(doc,projectPath,rules,proxies_);
+            syncDocumentModels(doc,projectPath,rules,proxies_,!planetaryChart&&!fpsProject&&!map.worldSpace);
             rebuildProxyDraws(doc);
             sceneKey_=key;sceneCacheValid_=true;
             nextFileCheck_=now+std::chrono::seconds(1);

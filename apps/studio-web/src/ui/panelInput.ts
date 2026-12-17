@@ -6,9 +6,9 @@
 // Never decide actions from physical buttons or keys here.
 
 export type PanelInputSample = {cancel:boolean;buttons?:number;x?:number;y?:number;wheel?:number;seconds?:number;keys?:string[];pressure?:number};
-export type PanelInputEvent = {kind:'select'|'dragStart'|'drag'|'dragEnd'|'dragCancel'|'pan'|'zoom'|'hover'|'rotate'|'delete'|'cancel'|'undo'|'redo'|'voice';
-  // amount: zoom wheel delta; on dragStart/drag/dragEnd of a pen stroke, the pen pressure 0..1 (absent for mouse).
-  x:number;y:number;dx?:number;dy?:number;amount?:number;shift?:true;name?:string;slots?:Record<string,string>};
+// Keep the panel adapter and the native bridge on the same event contract.
+// amount is the zoom delta or, on pen drags, pressure in [0,1].
+export type PanelInputEvent = import('../types').StudioPanelInputEvent;
 // Voice (InputFlow Stage 67): the panel registers spoken commands; push-to-talk runs the OS recognizer in the native
 // host and the transcript returns only as 'voice' events resolved by InputFlow. No audio or text matching here.
 export type PanelVoiceCommand = {id:number;name:string;patterns:string[]};

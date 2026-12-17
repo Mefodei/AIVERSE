@@ -4,9 +4,17 @@
   "owner": "studio",
   "changed_paths": [
     "apps/studio-native/StudioSession.cpp",
+    "apps/studio-native/StudioPanelInput.h",
+    "apps/studio-native/StudioPanelInputHost.h",
+    "apps/studio-native/StudioHost.h",
+    "apps/studio-native/StudioScene.cpp",
+    "apps/studio-native/StudioScene.h",
+    "apps/studio-native/StudioHierarchyFrame.h",
+    "apps/studio-native/tests/StudioPanelInputTests.cpp",
     "apps/studio-native/StudioHost.cpp",
     "apps/studio-native/tests/StudioSessionTests.cpp",
     "apps/studio-web/src/types.ts",
+    "apps/studio-web/src/ui/panelInput.ts",
     "apps/studio-web/src/locale.ts",
     "apps/studio-web/src/hierarchyFilter.ts",
     "apps/studio-web/src/panels/HierarchyPanel.tsx",
@@ -25,8 +33,9 @@
   "checks": {
     "implementation": {
       "status": "pass",
-      "note": "Document groups, owner and type batch edits, menu and selection logic.",
+      "note": "Document groups, owner and type batch edits. Scoped group actions, map records and preview controls implemented. See the latest handoff for verification limits.",
       "evidence": [
+        "docs/agent-handoffs/studio-hierarchy-groups-50.md",
         "docs/evidence/studio-hierarchy-groups-50-web.json",
         "docs/evidence/studio-hierarchy-groups-50-native.json"
       ]
@@ -63,7 +72,7 @@
     },
     "studio": {
       "status": "pass",
-      "note": "Native WKWebView Road Circuit owner groups, flags, menus, change type and same-type selection.",
+      "note": "Two Mac WKWebView runs covered group edits, type changes, area and trigger creation, copying and deletion. See latest handoff.",
       "evidence": [
         "docs/evidence/studio-hierarchy-groups-50-road.json"
       ]
@@ -123,7 +132,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Focused native, web, tool and InputFlow checks. See reports for skips.",
+      "note": "Hierarchy, InputFlow and Web passed. Joint full StudioSession and focused groups passed after the locked fixture correction. See handoff.",
       "evidence": [
         "docs/evidence/studio-hierarchy-groups-50-native.json",
         "docs/evidence/studio-hierarchy-groups-50-web.json"

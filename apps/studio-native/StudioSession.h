@@ -12,7 +12,7 @@
 #include "apps/studio-native/StudioAssetTransfers.h"
 #include "apps/studio-native/StudioFacialPreviewBinding.h"
 #include "apps/editor/core/Workspace.h"
-#include "apps/studio-native/StudioSceneDocument.h"
+#include "apps/studio-native/StudioHierarchyFrame.h"
 #include "apps/editor/core/SceneScreenshotOptions.h"
 #include "apps/editor/core/WorldInspect.h"
 #include "apps/studio-native/StudioWindPreview.h"
@@ -176,6 +176,9 @@ public:
     }
     Json previewExternalAssets(const std::vector<std::filesystem::path>& files,
                                const std::string& destination); // native picker ONLY
+    std::shared_ptr<const StudioHierarchyFrame> hierarchyFrame(const StudioSceneDocument& current) const {
+        return hierarchyFrame_ && hierarchyFrame_->document==current ? hierarchyFrame_ : nullptr;
+    }
     Json resolvePreviewRefs(const Json& refs);
     void setPreviewSelection(Json ids,Json detail) { selectedPreviewIds_=std::move(ids); previewInspector_=std::move(detail); }
     Json editWorldRegions();
@@ -189,6 +192,7 @@ private:
     Json mapProperties(const Json& params,bool write);
     bool prepareHierarchyPreview(const editor::WorldConfig& config,bool refresh);
     Json hierarchyGroups(const Json& params);
+    std::shared_ptr<const StudioHierarchyFrame> hierarchyFrame_;
     editor::WorldPreview hierarchyPreview_;
     std::string hierarchyPreviewVersion_;
     Json selectedPreviewIds_,previewInspector_;
@@ -301,6 +305,9 @@ private:
     std::vector<AgentShot> agentShots_;
     SceneBrush brush_;
     std::string splineEdit_;
+    // Granted only by the native CLI/picker after a successful project open.
+    std::filesystem::path inspectorProject_;
+    uint64_t inspectorLifetime_ = 0;
     StudioLuaPanel contextMenus_;
     StudioLuaPanel lua_;   // Extensions panel (editor/extensions.lua)
     StudioLuaContext luaContext() const;

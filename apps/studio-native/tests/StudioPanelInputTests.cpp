@@ -88,6 +88,26 @@ int main(){
         auto shiftKey=I::keyboardDefaults;shiftKey[0]=I::Key::LeftShift;
         AIVERSE_TEST_CHECK(!in.applyKeyboardProfile(I::keyboardProfile(shiftKey)));
     }
+    {   // Hierarchy commands use a separate owner and never leak to preview widgets.
+        StudioPanelInputOwners host;
+        const auto input=[&](const char* keys,bool focus=true,const char* owner="hierarchy"){
+            auto request=aiverse::Json::parse(R"({"viewport":"commands","widgetSelection":true,"samples":[{"cancel":false}]})");
+            request.set("panel",aiverse::Json::string(owner));
+            request.member("samples").at(0).set("keys",aiverse::Json::parse(keys));
+            return host.handle(1,focus,request)["events"];
+        };
+        AIVERSE_TEST_CHECK(input(R"(["F2"])")[0].getStr("kind")=="rename");
+        AIVERSE_TEST_CHECK(input(R"(["KeyF"])")[0].getStr("kind")=="focus");
+        AIVERSE_TEST_CHECK(input(R"(["KeyD"])").size()==0);
+        AIVERSE_TEST_CHECK(input(R"(["ControlLeft","KeyD"])")[0].getStr("kind")=="duplicate");
+        AIVERSE_TEST_CHECK(input(R"(["MetaRight","KeyD"])")[0].getStr("kind")=="duplicate");
+        AIVERSE_TEST_CHECK(input(R"(["MetaRight","KeyD"])",false).size()==0);
+        AIVERSE_TEST_CHECK(input(R"(["F2"])",true,"preview").size()==0);
+        auto keys=I::keyboardDefaults;keys[4]=I::Key::F8;
+        AIVERSE_TEST_CHECK(host.applyProfile(I::keyboardProfile(keys)));
+        AIVERSE_TEST_CHECK(input(R"(["F2"])").size()==0);
+        AIVERSE_TEST_CHECK(input(R"(["F8"])")[0].getStr("kind")=="rename");
+    }
     {   // Validation rejects out-of-range samples.
         I in;bool rejected=false;
         try{in.apply({at(1e9,0)});}catch(const std::invalid_argument&){rejected=true;}

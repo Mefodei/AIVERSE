@@ -131,7 +131,11 @@ export interface StudioMapProperties {
   entities:number; players:number; roadsOnly:boolean; victory:Record<string,unknown>|null;
   issues?:{error:boolean;text:string;entityId?:string}[];
 }
-export interface StudioMapChanges {extraBlock?:{key:string;index?:number} & ({text:string} | {remove:true});scenarioRecord?:{group:"waves"|"triggers";index:number} & ({value:Record<string,unknown>} | {remove:true});name?:string;size?:[number,number];roadsOnly?:boolean;victory?:Record<string,unknown>|null}
+export interface StudioMapChanges {
+  renameEntity?:{entityId:string;id:string};
+  removeRoad?:number;
+  appendScenario?:{group:'waves'|'triggers';value:Record<string,unknown>};
+  extraBlock?:{key:string;index?:number} & ({text:string} | {remove:true});scenarioRecord?:{group:"waves"|"triggers";index:number} & ({value:Record<string,unknown>} | {remove:true});name?:string;size?:[number,number];roadsOnly?:boolean;victory?:Record<string,unknown>|null}
 export interface ProjectMigrationScope { expectedProject: string; expectedLifetime: string }
 export interface ProjectMigrationReport {
   fromFormat: number; toFormat: number; apiVersion: string;
@@ -325,7 +329,7 @@ export interface StudioSceneCaptureDiagnostics {
 export interface StudioPreviewInputSettings {bindings:{id:number;label:string;key:string}[];invalidProfile:boolean;devices?:StudioNavigationDevices;captureDiagnostics?:StudioSceneCaptureDiagnostics}
 // 2D panel InputFlow (studio.panelInput): normalised samples in, resolved Actions out.
 export type StudioPanelInputSample = {cancel:boolean;buttons?:number;x?:number;y?:number;wheel?:number;seconds?:number;keys?:string[];pressure?:number};
-export type StudioPanelInputEvent = {kind:'select'|'dragStart'|'drag'|'dragEnd'|'dragCancel'|'pan'|'zoom'|'hover'|'rotate'|'delete'|'cancel'|'undo'|'redo'|'voice';
+export type StudioPanelInputEvent = {kind:'rename'|'focus'|'duplicate'|'select'|'dragStart'|'drag'|'dragEnd'|'dragCancel'|'pan'|'zoom'|'hover'|'rotate'|'delete'|'cancel'|'undo'|'redo'|'voice';
   x:number;y:number;dx?:number;dy?:number;amount?:number;shift?:true;name?:string;slots?:Record<string,string>};
 export type StudioPanelVoiceReply = {supported:boolean;phase:'idle'|'starting'|'listening'|'finishing'|'done'|'canceled';
   text?:string;error?:string;matched?:boolean;events:StudioPanelInputEvent[]};
@@ -427,7 +431,8 @@ export interface PrismaViewReport {
 export interface StudioGpuStats { prisma?:Record<string,PrismaViewReport[]>; history: Array<[number, number, number?]>; frames: number; drawCalls?: number; error?: string; gpu?: { textures: StudioGpuTexture[]; totalBytes: number } }
 export interface LuaMenuEntry { id?: string; label?: string; scope?: string; element?: string; visible?: boolean; enabled?: boolean; checked?: boolean; shortcut?: string; children?: LuaMenuEntry[] }
 export interface StudioExtensionWidget { kind: string; id?: string; label?: string; value?: string | number | boolean; min?: number; max?: number; step?: number; children?: StudioExtensionWidget[]; map?:string; camera?:Partial<StudioPreviewCamera>; cameraRevision?:string|number }
-export interface StudioExtensions { path: string; exists: boolean; error?: string; widgets?: StudioExtensionWidget[]; gizmos?: unknown[] }
+export interface StudioLuaInspectorRequest { scope: StudioGraphDocumentScope; ids: string[]; all: boolean; op?: 'append' | 'remove' | 'save'; value?: unknown; source?: string; exists?: boolean; expected?: string }
+export interface StudioExtensions { source?: string; example?: string; controls?: unknown; values?: unknown; path: string; exists: boolean; error?: string; widgets?: StudioExtensionWidget[]; gizmos?: unknown[] }
 export interface StudioAttachmentItem { model: string; socket: string; enabled?: boolean; id?: string; animated?: boolean; animationGraph?: string; local?: number[]; childWorld?: number[] }
 export interface StudioAttachmentDoc { parent: string; attachments: StudioAttachmentItem[] }
 export interface StudioAttachmentsResult { path: string; exists: boolean; error?: string; document: StudioAttachmentDoc }
@@ -901,7 +906,7 @@ export interface StudioParams {
   'studio.mapArea': {scope:StudioGraphDocumentScope;action:'create'|'edit'|'remove';name:string;newName?:string;rect?:number[]};
   'studio.mapPlayer': {scope:StudioGraphDocumentScope;slot:number;action:'edit'|'add'|'remove';changes?:PlayerChanges};
   'studio.mapPropertiesSet': {scope:StudioGraphDocumentScope;changes:StudioMapChanges};
-  'studio.hierarchyGroups': {expectedProject:string;scope:StudioGraphDocumentScope;group?:number;refresh?:boolean};
+  'studio.hierarchyGroups': {expectedProject:string;scope:StudioGraphDocumentScope;group?:number;refresh?:boolean;showInScene?:boolean};
   'studio.entityCatalog': Record<string, never>;
   'studio.entityCreate': {type: string; x: number; z: number; owner: number};
   'studio.entityDelete': {entityId: string};
@@ -960,8 +965,8 @@ export interface StudioParams {
   'studio.componentAdd': { entityId: string; componentId: string };
   'studio.componentRemove': { entityId: string; componentId: string };
   'studio.setProperties': { scope?: StudioGraphDocumentScope; entityId?: string; entityIds?: string[]; componentId?: string; values: Record<string, string | number | boolean> };
-  'studio.entitiesDelete': { entityIds: string[] };
-  'studio.entitiesDuplicate': { entityIds: string[] };
+  'studio.entitiesDelete': { entityIds: string[]; scope?:StudioGraphDocumentScope };
+  'studio.entitiesDuplicate': { entityIds: string[]; scope?:StudioGraphDocumentScope };
   'studio.entitiesAssign': {entityIds:string[]; scope:StudioGraphDocumentScope} & StudioHierarchyAssignment;
   'studio.entityFlags': ({entityIds:string[];scope?:StudioGraphDocumentScope} | {group:StudioHierarchyGroup;scope:StudioGraphDocumentScope}) & {hidden?:boolean;locked?:boolean};
   'studio.assetPlace': { asset: string; x?: number; z?: number; center?: boolean };
@@ -1063,9 +1068,9 @@ export interface StudioParams {
   'studio.gpuStats': { capture?: boolean; textures?: boolean; prisma?: boolean; project?: string };
   'studio.previewPlayChanges': {expectedProject:string;positions:boolean;amounts:boolean;removeDead:boolean;actorSpawn?:boolean};
   'studio.keepPlayChanges': {expectedProject:string;token:string};
-  'studio.extensions': Record<string,never>;
+  'studio.extensions': { inspector?: StudioLuaInspectorRequest };
   'studio.contextMenu': { window: string; element: string };
-  'studio.contextAction': { window: string; element: string; id: string };
+  'studio.contextAction': { window: string; element: string; id: string; inspector?: StudioLuaInspectorRequest };
   'studio.extensionAction': { id: string; value?: string | number | boolean };
   'studio.extensionCreate': Record<string,never>;
   'studio.lensPreview': {project:string;close?:boolean;copyScene?:boolean;useInScene?:boolean;capture?:boolean;document?:unknown;id?:number};
@@ -1159,7 +1164,7 @@ export interface StudioParams {
   'studio.select': { id?: string | null; ids?: string[]; mode?: 'replace' | 'add' | 'toggle' } | {previewRef:string;scope:StudioGraphDocumentScope;historyVersion:string};
   'studio.setProperty': { entityId: string; componentId?: string; key: string; value: string | number | boolean };
   'studio.viewportRect': { id: 'importedClip' | 'sourceModel' | 'scene' | 'game' | 'fx' | 'material' | 'shader' | 'facialRig' | 'character' | 'appearance' | 'animationGraph' | 'animationRig' | 'attachments' | 'lensCamera' | 'lighting' | 'effectFile' | 'gpuEmitter' | 'nature'; liveNature?:boolean; x: number; y: number; width: number; height: number; dpr: number; visible: boolean };
-  'studio.viewportInput': ({captureGeneration?:string;captureSequence?:string;captureRecover?:boolean;captureOverflow?:boolean} & ({kind:'placeAsset';projectPath:string;asset:string;x:number;y:number;width:number;height:number} | {kind:'sceneCaptureAcquire'} | {kind:'sceneCaptureHeartbeat'} | {kind:'sceneKey';key:string;down:boolean;repeat:boolean;buttons:number;shift:boolean;ctrl:boolean;alt:boolean;command:boolean} | {kind:'scenePointer';cancel:true} | {kind:'scenePointer';phase:'down'|'move'|'up';button:number;x:number;y:number;dx:number;dy:number;width:number;height:number;shift:boolean;ctrl:boolean;alt:boolean;command:boolean} | {kind:'cameraDevice';cancel:true} | {kind:'cameraDevice';device:'touch';touch:StudioPreviewTouch} | {kind:'cameraDevice';device:'pad';pad:StudioPreviewPad;seconds:number} | {kind:'cameraPhysical';cancel:true} | ({kind:'cameraPhysical';buttons:number;alt:boolean;command:boolean;ctrl:boolean;shift:boolean} & ({device:'pointer';dx:number;dy:number}|{device:'wheel';wheel:number}|{device:'keyboard';keys:string[];elapsedMs:number})) | {kind:'focusRoad'|'focusGroup';ids:string[];scope:StudioGraphDocumentScope} | ({kind:'erosionHighlight';index?:number} & StudioGraphDocumentScope) | {kind:'focusLight'; entityId:string; expectedDocumentEpoch:string} | {surface:'character'|'appearance';kind:'brushCursor';x:number;y:number;radius:number} | {surface:'character'|'appearance';kind:'reference';image?:string;opacity:number;scale:number;x:number;y:number;mirror:boolean;visible:boolean} | {surface:'character'|'appearance';kind:'pick';x:number;y:number} | {surface:'character'|'appearance';kind:'orbit';dx:number;dy:number} | {surface:'character'|'appearance';kind:'zoom';amount:number} | { kind: 'orbit' | 'pan' | 'look'; dx: number; dy: number } | { kind: 'move'; right: number; up: number; forward: number } | { kind: 'focus' | 'reset' | 'frameAll' } | { kind: 'camera'; set?: { x: number; y: number; z: number; distance: number; yaw: number; pitch: number; ortho?: boolean } } | { kind: 'zoom'; amount: number } | { kind: 'view'; yaw: number; pitch: number } | { kind: 'projection'; ortho: boolean } | { kind: 'hover'; id: string } | { kind: 'tool'; tool?: 'view' | 'move' | 'rotate' | 'scale'; local?: boolean; snap?: boolean; snapMove?: number; snapRotate?: number; snapScale?: number; gizmos?: boolean; natureRadius?:number; natureSpacing?:number; natureWind?:boolean; natureFire?:boolean; worldAxes?:boolean; objectBounds?:boolean; selectionBox?:boolean; surface?: boolean } | { kind:'areaGesture'; token:string; phase:'down'|'drag'|'up'; x:number; y:number; width:number; height:number } | { kind: 'handle'; phase: 'down' | 'drag' | 'up'; x: number; y: number; width: number; height: number; invertSnap?: boolean } | { kind: 'pick'; x: number; y: number; width: number; height: number; roadToken?:string;chain?:boolean }));
+  'studio.viewportInput': ({captureGeneration?:string;captureSequence?:string;captureRecover?:boolean;captureOverflow?:boolean} & ({kind:'placeAsset';projectPath:string;asset:string;x:number;y:number;width:number;height:number} | {kind:'sceneCaptureAcquire'} | {kind:'sceneCaptureHeartbeat'} | {kind:'sceneKey';key:string;down:boolean;repeat:boolean;buttons:number;shift:boolean;ctrl:boolean;alt:boolean;command:boolean} | {kind:'scenePointer';cancel:true} | {kind:'scenePointer';phase:'down'|'move'|'up';button:number;x:number;y:number;dx:number;dy:number;width:number;height:number;shift:boolean;ctrl:boolean;alt:boolean;command:boolean} | {kind:'cameraDevice';cancel:true} | {kind:'cameraDevice';device:'touch';touch:StudioPreviewTouch} | {kind:'cameraDevice';device:'pad';pad:StudioPreviewPad;seconds:number} | {kind:'cameraPhysical';cancel:true} | ({kind:'cameraPhysical';buttons:number;alt:boolean;command:boolean;ctrl:boolean;shift:boolean} & ({device:'pointer';dx:number;dy:number}|{device:'wheel';wheel:number}|{device:'keyboard';keys:string[];elapsedMs:number})) | {kind:'focusRecord';record:{kind:'player'|'road'|'wave'|'block'|'area';index?:number;key?:string};scope:StudioGraphDocumentScope} | {kind:'focusRoad'|'focusGroup';ids:string[];scope:StudioGraphDocumentScope} | ({kind:'erosionHighlight';index?:number} & StudioGraphDocumentScope) | {kind:'focusLight'; entityId:string; expectedDocumentEpoch:string} | {surface:'character'|'appearance';kind:'brushCursor';x:number;y:number;radius:number} | {surface:'character'|'appearance';kind:'reference';image?:string;opacity:number;scale:number;x:number;y:number;mirror:boolean;visible:boolean} | {surface:'character'|'appearance';kind:'pick';x:number;y:number} | {surface:'character'|'appearance';kind:'orbit';dx:number;dy:number} | {surface:'character'|'appearance';kind:'zoom';amount:number} | { kind: 'orbit' | 'pan' | 'look'; dx: number; dy: number } | { kind: 'move'; right: number; up: number; forward: number } | { kind: 'focus' | 'reset' | 'frameAll' } | { kind: 'camera'; set?: { x: number; y: number; z: number; distance: number; yaw: number; pitch: number; ortho?: boolean } } | { kind: 'zoom'; amount: number } | { kind: 'view'; yaw: number; pitch: number } | { kind: 'projection'; ortho: boolean } | { kind: 'hover'; id: string } | { kind: 'tool'; tool?: 'view' | 'move' | 'rotate' | 'scale'; local?: boolean; snap?: boolean; snapMove?: number; snapRotate?: number; snapScale?: number; gizmos?: boolean; natureRadius?:number; natureSpacing?:number; natureWind?:boolean; natureFire?:boolean; worldAxes?:boolean; objectBounds?:boolean; selectionBox?:boolean; surface?: boolean } | { kind:'areaGesture'; token:string; phase:'down'|'drag'|'up'; x:number; y:number; width:number; height:number } | { kind: 'handle'; phase: 'down' | 'drag' | 'up'; x: number; y: number; width: number; height: number; invertSnap?: boolean } | { kind: 'pick'; x: number; y: number; width: number; height: number; roadToken?:string;chain?:boolean }));
 }
 export interface StudioResult {
   'studio.sceneInput.get': StudioPreviewInputSettings;
@@ -1416,7 +1421,7 @@ export interface StudioResult {
   'studio.gpuStats': StudioGpuStats;
   'studio.extensions': StudioExtensions;
   'studio.contextMenu': { items: LuaMenuEntry[] };
-  'studio.contextAction': { command: Record<string, unknown> | null };
+  'studio.contextAction': { changed?: boolean; command: Record<string, unknown> | null };
   'studio.extensionAction': { command: Record<string, unknown> | null };
   'studio.extensionCreate': StudioExtensions;
   'studio.lensPreview': {position?:number[];rotation?:number[];camera?:{projection:string;fov:number;near:number;far:number;orthographicHalfHeight:number}};

@@ -253,7 +253,7 @@ bool loadPanelInputProfile(StudioPanelInputOwners& owners){
         return platform::enhanced_config::loadProfileFile(path,profile)&&owners.applyProfile(profile);
     }catch(const std::exception&){return false;}
 }
-Json panelInputSettings(const std::array<platform::Key,4>& keys,bool invalid=false){
+Json panelInputSettings(const std::array<platform::Key,7>& keys,bool invalid=false){
     Json result=Json::object(),bindings=Json::array();
     for(size_t i=0;i<keys.size();++i){
         Json row=Json::object();
@@ -2509,6 +2509,8 @@ void StudioHost::tickScene(bool preloadOnly) {
     in.project = ws.project.dir;
     const auto ids = session_->selectedObjectIds();
     in.selection = std::set<std::string>(ids.begin(), ids.end());
+    if(!preloadOnly && (!game_||!game_->active()) && in.document)
+        in.hierarchy=session_->hierarchyFrame(*in.document);
     in.hidden = session_->hiddenIds(); in.locked = session_->lockedIds(); in.hover = hoverId_;
     if((natureLayers_.physisOutlines||natureLayers_.physisHeatmap||natureLayers_.physisWind||natureLayers_.physisFire)&&game_&&!map.data.planet()&&game_->launchedMapCurrent()&&studioPlaySourceMatches(game_->launchPlan(),ws)){
         if(now>=nextNatureSample_){
@@ -2581,6 +2583,7 @@ void StudioHost::renderSceneFrame() {
                 out.preloadOnly = true;
                 return;
             }
+            preview_->setHierarchyFrame(std::move(in.hierarchy));
             preview_->setEditorState(std::move(in.selection), std::move(in.hidden), std::move(in.locked), std::move(in.hover));
             if(!in.brushArmed)preview_->setBrushCursor(false,{},0);
             preview_->setNatureLayers(in.natureLayers);
@@ -5063,6 +5066,49 @@ Json StudioHost::viewportInput(const Json& input) {
         sendEventPayload("ui.showPanel",Json::parse(R"({"panel":"scene"})"));
         return Json::object();
     }
+    if(kind=="focusRecord"){
+        const auto& map=session_->workspace().map.data;
+        if(projectLoading_ || !sameDocumentScope(input["scope"],session_->graphDocumentScope()) ||
+           map.planet() || map.worldSpace)throw std::runtime_error("Choose a record on the current grid map");
+        const auto& record=input["record"];
+        const auto type=record.getStr("kind"),key=record.getStr("key");
+        auto index=[&](size_t size,int offset=0){
+            const auto& number=record["index"];
+            const double n=number.toDouble()-offset;
+            if(!number.isNumber() || !(n>=0 && n<size && n==std::floor(n)))throw std::runtime_error("Unknown map record");
+            return size_t(n);
+        };
+        float x=0,z=0;
+        if(type=="area"){
+            const auto& rect=map.extra["areas"][key];
+            if(!rect.isArray() || rect.size()!=4)throw std::runtime_error("Unknown area");
+            x=float(rect[0].toDouble()+rect[2].toDouble()*.5);
+            z=float(rect[1].toDouble()+rect[3].toDouble()*.5);
+        }else if(type=="player"){
+            const auto& player=map.players[index(map.players.size(),1)];
+            if(!player.hasStart)throw std::runtime_error("Player has no map start");
+            x=player.startX;z=player.startZ;
+        }else if(type=="road"){
+            const auto [a,b]=map.roads[index(map.roads.size())];
+            if(a<0||b<0||size_t(a)>=map.entities.size()||size_t(b)>=map.entities.size())
+                throw std::runtime_error("Unknown road endpoint");
+            x=(map.entities[a].x+map.entities[b].x)*.5f;
+            z=(map.entities[a].z+map.entities[b].z)*.5f;
+        }else if(type=="wave" || (type=="block" && inspectableMapBlock(map,key))){
+            const auto& rows=map.extra[type=="wave"?"waves":key];
+            const auto& row=rows[index(rows.items().size())];
+            const auto& at=row["at"].isArray()?row["at"]:row["pos"];
+            const size_t second=type=="block"&&at.size()>2?2:1;
+            if(!at.isArray()||at.size()<=second||!at[0].isNumber()||!at[second].isNumber())
+                throw std::runtime_error("Record has no map position");
+            x=float(at[0].toDouble());z=float(at[second].toDouble());
+        }else throw std::runtime_error("Unknown map record");
+        if(!std::isfinite(x)||!std::isfinite(z))throw std::runtime_error("Invalid map position");
+        ensureScene();
+        onScene([&]{preview_->requestSceneFocus({x,0.f,z},18.f);});
+        sendEventPayload("ui.showPanel",Json::parse(R"({"panel":"scene"})"));
+        return Json::object();
+    }
     if(kind=="focusRoad"){
         if(projectLoading_ || !sameDocumentScope(input["scope"],session_->graphDocumentScope()))
             throw std::runtime_error("Select the road again before showing it in Scene");
@@ -5831,10 +5877,12 @@ bool StudioHost::handleHostMethod(const Json& req,StudioPreviewWebOwners::View s
     });
     if(method=="studio.panelInput.set")return answer([&]{
         const auto& keys=params["keys"];
-        if(!keys.isArray()||keys.size()!=StudioPanelInput::keyboardIds.size())
-            throw std::invalid_argument("Expected all four panel keys");
-        auto selected=StudioPanelInput::keyboardDefaults;
-        for(size_t i=0;i<selected.size();++i){
+        if(!keys.isArray()||(keys.size()!=4 && keys.size()!=StudioPanelInput::keyboardIds.size()))
+            throw std::invalid_argument("Expected panel keyboard bindings");
+        StudioPanelInput current;
+        if(keys.size()==4)current.applyKeyboardProfile(panelInputOwners_.profile());
+        auto selected=current.keyboardBindings();
+        for(size_t i=0;i<keys.size();++i){
             const auto key=keys[i].isString()?StudioPanelInputOwners::domKey(keys[i].str()):platform::Key::Unknown;
             if(!StudioPanelInput::rebindable(key))throw std::invalid_argument("Unsupported panel key");
             selected[i]=key;

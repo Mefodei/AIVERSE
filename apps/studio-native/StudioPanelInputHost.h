@@ -109,7 +109,7 @@ public:
             result.set("focused",Json::fromBool(false));
             return result;
         }
-        result.set("events",eventsJson(owner.input.apply(samples)));
+        result.set("events",eventsJson(owner.input.apply(samples,false,panel=="hierarchy"&&viewport=="commands")));
         if(p.getBool("widgetSelection")){
             result.set("selection",Json::string(owner.input.selectionIntent()));
             owner.input.cancel(); // one-shot owner, no held keys across widgets

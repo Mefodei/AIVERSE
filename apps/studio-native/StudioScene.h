@@ -4,6 +4,7 @@
 // macOS-only native preview: AIVERSE gfx::Device + Renderer3D over a CAMetalLayer.
 // No ImGui, no CPU texture readback, no dependency on UI component hierarchy.
 #pragma once
+#include "apps/studio-native/StudioHierarchyFrame.h"
 #include "engine/physis/PhysisSceneGeometry.h"
 #include <future>
 #include "apps/editor/core/RouteOps.h"
@@ -345,6 +346,12 @@ public:
     std::string shaderPreviewError() const;
     std::string lightingStatus() const { return sunVsmPreviewStatus_.empty()?lightingStatus_:lightingStatus_+" · VSM: "+sunVsmPreviewStatus_; }
     // Preview wind for every rigged model (<model>.wind.json) + debug view.
+    void setHierarchyFrame(std::shared_ptr<const StudioHierarchyFrame> frame) {
+        if(hierarchyFrame_==frame)return;
+        hierarchyFrame_=std::move(frame);
+        sceneCacheValid_=false;
+        lastFrameSignature_=0;
+    }
     void setWindPreview(const StudioWindState& state) { wind_ = state; }
     Json windStats() const;
     bool facialReady() const noexcept{return facialReady_;}
@@ -852,7 +859,7 @@ private:
     void releasePreviewModel(render::Model& model);
     void clearDocumentModels();
     void syncDocumentModels(const editor::MapDoc& doc, const std::string& projectPath,
-                            const Json& rules, const std::vector<StudioDocumentProxy>& proxies);
+                            const Json& rules, const std::vector<StudioDocumentProxy>& proxies, bool includeHierarchy=false);
     StudioWindState wind_;
     size_t riggedInstances_ = 0, riggedParts_ = 0;
     std::map<const render::Model*, std::optional<render::wind::ModelWindRigView>> windRigs_;
@@ -968,6 +975,7 @@ private:
     SceneCacheKey sceneKey_;
     bool sceneCacheValid_ = false;
     std::chrono::steady_clock::time_point nextFileCheck_{};
+    std::shared_ptr<const StudioHierarchyFrame> hierarchyFrame_;
     std::vector<StudioDocumentProxy> proxies_;
     std::vector<ProxyDraw> proxyDraws_;
     std::vector<render::PointLight> activeLights_;

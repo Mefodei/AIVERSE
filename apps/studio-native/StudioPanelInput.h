@@ -25,9 +25,9 @@ public:
     using Profile=platform::enhanced_config::Profile;
     static constexpr const char* context="PanelControls";
     // Rebindable keyboard actions: stable IDs persisted in the InputFlow profile.
-    static constexpr std::array<uint64_t,4> keyboardIds{101,102,103,104};
-    static constexpr std::array<const char*,4> keyboardLabels{"Rotate","Delete","DeleteAlt","Cancel"};
-    static constexpr std::array<Key,4> keyboardDefaults{Key::R,Key::Delete,Key::Backspace,Key::Escape};
+    static constexpr std::array<uint64_t,7> keyboardIds{101,102,103,104,108,109,110};
+    static constexpr std::array<const char*,7> keyboardLabels{"Rotate","Delete","DeleteAlt","Cancel","HierarchyRename","HierarchyFocus","HierarchyDuplicate"};
+    static constexpr std::array<Key,7> keyboardDefaults{Key::R,Key::Delete,Key::Backspace,Key::Escape,Key::F2,Key::F,Key::D};
     static constexpr double dragThreshold=4; // panel pixels before a press becomes a drag
     struct Sample {
         unsigned buttons=0;      // DOM mask: primary=1, secondary=2, middle=4
@@ -49,7 +49,7 @@ public:
     };
     StudioPanelInput():flow_(std::make_unique<pfi::InputFlow>()),adapter_(*flow_){
         using namespace pfi;
-        for(const auto* n:{"Primary","Secondary","Middle","Shift","Command","Rotate","Delete","Cancel","SecondaryRelease","Undo","Redo"})def({n,ValueType::Boolean});
+        for(const auto* n:{"Primary","Secondary","Middle","Shift","Command","Rotate","Delete","Cancel","SecondaryRelease","Undo","Redo","HierarchyRename","HierarchyFocus","HierarchyDuplicate"})def({n,ValueType::Boolean});
         for(const auto* n:{"PointerMotion","Pan"})def({n,ValueType::Axis2D});
         def({"Zoom",ValueType::Axis1D});
         def({"Pressure",ValueType::Axis1D});
@@ -81,20 +81,23 @@ public:
         c.bind("Redo",{Device::Keyboard,int(Key::Z)},{},{Trigger::pressed(),Trigger::chord("Command"),Trigger::chord("Shift")});c.mappings.back().id=106;
         c.bind("Redo",{Device::Keyboard,int(Key::Y)},{},{Trigger::pressed(),Trigger::chord("Command")});c.mappings.back().id=107;
         c.bind("Cancel",{Device::Keyboard,int(Key::Escape)},{},{Trigger::pressed()});c.mappings.back().id=104;
+        c.bind("HierarchyRename",{Device::Keyboard,int(Key::F2)},{},plain(),false);c.mappings.back().id=108;
+        c.bind("HierarchyFocus",{Device::Keyboard,int(Key::F)},{},plain(),false);c.mappings.back().id=109;
+        c.bind("HierarchyDuplicate",{Device::Keyboard,int(Key::D)},{},{Trigger::pressed(),Trigger::chord("Command")},false);c.mappings.back().id=110;
         if(!flow_->registerContext(std::move(c)))throw std::logic_error("Panel input context");
         flow_->activateContext(context);
     }
     StudioPanelInput(StudioPanelInput&&)=default;
     StudioPanelInput& operator=(StudioPanelInput&&)=delete;
 
-    std::array<Key,4> keyboardBindings()const{
+    auto keyboardBindings()const{
         auto keys=keyboardDefaults;
         for(const auto& m:flow_->context(context)->mappings)
             for(size_t i=0;i<keyboardIds.size();++i)
                 if(m.id==keyboardIds[i])keys[i]=Key(m.control.code);
         return keys;
     }
-    static Profile keyboardProfile(const std::array<Key,4>& keys){
+    static Profile keyboardProfile(const std::array<Key,7>& keys){
         Profile p;
         for(size_t i=0;i<keys.size();++i)
             if(keys[i]!=keyboardDefaults[i])p.rebindings.push_back({context,keyboardIds[i],{pfi::Device::Keyboard,int(keys[i]),0}});
@@ -110,8 +113,14 @@ public:
             if(r.control.device!=pfi::Device::Keyboard||r.control.deviceIndex!=0||!rebindable(Key(r.control.code)))return false;
             keys[size_t(at-keyboardIds.begin())]=Key(r.control.code);
         }
-        std::set<Key> unique(keys.begin(),keys.end());
-        if(unique.size()!=keys.size())return false;
+        // Existing profiles can already bind F/F2 in another panel. Keep them valid.
+        // An explicit plain-key binding must be unique within its owner.
+        std::set<Key> unique(keys.begin(),keys.begin()+4);
+        if(unique.size()!=4)return false;
+        if(keys[4]==keys[5])return false;
+        for(size_t i=4;i<6;++i)if(seen.contains(keyboardIds[i]) &&
+            (keys[i]==keys[1]||keys[i]==keys[2]||keys[i]==keys[3]))return false;
+        if(keys[6]==Key::Z||keys[6]==Key::Y||keys[6]==Key::A||keys[6]==Key::F)return false;
         pfi::InputFlow staged=*StudioPanelInput{}.flow_;
         if(!platform::enhanced_config::applyProfile(staged,profile))return false;
         *flow_=std::move(staged);cancel();
@@ -185,7 +194,7 @@ public:
                !std::isfinite(s.seconds)||s.seconds<0||s.seconds>1||!std::isfinite(s.pressure)||s.pressure<-1||s.pressure>1)
                 throw std::invalid_argument("Invalid panel input sample");
     }
-    std::vector<Event> apply(const std::vector<Sample>& samples,bool annotation=false){
+    std::vector<Event> apply(const std::vector<Sample>& samples,bool annotation=false,bool hierarchy=false){
         using namespace pfi;
         validate(samples);
         std::vector<Event> out;
@@ -202,6 +211,7 @@ public:
                 flow_->setControl({Device::MouseAxis,2},pen_?float(s.pressure):0.f);
             }
             flow_->addDelta({Device::MouseWheel,1},float(s.wheel));
+            const char* command=nullptr;
             bool rotate=false,remove=false,escape=false,secondaryUp=false,undo=false,redo=false;
             for(const auto& e:flow_->update(float(s.seconds))){
                 if(e.phase!=Phase::Triggered)continue;
@@ -211,6 +221,9 @@ public:
                 else if(e.action=="SecondaryRelease")secondaryUp=true;
                 else if(e.action=="Undo")undo=true;
                 else if(e.action=="Redo")redo=true;
+                else if(hierarchy&&e.action=="HierarchyRename")command="rename";
+                else if(hierarchy&&e.action=="HierarchyFocus")command="focus";
+                else if(hierarchy&&e.action=="HierarchyDuplicate")command="duplicate";
             }
             const bool shift=value("Shift").actuated();
             const bool primary=value("Primary").actuated(),middle=value("Middle").actuated(),secondary=value("Secondary").actuated();
@@ -251,7 +264,8 @@ public:
                 if(!out.empty()&&out.back().kind=="hover")out.back()={"hover",lastX_,lastY_,0,0,0,shift};
                 else emit("hover",lastX_,lastY_);
             }
-            if(rotate)emit("rotate",lastX_,lastY_);
+            if(rotate&&!hierarchy)emit("rotate",lastX_,lastY_);
+            if(command&&!dragging_&&!remove&&!escape)emit(command,lastX_,lastY_);
             if(undo&&!dragging_)emit("undo",lastX_,lastY_);
             if(redo&&!dragging_)emit("redo",lastX_,lastY_);
             if(remove&&!dragging_)emit("delete",lastX_,lastY_);

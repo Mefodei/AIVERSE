@@ -268,6 +268,7 @@ private:
         int width = 0, height = 0;
         std::shared_ptr<const editor::MapDoc> map;
         std::shared_ptr<const StudioSceneDocument> document;
+        std::shared_ptr<const StudioHierarchyFrame> hierarchy;
         std::shared_ptr<const Json> rules;
         std::shared_ptr<const game::TerrainLook> planetLook;
         bool brushArmed=false,editBaseTerrain=false;

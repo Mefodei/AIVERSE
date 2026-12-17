@@ -6810,11 +6810,11 @@
           "id": "imgui-editor-removal",
           "status": "in-progress",
           "target": "5.0.0",
-          "date": "2026-12-16",
+          "date": "2026-12-17",
           "title": "Только HTML5 Studio: старый редактор уходит",
           "titleEn": "HTML5 Studio only: the old editor goes",
-          "text": "На macOS и Linux в HTML5 Studio открываются все 51 окно старого редактора. Ещё переносим операции с группами и записями карты в Hierarchy. Впереди проверка на Windows. Релиз 5.0.0 выйдет после полного переноса инструментов и удаления редактора ImGui.",
-          "textEn": "All 51 legacy windows open in HTML5 Studio on macOS and Linux. We are still porting group and map record actions in Hierarchy. Windows verification is pending. Version 5.0.0 will ship once the tools are fully migrated and the ImGui editor is removed."
+          "text": "На macOS и Linux в HTML5 Studio открываются все 51 окно старого редактора. На Mac проверили групповые операции в Hierarchy, работу с зонами и триггерами, правку правил и смену ориентации экрана в Game. Проверяем пользовательские Lua-инспекторы. Впереди проверка на Windows. Релиз 5.0.0 выйдет после полного переноса инструментов и удаления редактора ImGui.",
+          "textEn": "All 51 legacy windows open in HTML5 Studio on macOS and Linux. On Mac we verified Hierarchy group operations, area and trigger editing, Rules edits and Game orientation changes. Custom Lua inspector checks are underway. Windows verification is pending. Version 5.0.0 will ship once the tools are fully migrated and the ImGui editor is removed."
         },
         {
           "id": "modeling-fur",

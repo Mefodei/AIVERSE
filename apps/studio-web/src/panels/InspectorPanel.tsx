@@ -19,6 +19,7 @@ import type { StudioInspector } from '../types';
 import { fuzzyScore } from '../commandSearch';
 import type { StudioPanelContext } from './StudioPanelRenderer';
 import EvolveGroupNumeric from '../components/EvolveGroupNumeric';
+import LuaInspector from '../components/LuaInspector';
 import './InspectorPanel.css';
 import { useLuaMenu } from './useLuaMenu';
 import { ExtensionSlot, StudioPart } from '../components/ExtensionSlot';
@@ -273,6 +274,10 @@ export default function InspectorPanel({ inspector: primary, selected, busy, ins
           onChange={event=>void changeProperty('enabled',event.currentTarget.checked,'Entity')}/>}
       </div>
       <ExtensionSlot slot="inspector.header" props={{entityId: inspector.id, kind: inspector.kind, name: inspector.name, components: inspector.components.map(c => c.id)}}/>
+      {!inspectorPinned && snapshot?.graphDocument && !!snapshot.selectedIds?.length && snapshot.mode === 'edit' &&
+        <LuaInspector key={JSON.stringify([snapshot.graphDocument, snapshot.selectedIds])}
+          ids={snapshot.selectedIds} scope={snapshot.graphDocument} disabled={busy}
+          onApplied={async () => commitSnapshot(await invoke('studio.snapshot',{}))}/>}
       {!inspectorPinned && snapshot?.canScaleEvolveRegions && snapshot.graphDocument && snapshot.selectedIds &&
         <EvolveGroupNumeric key={JSON.stringify([snapshot.graphDocument.epoch,snapshot.selectedIds])}
           ids={snapshot.selectedIds} scope={snapshot.graphDocument} onError={reportError}

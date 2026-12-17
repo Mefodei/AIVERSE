@@ -2,6 +2,7 @@
 #include "StudioMapBlocks.h"
 #include "engine/platform/EnhancedInputPresets.h"
 #include "StudioHierarchyGroups.h"
+#include "engine/game/Components.h"
 #include "apps/editor/core/BuildFixes.h"
 #include "StudioOrientedCollider.h"
 #include "StudioEntityNesting.h"
@@ -11,6 +12,7 @@
 #include <fstream>
 #include "apps/editor/AuthoringWater.h"
 #include "StudioSession.h"
+#include "StudioLuaInspector.h"
 #include "StudioPulseMap.h"
 #include "apps/editor/core/StudioPlugin.h"
 #include "engine/platform/WindowSettings.h"
@@ -238,6 +240,8 @@ StudioSession::StudioSession(const std::string& engineRoot, const std::string& p
         (void)studioContentRoot(ws_.project.dir);
         loadAssetHistory();
         prepareProjectMaterials(ws_);
+        inspectorProject_ = std::filesystem::canonical(ws_.project.dir);
+        inspectorLifetime_ = ws_.projectLifetime();
     }
 }
 int StudioSession::indexFor(const std::string& id) const {
@@ -987,6 +991,26 @@ void StudioSession::refreshHierarchyFlags() const {
     flagsRevision_=ws_.map.revision;
 }
 
+static std::vector<int> hierarchyTargets(const editor::MapDoc& map,const Json& ids,bool mapOnly) {
+    if(!ids.isArray() || ids.size()==0 || ids.size()>100000)throw std::runtime_error("Invalid entity list");
+    // Resolve every canonical ID before mutating the document or any transient flag.
+    std::map<std::string, int> indices;
+    for(const auto& node:editor::enumerateDocumentSceneNodes(map)) {
+        const auto id=nodeId(map,node.ref);
+        if(mapOnly && node.ref.source!=editor::DocumentEntityRef::Source::MapEntity)continue;
+        auto [it,inserted]=indices.emplace(id,int(node.ref.index));
+        if(!inserted)it->second=-1; // malformed document with ambiguous stable IDs
+    }
+    std::vector<int> targets;
+    for(const auto& id:ids.items()) {
+        const auto at=indices.find(id.str());
+        if(!id.isString() || at==indices.end() || at->second<0)throw std::runtime_error("Unknown or duplicate document entity");
+        targets.push_back(at->second);
+        indices.erase(at);
+    }
+    return targets;
+}
+
 void StudioSession::editHierarchy(const Json& params,bool assign) {
     if(ws_.project.dir.empty() || ((assign || params.has("scope") || params.has("group")) &&
        !sameDocumentScope(params["scope"],graphDocumentScope())))
@@ -1028,22 +1052,7 @@ void StudioSession::editHierarchy(const Json& params,bool assign) {
         flagsRevision_.reset();
         return;
     }
-    if(!ids.isArray() || ids.size()==0 || ids.size()>100000)throw std::runtime_error("Invalid entity list");
-    // Resolve every canonical ID before mutating the document or any transient flag.
-    std::map<std::string, int> indices;
-    for(const auto& node:editor::enumerateDocumentSceneNodes(ws_.map)) {
-        const auto id=nodeId(ws_.map,node.ref);
-        if(assign && node.ref.source!=editor::DocumentEntityRef::Source::MapEntity)continue;
-        auto [it,inserted]=indices.emplace(id,int(node.ref.index));
-        if(!inserted)it->second=-1; // malformed document with ambiguous stable IDs
-    }
-    std::vector<int> targets;
-    for(const auto& id:ids.items()) {
-        const auto at=indices.find(id.str());
-        if(!id.isString() || at==indices.end() || at->second<0)throw std::runtime_error("Unknown or duplicate document entity");
-        targets.push_back(at->second);
-        indices.erase(at);
-    }
+    const auto targets=hierarchyTargets(ws_.map,ids,assign);
     if(assign) {
         const auto change=readGroup(params);
         if(change.type.empty())editor::worldedit::setOwner(ws_.map,targets,change.owner);
@@ -1070,6 +1079,54 @@ Json StudioSession::mapProperties(const Json& params,bool write) {
     if(write){
         const auto& patch=params["changes"];
         if(!patch.isObject())throw std::runtime_error("Expected map property changes");
+        if(patch.has("renameEntity")){
+            const auto& change=patch["renameEntity"];
+            const auto name=change.getStr("id");
+            if(patch.size()!=1 || data.worldSpace || name.empty() || name.find_first_of("\r\n\t")!=std::string::npos ||
+               name.find('\0')!=std::string::npos)
+                throw std::runtime_error("Expected a non-empty map ID");
+            Json ids=Json::array();
+            ids.push(change["entityId"]);
+            const auto targets=hierarchyTargets(doc,ids,true);
+            const auto index=size_t(targets.front());
+            if(data.entities[index].id==name)return snapshot();
+            if(doc.findEntity(name)>=0)throw std::runtime_error("Map ID already exists");
+            validateWorldProcessEntityDeletion(doc,targets);
+            Json op=Json::object(),values=Json::object();
+            values.set("id",str(name));
+            op.set("index",num(targets.front()));
+            op.set("set",std::move(values));
+            const auto response=ws_.call("entity_update",op,"studio");
+            if(response.has("error"))throw std::runtime_error(response.getStr("error"));
+            selectOnly(nodeId(doc,editor::DocumentEntityRef::mapEntity(index)));
+            return snapshot();
+        }
+        if(patch.has("removeRoad")){
+            const auto& index=patch["removeRoad"];
+            if(patch.size()!=1 || data.worldSpace || !index.isNumber() || index.toDouble()<0 ||
+               index.toDouble()>=data.roads.size() || index.toDouble()!=std::floor(index.toDouble()))
+                throw std::runtime_error("Invalid movement road");
+            doc.removeRoad(size_t(index.integer()));
+            return snapshot();
+        }
+        if(patch.has("appendScenario")){
+            const auto& change=patch["appendScenario"];
+            const auto group=change.getStr("group");
+            const auto& value=change["value"];
+            if(patch.size()!=1 || data.worldSpace || (group!="waves" && group!="triggers") ||
+               !value.isObject() || (data.extra.has(group) && !data.extra[group].isArray()))
+                throw std::runtime_error("Invalid map scenario record");
+            if(group=="triggers"){
+                const auto id=value.getStr("id");
+                if(id.empty())throw std::runtime_error("Missing trigger ID");
+                for(const auto& row:data.extra[group].items())
+                    if(row.getStr("id")==id)throw std::runtime_error("Trigger ID already exists");
+            }
+            doc.beginEdit();
+            if(!data.extra.has(group))data.extra.set(group,Json::array());
+            data.extra.member(group).push(value);
+            return snapshot();
+        }
         if(patch.has("extraBlock")){
             const auto& block=patch["extraBlock"];
             const auto key=block.getStr("key");
@@ -1108,6 +1165,12 @@ Json StudioSession::mapProperties(const Json& params,bool write) {
                !data.extra[group].isArray() || size_t(index.integer())>=data.extra[group].size() || !validAction)
                 throw std::runtime_error("Invalid map scenario record");
             auto& current=data.extra.member(group).at(size_t(index.integer()));
+            if(!remove && group=="triggers" && current["id"]!=record["value"]["id"]){
+                const auto id=record["value"].getStr("id");
+                if(id.empty())throw std::runtime_error("Missing trigger ID");
+                for(const auto& row:data.extra[group].items())
+                    if(row.getStr("id")==id)throw std::runtime_error("Trigger ID already exists");
+            }
             if(remove){
                 doc.beginEdit();
                 data.extra.member(group).eraseAt(size_t(index.integer()));
@@ -1319,6 +1382,7 @@ Json StudioSession::mapPlayer(const Json& params){
 bool StudioSession::prepareHierarchyPreview(const editor::WorldConfig& config,bool refresh) {
     const auto version=graphDocumentScope().dump(-1)+"|"+ws_.project.historyVersion();
     if(version!=hierarchyPreviewVersion_ || refresh){
+        if(version!=hierarchyPreviewVersion_)hierarchyFrame_.reset();
         editor::startDocumentWorldPreview(hierarchyPreview_,ws_.map,ws_.project,config);
         selectedPreviewIds_=Json();
         hierarchyPreviewVersion_=version;
@@ -1394,6 +1458,8 @@ Json StudioSession::hierarchyGroups(const Json& params) {
     const auto index=params.getInt("group",-1);
     if(params.has("group") && (index<0 || size_t(index)>=config.groupings.size()))throw std::runtime_error("Unknown Hierarchy grouping");
     Json result=Json::object();
+    const bool show=params.getBool("showInScene",true) && !ws_.map.data.worldSpace && !ws_.map.data.planet();
+    if(!show)hierarchyFrame_.reset();
     const bool ready=prepareHierarchyPreview(config,params.getBool("refresh"));
     result.set("pending",Json::fromBool(!ready));
     if(!ready)return result;
@@ -1407,6 +1473,8 @@ Json StudioSession::hierarchyGroups(const Json& params) {
         if(const auto* row=world.findDoc(int(node.ref.index)))ids.emplace(row->ref,nodeId(ws_.map,node.ref));
     }
     Json preview=Json::array();
+    auto frame=std::make_shared<StudioHierarchyFrame>();
+    frame->document=sceneDocument();
     std::vector<const editor::WorldRow*> matched;
     for(const auto& row:world.rows){
         if(!ids.contains(row.ref)){
@@ -1423,10 +1491,21 @@ Json StudioSession::hierarchyGroups(const Json& params) {
             details.set("components",std::move(components));
             if(row.maxHp>0)details.set("health",Json::number(double(row.hp)));
             item.set("preview",std::move(details));
+            if(show && row.type>=0 && size_t(row.type)<module->rules().types.size() &&
+               row.hasPos && !(row.flags & game::kUnitOffMap) && std::isfinite(row.x) && std::isfinite(row.z)){
+                const auto type=module->rules().types[size_t(row.type)].id;
+                bool visible=true;
+                for(const auto& [key,flags]:hierarchyGroupsFlags_)
+                    if(flags.hidden && (key.owner==-2 || key.owner==row.owner) &&
+                       (key.type.empty() || key.type==type)){visible=false;break;}
+                if(visible)frame->items.push_back({id,type,int(row.owner),float(row.x),float(row.z)});
+            }
             preview.push(std::move(item));
         }
         matched.push_back(&row);
     }
+    if(frame->items.empty())hierarchyFrame_.reset();
+    else if(!hierarchyFrame_ || *hierarchyFrame_!=*frame)hierarchyFrame_=std::move(frame);
     result.set("preview",std::move(preview));
     if(index<0)return result;
     if(config.groupings[size_t(index)].by==std::vector<std::string>{"parent"}){
@@ -1657,7 +1736,10 @@ Json StudioSession::openProject(const std::string& path) {
     facialPreview_.reset(); // project identity may change; never reuse prior GUID
     previewGraphTitle_.clear();previewGraphFactors_=Json();previewMaterialName_.clear();
     refreshMaterialPreview();
-    return snapshot();
+    auto result = snapshot();
+    inspectorProject_ = std::filesystem::canonical(ws_.project.dir);
+    inspectorLifetime_ = ws_.projectLifetime();
+    return result;
 }
 Json StudioSession::previewExternalAssets(const std::vector<std::filesystem::path>& files,
                                           const std::string& destination) {
@@ -5198,15 +5280,21 @@ Json StudioSession::dispatchImplCore(const Json& request) {
             if (ws_.project.dir.empty()) throw std::runtime_error("Open a project first");
             if (ws_.map.data.worldSpace) throw std::runtime_error("This operation requires a map entity document");
             std::vector<int> indices;
-            for(const auto& v:params["entityIds"].items()) {
+            if(params.has("scope")) {
+                if(!sameDocumentScope(params["scope"],graphDocumentScope()))
+                    throw std::runtime_error("Hierarchy document changed");
+                indices=hierarchyTargets(ws_.map,params["entityIds"],true);
+            } else for(const auto& v:params["entityIds"].items()) {
                 if(!v.isString() || v.str().compare(0,7,"entity:")!=0)continue; // lights/colliders: not map entities
                 const int index=indexFor(v.str());
                 if(std::find(indices.begin(),indices.end(),index)==indices.end())indices.push_back(index);
             }
             if(indices.empty())throw std::runtime_error("Select map entities first");
             if(method=="studio.entitiesDuplicate") {
+                editor::MapDoc::CompoundEdit batch(ws_.map);
                 const auto copies=editor::worldedit::duplicate(ws_.map,indices);
-                if(copies.empty())throw std::runtime_error("Unable to duplicate entities");
+                if(copies.size()!=indices.size())throw std::runtime_error("Unable to duplicate all entities");
+                batch.commit();
                 std::vector<std::string> next;
                 for(const int c:copies)next.push_back(studioDocumentId(editor::DocumentEntityRef::mapEntity(size_t(c)),ws_.map));
                 selected_=next.back();next.pop_back();selection_=std::move(next);
@@ -5701,6 +5789,8 @@ Json StudioSession::dispatchImplCore(const Json& request) {
             out.set("dirty",Json::fromBool(ws_.map.dirty||ws_.project.rulesDirty||ws_.project.manifestDirty));
             out.set("sceneFrameMs",Json::number(sceneFrameMs_,2));out.set("sceneFrames",num(int64_t(sceneFrames_)));
             reply.set("result",std::move(out));
+        } else if ((method == "studio.extensions" || method == "studio.contextAction") && params.has("inspector")) {
+#include "StudioLuaInspector.inc"
         } else if (method == "studio.contextMenu" || method == "studio.contextAction" ||
                    method == "studio.extensions" || method == "studio.extensionAction" || method == "studio.extensionCreate") {
             if (ws_.project.dir.empty()) throw std::runtime_error("Open a project first");
