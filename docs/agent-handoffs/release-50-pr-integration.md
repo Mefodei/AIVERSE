@@ -897,3 +897,19 @@ Resume and Stop. The second added XTest drags at 169 × 365 and 722 × 333.
 XGrabPointer returned AlreadyGrabbed during each drag and GrabSuccess
 before and after. This checks X11 state only. The Windows focus and capture
 owner checks remain necessary. Next inspect the main MSVC test results.
+
+### Debugger ownership and main platform contracts
+
+Stage `cdcd08a5739310c666431653fe562f59f76b0988` refreshed
+`docs/features/ui-debugger-on-demand.json` with
+`docs/evidence/ui-debugger-907c3db8.{json,log.txt}` and
+`docs/evidence/release50-ci-contracts-387a4d7c.{json,log.txt}`.
+Rebuilt both UiLayer variants with the same four current test files.
+The old layer failed the expected ownership checks and render lifetime
+assertion. The current build passed, including syntax and site checks.
+Verified all twelve named CTests in each of four main job logs by run,
+commit, job result and explicit Passed lines. The CLI initially declined
+raw terminal sequences. The final collector parses the bytes in memory
+and emits only selected names and counts. Strict readiness still reports
+platforms and publishing for this fix. Next check Windows and refresh
+the Studio plugin and migration reports after the parity document changes.
