@@ -825,3 +825,16 @@ verified entity:0 remained visible with no .hier__error alert both times.
 No claim of a byte-identical reopened frame or complete visual parity.
 The strict gate reports four pending checks. Next verify in-game
 lighting, streaming, hardware and web delivery separately.
+
+### In-game ambient probe comparison
+
+Stage 9348a651ef05037ec7ad2832c75f9988e1a53091 updates docs/splats.md,
+docs/features/gaussian-splat-scenes.json and docs/evidence/scan-ambient-3310b087
+(report, log and four PNGs). Removing the soldier changed the whole frame,
+so that first control was unsuitable. Moving it instead left the camera
+and match intact. With a fixed camera the probe changed 593 pixels on
+the soldier, then 571 in a disjoint region after the move. Both repeated
+frames matched exactly. All four PNGs were visually inspected and pixel
+checked against the client PPMs. The documentation edit invalidated three
+reports. Recheck the host, Studio controls and game frames at this commit
+before replacing their manifest references.
