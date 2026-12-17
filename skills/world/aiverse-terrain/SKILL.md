@@ -31,6 +31,9 @@ Authority: `docs/terrain.md` (contract and branches), `docs/game-format.md` (key
    In Studio open Terrain → Ground cover. Set radius, chunk size and seed. Add a kind, enter project-relative
    model paths (one per line) and layer IDs with densities, then apply. Re-read after a concurrent edit.
    The same MCP operation reads with no arguments, replaces with {cover} and clears with {cover: null}.
+   Winter on scenery models: `terrain.cover "models"` (with `"level": "physis"`) is the mean snowpack of a full snow
+   coat; PBR models whiten on upward faces and foliage, movers keep their colour (`terrain_season_set {"modelSnow"}`,
+   docs/game-format.md § Season cover).
    Studio terrain editor (docs/terrain-editor.md): the Terrain panel's Scene brush (Sculpt, Paint, Vegetation,
    Objects; InputFlow scene contexts, one History step per stroke). Brush kernels are shared
    (`engine/world/TerrainBrush.h`, GPU twin `GpuTerrainBrush.h`), so an MCP dab equals a Studio dab.

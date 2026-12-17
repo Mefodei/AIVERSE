@@ -460,6 +460,7 @@ void Renderer3D::render(const gfx::PassDesc& screenPass, PostProcess* post) {
     const bool surfaceLitCombined=sunVsmColourPass_;
     if (!capture) dev_->beginPass(mainPass);
     dev_->setViewport({0, 0, sw, sh});
+    if (lighting.skyDome) drawSkyDome(sw, sh);   // behind everything drawn next (no depth test or write)
     for(uint32_t source=0;source<customOpaque_.size();++source) {
         auto& item=customOpaque_[source];
         if(!item.selected){if(item.ordinary)item.ordinary(*dev_);continue;}

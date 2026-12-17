@@ -29,6 +29,7 @@
     "difficulty-curve-editor": {"requires": ["difficulty-curve"], "roadmap": {"system": "gameplay", "id": "difficulty-curve-editor"}, "api_paths": []},
     "pulse-autotune": {"requires": [], "roadmap": {"system": "agents", "id": "pulse-autotune"}, "api_paths": []},
     "difficulty-curve": {"requires": [], "roadmap": {"system": "gameplay", "id": "difficulty-curve"}, "api_paths": []},
+    "sky-dome-snow-coat": {"requires": [], "roadmap": {"system": "prisma", "id": "sky-dome-snow-coat"}, "api_paths": ["engine/render/Renderer3D.h", "engine/view/game/GameLights.h", "engine/view/game/GameTerrainRender.h"]},
     "physical-sky-mobile-limit": {"requires": [], "roadmap": {"system": "prisma", "id": "physical-sky-mobile-limit"}, "api_paths": ["engine/render/PhysicalSky.h"]},
     "engine-layers-5": {"requires": [], "roadmap": {"system": "build", "id": "engine-layers-clean"}, "api_paths": ["engine/i18n/SourceStrings.h", "engine/audio/ScriptSound.h"]},
     "pulse": {"requires": [], "roadmap": {"system": "agents", "id": "pulse"}, "api_paths": ["engine/pulse/Recorder.h"]},

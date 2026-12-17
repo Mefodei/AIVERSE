@@ -1572,6 +1572,7 @@ void GameView::draw(Renderer3D& r, const GameScene& input, double time, const st
     r.setReflectionCullPixels(reflectionCullPixels_);
     if(lodFadeWidth_>=0.f) r.setModelLodFadeWidth(lodFadeWidth_);
     applySeasonPresentation(input,grid);
+    r.lighting.snowCoat=terrain_->modelSnowCoat();   // seasonal snow on models (terrain.cover "models")
     // A matching topology prewarm MUST publish before even the first
     // hierarchy/animation height query or FramePublicationEpoch::begin().
     std::unique_ptr<PreparedSurfaceLease> surfaceLease;

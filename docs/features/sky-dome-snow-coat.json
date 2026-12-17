@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "id": "sky-dome-snow-coat",
+  "owner": "lighting",
+  "changed_paths": [
+    "engine/render/Renderer3D.h",
+    "engine/render/Renderer3D.cpp",
+    "engine/render/Renderer3DDevice.cpp",
+    "engine/render/Renderer3DSkyDome.cpp",
+    "engine/render/SkyDomeShaders.h",
+    "engine/render/ModelShaders.h",
+    "engine/render/Renderer3DModelBatches.cpp",
+    "engine/view/game/GameLights.h",
+    "engine/view/game/GameLightsData.cpp",
+    "engine/view/game/GameTerrainRender.h",
+    "engine/view/game/GameTerrainLook.cpp",
+    "engine/view/game/GameView.cpp",
+    "engine/view/game/GameViewDraw.cpp",
+    "apps/editor/core/LightOps.cpp",
+    "apps/editor/core/TerrainDetailOps.cpp",
+    "CMakeLists.txt",
+    "tests/tests_view.cpp",
+    "docs/game-format.md",
+    "skills/visuals/aiverse-lighting/SKILL.md",
+    "skills/world/aiverse-terrain/SKILL.md",
+    "engine/render/Renderer3DModelPass.cpp",
+    "tests/terraweave_metal_forest.mm"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-lighting",
+      "aiverse-terrain"
+    ],
+    "mcp_tools": [
+      "lighting_set",
+      "terrain_season_set"
+    ],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/sky-dome-snow-coat-2026-12-17.json"
+  ],
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "lighting.skyDome: Renderer3D::drawSkyDome draws a full-screen gradient sky first in the main pass (fog colour at the horizon, zenith, sun glow, disc), driven through day/dusk/night/storm by GameLights. terrain.cover models: render::Lighting::snowCoat from the mean PHYSIS snowpack; PBR model shaders (GLSL+MSL) whiten upward faces and foliage; movers carry kDrawNoSnowCoat. Sort, rigid buckets and instancing separate mixed kDrawNoSnowCoat flags only during active snow.",
+      "evidence": [
+        "docs/evidence/sky-dome-snow-coat-2026-12-17.log.txt",
+        "engine/render/Renderer3DModelPass.cpp",
+        "docs/evidence/sky-dome-snow-coat-metal-1217.log.txt"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Presentation only: reads PHYSIS snowpack already copied for terrain.cover; no simulation or ECS state. Sky dome and snow coat are per-pixel shading, not computational algorithms (no GPU-twin row); no CPU hot loop (SIMD n/a). The snow coat rides the unused MU2 eyeOptics row of PBR materials (marked z=w=-2), so the U2 layout of every path is unchanged; experimental Metal ICB keeps nine rows and draws bare models.",
+      "evidence": [
+        "docs/agent-handoffs/sky-dome-snow-coat-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "render::Lighting skyDome/zenithColor/zenithHeight/sunGlowColor/sunGlow/sunDisc/snowCoat, DrawFlags kDrawNoSnowCoat, TerrainRenderer::modelSnowCoat.",
+      "evidence": [
+        "engine/render/Renderer3D.h",
+        "engine/view/game/GameTerrainRender.h"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-lighting (sky dome), aiverse-terrain (model snow).",
+      "evidence": [
+        "skills/visuals/aiverse-lighting/SKILL.md",
+        "skills/world/aiverse-terrain/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "lighting_set accepts skyDome; terrain_season_set accepts modelSnow.",
+      "evidence": [
+        "apps/editor/core/LightOps.cpp",
+        "apps/editor/core/TerrainDetailOps.cpp"
+      ]
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "No dedicated panel; edited as lighting / terrain data and through the MCP tools above.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Renderer presentation state, not ECS.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Authored in game.json / map; nothing saved at runtime.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graphs.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Sky dome: one full-screen triangle with a few ALU ops per pixel (no textures). Snow coat: a branch plus one value noise per PBR fragment only while snowCoat > 0.",
+      "evidence": [
+        "engine/render/Renderer3DSkyDome.cpp"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Apple M3 Ultra Metal passed the isolated integration. Earlier Linux llvmpipe evidence predates this fix. Updated Linux, Vulkan, mobile and web coverage remains open.",
+      "evidence": [
+        "docs/evidence/sky-dome-snow-coat-metal-1217.log.txt"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependencies.",
+      "evidence": [
+        "engine/render/Renderer3DSkyDome.cpp"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "Client rendering only.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Taiga demo (AIVERSE-Demo-Bear) uses lighting.skyDome and terrain.cover models.",
+      "evidence": [
+        "docs/evidence/sky-dome-snow-coat-2026-12-17.log.txt"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Focused lighting checks (33 assertions) and Metal forest passed with the batch fix in an isolated integration tree. The new Metal test failed with the original batcher in both orders. The Linux report records an earlier revision. Record fresh Git evidence on the clean integrated commit before readiness.",
+      "evidence": [
+        "tests/terraweave_metal_forest.mm",
+        "docs/evidence/sky-dome-snow-coat-metal-1217.log.txt"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Initial implementation and Metal batch regression.",
+      "evidence": [
+        "docs/agent-handoffs/sky-dome-snow-coat-initial.md",
+        "docs/agent-handoffs/sky-dome-snow-coat-metal.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "docs/game-format.md lighting block and Season cover.",
+      "evidence": [
+        "docs/game-format.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Devlog entry with frames when this reaches main.",
+      "evidence": []
+    }
+  }
+}

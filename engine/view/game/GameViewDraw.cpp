@@ -377,6 +377,8 @@ void GameView::drawObject(Renderer3D& r, EntityAnim& st, const SceneObject& o, f
         if (d.tint.w < 0.99f) d.flags |= kDrawFadeDepth;   // a faded solid: in front of the ground layers drawn later
     }
     if (L.transparent) d.flags |= kDrawTransparent;
+    // Seasonal snow coat (terrain.cover "models") stays on scenery: anything that moves shakes it off.
+    if (!t.structure && t.speed > Real{}) d.flags |= kDrawNoSnowCoat;
     // Weak mobile GPUs (Low + mobile filter): units ground with contact blobs (GameLights) and skip the shadow
     // map; only structures cast. Adreno 610: the shadow pass redrew ~500 skinned units, ~10 ms a frame.
     if (!t.structure && !L.air && r.blobUnitShadows()) d.flags |= kDrawNoCastShadow;

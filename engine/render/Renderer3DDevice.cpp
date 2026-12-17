@@ -244,6 +244,7 @@ bool Renderer3D::init(gfx::Device& dev) {
             if (!lights.init(dev)) return false;
             if (!initTrace()) return false;
             initSelectionOutline();  // optional editor effect: failure must not break the game renderer
+            initSkyDome();           // optional lighting.skyDome: without it the flat clear colour stays
             return litPipe_.valid() && litBlendPipe_.valid() &&
                    shadowPipe_.valid() && linePipe_.valid() && triPipe_.valid() &&
                    lineVB_.valid() && triVB_.valid() && white_.valid() &&
@@ -489,6 +490,10 @@ void Renderer3D::shutdown() {
     aoMotionDeformedRasterPass_=aoMotionIdentityFloat32_=false;
     if (sceneSelectionTriangle_.valid()) dev_->destroyBuffer(sceneSelectionTriangle_);
     sceneSelectionTriangle_={};
+    if (skyDomeTriangle_.valid()) dev_->destroyBuffer(skyDomeTriangle_);
+    if (skyDomePipe_.valid()) dev_->destroyPipeline(skyDomePipe_);
+    if (skyDomeShader_.valid()) dev_->destroyShader(skyDomeShader_);
+    skyDomeTriangle_={}; skyDomePipe_={}; skyDomeShader_={};
     if (sceneSelectionPrimitiveMaskPipe_.valid())
         dev_->destroyPipeline(sceneSelectionPrimitiveMaskPipe_);
     sceneSelectionPrimitiveMaskPipe_={};
@@ -594,6 +599,7 @@ Renderer3D::ResidentMemoryStats Renderer3D::residentMemoryStats() const {
     addBuffer(lineVB_);
     addBuffer(triVB_);
     addBuffer(sceneSelectionTriangle_);
+    addBuffer(skyDomeTriangle_);
     addBuffer(blitVB_);
     addBuffer(indirectCommands_);
     macroTileScratch_.enumerate([&](gfx::TextureHandle h){addTexture(h,nullptr);},

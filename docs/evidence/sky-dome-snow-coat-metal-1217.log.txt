@@ -1,0 +1,41 @@
+PR #647 scratch integration, 2026-12-17
+Main 336d4b37e874347a9f4dff92b8ccdd59a9cd5268
+PR   f4cdc9f8984c30b8aca3cdef34a80ff69d037a05
+macOS Debug x86_64, Apple M3 Ultra Metal. Rebuilt affected render units and linked the focused target with compatible cached objects. No full CTest or CI.
+SHA-256 of tested sources (LF)
+f6be7f4609739f171ddc96ee79d45efc599d99323d501391429148cbe35000f6  engine/render/Renderer3DModelPass.cpp
+05ed5e87ecae8c6ef129efb14acd35a54d24efa5e421fc21e215a44e6cfad9f6  tests/terraweave_metal_forest.mm
+
+Four verbatim lighting tests from tests/tests_view.cpp in a standalone harness, exit 0
+lighting_day_night_cycle
+lighting_sky_dome_and_snow_coat
+lighting_presets
+lighting_lightning_deterministic
+checks=33 fails=0
+
+Metal forest with new assertions and original PR batcher, expected failure, exit 1
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+FAIL [terraweave-metal-forest] mixed snow eligibility differs between instanced and individual draws
+[metal-assets] libraries=0 sourceMisses=14 pipelines=21 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+[terraweave-metal-forest] near=6490 far=5831 holes=6433 resized=1504 azimuthA=0.00012 azimuthB=0.12512
+[terraweave-metal-forest] sky=65536 coat=12163 excluded=0 mixed=2250 reverse=2250 controls=12163
+[terraweave-metal-forest] failures=1
+
+Metal forest with corrected batcher, exit 0
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=14 pipelines=21 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+[terraweave-metal-forest] near=6490 far=5831 holes=6433 resized=1504 azimuthA=0.00012 azimuthB=0.12512
+[terraweave-metal-forest] sky=65536 coat=12163 excluded=0 mixed=0 reverse=0 controls=12163
+[terraweave-metal-forest] failures=0
+PASS [terraweave-metal-forest] real Metal BranchLOD, masked 8-view impostor, RT resize and GPU-idle retirement
+
+SHA-256 of 256 x 256 RGB readbacks (PPM)
+bfe2269ecb6b6ddee7a4dd49e048b09c457ff0a28c873a96b5003cd3b4af9067  reg-flat.ppm
+b2df0273d0c082f487eed3533bb7d7f9bb5663e3bad7cd9f352ef2a58f15f313  reg-sky.ppm
+8763e5a1ed4ad06afcd7e710a1d2db2cb13e9ed9b1a785a73dc06f8fbdca614a  reg-autumn.ppm
+0837499fff04c89b161ced66b4c71605b58d8f0ce82a2cef6c1bfbf0947e2a32  reg-snow.ppm
+8763e5a1ed4ad06afcd7e710a1d2db2cb13e9ed9b1a785a73dc06f8fbdca614a  reg-excluded.ppm
+b1827316c04ab9fc81ea25868675df127643f54ca82525ef4d3b92d663034f4d  reg-mixed.ppm
+b1827316c04ab9fc81ea25868675df127643f54ca82525ef4d3b92d663034f4d  reg-mixed-control.ppm
+ca044cff1a93777d5dc96740d323bc470c153dd950b75a956356e072debea86f  reg-reverse.ppm
+ca044cff1a93777d5dc96740d323bc470c153dd950b75a956356e072debea86f  reg-reverse-control.ppm

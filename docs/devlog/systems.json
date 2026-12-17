@@ -2206,6 +2206,16 @@
           "displaySystem": "sky"
         },
         {
+          "id": "sky-dome-snow-coat",
+          "status": "in-progress",
+          "target": "5.0.0",
+          "title": "Градиент неба и снег на моделях",
+          "titleEn": "Sky gradient and snow on models",
+          "text": "Цвет неба у горизонта меняется вместе с туманом. На Metal проверили, что снег покрывает деревья и не попадает на соседние модели с отключённым покровом. Продолжаем проверку на других платформах.",
+          "textEn": "The horizon follows the fog colour. Metal tests confirmed that trees collect snow while nearby models with snow disabled stay clear. Checks on other platforms continue.",
+          "displaySystem": "sky"
+        },
+        {
           "id": "physical-sky-mobile-limit",
           "status": "in-progress",
           "target": "5.0.0",

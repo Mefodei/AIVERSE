@@ -276,6 +276,30 @@ void GameLights::configure(const Json& game, const Json& map, const Json& lights
         col("sun", night_p_.sun); col("sky", night_p_.sky); col("ground", night_p_.ground); col("fog", night_p_.fog);
         if ((*src)["sunK"].isNumber()) night_p_.sunK = std::clamp(num(*src, "sunK", night_p_.sunK), 0.0f, 1.0f);
     }
+    skyDome_ = SkyDome{};
+    for (const Json* src : {&game["skyDome"], &map["skyDome"]}) {
+        if (src->type() == Json::Type::Bool) { skyDome_.on = src->boolean(false); continue; }
+        if (!src->isObject()) continue;
+        skyDome_.on = (*src)["enabled"].boolean(true);
+        auto col = [&](const char* k, render::float3& out) {
+            const Json& c = (*src)[k];
+            if (c.size() >= 3)
+                out = render::float3{std::clamp(float(c[0].fx().toDouble()), 0.0f, 4.0f), std::clamp(float(c[1].fx().toDouble()), 0.0f, 4.0f),
+                                     std::clamp(float(c[2].fx().toDouble()), 0.0f, 4.0f)};
+        };
+        col("zenith", skyDome_.zenith); col("glow", skyDome_.glow);
+        if ((*src)["height"].isNumber()) skyDome_.height = std::clamp(num(*src, "height", 0.73f), 0.02f, 1.0f);
+        if ((*src)["glowStrength"].isNumber()) skyDome_.glowK = std::clamp(num(*src, "glowStrength", 1.0f), 0.0f, 8.0f);
+        if ((*src)["disc"].type() == Json::Type::Bool) skyDome_.disc = (*src)["disc"].boolean(true);
+    }
+    {
+        const Json& f = map["snowFog"].size() >= 3 ? map["snowFog"] : game["snowFog"];
+        snowFogSet_ = f.size() >= 3;
+        if (snowFogSet_) snowFog_ = render::float3{std::clamp(float(f[0].fx().toDouble()), 0.0f, 4.0f),
+                                                   std::clamp(float(f[1].fx().toDouble()), 0.0f, 4.0f),
+                                                   std::clamp(float(f[2].fx().toDouble()), 0.0f, 4.0f)};
+        snowFogAmount_ = std::clamp(pick("snowFogAmount", -1, 0.6f), 0.0f, 1.0f);
+    }
     fogDensity_ = pick("fogDensity", -1, -1.0f);
     if (fogDensity_ >= 0) fogDensity_ = std::min(fogDensity_, 1.0f);
     tonemap_ = map["tonemap"].boolean(game["tonemap"].boolean(true));
@@ -317,10 +341,16 @@ void GameLights::updateSky(Lighting& l, double seconds, float cycle) {
     base_.fogDensity = l.fogDensity = fogDensity_ >= 0 ? fogDensity_ : render::Lighting{}.fogDensity;
     base_.tonemap = l.tonemap = tonemap_;
     base_.srgbModels = l.srgbModels = srgbModels_;
+    base_.skyDome = l.skyDome = skyDome_.on;
+    base_.zenithColor = l.zenithColor = skyDome_.zenith;
+    base_.zenithHeight = l.zenithHeight = skyDome_.height;
+    base_.sunGlowColor = l.sunGlowColor = skyDome_.glow;
+    base_.sunGlow = l.sunGlow = skyDome_.glowK;
+    base_.sunDisc = l.sunDisc = skyDome_.disc;
     const bool active = cycle_ || preview_ || cycle >= 0;
     if (!active) {
         night_ = dusk_ = 0;
-        if (touched_) { l = base_; touched_ = false; }
+        if (touched_) { const float coat = l.snowCoat; l = base_; l.snowCoat = coat; touched_ = false; }
         return;
     }
     touched_ = true;
@@ -346,6 +376,12 @@ void GameLights::updateSky(Lighting& l, double seconds, float cycle) {
     l.skyColor = mix(mix(daySky, duskSky, d), night_p_.sky, n);
     l.groundColor = mix(mix(dayGround, dayGround * 0.8f, d), night_p_.ground, n);
     l.fogColor = mix(mix(dayFog, duskFog, d), night_p_.fog, n);
+    // Sky dome: the zenith darkens with the night sky, the sun glow warms at dusk and goes out below the horizon.
+    l.zenithColor = mix(mix(skyDome_.zenith, float3{0.42f, 0.40f, 0.52f}, d * 0.6f), night_p_.sky * 0.45f, n);
+    l.sunGlowColor = mix(skyDome_.glow, duskSun, d * 0.5f);
+    l.sunGlow = skyDome_.glowK * smooth(-0.08f, 0.06f, elev) * (1.0f - n);
+    // Winter air (terrain.cover "models" sets snowCoat): the fog, and the sky dome horizon with it, pales.
+    if (snowFogSet_ && l.snowCoat > 0) l.fogColor = mix(l.fogColor, snowFog_, snowFogAmount_ * std::min(l.snowCoat, 1.0f));
 
     // Storm: overcast (weaker, greyer sun) and lightning. A flash may start in each game second
     // with probability ~ storm; a hash of the second index keeps it identical in replays.
@@ -355,6 +391,8 @@ void GameLights::updateSky(Lighting& l, double seconds, float cycle) {
         l.sunIntensity *= 1.0f - 0.45f * storm;
         l.sunColor = mix(l.sunColor, {0.75f, 0.78f, 0.85f}, 0.5f * storm);
         l.fogColor = mix(l.fogColor, l.fogColor * 0.6f, storm);
+        l.zenithColor = mix(l.zenithColor, l.fogColor, 0.8f * storm);
+        l.sunGlow *= 1.0f - 0.85f * storm;
         lightning_ = lightningAt(seconds, storm);
         if (lightning_ > 0) {
             const float k = lightning_;

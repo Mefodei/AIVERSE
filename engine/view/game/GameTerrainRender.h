@@ -93,6 +93,9 @@ struct TerrainLook {
         bool physis = false, icePhysis = false;
         float range = 1, iceRange = 1;
         float band[2] = {0.0f, 0.25f}, iceBand[2] = {-0.06f, 0.06f};
+        // "models": the mean PHYSIS snowpack at which models wear a full snow coat (render::Lighting::snowCoat,
+        // the coat grows linearly from no snow); 0 = models stay bare. Needs "level": "physis".
+        float models = 0;
         bool on() const { return !field.empty() || !iceField.empty(); }
     } cover;
     // terrain.water.floodMax: highest NEREID map water rise (metres, lib::nereid::MapWaterLevel) the banks are
@@ -266,6 +269,13 @@ public:
     // Per-cell season cover byte (bits 0..6 amount, bit 7 water/ice); empty without terrain.cover.
     const std::vector<uint8_t>& seasonCover() const { return coverPx_; }
     const TerrainLook& look() const { return look_; }
+    // Snow coat for models (terrain.cover "models"): mean PHYSIS snowpack / models, 0..1; 0 without the key.
+    float modelSnowCoat() const {
+        const auto& C = look_.cover;
+        if (!C.physis || !(C.models > 0)) return 0.0f;
+        const float k = coverLevel_[0] / C.models;
+        return std::isfinite(k) ? std::clamp(k, 0.0f, 1.0f) : 0.0f;
+    }
     // Map key terrainMaterial: per cell 0..3 = layer index, 255 = by cell kind (empty: no rows).
     const std::vector<uint8_t>& materialLayer() const { return materialLayer_; }
     const render::HeightField& heightField() const { return heightField_; }   // valid after draw() on the trace tier

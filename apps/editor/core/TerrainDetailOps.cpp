@@ -185,14 +185,16 @@ void registerTerrainDetailOps(Workspace& ws) {
         R"({"properties":{}})", [season](const Json&) { return season(); });
     add("terrain_season_set",
         "Bind seasonal cover to shared map fields. Amount uses the field directly. PHYSIS uses it as a threshold. "
-        "Flood max limits NEREID rise in metres. Only supplied settings change.",
+        "Flood max limits NEREID rise in metres. Model snow is the mean PHYSIS snowpack at which scenery models wear a "
+        "full snow coat (0 = bare models). Only supplied settings change.",
         R"({"additionalProperties":false,"minProperties":1,"properties":{
           "snowField":{"type":"string","description":"Shared snow field ID. Empty unbinds it."},
           "snowMode":{"type":"string","enum":["amount","physis"]},
           "snowLift":{"type":"number","minimum":0,"maximum":2},
           "iceField":{"type":"string","description":"Shared ice field ID. Empty unbinds it."},
           "iceMode":{"type":"string","enum":["amount","physis"]},
-          "floodMax":{"type":"number","minimum":0,"maximum":10}
+          "floodMax":{"type":"number","minimum":0,"maximum":10},
+          "modelSnow":{"type":"number","minimum":0,"maximum":100}
         }})", [w, season](const Json& p) {
             const Json current = season();
             if (!p.isObject() || !p.size()) throw std::runtime_error("Specify at least one season setting");
@@ -200,6 +202,12 @@ void registerTerrainDetailOps(Workspace& ws) {
             if (terrain.isNull()) terrain = Json::object();
             if (!terrain.isObject()) throw std::runtime_error("terrain must be an object");
             for (const auto& [key, v] : p.members()) {
+                if (key == "modelSnow") {
+                    if (!v.isNumber() || !(v.toDouble() >= 0 && v.toDouble() <= 100))
+                        throw std::runtime_error(key + " outside the supported range");
+                    terrain.member("cover").set("models", v);
+                    continue;
+                }
                 if (key == "floodMax" || key == "snowLift") {
                     const double hi = key == "floodMax" ? 10 : 2;
                     if (!v.isNumber() || !(v.toDouble() >= 0 && v.toDouble() <= hi))

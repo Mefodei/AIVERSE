@@ -504,6 +504,23 @@ void main() {
         n = normalize(t * tn.x + b * tn.y + n * tn.z);
     }
 #endif
+#if !defined(AIVERSE_OPAQUE_UNLIT)
+    // Seasonal snow coat (Lighting::snowCoat, MU2.eyeOptics = amount, strength, -2, -2 on PBR materials): upward
+    // faces and green foliage take powder, broken by wind drifts and crystals fixed to the world.
+    if (m_eyeOptics.z == -2.0 && m_eyeOptics.w == -2.0 && m_eyeOptics.x > 0.0) {
+        float green = sqrt(max(base.g, 0.0));
+        float snowMask = smoothstep(0.04, 0.69, n.y + green * 0.62 - 0.23);
+#if defined(ALPHAMASK)
+        snowMask = max(snowMask, 0.68 * smoothstep(0.045, 0.27, green));   // foliage cards hold snow on any facing
+#endif
+        float wind = 0.5 + 0.24 * sin(0.91 * v_wpos.x + 0.54 * v_wpos.z) + 0.16 * sin(v_wpos.z * 2.31 - v_wpos.x * 1.6);
+        float crystals = modelNoise3(v_wpos * 1.73);
+        float deposit = m_eyeOptics.x + 0.29 * (wind - 0.5) + 0.42 * (crystals - 0.5);
+        float coat = smoothstep(0.02, 0.81, deposit) * smoothstep(0.0, 0.16, m_eyeOptics.x);
+        vec3 powder = toLinear(clamp(vec3(0.754, 0.848, 0.926) * (0.88 + 0.21 * crystals + 0.13 * green), 0.0, 1.0));
+        base.rgb = mix(base.rgb, powder, clamp(snowMask * coat * m_eyeOptics.y, 0.0, 1.0));
+    }
+#endif
 )" R"(    float metallic = PALETTE_PBR.x, rough = PALETTE_PBR.y, ao = 1.0;
     vec3 emis = m_emissive.rgb;
 #if AIVERSE_Q >= 1
@@ -1541,6 +1558,21 @@ fragment float4 fs_main(
         if(fmod(m.misc.w,64.0f)>=32.0f)tn.z=sqrt(max(0.0f,1.0f-dot(tn.xy,tn.xy)));
         tn.xy *= m.pbr.z;
         n = normalize(t * tn.x + b * tn.y + n * tn.z);
+    }
+#endif
+#if !defined(AIVERSE_OPAQUE_UNLIT)
+    if (m.eyeOptics.z == -2.0 && m.eyeOptics.w == -2.0 && m.eyeOptics.x > 0.0) {   // seasonal snow coat (GLSL twin)
+        float green = sqrt(max(base.g, 0.0));
+        float snowMask = smoothstep(0.04, 0.69, n.y + green * 0.62 - 0.23);
+#if defined(ALPHAMASK)
+        snowMask = max(snowMask, 0.68 * smoothstep(0.045, 0.27, green));
+#endif
+        float wind = 0.5 + 0.24 * sin(0.91 * in.wpos.x + 0.54 * in.wpos.z) + 0.16 * sin(in.wpos.z * 2.31 - in.wpos.x * 1.6);
+        float crystals = modelNoise3(in.wpos * 1.73);
+        float deposit = m.eyeOptics.x + 0.29 * (wind - 0.5) + 0.42 * (crystals - 0.5);
+        float coat = smoothstep(0.02, 0.81, deposit) * smoothstep(0.0, 0.16, m.eyeOptics.x);
+        float3 powder = toLinear(clamp(float3(0.754, 0.848, 0.926) * (0.88 + 0.21 * crystals + 0.13 * green), 0.0, 1.0));
+        base.rgb = mix(base.rgb, powder, clamp(snowMask * coat * m.eyeOptics.y, 0.0, 1.0));
     }
 #endif
 )" R"(    float metallic = m.pbr.x, rough = m.pbr.y, ao = 1.0;

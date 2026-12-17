@@ -33,6 +33,10 @@ using namespace model_detail;
 
 
 void Renderer3D::renderModels(int phase) {
+    // A batch shares the material U2 row. Only an active snow coat makes
+    // the per-draw exclusion relevant; keep the usual dry batching policy.
+    const uint32_t splitFlags = kDrawFadeDepth | kDrawTransparent | kDrawActorReveal |
+        (lighting.snowCoat > 0.0f ? uint32_t(kDrawNoSnowCoat) : 0u);
     if (modelItems_.empty()) return;
     // Explicit test-only isolation. Leave Metal pass begin/end and all
     // non-model draws unchanged; never change production rendering by default.
@@ -562,8 +566,7 @@ void Renderer3D::renderModels(int phase) {
                 if (fx != fy) return fx < fy;
                 const bool bx = x.tint.w < 0.99f, by = y.tint.w < 0.99f;
                 if (bx != by) return bx < by;
-                constexpr uint32_t kSplit = kDrawFadeDepth | kDrawTransparent | kDrawActorReveal;
-                if ((x.flags & kSplit) != (y.flags & kSplit)) return (x.flags & kSplit) < (y.flags & kSplit);
+                if ((x.flags & splitFlags) != (y.flags & splitFlags)) return (x.flags & splitFlags) < (y.flags & splitFlags);
             }
             if (x.gi != y.gi) return x.gi < y.gi;
             if (x.lmPage != y.lmPage) return x.lmPage < y.lmPage;
@@ -594,7 +597,8 @@ void Renderer3D::renderModels(int phase) {
                 size_t n=0;
                 for (;n<used;++n)
                     if (buckets[n].prim==x.prim && buckets[n].fade==fade &&
-                        buckets[n].material==materialGroup[index]) break;
+                        buckets[n].material==materialGroup[index] &&
+                        !((modelItems_[buckets[n].first].flags ^ x.flags) & splitFlags)) break;
                 if (n==used) {
                     if (used==buckets.size()) return false;
                     buckets[used++]={x.prim,materialGroup[index],index,index,fade};
@@ -602,7 +606,7 @@ void Renderer3D::renderModels(int phase) {
                     auto& bucket=buckets[n];
                     const auto& first=modelItems_[bucket.first];
                     // The GPU eligibility gate already excludes skinning,
-                    // baking, transparency, GI and all three split flags.
+                    // baking, transparency, GI, fade and actor reveal.
                     if (x.lmPage!=first.lmPage || (mdiGeometrySort &&
                         (x.model!=first.model || x.flags!=first.flags))) return false;
                     next[bucket.last]=index;
@@ -662,7 +666,7 @@ void Renderer3D::renderModels(int phase) {
         const bool bx = alphaBlended(x.mat->alpha) || x.tint.w < 0.99f, by = alphaBlended(y.mat->alpha) || y.tint.w < 0.99f;
         return x.paletteMaterials == y.paletteMaterials && x.prim == y.prim &&
                materialGroup[xIndex] == materialGroup[yIndex] && x.baked == y.baked && bx == by && x.gi == y.gi && x.lmPage == y.lmPage &&
-               (x.flags & (kDrawFadeDepth | kDrawTransparent | kDrawActorReveal)) == (y.flags & (kDrawFadeDepth | kDrawTransparent | kDrawActorReveal));
+               ((x.flags ^ y.flags) & splitFlags) == 0;
     };
     // Reserve queued originals in the actual main opaque pass only. This
     // does not change order_, source identities or any auxiliary passes.

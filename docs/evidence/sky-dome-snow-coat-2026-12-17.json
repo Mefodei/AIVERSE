@@ -1,0 +1,11 @@
+{
+  "sha": "7bb7539160f104c3b6a3c96e9ff0c8eb42246d48",
+  "argv": [
+    "$BUILD_ROOT/AiverseGame",
+    "--map",
+    "0"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/sky-dome-snow-coat-2026-12-17.log.txt",
+  "sha256": "bbc4097894e3efe1560d09c0bd475444e1e6ce3540a32cdaf144e2a0a0423529"
+}

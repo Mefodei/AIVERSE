@@ -348,3 +348,7 @@ At the committed terrain owner barrier, provide the complete sorted authored fin
 ## Local virtual shadows with LumaWeave (experimental)
 
 See `docs/virtual-shadow-maps-lumaweave-plan.md` and Stage 44 handoff. Author `renderLighting.localShadows` (Renderbench: `luma.localShadows`) with `mode`, `certified`, `faceBudget`, `pageJobs`; `shadowMode` per light overrides the default (`auto` inherits). Default `rayTraced`, certificate false. The host must independently prove matching complete opaque raster and Luma BVH caster domains before `requestLocalShadows`; never enable solely from a JSON certificate. Initial native routes are limited to immutable primary model or single Studio preview model. Unsupported or missing maps retain BVH visibility; Off clears Luma's existing GPU shadow flag. Do not claim native acceptance, performance, legacy LightSystem sampling or full scene coverage from source integration alone.
+
+## Gradient sky dome (cheap sky on every tier)
+
+`lighting.skyDome` (game.json / map, `lighting_set {"skyDome": ...}`) draws a gradient sky behind all geometry instead of the flat clear colour: fog colour at the horizon, `zenith` above `height`, sun `glow` lobes and a disc; it follows day, dusk, night and storms (GameLights). Renderer: `Renderer3D::drawSkyDome` (engine/render/Renderer3DSkyDome.cpp, SkyDomeShaders.h), GLSL and MSL, every quality tier. Use it where the PRISMA physical sky is too heavy (web, phones, Low post quality); the physical sky still paints over it where it runs. docs/game-format.md (lighting block).

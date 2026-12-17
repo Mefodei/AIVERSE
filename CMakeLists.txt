@@ -2400,6 +2400,7 @@ endif()
 set(AIVERSE_RENDERER3D_PASSES
     engine/render/Renderer3D.cpp
     engine/render/Renderer3DSelection.cpp
+    engine/render/Renderer3DSkyDome.cpp
     engine/render/Renderer3DDevice.cpp
     engine/render/Renderer3DSubmission.cpp
     engine/render/Renderer3DShadows.cpp

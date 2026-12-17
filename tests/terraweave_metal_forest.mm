@@ -405,6 +405,63 @@ int aiverseMain(int,char**) {
                     azimuths.empty()?0.0f:azimuths[0],
                     azimuths.size()<2?0.0f:azimuths[1]);
 
+        // A PBR batch shares a single snow amount. Compare the same two
+        // trees against separate draws, excluding each side in turn.
+        const auto lighting=renderer.lighting;
+        const bool instancing=renderer.modelRenderPolicyOverrides().instancing;
+        auto shot=[&](const char* label,bool dome,float snow,bool batch,int excluded) {
+            renderer.lighting.skyDome=dome;
+            renderer.lighting.snowCoat=snow;
+            renderer.lighting.fogColor={0.85f,0.28f,0.22f};
+            renderer.lighting.zenithColor={0.07f,0.09f,0.9f};
+            renderer.lighting.zenithHeight=0.25f;
+            renderer.lighting.sunGlow=0;
+            renderer.setModelInstancingEnabled(batch);
+            device->beginFrame(nearA.width,nearA.height);
+            auto cam=cameraA;
+            cam.pitch=0.03f;
+            renderer.beginScene(cam,nearA.width,nearA.height);
+            if(excluded>=0)forest.forEachDraw(nearBatches,{},[&](const render::ModelDraw& d){
+                for(int i=0;i<2;++i){
+                    auto draw=d;
+                    draw.world=render::mat4::translate({i==0?-4.f:4.f,0,0})*d.world;
+                    if(excluded&(1<<i))draw.flags|=render::kDrawNoSnowCoat;
+                    renderer.drawModel(draw);
+                }
+            });
+            renderer.render(pass(nearA));
+            device->endPass();
+            device->endFrame();
+            std::vector<uint8_t> rgb;
+            if(!device->readColorRGBA8(nearA.color,rgb) ||
+               rgb.size()!=size_t(nearA.width)*nearA.height*4u){
+                check(false,"sky/snow readback failed");
+                return std::vector<uint8_t>{};
+            }
+            check(capture(label,nearA,rgb),"sky/snow capture failed");
+            return rgb;
+        };
+        const auto flat=shot("flat",false,0,true,-1);
+        const auto sky=shot("sky",true,0,true,-1);
+        const auto autumn=shot("autumn",false,0,true,0);
+        const auto snow=shot("snow",false,1,true,0);
+        const auto bare=shot("excluded",false,1,true,3);
+        const auto mixed=shot("mixed",false,1,true,2);
+        const auto correct=shot("mixed-control",false,1,false,2);
+        const auto reverse=shot("reverse",false,1,true,1);
+        const auto control=shot("reverse-control",false,1,false,1);
+        renderer.lighting=lighting;
+        renderer.setModelInstancingEnabled(instancing);
+        auto pixels=[&](const auto& a,const auto& b){return diff(a,b,nearA).changed;};
+        std::printf("[terraweave-metal-forest] sky=%d coat=%d excluded=%d mixed=%d reverse=%d controls=%d\n",
+                    pixels(flat,sky),pixels(autumn,snow),pixels(autumn,bare),
+                    pixels(mixed,correct),pixels(reverse,control),pixels(correct,control));
+        check(!sky.empty() && pixels(flat,sky)>10000 && int(sky[sky.size()-4])-int(sky[0])>40 &&
+              int(sky[2])-int(sky[sky.size()-2])>40,"sky gradient missing or inverted");
+        check(pixels(autumn,snow)>100 && pixels(autumn,bare)==0,"snow coat or exclusion failed");
+        check(pixels(correct,control)>100 && pixels(mixed,correct)==0 && pixels(reverse,control)==0,
+              "mixed snow eligibility differs between instanced and individual draws");
+
         // Finish *submitted* GPU work before releasing shared Atlas textures,
         // Model geometry, Renderer3D shaders and pending offscreen RTs.
         if(!device->waitForResourceIdle()) {

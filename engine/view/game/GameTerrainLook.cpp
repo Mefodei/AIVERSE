@@ -131,6 +131,7 @@ void applyTerrainLook(TerrainLook& look,const Json& t) {
         C.physis = physisLevel(c["level"], C.physis);
         C.range = std::clamp(float(c["range"].toDouble(C.range)), 0.01f, 100.0f);
         band(c["band"], C.band);
+        if (c["models"].isNumber()) { const float m = float(c["models"].toDouble()); C.models = std::isfinite(m) ? std::clamp(m, 0.0f, 100.0f) : 0.0f; }
         if (const Json& i = c["ice"]; i.isObject()) {
             C.icePhysis = physisLevel(i["level"], C.icePhysis);
             C.iceRange = std::clamp(float(i["range"].toDouble(C.iceRange)), 0.01f, 100.0f);

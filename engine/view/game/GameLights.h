@@ -138,6 +138,14 @@ private:
     float fogDensity_ = -1;             // "fogDensity": distance fog, < 0 = renderer default
     bool tonemap_ = true;               // "tonemap": false = lit shaders clamp (flat art), map > game
     bool srgbModels_ = false;           // "modelOutput": "srgb" = models encode with the sRGB curve, map > game
+    // "skyDome": gradient sky behind the scene (render::Lighting::skyDome): true or {zenith, height, glow, glowStrength,
+    // disc}; map > game per field. The zenith and glow follow day, dusk and night.
+    struct SkyDome { bool on = false; render::float3 zenith{0.39f, 0.568f, 0.67f}; float height = 0.73f;
+                     render::float3 glow{1.0f, 0.702f, 0.318f}; float glowK = 1.0f; bool disc = true; };
+    SkyDome skyDome_;
+    // "snowFog": [r, g, b] the air (fog, and with it the sky dome horizon) takes in winter, weighted by
+    // "snowFogAmount" (0.6) x render::Lighting::snowCoat (terrain.cover "models"); unset = the air keeps its palette.
+    bool snowFogSet_ = false; render::float3 snowFog_{0.68f, 0.79f, 0.91f}; float snowFogAmount_ = 0.6f;
     float lightning_ = 0;
     std::string preset_;
     bool waterRefl_ = true, combatFlashes_ = true;

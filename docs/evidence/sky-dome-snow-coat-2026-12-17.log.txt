@@ -1,0 +1,11 @@
+Linux GL client (llvmpipe, GLES3 Mesa), AiverseGame built from this tree, content = AIVERSE-Demo-Bear taiga with
+lighting.skyDome {zenith [0.39,0.568,0.67], glow [1,0.702,0.318]}, lighting.snowFog [0.68,0.79,0.91],
+terrain.cover.models 0.25.
+
+1. AIVERSE_SCREENSHOT run, --map 0, AIVERSE_EXIT_AFTER_FRAMES=380: exit 0. Sky openings above the canopy show the
+   gradient (warm horizon haze to zenith) where the build before this change showed the flat clear colour
+   (0.55, 0.66, 0.78). Shader log: 'model' shaders ready, no compile errors.
+2. Weather preview (map initialVars taiga_preview = 1), screen grab at phase "Зима": pines and fallen logs carry
+   snow on upward faces and needles, ferns and grass patches frosted, the bear (a mover) keeps its brown coat,
+   fog and horizon pale blue-white instead of the autumn gold. No [view error] lines.
+3. Not run: aiverse_tests (lighting_sky_dome_and_snow_coat), Metal, Vulkan, web.

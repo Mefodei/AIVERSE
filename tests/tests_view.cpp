@@ -1302,6 +1302,7 @@ TEST(vision_fast_equals_reference_planet) {
 // ---------------- Lighting (lighting agent): GPU-free logic ----------------
 #include "engine/view/game/GameLights.h"
 #include "render/game_flash_lights.inc"
+#include "engine/view/game/GameTerrainRender.h"
 #include "engine/render/QualityGovernor.h"
 #include "engine/render/StrataTriangleBudget.h"
 
@@ -1337,6 +1338,52 @@ TEST(lighting_day_night_cycle) {
       render::Lighting l = base; L.updateSky(l, 0, 0.5f); CHECK(L.night() < 0.01f); }   // and wins over the block's clock
     // no block: the renderer's lighting is left alone
     { game::GameLights L; L.init(rules); render::Lighting l = base; L.updateSky(l, 1234); CHECK(l.sunIntensity == base.sunIntensity && L.night() == 0); }
+}
+
+// Gradient sky dome (lighting.skyDome) and the seasonal snow coat (terrain.cover "models"): parsing and the
+// day/night drive of the dome colours. The shaders draw these values (Renderer3DSkyDome.cpp, ModelShaders.h).
+TEST(lighting_sky_dome_and_snow_coat) {
+    const game::Rules rules = game::loadRules(Json::parseFile(kSkirmish + "/rules.json"));
+    const render::Lighting base;
+    CHECK(!base.skyDome && base.snowCoat == 0.0f);   // off by default: other games keep the flat clear colour
+    auto sky = [&](const char* game, const char* map) {
+        game::GameLights L;
+        L.init(rules);
+        L.configure(Json::parse(game), Json::parse(map), Json{});
+        render::Lighting l = base;
+        L.updateSky(l, 0);
+        return l;
+    };
+    const render::Lighting on = sky(R"({"time": 0.5, "skyDome": true})", "{}");
+    CHECK(on.skyDome && on.sunDisc && on.sunGlow > 0.9f);
+    CHECK(std::fabs(on.zenithColor.y - 0.568f) < 1e-4f);   // the three.js taiga zenith by default
+    const render::Lighting own = sky(R"({"time": 0.5, "skyDome": {"zenith": [0.2, 0.4, 0.8], "glow": [1, 0.5, 0.2],
+        "glowStrength": 2, "height": 0.5, "disc": false}})", R"({"skyDome": {"height": 9}})");
+    CHECK(own.skyDome && !own.sunDisc && std::fabs(own.zenithColor.z - 0.8f) < 1e-4f && std::fabs(own.sunGlow - 2.0f) < 0.05f);
+    CHECK(own.zenithHeight == 1.0f);                       // the map block wins per field, clamped
+    CHECK(!sky(R"({"skyDome": true})", R"({"skyDome": false})").skyDome);
+    const render::Lighting night = sky(R"({"time": 0.0, "skyDome": true})", "{}");
+    CHECK(night.sunGlow < 0.01f && night.zenithColor.y < on.zenithColor.y * 0.5f);   // no glow, dark zenith at night
+    const render::Lighting stormy = sky(R"({"time": 0.5, "storm": 1, "skyDome": true})", "{}");
+    CHECK(stormy.sunGlow < on.sunGlow * 0.2f);
+    {   // winter air: the fog pales towards snowFog with the snow coat
+        game::GameLights L;
+        L.init(rules);
+        L.configure(Json::parse(R"({"time": 0.5, "day": {"fog": [0.8, 0.7, 0.5]}, "snowFog": [0.6, 0.8, 1.0]})"), Json{}, Json{});
+        render::Lighting l = base;
+        L.updateSky(l, 0);
+        const float autumn = l.fogColor.z;
+        l.snowCoat = 1.0f;
+        L.updateSky(l, 0);
+        CHECK(std::fabs(autumn - 0.5f) < 1e-4f && std::fabs(l.fogColor.z - (0.5f + 0.6f * 0.5f)) < 1e-3f);
+    }
+    // Snow coat from the mean PHYSIS snowpack: terrain.cover "models" is the level of a full coat.
+    game::TerrainLook look;
+    CHECK(look.cover.models == 0.0f);
+    game::applyTerrainLook(look, Json::parse(R"({"cover": {"field": "snow", "level": "physis", "models": 0.4}})"));
+    CHECK(std::fabs(look.cover.models - 0.4f) < 1e-6f && look.cover.physis);
+    game::applyTerrainLook(look, Json::parse(R"({"cover": {"models": -3}})"));
+    CHECK(look.cover.models == 0.0f);
 }
 
 TEST(lighting_presets) {

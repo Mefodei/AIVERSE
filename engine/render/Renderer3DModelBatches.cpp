@@ -564,7 +564,7 @@ bool Renderer3D::drawModelBatch(const uint32_t* items, uint32_t count,
         ((lastItem_->mat != it.mat || lastItem_->model != it.model) &&
          !equivalentGpuMaterial(*lastItem_->model, *lastItem_->mat, *it.model, mt));
     const bool actorRevealChanged = lastItem_ &&
-        ((lastItem_->flags ^ it.flags) & kDrawActorReveal) != 0;
+        ((lastItem_->flags ^ it.flags) & (kDrawActorReveal | kDrawNoSnowCoat)) != 0;
     if (materialStateChanged || actorRevealChanged || it.particleSide || (lastItem_&&lastItem_->particleSide)) {
         ModelSubsurfaceUniforms mu{};
         static_cast<ModelMaterialUniforms&>(mu)=packModelMaterialU2(mt,resolvedLinearEmissive(*it.model,mt),resolvedLinearBaseColor(*it.model,mt),resolvedBc5Normal(*it.model,mt));
@@ -572,6 +572,11 @@ bool Renderer3D::drawModelBatch(const uint32_t* items, uint32_t count,
             // Opaque PBR has no VIVID eye optics. These parameters need no texture or UBO slot.
             std::memcpy(mu.eyeOptics,&it.particleParams,sizeof(mu.eyeOptics));
             if(it.particleParams.z<0.f)mu.misc[3]=float(int(mu.misc[3])&~6);
+        } else if (mt.shading == ShadingModel::Pbr && !it.particleSide && !(it.flags & kDrawNoSnowCoat) &&
+                   lighting.snowCoat > 0.0f && std::isfinite(lighting.snowCoat)) {
+            // Seasonal snow coat (Lighting::snowCoat). PBR materials have no eye optics; z = w = -2 marks this row.
+            mu.eyeOptics[0] = std::min(lighting.snowCoat, 1.0f); mu.eyeOptics[1] = 1.0f;
+            mu.eyeOptics[2] = -2.0f; mu.eyeOptics[3] = -2.0f;
         }
         const bool subsurfaceRows = subsurfaceShaderActive(mt);
         if (subsurfaceRows) packModelSubsurfaceRows(mu, mt);

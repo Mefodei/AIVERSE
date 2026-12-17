@@ -101,7 +101,14 @@ night / moonlight palette (`sunK` 0..1: moon strength, so shadows stay readable 
 `"tonemap": false` (lit shaders clamp instead of the ACES fit; with `sunK` 0 and white sky / ground an unlit material
 shows its colour unchanged), `"modelOutput": "srgb"` (model shaders encode their linear result with the exact sRGB curve,
 as a Unity project in linear colour space does, instead of the engine's default sqrt, which renders midtones darker; GLSL
-and MSL). Map keys win over game keys.
+and MSL), `"skyDome": true` or `{"zenith": [r, g, b], "glow": [r, g, b], "glowStrength": k, "height": h, "disc": bool}`
+(a gradient sky drawn first in the main pass, behind all geometry, instead of the flat clear colour: the fog colour at
+the horizon, the zenith colour from `height` = sin(elevation) up, two additive sun glow lobes and a sun disc; display
+colours like `fog`; the zenith darkens with the night palette and the glow warms at dusk, fades in storms and goes out
+below the horizon; every quality tier and backend, `Renderer3D::drawSkyDome`; the PRISMA physical sky still paints over
+it where it runs), `"snowFog": [r, g, b]` with `"snowFogAmount"` (0.6): the air (fog and the sky dome horizon) moves
+towards that colour by amount x the snow coat of models (`terrain.cover` `"models"`), so the winter haze pales. Map keys
+win over game keys.
 
 Optional `"editor": {"hierarchy": {...}}`: how the editor's world tree (Hierarchy / Inspector «Детали») shows this
 game's objects — `previewTicks` (ticks the edit-mode preview runs after setup, default 2), `label` (a `game.data(h)` key
@@ -2299,6 +2306,7 @@ the fields, the map or the checksum. Without the block nothing changes.
     "lift": 0.15,                          // metres of snow at depth 1 (vertices lift)
     "slope": 0.75,                         // 1 - normal.y above which snow slides off
     "color": [0.73, 0.79, 0.87], "specular": 0.06,
+    "models": 0.25,                        // optional: mean snowpack of a full snow coat on scenery models
     "ice": {"field": "ice_edge", "level": "physis", "range": 1, "band": [-0.046, 0.046],
             "top": 0.514,                  // world height of the frozen surface (default: lowest water level + 0.034)
             "color": [0.6, 0.79, 0.84], "specular": 0.5}
@@ -2310,6 +2318,11 @@ the fields, the map or the checksum. Without the block nothing changes.
 |---|---|---|
 | amount (no `level` or `"level": "amount"`) | the cover amount 0..1 per cell | snow depth = amount (lift, colour with ragged edges), ice = amount |
 | threshold (`"level": "physis"`) | a static per-cell threshold, `0` = never | level = PHYSIS `Surface.snowpack` (metres SWE) / `Surface.ice` (0..1) under the cell; snow depth = smoothstep(band, level - t), the colour follows the margin level - t with ragged static edges; ice = smoothstep(ice band, level - t) |
+
+`"models"` (threshold mode only) also whitens scenery models: the coat is the mean PHYSIS snowpack / `models`, 0..1
+(`render::Lighting::snowCoat`). On PBR model materials, upward faces and green foliage take a powder colour broken by
+world-fixed wind drifts and crystals (GLSL and MSL model shaders, every tier); units that move (`speed` > 0, not
+structures) keep their colour (`kDrawNoSnowCoat`). MCP: `terrain_season_set {"modelSnow": 0.25}`.
 
 In Studio open **Terrain → Seasonal cover** on a map, choose shared fields and sources for snow and ice,
 then set snow lift (0–2 m) and maximum water rise (0–10 m). **Apply seasonal cover** saves one project
