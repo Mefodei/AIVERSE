@@ -127,7 +127,11 @@
     "docs/agent-handoffs/gaussian-splat-scenes-g6e-placement.md",
     "docs/handoff/studio-html5/gaussian-splat-g6e-placement-2026-12-16.md",
     "docs/evidence/live-media-218a45b1.json",
-    "docs/evidence/live-media-218a45b1.log.txt"
+    "docs/evidence/live-media-218a45b1.log.txt",
+    "docs/evidence/scan-host-026f142a.json",
+    "docs/evidence/scan-host-026f142a.log.txt",
+    "docs/evidence/scan-webview-026f142a.json",
+    "docs/evidence/scan-webview-026f142a.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -181,7 +185,7 @@
     },
     "studio": {
       "status": "pass",
-      "note": "Scans and Inspector in the native Mac WKWebView. Turn, reject zero scale, save a 75% copy, export a map-space proxy and ambient probe, place and save. Fresh launch recovered the snapped placement, both original entities and unchanged file digests. In-game lighting still needs visual review.",
+      "note": "Scans and Inspector in the native Mac WKWebView. Turn, reject zero scale, save a 75% copy, export a map-space proxy and ambient probe, place and save. Fresh launch recovered the snapped placement, both original entities and unchanged file digests. In-game lighting still needs visual review. On 026f142a the WKWebView scenario closed the tour and selected Later on the migration prompt. No outer scroll was detected. Both placement and inspector editing survived reopening, including a 5110-triangle proxy, one probe and unchanged original assets. The saved frame matched exactly. Reopening differed only within the byte-size label, 287 pixels in a 45 by 10 region. The label showed 530 KB for 543013 bytes on disk.",
       "evidence": [
         "docs/evidence/gaussian-splat-scenes-g6h.json",
         "docs/evidence/gaussian-splat-scenes-g6h-save.png",
@@ -190,7 +194,11 @@
         "docs/evidence/gaussian-splat-scenes-g6g-webview.png",
         "docs/evidence/gaussian-splat-scenes-g6e-placement-repeat.json",
         "docs/evidence/gaussian-splat-scenes-g8-metal.json",
-        "docs/evidence/gaussian-splat-scenes-g6d-light.json"
+        "docs/evidence/gaussian-splat-scenes-g6d-light.json",
+        "docs/evidence/scan-host-026f142a.json",
+        "docs/evidence/scan-host-026f142a.log.txt",
+        "docs/evidence/scan-webview-026f142a.json",
+        "docs/evidence/scan-webview-026f142a.log.txt"
       ]
     },
     "inspector": {
@@ -299,7 +307,11 @@
         "docs/evidence/gaussian-splat-scenes-g6b-vulkan.json",
         "docs/evidence/gaussian-splat-scenes-g6b-gles.json",
         "docs/evidence/gaussian-splat-scenes-g6b-scene.json",
-        "docs/evidence/gaussian-splat-scenes-g6b-ops.json"
+        "docs/evidence/gaussian-splat-scenes-g6b-ops.json",
+        "docs/evidence/scan-host-026f142a.json",
+        "docs/evidence/scan-host-026f142a.log.txt",
+        "docs/evidence/scan-webview-026f142a.json",
+        "docs/evidence/scan-webview-026f142a.log.txt"
       ]
     },
     "handoff": {
@@ -351,6 +363,7 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/gaussian-splat-scenes-g6h.json"
+    "docs/evidence/scan-host-026f142a.json",
+    "docs/evidence/scan-webview-026f142a.json"
   ]
 }
