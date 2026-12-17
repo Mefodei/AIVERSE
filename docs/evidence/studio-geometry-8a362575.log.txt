@@ -1,0 +1,160 @@
+a9360e5a3cf0665a16f6e65cbabf7aea4ebcd7d30347654fa13edf0b88ac2fb6
+6c722b144765c27f8e97c20cc015bcecc5611429a121dd8ea38059e1ae03b5d6
+PASS agent -> agent
+PASS animation_assets -> anim_assets
+PASS animation_graph -> anim_graph
+PASS animation_rig -> anim_rig
+PASS assets -> assets
+PASS animation_attachments -> attachments
+PASS branding -> branding
+PASS build -> build
+PASS console -> console
+PASS fields -> fields
+PASS fog -> fog
+PASS actor -> actor
+PASS effects -> effects
+PASS game -> game
+PASS generate -> generate
+PASS hierarchy -> hierarchy
+PASS project_import -> project_import
+PASS input -> input
+PASS inspector -> inspector
+PASS lightbake -> lightbake
+PASS lighting -> lighting
+PASS materials -> materials
+PASS animation_authoring -> animation
+PASS models -> models
+PASS modeling -> modeling
+PASS overlays -> overlays
+PASS physis -> physis
+PASS postfx -> postfx
+PASS studio_asset_audit -> asset_audit
+PASS project -> project
+PASS raid -> raid
+PASS roads -> roads
+PASS rules -> rules
+PASS scene -> scene
+PASS scripts -> scripts
+PASS shader_graph -> shader_graph
+PASS spectrafx_gpu_assets -> fx_functions
+PASS spectrafx_vfx_graph -> fx_graph
+PASS spectrafx_graph -> fx_graph
+PASS stats -> stats
+PASS studio_camera_bookmarks -> scene
+PASS studio_extensions -> extensions
+PASS studio_frame_capture -> frame_capture
+PASS studio_snapshot_diff -> snapshot_diff
+PASS terrain -> terrain
+PASS texture_resources -> texture_resources
+PASS tiles -> tiles
+PASS tools -> scene
+PASS water -> water
+PASS static-geometry -> static_geometry
+PASS lens_cameras -> actor
+PASS FpsWindow -> actor
+GEOMETRY agent [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"scene","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"inspector","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"agent","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY animation_assets [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"scene","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"anim_assets","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"agent","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY animation_graph [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"anim_graph","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"anim_assets","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"agent","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY animation_rig [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"anim_rig","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"anim_assets","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"agent","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY assets [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"anim_rig","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"anim_assets","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"assets","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY animation_attachments [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"anim_rig","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"attachments","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"assets","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY branding [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"anim_rig","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"branding","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"assets","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY build [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"build","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"branding","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"assets","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY console [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"build","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"branding","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY fields [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"build","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"fields","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY fog [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"build","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"fog","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY actor [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"build","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"actor","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY effects [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"build","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"effects","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY game [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"game","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"effects","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY generate [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"game","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"generate","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY hierarchy [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"game","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"generate","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY project_import [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"game","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"project_import","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY input [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"game","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"input","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY inspector [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"game","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"inspector","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY lightbake [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"game","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"lightbake","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY lighting [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"game","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"lighting","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY materials [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"materials","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"lighting","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY animation_authoring [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"animation","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"lighting","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY models [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"animation","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"models","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY modeling [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"animation","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"modeling","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY overlays [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"overlays","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"modeling","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY physis [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"overlays","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"physis","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY postfx [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"overlays","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"postfx","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY studio_asset_audit [{"x":1,"focus":false,"y":73,"panel":"hierarchy","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"overlays","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"asset_audit","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY project [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"overlays","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"asset_audit","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY raid [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"overlays","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"raid","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY roads [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"overlays","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"roads","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY rules [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"rules","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"roads","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY scene [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"scene","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"roads","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY scripts [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"scripts","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"roads","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY shader_graph [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"shader_graph","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"roads","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY spectrafx_gpu_assets [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"shader_graph","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"fx_functions","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY spectrafx_vfx_graph [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"shader_graph","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"fx_graph","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY spectrafx_graph [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"shader_graph","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"fx_graph","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY stats [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"shader_graph","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"stats","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY studio_camera_bookmarks [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"scene","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"stats","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY studio_extensions [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"scene","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"extensions","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"console","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY studio_frame_capture [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"scene","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"extensions","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"frame_capture","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY studio_snapshot_diff [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"snapshot_diff","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"extensions","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"frame_capture","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY terrain [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"snapshot_diff","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"terrain","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"frame_capture","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY texture_resources [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"snapshot_diff","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"terrain","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"texture_resources","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY tiles [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"snapshot_diff","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"tiles","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"texture_resources","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY tools [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"scene","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"tiles","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"texture_resources","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY water [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"scene","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"water","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"texture_resources","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY static-geometry [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"scene","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"static_geometry","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"texture_resources","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY lens_cameras [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"scene","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"actor","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"texture_resources","covered":false,"h":185,"selected":true,"w":1438}]
+GEOMETRY FpsWindow [{"x":1,"focus":false,"y":73,"panel":"project","covered":false,"h":581,"selected":true,"w":270},{"x":279,"focus":false,"y":73,"panel":"scene","covered":false,"h":581,"selected":true,"w":853},{"x":1141,"focus":false,"y":73,"panel":"actor","covered":false,"h":581,"selected":true,"w":298},{"x":1,"focus":false,"y":690,"panel":"texture_resources","covered":false,"h":185,"selected":true,"w":1438}]
+PASS Studio panel activation, authored project files unchanged
+panel-FpsWindow.png 1280 800 4f75dc8d46f26d28db95797f9dc02a2182287928a591c2bdd9bcaee3adc0df1e
+panel-actor.png 1280 800 378b9c9b7f313533f65cdc54659939d222e06d81270093c78b9130b430b344ad
+panel-agent.png 1280 800 63cfc35b0ba0801710ce31f2b50e05edfa6190496e65dc496a327e6988e6292a
+panel-animation_assets.png 1280 800 5c44fd2487024a1aeb981050ac4cd92f112b6576a2814112e7090e4df5b10e07
+panel-animation_attachments.png 1280 800 43e69a54bb67925d70600feb634b4c53c02ed930c74cd85f02a4b8013b565901
+panel-animation_authoring.png 1280 800 993a08abed3885055205f0ec8e5f0a8dad9d42b076f872415f3e4615531d32e8
+panel-animation_graph.png 1280 800 2075d86f8525b4b917072b392f416dc62d26c39ddaf8e80eb4acfb4b1f8d48c2
+panel-animation_rig.png 1280 800 8e14f5961f5e1fe6e663d2b49a6da68b0ec674987196a8781deba10e30775548
+panel-assets.png 1280 800 04f627066f61aec9f66d646465ec61d3f47e635af9ad03e972a3abec5ee5ce55
+panel-branding.png 1280 800 0fddf5ecb82b5e1ca59f23aac082ee2063a210e6bc774e458a68e5bbe6e09647
+panel-build.png 1280 800 d2f89bb92bd6499856322f276fd08db8b30c67d8fcffc4d72b28b01dab769031
+panel-console.png 1280 800 c7a2f3bec9deec26b55846a1bbcd6bd382aad4d54a4967faa422c862a724c8fd
+panel-effects.png 1280 800 745973bf8b17c486cadba3c8147fac19034db0718d4235933335150c333c956c
+panel-fields.png 1280 800 71d6c1d0dc42356800cb0f502ccc71cb3e56347bb7e4d4d4601d4e0a13acc781
+panel-fog.png 1280 800 bdfd30bb08ad66884c701fa95008c078b221f3dbf1ab60b88bc4fce8ee68c583
+panel-game.png 1280 800 2fb5889d6c04e23b042a57c839f91ab426ec3cfd2ee7967161f20bc8d9f89105
+panel-generate.png 1280 800 573e242443b70b7c4873f3e813feb03c6a4abb363500cd842fd905b4ca78d7d1
+panel-hierarchy.png 1280 800 573e242443b70b7c4873f3e813feb03c6a4abb363500cd842fd905b4ca78d7d1
+panel-input.png 1280 800 e344308a8ca89ed1b5cbb6068bf29f3d09c6ce142be529be3d8ef4091cc52b62
+panel-inspector.png 1280 800 5a3538932f42fb70698844e77ca7ef4ef82cb06866e757bf155f80a8627b88bb
+panel-lens_cameras.png 1280 800 a63d33088775ebbd9ec4d6e95f1500646bea9e37f42e8c4f78960beebeab76d5
+panel-lightbake.png 1280 800 dcfb4fa53ef7e387a83881beb45528966a6c0d22e6716d37c8f1713f6187637f
+panel-lighting.png 1280 800 ae37301e8644c7df4d543c5f9e120332a6a2f071a91b3458ef3994abcecf468e
+panel-materials.png 1280 800 f53607e24e504a58ac36450bc71251aad56f7133e955d4c4c40c55f7b8bd782a
+panel-modeling.png 1280 800 b2968317c370dbaf3343b95eb6bf04b4c7ea771fa302a64caec16954b1d815ec
+panel-models.png 1280 800 e01549c572067302fceb50b8b06c7217341cc97137711ba4f7263099df500bce
+panel-overlays.png 1280 800 eff9805c845daf3b960d5f858e44ece2188f2c1a7c1f20e475c55314a1091e49
+panel-physis.png 1280 800 67955e25150d40fbce9799ac0857bcbff953b52991192af0ddef7c358643842c
+panel-postfx.png 1280 800 547e2021aae3a99a50a4508af4a0061fb0f8b0f8726214cd2357422661e4ad5a
+panel-project.png 1280 800 3e57735e8ae32be11eb97a79deecbe2b20f2a43d42da84de64cda98d46b4ed02
+panel-project_import.png 1280 800 55e4397f8b59a32ad340501040aafca096f8a0575abf28dc19b8eea4d11bf135
+panel-raid.png 1280 800 db5b7c9bdfb46e3df02f0976f2fb4de050a9aeb74700b40cbdcd6e67133d1547
+panel-roads.png 1280 800 d5e0cb42ea7067a3bcd9e757c847833a651ccf539e6c19cfc4b45a1cf6f7e55e
+panel-rules.png 1280 800 0987e9dadc453d7ab7a931fe3651b74f4735162d9330a956374f76449c5a4b15
+panel-scene.png 1280 800 d4dc0b56eae56f012aa4a30976bebf0c2a3d1e92ef42878bb13fa35ea7af6406
+panel-scripts.png 1280 800 9d179a47daecd93b4d24d1535cd3fe63a653e1c90ab69f724f449bac3a7c23b3
+panel-shader_graph.png 1280 800 0f8a3b77a89ed91f96a8e9efcb94d19a41278a08a55f5266babc2ab8284741f5
+panel-spectrafx_gpu_assets.png 1280 800 bc652c5ed6db165067963d0f7db376716ab737019e66f03427b65b23d8872022
+panel-spectrafx_graph.png 1280 800 8d330f68f8ab163a5dcd61f30b1623d74ba3babd64aaf9cdbaec6080c63d6c70
+panel-spectrafx_vfx_graph.png 1280 800 8d330f68f8ab163a5dcd61f30b1623d74ba3babd64aaf9cdbaec6080c63d6c70
+panel-static-geometry.png 1280 800 aa0359036e20e80bb50c2543af987a98d646020048223cb8e315fd246ad555a9
+panel-stats.png 1280 800 45f4fdd2a03531541ea22e5be313074e70e617d63d6509d667f300a5a18d55a6
+panel-studio_asset_audit.png 1280 800 7c7583689658b542fdac7737e2ab26764a69bac92cb0b3373e133db07d9a863c
+panel-studio_camera_bookmarks.png 1280 800 d663f5fddd705397d3628eafb07f52aac64bdbd3773588554b2f96db379e982d
+panel-studio_extensions.png 1280 800 51cd46375b9ec26f380adc19c004e49d616af1b942055ca63f6c46e1dfc95925
+panel-studio_frame_capture.png 1280 800 a691af4f02d8b2b47eaf56478eefd800e51508a5843e614cb27d20b227d20e12
+panel-studio_snapshot_diff.png 1280 800 9788f363d9905335750e8494767a5783a81a1dc30a0b6aa7f0427acf20b2d45c
+panel-terrain.png 1280 800 04cda8243dd86083e9de274db6fc8a37c5dd242098156b81e836586205468ce9
+panel-texture_resources.png 1280 800 c1472f5b07e5b1528f85720c9ae9e831cbd98e8d87600e8dc87aed7cc495ef44
+panel-tiles.png 1280 800 c736fa3645ac2d0cde58139fbb87f2b0f4c74c228cdbdd6564ad9291ae74c985
+panel-tools.png 1280 800 f889c8c23f524ad67d80179ebc9c65f21648c9f032d92677b1c9cc3dbc449903
+panel-water.png 1280 800 66ef44d841dfcbcbca93729f451d3094661ce0637ef4a68fd85178957d439df4
+52 captured frames, distinct digests 50

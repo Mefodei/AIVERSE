@@ -1,0 +1,260 @@
+c++ (GCC) 13.5.0
+aarch64
+2.50.6
+AiverseStudio 3d3c25243d54ca7ddeeb4a91cc03a9bbf31f391997a45de9fdf9952a12637ed6
+aiversemcp 835e6fa2cc7ae31b764a8fdc72f8a857526265188be9591226365fe4398e944b
+START hierarchy
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS Road Circuit owner group, hide and lock 2/5, assign both to neutral, release previous group flags
+PASS changed driver to truck_red, Inspector refresh, select all 2 matching rows
+PASS Road Circuit group duplication and deletion
+PASS Road Circuit trigger and area create, duplicate and delete
+OK hierarchy
+START window-inventory
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS agent -> agent
+PASS animation_assets -> anim_assets
+PASS animation_graph -> anim_graph
+PASS animation_rig -> anim_rig
+PASS assets -> assets
+PASS animation_attachments -> attachments
+PASS branding -> branding
+PASS build -> build
+PASS console -> console
+PASS fields -> fields
+PASS fog -> fog
+PASS actor -> actor
+PASS effects -> effects
+PASS game -> game
+PASS generate -> generate
+PASS hierarchy -> hierarchy
+PASS project_import -> project_import
+PASS input -> input
+PASS inspector -> inspector
+PASS lightbake -> lightbake
+PASS lighting -> lighting
+PASS materials -> materials
+PASS animation_authoring -> animation
+PASS models -> models
+PASS modeling -> modeling
+PASS overlays -> overlays
+PASS physis -> physis
+PASS postfx -> postfx
+PASS studio_asset_audit -> asset_audit
+PASS project -> project
+PASS raid -> raid
+PASS roads -> roads
+PASS rules -> rules
+PASS scene -> scene
+PASS scripts -> scripts
+PASS shader_graph -> shader_graph
+PASS spectrafx_gpu_assets -> fx_functions
+PASS spectrafx_vfx_graph -> fx_graph
+PASS spectrafx_graph -> fx_graph
+PASS stats -> stats
+PASS studio_camera_bookmarks -> scene
+PASS studio_extensions -> extensions
+PASS studio_frame_capture -> frame_capture
+PASS studio_snapshot_diff -> snapshot_diff
+PASS terrain -> terrain
+PASS texture_resources -> texture_resources
+PASS tiles -> tiles
+PASS tools -> scene
+PASS water -> water
+PASS static-geometry -> static_geometry
+PASS lens_cameras -> actor
+PASS FpsWindow -> actor
+PASS Studio panel activation, authored project files unchanged
+OK window-inventory
+START rules
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS Studio document bounds, status bar and Project scroll {'height': 800, 'docWidth': 1280, 'docHeight': 800, 'x': 0, 'ready': True, 'max': 295, 'width': 1280, 'y': 0, 'bottom': 800, 'offset': 42, 'hidden': True}
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS Rules invalid draft, discard, globals, triggers, damage table and full document
+OK rules
+START lua-inspector
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS Road Circuit selected, Edit Lua visible
+PASS template authoring, native journal, reload
+PASS Lua action 100 and range edit 43
+PASS RGBA #0080ff and alpha 1, inspector edit, root overflow px 0
+PASS concurrent external file preserved, unsaved draft retained
+OK lua-inspector
+START batch-one
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS agent UTF-8 draft limit and clear, no request sent
+PASS animation_assets missing skeleton rejected, draft cleared
+PASS animation_graph reject unsafe name, create graph, draft edit and undo
+PASS animation_rig reject unsafe name, create graph, draft edit and undo
+PASS assets folder validation and cancel without creation
+PASS animation_attachments child model draft reverted
+PASS branding color swatch and discard
+PASS build compression draft and original setting restored
+PASS console errors and text filter reset
+PASS fields erase and set modes, value editor and restore
+PASS fog mode readback and restore
+PASS actor lens record draft and discard
+PASS effects malformed event file rejected, persisted source unchanged, reload
+PASS generate rejected overflowing seed, player count and seed restored
+PASS project_import Godot scan, invalid scale, source invalidation, no conversion
+OK batch-one
+START batch-two
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS Studio input loaded FPS actions, added and renamed actions, reverted draft
+PASS Studio lightbake edited sample count and restored value without starting a bake
+PASS Studio lighting added map light, cancelled delete and confirmed removal
+PASS Studio materials prepared a metal material and cancelled creation
+PASS Studio animation loaded a real clip, selected key 2, switched projection and rewound
+PASS Studio models analyzed the truck and displayed the baked impostor atlas
+PASS Studio modeling added a CSG part, undid and redid the edit, discarded it
+PASS Studio overlays toggled and restored selection preview
+PASS Studio physis stepped the isolated field and reset it
+PASS Studio postfx switched effect chains, opened and closed the catalog
+PASS Studio asset_audit found missing Lua reference and kept a valid sibling out of the report
+PASS Studio raid created extraction point and rejected a duplicate
+PASS Studio roads reverted height and cancelled incomplete four-lane segment
+PASS Studio scripts opened a Lua source and cancelled a new script
+PASS Studio shader_graph created and compiled material graph and checked draft domain undo, redo and discard
+OK batch-two
+START batch-three
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS Studio action spectrafx_gpu_assets
+PASS Studio action spectrafx_vfx_graph
+PASS Studio action spectrafx_graph
+PASS Studio action stats
+PASS Studio action studio_camera_bookmarks
+PASS Studio action studio_extensions
+PASS Studio action studio_frame_capture
+PASS Studio action studio_snapshot_diff
+PASS Studio action terrain
+PASS Studio action texture_resources
+PASS Studio action tiles
+PASS Studio action tools
+PASS Studio action water
+PASS Studio action static-geometry
+PASS Studio action lens_cameras
+PASS Studio action FpsWindow
+OK batch-three
+START standalone-harbor
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+OK standalone-harbor
+START linked-harbor
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS migration preview, conflict without writes, confirmed update and idempotence
+OK linked-harbor
+START standalone-fps_survival
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS catalog copy, 108 files, two rule edits and one new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+OK standalone-fps_survival
+START linked-fps_survival
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS catalog copy, 108 files, two rule edits and one new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+OK linked-fps_survival
+START standalone-perk_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS perk_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+OK standalone-perk_arena
+START linked-perk_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS perk_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+OK linked-perk_arena
+START standalone-road_race
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+OK standalone-road_race
+START linked-road_race
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+OK linked-road_race
+START standalone-boss_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS boss_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+OK standalone-boss_arena
+START linked-boss_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS boss_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+OK linked-boss_arena
+START standalone-topdown_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+OK standalone-topdown_arena
+START linked-topdown_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS paused Game tick 8 -> 9
+PASS device chooser, portrait and landscape insets, safe area and free viewport
+PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop
+OK linked-topdown_arena
+START fx
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS SpectraFX GPU capture step Vulkan GPU 174 256 3984
+OK fx
+1/1 Test #1061: studio_preview_gpu ...............   Passed    7.34 sec

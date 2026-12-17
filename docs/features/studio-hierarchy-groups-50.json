@@ -106,9 +106,12 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "Mac native checks only. Linux and Windows interactions remain open.",
+      "note": "Road Circuit group changes passed on Mac WKWebView and Linux ARM64 WebKitGTK. Windows interactions remain open.",
       "evidence": [
-        "docs/evidence/studio-native-739e19f0.json"
+        "docs/evidence/studio-native-739e19f0.json",
+        "docs/evidence/studio-panels-mac-8a362575.json",
+        "docs/evidence/studio-gtk-387a4d7c.json",
+        "docs/evidence/studio-geometry-8a362575.json"
       ]
     },
     "dependencies": {
@@ -186,6 +189,9 @@
     "docs/evidence/studio-native-739e19f0.json",
     "docs/evidence/studio-versioned-739e19f0.json",
     "docs/evidence/site50-public-387a4d7c.json",
-    "docs/evidence/studio-hierarchy-scale-387a4d7c.json"
+    "docs/evidence/studio-hierarchy-scale-387a4d7c.json",
+    "docs/evidence/studio-panels-mac-8a362575.json",
+    "docs/evidence/studio-gtk-387a4d7c.json",
+    "docs/evidence/studio-geometry-8a362575.json"
   ]
 }

@@ -1,0 +1,100 @@
+a9360e5a3cf0665a16f6e65cbabf7aea4ebcd7d30347654fa13edf0b88ac2fb6
+6c722b144765c27f8e97c20cc015bcecc5611429a121dd8ea38059e1ae03b5d6
+rules
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS Studio document bounds, status bar and Project scroll {'x': 0, 'ready': True, 'height': 900, 'docHeight': 900, 'y': 0, 'width': 1440, 'bottom': 900, 'offset': 42, 'hidden': True, 'max': 84, 'docWidth': 1440}
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS Rules invalid draft, discard, globals, triggers, damage table and full document
+lua-inspector
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS Road Circuit selected, Edit Lua visible
+PASS template authoring, native journal, reload
+PASS Lua action 100 and range edit 43
+PASS RGBA #0080ff and alpha 1, inspector edit, root overflow px 0
+PASS concurrent external file preserved, unsaved draft retained
+one
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS agent UTF-8 draft limit and clear, no request sent
+PASS animation_assets missing skeleton rejected, draft cleared
+PASS animation_graph reject unsafe name, create graph, draft edit and undo
+PASS animation_rig reject unsafe name, create graph, draft edit and undo
+PASS assets folder validation and cancel without creation
+PASS animation_attachments child model draft reverted
+PASS branding color swatch and discard
+PASS build compression draft and original setting restored
+PASS console errors and text filter reset
+PASS fields erase and set modes, value editor and restore
+PASS fog mode readback and restore
+PASS actor lens record draft and discard
+PASS effects malformed event file rejected, persisted source unchanged, reload
+PASS generate rejected overflowing seed, player count and seed restored
+PASS project_import Godot scan, invalid scale, source invalidation, no conversion
+two
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS Studio input loaded FPS actions, added and renamed actions, reverted draft
+PASS Studio lightbake edited sample count and restored value without starting a bake
+PASS Studio lighting added map light, cancelled delete and confirmed removal
+PASS Studio materials prepared a metal material and cancelled creation
+PASS Studio animation loaded a real clip, selected key 2, switched projection and rewound
+PASS Studio models analyzed the truck and displayed the baked impostor atlas
+PASS Studio modeling added a CSG part, undid and redid the edit, discarded it
+PASS Studio overlays toggled and restored selection preview
+PASS Studio physis stepped the isolated field and reset it
+PASS Studio postfx switched effect chains, opened and closed the catalog
+PASS Studio asset_audit found missing Lua reference and kept a valid sibling out of the report
+PASS Studio raid created extraction point and rejected a duplicate
+PASS Studio roads reverted height and cancelled incomplete four-lane segment
+PASS Studio scripts opened a Lua source and cancelled a new script
+PASS Studio shader_graph created and compiled material graph and checked draft domain undo, redo and discard
+three
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS Studio action spectrafx_gpu_assets
+PASS Studio action spectrafx_vfx_graph
+PASS Studio action spectrafx_graph
+PASS Studio action stats
+PASS Studio action studio_camera_bookmarks
+PASS Studio action studio_extensions
+PASS Studio action studio_frame_capture
+PASS Studio action studio_snapshot_diff
+PASS Studio action terrain
+PASS Studio action texture_resources
+PASS Studio action tiles
+PASS Studio action tools
+PASS Studio action water
+PASS Studio action static-geometry
+PASS Studio action lens_cameras
+PASS Studio action FpsWindow
+batch-three-diff.png 0e302152cfe99873039b4a66378d7ac0c853f974cd7ca68df2005216df49d97b
+batch-three-graph.png 8ec88598b2f043917b800208c1aa4d7cd029b608f873a87dac004ef5ad750566
+confirm.png 7ca90f210aedc0e91624c9a918b2e4b71bed7a3f10f9a0159cc614c6fd2b641a
+conflict.png 635b61a65489533acd7dbae7e9a1b1466de4dcbb4fdbb51b3226664cad89fcfd
+lua-controls.png a96e6520ccd30aaf888a15f72e6619ffedb7ab041f20330442c1bcb97ce94fab
+lua-template.png 4109573a0621e7acba2ccde0a00592e32d73f8b71d40e7951c88f474ab27f2c6
+review.png cc353cc3f4a0ae8ca373cceba85163e7a9f0f78239ebf88575983c7116c04b89
+two-animation.png a92686255eed4bfc3db0ee1a3724c8b5759c01e158b6b0b2158c011407bff609
+two-asset_audit.png e54217dbe86501a58af96b779539eb838f1f575fa001019bbdf5b8fb93e9b550
+two-input.png 2e669ee9c4bb132a26fc1d876534cec82022c95590fe42bf22ec2848afcd8290
+two-lightbake.png a836c2ccdb7f242e83097af63dbb07b0455c5baca9cbd4c9207b5f44ea30cf98
+two-lighting.png 43e358c78628e81b8bbb8095e14f3e476eb74949594fc4639b5a498ad4d2425d
+two-materials.png dd7a7361e3ff212dc81efa15cf23b693515c1636e08c0613f85f37fccddf9c1a
+two-modeling.png 6cc75bbd9cd06c4bf39f758d958750db8a28ce1a9ecf722ac2f0686f3c2b020d
+two-models.png bfc2b69f19f04f5b8fc4a4ffbba643841522d5f06d12bab95dcf97003e93de0f
+two-overlays.png 2425688dd464e857ebcc5defbb333552e79bc9ea3db684257ed6a785a77b4498
+two-physis.png 107825709233f5fc3b0f271f60ba9319d5226e800cc64141e74d1f3c9b2e079b
+two-postfx.png 2bab6e69c980dbfb0e5fb6686e5fb28e5954c9920dbe86d83d3a76669e902caf
+two-raid.png 913d1f96da330c4c4b32d489c52ac39f8f3c1529b5c93629e967a04ecf5a18df
+two-roads.png aa9553fdb3d177cb81f0f040632a6dcfe07b9e50f66bff01d6a208e28fd63c2c
+two-scripts.png 61cc6a5068c9c24e0d50d10f9e4efb57a6e03b0200f162d5d59b05ce61d0a2ee
+two-shader_graph.png b06534bc48105e047efc0f75fa6c5764df18fc84aa16971d0a5583f535ff6658

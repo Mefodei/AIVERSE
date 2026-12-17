@@ -101,10 +101,13 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "Mac WKWebView passed with the 26c351b2 arm64 host and matching current Vite assets. Windows WebView2 and Linux GTK checks of all seven module forms remain open.",
+      "note": "Mac WKWebView and Linux ARM64 WebKitGTK passed the seven forms, save, reload, invalid draft and external change checks. Windows WebView2 coverage remains open.",
       "evidence": [
         "docs/evidence/studio-web-739e19f0.json",
-        "docs/evidence/studio-effects-739e19f0.json"
+        "docs/evidence/studio-effects-739e19f0.json",
+        "docs/evidence/studio-panels-mac-8a362575.json",
+        "docs/evidence/studio-gtk-387a4d7c.json",
+        "docs/evidence/studio-effects-gtk-387a4d7c.json"
       ]
     },
     "dependencies": {
@@ -183,6 +186,9 @@
   "test_reports": [
     "docs/evidence/studio-web-739e19f0.json",
     "docs/evidence/studio-effects-739e19f0.json",
-    "docs/evidence/site50-public-387a4d7c.json"
+    "docs/evidence/site50-public-387a4d7c.json",
+    "docs/evidence/studio-panels-mac-8a362575.json",
+    "docs/evidence/studio-gtk-387a4d7c.json",
+    "docs/evidence/studio-effects-gtk-387a4d7c.json"
   ]
 }

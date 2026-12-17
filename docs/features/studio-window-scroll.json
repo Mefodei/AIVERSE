@@ -72,10 +72,12 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "Road Circuit passed in native Mac WKWebView and Linux ARM64 WebKitGTK with sandbox plugins. The Windows host remains unverified.",
+      "note": "Mac WKWebView at 1440 by 900 and Linux ARM64 WebKitGTK at 1280 by 800 both scrolled Project by 42 CSS pixels with the status bar at the window bottom and no outer scroll. Windows is pending.",
       "evidence": [
         "docs/evidence/studio-native-window-645.json",
-        "docs/evidence/studio-gtk-window-645.json"
+        "docs/evidence/studio-gtk-window-645.json",
+        "docs/evidence/studio-panels-mac-8a362575.json",
+        "docs/evidence/studio-gtk-387a4d7c.json"
       ]
     },
     "dependencies": {
@@ -119,10 +121,11 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Awaiting the integrated site update on main.",
+      "status": "pass",
+      "note": "Published in both languages in the December 17 Studio hierarchy entry. Both images matched the repository. The native panel bounds and scroll offset are covered separately.",
       "evidence": [
-        "docs/agent-handoffs/studio-window-scroll-initial.md"
+        "docs/devlog/entries/2026-12-17-studio-hierarchy-50.json",
+        "docs/evidence/site50-public-387a4d7c.json"
       ]
     }
   },
@@ -137,6 +140,9 @@
     "docs/evidence/studio-full-web-abi3-50.json",
     "docs/evidence/studio-scroll-plugin-645.json",
     "docs/evidence/studio-native-window-645.json",
-    "docs/evidence/studio-gtk-window-645.json"
+    "docs/evidence/studio-gtk-window-645.json",
+    "docs/evidence/studio-panels-mac-8a362575.json",
+    "docs/evidence/studio-gtk-387a4d7c.json",
+    "docs/evidence/site50-public-387a4d7c.json"
   ]
 }
