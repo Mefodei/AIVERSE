@@ -1279,3 +1279,21 @@ file contents passed. See `docs/evidence/studio-effects-input-52875697.json`
 and `docs/evidence/studio-web-52875697.json` for the focused run and web
 checks. Next verify native Windows interaction and complete the remaining
 Studio parity checks before retiring the legacy editor.
+
+### 2026-12-18 Hosted camera workflow
+
+Commit `ca82cf59865fb950658a0d65b5e599365e7185d5` wires
+`tests/studio_plugins/windows_batch_camera.py` through
+`tests/studio_plugins/project_compatibility.py` and
+`tests/studio_plugins/windows_physical.py` into
+`apps/studio-native/tests/stage_windows_launch.ps1`. The stage requires
+a packaged build on a GitHub-hosted Windows desktop. Both accidental
+invocations on Mac, with and without the physical flag, were rejected
+before startup. The first tools suite skipped bundle verification without
+a dist. With AIVERSE_STUDIO_WEB_DIST set to the rebuilt Vite output,
+`python3 -B -m unittest discover -s tools/studio` passed 86/86 including
+`tools/studio/test_preview_workflow.py`. The camera scenario passed with
+a Linux XTest driver under Xvfb on a disposable Road Circuit copy, from
+drag through two fresh samples after Tab and unchanged source. This
+checks the scenario and GTK only. Next verify actual SendInput and
+WebView2 with the next main build.
