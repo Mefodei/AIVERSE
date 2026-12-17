@@ -528,3 +528,25 @@ Medical SDK compatibility branch codex/studio-5-compat-1217 reached
 toolkit header layout and the synthetic 1000 simultaneous arrivals case.
 The compatibility branches do not change production package signatures,
 tags or download URLs. GENESIS is outside this update.
+
+### First platform failures on main 8d99dcb7f6
+
+- Android plugins job 154381087783 could not open tools/ecs/check_ecs.py.
+  Fix 028f1a87fedaf6cff4e9658fb59619c9ffb9d35f exports the required script
+  in tools/aiversebuild/main.cpp and covers both relocated library fixtures
+  and tests/tests_services_build.inc. A locally linked aiversebuild generated
+  the skirmish Android project. The checker was byte identical. The arm64
+  Android Debug CMake target passed with tests off, rejected an entity map
+  in a disposable source file, and passed again after removing the fixture.
+  The APK with all plugins still needs CI.
+- Genre libraries job 154381087758 rejected zero-argument optional emplace
+  at three sites in engine/game/NativeSystem.h. Reproduced using Clang
+  targeting Linux arm64 with libstdc++ 12. Fix
+  bfe8cac0512c1219de8aa918537f1217f233f665 passes an initialized ResourceOps
+  aggregate. WorldProcessesNativeModule.h then compiled on Mac with warnings
+  as errors and on the Linux cross target with four unrelated deprecated
+  standard-library warnings demoted. The ECS checker passed. Repeat the
+  full public-header matrix in main CI.
+- The combined local Mac test on 4eb594bf5f still uses the original Income
+  fixture. The corrected test is in main through 85d22bab34. Do not use
+  that previous gate as a release verdict.
