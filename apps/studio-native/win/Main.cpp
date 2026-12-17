@@ -358,6 +358,22 @@ public:
             window.window = uint64_t(uintptr_t(child));
             std::string error;
             auto device = aiverse::gfx::createVulkanDevice(window, &error);
+            if (std::getenv("AIVERSE_STUDIO_VERIFY_VULKAN") &&
+                (surface == studio::StudioSurface::Game || surface == studio::StudioSurface::Fx)) {
+                // A GUI process may have no stderr. Emit only a surface receipt beside the isolated test exe.
+                const auto localModule=[](const wchar_t* name) {
+                    const HMODULE module=GetModuleHandleW(name);
+                    wchar_t path[MAX_PATH * 4];
+                    const DWORD len=module ? GetModuleFileNameW(module,path,DWORD(std::size(path))) : 0;
+                    std::error_code ec;
+                    return len && len<std::size(path) && fs::equivalent(fs::path(path),exeDir()/name,ec);
+                };
+                const bool local=device && device->info().backend==aiverse::gfx::Backend::Vulkan &&
+                    localModule(L"vulkan-1.dll") && localModule(L"vulkan_lvp.dll");
+                std::ofstream(exeDir()/("vk-surface-"+std::to_string(GetCurrentProcessId())+".log"),std::ios::app)
+                    << (surface==studio::StudioSurface::Game ? "Game" : "Fx")
+                    << (local ? " Vulkan staged" : " unavailable") << '\n';
+            }
             if (device) return device;
             logLine("Vulkan view unavailable, trying OpenGL 3.3: "+error);
         }

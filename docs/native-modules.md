@@ -120,9 +120,9 @@ for the full contract and example.
 ### Live edits of native components (LivePatch, Debug builds)
 
 To let MARKUP edit a module component in a running local Debug build (docs/livepatch.md, Stage 31), declare
-the writable fields in `liveEditFields(std::vector<LiveEditDecl>&) const` (component, field, title,
+the writable fields in `static void liveEditFields(std::vector<NativeModule::LiveEditDecl>&)` (component, field, title,
 `LiveEditValue::Integer | Fixed | Vec3`) and implement
-`liveEditWrite(GameCore&, Simulation&, NativeState&, Entity, component, field, std::span<const int64_t>) const`.
+`static bool liveEditWrite(GameCore&, Simulation&, NativeState&, Entity, const std::string& component, const std::string& field, std::span<const int64_t>)`.
 Validate first and return false with World and NativeState unchanged; write and return true otherwise. Values
 arrive as integers or `Fixed::raw`. The write runs both live (at a paused tick boundary) and in replay (start of
 the same tick), so it must be deterministic, emit no events or commands and not use RNG. Built-in GameCore fields
@@ -132,8 +132,8 @@ project change (map/config/code), never the running build.
 ### Live configuration reload (LivePatch, Debug builds)
 
 A module can let a running local Debug build replace its rules.json `config` object at a paused tick boundary
-(docs/livepatch.md, Stage 33, Logic target `native:<id>`): return true from `liveConfigSupported()` and implement
-`liveConfig(GameCore&, Simulation&, NativeState&, const Json& previous, const Json& next, bool migrate) const`.
+(docs/livepatch.md, Stage 33, Logic target `native:<id>`). The factory `NativeModule::bind<Logic>()` detects support when the logic type defines
+`static bool liveConfig(GameCore&, Simulation&, NativeState&, const Json& previous, const Json& next, bool migrate)`.
 With migrate = true (the reload itself, live and in replay) validate `next` first and return false with
 NativeState unchanged, or move config-derived values into NativeState and return true. With migrate = false
 (rollback, save-state load) NativeState already matches: do not touch it, return true. Deterministic, no events,

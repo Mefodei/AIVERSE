@@ -180,7 +180,7 @@ jobs:
         run: |
           set -e
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
-            cmake --preset windows-msvc -DAIVERSE_BUILD_STUDIO_HTML5=ON -DAIVERSE_STUDIO_WEB_BUILD=OFF
+            cmake --preset windows-msvc -DAIVERSE_VULKAN=ON -DAIVERSE_BUILD_STUDIO_HTML5=ON -DAIVERSE_STUDIO_WEB_BUILD=OFF
           else
             cmake --preset windows-msvc
           fi
@@ -208,9 +208,13 @@ jobs:
           cp "$mesa/opengl32.dll" "$mesa/libgallium_wgl.dll" "$bin/"
           GALLIUM_DRIVER=llvmpipe ctest --test-dir build/windows-msvc -C Release --output-on-failure --no-tests=error -j4 -LE "$CTEST_GPU_LABELS"
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            # Build definitions and extracted files are checked before any Vulkan test is launched.
+            grep -q 'AIVERSE_WITH_VULKAN=1' build/windows-msvc/apps/studio-native/aiverse_studio.vcxproj
+            (cd "$mesa" && 7z e mesa.7z x64/lvp_icd.x86_64.json x64/vulkan_lvp.dll)
+            curl -fsSL --retry 3 -o "$mesa/runtime.zip" https://sdk.lunarg.com/sdk/download/1.4.309.0/windows/VulkanRT-1.4.309.0-Components.zip
             # Reuse the test-only GL driver in an isolated launch tree, never the distribution.
             GALLIUM_DRIVER=llvmpipe pwsh -NoProfile -File apps/studio-native/tests/stage_windows_launch.ps1 \
-              -OutputDirectory build/windows-msvc/apps/studio-native/Release -SoftwareGL "$bin"
+              -OutputDirectory build/windows-msvc/apps/studio-native/Release -SoftwareGL "$bin" -SoftwareVulkan "$mesa"
           fi
       - name: Repeat selected tests (manual flake hunting)
         if: inputs.repeat_tests != ''

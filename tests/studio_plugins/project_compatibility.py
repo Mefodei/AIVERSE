@@ -195,9 +195,16 @@ def run(args, work, stack):
                 files[path.relative_to(project).as_posix()] = path.read_bytes()
         return files
 
+    if args.panel_batch:
+        import importlib
+        batch = importlib.import_module('windows_batch_' + args.panel_batch)
+        if hasattr(batch, 'prepare'):
+            batch.prepare(project)
     before = snapshot()
     conflict = project / 'district.json'
     widgets = WIDGETS
+    if args.panel_batch:
+        widgets = batch.WIDGETS + widgets
     if args.windows_physical:
         import windows_physical
         env.pop('AIVERSE_NO_FOCUS', None)
@@ -222,6 +229,14 @@ def run(args, work, stack):
         port = str(sock.getsockname()[1])
     log = stack.enter_context(open(args.log, 'wb')) if args.log else subprocess.DEVNULL
     if args.studio:
+        if args.require_lavapipe:
+            sys.path.insert(0, str(ROOT / 'tools/studio'))
+            from validate_staged_vulkan import HASHES, ICD, verify
+            for name in HASHES:
+                verify(name, (args.studio.parent / name).read_bytes())
+            env = {k:v for k,v in env.items() if not k.startswith('VK_') and k != 'AIVERSE_STUDIO_OPENGL'}
+            env.update(VK_DRIVER_FILES=str(args.studio.parent / ICD), VK_LOADER_LAYERS_DISABLE='~implicit~')
+            env['AIVERSE_STUDIO_VERIFY_VULKAN'] = '1'
         presence = [] if args.windows_physical else ['--no-focus']
         host = subprocess.Popen([args.studio, *presence, '--listen', port, '--project', str(project)],
                                 env=env, cwd=work, stdout=log, stderr=log)
@@ -328,6 +343,9 @@ def run(args, work, stack):
         assert snapshot() == before, 'Later modified project files'
         if args.windows_physical:
             desktop = windows_physical.Desktop(host, until)
+        if args.panel_batch:
+            batch.check(call, until, frame, project)
+            return
         if args.window_inventory:
             sys.path.insert(0, str(ROOT / 'tools/studio'))
             from migration_audit import verify_windows
@@ -468,19 +486,33 @@ def run(args, work, stack):
         generation = status['generation']
         fx('step', expectedGeneration=generation)
         until(lambda: fx('status')['tick'] > status['tick'], 'step particles')
-        capture = fx('capture', maxSide=256, expectedGeneration=generation)['capture']
-        deadline = time.monotonic() + 15
-        while capture['pending'] and time.monotonic() < deadline:
-            time.sleep(.2)
-            capture = fx('captureStatus')['capture']
-        assert capture['ready'] and capture['mime'] == 'image/jpeg'
-        assert 0 < min(capture['width'], capture['height']) <= max(capture['width'], capture['height']) <= 256
-        image = base64.b64decode(capture['image'].split(',', 1)[1], validate=True)
-        assert image.startswith(b'\xff\xd8') and image.endswith(b'\xff\xd9')
-        assert capture['provenance']['generation'] == generation and capture['provenance']['gpu']
+        def capture_frame(label):
+            capture = fx('capture', maxSide=256, expectedGeneration=generation)['capture']
+            deadline = time.monotonic() + 15
+            while capture['pending'] and time.monotonic() < deadline:
+                time.sleep(.2)
+                capture = fx('captureStatus')['capture']
+            assert capture['ready'] and capture['mime'] == 'image/jpeg'
+            assert 0 < min(capture['width'], capture['height']) <= max(capture['width'], capture['height']) <= 256
+            image = base64.b64decode(capture['image'].split(',', 1)[1], validate=True)
+            assert image.startswith(b'\xff\xd8') and image.endswith(b'\xff\xd9')
+            assert capture['provenance']['generation'] == generation and capture['provenance']['gpu']
+            if args.require_lavapipe:
+                assert status['backend'] == capture['provenance']['backend'] == 'Vulkan GPU'
+            if args.fx_frames:
+                args.fx_frames.mkdir(parents=True, exist_ok=True)
+                (args.fx_frames / (label + '.jpg')).write_bytes(image)
+            print('PASS SpectraFX GPU capture', label, status['backend'], capture['width'], capture['height'], len(image))
+            return image
+
+        first = capture_frame('step')
+        if args.fx_frames:
+            for _ in range(10):
+                fx('step', expectedGeneration=generation)
+            until(lambda: fx('status')['tick'] >= status['tick'] + 11, 'advanced particles')
+            assert capture_frame('advanced') != first, 'FX preview did not change after ten steps'
         fx('stop')
         assert snapshot() == after
-        print('PASS SpectraFX GPU capture', status['backend'], capture['width'], capture['height'], len(image))
     if args.play:
         # Exercise only visible Studio widgets. A control can issue an
         # expensive host request, so acknowledge the click asynchronously.
@@ -563,6 +595,10 @@ def run(args, work, stack):
         until(lambda: not call('play_status')['playing'] and game()['edit'], 'return to map')
         assert snapshot() == after, 'Play changed authored data'
         print('PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop')
+    if args.require_lavapipe:
+        from validate_staged_vulkan import check_host
+        receipt = args.studio.parent / ('vk-surface-' + str(host.pid) + '.log')
+        check_host(receipt.read_bytes(), args.play)
     if not args.studio:
         # This is a second disposable fixture inside the isolated catalog.
         installed = catalog / 'sample'
@@ -586,13 +622,22 @@ if __name__ == '__main__':
     parser.add_argument('--play', action='store_true', help='Verify the migrated map in Game and Live Hierarchy')
     parser.add_argument('--frames', type=Path)
     parser.add_argument('--log', type=Path)
+    parser.add_argument('--require-lavapipe', action='store_true',
+                        help='Require the isolated Windows Vulkan loader, driver and active surface')
+    parser.add_argument('--fx-frames', type=Path, help='Store only the native FX viewport JPEGs locally')
     parser.add_argument('--fx', action='store_true', help='Verify native GPU readback in SpectraFX Graph')
     parser.add_argument('--rules', action='store_true', help='Verify Rules editing in a migrated Road Circuit copy')
     parser.add_argument('--hierarchy', action='store_true', help='Exercise owner and type groups on Road Circuit only')
     parser.add_argument('--lua-inspector', action='store_true', help='Author a custom Lua inspector in Road Circuit')
     parser.add_argument('--windows-physical', action='store_true',
                         help='Use real Windows input on a disposable GitHub-hosted desktop only')
+    parser.add_argument('--panel-batch', choices=('one', 'two', 'three'),
+                        help='Exercise Windows panel workflows on a disposable Road Circuit copy')
     options = parser.parse_args()
+    if options.panel_batch and (not options.studio or not options.template or options.template.name != 'road_race'
+                                or options.lua_inspector or options.hierarchy or options.window_inventory
+                                or options.play or options.fx or options.rules or options.windows_physical):
+        parser.error('--panel-batch requires --studio and road_race as a separate scenario')
     if options.windows_physical:
         import windows_physical
         if not windows_physical.allowed() or not options.packaged or not (options.play or options.hierarchy):
@@ -610,6 +655,10 @@ if __name__ == '__main__':
     if options.hierarchy and (not options.studio or not options.template or options.template.name != 'road_race'
                               or options.fx or options.play):
         parser.error('--hierarchy requires --studio and road_race, and excludes --fx and --play')
+    if options.require_lavapipe and (os.name != 'nt' or not options.packaged or not (options.play or options.fx)):
+        parser.error('--require-lavapipe requires the packaged Windows Play or FX scenario')
+    if options.fx_frames and not options.fx:
+        parser.error('--fx-frames requires --fx')
     if options.fx and not options.studio:
         parser.error('--fx requires --studio')
     if options.play and (not options.studio or not options.template or options.template.name != 'topdown_arena'):

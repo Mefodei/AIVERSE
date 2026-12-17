@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$OutputDirectory,
-    [string]$SoftwareGL
+    [string]$SoftwareGL,
+    [string]$SoftwareVulkan
 )
 $ErrorActionPreference = 'Stop'
 $stage = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'Studio distribution')
@@ -33,6 +34,12 @@ if ($SoftwareGL) {
     $studio = Join-Path $launch 'AiverseStudio.exe'
     $mcp = Join-Path $launch 'aiversemcp.exe'
     $env:PYTHONUTF8 = '1'
+    if (!$SoftwareVulkan) { throw 'Software Vulkan files are required for Play and FX.' }
+    $vk = Join-Path $env:RUNNER_TEMP 'Studio isolated Vulkan'
+    python -B tools/studio/validate_staged_vulkan.py $stage.FullName $SoftwareVulkan $vk
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    $vkStudio = Join-Path $vk 'AiverseStudio.exe'
+    $vkMcp = Join-Path $vk 'aiversemcp.exe'
     foreach ($case in @(
         @{ Template = 'road_race'; Scenario = '--window-inventory' }
         @{ Template = 'road_race'; Scenario = '--hierarchy' }
@@ -47,7 +54,24 @@ if ($SoftwareGL) {
             $physical = @('--windows-physical')
         }
         Write-Output "WebView2 acceptance $scenario $physical"
-        python -B -u tests/studio_plugins/project_compatibility.py --packaged --studio $studio --mcp $mcp --template $template $scenario @physical
+        if ($scenario -eq '--play') {
+            python -B -u tests/studio_plugins/project_compatibility.py --packaged --studio $vkStudio --mcp $vkMcp --template $template $scenario --require-lavapipe @physical
+        } else {
+            python -B -u tests/studio_plugins/project_compatibility.py --packaged --studio $studio --mcp $mcp --template $template $scenario @physical
+        }
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
+
+    $road = Join-Path $env:AIVERSE_TEMPLATES_DIR 'road_race'
+    foreach ($batch in 'one','two','three') {
+        Write-Output "WebView2 panel actions $batch"
+        python -B -u tests/studio_plugins/project_compatibility.py --packaged --studio $studio --mcp $mcp --template $road --panel-batch $batch
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
+
+    # Store only synthetic GPU viewport pixels in runner temp. No desktop or project-path capture.
+    $arena = Join-Path $env:AIVERSE_TEMPLATES_DIR 'topdown_arena'
+    $frames = Join-Path $env:RUNNER_TEMP 'Studio FX frames'
+    python -B -u tests/studio_plugins/project_compatibility.py --packaged --studio $vkStudio --mcp $vkMcp --template $arena --fx --fx-frames $frames --require-lavapipe
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }

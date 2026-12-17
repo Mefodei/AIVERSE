@@ -98,12 +98,13 @@
   },
   "checks": {
     "implementation": {
-      "status": "not_run",
-      "note": "Script data and player reads share const World queries. Validate the full-width seat number before conversion. Full conversion of module lifecycle entry points and adapters remains open. Migrate the entire game.bindQ table to shared ECS reads and existing narrow services, with no direct GameCore access. Exercise deterministic and performance controls. Reconcile scripts.flush during gameplay pauses, persist per-seat command cooldowns including native-only games, and bind typed module state through the existing persistent ECS registry. Migrate the four generated resource goal modules with a checked read-only projection of their v1 saves. Report the shared kApiVersionString through game.api_version() in simulation and view VMs. The binary ABI revision is integrated separately. E4.4 and E4.5 preserve local seat snapshots, typed controller state and existing native sample streams on the combined v19/v20 tree. Move structured strategy and workshop runtime data into typed resources with the existing v4/v8 field codecs.",
+      "status": "pass",
+      "note": "Shared ECS queries cover all 113 bindQ registrations. Stateless logic binding, typed resource persistence, seat checks, scheduled commands, cooldowns and structured strategy and workshop codecs are implemented. See the 26c351b2 audit for scope and historical runtime checks. Platform approval is separate.",
       "evidence": [
         "engine/game/Script.cpp",
         "engine/game/NativeSystem.h",
-        "tests/game/native_system.cpp"
+        "tests/game/native_system.cpp",
+        "docs/agent-handoffs/native-lua-26c351.md"
       ]
     },
     "architecture": {

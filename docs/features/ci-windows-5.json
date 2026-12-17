@@ -3,6 +3,11 @@
   "id": "ci-windows-5",
   "owner": "build",
   "changed_paths": [
+    "apps/studio-native/win/Main.cpp",
+    "tools/studio/validate_staged_vulkan.py",
+    "tests/studio_plugins/windows_batch_one.py",
+    "tests/studio_plugins/windows_batch_two.py",
+    "tests/studio_plugins/windows_batch_three.py",
     "tests/studio_plugins/lua_inspector_workflow.py",
     "tests/studio_plugins/windows_physical.py",
     ".github/workflows/ci.yml",
@@ -88,14 +93,14 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "The packaged Studio launch on the integrated revision is pending. The four failing fixtures passed on MSVC and Linux GCC on ec9974923c. The Windows test process used verified Mesa software GL. The archive was removed before packaging.",
+      "note": "The three groups exercise 45 panels and the FpsWindow alias on Mac. Windows physical input, WebView2 actions and isolated Vulkan Game and Effects checks require a fresh main CI run.",
       "evidence": [
         "docs/evidence/combined-5-ci-windows-linux.json"
       ]
     },
     "dependencies": {
       "status": "pass",
-      "note": "Mesa 26.3.1 MSVC x64 for CTest and the isolated Studio launch only. SHA-256 verified locally and checked before extraction in CI.",
+      "note": "Isolated Windows tests use Mesa 26.3.1 for OpenGL and Lavapipe, with a pinned LunarG Vulkan loader 1.4.309.0. Validate package cleanliness, archive digests and local driver hashes before launching the test copy.",
       "evidence": [
         "docs/agent-handoffs/verify-5-stages-dec16.md"
       ]

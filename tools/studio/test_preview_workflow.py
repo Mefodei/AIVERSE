@@ -58,6 +58,33 @@ class PreviewWorkflowTests(unittest.TestCase):
         self.assertIn("project_compatibility.py --packaged --studio $studio --mcp $mcp --template $template $scenario", checks)
         self.assertIn("if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }", checks)
 
+    def test_main_checks_panel_actions_and_local_particle_frames(self):
+        script = (ROOT / 'apps/studio-native/tests/stage_windows_launch.ps1').read_text(encoding='utf-8')
+        checks = script.split('windows_project_launch.ps1', 1)[1]
+        self.assertIn("foreach ($batch in 'one','two','three')", checks)
+        self.assertIn('--template $road --panel-batch $batch', checks)
+        self.assertIn('--template $arena --fx --fx-frames $frames', checks)
+        self.assertIn("Join-Path $env:RUNNER_TEMP 'Studio FX frames'", checks)
+
+    def test_windows_physical_registers_observer_before_the_reviewer(self):
+        import ast
+        import types
+        from unittest.mock import patch
+        source = (ROOT / 'tests/studio_plugins/project_compatibility.py').read_text(encoding='utf-8')
+        tree = ast.parse(source)
+        run = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'run')
+        setup = next(n for n in run.body if isinstance(n, ast.If)
+                     and isinstance(n.test, ast.Attribute) and n.test.attr == 'windows_physical')
+        self.assertLess(setup.lineno, next(n.lineno for n in run.body if isinstance(n, ast.Expr)
+                        and isinstance(n.value, ast.Call) and getattr(n.value.func, 'id', '') == 'package'))
+        for active in (False, True):
+            scope = {'args': types.SimpleNamespace(windows_physical=active),
+                     'env': {'AIVERSE_NO_FOCUS': '1'}, 'widgets': 'controls'}
+            with patch.dict('sys.modules', windows_physical=types.SimpleNamespace(WIDGETS='observer')):
+                exec(compile(ast.Module(body=[setup], type_ignores=[]), '<observer setup>', 'exec'), scope)
+            self.assertEqual('AIVERSE_NO_FOCUS' in scope['env'], not active)
+            self.assertEqual(scope['widgets'], 'observercontrols' if active else 'controls')
+
     def test_windows_physical_scenarios(self):
         import runpy
         from unittest.mock import patch
@@ -85,6 +112,34 @@ class PreviewWorkflowTests(unittest.TestCase):
         self.assertEqual(island(852, 393, False), (30, 196))
         with self.assertRaises(AssertionError):
             island(852, 393, True)
+
+    def test_vulkan_stage_rejects_leaks_and_wgl_fallback(self):
+        import tempfile
+        from validate_staged_vulkan import check_host, clean_package, verify, LOADER, DRIVER, ICD
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            (folder / 'AiverseStudio.exe').write_bytes(b'test')
+            clean_package(folder)
+            for name in (LOADER, DRIVER, ICD):
+                with self.assertRaises(ValueError):
+                    verify(name, b'tampered')
+                (folder / name).write_bytes(b'test')
+                with self.assertRaises(ValueError):
+                    clean_package(folder)
+                (folder / name).unlink()
+        check_host(b'Game Vulkan staged\r\n', True)
+        check_host(b'Fx Vulkan staged\r\n', False)
+        for log in (b'', b'Fx Vulkan staged', b'Game Vulkan staged\nGame unavailable'):
+            with self.assertRaises(RuntimeError):
+                check_host(log, True)
+        ci = (ROOT / '.github/workflows/ci.yml').read_text(encoding='utf-8')
+        self.assertIn('cmake --preset windows-msvc -DAIVERSE_VULKAN=ON', ci)
+        self.assertIn('AIVERSE_WITH_VULKAN=1', ci)
+        self.assertIn('-SoftwareVulkan "$mesa"', ci)
+        stage = (ROOT / 'apps/studio-native/tests/stage_windows_launch.ps1').read_text(encoding='utf-8')
+        self.assertIn('validate_staged_vulkan.py $stage.FullName $SoftwareVulkan $vk', stage)
+        self.assertIn('--fx-frames $frames --require-lavapipe', stage)
+        self.assertIn('$scenario --require-lavapipe @physical', stage)
 
     def test_feature_branch_runs_studio_workflow(self):
         push = self.source.split("\n  push:\n", 1)[1].split("\n  pull_request:\n", 1)[0]
