@@ -303,9 +303,22 @@ int main() {
                 ProjectDocumentJournal journal(p);
                 expect(journal.begin(edits),"Cannot prepare new output transaction");
                 for(size_t i=0;i<phase;++i)journal.publish(i);
+                if(phase>0)expect(readFile(mapFile)==edits.front().after,
+                    "New map is not readable immediately after publication");
                 expect(journal.recover(),"Cannot recover new output transaction");
                 expect(!fs::exists(mapFile)&&!fs::exists(empty)&&readFile(manifest)=="old",
                     "New output recovery left partial save");
+            }
+            {
+                ProjectDocumentJournal journal(p);
+                expect(journal.begin(edits),"Cannot stage competing map creation");
+                writeFile(mapFile,"created externally");
+                bool refused=false;
+                try{journal.publish(0);}catch(const std::exception&){refused=true;}
+                expect(refused&&readFile(mapFile)=="created externally",
+                    "Create-only save replaced a concurrent file");
+                fs::remove(mapFile);
+                expect(journal.recover(),"Cannot recover competing map creation");
             }
             {
                 ProjectDocumentJournal journal(p);

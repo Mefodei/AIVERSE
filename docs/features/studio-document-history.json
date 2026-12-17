@@ -190,7 +190,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "The current four native history cases and --asset-history-scale passed. Typecheck, 545 web cases including 10 history tests, Vite, 77 Studio tooling tests and the MCP registration audit passed. One earlier attempt timed out waiting for fixture-ready. The same test passed again without changing its timeout.",
+      "note": "Linux first-write regression under verification on shared and local filesystems. The current four native history cases and --asset-history-scale passed. Typecheck, 545 web cases including 10 history tests, Vite, 77 Studio tooling tests and the MCP registration audit passed. One earlier attempt timed out waiting for fixture-ready. The same test passed again without changing its timeout.",
       "evidence": [
         "docs/agent-handoffs/studio-linked-history-index-2026-12-04.md",
         "apps/studio-native/tests/StudioSessionTests.cpp",

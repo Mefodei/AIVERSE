@@ -27,6 +27,11 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <sys/file.h>
+#if defined(__linux__)
+#include <cerrno>
+#include <sys/syscall.h>
+#include <linux/fs.h>
+#endif
 #endif
 
 #include "ProjectFileEdits.h"
@@ -390,9 +395,22 @@ private:
             if(!MoveFileExW(staged.c_str(),s.path.c_str(),MOVEFILE_WRITE_THROUGH))
                 throw std::runtime_error("Cannot create save output");
 #else
-            fs::create_hard_link(staged,s.path);
-            sync(s.path.parent_path());
-            fs::remove(staged);
+            bool moved=false;
+#if defined(__linux__) && defined(SYS_renameat2) && defined(RENAME_NOREPLACE)
+            // Some shared mounts return ENOENT on open after unlinking a
+            // hard-link alias. Publish once without replacing a concurrent file.
+            moved=::syscall(SYS_renameat2,AT_FDCWD,staged.c_str(),AT_FDCWD,
+                            s.path.c_str(),RENAME_NOREPLACE)==0;
+            const int error=errno;
+            if(!moved&&error!=ENOSYS&&error!=EINVAL&&error!=EOPNOTSUPP)
+                throw fs::filesystem_error("Cannot create save output",s.path,
+                                           std::error_code(error,std::generic_category()));
+#endif
+            if(!moved){
+                fs::create_hard_link(staged,s.path);
+                sync(s.path.parent_path());
+                fs::remove(staged);
+            }
 #endif
             sync(s.path.parent_path());sync(folder_);
         }else replace(staged,s.path);
