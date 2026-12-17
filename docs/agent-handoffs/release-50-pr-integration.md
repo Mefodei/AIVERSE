@@ -796,3 +796,15 @@ webgpu-note-phase passed with the integrated Metal and numeric reports.
 The ten-manifest check still has 31 diagnostics, including stale reports
 for seasonal hardware, splats and two REEL reports. Next repeat those
 and collect the platform checks before considering release readiness.
+
+### REEL codec, recording and cross-build evidence
+
+Stage e78bf4977376922455bbb6f259ebecc4715c024e updates
+docs/features/reel-video.json and docs/evidence/reel-{interop,metal,mingw}-ecb4a5db
+(report and log pairs). Mac arm64 Release passed the four native tests,
+FFmpeg and codec checks including 275 identical frames across 11 clips,
+both Metal drawable modes and the two-screen demo. The five Windows
+translation units compiled and linked with the expected imports. There
+was no Windows execution here and no live camera. The strict gate now
+reports eleven open checks with no stale test reports. Next collect
+native platform evidence and verify the remaining authoring workflows.
