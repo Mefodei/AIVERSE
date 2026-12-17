@@ -176,6 +176,46 @@ static void checkPresentationSources() {
 // Presentation identities may overlap across generations and anonymous previews.
 // Exercise the same component storage and prepared-frame copy used by GameView.
 static void checkAppearanceHistory() {
+    using std::swap;
+    static_assert(std::is_nothrow_swappable_v<World>);
+    static_assert(std::is_nothrow_swappable_v<view::SceneSources>);
+    static_assert(std::is_nothrow_swappable_v<game::AppearanceHistory>);
+    {
+        WorldAccessAudit liveAudit, stagedAudit;
+        World live, staged;
+        struct Mark { int value; };
+        live.trackComponentChanges<Mark>();
+        const Entity active=live.create(), pending=live.create(), spare=live.create();
+        live.add<Mark>(active, Mark{41});
+        live.destroy(spare);
+        live.destroyLater(pending);
+        live.setResource<int>(12);
+        live.enableCowSnapshots();
+        const World snapshot=live;
+        const Entity other=staged.create();
+        staged.add<Mark>(other, Mark{8});
+        staged.setResource<std::string>("candidate");
+        live.setAccessAudit(&liveAudit);
+        staged.setAccessAudit(&stagedAudit);
+        swap(live, staged);
+        check(live.accessAudit()==&stagedAudit && staged.accessAudit()==&liveAudit &&
+              !live.cowSnapshotsEnabled() && staged.cowSnapshotsEnabled(), "swap audit and COW mode");
+        check(live.tryGetConst<Mark>(other)->value==8 && staged.tryGetConst<Mark>(active)->value==41 &&
+              !live.componentChangesTracked<Mark>() && staged.takeComponentChanges<Mark>().contains(active.packed()),
+              "swap pools and journal");
+        const World copy=live;
+        check(*copy.resourceConst<std::string>()=="candidate", "swap deep-copy operations");
+        *staged.resource<int>()=27;
+        staged.get<Mark>(active).value=53;
+        check(*snapshot.resourceConst<int>()==12 && snapshot.tryGetConst<Mark>(active)->value==41,
+              "swap preserves snapshot isolation");
+        const Entity reused=staged.create();
+        check(reused.index==spare.index && reused.gen==spare.gen+1 && !staged.alive(spare),
+              "swap allocator generations and free list");
+        staged.flush();
+        check(!staged.alive(pending) && snapshot.alive(pending) && live.alive(other),
+              "swap deferred destruction queue");
+    }
     checkPresentationSources();
     struct Pose { std::unique_ptr<int> clock; };
     struct Overlay { std::vector<float> materials; };
@@ -207,9 +247,9 @@ static void checkAppearanceHistory() {
     check(rows.count<Overlay>()==0 && rows.find(nextKey)==&pose, "model invalidation retains pose");
     Rows poseCandidate;
     poseCandidate.ensure(nextKey).clock = std::make_unique<int>(*pose.clock);
-    std::swap(rows,poseCandidate);
+    swap(rows,poseCandidate);
     *rows.find(nextKey)->clock = 91;
-    std::swap(rows,poseCandidate);
+    swap(rows,poseCandidate);
     check(rows.find(nextKey)==&pose && *pose.clock==37, "published owner restored after rollback");
     rows.erase<Pose>(nextKey);
     check(rows.empty(), "last component releases local identity");
@@ -237,7 +277,7 @@ static void checkAppearanceHistory() {
     check(expired==std::vector<uint16_t>({1,3}), "ordered sprite expiry across generations");
     sprites.expire(3,collect);
     check(expired.back()==5 && sprites.empty(), "latest sprite appearance survives");
-    std::swap(rollback,sprites);
+    swap(rollback,sprites);
     expired.clear();
     sprites.expire(2,collect);
     check(expired==std::vector<uint16_t>({1,3,4}), "sprite rollback restores old payloads and order");
@@ -297,7 +337,8 @@ static void checkAppearanceHistory() {
     check(History::compatible(seed, 7, 140) && !History::compatible(seed, 7, 141) &&
           !History::compatible(seed, 7, 19) && !History::compatible(seed, 8, 20), "reload validity");
     auto candidate = h;
-    std::swap(h, candidate);
+    const auto* originalSeed = h.find<Reload>(old);
+    swap(h, candidate);
     const auto playback = h.takeReload(old);
     check(playback && playback->baseClip == "walk" && playback->basePhase == .25f &&
           playback->choice == 2 && playback->eventAge[0] == .125f, "reload snapshot");
@@ -307,8 +348,8 @@ static void checkAppearanceHistory() {
           h.find<Place>(old)->lift == .5f, "selective removal");
     h.forgetPlace(old);
     check(h.size() == 1 && h.find<Choice>(live)->choice == 3, "release final component");
-    std::swap(h, candidate);
-    check(h.size() == 3 && h.find<Reload>(old) && h.find<Place>(old)->body == 2 &&
+    swap(h, candidate);
+    check(h.size() == 3 && h.find<Reload>(old) == originalSeed && h.find<Place>(old)->body == 2 &&
           h.find<Choice>(preview)->choice == 4, "failed frame restores published rows");
     h.clear();
     check(!h.size() && !h.takeReload(old), "session reset");

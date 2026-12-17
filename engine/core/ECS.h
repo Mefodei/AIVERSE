@@ -22,6 +22,7 @@
 #include <typeinfo>
 #include <stdexcept>
 #include <type_traits>
+#include <utility>
 
 namespace aiverse {
 
@@ -309,6 +310,27 @@ public:
     World& operator=(World&&) = default;
     World(const World& o) { copyFrom(o); }
     World& operator=(const World& o) { if (this != &o) copyFrom(o); return *this; }
+
+    // Quiescent owner handoff only. A map move can allocate a sentinel on
+    // MSVC. Exchange storage directly, including the active audit binding,
+    // just as a move-based exchange would. The journal mutex is static.
+    friend void swap(World& a, World& b) noexcept {
+        const auto exchange = []<class T>(T& lhs, T& rhs) noexcept {
+            static_assert(std::is_nothrow_swappable_v<T>);
+            using std::swap;
+            swap(lhs, rhs);
+        };
+        exchange(a.trackedChanges_, b.trackedChanges_);
+        exchange(a.accessAudit_, b.accessAudit_);
+        exchange(a.pools_, b.pools_);
+        exchange(a.cowSnapshots_, b.cowSnapshots_);
+        exchange(a.resources_, b.resources_);
+        exchange(a.resourceOps_, b.resourceOps_);
+        exchange(a.gens_, b.gens_);
+        exchange(a.alive_, b.alive_);
+        exchange(a.free_, b.free_);
+        exchange(a.pendingDestroy_, b.pendingDestroy_);
+    }
 
     // Deep copy of every pool and resource (rollback snapshots). Pools and resources that already
     // exist here are assigned in place so a ring of snapshots stops allocating after warm-up.

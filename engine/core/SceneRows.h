@@ -38,6 +38,20 @@ class SceneSourceIndex {
 
 public:
     World rows;
+
+    // Exchange the linked order and bucket heads with their backing World.
+    // Reacquire iterators after the swap: each cursor stores its owner.
+    friend void swap(SceneSourceIndex& a, SceneSourceIndex& b) noexcept {
+        static_assert(std::is_nothrow_swappable_v<World> &&
+                      std::is_nothrow_swappable_v<Entity> &&
+                      std::is_nothrow_swappable_v<decltype(heads_)>);
+        using std::swap;
+        swap(a.rows, b.rows);
+        swap(a.heads_, b.heads_);
+        swap(a.first_, b.first_);
+        swap(a.last_, b.last_);
+    }
+
     struct iterator {
         const SceneSourceIndex* owner;
         Entity handle;
@@ -160,6 +174,12 @@ public:
     SceneRows& operator=(const SceneRows&) requires (!pinned) = default;
     SceneRows(SceneRows&&) = default;
     SceneRows& operator=(SceneRows&&) = default;
+
+    friend void swap(SceneRows& a, SceneRows& b) noexcept {
+        static_assert(std::is_nothrow_swappable_v<decltype(ids_)>);
+        using std::swap;
+        swap(a.ids_, b.ids_);
+    }
     SceneRows(std::initializer_list<std::pair<Key, T>> init) {
         for (const auto& [key, value] : init) emplace(key, value);
     }

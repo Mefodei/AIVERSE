@@ -76,6 +76,12 @@ public:
     bool empty() const { return samples_.empty(); }
     void clear() { samples_.clear(); }
 
+    friend void swap(SpriteHistory& a, SpriteHistory& b) noexcept {
+        static_assert(std::is_nothrow_swappable_v<decltype(samples_)>);
+        using std::swap;
+        swap(a.samples_, b.samples_);
+    }
+
 private:
     view::SceneRows<Sample> samples_;
 };

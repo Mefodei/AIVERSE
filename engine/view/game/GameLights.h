@@ -156,6 +156,58 @@ private:
     float night_ = 0, dusk_ = 0, timeOfDay_ = 0.5f;
     bool haveBase_ = false, touched_ = false;
     render::Lighting base_;
+
+    // GameView::lights() exposes a stable object. Exchange its state in
+    // place so a failed prepared frame neither reallocates nor rebinds it.
+    friend void swap(GameLights& a, GameLights& b) noexcept {
+        const auto exchange = []<class T>(T& lhs, T& rhs) noexcept {
+            static_assert(std::is_nothrow_swappable_v<T>);
+            using std::swap;
+            swap(lhs, rhs);
+        };
+        exchange(a.rules_, b.rules_);
+        exchange(a.types_, b.types_);
+        exchange(a.active_, b.active_);
+        exchange(a.lastTick_, b.lastTick_);
+        exchange(a.cycle_, b.cycle_);
+        exchange(a.startTime_, b.startTime_);
+        exchange(a.dayLength_, b.dayLength_);
+        exchange(a.nightLevel_, b.nightLevel_);
+        exchange(a.forcedNight_, b.forcedNight_);
+        exchange(a.clouds_, b.clouds_);
+        exchange(a.cloudStrength_, b.cloudStrength_);
+        exchange(a.cloudScale_, b.cloudScale_);
+        exchange(a.windX_, b.windX_);
+        exchange(a.windZ_, b.windZ_);
+        exchange(a.storm_, b.storm_);
+        exchange(a.sunDirSet_, b.sunDirSet_);
+        exchange(a.sunDir_, b.sunDir_);
+        exchange(a.shadowSoftness_, b.shadowSoftness_);
+        exchange(a.fogDensity_, b.fogDensity_);
+        exchange(a.tonemap_, b.tonemap_);
+        exchange(a.srgbModels_, b.srgbModels_);
+        exchange(a.skyDome_, b.skyDome_);
+        exchange(a.snowFogSet_, b.snowFogSet_);
+        exchange(a.snowFog_, b.snowFog_);
+        exchange(a.snowFogAmount_, b.snowFogAmount_);
+        exchange(a.lightning_, b.lightning_);
+        exchange(a.preset_, b.preset_);
+        exchange(a.waterRefl_, b.waterRefl_);
+        exchange(a.combatFlashes_, b.combatFlashes_);
+        exchange(a.day_, b.day_);
+        exchange(a.night_p_, b.night_p_);
+        exchange(a.preview_, b.preview_);
+        exchange(a.previewTime_, b.previewTime_);
+        exchange(a.previewClouds_, b.previewClouds_);
+        exchange(a.previewStorm_, b.previewStorm_);
+        exchange(a.mapLights_, b.mapLights_);
+        exchange(a.night_, b.night_);
+        exchange(a.dusk_, b.dusk_);
+        exchange(a.timeOfDay_, b.timeOfDay_);
+        exchange(a.haveBase_, b.haveBase_);
+        exchange(a.touched_, b.touched_);
+        exchange(a.base_, b.base_);
+    }
 };
 
 } // namespace aiverse::game

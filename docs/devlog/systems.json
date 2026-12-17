@@ -4070,13 +4070,12 @@
         },
         {
           "id": "ecs-appearance-history",
-          "status": "done",
-          "date": "2026-12-17",
+          "status": "in-progress",
           "target": "5.0.0",
           "title": "История отображения в компонентах ECS",
           "titleEn": "Presentation history in ECS components",
-          "text": "Вид хранит выбранный вариант модели, фазу анимации при перезагрузке и последнее положение на планете в отдельных компонентах. Когда индекс сущности используется повторно, новый объект получает собственную историю. Компоненты вида хранят позу, материалы и настройки экрана. Отдельно отслеживаются положение дочерних объектов, исчезновение спрайтов и количество собранных ресурсов. Переносим в компоненты историю анимации, визуальные эффекты, данные для вспышек света и наград.",
-          "textEn": "The view keeps the selected model variant, animation phase at reload and last position on a planet in separate components. When an entity index is reused, the new object gets its own history. View components hold poses, materials and screen settings. They also track attached objects, disappearing sprites and gathered resource amounts. We are moving animation history, visual effects, light flash data and reward popups into components."
+          "text": "Вид хранит выбранный вариант модели, фазу анимации при перезагрузке и последнее положение на планете в отдельных компонентах. Когда индекс сущности используется повторно, новый объект получает собственную историю. Компоненты вида хранят позу, материалы и настройки экрана. Отдельно отслеживаются положение дочерних объектов, исчезновение спрайтов и количество собранных ресурсов. Проверяем на Windows возврат к предыдущему состоянию анимации при отмене подготовки кадра.",
+          "textEn": "The view keeps the selected model variant, animation phase at reload and last position on a planet in separate components. When an entity index is reused, the new object gets its own history. View components hold poses, materials and screen settings. They also track attached objects, disappearing sprites and gathered resource amounts. We are checking that cancelling frame preparation restores the previous animation state on Windows."
         },
         {
           "id": "native-lua-api-v2",

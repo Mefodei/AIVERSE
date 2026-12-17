@@ -305,6 +305,12 @@ public:
     PublishedRows(PublishedRows&&) = default;
     PublishedRows& operator=(PublishedRows&&) = default;
 
+    friend void swap(PublishedRows& a, PublishedRows& b) noexcept {
+        static_assert(std::is_nothrow_swappable_v<decltype(sources_)>);
+        using std::swap;
+        swap(a.sources_, b.sources_);
+    }
+
     template<class T = First> const T* find(uint64_t key) const {
         static_assert(supported<T>);
         auto it = sources_.find(key);
@@ -399,6 +405,12 @@ public:
 
     static constexpr uint64_t maxAge = 120;
     static constexpr size_t maxPending = 8192;
+
+    friend void swap(AppearanceHistory& a, AppearanceHistory& b) noexcept {
+        static_assert(std::is_nothrow_swappable_v<decltype(sources_)>);
+        using std::swap;
+        swap(a.sources_, b.sources_);
+    }
 
     template<class T> const T* find(uint64_t key) const {
         auto it = sources_.find(key);

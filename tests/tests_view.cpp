@@ -1343,9 +1343,42 @@ TEST(lighting_day_night_cycle) {
 // Gradient sky dome (lighting.skyDome) and the seasonal snow coat (terrain.cover "models"): parsing and the
 // day/night drive of the dome colours. The shaders draw these values (Renderer3DSkyDome.cpp, ModelShaders.h).
 TEST(lighting_sky_dome_and_snow_coat) {
+    static_assert(std::is_nothrow_swappable_v<game::GameLights>);
+    static_assert(std::is_nothrow_swappable_v<game::GameFlashLights>);
+    using std::swap;
+    {
+        game::GameFlashLights live, candidate;
+        const auto first = live.spawn({{1,0,0}, {}, 4, 1, 0, 1, 0});
+        live.spawn({{2,0,0}, {}, 4, 1, 0, 1, 0});
+        swap(live, candidate);
+        CHECK(!live.size() && candidate.size() == 2 && candidate.alive(first));
+        swap(live, candidate);
+        int emitted = 0;
+        live.emit(0, [&](const render::PointLight& light) { ++emitted; CHECK(light.pos.x == float(emitted)); });
+        CHECK(emitted == 2 && !candidate.size());
+    }
     const game::Rules rules = game::loadRules(Json::parseFile(kSkirmish + "/rules.json"));
     const render::Lighting base;
     CHECK(!base.skyDome && base.snowCoat == 0.0f);   // off by default: other games keep the flat clear colour
+    {
+        game::GameLights live, candidate;
+        live.init(rules);
+        candidate.init(rules);
+        live.configure(Json::parse(R"({"time":0.5,"skyDome":{"height":0.35,"disc":false},
+            "snowFog":[0.25,0.5,0.75],"snowFogAmount":1})"), Json{}, Json{});
+        candidate.configure(Json::parse(R"({"time":0.5,"skyDome":false})"), Json{}, Json{});
+        auto& published = live;
+        swap(live, candidate);
+        auto l = base;
+        published.updateSky(l, 0);
+        CHECK(!l.skyDome);
+        swap(live, candidate);
+        l = base;
+        l.snowCoat = 1;
+        published.updateSky(l, 0);
+        CHECK(l.skyDome && !l.sunDisc && std::fabs(l.zenithHeight - .35f) < 1e-4f);
+        CHECK(std::fabs(l.fogColor.x - .25f) < 1e-4f && std::fabs(l.fogColor.z - .75f) < 1e-4f);
+    }
     auto sky = [&](const char* game, const char* map) {
         game::GameLights L;
         L.init(rules);

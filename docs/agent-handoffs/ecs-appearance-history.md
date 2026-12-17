@@ -305,3 +305,7 @@ The internal RU/EN roadmap stays in progress. Preserve concurrent roadmap and
 ECS notes when integrating and regenerate the local feed from combined sources.
 Run the merged Mac gate and full animation_notifies_lua_drain with the combined
 runtime. No new frame captures, full builds, push, publication or CI in E7.6.
+
+### Windows presentation rollback, 5.0
+
+Main CI 50075251269, Windows MSVC job 154381087510, failed at GameView.cpp lines 1346 and 1348 on 8d99dcb7f6. PreparedAnimationLease::swapOwners requires a nonthrowing exchange for both PublishedRows and AppearanceHistory. MSVC rejects the generic swap trait. Keep the compile-time checks and exchange the complete owner state without constructing an intermediate collection. Check identity, generation reuse and rollback. Recheck the combined client on Windows before closing this roadmap item.

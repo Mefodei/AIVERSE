@@ -1344,13 +1344,15 @@ public:
 private:
     void swapOwners() noexcept {
         static_assert(std::is_nothrow_swappable_v<decltype(animations)>);
-        std::swap(v.anims_,animations);v.genericView_.swap(generic);
+        using std::swap;
+        swap(v.anims_,animations);v.genericView_.swap(generic);
         static_assert(std::is_nothrow_swappable_v<AppearanceHistory>);
-        std::swap(v.appearanceHistory_,history);
+        swap(v.appearanceHistory_,history);
         v.tracers_.swap(tracers);v.events_.swap(events);v.effects_.swap(effects);
         v.bars_.swap(bars);v.shadowDraws_.swap(shadows);v.groundMerged_.swap(ground);
         v.animationObstacles_.swap(obstacles);v.animationSurfaceFrames_.swap(surfaces);
-        using std::swap;swap(*v.lights_,lights);
+        static_assert(std::is_nothrow_swappable_v<GameLights>);
+        swap(*v.lights_,lights);
     }
     GameView& v;Renderer3D& r;bool committed=false;
     decltype(GameView::anims_) animations;

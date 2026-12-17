@@ -14,6 +14,14 @@ struct FlashLight {
 // ECS swap-removal is independent of the order in which the renderer receives flashes.
 class GameFlashLights {
 public:
+    friend void swap(GameFlashLights& a, GameFlashLights& b) noexcept {
+        static_assert(std::is_nothrow_swappable_v<World> &&
+                      std::is_nothrow_swappable_v<decltype(order_)>);
+        using std::swap;
+        swap(a.world_, b.world_);
+        swap(a.order_, b.order_);
+    }
+
     Entity spawn(FlashLight flash) {
         if (order_.size() == 512) {
             world_.destroy(order_.front());
