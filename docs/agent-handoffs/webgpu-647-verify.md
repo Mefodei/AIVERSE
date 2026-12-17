@@ -90,3 +90,7 @@ python3.12 -B tools/webgpu/wgsl_pack.py --wgsl "$WEBNEW/wgsl-4" --base-pack "$WE
 cmp "$WEBNEW/twins/shaders.wgslpack" "$WEBNEW/reproduced.pack"
 echo "Rebuilt identical compute extension"
 ```
+
+## Linux Mesa refresh
+
+The native Metal and packaging reports landed at 5670676f459dc59893fe8fdccb48db629752d4a2. On the identical code revision 2e637dacc6 the full Linux ARM64 Mesa GLES and Vulkan runs and the two LIQUA repeats exited 0. GLES skipped GI as expected. Vulkan GI had maximum absolute error 0.000431478. See webgpu-fix-mesa-2e637dac.json for the log. The included script uses variables for the container runtime directory and Vulkan driver location. Pre-redaction log SHA-256 b21552e6fab348fe7f3ab13ea0065b61de44f3077dd62bf80143d748dcc95357. Physical Android remains separate.

@@ -1,0 +1,173 @@
+Verified 4609 files against Git archive 2e637dacc697dcd2fecf6e49f842f3b5bc3be539
+sha256:4674059c74396ad2f74e9c2b7fffeddd6372dac54d7f40d1836817d47ccb183a
+Network disabled. Linux ARM64 CPU software drivers, one worker.
+Fresh standalone builds of aiverse_compute_gpu_gles and aiverse_compute_gpu_vulkan
+using the source list and compiler options from the Linux CMake Debug targets.
+Unchanged Vulkan RHI and speech, neural, glslang and SPIRV archives from the Linux
+cache. Compiler-library digests match the previous Mesa fixture.
+Checks run by bash test.sh in isolated driver environment. Both full fixtures and
+both LIQUA repeats exited 0. GLES reports the expected GI skip. Vulkan runs GI.
+These results cover native Mesa only, not browser WebGPU or physical GPUs.
+
+Linux ARM64 software Mesa. No physical GPU.
+Linux aarch64
+g++ (GCC) 13.5.0
+libegl-mesa0:arm64	22.3.6-1+deb12u2
+libgl1-mesa-dri:arm64	22.3.6-1+deb12u2
+mesa-vulkan-drivers:arm64	22.3.6-1+deb12u2
+010d0697281892ee1609cfadd159a344a0589eaac846ecfb46fb15aa88b4b6d8  libaiverse_gfx_vulkan.a
+b680a885b936f3964c6eb2a40132e8d8b523e90aeeb971145fdeb219b054d357  libaiverse_neural.a
+17eff8bdca1de3be714d8df74bd177370de89eee244e04c83db3f549c6c061dc  libaiverse_speech.a
+4b66d0c0ed308e5bc4a897758f9402b696fb4b9666ba888d792a4c5902a2181a  third_party/glslang/libaiverse_glslang.a
+46b21e01771745160eb7971056f61ffcf41627130be9ce74cb0da16ee7cf5be1  third_party/spirv-tools/source/libSPIRV-Tools.a
+ca942675a4be19c962526039a4a635931d9f6c6bd3a3fb48776d892716cd5e21  third_party/spirv-tools/source/opt/libSPIRV-Tools-opt.a
+1a14e9fbe826369e14da744f66f60502b7685343c2b3446e4d0104cc31ebcae3  gles
+20750dddd292babbd1d7c0a461e87edc223c85c3e1487b090d94e682df8627d2  vulkan
+Running full gles fixture
+Completed full gles fixture, same binaries as the focused repeat below
+Confirmed software driver swrast_dri.so loaded
+COMPUTE GPU integer noise parity PASS (79872 points, 55449 valid, all bit-identical)
+COMPUTE GPU grid fields parity PASS
+COMPUTE GPU BC encoder parity PASS
+COMPUTE GPU map generation PASS (22784 noise points)
+COMPUTE GPU SDF bake PASS (tolerance 2e-6 x extent; worst 0.144738 of it)
+COMPUTE GPU flat vision PASS
+COMPUTE GPU caves PASS (8534 tie vertices finished on the CPU)
+COMPUTE GPU modeling volume mesh PASS
+COMPUTE GPU modeling mesh ops PASS
+COMPUTE GPU modeling generators PASS
+COMPUTE GPU modeling field parity PASS (260924 nodes, max error 1.22096e-06)
+COMPUTE GPU modeling texture bake PASS
+COMPUTE GPU terrain brush PASS (max 0 height step, 0 of 100104 samples differ)
+COMPUTE GPU modeling image/text PASS
+COMPUTE GPU speech PASS (max error 5.33462e-06, min PSNR 129.06 dB)
+audio note render: worst max err 0.000457, worst PSNR 106.4 dB (bound 2e-3, 70 dB)
+COMPUTE GPU neural dense PASS: 5 steps, 231 outputs, max err 4.76837e-07
+COMPUTE GPU neural conv PASS: 8 steps, 10640 outputs, max err 2.38419e-07
+COMPUTE GPU neural norms PASS: 19 steps, 507 outputs, max err 4.76837e-07
+COMPUTE GPU neural layout PASS: 19 steps, 10538 outputs, max err 2.98023e-08
+COMPUTE GPU neural pointwise PASS: 55 steps, 4116 outputs, max err 2.08616e-06
+COMPUTE GPU neural spectral PASS: 2 steps, 968 outputs, max err 0
+COMPUTE GPU neural recurrent PASS: 47 steps, 612 outputs, max err 2.38419e-07
+COMPUTE GPU neural scatter PASS: 9 steps, 430 outputs, max err 3.84636e-07
+COMPUTE GPU neural dynamic shapes PASS: 8 steps, 18 outputs, max err 0
+COMPUTE GPU neural conv (split dispatch) PASS: 8 steps, 10640 outputs, max err 2.38419e-07
+COMPUTE GPU neural quantized (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+COMPUTE GPU neural quantized (split dispatch) (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+COMPUTE GPU neural profiler PASS: 3 kernel family runs per model run, neural.gemm 8 GPU calls in 4 frames (0 timed, 8 untimed), upload 4992 B, read-back 3728 B
+SHATTER GPU destruction twins parity PASS (area damage, load paths, debris tick with rotation, contacts and toppling, runtime split: bit-exact)
+COMPUTE GPU voice denoise parity PASS (Tolerance: gain <= 1e-4, state <= 1e-3)
+LIQUA flood fixed 385 exact masks
+LIQUA flood float 385 exact masks
+D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+LIQUA mesh 184 edges, exact topology, max error 1.95191e-06
+FLIP 12 steps, 288 particles, bit-exact, max error 0
+APIC 12 steps, 288 particles, bit-exact, max error 0
+FLIP 4 steps, 288 particles, float, max error 3.79945e-07
+APIC 4 steps, 288 particles, float, max error 5.66253e-07
+COMPUTE GPU liqua PASS
+COMPUTE GPU modeling sculpt PASS
+COMPUTE GPU modeling joint sweep PASS items=7200 inside=70 flagsDiffer=0 maxDistanceError=1.19209e-07
+gi GPU twin: SKIP (no Metal/Vulkan/WebGPU compute)
+COMPUTE GPU twins PASS
+Repeating LIQUA on gles
+LIQUA flood fixed 385 exact masks
+LIQUA flood float 385 exact masks
+D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+LIQUA mesh 184 edges, exact topology, max error 1.95191e-06
+FLIP 12 steps, 288 particles, bit-exact, max error 0
+APIC 12 steps, 288 particles, bit-exact, max error 0
+FLIP 4 steps, 288 particles, float, max error 3.79945e-07
+APIC 4 steps, 288 particles, float, max error 5.66253e-07
+COMPUTE GPU liqua-5 PASS gles
+Running full vulkan fixture
+Completed full vulkan fixture, same binaries as the focused repeat below
+Confirmed software driver libvulkan_lvp.so loaded
+COMPUTE GPU integer noise parity PASS (79872 points, 55449 valid, all bit-identical)
+COMPUTE GPU grid fields parity PASS
+COMPUTE GPU BC encoder parity PASS
+COMPUTE GPU map generation PASS (22784 noise points)
+COMPUTE GPU SDF bake PASS (tolerance 2e-6 x extent; worst 0.144738 of it)
+COMPUTE GPU flat vision PASS
+COMPUTE GPU caves PASS (8534 tie vertices finished on the CPU)
+COMPUTE GPU modeling volume mesh PASS
+COMPUTE GPU modeling mesh ops PASS
+COMPUTE GPU modeling generators PASS
+COMPUTE GPU modeling field parity PASS (260924 nodes, max error 1.22096e-06)
+COMPUTE GPU modeling texture bake PASS
+COMPUTE GPU terrain brush PASS (max 0 height step, 0 of 100104 samples differ)
+COMPUTE GPU modeling image/text PASS
+COMPUTE GPU speech PASS (max error 5.33462e-06, min PSNR 129.06 dB)
+audio note render: worst max err 0.000457, worst PSNR 106.4 dB (bound 2e-3, 70 dB)
+COMPUTE GPU neural dense PASS: 5 steps, 231 outputs, max err 4.76837e-07
+COMPUTE GPU neural conv PASS: 8 steps, 10640 outputs, max err 2.38419e-07
+COMPUTE GPU neural norms PASS: 19 steps, 507 outputs, max err 4.76837e-07
+COMPUTE GPU neural layout PASS: 19 steps, 10538 outputs, max err 2.98023e-08
+COMPUTE GPU neural pointwise PASS: 55 steps, 4116 outputs, max err 2.08616e-06
+COMPUTE GPU neural spectral PASS: 2 steps, 968 outputs, max err 0
+COMPUTE GPU neural recurrent PASS: 47 steps, 612 outputs, max err 2.38419e-07
+COMPUTE GPU neural scatter PASS: 9 steps, 430 outputs, max err 3.84636e-07
+COMPUTE GPU neural dynamic shapes PASS: 8 steps, 18 outputs, max err 0
+COMPUTE GPU neural conv (split dispatch) PASS: 8 steps, 10640 outputs, max err 2.38419e-07
+COMPUTE GPU neural quantized (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+COMPUTE GPU neural quantized (split dispatch) (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+COMPUTE GPU neural profiler PASS: 3 kernel family runs per model run, neural.gemm 8 GPU calls in 4 frames (8 timed, 0 untimed), upload 4992 B, read-back 3728 B
+SHATTER GPU destruction twins parity PASS (area damage, load paths, debris tick with rotation, contacts and toppling, runtime split: bit-exact)
+COMPUTE GPU voice denoise parity PASS (Tolerance: gain <= 1e-4, state <= 1e-3)
+LIQUA flood fixed 385 exact masks
+LIQUA flood float 385 exact masks
+D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+LIQUA mesh 184 edges, exact topology, max error 2.49897e-07
+FLIP 12 steps, 288 particles, bit-exact, max error 0
+APIC 12 steps, 288 particles, bit-exact, max error 0
+FLIP 4 steps, 288 particles, float, max error 3.79945e-07
+APIC 4 steps, 288 particles, float, max error 5.66253e-07
+COMPUTE GPU liqua PASS
+COMPUTE GPU modeling sculpt PASS
+COMPUTE GPU modeling joint sweep PASS items=7200 inside=70 flagsDiffer=0 maxDistanceError=0
+gi GPU twin: 24 probes, 48 samples, 14 triangles, 2 lights + sun + sky, peak 0.659573, max error 0.000431478 (0.0654178% of peak, probe 9)
+COMPUTE GPU twins PASS
+Repeating LIQUA on vulkan
+LIQUA flood fixed 385 exact masks
+LIQUA flood float 385 exact masks
+D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+LIQUA mesh 184 edges, exact topology, max error 2.49897e-07
+FLIP 12 steps, 288 particles, bit-exact, max error 0
+APIC 12 steps, 288 particles, bit-exact, max error 0
+FLIP 4 steps, 288 particles, float, max error 3.79945e-07
+APIC 4 steps, 288 particles, float, max error 5.66253e-07
+COMPUTE GPU liqua-5 PASS vulkan
+
+Executed test.sh script (container runtime and driver paths parameterized for sharing)
+set -eo pipefail
+export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=1 MESA_SHADER_CACHE_DISABLE=true EGL_PLATFORM=surfaceless
+export VK_ICD_FILENAMES="$LAVAPIPE_ICD"
+export XDG_RUNTIME_DIR="$MESA_RUNTIME_DIR"
+mkdir -p "$XDG_RUNTIME_DIR"
+chmod 700 "$XDG_RUNTIME_DIR"
+echo 'Linux ARM64 software Mesa. No physical GPU.'
+uname -sm
+g++ --version | head -1
+dpkg-query -W libegl-mesa0 mesa-vulkan-drivers libgl1-mesa-dri
+sha256sum lib*.a third_party/glslang/*.a third_party/spirv-tools/source/{,opt/}*.a gles vulkan
+for api in gles vulkan;do
+ echo "Running full $api fixture"
+ LD_DEBUG=libs "./$api" >"fix-$api.out" 2>"fix-$api.err"
+ echo "Completed full $api fixture, same binaries as the focused repeat below"
+ if test "$api" = gles;then lib=swrast_dri.so;else lib=libvulkan_lvp.so;fi
+ grep -F "$lib" "fix-$api.err" >/dev/null
+ echo "Confirmed software driver $lib loaded"
+ grep -q '^COMPUTE GPU twins PASS' "fix-$api.out"
+ if grep -Ei 'skip|fail' "fix-$api.out" |grep -vF 'gi GPU twin: SKIP (no Metal/Vulkan/WebGPU compute)';then exit 1;fi
+ if test "$api" = vulkan; then ! grep -qi 'skip' "fix-$api.out";fi
+ for s in 'SDF bake PASS' 'SHATTER GPU destruction twins parity PASS' 'APIC 12 steps' 'FLIP 12 steps';do grep -Fq "$s" "fix-$api.out";done
+ grep -Ei 'skip|COMPUTE GPU .*PASS|flood (fixed|float)|D3Q19|LIQUA mesh|FLIP |APIC |audio note render: worst|gi GPU twin:|SHATTER GPU' "fix-$api.out" |cut -c1-195
+ echo "Repeating LIQUA on $api"
+ "./$api" --liqua-5 >"repeat-$api.log" 2>"repeat-$api.err"
+ cat "repeat-$api.log"
+ grep -q '^COMPUTE GPU liqua-5 PASS' "repeat-$api.log"
+done

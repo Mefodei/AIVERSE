@@ -1,0 +1,10 @@
+{
+  "sha": "2e637dacc697dcd2fecf6e49f842f3b5bc3be539",
+  "argv": [
+    "bash",
+    "test.sh"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/webgpu-fix-mesa-2e637dac.log.txt",
+  "sha256": "289755f6f48cc5f86c0442d34893f3ff3a1130ba497e9606c5840f59b8d14b25"
+}
