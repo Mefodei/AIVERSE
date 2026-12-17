@@ -66,3 +66,7 @@ comparisons per mode. Layers and site passed. Partial compliance passed.
 Strict audit reported 37 diagnostics. The new report had no diagnostics.
 Repeat hosted Linux ARM64, complete SPATIUM acceptance and run the merged
 Mac gate before squash. No broad acceptance status changed.
+
+### 5.0 Linux ARM64 integration
+
+Run 50075251269 failed at tests/view/frustum.cpp:52. GCC 13 ARM64 reproduced the failure with contraction enabled. The reference added by #628 disables contraction while View retains caller arithmetic. Restore the independent pre-integration reference. Keep strict public SPATIUM predicates and exact comparisons unchanged.
