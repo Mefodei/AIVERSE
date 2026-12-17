@@ -200,7 +200,9 @@
     "docs/evidence/markup-integration-b1656e04.json",
     "docs/evidence/markup-integration-b1656e04.log.txt",
     "docs/evidence/markup-perf-b1656e04.json",
-    "docs/evidence/markup-perf-b1656e04.log.txt"
+    "docs/evidence/markup-perf-b1656e04.log.txt",
+    "docs/evidence/markup-release-b31bb670.json",
+    "docs/evidence/markup-release-b31bb670.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -404,7 +406,7 @@
     },
     "performance": {
       "status": "not_run",
-      "note": "Three measured 30 s off/on pairs on Mac Metal under concurrent compilation. All 438 requests retained initially, peak RGBA payload 14.89 MiB within 48 MiB, zero timeouts. Recording increased wall frame time by 13.955, 30.214 and 35.100 ms. Last readback reached 4233.673 ms. Repeat under stable load with separate production baseline before a performance verdict. The 2a6189b520 markup_perf fixture checks accounting only. On b1656e04ef, Mac15,14 M3 Ultra macOS 15.6, translated x86_64 Debug player, 1280x760 default camera map 0 with default graphics settings and audio disabled, the unmodified host fixture measured three 30 s off/on pairs after 40 warmup frames. Recording added 7.836, 7.628 and 7.902 ms per frame. Stored 995 of 995, no timeouts. Peak retained RGBA 20390104 bytes versus 48 MiB limit, maximum sampled process RSS 342064 KiB. See log for separate CPU, GPU and readback values. Release baseline and performance verdict remain open.",
+      "note": "Three measured 30 s off/on pairs on Mac Metal under concurrent compilation. All 438 requests retained initially, peak RGBA payload 14.89 MiB within 48 MiB, zero timeouts. Recording increased wall frame time by 13.955, 30.214 and 35.100 ms. Last readback reached 4233.673 ms. Repeat under stable load with separate production baseline before a performance verdict. The 2a6189b520 markup_perf fixture checks accounting only. On b1656e04ef, Mac15,14 M3 Ultra macOS 15.6, translated x86_64 Debug player, 1280x760 default camera map 0 with default graphics settings and audio disabled, the unmodified host fixture measured three 30 s off/on pairs after 40 warmup frames. Recording added 7.836, 7.628 and 7.902 ms per frame. Stored 995 of 995, no timeouts. Peak retained RGBA 20390104 bytes versus 48 MiB limit, maximum sampled process RSS 342064 KiB. See log for separate CPU, GPU and readback values. Separate arm64 Release client built from 26c351b2 with identical client, engine and library sources mounted the same pack and ran with audio disabled in the background. After a 12 s warmup, 27 full 120-frame intervals in a 30 s observation averaged 8.757 ms/frame by wall clock, sampled GPU mean 0.640 ms. Different architectures preclude attributing the difference to MARKUP. Shortcut exclusion and performance verdict remain open.",
       "evidence": [
         "docs/evidence/markup/stage12ic5g-surface-audit.md",
         "engine/markup/MarkupPerf.h",
@@ -414,7 +416,9 @@
         "docs/evidence/markup5-accept-1217.json",
         "docs/evidence/markup5-accept-1217.log.txt",
         "docs/evidence/markup-perf-b1656e04.json",
-        "docs/evidence/markup-perf-b1656e04.log.txt"
+        "docs/evidence/markup-perf-b1656e04.log.txt",
+        "docs/evidence/markup-release-b31bb670.json",
+        "docs/evidence/markup-release-b31bb670.log.txt"
       ]
     },
     "platforms": {
@@ -652,6 +656,7 @@
     "docs/evidence/markup-bridge-c56ecb35.json",
     "docs/evidence/markup-deps-b1656e04.json",
     "docs/evidence/markup-integration-b1656e04.json",
-    "docs/evidence/markup-perf-b1656e04.json"
+    "docs/evidence/markup-perf-b1656e04.json",
+    "docs/evidence/markup-release-b31bb670.json"
   ]
 }
