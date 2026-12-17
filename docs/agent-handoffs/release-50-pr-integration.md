@@ -947,3 +947,21 @@ cross-loads, all three control logs and replay over 9221 ticks.
 Strict checks on the seven manifests reported 12 findings including
 four obsolete full Mac reports. Replace those only after the new run.
 Windows hosted Studio, physical Vulkan and UI debugger coverage remain open.
+
+### Refresh reports after the Windows roadmap entry
+
+Stage `96feb83ec474b7e4dcf7153041ccea9d3a4b463a` refreshed 23 records
+under docs/features and added 26 JSON and log pairs under docs/evidence
+with suffix 14bc1acc. The exact paths are in the stage diff. The new
+reports cover real Metal and WebGL2 seasonal checks, LIQUA and PULSE,
+MIMIC test clips, REEL, MARKUP, Studio scans, Renderer3D and site checks.
+Isolated CTest indices copied the generated files byte for byte to keep
+the full Mac run's logs separate. A stale SHA assertion in the balance
+harness, a broken shell quote in the PULSE runner and a missing MCP SDK
+in the Bridge child interpreter were corrected before successful repeats.
+The Bridge environment used the pinned 28 packages. All 50 Bridge tests
+passed. No physical Android run was performed. Sky probe checks validate
+historical artifacts only. Strict readiness passed for 10 of 23 records.
+The remaining 53 diagnostics include 34 pending checks, 17 stale references
+and two dependency findings. Refresh the full Mac and underlying MARKUP
+reports and retain the outstanding device and Windows requirements.
