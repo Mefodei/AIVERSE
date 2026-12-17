@@ -131,7 +131,13 @@
     "docs/evidence/scan-host-026f142a.json",
     "docs/evidence/scan-host-026f142a.log.txt",
     "docs/evidence/scan-webview-026f142a.json",
-    "docs/evidence/scan-webview-026f142a.log.txt"
+    "docs/evidence/scan-webview-026f142a.log.txt",
+    "docs/evidence/scan-ambient-3310b087.json",
+    "docs/evidence/scan-ambient-3310b087.log.txt",
+    "docs/evidence/scan-ambient-3310b087/moved-original.png",
+    "docs/evidence/scan-ambient-3310b087/moved-probe.png",
+    "docs/evidence/scan-ambient-3310b087/original.png",
+    "docs/evidence/scan-ambient-3310b087/probe.png"
   ],
   "traits": {
     "editable": true,
@@ -142,7 +148,7 @@
   "checks": {
     "implementation": {
       "status": "not_run",
-      "note": "G6e exports a static proxy in map coordinates using the selected placement at initial load. G8 adds an optional Metal garden workload and frame. G6d optional map ambient export via the existing light baker. G7b crop, opacity cleanup and ground alignment during conversion. G4b: progressive loose .aspl. Restored missing Scans native panel routing. G6c opt-in static collision and NAV bake implemented. G7 static glTF/GLB import and capture guide implemented. G1-G6(depth, proxy) of G0-G8 done: importers; projection + sort twin; draw (GPU + CPU path); chunks/LOD; .aspl; SplatScene, client draw, MCP, Studio Scans; depth from alpha; proxy surface and light probe with GPU twins. Open: mesh shadows on scans, visual ambient acceptance, camera-driven eviction, Android measurement and web demo (docs/splats.md).",
+      "note": "G6e exports a static proxy in map coordinates using the selected placement at initial load. G8 adds an optional Metal garden workload and frame. G6d optional map ambient export via the existing light baker. G7b crop, opacity cleanup and ground alignment during conversion. G4b: progressive loose .aspl. Restored missing Scans native panel routing. G6c opt-in static collision and NAV bake implemented. G7 static glTF/GLB import and capture guide implemented. G1-G6(depth, proxy) of G0-G8 done: importers; projection + sort twin; draw (GPU + CPU path); chunks/LOD; .aspl; SplatScene, client draw, MCP, Studio Scans; depth from alpha; proxy surface and light probe with GPU twins. Open: mesh shadows on scans, camera-driven eviction, Android measurement and web demo (docs/splats.md).",
       "evidence": []
     },
     "architecture": {
@@ -185,7 +191,7 @@
     },
     "studio": {
       "status": "pass",
-      "note": "Scans and Inspector in the native Mac WKWebView. Turn, reject zero scale, save a 75% copy, export a map-space proxy and ambient probe, place and save. Fresh launch recovered the snapped placement, both original entities and unchanged file digests. In-game lighting still needs visual review. On 026f142a the WKWebView scenario closed the tour and selected Later on the migration prompt. No outer scroll was detected. Both placement and inspector editing survived reopening, including a 5110-triangle proxy, one probe and unchanged original assets. The saved frame matched exactly. Reopening differed only within the byte-size label, 287 pixels in a 45 by 10 region. The label showed 530 KB for 543013 bytes on disk.",
+      "note": "Scans and Inspector in the native Mac WKWebView. Turn, reject zero scale, save a 75% copy, export a map-space proxy and ambient probe, place and save. Fresh launch recovered the snapped placement, both original entities and unchanged file digests. The Mac game client confirmed the ambient contribution at two positions on 3310b087. On 026f142a the WKWebView scenario closed the tour and selected Later on the migration prompt. No outer scroll was detected. Both placement and inspector editing survived reopening, including a 5110-triangle proxy, one probe and unchanged original assets. The saved frame matched exactly. Reopening differed only within the byte-size label, 287 pixels in a 45 by 10 region. The label showed 530 KB for 543013 bytes on disk.",
       "evidence": [
         "docs/evidence/gaussian-splat-scenes-g6h.json",
         "docs/evidence/gaussian-splat-scenes-g6h-save.png",
@@ -231,10 +237,12 @@
     },
     "performance": {
       "status": "not_run",
-      "note": "Offscreen Metal at 960x540, 40k garden, debug x86_64. Wall time includes command submission and GPU completion. In-client and Android timing still open. splat garden GPU 40000 at 960x540, covered=154075 warmup=10 samples=60 submit+wait median_ms=8.97073 p95_ms=16.486",
+      "note": "Offscreen Metal at 960x540, 40k garden, debug x86_64. Wall time includes command submission and GPU completion. Android timing still open. splat garden GPU 40000 at 960x540, covered=154075 warmup=10 samples=60 submit+wait median_ms=8.97073 p95_ms=16.486 Two Mac arm64 client runs with the scan measured GPU p95 of 2.0208 and 1.9865 ms, versus 0.5016 and 0.5939 ms without it. Each matched 451 PULSE samples after startup.",
       "evidence": [
         "docs/evidence/gaussian-splat-scenes-g6e-placement-repeat.json",
-        "docs/evidence/gaussian-splat-scenes-g8-metal.json"
+        "docs/evidence/gaussian-splat-scenes-g8-metal.json",
+        "docs/evidence/splat-garden-pulse-mac-387a4d7c.json",
+        "docs/evidence/splat-garden-pulse-mac-387a4d7c.log.txt"
       ]
     },
     "platforms": {
@@ -274,7 +282,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "The G6e Mac run passed four CTests, the Metal fixture and garden, MCP, CLI, native Studio and TypeScript/Vite. Platform and visual acceptance remain separate. The initial missing catalog row and earlier reports are preserved as history.",
+      "note": "The G6e Mac run passed four CTests, the Metal fixture and garden, MCP, CLI, native Studio and TypeScript/Vite. Platform and visual acceptance remain separate. The initial missing catalog row and earlier reports are preserved as history. On 3310b087 the MCP-generated garden probe changed 593 soldier pixels by more than two RGB levels on at least one channel. Moving the soldier moved the effect to 571 pixels at a disjoint location. Both original image pairs repeated byte for byte.",
       "evidence": [
         "docs/evidence/gaussian-splat-scenes-g6h.json",
         "docs/evidence/gaussian-splat-scenes-g6g-final.json",
@@ -311,7 +319,13 @@
         "docs/evidence/scan-host-026f142a.json",
         "docs/evidence/scan-host-026f142a.log.txt",
         "docs/evidence/scan-webview-026f142a.json",
-        "docs/evidence/scan-webview-026f142a.log.txt"
+        "docs/evidence/scan-webview-026f142a.log.txt",
+        "docs/evidence/scan-ambient-3310b087.json",
+        "docs/evidence/scan-ambient-3310b087.log.txt",
+        "docs/evidence/scan-ambient-3310b087/moved-original.png",
+        "docs/evidence/scan-ambient-3310b087/moved-probe.png",
+        "docs/evidence/scan-ambient-3310b087/original.png",
+        "docs/evidence/scan-ambient-3310b087/probe.png"
       ]
     },
     "handoff": {
@@ -364,6 +378,7 @@
   },
   "test_reports": [
     "docs/evidence/scan-host-026f142a.json",
-    "docs/evidence/scan-webview-026f142a.json"
+    "docs/evidence/scan-webview-026f142a.json",
+    "docs/evidence/scan-ambient-3310b087.json"
   ]
 }

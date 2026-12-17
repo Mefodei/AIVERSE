@@ -410,8 +410,12 @@ Studio regression checks this loader and evaluates the restored probe.
 The serialization step alone is exempt under render.splat_light_bake.
 The estimator keeps its existing CPU reference and GPU twin.
 
-Still open in G6: shadows of meshes on the scan and verifying the ambient
-contribution in a game frame. Static proxy loading remains a host decision.
+The [Mac game frames](evidence/scan-ambient-3310b087/) compare the garden
+with and without the probe at 960×540. In the first pair, 593 pixels on the
+soldier changed by more than two levels on at least one RGB channel.
+Moving the soldier from (12, 8) to (9, 8) moved the effect to 571 pixels
+in a separate region. The garden itself stayed unchanged. Mesh shadows
+on the scan remain open. Static proxy loading remains a host decision.
 
 ## Timing the garden on Metal
 
@@ -439,7 +443,10 @@ compare like builds and hardware. It does not measure game FPS or GPU time alone
 The Metal fixture on Mac measured 50.52 dB for the GPU draw, 50.47 dB for
 the quantised .aspl round trip and 51.34 dB for the depth probe. On the
 200,000-splat proxy fixture every height and count matched the CPU. These
-are offscreen comparisons. In-client timing and visual acceptance remain open.
+are offscreen comparisons. The separate [PULSE client measurements](evidence/splat-garden-pulse-mac-387a4d7c.log.txt)
+matched 451 GPU samples per run after startup. On Mac arm64 at 960×540,
+GPU p95 with the garden was 2.02 and 1.99 ms. Without the scan it was
+0.50 and 0.59 ms. These measurements do not cover mobile hardware.
 
 `splat_studio` exercises the native Scans tool group against a temporary copy
 of the garden. The group exposes the seven scan actions used in the panel
