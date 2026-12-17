@@ -1,7 +1,7 @@
 // Experimental ECS primitives for benchmarking, not wired into production Simulation.
 // This header intentionally leaves World::each() ordering and storage unchanged.
 #pragma once
-#include "../core/ECS.h"
+#include "engine/core/ECS.h"
 #include <algorithm>
 #include <condition_variable>
 #include <exception>

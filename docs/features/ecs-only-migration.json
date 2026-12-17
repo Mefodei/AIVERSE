@@ -145,7 +145,7 @@
     "engine/sim/Simulation.h",
     "engine/core/Archive.h",
     "engine/sim/Simulation.cpp",
-    "engine/experiments/EcsDependencyPlan.h",
+    "tests/ecs/experiments/EcsDependencyPlan.h",
     "engine/mechanics/EcsTimedMechanics.h",
     "apps/studio-native/StudioGameSurface.cpp",
     "apps/studio-web/src/types.ts",

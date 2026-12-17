@@ -30,6 +30,12 @@ with tempfile.TemporaryDirectory() as folder:
             result = run(root, *options)
             assert result.returncode == 1 and category in result.stdout, result
         print("Rejected", category)
+    source.unlink()
+    hidden = root / "engine/experiments/Fixture.cpp"
+    hidden.parent.mkdir()
+    hidden.write_text("std::map<Entity, int> values;\n")
+    result = run(root)
+    assert result.returncode == 1 and "entity_map" in result.stdout, result
     for option in ("--init", "--lower"):
         assert run(root, option).returncode != 0
     assert not (root / "tools/ecs/ecs_debt.json").exists()

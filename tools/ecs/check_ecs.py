@@ -28,7 +28,7 @@ REPORT = "--report" in sys.argv[1:]
 ROOT = args[0] if args else os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SCAN = ("engine", "libraries", "games", "plugins", os.path.join("apps", "client"), os.path.join("apps", "server"),
         os.path.join("apps", "headless"))
-SKIP_DIRS = ("third_party", "node_modules", os.path.join("engine", "experiments"))
+SKIP_DIRS = ("third_party", "node_modules")
 CODE = (".h", ".hpp", ".cpp", ".mm", ".inc")
 SIM_DIRS = tuple(d + "/" for d in (
     "engine/game", "engine/sim", "engine/mechanics", "engine/actor", "engine/vehicles", "engine/buildings",

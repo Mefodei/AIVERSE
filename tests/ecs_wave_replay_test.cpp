@@ -1,7 +1,7 @@
 // Experimental World replay parity test; not a complete Simulation lockstep test.
 // c++ -std=c++20 -O2 -pthread -I. tests/ecs_wave_replay_test.cpp -o /tmp/aiverse-ecs-replay
 // /tmp/aiverse-ecs-replay
-#include "engine/experiments/EcsGuardedWorld.h"
+#include "tests/ecs/experiments/EcsGuardedWorld.h"
 #include "tests/AlwaysCheck.h"
 #include <cstdint>
 #include <iostream>

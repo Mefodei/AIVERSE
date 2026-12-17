@@ -233,7 +233,7 @@ static void checkSharedReports(){
 }
 static void checkReportJobs(){
     namespace wp=aiverse::lib::worldprocess;
-    using namespace aiverse::ecs_experiment;
+    using ExecutionMode = wp::ReportExecutionMode;
     World ecs;
     wp::EntityReportBatch<wp::queries::CrowdSample> crowdBatch;
     wp::EntityReportBatch<wp::queries::SocietySample> societyBatch;
@@ -256,13 +256,19 @@ static void checkReportJobs(){
     AIVERSE_TEST_CHECK(serialE.values[0].requestedTick==12&&serialE.values[0].sampleTick==20);
 #if !defined(__EMSCRIPTEN__)
     for(unsigned n:{0u,1u,3u}){
-        PersistentWorkers pool(n);
+        aiverse::WorkerPool pool(n);
         const wp::ReportJobOptions forced{&pool,ExecutionMode::Parallel,1,1};
         const auto c=wp::analyzeCrowdReports(crowdBatch,forced);
         const auto s=wp::analyzeSocietyReports(societyBatch,forced);
         const auto e=wp::analyzeEvolveReports(evolveBatch,forced);
         AIVERSE_TEST_CHECK(c.values==serialC.values&&s.values==serialS.values&&e.values==serialE.values);
         AIVERSE_TEST_CHECK(c.parallel==(n>0)&&s.parallel==(n>0)&&e.parallel==(n>0));
+        const wp::ReportJobOptions automatic{&pool,ExecutionMode::Auto,1,1};
+        const auto automaticResult=wp::analyzeCrowdReports(crowdBatch,automatic);
+        AIVERSE_TEST_CHECK(automaticResult.values==serialC.values);
+        AIVERSE_TEST_CHECK(automaticResult.parallel==(pool.workerCount()>0));
+        const wp::ReportJobOptions disabled{&pool,ExecutionMode::Sequential,1,1};
+        AIVERSE_TEST_CHECK(!wp::analyzeCrowdReports(crowdBatch,disabled).parallel);
         const wp::ReportJobOptions conservative{&pool,ExecutionMode::Auto,2048,256};
         AIVERSE_TEST_CHECK(!wp::analyzeCrowdReports(crowdBatch,conservative).parallel);
         AIVERSE_TEST_CHECK(!wp::analyzeCrowdReports({},forced).parallel);

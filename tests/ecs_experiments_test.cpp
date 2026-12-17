@@ -1,7 +1,7 @@
 // c++ -std=c++20 -O3 -pthread -I. tests/ecs_experiments_test.cpp -o /tmp/aiverse-ecs-experiments-test
 // /tmp/aiverse-ecs-experiments-test
-#include "engine/experiments/EcsExperiments.h"
-#include "engine/experiments/EcsDependencyPlan.h"
+#include "tests/ecs/experiments/EcsExperiments.h"
+#include "tests/ecs/experiments/EcsDependencyPlan.h"
 #include <cstdlib>
 #include <cstdint>
 #include <iostream>

@@ -1,6 +1,6 @@
 // c++ -std=c++20 -O2 -I. tests/ecs_snapshot_delta_test.cpp -o /tmp/aiverse-ecs-delta
 // /tmp/aiverse-ecs-delta
-#include "engine/experiments/EcsSnapshotDelta.h"
+#include "tests/ecs/experiments/EcsSnapshotDelta.h"
 #include <cstdlib>
 #include <cstdint>
 #include <iostream>

@@ -4,7 +4,7 @@
 // This is experimental and not a hard sandbox against external captures.
 #pragma once
 #include "EcsGuardedWorld.h"
-#include "../sim/Simulation.h"
+#include "engine/sim/Simulation.h"
 #include <functional>
 #include <memory>
 #include <stdexcept>

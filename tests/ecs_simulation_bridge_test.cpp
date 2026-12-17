@@ -1,7 +1,7 @@
 // Real Simulation::step() and SimSnapshot rollback regression for guarded groups.
 // c++ -std=c++20 -O2 -pthread -I. tests/ecs_simulation_bridge_test.cpp engine/sim/Simulation.cpp engine/core/Fixed.cpp engine/data/Json.cpp -o /tmp/aiverse-ecs-sim
 // /tmp/aiverse-ecs-sim
-#include "engine/experiments/EcsSimulationBridge.h"
+#include "tests/ecs/experiments/EcsSimulationBridge.h"
 #include "tests/AlwaysCheck.h"
 #include <cstdint>
 #include <iostream>

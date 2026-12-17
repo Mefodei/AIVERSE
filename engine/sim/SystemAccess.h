@@ -53,7 +53,7 @@ template <class T> AccessId accessId() {
     return id;
 }
 
-// Field order is kept aggregate-compatible with the experimental wave runner (engine/experiments), which uses
+// Field order is kept aggregate-compatible with the experimental wave runner (tests/ecs/experiments), which uses
 // this same type: {name, reads, writes, resourceReads, resourceWrites, structural, orderedSideEffects, stage}.
 struct SystemAccess {
     std::string name;

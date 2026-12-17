@@ -1,6 +1,6 @@
 // c++ -std=c++20 -O2 -pthread -I. tests/ecs_guarded_failure_test.cpp engine/sim/Simulation.cpp engine/core/Fixed.cpp engine/core/FixedMath.cpp engine/data/Json.cpp engine/data/JsonCompose.cpp -o /tmp/aiverse-ecs-failure
 // /tmp/aiverse-ecs-failure
-#include "engine/experiments/EcsSimulationBridge.h"
+#include "tests/ecs/experiments/EcsSimulationBridge.h"
 #include "tests/AlwaysCheck.h"
 #include <cstdint>
 #include <iostream>

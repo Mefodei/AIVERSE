@@ -1,7 +1,7 @@
 // Same-storage, same-callback adaptive scheduling benchmark.
 // c++ -std=c++20 -O3 -DNDEBUG -pthread -I. tests/ecs_adaptive_jobs_bench.cpp -o /tmp/aiverse-ecs-adaptive
 // /tmp/aiverse-ecs-adaptive [entity_count]
-#include "engine/experiments/EcsExperiments.h"
+#include "tests/ecs/experiments/EcsExperiments.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdint>

@@ -19,9 +19,11 @@
 | Native modules and Lua work through components and world queries (API v2) | port modules by the 5.0 migration guide | partly | E4 (`ecs/native-lua-api-v2`) |
 | Project InputFlow contexts `FPS` and `RTS.*` | preview [canonical context names](api-versioning.md#project-migration) | yes for v1 assets and profiles under `input/` | L2. External profiles retain loader compatibility. |
 | Game settings, rules and map overrides named "topDown" | use "directControl" | yes | 4.x data remains readable before review. |
-| Remaining A/B flags, non-InputFlow input fallbacks and engine experiments | See the release checklist. | no | P4, pending |
+| Engine C++ headers moved from `engine/systems/` to `engine/toolkit/` | Update include and build paths. Keep `aiverselib/systems/` unchanged. | no | E6 |
+| Removed `AIVERSE_ECS_EXPERIMENTAL_RTS_TRANSFORM_JOBS` and `engine/experiments/` | Drop the CMake switch. RTS retains its default dense iteration. For World Processes reports pass a borrowed `aiverse::WorkerPool` and use `aiverse::lib::worldprocess::ReportExecutionMode`. Without a pool, reports run serially. | no | L3 |
+| Client input fallbacks | Review the custom InputFlow actions below. | no | See migration guide |
 | Linked MCP project migration | Preview with `project_migrate`, then confirm **Apply and reopen** in Studio. Standalone MCP accepts `dryRun: false`. | no | Studio review |
-| Proposed retirement of the ImGui editor | Continue using it for workflows pending Studio parity. The shared editor core stays in use. | — | Pending parity, `studio/imgui-editor-removal` |
+| Retirement of the ImGui editor before release | Continue using it for workflows pending Studio parity. The shared editor core stays in use. | — | Pending parity, `studio/imgui-editor-removal` |
 
 ### Custom InputFlow assets
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compare real-game RTS rollback/checksums with RTS transform jobs OFF vs ON.
+# Compare real-game RTS rollback/checksums across repeated runs with deep and COW snapshots.
 # Optional --full also runs the full game and network unit test targets.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -23,18 +23,16 @@ COMMON=(
   -DAIVERSE_BUILD_FPS_CLIENT=OFF
   -DAIVERSE_BUILD_TESTS=ON
 )
-for mode in off on; do
-  build="$ROOT/build-$mode"
-  flag=OFF
-  [[ "$mode" == on ]] && flag=ON
-  cmake -S . -B "$build" "${COMMON[@]}" "-DAIVERSE_ECS_EXPERIMENTAL_RTS_TRANSFORM_JOBS=$flag"
-  targets=(aiverse_headless aiverse_actor_tests aiverse_actor_transport_tests)
-  if [[ "$FULL" == 1 ]]; then
-    targets+=(aiverse_tests aiverse_net_tests
-              aiverse_ecs_native_persistence_test
-              aiverse_ecs_native_unit_integration_test)
-  fi
-  cmake --build "$build" --parallel "${AIVERSE_ECS_BUILD_JOBS:-4}" --target "${targets[@]}"
+build="$ROOT/build"
+cmake -S . -B "$build" "${COMMON[@]}"
+targets=(aiverse_headless aiverse_actor_tests aiverse_actor_transport_tests)
+if [[ "$FULL" == 1 ]]; then
+  targets+=(aiverse_tests aiverse_net_tests
+            aiverse_ecs_native_persistence_test
+            aiverse_ecs_native_unit_integration_test)
+fi
+cmake --build "$build" --parallel "${AIVERSE_ECS_BUILD_JOBS:-4}" --target "${targets[@]}"
+for mode in first repeat; do
   echo "=== RTS headless: $mode ==="
   "$build/aiverse_headless" --project "$TPL/skirmish" --seed 3 --max-seconds 10 \
     --verify-restore-at 2 --verify-restore-ticks 40 \
@@ -83,23 +81,23 @@ for mode in off on; do
       --output-on-failure
   fi
 done
-if ! grep -Eq "^[0-9]+ [0-9a-fA-F]{16}$" "$ROOT/rtssim-off.checksums"; then
+if ! grep -Eq "^[0-9]+ [0-9a-fA-F]{16}$" "$ROOT/rtssim-first.checksums"; then
   echo "No RTS checksum checkpoints collected" >&2
   exit 1
 fi
-if ! diff -u "$ROOT/fps-off.hash" "$ROOT/fps-on.hash"; then
-  echo "FAIL: FPS checkpoints differ between the baseline and opt-in builds" >&2
+if ! diff -u "$ROOT/fps-first.hash" "$ROOT/fps-repeat.hash"; then
+  echo "FAIL: FPS checkpoints differ between runs" >&2
   exit 1
 fi
-if ! diff -u "$ROOT/rtssim-off.checksums" "$ROOT/rtssim-on.checksums"; then
-  echo "FAIL: baseline and opt-in RTS checksums differ" >&2
+if ! diff -u "$ROOT/rtssim-first.checksums" "$ROOT/rtssim-repeat.checksums"; then
+  echo "FAIL: repeated RTS checksums differ" >&2
   exit 1
 fi
-for mode in off on; do
+for mode in first repeat; do
   echo -n "RTS $mode mean step: "
   awk 'NF==2 && $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ {sum+=$2; count++}
        END {if(count) printf "%.3f ms/tick (%d ticks)\n",sum/count/1000,count;
             else {print "no measurements";exit 1}}' "$ROOT/rtssim-$mode.tick-us"
 done
-echo "PASS RTS and FPS per-tick checksum parity plus snapshot restore in baseline/opt-in builds"
+echo "PASS RTS and FPS per-tick checksum parity plus snapshot restore across repeated runs"
 echo "Logs: $ROOT"

@@ -37,3 +37,7 @@ fps_survival template uses old mode and block names across two files.
 Project::load validates actor rules before Studio can show migration.
 The 4.x topDown rule also remains in use by four installed templates.
 The next stage must exercise the installed project on a disposable copy.
+
+## L3 shared worker pool and test isolation
+
+Move the six experimental headers into tests. Retire the optional RTS transform path and keep the shipped dense order. Use the existing host WorkerPool for immutable reports and verify serial, automatic, forced and exception paths. Keep the 4.x pre-review import boundary.

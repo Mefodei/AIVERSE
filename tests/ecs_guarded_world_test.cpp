@@ -1,6 +1,6 @@
 // c++ -std=c++20 -O2 -pthread -I. tests/ecs_guarded_world_test.cpp -o /tmp/aiverse-ecs-guarded
 // /tmp/aiverse-ecs-guarded
-#include "engine/experiments/EcsGuardedWorld.h"
+#include "tests/ecs/experiments/EcsGuardedWorld.h"
 #include <cstdlib>
 #include <cstdint>
 #include <iostream>

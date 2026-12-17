@@ -5,7 +5,8 @@ on:
     branches: [feature/ecs-architecture-benchmarks]
     paths:
       - 'engine/core/ECS.h'
-      - 'engine/experiments/**'
+      - 'tests/ecs/experiments/**'
+      - 'engine/core/WorkerPool.h'
       - 'engine/sim/**'
       - 'engine/net/Rollback.*'
       - 'engine/actor/ActorModule.cpp'
@@ -23,7 +24,8 @@ on:
   pull_request:
     paths:
       - 'engine/core/ECS.h'
-      - 'engine/experiments/**'
+      - 'tests/ecs/experiments/**'
+      - 'engine/core/WorkerPool.h'
       - 'engine/sim/**'
       - 'engine/net/Rollback.*'
       - 'engine/actor/ActorModule.cpp'
@@ -87,6 +89,6 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Compare baseline and opt-in RTS/FPS builds
+      - name: Compare repeated RTS/FPS runs and snapshot modes
         shell: bash
         run: bash tests/run_ecs_gameplay_compare.sh --full

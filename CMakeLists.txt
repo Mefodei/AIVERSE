@@ -678,15 +678,6 @@ add_library(AIVERSE::vehicles ALIAS aiverse_vehicles)
 target_include_directories(aiverse_vehicles PUBLIC "${PROJECT_SOURCE_DIR}")   # engine never includes libraries/ (docs/architecture-layers.md)
 target_link_libraries(aiverse_vehicles PUBLIC aiverse_engine)
 target_link_libraries(aiverse_game PUBLIC aiverse_vehicles)
-# Experimental RTS transform preprocessing remains OFF by default.
-option(AIVERSE_ECS_EXPERIMENTAL_RTS_TRANSFORM_JOBS
-    "Opt in to deterministic parallel RTS prevPos preprocessing" OFF)
-if(AIVERSE_ECS_EXPERIMENTAL_RTS_TRANSFORM_JOBS)
-    find_package(Threads REQUIRED)
-    target_link_libraries(aiverse_game PRIVATE Threads::Threads)
-    target_compile_definitions(aiverse_game PRIVATE AIVERSE_ECS_EXPERIMENTAL_RTS_TRANSFORM_JOBS=1)
-endif()
-
 add_subdirectory(libraries)
 # Projectile motion and impact use the shared ECS mechanics in engine/mechanics (moved down from libraries, L3);
 # engine targets never link library packages.

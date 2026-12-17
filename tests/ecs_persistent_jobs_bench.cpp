@@ -1,6 +1,6 @@
 // c++ -std=c++20 -O3 -DNDEBUG -pthread -I. tests/ecs_persistent_jobs_bench.cpp -o /tmp/aiverse-ecs-jobs
 // /tmp/aiverse-ecs-jobs [entity_count]
-#include "engine/experiments/EcsExperiments.h"
+#include "tests/ecs/experiments/EcsExperiments.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdint>

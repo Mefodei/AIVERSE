@@ -1,6 +1,6 @@
 // c++ -std=c++20 -O2 -pthread -I. tests/ecs_wave_executor_test.cpp -o /tmp/aiverse-wave-test
 // /tmp/aiverse-wave-test
-#include "engine/experiments/EcsWaveExecutor.h"
+#include "tests/ecs/experiments/EcsWaveExecutor.h"
 #include <cstdlib>
 #include <cstdint>
 #include <iostream>

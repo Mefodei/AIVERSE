@@ -3,7 +3,7 @@
 #pragma once
 #include "WorldProcessBudgetedQueries.h"
 #include "EvolveRegionWorkBudget.h"
-#include "engine/experiments/EcsExperiments.h"
+#include "engine/core/WorkerPool.h"
 #include <bit>
 #include <functional>
 #include <span>
@@ -11,9 +11,10 @@
 #include <vector>
 
 namespace aiverse::lib::worldprocess {
+enum class ReportExecutionMode { Sequential, Parallel, Auto };
 struct ReportJobOptions {
-    ecs_experiment::PersistentWorkers* workers=nullptr; // borrowed host pool
-    ecs_experiment::ExecutionMode mode=ecs_experiment::ExecutionMode::Auto;
+    WorkerPool* workers=nullptr; // borrowed host pool
+    ReportExecutionMode mode=ReportExecutionMode::Auto;
     size_t minimumItems=2048,minimumPerLane=256;
 };
 template<class Output> struct ReportJobResult {
@@ -40,14 +41,14 @@ inline auto analyzeReportValues(std::span<const Input> inputs,
         for(size_t i=begin;i<end;++i)out.values[i]=std::invoke(transform,inputs[i]);
     };
 #if !defined(__EMSCRIPTEN__)
-    const size_t lanes=options.workers?size_t(options.workers->workers())+1:1;
+    const size_t lanes=options.workers?options.workers->lanes():1;
     const bool use=options.workers&&lanes>1&&inputs.size()>1&&
-        (options.mode==ecs_experiment::ExecutionMode::Parallel||
-        (options.mode==ecs_experiment::ExecutionMode::Auto&&
+        (options.mode==ReportExecutionMode::Parallel||
+        (options.mode==ReportExecutionMode::Auto&&
          inputs.size()>=options.minimumItems&&
          inputs.size()/lanes>=options.minimumPerLane));
     if(use){
-        options.workers->parallelFor(inputs.size(),range); // blocking barrier
+        options.workers->parallelForRanges(inputs.size(),(inputs.size()-1)/lanes+1,range); // blocking barrier
         out.parallel=true;
     }else
 #endif

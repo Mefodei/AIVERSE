@@ -1,6 +1,6 @@
 // c++ -std=c++20 -O2 -pthread -I. tests/ecs_guarded_parallel_test.cpp -o /tmp/aiverse-ecs-guarded-parallel
 // /tmp/aiverse-ecs-guarded-parallel
-#include "engine/experiments/EcsGuardedWorld.h"
+#include "tests/ecs/experiments/EcsGuardedWorld.h"
 #include "tests/TestCheck.h"
 #include <atomic>
 #include <cstdint>
