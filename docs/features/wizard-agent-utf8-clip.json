@@ -67,9 +67,11 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Linux gcc build and aiverse_tests in the fork verify run, see the handoff. Windows, macOS not run.",
-      "evidence": []
+      "status": "pass",
+      "note": "Linux x64 GCC and Clang at 42516ebad4, with warnings treated as errors. No new device run. No Studio session was run.",
+      "evidence": [
+        "docs/evidence/linux-web-regressions-619.json"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -89,9 +91,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "No new test: clip() is file-local and only reached through a running agent process; utf8Prefix has tests since #436. aiverse_tests passes, see the handoff.",
-      "evidence": []
+      "status": "pass",
+      "note": "Both compilers passed aiverse_tests. This is coverage of the shared UTF-8 helper. The private clip function was not exercised through a live agent.",
+      "evidence": [
+        "docs/evidence/linux-web-regressions-619.json"
+      ]
     },
     "handoff": {
       "status": "pass",
@@ -119,5 +123,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/linux-web-regressions-619.json"
+  ]
 }

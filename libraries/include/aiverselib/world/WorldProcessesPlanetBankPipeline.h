@@ -3,6 +3,7 @@
 // staged on one World; no Box3D/GPU or external side effects in simulation.
 #pragma once
 #include "NereidPlanetSedimentTransport.h"
+#include "engine/game/PlanetSeaVolume.h"
 #include <map>
 #include <set>
 #include <stdexcept>
@@ -217,9 +218,18 @@ inline void installPlanetBankPipeline(game::GameCore& core,Simulation& sim,const
         w.add<PlanetBankSoilComponent>(item.entity,item.bank);
         w.add<PlanetBankSedimentTransportComponent>(item.entity,PlanetBankSedimentTransportComponent{});
     }
-    sim.addSystem("worldprocess.planet_bank_pipeline",[cfg=std::move(cfg)](Simulation& current){
+    sim.addSystem(SystemAccess::named("worldprocess.planet_bank_pipeline")
+        .read<game::Unit, game::AuthoredPose, fracture::Bond, physis::GravityField>()
+        .read<nereid::WaterBankSoilComponent, nereid::WaterSphereWavesComponent>()
+        .readResource<physis::GravitySettings>()
+        .write<nereid::PlanetBankSoilComponent, nereid::PlanetBankSedimentTransportComponent>()
+        .write<nereid::WaterSphereComponent, game::PlanetSeaVolumeComponent, fracture::Member, fracture::Collapse, Transform>()
+        .writeResource<PlanetBankPipelineState, game::GameState, evolve::PlanetRootDeliveryResource,
+                       terraweave::TerraWeaveAuthorityResource>()
+        .hasOrderedEffects().stage("planet.bank"), // publishes the entire staged World
+        [cfg=std::move(cfg)](Simulation& current){
         if(current.tick()%cfg.intervalTicks)return;
-        auto* host=dynamic_cast<game::GameCore*>(&current.module());
+        auto* host=current.module().getIf<game::GameCore>();
         if(host)(void)runPlanetBankPipeline(*host,current.world(),cfg,current.tick(),
             current.dt()*Real::fromInt(current.tick()));
     });

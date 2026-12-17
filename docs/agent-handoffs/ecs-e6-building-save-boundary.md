@@ -1,0 +1,13 @@
+# E6 building save boundary · 2026-12-17
+
+Baseline 08bcf4323d. Local merge 2528dad53b includes the shared save policy 4e9892c65f and its evidence fd12ff0661, both ancestors of d53ed77c5b. Use the existing Simulation generation guard. Scope covers tests/building_authored_world_test.cpp and docs/building-runtime-circulation.md. No changes to the archive reader, GPU catalog or ECS debt.
+
+## Verified regression 3c4ef843ff79f59c8707acbf5fc87b565be9215a
+
+For a target already containing d53ed77c5b, take the delta after 2528dad53b. The shared policy is already integrated. Preserve the target's combined feature manifest and its newer Simulation layout ceiling. The save header, PersistentEcs registry, Simulation header and lift runtime sources matched d53ed77c5b exactly. Only the Simulation implementation layout ceiling and related comments differ between the two tested versions.
+
+Focused Mac x86_64 checks ran serially against cached libraries. Build the authored-world test with its standard collision JSON and GLB fixtures. For the extended run, the optional third and fourth fixture arguments are occupied pre-cabin saves. To reproduce them, use the headers and authored-world test at 08bcf4323d. In a scratch copy write the existing moving save bytes to a binary stream immediately after serialization and exit. Link once with the pre-generation Simulation and once with the Simulation.cpp from d53ed77c5b. Use one consistent include tree for the old headers. Initial partial header overlays failed on missing includes and duplicate definitions. The full header set compiled successfully. Both unchanged archives had layout 10 and the passenger schema. Neither contained the new cabin schema. These are local regression fixtures generated from pre-cabin code, not player files or a packaged 4.x executable.
+
+docs/evidence/ecs-e6-building-save.json and its log cover the standard and extended runs with both the branch and d53ed77c5b Simulation objects. RTSV returns the shared 4.x guidance without altering serialized bytes, cabin identity, trip count or readiness. A development AVS5 archive lacking the cabin registration is rejected by schema count and restores the previous serialized bytes. Recovery hooks can discard transient requests on that later failure. Valid AVS5 restores one cabin and its passenger, matches seven further uninterrupted ticks and retires the cabin on unload. No converter is required by the 5.0 policy. Project migration steps are in docs/building-runtime-circulation.md.
+
+No debt reclassification. ECS audit reports 310 existing hits, none new. No full gate, CI, push or publication. Integration and the merged-tree gate remain with the release owner.

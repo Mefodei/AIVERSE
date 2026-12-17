@@ -44,11 +44,13 @@ private:
 // Canonical ECS setup remains separate from the device-dependent host.
 // Install during module setup after the existing PHYSIS/NEREID/motor systems.
 // An absent/empty cave map does not create an unused navigation pipeline.
+// Declare every World read made by position. Both repath and intent call it.
+// A pure captured position needs no component or resource declarations.
 inline std::shared_ptr<CavePlanetCanonicalNavigationSources> installPlanetCavesInNativeSimulation(
         Simulation& sim,const Json& authored,std::shared_ptr<const game::Surface> surface,
         std::shared_ptr<const CavePathRouter> router,CaveSimulationPosition position,
         const std::string& motor,uint64_t policyRevision,CavePlanetDemandConfig lattice={},
-        CaveEnvironmentCostSettings costs={}){
+        CaveEnvironmentCostSettings costs={},SystemAccess positionAccess={}){
     if(authored.isNull())return {};
     // Decode before installing any persistent schema. Register the same
     // authority and canonical systems used by all other native projects.
@@ -67,7 +69,8 @@ inline std::shared_ptr<CavePlanetCanonicalNavigationSources> installPlanetCavesI
     if(motorCount!=1)throw std::invalid_argument("Caverns requires one existing motor");
     registerPlanetCaveMap(sim,authored,surface);
     return installCanonicalCavePlanetNavigation(sim,std::move(surface),std::move(router),
-        std::move(position),motor,policyRevision,lattice,costs);
+        std::move(position),motor,policyRevision,lattice,costs,
+        /*maxRepairs=*/8,/*maxSteered=*/65536,std::move(positionAccess));
 }
 
 template<class Target>

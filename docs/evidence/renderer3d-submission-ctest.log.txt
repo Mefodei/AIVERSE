@@ -1,0 +1,21 @@
+Native base 1a28b0babf96cd2bbbbb8b1bae7525db6de5bfbd candidate 6a520b4119eec28953b9918805b1e47bc93d623b
+Verified aiverse_runtime engine/render/Renderer3DSubmission.cpp
+Verified aiverse_runtime engine/render/Renderer3DModels.cpp
+Verified aiverse_selection_window_metal tests/render/selection_window_metal.cpp
+Verified linked aiverse_selection_window_metal ed5e3bb45866d1b93bf1fc41f1539977de8a779449e19d35b12216e78893e5cb
+Verified linked aiverse_selection_outline_metal e313f4f05c3982cfb7a7ce1e13c110c7e700118327ce906f1366f08fdcf0a5a0
+Verified linked aiverse_additive_blend_frame 3b69a6f60ef29f3d86cb67dc6b0c769b15d472efaf9c55dcd0eeedd342be6165
+Verified linked aiverse_sun_vsm_renderer_casters_metal 55b153d0ae86389866bf0516b6e63e382ed53cf22268628384aa624c9480ddec
+Verified aiverse_tests engine/render/Renderer3DSubmission.cpp
+Verified aiverse_tests engine/render/Renderer3DModels.cpp
+Verified linked aiverse_tests f10e4b1545fc041018416b060b053cd646c864cb6c3de947ec5c2a53dd09b8f5
+1/8 Test #1: selection_window_metal ...........   Passed    0.92 sec
+2/8 Test #2: selection_outline_metal ..........   Passed    2.70 sec
+3/8 Test #3: additive_blend_frame .............   Passed    6.25 sec
+4/8 Test #4: sun_vsm_renderer_casters_metal ...   Passed  171.89 sec
+5/8 Test #5: rt_scene_contract ................   Passed    0.19 sec
+6/8 Test #6: lumaweave_hybrid_ao_gpu_layout ...   Passed    1.35 sec
+7/8 Test #7: model_batching_policy ............   Passed    0.92 sec
+8/8 Test #8: gpu_icb_material_contract ........   Passed    0.19 sec
+100% tests passed, 0 tests failed out of 8
+Total Test time (real) = 184.70 sec

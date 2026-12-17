@@ -12,10 +12,11 @@
 #include <iostream>
 #include <thread>
 #include <chrono>
+#include "StudioSceneLabelsTests.h"
 using namespace aiverse;
 int aiverseMain(int argc,char** argv) { @autoreleasepool {
     try {
-        if(argc!=2)throw std::runtime_error("capture directory required");
+        if(argc!=2 && argc!=3)throw std::runtime_error("capture directory required");
         std::filesystem::create_directories(argv[1]);
         [NSApplication sharedApplication];
         NSWindow* window=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,160,160)
@@ -26,6 +27,10 @@ int aiverseMain(int argc,char** argv) { @autoreleasepool {
         auto device=gfx::createMetalDevice((__bridge void*)layer);
         if(!device||device->info().backend!=gfx::Backend::Metal)
             throw std::runtime_error("real Metal device required");
+        if(argc==3){
+            studio::checkSceneLabels(std::move(device),argv[1],argv[2]);
+            std::cout<<"Studio Scene UTF-8 labels PASS\n";return 0;
+        }
         {
             // Compile the actual AO pipeline family through the production
             // Metal RHI before rendering. Report every failing label and

@@ -97,7 +97,7 @@ inline std::map<std::string, std::string> findLuaTwins(const std::string& projec
 
 namespace twin_detail {
 inline const game::NativeModules* modules(Simulation& sim) {
-    auto* core = dynamic_cast<game::GameCore*>(&sim.module());
+    auto* core = sim.module().getIf<game::GameCore>();
     return core ? &core->native() : nullptr;
 }
 inline void diff(Simulation& cpp, Simulation& lua, LuaTwinParityReport& r) {

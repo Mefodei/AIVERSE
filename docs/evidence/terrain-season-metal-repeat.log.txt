@@ -1,0 +1,8 @@
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=10 pipelines=14 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+CPU rebuild 1024x1024 amount bytes=1048576 us=85604
+snow changes land=28800 lake=0
+frozen changes land=0 lake=28800
+flood changes shore=14933 ridge=0
+PASS season cover
+PASS fresh High readbacks match previous Metal captures

@@ -137,8 +137,13 @@ inline WaterForceComponent computeSphereWaterForces(const SphereWaterSample& sam
 // Read: WaterSphere + WaterProbe. Write: WaterSphereContact only. Place after the probe system.
 using SphereWaterSampler=std::function<SphereWaterSample(const World&,Vec3,Real)>;
 inline void addSphereWaterSamplingSystem(Simulation& sim, std::string name,
-                                         SphereWaterSampler sampler={}) {
-    sim.addSystem(std::move(name), [sampler=std::move(sampler)](Simulation& current) {
+                                         SphereWaterSampler sampler={}, SystemAccess samplerAccess={}) {
+    // An injected sampler replaces the shell query and supplies its own reads.
+    if (!sampler) samplerAccess.read<WaterSphereComponent, WaterSphereWavesComponent>();
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<WaterProbeComponent>()
+        .write<WaterSphereContactComponent>()
+        .include(samplerAccess), [sampler=std::move(sampler)](Simulation& current) {
         World& world = current.world();
         if (!world.countExisting<WaterSphereContactComponent>()) return;
         auto* contacts = &world.pool<WaterSphereContactComponent>();   // detach the COW pool before writing
@@ -147,6 +152,7 @@ inline void addSphereWaterSamplingSystem(Simulation& sim, std::string name,
             const Entity e = contacts->entityAt(i);
             if (!world.alive(e)) continue;
             const auto* probe = read.tryGetConst<WaterProbeComponent>(e);
+            world.notifyComponentChange<WaterSphereContactComponent>(e);
             auto& contact = contacts->dataAt(i);
             const Real seconds = current.dt() * Real::fromInt(int64_t(current.tick()));
             contact.sample = probe ? (sampler ? sampler(read,probe->position,seconds) :
@@ -158,7 +164,9 @@ inline void addSphereWaterSamplingSystem(Simulation& sim, std::string name,
 
 // Entities with a sphere contact get their WaterForceComponent from it (radial buoyancy, drag to the current).
 inline void addSphereWaterBuoyancySystem(Simulation& sim, std::string name) {
-    sim.addSystem(std::move(name), [](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<WaterBuoyancyComponent, WaterSphereContactComponent, WaterVelocityInputComponent>()
+        .write<WaterForceComponent>(), [](Simulation& current) {
         World& world = current.world();
         if (!world.countExisting<WaterSphereContactComponent>()) return;
         auto* forces = world.prepareExistingWrite<WaterForceComponent>();
@@ -171,6 +179,7 @@ inline void addSphereWaterBuoyancySystem(Simulation& sim, std::string name) {
             if (!contact) continue;   // plane contacts keep the plane buoyancy system
             const auto* params = read.tryGetConst<WaterBuoyancyComponent>(e);
             const auto* velocity = read.tryGetConst<WaterVelocityInputComponent>(e);
+            world.notifyComponentChange<WaterForceComponent>(e);
             auto& force = forces->dataAt(i);
             force = params && velocity && contact->sampledTick == current.tick()
                 ? computeSphereWaterForces(contact->sample, *params, velocity->velocity) : WaterForceComponent{};

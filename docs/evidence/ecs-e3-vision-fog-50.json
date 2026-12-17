@@ -1,0 +1,11 @@
+{
+  "sha": "0274a093de7ea3f2c5f8a4e1266f6e50acbba48a",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nV=\"$T/e3-vision\"\nexport TMPDIR=\"$V\"\nexport AIVERSE_PACKAGES_OFFLINE=1 AIVERSE_AUDIO=off\nAIVERSE_ECS_ACCESS_DISCOVERY=\"$V/access-$(date +%s).jsonl\"\nexport AIVERSE_ECS_ACCESS_DISCOVERY\n\"$V/vision\" > \"$V/normal.log\" 2>&1 || { tail -12 \"$V/normal.log\" |cut -c1-144;exit 1; }\ntail -8 \"$V/normal.log\" |cut -c1-132\npython3.12 -B - \"$AIVERSE_ECS_ACCESS_DISCOVERY\" <<'PY'\nimport json,sys\nentries=[json.loads(line) for line in open(sys.argv[1]) if '\"system\":\"vision\"' in line]\nassert entries and all(e[\"declared\"] for e in entries)\nassert any(any(\"RulesConfig\" in n for n in e['resourceReads']) for e in entries)\nassert not any(\"RulesConfig\" in n for e in entries for n in e['resourceWrites'])\nassert any(any(\"Construction\" in n for n in e['reads']) for e in entries)\nassert not any(\"Construction\" in n for e in entries for n in e['writes'])\nprint(\"Construction read only\")\nprint(\"Vision access discovery\",len(entries),\"instances,\",sum(e[\"runs\"] for e in entries),\"total runs, RulesConfig read only\")\nPY\nunset AIVERSE_ECS_ACCESS_DISCOVERY\nAIVERSE_VISION=check \"$V/vision\" > \"$V/check.log\" 2>&1 || { tail -12 \"$V/check.log\"|cut -c1-144;exit 1; }\ntail -8 \"$V/check.log\" |cut -c1-132"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e3-vision-fog-50.log.txt",
+  "sha256": "07bb36392e792a6a9dfef55d3394b06fefc207ceab922109127a1ad43433a8ee"
+}

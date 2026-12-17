@@ -67,3 +67,22 @@ The first Linux build exceeded the container memory budget. Reused the
 objects with one job, GCC heap collection and a local precompiled header.
 Omitted the separate player target. Full native host acceptance pending.
 No CI, main or publish actions.
+
+## Follow-up before the MCP fix
+
+A linked Mac Studio run on 761ebe9b5683111acbfbea36cbf67e1a0656a1f0
+reported a ready SpectraFX Graph v2 starter as an MCP failure. The
+preview status always carries an error string. Restrict the transport
+exception to typed preview status with an empty message. Verify a
+rejected v1 load, a valid v2 starter, a step and a native JPEG readback
+in the Game and Hierarchy parity run. No change to FX simulation.
+
+## Linux WebKit dispatch before the GTK change
+
+At 95aac54d6dbdc3db835a57f41944f15d51918dc2 the six Linux migrations
+passed. On Play, native play_status confirmed the game was running,
+but a reviewer plugin request timed out after 60 seconds. With the
+same binaries except linux/Main.cpp, a default-idle GLib tick priority
+let WebKit answer between slow frames. Keep the 16 ms interval and
+the original timeout. Repeat all plugin and migration checks and the
+two focused scenarios on software Vulkan. No renderer or binding edits.

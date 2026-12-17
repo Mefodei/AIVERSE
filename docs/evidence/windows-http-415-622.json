@@ -1,0 +1,11 @@
+{
+  "sha": "bb76da5d198964f5bea2306f64064654b4580bd6",
+  "argv": [
+    "bash",
+    "-c",
+    "set -eo pipefail\npython3 -B -c \"import runpy;runpy.run_path('tests/online/online_backend_test.py')['rejected_body_checks']()\"\necho 'HTTP 415 and 413 body boundaries passed for POST and PUT'\npython3 -B - <<'PY'\nimport sys,threading,urllib.request,urllib.error,json\nsys.path.insert(0,'tools/online')\nimport server\nwith server.OnlineHTTPServer(('127.0.0.1',0),server.handler(None)) as httpd:\n t=threading.Thread(target=httpd.serve_forever,daemon=True)\n t.start()\n try:\n  opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))\n  for i in range(100):\n   r=urllib.request.Request('http://127.0.0.1:%d/v1/auth/guest'%httpd.server_port,data=b'{}',headers={'Content-Type':'text/plain'},method='POST' if i%2 else 'PUT')\n   try:\n    with opener.open(r,timeout=10) as response: raise AssertionError(response.status)\n   except urllib.error.HTTPError as error:\n    with error: assert error.code==415 and json.load(error)['code']=='invalid'\n finally:\n  httpd.shutdown()\n  t.join()\nprint('100/100 HTTP 415 responses on loopback, no retries')\nPY\nctest --test-dir \"$WINDOWS_FIXTURES_BUILD\" --no-tests=error -R '^(online_backend|online_mcp|speech_mcp)$' |grep -E 'Test +#|tests passed|Total Test time'\npython3 tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/windows-http-415-622.log.txt",
+  "sha256": "da31f4cb4feed880661799530fdc14e9d0bcbf2c747e82a7232a9386e342e3ea"
+}

@@ -9,6 +9,7 @@
 #include "engine/render/Renderer3D.h"
 #include "SceneLayerProviders.h"
 #include "ModelComposition.h"
+#include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <functional>
@@ -16,7 +17,7 @@
 #include <memory>
 #include <span>
 #include <stdexcept>
-#include <unordered_map>
+#include "SceneHistory.h"
 #include <type_traits>
 #include <variant>
 #include <vector>
@@ -138,8 +139,8 @@ public:
     View(const View&)=delete;
     View& operator=(const View&)=delete;
 
-    // Owner-thread candidate for an all-owner frame transaction. Copying World
-    // alone is insufficient: AnimationPlayer contains a mutable shared graph.
+    // Owner-thread candidate for an all-owner frame transaction. World copies detach
+    // playback recursively. Clear opt-in instrumentation on prepared candidates.
     // External host components/callbacks must not mutate shared external state.
     // Keep the source Models/Graphs leased until candidate submission completes.
     std::unique_ptr<View> cloneForPreparation() const {
@@ -149,7 +150,7 @@ public:
         next->presentation_=presentation_;
         next->presentation_.eachExisting<lib::animation::AnimationPlayerComponent>(
             [](Entity,auto& player) {
-                if(player.instance)player.instance=player.instance->cloneForPreparation();
+                if(player.instance)render::AnimationGraphInstance::enableExecutionProfile(*player.instance,false);
             });
         next->bridge_=bridge_;
         // Only the explicitly pinned live selection may carry a private copy.
@@ -158,7 +159,7 @@ public:
             const auto entity=bridge_.find(profileSelection_->source);
             const auto* old=presentation_.tryGetConst<lib::animation::AnimationPlayerComponent>(entity);
             auto* fresh=next->presentation_.tryGet<lib::animation::AnimationPlayerComponent>(entity);
-            if(old&&fresh&&old->instance&&fresh->instance&&fresh->instance->copyExecutionProfileFrom(*old->instance))
+            if(old&&fresh&&old->instance&&fresh->instance&&render::AnimationGraphInstance::copyExecutionProfileFrom(*fresh->instance,*old->instance))
                 next->profileSelection_=profileSelection_;
         }
         next->budgets_=budgets_;
@@ -354,7 +355,7 @@ public:
 
     // This is independently testable without GPU or Renderer3D. It is the
     // only write to per-camera LOD hysteresis during a model submission.
-    // Camera scope zero is the legacy single-camera state map.
+    // Camera scope zero is the legacy single-camera selection.
     size_t selectCameraLodLevel(const Object& obj,float distance,
                                 uint64_t cameraScope=0) const {
         if(obj.lods.empty())return 0;
@@ -363,7 +364,7 @@ public:
         const auto* rig=animationSourceModel(obj);
         if(obj.id!=0) {
             auto& state=cameraScope
-                ? cameraLodState_[cameraScope][obj.id]
+                ? cameraSelection(obj.id,cameraScope)
                 : lodState_[obj.id];
             const bool revised=state.generation!=obj.generation ||
                 state.sourcePublication!=obj.animationModelGeneration ||
@@ -611,7 +612,7 @@ public:
         for(const auto& obj:objects)submitOne(renderer,obj,cameraScope);
     }
     void forgetCameraScope(uint64_t cameraScope) {
-        if(cameraScope)cameraLodState_.erase(cameraScope);
+        if(cameraScope)eraseCameraSelections([&](const auto& entry){return entry.scope==cameraScope;});
     }
     // Ordinary mesh/collision visualization, terrain tiles, gizmo backing
     // meshes and other plain draw packets use the SAME generic View API.
@@ -730,7 +731,7 @@ public:
         clearAnimationProfile();
         auto* player=presentation_.tryGet<lib::animation::AnimationPlayerComponent>(bridge_.find(source));
         if(!player||!player->instance)return false;
-        player->instance->enableExecutionProfile(true);
+        render::AnimationGraphInstance::enableExecutionProfile(*player->instance,true);
         profileSelection_=ProfileSelection{source,world,std::move(sample->identity)};
         return true;
     }
@@ -742,21 +743,21 @@ public:
     void clearAnimationProfile() {
         if(!profileSelection_)return;
         auto* player=presentation_.tryGet<lib::animation::AnimationPlayerComponent>(bridge_.find(profileSelection_->source));
-        if(player&&player->instance)player->instance->enableExecutionProfile(false);
+        if(player&&player->instance)render::AnimationGraphInstance::enableExecutionProfile(*player->instance,false);
         profileSelection_.reset();
     }
     bool resetAnimationProfile(uint64_t source,uint64_t world){
         if(!profileMatches(source,world))return false;
         auto* player=presentation_.tryGet<lib::animation::AnimationPlayerComponent>(bridge_.find(source));
         if(!player||!player->instance)return false;
-        player->instance->resetExecutionProfile();return true;
+        render::AnimationGraphInstance::resetExecutionProfile(*player->instance);return true;
     }
     Json animationProfileReport(uint64_t source,uint64_t world) const {
         Json r=Json::object();r.set("available",Json::fromBool(false));
         if(!profileMatches(source,world))return r;
         const auto* player=presentation_.tryGetConst<lib::animation::AnimationPlayerComponent>(bridge_.find(source));
         if(!player||!player->instance)return r;
-        r=player->instance->executionProfileReport();
+        r=render::AnimationGraphInstance::executionProfileReport(*player->instance);
         r.set("worldEpoch",Json::string(std::to_string(world)));
         r.set("sourceId",Json::string(std::to_string(source)));
         r.set("programIdentity",Json::string(profileSelection_->identity.program));
@@ -769,10 +770,7 @@ public:
         const size_t removed=bridge_.forget(presentation_,ids);
         for(const auto id:ids) {
             lodState_.erase(id);
-            for(auto& [scope,states]:cameraLodState_) {
-                (void)scope;
-                states.erase(id);
-            }
+            cameraLodState_.erase(id);
         }
         return removed;
     }
@@ -785,10 +783,7 @@ public:
         // independently of optional named animation-clock continuity.
         for(const auto id:ids) {
             lodState_.erase(id);
-            for(auto& [scope,states]:cameraLodState_) {
-                (void)scope;
-                states.erase(id);
-            }
+            cameraLodState_.erase(id);
         }
         return removed;
     }
@@ -898,19 +893,27 @@ private:
     size_t retargetScratchBudgetBytes_=512u*1024u;
     mutable bool retargetScratchBusy_=false;
     uint64_t frameStamp_=0;
-    mutable std::unordered_map<uint64_t,LodSelection> lodState_;
-    mutable std::unordered_map<uint64_t,
-        std::unordered_map<uint64_t,LodSelection>> cameraLodState_;
-    void pruneCameraLodState(uint64_t lastFrame) {
-        for(auto scope=cameraLodState_.begin();scope!=cameraLodState_.end();) {
-            auto& entries=scope->second;
-            for(auto it=entries.begin();it!=entries.end();) {
-                if(it->second.seen<lastFrame)it=entries.erase(it);
-                else ++it;
-            }
-            if(entries.empty())scope=cameraLodState_.erase(scope);
-            else ++scope;
+    // Each rendered source owns its hysteresis values. Camera scopes are
+    // local to that source and copied with its prepared frame.
+    struct CameraSelection { uint64_t scope; LodSelection state; };
+    mutable SceneRows<LodSelection> lodState_;
+    mutable SceneRows<std::vector<CameraSelection>> cameraLodState_;
+    LodSelection& cameraSelection(uint64_t source,uint64_t scope) const {
+        auto& entries=cameraLodState_[source];
+        for(auto& entry:entries)
+            if(entry.scope==scope)return entry.state;
+        entries.push_back({scope,{}});
+        return entries.back().state;
+    }
+    template<class Predicate> void eraseCameraSelections(Predicate remove) {
+        for(auto it=cameraLodState_.begin();it!=cameraLodState_.end();) {
+            std::erase_if(it->second,remove);
+            if(it->second.empty())it=cameraLodState_.erase(it);
+            else ++it;
         }
+    }
+    void pruneCameraLodState(uint64_t lastFrame) {
+        eraseCameraSelections([&](const CameraSelection& entry){return entry.state.seen<lastFrame;});
     }
     std::vector<Object> packetObjects_;
 };

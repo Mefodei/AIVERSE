@@ -32,7 +32,7 @@ namespace aiverse { class Simulation; class Hasher; class Archive; }
 
 namespace aiverse::game {
 
-class GameHost;
+class GameCore;
 
 struct TrafficWeighted { uint16_t type = UINT16_MAX; int weight = 1; };
 
@@ -359,7 +359,7 @@ struct TrafficBusLine {
 struct TrafficOccupied { int32_t junction; uint16_t count; bool longOne; };
 
 // The traffic world: setup-time data (read-only after setup, except scaleLimits from the host) and the derived
-// per-tick scratch. GameHost-free; set only in games with traffic. The config resource holds both behind shared
+// per-tick scratch. GameCore-free; set only in games with traffic. The config resource holds both behind shared
 // pointers, so world snapshots copy two pointers. Mutable state: the TrafficStore resource and the TrafficCar /
 // TrafficPerson components.
 struct TrafficData {
@@ -402,8 +402,8 @@ TrafficRules parseTraffic(const Json& j, const std::vector<std::string>& ids, ui
 void parseTrafficCity(const Json& j, TrafficRules& r, const std::vector<std::string>& ids, uint32_t rate);
 void parseTrafficGangs(const Json& j, TrafficRules& r, const std::vector<std::string>& ids, uint32_t rate);
 void parseTrafficPopulation(const Json& j, TrafficRules& r, const std::vector<std::string>& ids, uint32_t rate);
-void setupTraffic(Simulation& sim, GameHost& m, const Json& rulesJson, const Json& map);
-void tickTraffic(Simulation& sim, GameHost& m);
+void setupTraffic(Simulation& sim, GameCore& m, const Json& rulesJson, const Json& map);
+void tickTraffic(Simulation& sim, GameCore& m);
 void tickTrafficCollect(Simulation& sim);
 bool trafficActive(const TrafficData& T);
 bool trafficAiInput(Simulation& sim, Entity vehicle, lib::mechanics::VehicleInput& out);
@@ -420,9 +420,9 @@ uint32_t trafficOffset(const TrafficData& T, int junction);
 bool trafficOnRoad(const TrafficData& T, Vec2 p);
 const std::vector<TrafficPlace>& trafficPlaces(const TrafficData& T);
 int trafficPresent(Simulation& sim, int place);
-void trafficProjectHome(Simulation& sim, GameHost& m, TrafficStore& st, int id);
+void trafficProjectHome(Simulation& sim, GameCore& m, TrafficStore& st, int id);
 bool trafficProjectOnShift(const TrafficData& T, const TrafficCitizen& c, int minute);
-bool trafficProjectReturnCar(Simulation& sim, GameHost& m, TrafficStore& st, int id, Entity car);
+bool trafficProjectReturnCar(Simulation& sim, GameCore& m, TrafficStore& st, int id, Entity car);
 bool trafficProjectRoute(Simulation& sim, TrafficCar& c, Vec2 goal, Vec2 pos, Vec2 fwd);
 bool trafficProjectSidewalk(const TrafficData& T, Vec2 p);
 uint32_t trafficReport(Simulation& sim, uint8_t kind, Vec2 pos, Entity subject = kNullEntity, Entity offender = kNullEntity, bool witnessed = false);

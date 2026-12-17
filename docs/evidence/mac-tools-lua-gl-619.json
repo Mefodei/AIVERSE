@@ -1,0 +1,11 @@
+{
+  "sha": "38b4ce3374c708ef1bb28eab545fe75e82feca28",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport os,subprocess,re\nroot=Path(os.environ['FOCUSED_LOG_DIR'])\nsha='42516ebad42e9e6f5951d125b13c11a7bbfe4d2b'\ndiff=subprocess.check_output(['git','diff','--name-only',sha,'HEAD','--',':!docs'],text=True).splitlines()\nassert diff==['apps/client/ClientPulseRecovery.h','tests/pulse/recovery.cpp'],diff\nprint('Prebuilt Mac tests at',sha,'differ outside docs only in the client PULSE writer and its standalone test.')\n\ncases={'script_core_ratio_zero_denominator':1,'gl_pending_program_delete':6,'aiversebuild_remove_tree_long_paths':5,'rules_edit_reports_load_error_not_unread_keys':4}\nfor name,count in cases.items():\n    text=(root/(name+'.log')).read_text()\n    assert re.search(r'^'+str(count)+r' checks, 0 failed$',text,re.M) and 'skipped' not in text.lower(),name\n    assert '[ OK ] '+name+'\\n' in text\n    print(name,count,'checks passed')\ntext=(root/'editor.log').read_text()\nassert '0 tests failed out of 6' in text\nfor name in 'genre_free_engine strata_editor nav_search nav_links nav_corridor livepatch_hot'.split():\n    duration,=re.findall(r'Test +#\\d+: '+name+r' \\.+ +Passed +([0-9.]+) sec',text)\n    print(name,'passed',duration,'s')\nimport tempfile\nwith tempfile.TemporaryDirectory() as work:\n    out=Path(work)/'history'\n    subprocess.run(['clang++','-std=c++20','-O2','-I.','apps/studio-native/tests/StudioOwnerHistoryTests.cpp','engine/pack/Sha256.cpp','engine/data/Json.cpp','engine/core/Fixed.cpp','-o',out],check=True)\n    data=subprocess.check_output([out],text=True)\n    assert 'PASS labels cut at whole UTF-8 characters' in data\n    print(data,end='')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/mac-tools-lua-gl-619.log.txt",
+  "sha256": "11a105e7c2ab0c4a5a4284e50ca33c1234c37dcc82ade7a5c6abf8f94f259142"
+}

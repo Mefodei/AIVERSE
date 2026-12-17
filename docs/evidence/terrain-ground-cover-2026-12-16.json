@@ -1,0 +1,9 @@
+{
+  "sha": "9f7bee3b66df5944885cf0665b520e1f230b614f",
+  "argv": [
+    "$BUILD_ROOT/aiverse_ground_cover_tests"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/terrain-ground-cover-2026-12-16.log.txt",
+  "sha256": "28d3b9e880a77975493dc7e359144c0295a4f694cfe0af4f928c22307bc5c320"
+}

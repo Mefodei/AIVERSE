@@ -1,0 +1,10 @@
+Linked probe SHA-256 beafd7399b5f0877893bf99fd39a3cc781929d61e1000b515d6dfa115df8c469
+Studio Lighting panel from candidate + aligned StudioSession candidate overlay on 2a6189b520 native ABI
+game-initial ['WK load', 'WK controls', 'WK history', 'WK persist', 'WK done', 'WKWebView inspector PASS']
+game-initial saved split/8, project defaults preserved, capture SHA-256 175789fbe675021bf73306d792a33ed000dd80c25a4b573d75e9c8db1b153606
+game-reopen ['WK load', 'WK controls', 'WK history', 'WK persist', 'WK done', 'WKWebView inspector PASS']
+game-reopen saved split/8, project defaults preserved, capture SHA-256 175789fbe675021bf73306d792a33ed000dd80c25a4b573d75e9c8db1b153606
+actor-initial ['WK load', 'WK controls', 'WK history', 'WK persist', 'WK done', 'WKWebView inspector PASS']
+actor-initial saved split/8, project defaults preserved, capture SHA-256 175789fbe675021bf73306d792a33ed000dd80c25a4b573d75e9c8db1b153606
+actor-reopen ['WK load', 'WK controls', 'WK history', 'WK persist', 'WK done', 'WKWebView inspector PASS']
+actor-reopen saved split/8, project defaults preserved, capture SHA-256 175789fbe675021bf73306d792a33ed000dd80c25a4b573d75e9c8db1b153606

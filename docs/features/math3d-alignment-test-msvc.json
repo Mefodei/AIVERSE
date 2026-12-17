@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "id": "math3d-alignment-test-msvc",
+  "owner": "build",
+  "changed_paths": [
+    "tests/render/math3d_alignment_test.cpp",
+    "docs/agents/feature-policy.json"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "tests/render/math3d_alignment_test.cpp: __declspec(noinline) with MSVC, operator new with std::align_val_t on every platform.",
+      "evidence": [
+        "docs/agent-handoffs/math3d-alignment-test-msvc-initial.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Test-only change.",
+      "evidence": [
+        "docs/agent-handoffs/math3d-alignment-test-msvc-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "No API change.",
+      "evidence": [
+        "docs/agent-handoffs/math3d-alignment-test-msvc-initial.md"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new studio surface.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "No on-disk contract changes.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_applicable",
+      "note": "Only the alignment regression executable changed. No runtime or engine code is timed by this correctness test.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Apple Clang arm64 and x86_64 passed at -O0 and -O2. MSVC, MinGW and Linux results belong to the PR author. The integrated Windows build is pending.",
+      "evidence": [
+        "docs/evidence/math3d-alignment-644-mac.json",
+        "docs/agent-handoffs/math3d-alignment-test-msvc-initial.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency.",
+      "evidence": [
+        "docs/agent-handoffs/math3d-alignment-test-msvc-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "The correction runs outside the headless simulation runner.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "All four Apple Clang executions of the alignment and product checks reported zero failures.",
+      "evidence": [
+        "docs/evidence/math3d-alignment-644-mac.json",
+        "docs/agent-handoffs/math3d-alignment-test-msvc-initial.md"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source revision, changed paths and verification limits are recorded.",
+      "evidence": [
+        "docs/agent-handoffs/math3d-alignment-test-msvc-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The code comment at the change states the rule.",
+      "evidence": [
+        "docs/agent-handoffs/math3d-alignment-test-msvc-initial.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "The alignment test has no user interface, game output or public demo. The site feed includes the roadmap item.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/math3d-alignment-644-mac.json"
+  ]
+}

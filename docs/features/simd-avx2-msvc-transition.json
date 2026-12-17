@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "id": "simd-avx2-msvc-transition",
+  "owner": "compute",
+  "changed_paths": [
+    "engine/spatial/SpatialSimd.h",
+    "docs/agents/feature-policy.json"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "The AVX2 spatial query extracts the validity mask and accumulates reject bits in integer registers. AABB and all six frustum plane counts match the independent mask oracle.",
+      "evidence": [
+        "docs/agent-handoffs/simd-avx2-msvc-transition-initial.md",
+        "docs/evidence/simd-avx2-masks-645.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "No new interface; same comparisons and same result bits.",
+      "evidence": [
+        "docs/agent-handoffs/simd-avx2-msvc-transition-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "No API change.",
+      "evidence": [
+        "docs/agent-handoffs/simd-avx2-msvc-transition-initial.md"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new studio surface.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "No on-disk contract changes.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "AppleClang x86_64 under Rosetta, 65536 boxes, median of three 15-sample medians. Direct AVX2 AABB collection changed from 376.708 to 349.292 us and six-plane collection from 1092.000 to 947.833 us. Each sample matched the scalar list. This establishes a local comparison only. The original MSVC speedup is reported by the PR author and was not measured here.",
+      "evidence": [
+        "docs/evidence/simd-avx2-masks-645.json",
+        "docs/agent-handoffs/simd-avx2-msvc-transition-initial.md"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Local AppleClang arm64 and translated x86_64, MinGW code generation and Emscripten parity passed. The translated process selected SSE2 for Auto. AVX2 was exercised directly in an isolated test with CPUID support. Integrated MSVC execution and assembly verification remain open.",
+      "evidence": [
+        "docs/evidence/simd-avx2-masks-645.json",
+        "docs/evidence/simd-sphere-645.json",
+        "docs/agent-handoffs/simd-avx2-msvc-transition-initial.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency.",
+      "evidence": [
+        "docs/agent-handoffs/simd-avx2-msvc-transition-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "The correction runs outside the headless simulation runner.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "On 8c8501ec51 the direct AVX2 kernel under Rosetta passed 458752 mask pairs across AABB and frusta with one to six planes. Public scalar, SSE2, NEON and WASM SIMD128 paths passed the same cases with 15-lane tails, stable append order and fail-open invalid handling. AppleClang and MinGW emitted a single return with no YMM use or branch between vzeroupper and return.",
+      "evidence": [
+        "docs/evidence/simd-avx2-masks-645.json",
+        "docs/evidence/simd-sphere-645.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source revision, changed paths and verification limits are recorded.",
+      "evidence": [
+        "docs/agent-handoffs/simd-avx2-msvc-transition-initial.md",
+        "docs/agent-handoffs/spatium-simd-645.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The code comment at the change states the rule.",
+      "evidence": [
+        "docs/agent-handoffs/simd-avx2-msvc-transition-initial.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Internal mask scheduling preserves query outputs and adds no visible content or user interface for a new frame or web demo.",
+      "evidence": [
+        "engine/spatial/SpatialSimd.h"
+      ]
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/simd-avx2-masks-645.json",
+    "docs/evidence/simd-sphere-645.json"
+  ]
+}

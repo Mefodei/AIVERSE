@@ -1,0 +1,3 @@
+Prebuilt Mac tests at 42516ebad42e9e6f5951d125b13c11a7bbfe4d2b differ outside docs only in the client PULSE writer and its standalone test.
+prisma_sun_shafts_offscreen_fade 48 checks passed
+field_view_unusable_colors_keep_preset 2 checks passed

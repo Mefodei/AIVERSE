@@ -1,0 +1,11 @@
+{
+  "sha": "b63b03da9d34eefb85fe134f1a50176717ccee72",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nB=\"$T/hierarchy50\"\nmkdir -p \"$B\"\nexport TMPDIR=\"$B\" CLANG_MODULE_CACHE_PATH=\"$B/cc\" PYTHONDONTWRITEBYTECODE=1\nexport AIVERSE_AUDIO=off AIVERSE_NO_FOCUS=1 AIVERSE_PACKAGES_OFFLINE=1 HOME=\"$B/home\" CFFIXED_USER_HOME=\"$B/home\"\nmkdir -p \"$HOME\"\n\"$T/build/apps/studio-native/aiverse_studio_session_tests\" --hierarchy-groups >\"$B/session.log\" 2>&1\ngrep 'Hierarchy group edits' \"$B/session.log\"\nctest --test-dir \"$T/build\" -R '^studio_(session|panel_input)$' --no-tests=error --output-on-failure >\"$B/ctest.log\" 2>&1\ngrep -E 'Test #|tests passed|Total Test time' \"$B/ctest.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$T/build/aiversemcp\" --engine . --feature-manifest docs/features/studio-hierarchy-groups-50.json >\"$B/mcp-audit.log\" 2>&1\ngrep -E 'PASS tools/list|PASS Studio linked|^FEATURE ' \"$B/mcp-audit.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-hierarchy-groups-50-native.log.txt",
+  "sha256": "977fb545e60bc269a2c5c80776d68a2d28785ecfa5d0375c1a2599d58e04c0b6"
+}

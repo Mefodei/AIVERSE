@@ -1,0 +1,11 @@
+{
+  "sha": "fbe5d12ecd5b42f0369e90a626e62bda95b854b8",
+  "argv": [
+    "bash",
+    "-c",
+    "set -eo pipefail\nexport AIVERSE_NO_FOCUS=1\nn=\"$B/e44\"\n\"$n/native\"\n\"$n/strategy\" \"$n/strategy-game\"\nfor trial in 1 2 3; do \"$n/wire\"; done\n\"$n/bots\" \"$(cat \"$n/templates\")/skirmish\"\n\"$n/bw\" bwai_typed_seat_rewind\n\"$n/way\" examples/native/universal_ai\n\"$n/gather\" examples/native/universal_ai_gather\n\"$n/other\"\n\"$n/script\"\n\"$n/parity\" . --expect tests/lua_port/baseline.txt | tail -1\n\"$n/cross\"\nfor seed in 1 2 3; do\n \"$B/e44/runner\" --project tests/checksums/games/lua_lab --seed \"$seed\" --quiet --checksum-log \"$B/e44/query$seed.log\" | grep \"^Checksum:\"\n cmp -s \"$B/e44/query$seed.log\" \"$B/control$seed.log\"\n hash=$(tail -1 \"$B/e44/query$seed.log\" | cut -d\" \" -f2)\n grep -Fx \"lua_lab $seed $hash\" tests/checksums/baseline.txt\n echo \"seed $seed matches control and golden\"\ndone\n\"$B/e44/runner\" --project tests/checksums/games/lua_lab --seed 1 --quiet --record \"$B/e44/q.rpl\" --verify-restore-at 2 --verify-restore-ticks 100 | grep -E \"^(Restore OK|Checksum:)\"\n\"$B/e44/runner\" --replay \"$B/e44/q.rpl\"\n\npython3 tests/game/script_queries.py\npython3 tools/ecs/check_ecs.py\npython3 tools/genre/check_registry.py\npython3 tools/layers/check_layers.py\npython3 tools/skills/audit.py --strict\npython3.12 tools/site/build.py check\npython3 tools/agents/audit_compliance.py --base 2c49ffde6c --allow-partial"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e45-structured-mac.log.txt",
+  "sha256": "a79e78e86e6581ebe3af3eb9b619448c56e005bea60e345885a2211b4a13684a"
+}

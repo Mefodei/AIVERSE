@@ -1,0 +1,52 @@
+Native base eeff66fedca2fd179990a94db143e2b19449a345 current docs, Studio web and Python Studio compatibility test only delta 5c20a06610e85b10f73be68a59e1d04f218a557e
+Validated link inputs aiversemcp
+Validated link inputs aiverse_meta_tests
+Validated link inputs aiverse_pulse_recorder_test
+Focused binary from this run aiverse_cloth_tests 72976cc67a0224c33db722e01fc3b8ee0b99233b38975a7a9f54c98c5abda1d1
+Focused binary from this run aiverse_cloth_sleep_tests f5ca48b9ffd7ecd3ff51cd37ad08bb3eddf99ff50bb4aa3c06fe936e4490a89b
+Focused binary from this run aiverse_cloth_gpu_tests fd88c516b41f67c0494d09d147834e42646c9f36cc774bb7b46279c0940ca115
+Focused binary from this run aiverse_cloth_gpu_parity_metal 63952a8fd6aaa9f5fd85ef6287f17b5de79ebe33246e30a0dcc14c12d8b4c378
+Focused binary from this run aiverse_twin_bench_metal d4a45f1db499fdea558f951c6de2a1c3b45d85128d79bf9fb17c2c37c71cb46a
+Focused binary from this run aiverse_game_orca_gpu_metal 19d919e5a36894b876285e0c4d3aa31393fd822882637980159b564328cc8042
+Focused binary from this run aiverse_compute_gpu_metal 3a3896c06380f6609d053165fa8fafe7674878ee0ba0aa51300cb0d09a620749
+Native cache compute_profile
+Native cache compute_policy
+Native cache library_noise
+Native cache pulse_recorder
+Native cache pulse_client
+Native cache pulse_route
+Native cache pulse_recovery
+Native cache pulse_source
+Native cache pulse_match
+ 1/18 Test  #1: compute_twin_catalog .............   Passed    0.47 sec
+ 2/18 Test  #2: compute_profile ..................   Passed    0.18 sec
+ 3/18 Test  #3: compute_policy ...................   Passed    0.18 sec
+ 4/18 Test  #4: cloth_gpu ........................   Passed    0.37 sec
+ 5/18 Test  #5: cloth_runtime ....................   Passed    2.00 sec
+ 6/18 Test  #6: cloth_sleep ......................   Passed    0.37 sec
+ 7/18 Test  #7: cloth_gpu_parity_metal ...........   Passed    3.38 sec
+ 8/18 Test  #8: twin_bench_metal .................   Passed    8.20 sec
+ 9/18 Test  #9: game_orca_gpu_metal ..............   Passed   26.25 sec
+10/18 Test #10: compute_gpu_metal ................   Passed   26.44 sec
+11/18 Test #11: library_noise ....................   Passed    0.95 sec
+12/18 Test #12: tool_difficulty_curve ............   Passed    0.97 sec
+13/18 Test #13: pulse_recorder ...................   Passed    0.19 sec
+14/18 Test #14: pulse_client .....................   Passed    0.33 sec
+15/18 Test #15: pulse_route ......................   Passed    0.78 sec
+16/18 Test #16: pulse_recovery ...................   Passed    0.20 sec
+17/18 Test #17: pulse_source .....................   Passed    0.58 sec
+18/18 Test #18: pulse_match ......................   Passed    0.10 sec
+100% tests passed, 0 tests failed out of 18
+Total Test time (real) =  75.22 sec
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=0 pipelines=0 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+[metal-assets] libraries=0 sourceMisses=0 pipelines=0 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+game ORCA on Metal: 240 ticks, 96 walkers, cpu run 238 cpu solves; gpu run 238 gpu / 0 cpu batches; flip run 119 gpu / 119 cpu
+runtime run: device Metal Apple M3 Ultra, 1 switch(es), nav.orca path gpu, captured 30 GPU calls (103.183 ms GPU host)
+pipelined cpu: 238 batches, 0 submitted, 0 applied from the GPU, 237 solved on the CPU
+pipelined async: 238 batches, 238 submitted, 237 applied from the GPU, 0 solved on the CPU
+pipelined gaps: 238 batches, 190 submitted, 189 applied from the GPU, 48 solved on the CPU
+pipelined reload: 238 batches, 238 submitted, 237 applied from the GPU, 0 solved on the CPU
+OK pipelined avoidance on Metal: async, gaps and save/load runs match the CPU run (checksums)
+OK checksums identical on CPU, GPU and alternating paths (final 4c77c6609c5ac623)

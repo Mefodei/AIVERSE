@@ -1,0 +1,97 @@
+PASS ecs
+PASS ecs_only_engine: 264 known debt hit(s) in 126 files, none new
+PASS layers
+PASS numeric
+PASS twins
+PASS skills
+PASS feature
+PASS Fixed
+PASS Json
+PASS Animation
+PASS AnimationController
+PASS AnimationGraph
+PASS AnimationMotion
+PASS AnimationRig
+PASS SurfaceLocomotion
+PASS AnimationContacts
+PASS FullBodyIK
+PASS access-build
+PASS access
+PASS declared system access: declarations, waves, audit, checksum parity, rollback, discovery
+PASS ar_session-build
+PASS ar_session
+PASS ar_native_mapping-build
+PASS ar_native_mapping
+PASS ar_probe-build
+PASS ar_probe
+PASS webxr_protocol-build
+PASS webxr_protocol
+PASS xr_tools-build
+PASS xr_tools
+PASS ar_session_float-build
+PASS ar_session_float
+PASS arkit
+PASS actor
+PASS ops
+PASS graphs-build
+PASS graphs
+Animation graph checks: 2449 passed
+PASS unity-build
+PASS unity
+Unity animation checks: 42 passed
+PASS ecs_presentation-build
+PASS ecs_presentation
+PASS crowd-build
+PASS crowd
+PASS montage-build
+PASS montage
+PASS inertialization-build
+PASS inertialization
+PASS physical_pose-build
+PASS physical_pose
+PASS recovery-build
+PASS recovery
+PASS motionweave_core-build
+PASS motionweave_core
+PASS motionweave_phase-build
+PASS motionweave_phase
+PASS backend_phase_transfer-build
+PASS backend_phase_transfer
+PASS facial_control_rig-build
+PASS facial_control_rig
+PASS hot_reload-build
+PASS hot_reload
+PASS motionweave_source_bridge-build
+PASS motionweave_source_bridge
+PASS jobs-build
+PASS jobs
+PASS graph_notifies-build
+PASS graph_notifies
+PASS motionweave_hybrid-build
+PASS motionweave_hybrid
+PASS motionweave_cache-build
+PASS motionweave_cache
+PASS motionweave_parallel_rig-build
+PASS motionweave_parallel_rig
+PASS motionweave_api-build
+PASS motionweave_api
+PASS motion_director_stub-build
+PASS motion_director_stub
+PASS motion_director_external-build
+PASS motion_director_external
+MotionWeave core checks: 292 passed
+PASS packets-build
+PASS packets
+PASS view-build
+PASS view
+PASS neural-build
+PASS neural
+root path at 2.0 m/s: 0.0272 rad
+SYNAPSE neural motion test PASS
+PASS mimic-build
+PASS mimic
+video_mocap_estimate files only: MJPEG 1.23 px, trim 4 pictures, errors 0
+PASS halpe
+Halpe26 test 1: 18 / 18 detections
+Halpe26 test 2: 18 / 18 detections
+PASS scratch budget

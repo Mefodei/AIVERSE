@@ -13,11 +13,11 @@
 // re-simulation, at the same tick: record positions in both (before / after) and the difference goes to
 // net::CorrectionSmoother, whose offset decays with a half-life (large jumps such as respawns or escapes snap).
 #pragma once
+#include "../SceneHistory.h"
 #include <cmath>
 #include <cstdint>
 #include <deque>
 #include <functional>
-#include <map>
 #include <utility>
 #include "../../net/Smoothing.h"
 
@@ -34,7 +34,7 @@ struct DirectControlPredictionConfig {
 
 class DirectControlPrediction {
 public:
-    using Positions = std::map<uint64_t, std::pair<float, float>>;   // id -> (x, z)
+    using Positions = view::SceneRows<std::pair<float, float>, true>;   // id -> (x, z)
     explicit DirectControlPrediction(DirectControlPredictionConfig c = {}) { configure(c); }
     void configure(const DirectControlPredictionConfig& c) {
         cfg_ = c;
@@ -47,10 +47,10 @@ public:
     // Rollback hook halves (positions of every hero / squad member, read from the sim at the same tick).
     void beforeRollback(Positions pos) { before_ = std::move(pos); }
     void afterRollback(const Positions& pos) {
-        for (auto& [id, p0] : before_) {
-            auto it = pos.find(id);
-            if (it == pos.end()) continue;
-            const float dx = p0.first - it->second.first, dz = p0.second - it->second.second;
+        for (const auto& [id, p0] : before_) {
+            const auto* after = pos.get(id);
+            if (!after) continue;
+            const float dx = p0.first - after->first, dz = p0.second - after->second;
             if (dx * dx + dz * dz > 1e-8f) smoother_.correct(id, dx, dz);
         }
         before_.clear();

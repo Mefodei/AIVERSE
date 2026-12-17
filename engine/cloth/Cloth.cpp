@@ -41,7 +41,8 @@ Grid::Grid(Settings s):settings(s){
         if(y+2<n)edge(a,a+2*n,true);
     }
 }
-Cloth::Cloth(std::shared_ptr<const Grid> g,Vec origin):grid_(std::move(g)),origin_(origin){
+Cloth::Cloth(std::shared_ptr<const Grid> g,Vec origin):ClothState(std::move(g),origin){}
+ClothState::ClothState(std::shared_ptr<const Grid> g,Vec origin):grid_(std::move(g)),origin_(origin){
     if(!grid_||!finite(origin))throw std::invalid_argument("cloth grid/origin");
     p_=grid_->rest;previous_=p_;velocity_.resize(p_.size());lambda_.resize(grid_->edges.size());
     weights_.assign(p_.size(),float(p_.size())/grid_->settings.mass);
@@ -53,29 +54,33 @@ bool Cloth::setSleepSettings(SleepSettings s){
     if(!std::isfinite(s.speedThreshold)||s.speedThreshold<0||!std::isfinite(s.displacementThreshold)||s.displacementThreshold<0||!std::isfinite(s.quietSeconds)||s.quietSeconds<=0)return false;
     if(s!=sleep_){sleep_=s;wake();}return true;
 }
-void Cloth::wake(){sleeping_=false;quietTime_=0;wakePending_=true;forceNext_=true;++sleepRevision_;}
-void Cloth::prepareSleep(const Environment& env){
-    if(env.capsules.size()>lastCapsules_.size())return;
+void Cloth::wake(){wakeState(*this);}
+void Cloth::wakeState(ClothState& st){st.sleeping_=false;st.quietTime_=0;st.wakePending_=true;st.forceNext_=true;++st.sleepRevision_;}
+void Cloth::prepareSleep(const Environment& env){prepareState(*this,env);}
+void Cloth::prepareState(ClothState& st,const Environment& env){
+    if(env.capsules.size()>st.lastCapsules_.size())return;
     // Keep collider values, never a span into mutable host storage.
-    Environment old=lastEnvironment_;old.capsules={lastCapsules_.data(),lastEnvironment_.capsules.size()};
-    if(!inputValid_||!sameEnvironment(old,env)||lastWindScale_!=windScale||(active&&!wasActive_)){
-        bool force=forceNext_||sleeping_||(active&&!wasActive_);wake();forceNext_=force;
-        lastEnvironment_=env;std::copy(env.capsules.begin(),env.capsules.end(),lastCapsules_.begin());lastEnvironment_.capsules={lastCapsules_.data(),env.capsules.size()};lastWindScale_=windScale;inputValid_=true;
+    Environment old=st.lastEnvironment_;old.capsules={st.lastCapsules_.data(),st.lastCapsuleCount_};
+    if(!st.inputValid_||!sameEnvironment(old,env)||st.lastWindScale_!=st.windScale||(st.active&&!st.wasActive_)){
+        bool force=st.forceNext_||st.sleeping_||(st.active&&!st.wasActive_);wakeState(st);st.forceNext_=force;
+        st.lastEnvironment_=env;std::copy(env.capsules.begin(),env.capsules.end(),st.lastCapsules_.begin());st.lastEnvironment_.capsules={};st.lastCapsuleCount_=env.capsules.size();st.lastWindScale_=st.windScale;st.inputValid_=true;
     }
-    wasActive_=active;
+    st.wasActive_=st.active;
 }
-void Cloth::observeMotion(float dt,float speed2){
-    motionSpeed2_=speed2;wakePending_=false;forceNext_=false;
-    if(!sleep_.enabled||!std::isfinite(speed2)||speed2>sleep_.speedThreshold*sleep_.speedThreshold||speed2*dt*dt>sleep_.displacementThreshold*sleep_.displacementThreshold){quietTime_=0;return;}
-    quietTime_+=dt;sleeping_=quietTime_>=sleep_.quietSeconds;
+void Cloth::observeMotion(float dt,float speed2){observeState(*this,dt,speed2);}
+void Cloth::observeState(ClothState& st,float dt,float speed2){
+    st.motionSpeed2_=speed2;st.wakePending_=false;st.forceNext_=false;
+    if(!st.sleep_.enabled||!std::isfinite(speed2)||speed2>st.sleep_.speedThreshold*st.sleep_.speedThreshold||speed2*dt*dt>st.sleep_.displacementThreshold*st.sleep_.displacementThreshold){st.quietTime_=0;return;}
+    st.quietTime_+=dt;st.sleeping_=st.quietTime_>=st.sleep_.quietSeconds;
 }
-void Cloth::step(float dt,const Environment& env){
-    if(!externalState_)prepareSleep(env);
-    if(externalState_||env.capsules.size()>32||!active||!std::isfinite(windScale)||!std::isfinite(dt)||dt<=0||dt>0.1f||!finite(env.gravity)||!finite(env.wind)||!std::isfinite(env.floor))return;
-    if(sleeping_)return;
+void Cloth::step(float dt,const Environment& env){stepState(*this,dt,env);}
+void Cloth::stepState(ClothState& st,float dt,const Environment& env){
+    if(!st.externalState_)prepareState(st,env);
+    if(st.externalState_||env.capsules.size()>32||!st.active||!std::isfinite(st.windScale)||!std::isfinite(dt)||dt<=0||dt>0.1f||!finite(env.gravity)||!finite(env.wind)||!std::isfinite(env.floor))return;
+    if(st.sleeping_)return;
     float speed2=0;
-    recordStep(dt,env);
-    auto& s=grid_->settings;
+    recordState(st,dt,env);
+    auto& s=st.grid_->settings;
     // Bound integration dt when the scheduler accumulates time. Distant updates trade
     // constraint convergence for cost, but never use the unstable single-iteration dense path.
     const int ticks=std::clamp(int(std::ceil(dt*60-1e-5f)),1,6);
@@ -89,20 +94,20 @@ void Cloth::step(float dt,const Environment& env){
         Vec radius{r,r,r};colliders[colliderCount++]={c.a,ab,render::min3(c.a,c.b)-radius,render::max3(c.a,c.b)+radius,l2>1e-12f?1/l2:0,r};
     }
     for(int sub=0;sub<substeps;++sub){
-        std::fill(lambda_.begin(),lambda_.end(),0.0f);
-        for(size_t i=0;i<p_.size();++i){previous_[i]=p_[i];
-            if(weights_[i]==0){p_[i]=grid_->rest[i]+pinOffset_;continue;}
-            velocity_[i]=velocity_[i]*damp+(env.gravity+env.wind*windScale)*h;p_[i]=p_[i]+velocity_[i]*h;
+        std::fill(st.lambda_.begin(),st.lambda_.end(),0.0f);
+        for(size_t i=0;i<st.p_.size();++i){st.previous_[i]=st.p_[i];
+            if(st.weights_[i]==0){st.p_[i]=st.grid_->rest[i]+st.pinOffset_;continue;}
+            st.velocity_[i]=st.velocity_[i]*damp+(env.gravity+env.wind*st.windScale)*h;st.p_[i]=st.p_[i]+st.velocity_[i]*h;
         }
         for(int iter=0;iter<iterations;++iter){
-            for(size_t k=0;k<grid_->edges.size();++k){const auto& e=grid_->edges[k];float wa=weights_[e.a],wb=weights_[e.b];
+            for(size_t k=0;k<st.grid_->edges.size();++k){const auto& e=st.grid_->edges[k];float wa=st.weights_[e.a],wb=st.weights_[e.b];
                 if(wa+wb==0)continue;
-                Vec d=p_[e.a]-p_[e.b];float l2=dot(d,d);if(l2<1e-16f)continue;
+                Vec d=st.p_[e.a]-st.p_[e.b];float l2=dot(d,d);if(l2<1e-16f)continue;
                 float len=std::sqrt(l2),alpha=e.compliance*alphaScale;
-                float dl=multiplier(len-e.rest,alpha,wa+wb,lambda_[k]);lambda_[k]+=dl;
-                Vec correction=d*(dl/len);p_[e.a]=p_[e.a]+correction*wa;p_[e.b]=p_[e.b]-correction*wb;
+                float dl=multiplier(len-e.rest,alpha,wa+wb,st.lambda_[k]);st.lambda_[k]+=dl;
+                Vec correction=d*(dl/len);st.p_[e.a]=st.p_[e.a]+correction*wa;st.p_[e.b]=st.p_[e.b]-correction*wb;
             }
-            for(size_t i=0;i<p_.size();++i){if(weights_[i]==0)continue;auto& p=p_[i];p.y=std::max(p.y,env.floor+s.thickness);
+            for(size_t i=0;i<st.p_.size();++i){if(st.weights_[i]==0)continue;auto& p=st.p_[i];p.y=std::max(p.y,env.floor+s.thickness);
                 for(size_t ci=0;ci<colliderCount;++ci){auto& c=colliders[ci];
                     if(p.x<c.lo.x||p.y<c.lo.y||p.z<c.lo.z||p.x>c.hi.x||p.y>c.hi.y||p.z>c.hi.z)continue;
                     float t=std::clamp(dot(p-c.a,c.ab)*c.inverseLength2,0.0f,1.0f);
@@ -111,24 +116,26 @@ void Cloth::step(float dt,const Environment& env){
                 }
             }
         }
-        for(size_t i=0;i<p_.size();++i){velocity_[i]=weights_[i]>0?(p_[i]-previous_[i])*(1/h):Vec{};
-            float v2=dot(velocity_[i],velocity_[i]);speed2=std::isfinite(v2)?std::max(speed2,v2):INFINITY;
+        for(size_t i=0;i<st.p_.size();++i){st.velocity_[i]=st.weights_[i]>0?(st.p_[i]-st.previous_[i])*(1/h):Vec{};
+            float v2=dot(st.velocity_[i],st.velocity_[i]);speed2=std::isfinite(v2)?std::max(speed2,v2):INFINITY;
         }
     }
-    observeMotion(dt,speed2);
+    observeState(st,dt,speed2);
 }
-void Cloth::recordStep(float dt,const Environment& env){
-    proofOwner_.reset();
-    Hasher nextState;nextState.u64(fingerprint());hashFloat(nextState,dt);hashVec(nextState,pinOffset_);
-    hashFloat(nextState,windScale);hashEnvironment(nextState,env);
-    fingerprint_=nextState.value();fingerprintValid_=true;
+void Cloth::recordStep(float dt,const Environment& env){recordState(*this,dt,env);}
+void Cloth::recordState(ClothState& st,float dt,const Environment& env){
+    st.proofOwner_.reset();
+    Hasher nextState;nextState.u64(stateFingerprint(st));hashFloat(nextState,dt);hashVec(nextState,st.pinOffset_);
+    hashFloat(nextState,st.windScale);hashEnvironment(nextState,env);
+    st.fingerprint_=nextState.value();st.fingerprintValid_=true;
 }
 float Cloth::maxStretch()const{if(externalState_)return 0;float m=1;for(auto& e:grid_->edges)if(!e.bend){Vec d=p_[e.a]-p_[e.b];m=std::max(m,std::sqrt(dot(d,d))/e.rest);}return m;}
 bool Cloth::healthy()const{if(externalState_)return false;for(auto p:p_)if(!finite(p)||dot(p,p)>1e10f)return false;return true;}
-uint64_t Cloth::fingerprint(){
+uint64_t Cloth::fingerprint(){return stateFingerprint(*this);}
+uint64_t Cloth::stateFingerprint(ClothState& st){
     static_assert(sizeof(Vec)==3*sizeof(float));
-    if(!fingerprintValid_){Hasher h;h.bytes(p_.data(),p_.size()*sizeof(Vec));h.bytes(velocity_.data(),velocity_.size()*sizeof(Vec));fingerprint_=h.value();fingerprintValid_=true;}
-    return fingerprint_;
+    if(!st.fingerprintValid_){Hasher h;h.bytes(st.p_.data(),st.p_.size()*sizeof(Vec));h.bytes(st.velocity_.data(),st.velocity_.size()*sizeof(Vec));st.fingerprint_=h.value();st.fingerprintValid_=true;}
+    return st.fingerprint_;
 }
 bool Cloth::sameState(const Cloth& other)const{
     if(grid_!=other.grid_)return false;

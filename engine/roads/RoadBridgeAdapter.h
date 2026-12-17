@@ -1,10 +1,10 @@
 #pragma once
 // Shared adapter connecting spline road spans (engine/roads) to the ARCHON engineering
-// bridge generator (engine/systems/BridgeGenerator.h). Pure CPU math, zero GPU or
+// bridge generator (engine/toolkit/BridgeGenerator.h). Pure CPU math, zero GPU or
 // game dependencies; consumed directly by RoadView.cpp and unit tests.
 #include "RoadNet.h"
 #include "RoadView.h"
-#include "engine/systems/BridgeGenerator.h"
+#include "engine/toolkit/BridgeGenerator.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>

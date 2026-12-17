@@ -47,19 +47,19 @@ one vehicle system, docs/driving.md). It reads rules + map (`VehicleRace::read`,
 `i + 1` in the `i`-th car the host lists (`start`), gives the session's pedals before the vehicles step (`pedals` ->
 `vehicles::stepVehicles`), steps the session after them (`after`: checkpoints, laps, standings, respawns through
 `respawnVehicle`, the result) and keeps the state in the `vehicles::RaceState` world resource (started, racers =
-car entities, grid, session, winner team). A host implements only `vehicles::RaceHost` (put a car on its grid slot,
+car entities, grid, session, winner team). A host supplies static systems in the same binding as `stepVehicles` (put a car on its grid slot,
 seat a player or a bot, the racer's own pedals, ask for a respawn, sync its pose after one, decide its match):
 
 | Host | Cars | Race seats |
 |---|---|---|
-| Metre maps with box colliders (`modules/fps`) | typed map vehicles (`actor.vehicleTypes`), ascending vehicle id | `fps::RaceSeats` in `engine/actor/ActorVehicles.cpp`; starts at setup |
-| Grid maps with heroes (`modules/rts`) | vehicles of rules `driving`, entity order | `Driving::Seats` in `engine/game/Driving.cpp`; starts on the first tick |
+| Metre maps with box colliders (`modules/fps`) | typed map vehicles (`actor.vehicleTypes`), ascending vehicle id | `ActorVehicleSystems` in `engine/actor/ActorVehicles.cpp`; starts at setup |
+| Grid maps with heroes (`modules/rts`) | vehicles of rules `driving`, entity order | `GridVehicleSystems` in `engine/game/Driving.cpp`; starts on the first tick |
 
 Racers cannot get out while the race runs (`VehicleRace::holds`); crash damage to racers follows rules
 `race.crashDamage` (`VehicleRace::crashHurts`). Shared between the hosts as well: the controls -> pedals mapping
 (`mechanics/VehicleDrive.h`: axes for keyboard / gamepad, screen stick "tank" / "steer" for top-down and touch), the
 vehicle step (`vehicles::stepVehicles`), the HUD, the chase camera and the spline roads (`engine/roads`, drawn by both
-clients). Still host-specific: the collision worlds themselves (box colliders vs the map grid: `VehicleHost::sweep`
+clients). Still host-specific: the collision worlds themselves (box colliders vs the map grid: `sweep`
 by design), getting in on foot (seat list requests on metre maps, the driver's door on grid maps: both run inside
 the vehicle system's components) and the car's look (models with rolling / steering wheels are drawn by the grid-map
 view; the metre-map client still draws boxes).

@@ -1,0 +1,11 @@
+{
+  "sha": "6c49eb99eee0b227743882935affcf8ca648f302",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport os,subprocess,re\nroot=Path(os.environ['FOCUSED_LOG_DIR'])\nsha='42516ebad42e9e6f5951d125b13c11a7bbfe4d2b'\ndiff=subprocess.check_output(['git','diff','--name-only',sha,'HEAD','--',':!docs'],text=True).splitlines()\nassert diff==['apps/client/ClientPulseRecovery.h','tests/pulse/recovery.cpp'],diff\nprint('Prebuilt Mac tests at',sha,'differ outside docs only in the client PULSE writer and its standalone test.')\n\ncases={'prisma_sun_shafts_offscreen_fade':48,'field_view_unusable_colors_keep_preset':2}\nfor name,count in cases.items():\n    text=(root/(name+'.log')).read_text()\n    assert re.search(r'^'+str(count)+r' checks, 0 failed$',text,re.M) and 'skipped' not in text.lower(),name\n    assert '[ OK ] '+name+'\\n' in text\n    print(name,count,'checks passed')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/view-regressions-619.log.txt",
+  "sha256": "9a43deb043c85f3a373ab6e9f8131bf7093ef622996c924b1194aed306d2aef5"
+}

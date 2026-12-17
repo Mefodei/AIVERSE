@@ -1,12 +1,12 @@
 // Computer player for the fidelity mechanics (Originals.cpp): learns hero skills, mans empty vehicles,
 // upgrades garrison buildings with their own units. Like the rest of the AI it only submits Commands.
-#include "ComputerPlayer.h"
+#include "ComputerPlayerSystem.h"
 #include <algorithm>
 #include <vector>
 
 namespace aiverse::game {
 
-void ComputerPlayer::originals(Simulation& sim, GameCore& m) {
+void ComputerPlayerSystem::originals(Simulation& sim, GameCore& m) {
     World& w = sim.world();
     const Rules& R = m.rules();
     // hero skills: the ultimate as soon as possible, otherwise the lowest learnable ability

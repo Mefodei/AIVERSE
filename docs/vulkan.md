@@ -176,3 +176,26 @@ GPU-fence-gated geometry suballocation reuse. It does not
 fix other higher-level device recovery paths or change
 Vulkan base-vertex semantics. Not yet validated by fault
 injection on a real driver.
+
+## Vulkan compute access to geometry (#643)
+
+A Vulkan allocation with storage usage can back more than one API
+role. Choose the binding by its declared buffer type and shader access.
+
+* `setComputeBuffer` admits Storage and, for BufferPushConstants or
+  StorageUniforms, Indirect. Passing a dedicated Vertex or Index buffer
+  invalidates the encoder. End it before starting a fresh dispatch.
+* `bindComputeGeometryRead` admits eligible immutable Vertex, Index and
+  Storage buffers to trusted readonly shader inputs. Check the return
+  value and abort the pass on refusal. The shader declaration enforces
+  read-only access. The API does not reflect arbitrary shader code.
+* Both paths check the actual storage range and revalidate the handle
+  before submission. The allocation retains its original raster usage.
+  A pooled Storage page may still be a writable compute output.
+
+Both LumaWeave gathers use geometry reads for slots 0 and 1. RtDeform
+uses slot 2 for a storage-backed source. Its device-address path is
+unchanged. Metal and GLES use their own native bindings for these inputs.
+WebGPU uses the declared WGSL binding access. This Vulkan change leaves
+those backends untouched. See `rt_deform_visibility_vulkan` and
+`lumaweave_hybrid_ao_gpu_layout` for rejected and accepted paths.

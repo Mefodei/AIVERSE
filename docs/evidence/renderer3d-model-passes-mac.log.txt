@@ -1,0 +1,74 @@
+Native base 1a28b0babf96cd2bbbbb8b1bae7525db6de5bfbd candidate e2a1191a0d6281d471f80e7a0c3d9747ee6dcb7f
+Verified aiverse_runtime engine/render/Renderer3DSubmission.cpp
+Verified aiverse_runtime engine/render/Renderer3DModels.cpp
+Verified aiverse_runtime engine/render/Renderer3DModelShadows.cpp
+Verified aiverse_runtime engine/render/Renderer3DModelQueue.cpp
+Verified aiverse_runtime engine/render/Renderer3DModelBatches.cpp
+Verified aiverse_runtime engine/render/Renderer3DModelReplay.cpp
+Verified aiverse_runtime engine/render/Renderer3DModelPass.cpp
+Verified aiverse_runtime engine/render/Renderer3DModelGpu.cpp
+Verified aiverse_selection_window_metal tests/render/selection_window_metal.cpp
+Verified linked aiverse_selection_window_metal 63de438709c5268fc9bf9a4d47fe18e039f432f7a7fa5b252dfd1fdaada643c1
+Verified linked aiverse_selection_outline_metal aa9fd449955d0d65be6d3c3940397029a98cc7837144cda772f3f8800aacafc0
+Verified linked aiverse_additive_blend_frame ac35554215dc5fb26518a9528a4ad0d4b204bb8546165279468fd6a7dc6707e6
+Verified linked aiverse_sun_vsm_renderer_casters_metal 3a3f5a278528b3f3a2d5f45a07092190e14df3c4c046e38fdb8d50370f97d3f0
+Verified linked aiverse_markup_opaque_metal fc1f93353e5648eeb2416905981b73df0462958ba0b5df12678ac7f3fa8efc1a
+Verified linked aiverse_deferred_loading_tests d11ee7120030a87e17c342bc086411a84b30314c0cb05087176fbe6145ac4090
+Verified linked aiverse_rt_deform_visibility_caster_test 101dc4fe1c174d82d3c7faa05b7712f8bed3e0146702a47e8615ed55194ba35c
+Verified aiverse_tests engine/render/Renderer3DSubmission.cpp
+Verified aiverse_tests engine/render/Renderer3DModels.cpp
+Verified aiverse_tests engine/render/Renderer3DModelShadows.cpp
+Verified aiverse_tests engine/render/Renderer3DModelQueue.cpp
+Verified aiverse_tests engine/render/Renderer3DModelBatches.cpp
+Verified aiverse_tests engine/render/Renderer3DModelReplay.cpp
+Verified aiverse_tests engine/render/Renderer3DModelPass.cpp
+Verified aiverse_tests engine/render/Renderer3DModelGpu.cpp
+Verified linked aiverse_tests 90a2a55d68f99907e0d8f7d82518d56506ca3759178dec419f65b22d3219940d
+Validated all implementation regions in the original 8060 lines, including unchanged methods, packers, shader setup, certificates, and STRATA request layout. Public Renderer3D.h unchanged.
+aiverse_runtime CMake generated each of seven model source inputs once
+aiverse_tests CMake generated each of seven model source inputs once
+before Metal RGBA8 96x96: 6 frames, 400 edge pixels, depth unchanged, occlusion and repeat OK
+before Metal RGBA16F 128x128: 6 frames, 528 edge pixels, depth unchanged, occlusion and repeat OK
+before Metal moving skinned pixels 28819
+before Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278
+after Metal RGBA8 96x96: 6 frames, 400 edge pixels, depth unchanged, occlusion and repeat OK
+after Metal RGBA16F 128x128: 6 frames, 528 edge pixels, depth unchanged, occlusion and repeat OK
+after Metal moving skinned pixels 28819
+after Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278
+persistent Metal moving skinned pixels 28819
+persistent Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278
+Byte-matched .raw 1622016 cd1b2390b357e08efec0dc4a14cbceca5ad00f495b73ea676213da674e44d3db
+Byte-matched 0.png 2458493 f4992c5f65a40c6d5ae3337d0284afcb236fa0a4123f7ade06ad6d03a0a42003
+Byte-matched 1.png 2458493 00796f2964e4b2e77bc0448249723a7f7436bc479e628c0045bb6bcb6d00720c
+Byte-matched 2.png 2458493 3bd40a1ee2f65798d8310a1c18094cc90a44a46b04ebf588bd76f4ce1ff8d65d
+Byte-matched 3.png 2458493 9a2db204c8ef46f052ee89d3bb191811172581cb6be386f591ca913adc39473d
+Byte-matched .velocity 4915200 8697f0d5e671c6b8adb5387d6a46e24300c85d0787798ff83b8d3db7089e620d
+[ OK ] model_shadow_batches_preserve_visible_geometry
+24 checks, 0 failed
+[ OK ] model_shadow_batches_material_overrides
+8 checks, 0 failed
+[ OK ] model_material_additive_policy
+7 checks, 0 failed
+[ OK ] view_entity_parent_frames
+128 checks, 0 failed
+[ OK ] structure_upgrade_appearance_projects_only_active_production
+6 checks, 0 failed
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+compute_twin_catalog: OK, 249 algorithms (62 bit-exact, 59 tolerance/conservative, 128 exempt), 40 support headers
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+ 1/11 Test  #1: selection_window_metal ...........   Passed    0.76 sec
+ 2/11 Test  #2: selection_outline_metal ..........   Passed    0.37 sec
+ 3/11 Test  #3: additive_blend_frame .............   Passed    6.48 sec
+ 4/11 Test  #4: sun_vsm_renderer_casters_metal ...   Passed  147.73 sec
+ 5/11 Test  #5: rt_deform_visibility_caster ......   Passed    2.44 sec
+ 6/11 Test  #6: markup_opaque_metal ..............   Passed    5.44 sec
+ 7/11 Test  #7: aiverse_deferred_loading_tests ...   Passed    9.55 sec
+ 8/11 Test  #8: rt_scene_contract ................   Passed    1.67 sec
+ 9/11 Test  #9: lumaweave_hybrid_ao_gpu_layout ...   Passed    2.16 sec
+10/11 Test #10: model_batching_policy ............   Passed    0.97 sec
+11/11 Test #11: gpu_icb_material_contract ........   Passed    0.32 sec
+100% tests passed, 0 tests failed out of 11
+Total Test time (real) = 178.52 sec

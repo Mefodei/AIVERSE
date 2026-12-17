@@ -1,0 +1,11 @@
+{
+  "sha": "7af636dd08a0ad5e0d639df2274799c8329a2b12",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport tempfile,subprocess\nwith tempfile.TemporaryDirectory() as work:\n    root=Path(work)\n    old=root/'NativeAbi.h'\n    old.write_bytes(subprocess.check_output(['git','show','cec3f65ba501b99f70aa7642b6494677e40be8cb:engine/game/NativeAbi.h']))\n    assert 'kNativeModuleAbi = 1;' in old.read_text()\n    module=root/'module.cpp'\n    module.write_text(\"\"\"#include <NativeAbi.h>\nnamespace aiverse::game {\nstruct Probe final : NativeModule {\n  void setup(GameCore&, Simulation&, NativeState&, const Json&) const override {}\n};\nstd::unique_ptr<NativeModule> makeProbe(){return std::make_unique<Probe>();}\nAIVERSE_NATIVE_MODULE_EXPORT(probe, 1, makeProbe)\n}\n\"\"\")\n    test=root/'test.cpp'\n    test.write_text(\"\"\"#include \"engine/game/NativeHotReload.h\"\n#include \"engine/game/NativeAbi.h\"\n#include <iostream>\n#include <chrono>\nint main(int argc,char** argv){\n using namespace aiverse::game;\n static_assert(kNativeModuleAbi==2);\n if(argc!=3)return 1;\n std::string why;\n using Clock=std::chrono::steady_clock;\n auto start=Clock::now();\n if(loadNativeCode(argv[1],\"probe\",&why)||why!=\"native module ABI version differs\")return 2;\n auto second=Clock::now();\n auto loaded=loadNativeCode(argv[2],\"probe\",&why);\n auto end=Clock::now();\n if(!loaded||!loaded->instance||loaded->id!=\"probe\"||loaded->version!=1)return 3;\n using Ms=std::chrono::duration<double,std::milli>;\n std::cout<<\"Mac loader rejected ABI 1 in \"<<Ms(second-start).count()<<\" ms and instantiated ABI 2 in \"<<Ms(end-second).count()<<\" ms\"<<std::endl;\n}\n\"\"\")\n    flags=['clang++','-std=c++20','-O2','-I.']\n    for version in (1,2):\n        inc=['-I'+work] if version==1 else []\n        subprocess.run(flags+inc+['-Iengine/game','-dynamiclib',module,'-o',root/f'v{version}.dylib'],check=True)\n    subprocess.run(flags+[test,'engine/game/NativeHotReload.cpp','engine/pack/Sha256.cpp','-Wl,-dead_strip','-o',root/'test'],check=True)\n    subprocess.run([root/'test',root/'v1.dylib',root/'v2.dylib'],check=True)"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/native-abi-mac-621-50.log.txt",
+  "sha256": "71bc55f3c098b3fe370380c7dad03ae4978eb5d125f20319e48aa72bb4f03839"
+}

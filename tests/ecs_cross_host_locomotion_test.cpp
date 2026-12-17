@@ -1,4 +1,5 @@
 // Common ECS locomotion policy in unrelated shooter and strategy hosts.
+#include "tests/RuntimeAccess.h"
 #include <engine/mechanics/EcsLocomotionSystems.h>
 #include <cstdint>
 #include <iostream>
@@ -12,11 +13,11 @@ struct ShooterTag {};
 struct StrategyTag {};
 
 template<class Tag>
-class Host final:public GameModule {
+class Host final {
 public:
     Entity mover=kNullEntity;
-    std::string name()const override{return "ecs-shared-locomotion";}
-    void setup(Simulation& sim,const Json&,const Json&)override {
+    std::string name()const{return "ecs-shared-locomotion";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         auto& world=sim.world();
         mover=world.create();
         world.add<Tag>(mover);
@@ -30,8 +31,8 @@ public:
         world.add<lg::LocomotionOutputComponent>(mover);
         lg::addLocomotionPolicySystem(sim,"shared-character-motion");
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation& sim,Hasher& hash)override {
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation& sim,Hasher& hash) {
         const auto& world=sim.world();
         const auto* s=world.tryGetConst<lg::LocomotionStateComponent>(mover);
         const auto* i=world.tryGetConst<lg::LocomotionInputComponent>(mover);
@@ -45,7 +46,7 @@ public:
         hash.i64(q16(o->value.velocity.x));hash.i64(q16(o->value.velocity.y));
         hash.u32(o->tick);hash.u32(o->accepted?1:0);
     }
-    int result(Simulation&)override{return 0;}
+    int result(Simulation&){return 0;}
 };
 template<class Tag>
 uint64_t exercise(bool cow) {
@@ -53,6 +54,7 @@ uint64_t exercise(bool cow) {
     auto* host=module.get();
     Simulation sim(SimConfig{41,20,0,true},std::move(module));
     sim.setup(Json::object(),Json::object());
+    aiverse::runtime_test::traceAccess(sim);
     if(cow)sim.world().enableCowSnapshots(true);
     SimSnapshot initial;sim.saveState(initial);
     auto run=[&]() {
@@ -75,6 +77,7 @@ uint64_t exercise(bool cow) {
         require(input!=nullptr,"input component missing");
         input->value.grounded=false; // collision owner reported airborne
         sim.step();sim.step();
+        aiverse::runtime_test::checkAccess(sim, {"shared-character-motion"});
         const auto& world=sim.world();
         const auto* state=world.tryGetConst<lg::LocomotionStateComponent>(host->mover);
         const auto* output=world.tryGetConst<lg::LocomotionOutputComponent>(host->mover);

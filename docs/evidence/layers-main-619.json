@@ -1,0 +1,11 @@
+{
+  "sha": "f19dbf3ac8e7f014818e4bf5abb1ebfeeb09d941",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\npython3 tools/layers/check_layers.py\nclang++ -std=c++20 -Wall -Wextra -Werror -I. -fsyntax-only -x c++ - <<'CPP'\n#include \"engine/compute/GpuReal.h\"\n#include \"engine/spatial/GpuFixedPoint.h\"\n#include \"engine/spatial/GpuCubeSphere.h\"\nCPP\necho \"Compute and forwarding headers compiled\"\npython3 tools/genre/check_engine_genre_free.py\npython3 - <<'PY'\nfrom pathlib import Path\nimport tempfile,subprocess,sys\nwith tempfile.TemporaryDirectory() as t:\n p=Path(t)\n for d in ['engine','tools/genre','libraries/include','libraries/adapters']:(p/d).mkdir(parents=True,exist_ok=True)\n (p/'tools/genre/engine_genre_debt.json').write_text('{}')\n def check(source,code,expected):\n  (p/'engine/example.h').write_text(source)\n  r=subprocess.run([sys.executable,'tools/genre/check_engine_genre_free.py',t],capture_output=True,text=True)\n  assert r.returncode==code and expected in r.stdout\n check('int movement;',0,'0 files with debt')\n check('int genreX;',1,'new ident')\n check('// Warcraft',1,'new game')\n print('Genre checker accepted the neutral fixture and rejected both new violations')\nPY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/layers-main-619.log.txt",
+  "sha256": "c3cda3d6aaa76e7bba8b6f0f3b6e1d28907206b72e66d62200a5275956f3ce7a"
+}

@@ -1,0 +1,26 @@
+Native base 1a28b0babf96cd2bbbbb8b1bae7525db6de5bfbd candidate f73c53c3db8b47c564cfa1c1e56bd959ee77d0c0
+Verified aiverse_game_view GamePlanetView.cpp
+Verified aiverse_game_view GameView.cpp
+Verified aiverse_game_view GameLights.cpp
+Verified aiverse_game_view GameAnimate.cpp
+Verified aiverse_game_view GameOverlays.cpp
+Verified aiverse_game_view GameOverlaysDraw.cpp
+Verified aiverse_game_view GameTerrain.cpp
+Verified aiverse_game_view GameGroundFx.cpp
+Verified aiverse_game_view GamePlanetGroundFx.cpp
+Verified aiverse_scene_history_test scene_history.cpp
+Linked aiverse_scene_history_test 60a600d387a2c8d989397c926bf2d176aa68eaadf4c9fbb341b9662ba672a69b
+Verified aiverse_scene_history_test production.cpp
+PASS 6 assertions from tests/tests_world.cpp structure_upgrade_appearance_projects_only_active_production
+scene_history: native, preview, duplicate, generation, simulation isolation and snapshot checks passed
+scene_objects 8192 rows x 64 refills, 9 pairs, median us vector=82201 components=134816
+scene_history 8192 entities x 64 ticks, 9 pairs, median us map=64348 pool=29723
+scene_history: generation, expiry, pose, deep/COW rollback and archive parity passed
+Native base 1a28b0babf96cd2bbbbb8b1bae7525db6de5bfbd candidate f73c53c3db8b47c564cfa1c1e56bd959ee77d0c0
+scene_objects 8192 rows x 64 refills, 9 pairs, median us vector=9432 components=11002
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+compute_twin_catalog: OK, 249 algorithms (62 bit-exact, 59 tolerance/conservative, 128 exempt), 40 support headers
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}

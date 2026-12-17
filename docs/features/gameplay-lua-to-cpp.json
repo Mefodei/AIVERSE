@@ -97,7 +97,9 @@
     "tests/lua_port_parity_test.cpp",
     "tests/order_upgrade_mcp.py",
     "tools/agent_bridge/lua_policy.py",
-    "tools/genres/create_samples.py"
+    "tools/genres/create_samples.py",
+    "docs/agent-handoffs/ecs-only-migration-e4-4-5.md",
+    "docs/agent-handoffs/native-lua-api-v2-arrays.md"
   ],
   "traits": {
     "editable": false,
@@ -124,11 +126,13 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "GameCore::unitsOf/orderUnits/declareVictory/setVar/addBuff/transformUnit/setUnitOwner/postMessage; NativeModule::scriptCommand; scriptArgIndex. 5.0 layer review. GameCore.h uses engine/nav/MapGrid.h. Native.h imports NativeState and NativeStore from engine/sim/NativeState.h with the original fields and namespace.",
+      "note": "NativeModule ABI v2, live replacement respects tick access. GameCore::unitsOf/orderUnits/declareVictory/setVar/addBuff/transformUnit/setUnitOwner/postMessage; NativeModule::scriptCommand; scriptArgIndex. 5.0 layer review. GameCore.h uses engine/nav/MapGrid.h. Native.h imports NativeState and NativeStore from engine/sim/NativeState.h with the original fields and namespace. E8 removes the local registerBotSlot and botSlots cache from GameCore. No ported module used these methods. The parity driver now pairs bot sidecars with the destination simulation. Native command routing, MCP, Studio and recipe bindings are unchanged. E4.4 review. GameCore::aiConfig was retired. A controller installer publishes typed settings into World. GameCore::aiKind keeps the match registration stable. The 11-port driver asserts that NativeStore is absent.",
       "evidence": [
         "engine/game/GameCore.h",
         "engine/game/Native.h",
-        "engine/game/Script.h"
+        "engine/game/Script.h",
+        "docs/agent-handoffs/ecs-only-migration-e8.md",
+        "tests/lua_port_parity_test.cpp"
       ]
     },
     "skill": {
@@ -159,7 +163,8 @@
       "status": "pass",
       "note": "NativeState saved/hashed by the engine; parity test restores a mid-match save into a fresh simulation and compares checksums tick by tick for all 11 projects x 3 seeds.",
       "evidence": [
-        "docs/evidence/lua2cpp-mac-783cc5f72.json"
+        "docs/evidence/lua2cpp-mac-783cc5f72.json",
+        "docs/evidence/ecs-e8-native-port-parity-mac.json"
       ]
     },
     "graphs": {
@@ -192,7 +197,8 @@
       "status": "pass",
       "note": "tests/lua_port_parity_test.cpp runs all projects headless with bots and scripted commands.",
       "evidence": [
-        "docs/evidence/lua2cpp-mac-783cc5f72.json"
+        "docs/evidence/lua2cpp-mac-783cc5f72.json",
+        "docs/evidence/ecs-e8-native-port-parity-mac.json"
       ]
     },
     "examples": {
@@ -204,15 +210,23 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac: 33/33 outcomes equal to the Lua baseline, restore checks, native-command load error; aiverse_tests script (401 checks) and lua (221 checks) 0 failed; lua_lab/triggerlab checksums unchanged; ctest 4/4 (MCP fixtures, ecs_native_rts_integration_test); policy tests.",
+      "note": "E5.3 wave entities change the unit identifiers in the digest. The Lua source at 601497adf is the independent reference for the refreshed six rows. Earlier port checks. Mac: 33/33 outcomes equal to the Lua baseline, restore checks, native-command load error; aiverse_tests script (401 checks) and lua (221 checks) 0 failed; lua_lab/triggerlab checksums unchanged; ctest 4/4 (MCP fixtures, ecs_native_rts_integration_test); policy tests. E8 reran the deterministic Mac native parity executable on 11 projects and three seeds. All 33 current post-E1.1 C++ reference rows and fresh-world per-tick restores passed. Other suites above are historical. E4.4 and E4.5 focused Mac arm64 rerun at 59baff53cd covers typed controllers, v19/v20, 33 outcomes and eight cross-load pairs. Structured v4 and v8 module checks and the combined E4 focused rerun at fbe5d12ecd.",
       "evidence": [
-        "docs/evidence/lua2cpp-mac-783cc5f72.json"
+        "docs/evidence/lua2cpp-mac-783cc5f72.json",
+        "docs/evidence/ecs-e8-native-port-parity-mac.json",
+        "docs/evidence/ecs-e44-e45-combined-mac.json",
+        "docs/agent-handoffs/ecs-only-migration-e4-4-5.md",
+        "docs/evidence/ecs-e45-structured-mac.json",
+        "docs/agent-handoffs/native-lua-api-v2-arrays.md",
+        "docs/evidence/release50-original-lua-parity.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Stage handoff committed.",
       "evidence": [
+        "docs/agent-handoffs/native-lua-api-v2-arrays.md",
+        "docs/agent-handoffs/ecs-only-migration-e4-4-5.md",
         "docs/agent-handoffs/gameplay-lua-to-cpp-stage1.md"
       ]
     },
@@ -239,6 +253,7 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/lua2cpp-mac-783cc5f72.json"
+    "docs/evidence/original-native-parity-643.json",
+    "docs/evidence/native-lockstep-render-50.json"
   ]
 }

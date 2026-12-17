@@ -22,7 +22,7 @@ namespace aiverse { class Simulation; class Hasher; class Archive; struct Comman
 
 namespace aiverse::game {
 
-class GameHost;
+class GameCore;
 
 enum class CommerceOp : uint8_t { None, Rent, Leave, Buy, Sell, Open, Close, Borrow, Repay, Hire, Fire, Manager, Purchase, Stash, Unstash, StashWeapons, TakeWeapons };
 // value: business index for Open, whole currency units for Borrow / Repay, offer index for Purchase, currency units for Stash / Unstash
@@ -109,23 +109,23 @@ struct CommerceStore {
 
 // Commerce as ECS (E3.3): the rules are the CommerceRules resource (present only with rules "commerce"), the state
 // the CommerceStore resource; everything else is a free function. Functions that pay money, spawn cars or ask the
-// hero / arsenal take the GameHost (until those leave GameCore too).
+// hero / arsenal take GameCore directly.
 CommerceRules parseCommerce(const Json& j, const std::vector<std::string>& resourceIds, uint32_t tickRate,
                             const std::vector<std::string>& typeIds = {});   // throws readable errors
-void setupCommerce(Simulation& sim, GameHost& m, const Json& rulesJson, const Json& map);
+void setupCommerce(Simulation& sim, GameCore& m, const Json& rulesJson, const Json& map);
 const CommerceRules* commerceRules(const World& w);              // null: the game has no commerce
 CommerceStore* commerceStore(Simulation& sim);                   // null: the game has no commerce
 const CommerceStore* commerceStore(const World& w);
-bool commerceCommand(Simulation& sim, GameHost& m, const Command& cmd);   // true: kCmdCommerce handled
-void tickCommerce(Simulation& sim, GameHost& m);
+bool commerceCommand(Simulation& sim, GameCore& m, const Command& cmd);   // true: kCmdCommerce handled
+void tickCommerce(Simulation& sim, GameCore& m);
 void hashCommerce(Simulation& sim, Hasher& h);
 void ioCommerce(Simulation& sim, Archive& a);
 
 // The same checks the command runs. nullptr: allowed; otherwise a short reason ("too far", "not enough money"...).
-const char* commerceRefusal(Simulation& sim, GameHost& m, uint8_t player, CommerceOp op, int premise, int64_t value);
-bool commerceAct(Simulation& sim, GameHost& m, uint8_t player, CommerceOp op, int premise, int64_t value);   // simulation code only
+const char* commerceRefusal(Simulation& sim, GameCore& m, uint8_t player, CommerceOp op, int premise, int64_t value);
+bool commerceAct(Simulation& sim, GameCore& m, uint8_t player, CommerceOp op, int premise, int64_t value);   // simulation code only
 // A fine (caught by the police, a hospital bill): taken from the pocket, what is missing becomes bank debt.
-void commerceFine(Simulation& sim, GameHost& m, uint8_t player, Real amount);   // simulation code only
+void commerceFine(Simulation& sim, GameCore& m, uint8_t player, Real amount);   // simulation code only
 Real commerceCash(Simulation& sim, uint8_t player);
 // Accounts and seats. bind: the account `id` (created when new) takes the slot: the money in its wallet becomes
 // the slot's stock. false: the id is 0, the slot does not exist, or that account sits in another slot. unbind:
@@ -134,7 +134,7 @@ Real commerceCash(Simulation& sim, uint8_t player);
 // them as far as they reach. Simulation code only (a server, a script).
 bool commerceBind(Simulation& sim, uint8_t slot, uint64_t id);
 void commerceUnbind(Simulation& sim, uint8_t slot);
-bool commerceSellOut(Simulation& sim, GameHost& m, uint64_t id);
+bool commerceSellOut(Simulation& sim, GameCore& m, uint64_t id);
 const CommerceAccount* commerceAccount(Simulation& sim, uint8_t player);     // the record bound to the slot, or null
 const CommerceAccount* commerceAccountById(Simulation& sim, uint64_t id);
 // The account as data a server keeps between runs (money, debt, the premises it owns or rents with their
@@ -150,7 +150,7 @@ int commerceOffer(const World& w, const std::string& id);
 // A walk-in customer pays the ticket of the business in these premises (the crowd near the player). What real
 // customers paid during a day is taken off the day's statistical income, so both add up to the same total;
 // a busy day can exceed it by half. false: no business there, or the day's cap is reached.
-bool commerceVisit(Simulation& sim, GameHost& m, int premise);
+bool commerceVisit(Simulation& sim, GameCore& m, int premise);
 Real commerceExpectedToday(const World& w, const Premise& p);   // income before costs with today's staff and supervision
 uint32_t commerceDay(const Simulation& sim);                      // days since the start, 0-based
 

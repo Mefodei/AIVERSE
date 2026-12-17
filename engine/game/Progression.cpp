@@ -39,17 +39,17 @@ const ProgressionConfig kNoProgression{};
 const ProgressionConfig& rulesOf(const World& w) { const ProgressionConfig* r = progressionConfig(w); return r ? *r : kNoProgression; }
 } // namespace
 static lg::BattleDeck deckFor(const ProgressionConfig& PC, const Json& map, uint8_t player);
-static void registerUnit(Simulation& sim, GameHost& m, ProgressionStore& st, Entity e, uint8_t player, int slot, uint8_t bearer);
-static void adoptHeroes(Simulation& sim, GameHost& m, ProgressionStore& st);
-static lg::PerkHooks hooks(Simulation& sim, GameHost& m);
-static void dispatch(Simulation& sim, GameHost& m, uint8_t player, const std::vector<lg::PerkEvent>& ev);
-static void maxHpBefore(Simulation& sim, GameHost& m, uint8_t player, std::vector<std::pair<Entity, Real>>& out);
-static void maxHpAfter(Simulation& sim, GameHost& m, const std::vector<std::pair<Entity, Real>>& before);
-static void collectDeaths(Simulation& sim, GameHost& m, ProgressionStore& st, std::vector<int64_t>& alliesDied);
-static void stepPickups(Simulation& sim, GameHost& m, ProgressionStore& st);
-static void stepSummons(Simulation& sim, GameHost& m, ProgressionStore& st, const std::vector<int64_t>& alliesDied);
-static void stepUnits(Simulation& sim, GameHost& m, ProgressionStore& st);
-static void openReady(Simulation& sim, GameHost& m, ProgressionStore& st);
+static void registerUnit(Simulation& sim, GameCore& m, ProgressionStore& st, Entity e, uint8_t player, int slot, uint8_t bearer);
+static void adoptHeroes(Simulation& sim, GameCore& m, ProgressionStore& st);
+static lg::PerkHooks hooks(Simulation& sim, GameCore& m);
+static void dispatch(Simulation& sim, GameCore& m, uint8_t player, const std::vector<lg::PerkEvent>& ev);
+static void maxHpBefore(Simulation& sim, GameCore& m, uint8_t player, std::vector<std::pair<Entity, Real>>& out);
+static void maxHpAfter(Simulation& sim, GameCore& m, const std::vector<std::pair<Entity, Real>>& before);
+static void collectDeaths(Simulation& sim, GameCore& m, ProgressionStore& st, std::vector<int64_t>& alliesDied);
+static void stepPickups(Simulation& sim, GameCore& m, ProgressionStore& st);
+static void stepSummons(Simulation& sim, GameCore& m, ProgressionStore& st, const std::vector<int64_t>& alliesDied);
+static void stepUnits(Simulation& sim, GameCore& m, ProgressionStore& st);
+static void openReady(Simulation& sim, GameCore& m, ProgressionStore& st);
 
 const ProgressionConfig* progressionConfig(const World& w) { return w.resourceConst<ProgressionConfig>(); }
 const ProgressionRules* progressionRules(const World& w) { const ProgressionConfig* c = progressionConfig(w); return c ? c->rules.get() : nullptr; }
@@ -90,7 +90,7 @@ static lg::BattleDeck deckFor(const ProgressionConfig& PC, const Json& map, uint
     return d;
 }
 
-void setupProgression(Simulation& sim, GameHost& m, const Json& map) {
+void setupProgression(Simulation& sim, GameCore& m, const Json& map) {
     World& w = sim.world();
     ProgressionConfig PC;
     PC.rules = m.rules().progression;
@@ -145,7 +145,7 @@ void setupProgression(Simulation& sim, GameHost& m, const Json& map) {
 
 // ================================================================= unit table
 
-static void registerUnit(Simulation& sim, GameHost& m, ProgressionStore& st, Entity e, uint8_t player, int slot, uint8_t bearer) {
+static void registerUnit(Simulation& sim, GameCore& m, ProgressionStore& st, Entity e, uint8_t player, int slot, uint8_t bearer) {
     (void)st;
     World& w = sim.world();
     if (w.has<ProgUnit>(e)) return;
@@ -168,7 +168,7 @@ Entity progressionHeroOf(Simulation& sim, uint8_t player) {
     return kNullEntity;
 }
 
-static void adoptHeroes(Simulation& sim, GameHost& m, ProgressionStore& st) {
+static void adoptHeroes(Simulation& sim, GameCore& m, ProgressionStore& st) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     World& w = sim.world();
     // removed entities took their ProgUnit with them (ECS-only E2.3)
@@ -188,7 +188,7 @@ static void adoptHeroes(Simulation& sim, GameHost& m, ProgressionStore& st) {
     }
 }
 
-Entity progressionSpawnSlot(Simulation& sim, GameHost& m, uint8_t player, int slot, Vec3 at, bool nearHero) {
+Entity progressionSpawnSlot(Simulation& sim, GameCore& m, uint8_t player, int slot, Vec3 at, bool nearHero) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     ProgressionStore* st = progressionStore(sim);
     const lg::PlayerProgress* p = st ? lg::progressOf(st->perks, player) : nullptr;
@@ -209,13 +209,13 @@ Entity progressionSpawnSlot(Simulation& sim, GameHost& m, uint8_t player, int sl
 
 // ================================================================= events
 
-static lg::PerkHooks hooks(Simulation& sim, GameHost& m) {
+static lg::PerkHooks hooks(Simulation& sim, GameCore& m) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     lg::PerkHooks h;
-    ScriptHooks* se = m.scripts();
+    ScriptEngine* se = m.scripts();
     if (!se || !se->hasFunction("progression_can_offer")) return h;
     const ProgressionRules* R = PC.rules.get();
-    GameHost* hm = &m;
+    GameCore* hm = &m;
     Simulation* s = &sim;
     h.weight = [R, hm, s, se](int64_t player, const lg::OfferItem& item, int64_t weight) -> int64_t {
         std::string arg;
@@ -234,7 +234,7 @@ static lg::PerkHooks hooks(Simulation& sim, GameHost& m) {
     return h;
 }
 
-static void dispatch(Simulation& sim, GameHost& m, uint8_t player, const std::vector<lg::PerkEvent>& ev) {
+static void dispatch(Simulation& sim, GameCore& m, uint8_t player, const std::vector<lg::PerkEvent>& ev) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     World& w = sim.world();
     ProgressionStore& st = *progressionStore(sim);
@@ -289,12 +289,12 @@ static void dispatch(Simulation& sim, GameHost& m, uint8_t player, const std::ve
 }
 
 // Max health follows perks: growth keeps the health fraction, shrink clamps (library rescaleHealth).
-static void maxHpBefore(Simulation& sim, GameHost& m, uint8_t player, std::vector<std::pair<Entity, Real>>& out) {
+static void maxHpBefore(Simulation& sim, GameCore& m, uint8_t player, std::vector<std::pair<Entity, Real>>& out) {
     World& w = sim.world();
     for (Entity e : entitiesByPacked<ProgUnit>(w))
         if (w.tryGetConst<ProgUnit>(e)->player == player && w.has<Unit>(e)) out.push_back({e, m.stat(sim, e, Stat::MaxHp)});
 }
-static void maxHpAfter(Simulation& sim, GameHost& m, const std::vector<std::pair<Entity, Real>>& before) {
+static void maxHpAfter(Simulation& sim, GameCore& m, const std::vector<std::pair<Entity, Real>>& before) {
     World& w = sim.world();
     for (auto& [e, oldMax] : before) {
         if (!w.alive(e)) continue;
@@ -309,7 +309,7 @@ static void maxHpAfter(Simulation& sim, GameHost& m, const std::vector<std::pair
 
 // ================================================================= actions
 
-bool progressionGrantXp(Simulation& sim, GameHost& m, uint8_t player, int64_t amount, bool pickup) {
+bool progressionGrantXp(Simulation& sim, GameCore& m, uint8_t player, int64_t amount, bool pickup) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     ProgressionStore* st = progressionStore(sim);
     if (!st) return false;
@@ -319,7 +319,7 @@ bool progressionGrantXp(Simulation& sim, GameHost& m, uint8_t player, int64_t am
     return true;
 }
 
-bool progressionGrantPerk(Simulation& sim, GameHost& m, uint8_t player, int64_t perk, int slot) {
+bool progressionGrantPerk(Simulation& sim, GameCore& m, uint8_t player, int64_t perk, int slot) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     ProgressionStore* st = progressionStore(sim);
     if (!st) return false;
@@ -332,7 +332,7 @@ bool progressionGrantPerk(Simulation& sim, GameHost& m, uint8_t player, int64_t 
     return true;
 }
 
-bool progressionChoose(Simulation& sim, GameHost& m, uint8_t player, uint32_t revision, int index) {
+bool progressionChoose(Simulation& sim, GameCore& m, uint8_t player, uint32_t revision, int index) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     ProgressionStore* st = progressionStore(sim);
     if (!st || index < 0) return false;
@@ -345,7 +345,7 @@ bool progressionChoose(Simulation& sim, GameHost& m, uint8_t player, uint32_t re
     return true;
 }
 
-bool progressionReroll(Simulation& sim, GameHost& m, uint8_t player, uint32_t revision) {
+bool progressionReroll(Simulation& sim, GameCore& m, uint8_t player, uint32_t revision) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     ProgressionStore* st = progressionStore(sim);
     if (!st) return false;
@@ -355,7 +355,7 @@ bool progressionReroll(Simulation& sim, GameHost& m, uint8_t player, uint32_t re
     return true;
 }
 
-bool progressionOpen(Simulation& sim, GameHost& m, uint8_t player) {
+bool progressionOpen(Simulation& sim, GameCore& m, uint8_t player) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     ProgressionStore* st = progressionStore(sim);
     if (!st) return false;
@@ -373,7 +373,7 @@ bool progressionClose(Simulation& sim, uint8_t player) {
     return true;
 }
 
-bool progressionCommand(Simulation& sim, GameHost& m, const Command& cmd) {
+bool progressionCommand(Simulation& sim, GameCore& m, const Command& cmd) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     if (cmd.type != kCmdProgression) return false;
     if (!progressionConfig(sim.world()) || !progressionStore(sim)) return true;
@@ -390,7 +390,7 @@ bool progressionCommand(Simulation& sim, GameHost& m, const Command& cmd) {
     return true;
 }
 
-bool progressionBotCommand(Simulation& sim, GameHost& m, uint8_t player, Command& out) {
+bool progressionBotCommand(Simulation& sim, GameCore& m, uint8_t player, Command& out) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     const ProgressionStore* st = progressionStore(sim);
     const lg::PlayerProgress* p = st ? lg::progressOf(st->perks, player) : nullptr;
@@ -415,7 +415,7 @@ bool progressionBotCommand(Simulation& sim, GameHost& m, uint8_t player, Command
 
 // ================================================================= the system
 
-static void collectDeaths(Simulation& sim, GameHost& m, ProgressionStore& st, std::vector<int64_t>& alliesDied) {
+static void collectDeaths(Simulation& sim, GameCore& m, ProgressionStore& st, std::vector<int64_t>& alliesDied) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     World& w = sim.world();
     const Rules& rules = m.rules();
@@ -438,7 +438,7 @@ static void collectDeaths(Simulation& sim, GameHost& m, ProgressionStore& st, st
     for (auto& [p, xp] : direct) progressionGrantXp(sim, m, p, xp, false);
 }
 
-static void stepPickups(Simulation& sim, GameHost& m, ProgressionStore& st) {
+static void stepPickups(Simulation& sim, GameCore& m, ProgressionStore& st) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     World& w = sim.world();
     lg::PickupInput in;
@@ -477,7 +477,7 @@ static void stepPickups(Simulation& sim, GameHost& m, ProgressionStore& st) {
     for (auto& [player, xp] : rep->collected) progressionGrantXp(sim, m, uint8_t(player), xp, true);
 }
 
-static void stepSummons(Simulation& sim, GameHost& m, ProgressionStore& st, const std::vector<int64_t>& alliesDied) {
+static void stepSummons(Simulation& sim, GameCore& m, ProgressionStore& st, const std::vector<int64_t>& alliesDied) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     World& w = sim.world();
     if (PC.points.empty() && st.summons.allies.empty() && !PC.summon.chargeRecharge) return;
@@ -524,7 +524,7 @@ static void stepSummons(Simulation& sim, GameHost& m, ProgressionStore& st, cons
     }
 }
 
-static void stepUnits(Simulation& sim, GameHost& m, ProgressionStore& st) {
+static void stepUnits(Simulation& sim, GameCore& m, ProgressionStore& st) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     World& w = sim.world();
     const Real dt = sim.dt();
@@ -554,7 +554,7 @@ static void stepUnits(Simulation& sim, GameHost& m, ProgressionStore& st) {
     }
 }
 
-bool progressionBotGoal(Simulation& sim, GameHost& m, uint8_t player, Vec3& goal, Real& stand, Real orbRange) {
+bool progressionBotGoal(Simulation& sim, GameCore& m, uint8_t player, Vec3& goal, Real& stand, Real orbRange) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     const ProgressionStore* st = progressionStore(sim);
     const Entity h = progressionHeroOf(sim, player);
@@ -592,7 +592,7 @@ bool progressionBotGoal(Simulation& sim, GameHost& m, uint8_t player, Vec3& goal
     return true;
 }
 
-bool progressionAtCircle(Simulation& sim, GameHost& m, uint8_t player) {
+bool progressionAtCircle(Simulation& sim, GameCore& m, uint8_t player) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     Entity h = progressionHeroOf(sim, player);
     if (!h.valid()) return false;
@@ -606,7 +606,7 @@ bool progressionAtCircle(Simulation& sim, GameHost& m, uint8_t player) {
     return false;
 }
 
-static void openReady(Simulation& sim, GameHost& m, ProgressionStore& st) {
+static void openReady(Simulation& sim, GameCore& m, ProgressionStore& st) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     if (!PC.rules->autoOpen) return;
     std::vector<uint8_t> ready, leave;
@@ -619,7 +619,7 @@ static void openReady(Simulation& sim, GameHost& m, ProgressionStore& st) {
     for (uint8_t p : ready) progressionOpen(sim, m, p);
 }
 
-void tickProgression(Simulation& sim, GameHost& m) {
+void tickProgression(Simulation& sim, GameCore& m) {
     ProgressionStore* st = progressionStore(sim);
     if (!st) return;
     adoptHeroes(sim, m, *st);
@@ -642,7 +642,7 @@ int64_t progressionStatOf(Simulation& sim, Entity e, int64_t stat, int64_t base)
     return lg::evaluateStat(PC.rules->defs, *p, stat, base, pu->slot, pu->bearer);
 }
 
-void progressionModStat(Simulation& sim, const GameHost& m, Entity e, Stat s, Real& value) {
+void progressionModStat(Simulation& sim, const GameCore& m, Entity e, Stat s, Real& value) {
     const ProgressionConfig& PC = rulesOf(sim.world());
     const int64_t id = libStat(s);
     if (!id) return;

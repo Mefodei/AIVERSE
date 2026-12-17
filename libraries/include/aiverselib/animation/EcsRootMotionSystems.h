@@ -90,8 +90,12 @@ RootMotionResultComponent consumeRootMotion(const RootMotionTrack& clip,
 // (Simulation&,Entity,Vec3 desired) and returning RootMotorResult.
 // Persistence: register the components and track resource in GameModule::setup.
 template<class Motor>
-void addRootMotionMotorSystem(Simulation& sim,std::string name,Motor motor) {
-    sim.addSystem(std::move(name),[motor=std::move(motor)](Simulation& s) mutable {
+void addRootMotionMotorSystem(Simulation& sim,SystemAccess motorAccess,Motor motor) {
+    sim.addSystem(SystemAccess::named(motorAccess.name)
+        .read<RootMotionIntentComponent>()
+        .write<RootMotionStateComponent, Transform, RootMotionResultComponent>()
+        .readResource<RootMotionTracksResource>()
+        .include(motorAccess).stage("movement"), [motor=std::move(motor)](Simulation& s) mutable {
         auto& w=s.world();
         auto* states=w.prepareExistingWrite<RootMotionStateComponent>();
         auto* transforms=w.prepareExistingWrite<Transform>();

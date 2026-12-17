@@ -1,0 +1,11 @@
+{
+  "sha": "abc54ac86e034063eb560f7ac88d5df0abdaeee6",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport tempfile,hashlib,time,subprocess\nwith tempfile.TemporaryDirectory() as work:\n    root=Path(work)\n    def build(src,name,*flags):\n        out=root/name\n        subprocess.run(['clang++','-std=c++20','-O2','-I.','-Iengine/render',*flags,'tests/render/'+src+'.cpp','-o',out],check=True)\n        return out\n    def run(exe,*args):\n        start=time.monotonic()\n        subprocess.run([exe,*args],check=True)\n        print(exe.name,round((time.monotonic()-start)*1000,3),'ms including process start',flush=True)\n    for name in ['sun_vsm_sampling','sun_vsm_depth_atlas']:\n        run(build(name,name))\n    (root/'Prior.h').write_bytes(subprocess.check_output(['git','show','cec3f65ba501b99f70aa7642b6494677e40be8cb:engine/render/Shaders.h']))\n    before=build('shader_source_storage','before','-I'+work,'-DAIVERSE_SHADER_SOURCE_HEADER=\"Prior.h\"')\n    after=build('shader_source_storage','after')\n    for exe in (before,after):\n        run(exe,root/(exe.name+'.glsl'),root/(exe.name+'.metal'))\n    for lang in ('glsl','metal'):\n        data=(root/('after.'+lang)).read_bytes()\n        assert data==(root/('before.'+lang)).read_bytes()\n        print('byte identical',lang,len(data),hashlib.sha256(data).hexdigest())"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/lit-shader-mac-629.log.txt",
+  "sha256": "9bdaa38371b9ca4ab9f6773456778cebe6af7ae54cb9ce5c82986e21471c1ba1"
+}

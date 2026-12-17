@@ -182,7 +182,8 @@ def test_release_assets():
         with open(os.path.join(app, "Game"), "ab") as f:
             f.write(os.path.join(tmp, "work", "dist", "a.cpp").encode())
         msg = expect_exit(release_assets.scan, [app], [os.path.join(tmp, "work")])
-        assert "Game.app/Game: build path" in msg and tmp not in msg, msg
+        # "build, home path" when the temporary folder is inside the home folder (the Windows default)
+        assert "Game.app/Game: build" in msg and tmp not in msg, msg
     print("release workflow helpers: ok")
 
 

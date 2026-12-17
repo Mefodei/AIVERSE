@@ -1,3 +1,4 @@
+import { keyLabels } from '../keyboard';
 import { useState } from 'react';
 import { Bot, Brush, LayoutGrid, Play, Rocket, X } from 'lucide-react';
 import { StudioDialog } from '../ui';
@@ -18,7 +19,7 @@ const STEPS = [
     text: 'The Agent panel runs Claude Code on this project through the same tools as the panels. Every change it makes is a History step and is listed so you can jump back or undo all of it.' },
   { icon: Rocket, title: 'Publish',
     text: 'Publish ▸ Build checks the toolchain, estimates the size and builds for each platform; Branding, Asset Audit and Frame Capture help before release. ⌘K finds any command, panel, object or asset.' },
-];
+].map(step => ({ ...step, text: keyLabels(step.text) }));
 
 /** First-run tour of the Studio (shown once; Window ▸ Welcome Tour shows it again). */
 export default function WelcomeTour({ onClose }: { onClose: () => void }) {

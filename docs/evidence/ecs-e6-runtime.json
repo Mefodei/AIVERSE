@@ -1,0 +1,11 @@
+{
+  "sha": "d33bf67676c8d536a2c8fe59e5c72ec24cb0f52d",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nPH=\"$OUT/e62\"\n\"$PH/physics_runtime\" examples/physics/scene.json\n\"$PH/scene\" examples/physics/scene.json\n\"$PH/rag\"\necho \"PASS ragdoll entity readback and seed restore\"\n\"$PH/lift\" \"$BASE/lift-collision-fixture.json\"\n\"$PH/liftworld\" \"$BASE/lift-collision-fixture.json\" \"$BASE/lift-collision-fixture.glb\"\nfor test in tests sleep lod; do \"$PH/cloth-$test\"; done\npython3 -B tools/ecs/check_ecs.py\npython3 -B tools/site/build.py check\npython3 -B tools/agents/check_feature.py docs/features/ecs-only-migration.json\npython3 -B tools/agents/audit_compliance.py --base a2748e4229 --allow-partial\ngit diff --check a2748e4229..HEAD"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e6-runtime.log.txt",
+  "sha256": "6e4a4b1005d995bd9cf78cd94ffd3aef8ea3c1bad2fca66d8b349a830f77b3ad"
+}

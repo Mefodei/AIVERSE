@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a C++ native module, typed NativeState and Command codecs from a strict schema."""
+"""Generate a typed ECS native module, archive and Command codecs from a strict schema."""
 import argparse
 import json
 import keyword
@@ -91,18 +91,31 @@ def generate(s):
     commands+=['    default:return false;','    }','}','}']
     source=f'''#include "State.h"
 #include "Commands.h"
+#include "engine/game/NativeSystem.h"
 #include <stdexcept>
 namespace {{
-class Module final : public aiverse::game::NativeModule {{
-public:
-    void setup(aiverse::game::GameCore&,aiverse::Simulation&,aiverse::game::NativeState& state,const aiverse::Json&)const override {{
-        if(!{ns}::initialize(state))throw std::runtime_error("{ns}: invalid initial state");
+struct Module {{
+    using State = ::{ns}::State;
+    static aiverse::SystemAccess tickAccess() {{ return {{}}; }}
+    static void setup(aiverse::Simulation&, State& state, const aiverse::Json&) {{
+        if (!state.valid()) throw std::runtime_error("{ns}: invalid initial state");
     }}
-    // Add game-specific command validation and effects here. Invalid commands must be ignored.
-    // Use {ns}::dispatch(cmd, handler), load(state), then store(state, next).
+    static aiverse::game::NativeState encode(const State& state) {{
+        aiverse::game::NativeState raw;
+        if (!::{ns}::store(raw, state)) throw std::runtime_error("{ns}: invalid state");
+        return raw;
+    }}
+    static bool decode(const aiverse::game::NativeState& raw, State& state) {{
+        const auto candidate = ::{ns}::load(raw);
+        if (!candidate) return false;
+        state = *candidate;
+        return true;
+    }}
+    // Add commandAccess() and command(Simulation&, State&, const Command&) together.
+    // Validate ownership and cost before applying ::{ns}::dispatch(cmd, handler).
 }};
 }}
-std::unique_ptr<aiverse::game::NativeModule> create_{ns}(){{return std::make_unique<Module>();}}
+std::unique_ptr<aiverse::game::NativeModule> create_{ns}(){{return aiverse::game::NativeSystem::encoded<Module>();}}
 '''
     smoke='#include "State.h"\n#include "Commands.h"\nint main(){aiverse::game::NativeState state;if(!'+ns+'::initialize(state)||!'+ns+'::load(state))return 1;\n'
     for c in s['commands']:smoke+='if(auto cmd='+ns+'::encode(1,'+ns+'::'+c['name']+'{});!cmd||!'+ns+'::decode_'+c['name']+'(*cmd))return 2;\n'

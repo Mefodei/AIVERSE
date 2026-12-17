@@ -1,0 +1,38 @@
+Native build eeff66fedc only docs and Studio web differ
+PASS view 16 entity_map and 3 undeclared_system reduced to zero
+PASS ancestor cbae2f8399
+PASS ancestor 30d4cdd6bd
+[ OK ] structure_upgrade_appearance_projects_only_active_production
+
+6 checks, 0 failed
+PASS structure_upgrade_appearance_projects_only_active_production
+[ OK ] view_entity_parent_frames
+
+128 checks, 0 failed
+PASS view_entity_parent_frames
+[ OK ] direct_control_client_prediction_and_correction_smoothing
+
+7 checks, 0 failed
+PASS direct_control_client_prediction_and_correction_smoothing
+PASS aiverse_spectrafx_functional_volume_test
+PASS aiverse_deferred_loading_tests
+PASS aiverse_view_camera_lod_tests
+PASS aiverse_terraweave_caverns_planet_authority_test
+PASS demo 0 caverns.navigation.capture ActorPosition=0 ticks=2 (restore)
+PASS demo 0 caverns.navigation.repath ActorPosition=1 ticks=2 (restore)
+PASS demo 0 caverns.navigation.intent ActorPosition=1 ticks=2 (restore)
+PASS demo 2 caverns.navigation.capture ActorPosition=0 ticks=2 (restore)
+PASS demo 2 caverns.navigation.repath ActorPosition=1 ticks=2 (restore)
+PASS demo 2 caverns.navigation.intent ActorPosition=1 ticks=2 (restore)
+PASS native installer, custom component and resource, two readers, rollback
+PASS prediction and correction 7 checks
+PASS view_entity_parent_frames 128 checks
+PASS 64000 attachment lookups and 41753 bit-identical matrices against d53ed77c5b
+demo-access fdfea43482730ce3ed0cb7e76b5fc2629b62f2cefbd5f9465f88f088c5f8f9a7
+position-access 6d761efb2499c3f53ba732eecbb15281973bda7602d78ccb0a09edcf212ab4d5
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+compute_twin_catalog: OK, 248 algorithms (62 bit-exact, 59 tolerance/conservative, 127 exempt), 40 support headers
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}

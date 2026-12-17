@@ -307,7 +307,7 @@ int runBots(const Args& a) {
         size_t units = 0, moving = 0;
         local->world().each<game::Unit, Transform>([&](Entity e, game::Unit& u, Transform& t) {
             (void)e;
-            if (!static_cast<game::GameCore&>(local->module()).rules().types[u.type].structure) { ++units; moving += t.prevPos.x != t.pos.x || t.prevPos.z != t.pos.z; }
+            if (!local->module().as<game::GameCore>().rules().types[u.type].structure) { ++units; moving += t.prevPos.x != t.pos.x || t.prevPos.z != t.pos.z; }
         });
         const Entity hero = mirror->hero();
         const Vec3 at = hero.valid() ? local->world().get<Transform>(hero).pos : Vec3{};

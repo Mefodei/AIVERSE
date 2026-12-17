@@ -231,21 +231,23 @@ static void pump(NetPlayer& p, uint64_t now, double dt) {
     }
 }
 
-// Per-run folder under the system temp dir: a fixed /tmp path collides with leftovers of other
-// users/runs, and the app bundle's cwd is read-only on macOS.
-static const std::string kReplayDir = [] {
-    std::error_code ec;
-    auto base = std::filesystem::temp_directory_path(ec);
-    if (ec) base = ".";
-    auto dir = base / ("aiverse_net_test_replays-" + std::to_string(net::nowMs()));
-    std::filesystem::create_directories(dir, ec);
-    return dir.string();
+// Two matches can finish in the same filesystem timestamp. Never choose a replay
+// from another test by comparing modification times across the whole run.
+static const std::filesystem::path kReplayRoot = [] {
+    namespace fs = std::filesystem;
+    const auto base = fs::temp_directory_path();
+    const auto prefix = "aiverse_net_test_replays-" + std::to_string(net::nowMs()) + "-";
+    for (unsigned i = 0;; ++i) {
+        auto dir = base / (prefix + std::to_string(i));
+        if (fs::create_directory(dir)) return dir;
+    }
 }();
+static std::string replayDir;
 
 static net::ServerConfig testServerConfig() {
     net::ServerConfig cfg;
     cfg.udpPort = 0; cfg.wsPort = 0; cfg.log = false;
-    cfg.replayDir = kReplayDir;
+    cfg.replayDir = replayDir;
     cfg.gameDirs[gameIdOf(kSkirmish)] = kSkirmish;
     cfg.gameDirs[gameIdOf(kMushrooms)] = kMushrooms;
     cfg.surrenderCommand = game::kCmdSurrender;
@@ -277,7 +279,7 @@ static bool verifyLatestReplay(uint64_t expectHash, std::string* name = nullptr,
                                int* result = nullptr, Replay* out = nullptr) {
     std::filesystem::path latest;
     std::error_code ec;
-    for (auto& e : std::filesystem::directory_iterator(kReplayDir, ec))
+    for (auto& e : std::filesystem::directory_iterator(replayDir, ec))
         if (latest.empty() || e.last_write_time() > std::filesystem::last_write_time(latest)) latest = e.path();
     Replay rep;
     if (latest.empty() || !rep.load(latest.string())) return false;
@@ -352,7 +354,6 @@ static void printSession(NetPlayer& p) {
 }
 
 TEST(net_room_match_with_rollback_and_spectator) {
-    { std::error_code ec; std::filesystem::remove_all(kReplayDir, ec); }
     net::Server srv(testServerConfig());
     NetPlayer a{"Alice", kMushrooms}, b{"Bob", kMushrooms}, spec{"Watcher", kMushrooms};
     connectPlayer(srv, a, {35, 50, 1}, 101);   // high jitter: predictions miss, rollbacks happen
@@ -688,6 +689,78 @@ TEST(net_server_verdict_matches_offline_on_a_tile_map) {
     CHECK(!netgame::makeArbiter({{job.gameId, dir}})(job).ok);
 }
 
+// The browser transport has no control-frame timing. Drive the application protocol with a virtual clock.
+TEST(net_pong_rtt_fallback) {
+    struct Link final : net::Conn {
+        std::deque<net::Bytes> inbox;
+        uint64_t ping = 0;
+        uint32_t native = 0;
+        bool closed = false;
+        void send(const net::Bytes& msg) override {
+            ByteReader r(msg.data(), msg.size());
+            if (net::Msg(r.u8()) == net::Msg::Ping) ping = r.u64();
+        }
+        bool recv(net::Bytes& msg) override {
+            if (inbox.empty()) return false;
+            msg = std::move(inbox.front());
+            inbox.pop_front();
+            return true;
+        }
+        void update(uint64_t) override {}
+        net::ConnState state() const override { return closed ? net::ConnState::Closed : net::ConnState::Connected; }
+        void close() override { closed = true; }
+        uint32_t rttMs() const override { return native; }
+        std::string describe() const override { return "test clock"; }
+        void pong(uint64_t stamp) {
+            net::Writer w(net::Msg::Pong);
+            w.u64(stamp);
+            w.u32(0);
+            inbox.push_back(w.buf);
+        }
+    };
+    for (uint32_t delay : {50u, 100u, 200u}) {
+        auto sim = makeSim(kSkirmish, "maps/valley.json", 1);
+        auto link = std::make_unique<Link>();
+        auto* wire = link.get();
+        net::NetClient client(std::move(link), net::ClientIdentity{});
+        net::WelcomeMsg welcome;
+        welcome.reconnectToken = 7;
+        wire->inbox.push_back(net::encode(welcome));
+        client.update(3000);
+        CHECK(wire->ping == 3000);
+        wire->pong(wire->ping - 1);
+        wire->pong(wire->ping);
+        wire->inbox.back().pop_back(); // truncated server tick
+        client.update(3010);
+        CHECK(client.rttMs() == 0);
+        wire->pong(wire->ping);
+        wire->inbox.push_back(net::encode(net::MatchStartMsg{}));
+        wire->inbox.push_back(net::encode(net::TickBatchMsg{}));
+        client.update(3000 + delay);
+        CHECK(client.rttMs() == delay);
+        client.attach(*sim);
+        CHECK(client.session() != nullptr);
+        if (!client.session()) return;
+        const auto offset = int32_t(delay * sim->tickRate() / 2000);
+        CHECK(client.session()->drift(3000 + delay) == -offset);
+        wire->pong(wire->ping); // duplicate must not skew the estimate
+        wire->inbox.push_back(net::encode(net::TickBatchMsg{}));
+        client.update(3300);
+        CHECK(client.rttMs() == delay && client.session()->drift(3300) == -offset);
+        client.update(5100);
+        CHECK(wire->ping == 5100);
+        wire->pong(wire->ping);
+        client.update(5100 + delay + 80);
+        CHECK(client.rttMs() == delay + 10);
+        wire->native = 17;
+        CHECK(client.rttMs() == 17);
+        wire->close();
+        client.setReconnect([] { return std::make_unique<Link>(); });
+        client.update(5500);
+        CHECK(client.rttMs() == 0);
+    }
+}
+
 // Wraps a client connection so a test can cut it like a dead network link.
 struct CuttableConn final : net::Conn {
     std::unique_ptr<net::Conn> inner;
@@ -977,7 +1050,7 @@ TEST(net_texts_are_localization_keys) {
 // A copy of the mushrooms game with a time limit that doubles the game speed after 10 game seconds.
 static std::string speedGameDir() {
     namespace fs = std::filesystem;
-    const fs::path dir = fs::path(kReplayDir) / "speedgame";
+    const fs::path dir = kReplayRoot / "speedgame";
     std::error_code ec;
     fs::remove_all(dir, ec);
     fs::copy(kMushrooms, dir, fs::copy_options::recursive, ec);
@@ -1311,12 +1384,12 @@ TEST(lockstep_project_setting_requires_explicit_deterministic_mode) {
     CHECK(std::string(net::lockstep::multiplayerModeName(MultiplayerMode::Lockstep)) == "lockstep");
 }
 
-TEST(replay_v2_records_numeric_mode_and_build) {
+TEST(replay_v3_records_numeric_mode_and_build) {
     Replay rep;
     rep.module = "game"; rep.rulesPath = "rules.json"; rep.mapPath = "maps/a.json"; rep.dataHash = 7; rep.seed = 3;
     rep.endTick = 40; rep.finalChecksum = 99; rep.checksums = {{20, 5}, {40, 99}};
     Command c; c.tick = 4; c.player = 1; c.seq = 1; rep.commands.push_back(c);
-    CHECK(rep.version == Replay::kVersion && Replay::kVersion == 2);
+    CHECK(rep.version == Replay::kVersion && Replay::kVersion == 3);
     CHECK(rep.numericMode == kNumericMode);
     CHECK(rep.buildId == Replay::currentBuildId());
     CHECK(Replay::currentBuildId().find(numericModeName(kNumericMode)) != std::string::npos);
@@ -1324,19 +1397,24 @@ TEST(replay_v2_records_numeric_mode_and_build) {
     const std::string bytes = rep.encode();
     Replay back; std::string err;
     CHECK(back.decode(bytes, &err));
-    CHECK(back.version == 2 && back.numericMode == rep.numericMode && back.buildId == rep.buildId);
+    CHECK(back.version == 3 && back.numericMode == rep.numericMode && back.buildId == rep.buildId);
     CHECK(back.encode() == bytes);
     CHECK(back.playableHere(&err));
 
-    // A version 1 file (before numeric modes) is deterministic and re-encodes byte for byte.
-    Replay v1 = rep; v1.version = 1;
-    const std::string old = v1.encode();
-    CHECK(old.size() < bytes.size());
-    Replay v1back;
-    CHECK(v1back.decode(old, &err));
-    CHECK(v1back.version == 1 && v1back.numericMode == NumericMode::Deterministic && v1back.buildId.empty());
-    CHECK(v1back.encode() == old);
-    CHECK(v1back.playableHere() == kDeterministicSimulation);
+    for (uint32_t version : {1u, 2u}) {
+        Replay legacy = rep;
+        legacy.version = version;
+        CHECK(!legacy.playableHere());
+        err.clear();
+        CHECK(!back.decode(legacy.encode(), &err));
+        CHECK(err.find("4.x") != std::string::npos);
+        CHECK(back.encode() == bytes);
+    }
+    auto future = bytes;
+    future[4] = 4;
+    CHECK(!back.decode(future, &err));
+    CHECK(err == "unsupported replay version");
+    CHECK(back.encode() == bytes);
 
     // Mode and build refusals.
     Replay other = rep;
@@ -1373,6 +1451,7 @@ TEST(lan_discovery_matches_game_and_expires_closed_relays) {
 int main(int argc, char** argv) {
     for (auto& [name, fn] : registry()) {
         if (argc > 1 && std::string(name).find(argv[1]) == std::string::npos) continue; // ./aiverse_net_tests <name filter>
+        replayDir = (kReplayRoot / name).string();
         int before = g_failed;
         fn();
         std::printf("%s %s\n", g_failed == before ? "[ OK ]" : "[FAIL]", name);

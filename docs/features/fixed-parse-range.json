@@ -73,10 +73,13 @@
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Local Windows MSVC and fork CI on Linux (gcc, clang, clang ASan+UBSan); macOS not run. See the handoff.",
+      "status": "pass",
+      "note": "Current macOS AppleClang focused regression. The earlier full Windows MSVC and Linux GCC suite summaries are historical. Neither platform was rerun.",
       "evidence": [
-        "docs/agent-handoffs/fixed-parse-range-initial.md"
+        "docs/agent-handoffs/fixed-parse-range-initial.md",
+        "docs/evidence/host-builds-619.json",
+        "docs/evidence/focused-mac-619.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
       ]
     },
     "dependencies": {
@@ -97,17 +100,21 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "New aiverse_tests case fixed_parse_range fails before the fix and passes after it; existing Fixed tests unchanged; see the handoff. No test report file is recorded.",
+      "status": "pass",
+      "note": "fixed_parse_range passed 14 checks.",
       "evidence": [
-        "docs/agent-handoffs/fixed-parse-range-initial.md"
+        "docs/agent-handoffs/fixed-parse-range-initial.md",
+        "docs/evidence/host-builds-619.json",
+        "docs/evidence/focused-mac-619.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Branch commits, changed paths, test runs and verification limits are recorded.",
       "evidence": [
-        "docs/agent-handoffs/fixed-parse-range-initial.md"
+        "docs/agent-handoffs/fixed-parse-range-initial.md",
+        "docs/agent-handoffs/release50-noise-619-mac-1217.md"
       ]
     },
     "documentation": {
@@ -129,5 +136,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/release50-noise-619-mac-1217.json"
+  ]
 }

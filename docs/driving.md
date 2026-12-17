@@ -18,13 +18,16 @@ vehicle-controllers library (`engine/mechanics/VehicleControllers.h`, docs/mecha
   `actor.vehicleTypes` (metre maps: metres, seat lists, crash 8 m/s x 10) become the same list.
 - **One step** (`vehicles::stepVehicles`, ascending entity index): pedals = race session > the driver's controls
   (shared mappings, mechanics/VehicleDrive.h) > a host bot (traffic) > autopilot > parked; empty resting vehicles
-  sleep; controller step; the host's sweep; crash / run-over damage (`VehicleImpacts`).
-- **Host interface** (`vehicles::VehicleHost`): `active`, `driverPedals`, `botPedals`, `parked`, `controllable`,
+  sleep, step the controller and resolve ordered `VehicleDamage` events before the next sweep.
+- **Host systems** in `engine/vehicles/VehicleSystems.h` use a fresh `vehicles::VehicleFrames` pool each tick.
+  A `VehicleFrame` component holds the chosen pedals and ground contacts for one full entity handle.
+  Keep the pool local to this tick. After earlier impacts, sample contacts immediately before stepping each car.
+  The static systems receive borrowed world and host references. Bind `active`, `driverPedals`, `botPedals`, `parked`, `controllable`,
   `ground` (height / normal), `sweep` (body against the host's static world and other bodies), `placed` (host pose,
   occupants), `damage`. Hosts today: the grid map (`engine/game/Driving.cpp`: cells <-> metres, three-circle sweep
   over grid / units / colliders / decks, the hero's stick, `kCmdDirectControlEnter`) and the metre map
   (`engine/actor/ActorVehicles.cpp`: `collision_` casts, `groundBelow`, seat-list glue). A new host implements this
-  interface; it never steps controllers itself.
+  set of systems and uses the same controller step.
 - **API for traffic and scripts**: `vehicles::setAutopilot` / `clearAutopilot` / `setLocked` / `isLocked` /
   `speedOf` / `vehicleOf(driver)` / `vehicleEntities` (the grid-map `Driving` wrappers call them).
 
@@ -152,5 +155,5 @@ on the ground level (decks keep the default). Cars push each other apart through
 ## Not done yet
 
 Client: an on-screen enter button, doors, reverse wheel spin (wheels roll forward when backing up). Sim: passengers, computer drivers, skid marks and crash events for
-effects and sound (the step telemetry reports brakes, locked wheels and skids: `VehicleHost::stepped`).
+effects and sound (the step telemetry reports brakes, locked wheels and skids: `stepped`).
 Computer drivers also use rules `traffic` (docs/traffic.md) for cars nobody sits in.

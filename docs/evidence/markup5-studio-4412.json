@@ -1,0 +1,11 @@
+{
+  "sha": "544fae08712994d1083a3808bd9cf8c1285a37b1",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\ngit diff --quiet 4412f941cb HEAD -- ':!docs'\necho 'Host source matches 4412f941cb, interactive binary is an older private relink.'\nfor mode in Debug Release; do\n opts=()\n if [ \"$mode\" = Release ]; then opts+=(-DNDEBUG); fi\n clang++ -std=c++20 -Wall -Wextra -Werror -I. -Ilibraries/include \"${opts[@]}\" tests/markup/markup_studio_capture.cpp -o \"$X/capture-$mode\"\n echo \"Current $mode portable readback\"\n \"$X/capture-$mode\"\ndone\npython3.12 -B - <<'PY'\nimport os,hashlib\nfrom pathlib import Path\nI=Path(os.environ['I'])\nfor path in ('apps/client/HostedClient.cpp','apps/client/HostedClient.h','apps/studio-native/StudioGameSurface.cpp','apps/studio-native/StudioMarkupCapture.h'):\n    assert (I/'overlay'/path).read_bytes()==Path(path).read_bytes()\nprint('Private Debug relink: 78c8b6609456 with two replacement objects. Four overlay files match current tree.')\nimport socket\nwith socket.socket() as test:test.bind(('127.0.0.1',4173))\nfor name,h in [('run.py','b1c1a611189cad91b5a24ed4bb6bdbf9df1d80c34a87b2ad814fbdaa680d608c'),('check.js','0e5cd1cc9351c59f4f0c7d9cd66ea5f7b24dde6200cf1669ddb28852fe4e021c')]:\n assert hashlib.sha256((I/name).read_bytes()).hexdigest()==h\n print('Temporary native test helper',name,hashlib.sha256((I/name).read_bytes()).hexdigest())\nPY\npython3.12 -B \"$I/run.py\" > \"$X/studio4412.log\" 2>&1\ngrep -E '^(Debug binary hash|BOOT|PROJECT loaded|scene |game |GAME |REFUSED |HISTORY |A1 |END$|map unchanged)' \"$X/studio4412.log\"\n! grep -q '^FAIL' \"$X/studio4412.log\" || exit 1\ngrep -Fq 'Debug binary hash 16a4e7cdc039efca9aef0034352fa7a02f6478a6e9b0fb8d73b27d77571191f6' \"$X/studio4412.log\" || exit 1\nfor expected in 'scene FOUR strokes' 'game FOUR strokes' 'GAME SAME TICK refresh' 'GAME pending close no stale' 'GAME previous pause remains' 'GAME restart old lease retired' 'HISTORY after stop unchanged game' 'HISTORY after stop unchanged scene' 'A1 native agent preview' 'map unchanged True executable unchanged True'; do\n grep -Fq \"$expected\" \"$X/studio4412.log\"\ndone\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup5-studio-4412.log.txt",
+  "sha256": "37681421ba68c1e20ee8bf0f4e4224676a5e208f488a3c1c3a14186e07bf690d"
+}

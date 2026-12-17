@@ -1,0 +1,9 @@
+68b324aeae57226e5e1c726154057e3339bd2dd829231e5d00bae810eca6aac8
+6c581a597cb13734f0cfc0d11525baa1fc774ecdcce0c25d7f4ea09252bf8fc0
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+Native WKWebView {'base': 0, 'shell': 900, 'body': 1140, 'bar': 780, 'panelRange': 84, 'width': 1440, 'y': 120, 'children': [['DIV', '', False, 'block', 900, 0], ['SCRIPT', '', False, 'none', 0, 0], ['IFRAME', 'plugin-window__frame', True, 'block', 240, 900]], 'doc': 1140, 'height': 900, 'root': 900, 'panel': 42}
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence

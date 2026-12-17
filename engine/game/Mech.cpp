@@ -389,16 +389,19 @@ Real GameCore::mechDamageTaken(Simulation& sim, Entity e, Entity source) const {
 
 // ================================================================= system
 
-void GameCore::sysMech(Simulation& sim) {
+void sysMech(Simulation& sim) {
+    GameCore& core = hostOf(sim);
+    if (!core.mechOn(sim)) return;
     World& w = sim.world();
-    mechTick(sim);   // MechUnits.cpp: veterans, toggles, ...
-    mechTickWorld(sim);
-    mechTickEconomy(sim);
-    mechTickGroups(sim);
+    const Rules& rules = *gameRules(w);
+    core.mechTick(sim);   // MechUnits.cpp: veterans, toggles, ...
+    core.mechTickWorld(sim);
+    core.mechTickEconomy(sim);
+    core.mechTickGroups(sim);
     std::vector<Entity> addStance, dropRetreat;
     w.each<Unit, Transform>([&](Entity e, Unit& u, Transform& tr) {
         if (u.hp <= Real{}) return;
-        const UnitType& t = rules_->types[u.type];
+        const UnitType& t = rules.types[u.type];
         auto* st = w.tryGet<Stance>(e);
         if (!st && t.mech.stanceSet && !t.structure) { addStance.push_back(e); return; }
         auto* ord = w.tryGet<Orders>(e);
@@ -418,28 +421,28 @@ void GameCore::sysMech(Simulation& sim) {
     });
     for (Entity e : addStance) {
         Stance s;
-        s.mode = uint8_t(rules_->types[w.get<Unit>(e).type].mech.stance);
+        s.mode = uint8_t(rules.types[w.get<Unit>(e).type].mech.stance);
         s.home = w.get<Transform>(e).pos;
         s.homeSet = true;
         w.add<Stance>(e, s);
     }
     for (Entity e : dropRetreat) w.remove<Retreating>(e);
 
-    if (!rules_->mech.transports) return;
+    if (!rules.mech.transports) return;
     struct Job { Entity carrier; };
     std::vector<Entity> unloadNow;
     const Real dt = sim.dt();
     w.each<Transport, Unit, Transform>([&](Entity c, Transport& tp, Unit& u, Transform& tr) {
         tp.cargo.erase(std::remove_if(tp.cargo.begin(), tp.cargo.end(), [&](Entity p) { return !w.alive(p) || !w.has<Unit>(p); }), tp.cargo.end());
-        const TransportDef& d = rules_->types[u.type].mech.transport;
+        const TransportDef& d = rules.types[u.type].mech.transport;
         int used = 0;
         for (Entity p : tp.cargo) {
             Unit& pu = w.get<Unit>(p);
-            used += rules_->types[pu.type].mech.cargoSize;
+            used += rules.types[pu.type].mech.cargoSize;
             Transform& pt = w.get<Transform>(p);
             pt.prevPos = pt.pos;
             pt.pos = tr.pos;
-            if (d.heal > Real{} && pu.hp > Real{}) pu.hp = fxMin(stat(sim, p, Stat::MaxHp), pu.hp + d.heal * dt);
+            if (d.heal > Real{} && pu.hp > Real{}) pu.hp = fxMin(core.stat(sim, p, Stat::MaxHp), pu.hp + d.heal * dt);
         }
         tp.used = used;
         if (tp.unloading) {
@@ -450,7 +453,7 @@ void GameCore::sysMech(Simulation& sim) {
             }
         }
     });
-    for (Entity c : unloadNow) if (w.alive(c)) unloadOne(sim, c, 0);
+    for (Entity c : unloadNow) if (w.alive(c)) core.unloadOne(sim, c, 0);
 }
 
 void GameCore::hashMech(Simulation& sim, Hasher& h, Entity e) {

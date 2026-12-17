@@ -1,0 +1,11 @@
+{
+  "sha": "409765e14d8a2828c950643a7f3431b687c25f4f",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nopts=(-std=c++20 -Wall -Wextra -Werror -I. -Ilibraries/include -Ithird_party/vulkan/include)\nfor f in engine/gfx/vulkan/VkCompute.cpp tests/render/rt_deform_visibility_vulkan.cpp; do\n clang++ \"${opts[@]}\" -DNDEBUG -DAIVERSE_WITH_VULKAN=1 -fsyntax-only \"$f\"\n echo \"PASS clang syntax $f\"\ndone\nfor mode in Debug NDEBUG; do\n flags=()\n if [ \"$mode\" = NDEBUG ];then flags=(-DNDEBUG);fi\n clang++ \"${opts[@]}\" \"${flags[@]}\" -O0 tests/render/lumaweave_hybrid_ao_gpu_layout.cpp engine/render/RtDeform.cpp -o \"$V/layout\"\n echo \"Recording RHI: $mode\"\n \"$V/layout\"\ndone\necho 'rt_deform_visibility_caster: private relink using cached integration 4412f941cb caster and runtime plus the new RtDeform object'\nbefore=$(shasum -a 256 \"$V/caster\" | cut -d' ' -f1)\n\"$V/caster\"\ntest \"$before\" = \"$(shasum -a 256 \"$V/caster\" | cut -d' ' -f1)\"\necho \"PASS rt_deform_visibility_caster $before\"\necho \"Local test uses recording devices. Physical Vulkan execution is reported separately.\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/vulkan-geometry-643.log.txt",
+  "sha256": "46331af05a811cb056bb833f473fd4aeb47bc7a77b0625b3eff8a05d25de1ba4"
+}

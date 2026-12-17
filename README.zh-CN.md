@@ -7,8 +7,8 @@
 
 <p align="center">
   <img alt="Release 4.2.0" src="https://img.shields.io/badge/release-4.2.0-2ea44f">
-  <img alt="339 agent skills" src="https://img.shields.io/badge/agent%20skills-339-d97757">
-  <img alt="161 libraries" src="https://img.shields.io/badge/libraries-161-6a3de8">
+  <img alt="341 agent skills" src="https://img.shields.io/badge/agent%20skills-341-d97757">
+  <img alt="166 libraries" src="https://img.shields.io/badge/libraries-166-6a3de8">
   <img alt="Deterministic" src="https://img.shields.io/badge/simulation-deterministic-111">
 </p>
 
@@ -19,7 +19,7 @@
 <h3 align="center">适用于任何类型游戏的引擎：由 AI 智能体用数据而不是代码来构建游戏</h3>
 
 <p align="center">
-  任意游戏类型 · 完整的 RTS 与 FPS 模块 · 161 个玩法库 · 确定性模拟 · 约 190 个 MCP 工具 · 6 个平台
+  任意游戏类型 · 完整的 RTS 与 FPS 模块 · 166 个玩法库 · 确定性模拟 · 约 190 个 MCP 工具 · 6 个平台
 </p>
 
 <p align="center">
@@ -93,12 +93,12 @@
 
 | 问题 | AIVERSE 的解决方式 |
 |---|---|
-| **通用引擎不提供玩法。** Unity、Unreal 和 Godot 提供渲染和物理；而大规模寻路、带连招和格挡的战斗、敌方 AI、回合顺序、卡牌规则、经济系统——每个工作室都要花几个月自己写。 | 机制就是引擎的积木：完整的 RTS 和 FPS 模块，外加面向其他类型的 161 个确定性库。用数据配置；数据不够时，用项目自己的 C++ 模块扩展；Lua 用于界面逻辑。 |
+| **通用引擎不提供玩法。** Unity、Unreal 和 Godot 提供渲染和物理；而大规模寻路、带连招和格挡的战斗、敌方 AI、回合顺序、卡牌规则、经济系统——每个工作室都要花几个月自己写。 | 机制就是引擎的积木：完整的 RTS 和 FPS 模块，外加面向其他类型的 166 个确定性库。用数据配置；数据不够时，用项目自己的 C++ 模块扩展；Lua 用于界面逻辑。 |
 | **传统引擎不适合 AI 智能体。** 二进制场景、一切都要通过 GUI、没有快速反馈——智能体只能盲目工作。 | 项目是可读的文本文件。约 190 个 MCP 工具覆盖地图、规则、地形、UI、特效、光照和构建。智能体能自行验证结果：机器人对战、带通过/失败检查的场景、平衡矩阵、会提示 “did you mean…” 的规则检查器、截图。 |
 | **多人游戏意味着无尽的不同步。** 一个 `float` 就足以让 iPhone 和 Android 上的对局分道扬镳。 | 模拟在所有平台上逐位一致：用定点数代替浮点、自有随机数生成器、校验和。CI 在每次推送时比对 Linux x64/ARM64、Windows 和 macOS 上的对局。网络上只传输指令；支持带回滚的锁步，以及带匹配和录像裁决的服务器。 |
 | **移动端 GPU 很弱，但游戏必须好看。** | 每个高开销功能——阴影、粒子、地形、后处理——都有画质等级并自动适配 GPU，从老旧的 Mali、Adreno 到 Apple Silicon。 |
 | **多平台发布本身就是一个项目。** 签名、图标、商店和广告 SDK。 | `aiversebuild` 一条命令生成 .app、Xcode 项目、Gradle/APK、Web 和 .exe。图标和启动画面自动生成。提供 App Store、Google Play、RuStore、Yandex Games、Steam、AdMob、AppLovin 等插件——构建中只包含游戏选用的那些。 |
-| **每款新游戏都从零开始。** | 30+ 个可玩模板、带验收清单的类型套件、339 个智能体技能。新游戏从一个能运行的游戏开始。 |
+| **每款新游戏都从零开始。** | 30+ 个可玩模板、带验收清单的类型套件、341 个智能体技能。新游戏从一个能运行的游戏开始。 |
 | **元游戏和 LiveOps 在每个项目里都要重写。** | `aiverse::meta`：商店、货币、任务、通行证、每日奖励、体力、公会、锦标赛、带保底的宝箱——用 JSON 配置。 |
 
 ---
@@ -112,7 +112,7 @@
 |---|---|
 | **RTS、塔防、领地争夺** | 完整的 `rts` 模块：数据驱动的单位和建筑，A\* / HPA\* / 流场寻路，支持在最大 2048² 的地图上调动成千上万单位的大军；经济、建造、战争迷雾、AI、地形与星球，26 个模板 |
 | **FPS 和 TPS** | 完整的 `fps` 模块：客户端和权威服务器、最多 100 名玩家的流式大世界、机器人、4 个模板；`weapon-policies`（后坐力、弹道、穿透）、`match-rules`（回合、护送、爆破、撤离） |
-| **动作、格斗、魂类** | `combat-actions`、`melee-combat`：攻击框与受击框、连招与取消窗口、闪避无敌帧、格挡反击、韧性、锁定；`action-bots` 提供对手 |
+| **动作、格斗、魂类** | `combat-actions`、`melee-combat`、`anatomy-damage`：攻击框与受击框、连招与取消窗口、闪避无敌帧、格挡反击、韧性、锁定；`action-bots` 提供对手 |
 | **平台跳跃、银河城** | `character-locomotion`：土狼时间、跳跃缓冲、攀边、梯子、游泳、攀爬、翻越；`zone-graph`：能力门槛、检查点以及无死局证明 |
 | **潜行、沉浸式模拟** | `stealth-senses`：视锥、听觉、怀疑与警报、搜索、伪装；`physical-interactions`：搬运、投掷、绳索、门、移动平台、可破坏物 |
 | **剧情游戏、视觉小说** | `narrative-graphs`：带条件的对话、好感关系、后果、VN 回看与自动播放；`cinematic-gameplay`：时间轴、QTE、慢动作 |
@@ -214,7 +214,7 @@ python3 tools/importers/port/aiverse_port.py /path/to/UnityProject --out /path/t
 **玩法**
 - 定点数 ECS 模拟、录像、用于回滚的快照
 - 类型模块：RTS（经济、建造、军队、AI）和 FPS（权威服务器、大世界）
-- 161 个库：移动、战斗、武器、感知、对话、回合、卡牌、解谜、流程、节奏、生产
+- 166 个库：移动、战斗、武器、感知、对话、回合、卡牌、解谜、流程、节奏、生产
 - 寻路：A\*、HPA\*、流场、导航网格、ORCA/RVO2
 - 带坡度和视线的地形、最大 2048² 的地图、球形星球
 - 触发器、Lua 5.4、原生 C++ 模块
@@ -240,7 +240,7 @@ python3 tools/importers/port/aiverse_port.py /path/to/UnityProject --out /path/t
 - `aiversemcp`——面向智能体的 MCP 服务器——地图 PHYSIS 配置、验证与 Undo/Redo
 - [PULSE](docs/pulse.md) — 按位置、相机朝向和事件查找慢帧
 - **“制作游戏”**向导
-- 339 个智能体技能和带验收清单的类型套件
+- 341 个智能体技能和带验收清单的类型套件
 - 从你自己的正版副本导入经典游戏资源
 
 </td>
@@ -262,20 +262,20 @@ python3 tools/importers/port/aiverse_port.py /path/to/UnityProject --out /path/t
 
 ## 🚀 快速开始
 
-**1. 构建引擎**（macOS；需要 Xcode 和 CMake）：
+**1. 构建引擎**（macOS；需要 Xcode、Python 3 和 CMake）：
 
 ```bash
-./studio_mac.command                    # AIVERSE Studio 编辑器（需要 Xcode、CMake、Node.js）
+./studio_mac.command                    # AIVERSE Studio 编辑器（需要 Xcode、CMake、Python 3、Node.js）
 ./studio_mac.command ~/.aiverse/packages/templates/mushrooms   # ……打开其他项目
 ```
 
 Windows：`studio_windows.cmd [project]` 构建并打开 `AiverseStudio.exe`（需要 Visual Studio 2022、
-CMake、Node.js；运行于 WebView2 Runtime 和 Vulkan）。
+CMake、Python 3、Node.js；运行于 WebView2 Runtime 和 Vulkan）。
 
 `studio_mac.command` 会构建 Web 界面和原生 Studio 并打开它。只构建引擎：
 `cmake -S . -B build/mac -DCMAKE_BUILD_TYPE=Release && cmake --build build/mac -j 8`。
 
-在 Linux 上，HTML5 Studio 使用 WebKitGTK 4.1（2.40 或更新）、SQLite、X11 和 Vulkan。安装它们的开发包以及 Node.js、CMake 和 Ninja 后，先构建 Web 界面，再配置 Studio。
+在 Linux 上，HTML5 Studio 使用 WebKitGTK 4.1（2.40 或更新）、SQLite、X11 和 Vulkan。安装它们的开发包以及 Node.js、Python 3、CMake 和 Ninja 后，先构建 Web 界面，再配置 Studio。
 
 ```bash
 (cd apps/studio-web && npm install && npm run build)

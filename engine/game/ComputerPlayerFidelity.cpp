@@ -1,13 +1,13 @@
 // Computer player for foundations and traps (Fidelity.cpp): keeps a few concrete cells paved ahead of the
 // next building and sets traps at the front of the base. Like the rest of the AI it only submits
 // Commands; where things go is decided by findAutoSpot (GameCore::spotScoreFidelity).
-#include "ComputerPlayer.h"
+#include "ComputerPlayerSystem.h"
 #include <algorithm>
 #include <vector>
 
 namespace aiverse::game {
 
-void ComputerPlayer::fidelity(Simulation& sim, GameCore& m) {
+void ComputerPlayerSystem::fidelity(Simulation& sim, GameCore& m) {
     World& w = sim.world();
     const Rules& R = m.rules();
     GameState& gs = m.state(sim);
@@ -44,7 +44,7 @@ void ComputerPlayer::fidelity(Simulation& sim, GameCore& m) {
         }
     }
     // traps: a few at the front, more as the match goes on
-    if (!R.traps.empty() && rng_.below(3) == 0) {
+    if (!R.traps.empty() && memory.rng.below(3) == 0) {
         int have = 0;
         w.each<TrapState, Owner>([&](Entity, TrapState&, Owner& o) { if (o.player == player_) ++have; });
         const int want = std::min(8, 2 + int(sim.tick() / std::max<uint32_t>(1, sim.tickRate() * 120)));
@@ -53,7 +53,7 @@ void ComputerPlayer::fidelity(Simulation& sim, GameCore& m) {
             std::vector<uint16_t> options;
             for (size_t k = 0; k < R.types.size(); ++k)
                 if (R.types[k].trap >= 0 && m.canTrain(sim, player_, uint16_t(k)) && rich(R.types[k], 1, 10)) options.push_back(uint16_t(k));
-            if (!options.empty()) build(sim, m, options[rng_.below(uint32_t(options.size()))]);
+            if (!options.empty()) build(sim, m, options[memory.rng.below(uint32_t(options.size()))]);
         }
     }
 }

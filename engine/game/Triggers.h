@@ -9,7 +9,9 @@
 //    "actions": [{"type": "give", "resource": "gold", "amount": 200},
 //                {"type": "message", "text": "Урожайный год! +200 золота"}]}
 #pragma once
+#include <bitset>
 #include <cstdint>
+#include "../core/ECS.h"
 #include <map>
 #include <string>
 #include <vector>
@@ -119,15 +121,28 @@ struct TriggerSet {
 // Parse rules-level and map-level triggers (map areas are shared). Throws std::runtime_error.
 void loadTriggers(const Rules& rules, const Json& rulesJson, const Json& mapJson, TriggerSet& out);
 
-// Runtime state (lives in GameState so it is hashed and part of the simulation).
+// A Lua event handler is a fixed definition slot, not a scene object. Its
+// local pool key never enters the simulation entity allocator or Lua API.
+struct TriggerRuntime {
+    static constexpr size_t slots = 256;
+    uint8_t enabled = 0;
+    std::bitset<slots> fired, edge;
+    std::vector<uint64_t> inside;   // sorted packed simulation entities, including generations
+};
+
 struct TriggerState {
-    std::vector<uint8_t> enabled;               // per def
-    std::vector<std::vector<uint8_t>> fired;    // per def per player slot (once-triggers)
-    std::vector<std::vector<uint64_t>> inside;  // per def: entities currently inside its area (sorted)
-    std::vector<std::vector<uint8_t>> edge;     // per def per player: last condition value for edge events
+    Pool<TriggerRuntime> handlers;   // rules first, then map, as in TriggerSet::defs
     std::map<std::string, Real> vars;          // global variables (deterministic ordering)
     std::vector<std::string> messages;          // text table for kEvMessage (value = index)
     bool started = false;
 };
+
+// GPU-TWIN: exempt — one-time script registration and indexed flag access.
+inline void initTriggerHandlers(TriggerState& state, const std::vector<TriggerDef>& defs) {
+    if (state.handlers.size() == defs.size()) return;
+    state.handlers.clear();
+    for (size_t i = 0; i < defs.size(); ++i)
+        state.handlers.appendSequential(Entity{uint32_t(i), 1}, TriggerRuntime{}).enabled = defs[i].enabled;
+}
 
 } // namespace aiverse::game

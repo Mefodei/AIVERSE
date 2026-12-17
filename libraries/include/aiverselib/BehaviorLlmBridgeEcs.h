@@ -119,7 +119,8 @@ std::optional<std::uint32_t> consumeAiLlmAdvice(Simulation& sim,Entity actor,
 // Lifecycle stage independent of decision LOD. Missing responses expire
 // deterministically in sim ticks, not external wall-clock time.
 inline void addAiLlmExpirySystem(Simulation& sim,std::string name){
-    sim.addSystem(std::move(name),[](Simulation& current){
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .write<AiLlmBridgeComponent>().stage("ai.expiry"), [](Simulation& current){
         auto* pool=current.world().prepareExistingWrite<AiLlmBridgeComponent>();
         if(!pool)return;
         for(std::size_t i=0;i<pool->size();++i)

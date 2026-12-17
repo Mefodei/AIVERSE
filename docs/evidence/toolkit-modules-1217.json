@@ -1,0 +1,11 @@
+{
+  "sha": "dcd2f1a775d6e9a5aea28707404e948f351fa342",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eu\nclang++ -arch x86_64 -mmacosx-version-min=15.6 -std=c++20 -ffp-contract=off -I. -Ilibraries/include -Ithird_party/box3d/include -Wl,-dead_strip tests/building_modules_test.cpp engine/world/{SpatialWorld,TriangleCollision}.cpp engine/render/Model.cpp \"$BD/libaiverse_engine.a\" -o \"$B/aiverse_building_modules_test\"\n\"$B/aiverse_building_modules_test\" .\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/toolkit-modules-1217.log.txt",
+  "sha256": "dbe9bd0d7d124fdb9f30590b3a9cb0f028797ebdc1a67e862ac69dbff0536e8e"
+}

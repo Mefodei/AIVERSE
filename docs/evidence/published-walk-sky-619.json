@@ -1,0 +1,11 @@
+{
+  "sha": "d92b04fa9a43ea1779c2f4c407592d9700128165",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport hashlib,json,os,re,subprocess\ndef query(*args):\n    return subprocess.check_output(args)\npages='2df454238e8abd0bb4c7a142032248e8ca59e3dd'\nmain='cec3f65ba501b99f70aa7642b6494677e40be8cb'\nsite=json.loads(query('gh','run','view','49799735763','--json','headSha,conclusion,workflowName'))\nassert site==dict(headSha=main,workflowName='Site',conclusion='success')\nassert query('git','rev-parse',main+'^{tree}')==query('git','rev-parse','c917ea6e0f7d83af2355484f1199a18d399dd01e^{tree}')\nassert not query('git','diff','--name-only',main,'HEAD','--',':!docs')\nprint('Site 49799735763 passed on',main,'with the same tree as the Mac gate.')\nfor key in ('2026-12-12-build-web-walk-regression','2026-12-16-lighting-mobile-sky'):\n    src=json.loads(Path('docs/devlog/entries/'+key+'.json').read_text())\n    path=src['media'][0]['src']\n    data=query('git','show',pages+':media/'+path)\n    assert data==Path(path).read_bytes() and data.startswith(b'\\x89PNG')\n    for lang in ('','ru/'):\n        feed=json.loads(query('git','show',pages+':'+lang+'devlog/'+key[:10]+'.json'))\n        item,=[e for e in feed['entries'] if e['id']==key]\n        assert item['title']==src['title' if lang else 'titleEn']\n        assert item['media'][0]['src'].endswith('media/'+path)\n    print(key,'English and Russian feeds, matching PNG',hashlib.sha256(data).hexdigest())\nlog=Path(os.environ['SKY_QUICK_LOG']).read_text(errors='replace')\nassert '0 tests failed out of 988' in log and 'PASS: all selected test stages' in log\nassert len(re.findall(r'\\(Skipped\\)',log))==7\nfor name in ['physical_sky','lighting_lighting_luma_mobile_fallback']:\n    assert re.search(r'Test +#\\d+: '+name+r' \\.+ +Passed',log)\n    print(name,'passed on Mac')\nprint('Mac quick 981 passed, 7 skipped, 0 failed. No standalone demo publication tested.')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/published-walk-sky-619.log.txt",
+  "sha256": "1938744724cd1f716e1f09c0ea21506530dba953966b92f8fd4a66e58b8cd37d"
+}

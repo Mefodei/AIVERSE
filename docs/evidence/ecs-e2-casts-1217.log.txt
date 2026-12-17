@@ -1,0 +1,21 @@
+AIVERSE_NUMERIC_FLOAT=0
+encounters_cast_identity_overlap_source_death_and_restore
+31 checks, 0 failed
+AIVERSE_NUMERIC_FLOAT=1
+encounters_cast_identity_overlap_source_death_and_restore
+31 checks, 0 failed
+Syntax engine/game/Encounters.cpp
+Syntax engine/game/EncountersApi.cpp
+Syntax engine/game/disabled/Encounters.cpp
+Syntax engine/game/DirectControl.cpp
+Syntax engine/game/GameCoreAccess.cpp
+Syntax engine/view/game/EncounterDecals.cpp
+Syntax tests/tests_gameplay_kits.cpp
+wasm32 syntax: engine/game/Encounters.cpp
+wasm32 syntax: engine/game/EncountersApi.cpp
+wasm32 syntax: engine/game/disabled/Encounters.cpp
+wasm32 syntax: engine/game/DirectControl.cpp
+wasm32 syntax: engine/game/GameCoreAccess.cpp
+wasm32 syntax: engine/view/game/EncounterDecals.cpp
+113 bindQ registrations without direct GameCore access
+PASS ecs_only_engine: zero findings

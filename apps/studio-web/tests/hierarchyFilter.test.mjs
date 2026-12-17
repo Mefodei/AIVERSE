@@ -79,3 +79,25 @@ test('authored map ID and player filters work together independently of the disp
   assert.ok(!matchesHierarchy(node,parseHierarchyFilter('p:1')));
   assert.ok(!matchesHierarchy(e('preview:12','WestGate','Tower'),parseHierarchyFilter('#west')));
 });
+
+test('owner drop edits the selection or the dragged object and rejects mixed references',async()=>{
+  const {hierarchyAssignmentIds,hierarchyTypeIds}=await import('../src/hierarchyFilter.ts');
+  const nodes=[e('entity:@a','A','rock'),e('entity:@b','B','tree'),e('entity:@c','C','rock'),e('preview:4','D','rock')];
+  const entities=new Map(nodes.map(node=>[node.id,node]));
+  const selection=new Set(['entity:@a','entity:@b']);
+  assert.deepEqual(hierarchyAssignmentIds('entity:@b',selection,entities),[...selection]);
+  assert.deepEqual(hierarchyAssignmentIds('entity:@c',selection,entities),['entity:@c']);
+  assert.deepEqual(hierarchyTypeIds('rock',entities),['entity:@a','entity:@c']);
+  selection.add('preview:4');
+  assert.deepEqual(hierarchyAssignmentIds('entity:@b',selection,entities),[]);
+  assert.deepEqual(hierarchyAssignmentIds('entity:@missing',selection,entities),[]);
+});
+test('native group predicates are independent of labels and project groups',async()=>{
+  const {groupedHierarchy}=await import('../src/hierarchyFilter.ts');
+  const rows=[{node:e('entity:@a','A','tree',{owner:-1}),depth:0}];
+  const view=groupedHierarchy(rows,'owner-type',new Set());
+  assert.deepEqual(view[0].group,{owner:-1});
+  assert.deepEqual(view[1].group,{owner:-1,type:'tree'});
+  assert.deepEqual(groupedHierarchy(rows,'type',new Set())[0].group,{type:'tree'});
+  assert.equal(groupedHierarchy(rows,'project:0',new Set(),{'entity:@a':['Hostile']})[0].group,undefined);
+});

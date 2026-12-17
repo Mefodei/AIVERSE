@@ -28,6 +28,22 @@ class PreviewWorkflowTests(unittest.TestCase):
         self.assertIn("--output-junit", step)
         self.assertIn("python3 tools/studio/preview_acceptance.py", step)
 
+    def test_main_windows_job_uses_the_staged_studio_smoke(self):
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        windows = ci.split("\n  windows-msvc:\n", 1)[1].split("\n  windows-mingw:\n", 1)[0]
+        launch = "apps/studio-native/tests/stage_windows_launch.ps1"
+        self.assertEqual(self.source.count(launch), 1)
+        self.assertEqual(windows.count(launch), 1)
+        self.assertLess(windows.index("npm run build"), windows.index("-DAIVERSE_BUILD_STUDIO_HTML5=ON"))
+        self.assertLess(windows.index('sha256sum -c -'), windows.index(launch))
+        self.assertLess(windows.index(launch), windows.index("Package (aiversebuild)"))
+        self.assertIn('-SoftwareGL "$bin"', windows)
+        self.assertNotIn("-SoftwareGL", self.source)
+        script = (ROOT / launch).read_text(encoding="utf-8")
+        self.assertLess(script.index("standalone_bundle.py"), script.index("if ($SoftwareGL)"))
+        self.assertIn("Copy-Item $stage.FullName $launch -Recurse", script)
+        self.assertIn("windows_project_launch.ps1", script)
+
     def test_feature_branch_runs_studio_workflow(self):
         push = self.source.split("\n  push:\n", 1)[1].split("\n  pull_request:\n", 1)[0]
         self.assertRegex(push, r"branches: \[[^\n]*feature/studio-preview-sessions(?:,|\])")

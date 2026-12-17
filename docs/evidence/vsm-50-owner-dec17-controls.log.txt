@@ -1,0 +1,39 @@
+Mac native targets at 2a6189b5203e6234e02f8a9a416e73398c946109
+aiverse_sun_vsm_clipmap_test linked inputs checked 1 sha256 3c1a4333d0b69812f077b099999e7fad7118f7e3a218c4df12649d2b05ada4b3
+Sun VSM clipmap geometry, shared VT feedback/residency and invalidation: OK
+aiverse_sun_vsm_receiver_feedback_test linked inputs checked 1 sha256 f430383c7da616ab8e98bcbec953424b87e0ea26602a0e4b73bb71c1d6fa684c
+Sun VSM stable projection and receiver selection contract OK
+aiverse_sun_vsm_caster_roster_test linked inputs checked 1 sha256 ee516f5d6a768d5b09f35ccb4fba704ed32a43d50e05303a5c7912e546f9d350
+Sun VSM exact caster roster, old/new invalidation and coverage refusal OK
+aiverse_sun_vsm_sampling_test linked inputs checked 1 sha256 2524fb8769108628bd573904486b23a90bb3f8364b742acf3e83cf7741f66333
+Sun VSM sampling: signed addressing, PCF boundary, slope, coarse and conventional fallback OK
+aiverse_sun_vsm_depth_atlas_test linked inputs checked 1 sha256 48ae8bce84d09528681aea665ecce95844d32290aadc6f23c05b81967589d8aa
+Sun VSM atlas mock contract: OK
+aiverse_sun_shadow_cascade_settings_test linked inputs checked 2 sha256 056c37f227be8502ec31fbd9cb0c6964bce944084a911f34a2c94972192486bd
+sun shadow cascade and VSM settings PASS
+Studio lighting validation PASS
+✔ lighting schema exposes exactly the native allowlisted keys (0.743625ms)
+✔ lighting defaults are safe, bounded numeric properties (0.109375ms)
+✔ VSM authoring modes and budget are bounded (0.078291ms)
+✔ project lighting values override defaults without mutating source (0.062459ms)
+✔ light properties match the native API key allowlist (0.144583ms)
+✔ enum options reject unsupported modes (0.076375ms)
+✔ numeric fields reject invalid values (0.066458ms)
+✔ legacy angle selects spot fields and pattern frequency follows the renderer (0.127792ms)
+✔ point and legacy spot light defaults match the renderer, including boolean halos (0.134ms)
+✔ hybrid AO edits carry only changed fields, or an explicit reset (0.954709ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.746458
+Validated 342 skills, 27 intents and isolated library mappings
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+compute_twin_catalog: OK, 243 algorithms (62 bit-exact, 59 tolerance/conservative, 122 exempt), 40 support headers
+Studio actor lighting serialization PASS
+aiverse-lighting example {"sunVsmMode":"auto","sunVsmPageJobs":16} parsed as auto, combined policy and 16 jobs PASS

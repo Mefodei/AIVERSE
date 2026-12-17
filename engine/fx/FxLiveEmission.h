@@ -41,27 +41,36 @@ struct LiveSpawnEmissionTarget {
 };
 // Separate address namespace (spawn-effect) with process-monotonic identity.
 // A successful edit changes only the revision and the scheduler settings.
+struct LiveSpawnEmissionData {
+    uint64_t publication_=0,version_=1;
+};
 class LiveSpawnEmissionRevision {
+    LiveSpawnEmissionData state_{};
 public:
-    void activate()noexcept {
-        reset();
+    void activate() noexcept {activate(state_);}
+    static void activate(LiveSpawnEmissionData& data) noexcept {
+        data={};
         auto n=serial_.load(std::memory_order_relaxed);
         while(n!=std::numeric_limits<uint64_t>::max()){
             if(serial_.compare_exchange_weak(n,n+1,std::memory_order_relaxed)){
-                publication_=n+1;return;
+                data.publication_=n+1;return;
             }
         }
     }
-    void reset()noexcept{publication_=0;version_=1;}
-    uint64_t publication()const noexcept{return publication_;}
-    uint64_t version()const noexcept{return version_;}
+    void reset() noexcept {state_={};}
+    uint64_t publication()const noexcept{return state_.publication_;}
+    uint64_t version()const noexcept{return state_.version_;}
     bool advance(uint64_t publication,uint64_t version)noexcept{
+        return advance(state_,publication,version);
+    }
+    static bool advance(LiveSpawnEmissionData& data,uint64_t publication,uint64_t version)noexcept{
+        auto& [publication_,version_]=data;
         if(!publication_||publication!=publication_||version!=version_||
            version_==std::numeric_limits<uint64_t>::max())return false;
         ++version_;return true;
     }
 private:
     inline static std::atomic<uint64_t> serial_{0};
-    uint64_t publication_=0,version_=1;
+
 };
 } // namespace aiverse::fx

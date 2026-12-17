@@ -17,6 +17,8 @@ with tempfile.TemporaryDirectory(prefix='rts-toolkit-') as tmp:
     else:raise AssertionError('overwrote module')
     code='''#include "State.h"
 #include "Commands.h"
+#include "Module.cpp"
+#include "engine/core/Archive.h"
 int main(){
  aiverse::game::NativeState raw;if(!generated_demo::initialize(raw))return 1;
  auto state=generated_demo::load(raw);if(!state||state->credits!=100)return 2;
@@ -29,6 +31,28 @@ int main(){
  cmd->args.push_back(1);if(generated_demo::decode_build(*cmd))return 7;
  if(generated_demo::encode(1,generated_demo::build{99}))return 8;
  auto finish=generated_demo::encode(1,generated_demo::finish{});if(!finish||!generated_demo::dispatch(*finish,[](auto){return true;}))return 9;
+ auto module=create_generated_demo();
+ const auto* typed=module->typed();
+ if(!typed||!typed->project_||!typed->restore_)return 10;
+ aiverse::World world;
+ world.setResource<generated_demo::State>();
+ if(world.resourceConst<aiverse::game::NativeStore>())return 11;
+ auto projected=typed->project_(world);
+ std::string expected,actual;
+ aiverse::Archive legacy(&expected),current(&actual);
+ legacy(raw.values,raw.arrays);current(projected.values,projected.arrays);
+ if(expected!=actual)return 12;
+ if(!typed->restore_(world,old)||world.resourceConst<generated_demo::State>()->credits!=77)return 13;
+ auto invalid=old;
+ invalid.values["credits"]=-1;
+ if(typed->restore_(world,invalid))return 14;
+ invalid=old;invalid.values["extra"]=1;
+ if(typed->restore_(world,invalid))return 15;
+ invalid=old;invalid.arrays["extra"]={1};
+ if(typed->restore_(world,invalid))return 16;
+ invalid=old;invalid.values["schema_version"]=0;
+ if(typed->restore_(world,invalid))return 17;
+ if(typed->project_(world).values!=old.values)return 18;
  return 0;
 }'''
     (native/'test.cpp').write_text(code)

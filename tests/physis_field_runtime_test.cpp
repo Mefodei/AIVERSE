@@ -39,22 +39,22 @@ Json setupMap() {
       }
     })");
 }
-class EditableHost final:public GameModule {
+class EditableHost final {
 public:
-    std::string name() const override {return "physis-authoritative-test";}
-    void setup(Simulation& sim,const Json&,const Json& map) override {
+    std::string name() const {return "physis-authoritative-test";}
+    void setup(Simulation& sim,const Json&,const Json& map) {
         if(!installEditableFromMap(sim,map))
             throw std::runtime_error("PHYSIS editable setup failed");
     }
-    void applyCommand(Simulation& sim,const Command& command) override {
+    void applyCommand(Simulation& sim,const Command& command) {
         if(command.type==kFieldEditCmd) {
             // Production host must authenticate system commands at network edge.
             (void)applyFieldEditCommand(sim,command,kFieldEditCmd);
         }
     }
-    void hashState(Simulation&,Hasher&) override {}
-    int result(Simulation&) override{return 0;}
-    bool serializeState(Simulation&,Archive& a) override{return a.ok();}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&){return 0;}
+    bool serializeState(Simulation&,Archive& a){return a.ok();}
 };
 std::unique_ptr<Simulation> make() {
     auto sim=std::make_unique<Simulation>(SimConfig{},std::make_unique<EditableHost>());
@@ -318,18 +318,18 @@ void submitViaSimulationCommandQueue() {
     CHECK(!submitEditableFieldsFromMap(*sim,bad,kFieldEditCmd,scheduled,&error));
     CHECK(registry(*sim).revision==revision);
 }
-class AlternateInstallHost final : public GameModule {
+class AlternateInstallHost final {
 public:
     explicit AlternateInstallHost(bool tracked):tracked_(tracked){}
-    std::string name() const override { return "physis-install-mode-test"; }
-    void setup(Simulation& sim,const Json&,const Json& map) override {
+    std::string name() const { return "physis-install-mode-test"; }
+    void setup(Simulation& sim,const Json&,const Json& map) {
         if(tracked_ ? !installTrackedFromMap(sim,map) : !installFromMap(sim,map))
             throw std::runtime_error("PHYSIS alternate install failed");
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&,Archive& a) override { return a.ok(); }
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&,Archive& a) { return a.ok(); }
 private:
     bool tracked_;
 };

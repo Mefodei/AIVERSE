@@ -1,0 +1,11 @@
+{
+  "sha": "1846360c3edfff4dd07f6d7d73f83170df816fd6",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nexport AIVERSE_BACKGROUND=1 AIVERSE_TERRAIN=high AIVERSE_SEASON_CAPTURE=\"$OUT/desktop-metal\"\npython3 -c 'import os,subprocess; subprocess.run([os.environ[\"OUT\"]+\"/aiverse_season_cover_frame\"],check=True,timeout=120)'\nfor phase in bare snow frozen thaw flood capped receded raised-ice; do\n  cmp \"$OUT/desktop-metal/$phase.png\" \"$OUT/high/$phase.png\"\ndone\necho \"PASS fresh High readbacks match previous Metal captures\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/terrain-season-metal-repeat.log.txt",
+  "sha256": "6470049ae038267a043ebdec17381f3a86558a18be5dbcdb34539aa8c1f3726c"
+}

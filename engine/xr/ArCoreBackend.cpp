@@ -39,12 +39,14 @@ ArTracking trackingOf(ArTrackingState s) {
     }
 }
 
-class ArCoreBackend final : public ArBackend {
-public:
-    ~ArCoreBackend() override { stop(); }
-    const char* name() const override { return "arcore"; }
+} // namespace
 
-    bool start(const ArSessionConfig& config) override {
+struct ArNativeState {
+public:
+    ~ArNativeState() { stop(); }
+    const char* name() const { return "arcore"; }
+
+    bool start(const ArSessionConfig& config) {
         stop();
         JNIEnv* env = platform::detail::androidGameThreadEnv();
         jobject activity = platform::detail::androidActivity();
@@ -95,7 +97,7 @@ public:
         return true;
     }
 
-    void stop() override {
+    void stop() {
         if (!session_) return;
         for (auto& [ptr, id] : planeIds_) ArTrackable_release(ptr);
         planeIds_.clear();
@@ -112,7 +114,7 @@ public:
         lastTimestamp_ = -1;
     }
 
-    bool poll(double time, ArFrame& out) override {
+    bool poll(double time, ArFrame& out) {
         if (!session_ || ArSession_update(session_, frame_) != AR_SUCCESS) return false;
         int64_t stamp = 0;
         ArFrame_getTimestamp(session_, frame_, &stamp);
@@ -161,7 +163,7 @@ public:
         return true;
     }
 
-    std::uint64_t createAnchor(const XrPose& pose, std::uint64_t plane) override {
+    std::uint64_t createAnchor(const XrPose& pose, std::uint64_t plane) {
         if (!session_) return 0;
         float raw[7];
         arPoseToArCoreRaw(pose, raw);
@@ -178,7 +180,7 @@ public:
         return id;
     }
 
-    void destroyAnchor(std::uint64_t id) override {
+    void destroyAnchor(std::uint64_t id) {
         auto it = anchors_.find(id);
         if (it == anchors_.end()) return;
         ArAnchor_detach(session_, it->second);
@@ -188,7 +190,7 @@ public:
 
     // The CPU camera image of the last polled frame (YUV_420_888) and the view -> image map for the display set by
     // setDisplay (ArFrame_transformCoordinates2d of three view corners).
-    bool images(ArCameraImage* camera, ArDepthImage* depth) override {
+    bool images(ArCameraImage* camera, ArDepthImage* depth) {
         if (!camera && !depth) return false;
         return (!camera || cameraImage(*camera)) && (!depth || depthImage(*depth));
     }
@@ -261,7 +263,7 @@ public:
         if (session_ && width > 0) ArSession_setDisplayGeometry(session_, rotation, width, height);
     }
 
-    std::string lastError() const override { return error; }
+    std::string lastError() const { return error; }
     std::string error;
 
 private:
@@ -365,7 +367,18 @@ private:
     std::uint64_t nextPlaneId_ = 1, nextAnchorId_ = 1;
 };
 
-} // namespace
+bool startNativeAr(ArNativeState& sdk, const ArSessionConfig& config, std::string& error) {
+    const bool started = sdk.start(config);
+    error = started ? std::string{} : sdk.lastError();
+    return started;
+}
+void stopNativeAr(ArNativeState& sdk) { sdk.stop(); }
+bool pollNativeAr(ArNativeState& sdk, double time, ArFrame& frame) { return sdk.poll(time, frame); }
+bool nativeArImages(ArNativeState& sdk, ArCameraImage* camera, ArDepthImage* depth) { return sdk.images(camera, depth); }
+std::uint64_t createNativeAnchor(ArNativeState& sdk, const XrPose& pose, std::uint64_t plane) {
+    return sdk.createAnchor(pose, plane);
+}
+void destroyNativeAnchor(ArNativeState& sdk, std::uint64_t id) { sdk.destroyAnchor(id); }
 
 std::unique_ptr<ArBackend> makeNativeArBackend(std::string* why) {
     JNIEnv* env = platform::detail::androidGameThreadEnv();
@@ -387,11 +400,14 @@ std::unique_ptr<ArBackend> makeNativeArBackend(std::string* why) {
         AIVERSE_ARCORE_LOG("ARCore unavailable (%d)", int(availability));
         return nullptr;
     }
-    return std::make_unique<ArCoreBackend>();
+    auto source = std::make_unique<ArBackend>();
+    source->native = std::make_shared<ArNativeState>();
+    source->label = source->native->name();
+    return source;
 }
 
 void nativeArSetDisplay(ArBackend& backend, int rotation, int width, int height) {
-    if (auto* b = dynamic_cast<ArCoreBackend*>(&backend)) b->setDisplay(rotation, width, height);
+    if (backend.native) backend.native->setDisplay(rotation, width, height);
 }
 
 } // namespace aiverse::xr

@@ -1,0 +1,11 @@
+{
+  "sha": "2c5a4b97870c0ef3bb6a9ae467ac7ff51d058580",
+  "argv": [
+    "bash",
+    "-ec",
+    "git diff --exit-code affc2c4b13399ef2a48d1397e686e646b932b2d8 HEAD -- engine/render/PhysicalSky.h engine/render/Renderer3D.h && echo \"Both public headers match the pre-fix base\"; clang++ -std=c++20 -I. tests/render/physical_sky.cpp engine/render/PhysicalSky.cpp engine/data/Json.cpp engine/core/Fixed.cpp engine/core/FixedMath.cpp -o \"$TMPDIR/sky-policy\"; \"$TMPDIR/sky-policy\"; python3.12 -B tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/sky-policy-feed-619.log.txt",
+  "sha256": "268be6e60730259e7d0983e26c9d640d92e462e61d1fa81feed7e3391eada5d2"
+}

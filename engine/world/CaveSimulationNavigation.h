@@ -69,6 +69,8 @@ struct CaveSimulationNavigationHooks {
     CaveWorldPositionSource position; // defaults to the shared Transform reader
     CaveScopedNavSource scopedSource;
     CaveScopedRouteSearch scopedSearch;
+    // Extra reads by the host's position and scoped provider callbacks.
+    SystemAccess providerAccess{};
 };
 inline void io(Archive& a,CaveRouteScope& s){a(s.id);if(!s.id)a.fail();}
 inline void io(Archive& a,CaveRouteFollower& p) {
@@ -220,8 +222,12 @@ inline void installCaveRepathSimulation(
     Simulation::SystemFn repath=[hooks](Simulation& state){
         (void)repathCaveEntities(state,hooks);
     };
-    if(beforeSystem)sim.insertSystem(*beforeSystem,"caverns.navigation.repath",std::move(repath));
-    else sim.addSystem("caverns.navigation.repath",std::move(repath));
+    auto repathAccess = SystemAccess::named("caverns.navigation.repath")
+        .read<CaveRouteScope>().write<CaveRouteIntent, CaveRouteFollower>()
+        .include(hooks.providerAccess).hasOrderedEffects();
+    if (!hooks.position) repathAccess.read<Transform>();
+    if (beforeSystem) sim.insertSystem(*beforeSystem, std::move(repathAccess), std::move(repath));
+    else sim.addSystem(std::move(repathAccess), std::move(repath));
     // Restoration must preserve persistent ECS bytes/checksum. Repath and
     // steering check source epochs on the next tick before motor execution.
     sim.addStateRestoredHook([invalid=hooks.invalidateDerived](Simulation&){
@@ -241,11 +247,15 @@ inline void installCaveNavigationSimulation(
     // unconditional rule for unrelated 2D or visual-only projects.
     sim.registerPersistentComponent<CaveRouteFollower>("caverns.route",2);
     sim.registerPersistentComponent<CaveRouteIntent>("caverns.route.intent",1);
-    sim.addSystem("caverns.navigation.repath",
+    sim.addSystem(SystemAccess::named("caverns.navigation.repath")
+        .read<CaveRouteScope, Transform>()
+        .write<CaveRouteIntent, CaveRouteFollower>().hasOrderedEffects(),
         [hooks](Simulation& state){
             (void)repathCaveEntities(state,hooks);
         });
-    sim.addSystem("caverns.navigation.follow",
+    sim.addSystem(SystemAccess::named("caverns.navigation.follow")
+        .read<CaveRouteScope>()
+        .write<CaveRouteFollower, Transform>().hasOrderedEffects(),
         [hooks](Simulation& state){
             const auto source=hooks.publishedSource();
             if(!source)return;

@@ -1,0 +1,38 @@
+CPU rebuild 1024x1024 amount bytes=1048576 us=67674
+snow changes land=28800 lake=0
+frozen changes land=0 lake=28800
+flood changes shore=14933 ridge=0
+PASS season cover
+Metal phases 11, fixture matches season.json
+41 checks, 0 failed
+PASS aiverse_physis_core_test
+PASS aiverse_physis_integration_test
+PASS aiverse_ecs_nereid_legacy_raster_test
+PASS seasonal bindings, seven rejected edits, history, paint, reopen and unbind
+shader vert b2abb6f675390f827bc55c621dd380a19f2d5d2f14433de08ae2ca6b2e305d86
+shader frag dbcb5af3f5d8f43e12936f0e7cdd18309dec3ad2db9a32c9f78b088617a23546
+NDK bytes 533384
+Device test sha256 6192f82ca2cd7d1ded4100c22bf30d62c0fbdfaaf46d69f499991025709646e1
+cpu_amount size=1024 n=21 us_median=32477 us_p95=32586
+cpu_alloc mode=0 rebuild_new=1 bytes=1048576
+cpu_alloc mode=0 cached_calls=240 cached_new=0 bytes=0
+cpu_amount_cached_x10 size=1024 n=21 us_median=1 us_p95=1
+cpu_threshold size=1024 n=21 us_median=73432 us_p95=73476
+cpu_alloc mode=1 rebuild_new=1 bytes=1048576
+cpu_alloc mode=1 cached_calls=240 cached_new=0 bytes=0
+cpu_threshold_cached_x10 size=1024 n=21 us_median=8464 us_p95=8507
+pixels size=64 snow=28800 lake=0 land=0 ice=28800 shore=15100 ridge=0 raised=28800
+timer available=1
+finish_off size=64 n=42 us_median=23195 us_p95=25877
+gpu_off size=64 n=42 us_median=18653 us_p95=18969
+finish_cover size=64 n=42 us_median=26434 us_p95=28816
+gpu_cover size=64 n=42 us_median=21506 us_p95=23087
+pixels size=1024 snow=28800 lake=0 land=0 ice=28800 shore=15100 ridge=0 raised=28800
+timer available=1
+finish_off size=1024 n=42 us_median=24111 us_p95=26169
+gpu_off size=1024 n=42 us_median=18647 us_p95=18816
+finish_cover size=1024 n=42 us_median=26091 us_p95=28405
+gpu_cover size=1024 n=42 us_median=21379 us_p95=21688
+PASS season Android
+RC=0
+SHA matched twice, temporary executable and directory removed

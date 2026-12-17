@@ -135,7 +135,7 @@ void GameHud::prepare(Editor& ed, const Viewport& vp, float density, bool touch,
     s.howtoGoal = loc_.tr("howto.goal"); s.howtoLike = loc_.tr("howto.like"); s.howtoTip = loc_.tr("howto.tip");
     for (int i=1; i<=12; ++i) { auto key="howto.step"+std::to_string(i); auto value=loc_.tr(key); if(value!=key) s.howtoSteps.push_back(value); }
     auto& gs = ed.simModule()->state(*ed.sim()); const auto& rules = ed.simModule()->rules();
-    const auto& eco = gs.players[std::max(1, ed.humanSlot())];
+    const auto& eco = game::sideEconomy(ed.sim()->world(), std::max(1, ed.humanSlot()));
     for (size_t r=0; r<rules.resources.size(); ++r) {
         const auto& rd=rules.resources[r]; client::UiItem it;
         const auto name=rd.name.starts_with("@")?loc_.text(rd.name):loc_.trOr("resource."+rd.id,rd.name);
@@ -145,7 +145,7 @@ void GameHud::prepare(Editor& ed, const Viewport& vp, float density, bool touch,
         s.top.push_back(it);
     }
     if(eco.supplyCap > Real{}||eco.supplyUsed > Real{}) s.top.push_back({loc_.tr("hud.supply",Args().num("used",eco.supplyUsed.toInt()).num("cap",eco.supplyCap.toInt())),"","",eco.supplyUsed>=eco.supplyCap});
-    if(gs.regionCount>0 && ed.humanSlot()>0) { int owned=0; for(auto p:gs.regionOwner) if(p==ed.humanSlot())++owned; s.top.push_back({loc_.tr("hud.regions",Args().num("count",owned)),"","",false}); }
+    if(!gs.regions.empty() && ed.humanSlot()>0) { const int owned=game::regionsOwned(ed.sim()->world(), ed.humanSlot()); s.top.push_back({loc_.tr("hud.regions",Args().num("count",owned)),"","",false}); }
     char time[32]; const auto seconds=ed.sim()->tick()/ed.sim()->tickRate(); std::snprintf(time,sizeof time,"%u:%02u",seconds/60,seconds%60); s.clock=time;
     const auto* player = ed.sim()->player(uint8_t(ed.humanSlot()));
     s.overTitle=loc_.tr(ed.sim()->result()>0 && player && player->team==ed.sim()->result()?"pause.victory":"pause.match_over");
@@ -240,7 +240,7 @@ void GameHud::commandCard(Editor& ed, client::UiState& s) {
             a.id = action([issue, p, e0] { Command c; c.type = game::kCmdTrain; c.param = p; c.units = {e0}; issue(c); }, a.enabled);
             acts.push_back(a);
         }
-        const auto& eco = mod.state(*ed.sim()).players[me];
+        const auto& eco = game::sideEconomy(ed.sim()->world(), me);
         for (uint16_t k : t0.researches) {
             if (eco.researched[k]) continue;
             const auto& tech = rules.techs[k];

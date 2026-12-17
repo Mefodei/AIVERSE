@@ -1,0 +1,11 @@
+{
+  "sha": "3fc228ee33eaa852f16b66a40e6004dcb4102503",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\ngit diff --quiet cfc9f0b0cf HEAD -- engine/gfx/vulkan third_party/glslang third_party/spirv-tools\ngit diff --quiet d2eef0e03d HEAD -- tests/render/vulkan_cached_readback.cpp\ntest -f \"$B/third_party/glslang/libaiverse_glslang.a\"\nmkdir -p \"$Q/src\"\ngit archive HEAD engine libraries apps/twinbench tests/render/vulkan_cached_readback.cpp | tar x -C \"$Q/src\"\ndocker run --rm --pull=never --network=none --cpus=1 --memory=3600m --read-only --tmpfs /tmp:exec,size=384m --workdir /bench --mount \"type=bind,source=$Q,target=/bench\" --mount \"type=bind,source=$B,target=/libs,readonly\" --mount \"type=bind,source=$PWD/third_party,target=/third_party,readonly\" -i --entrypoint bash 4674059c7439 -es <<'DOCK'\nset -euo pipefail\nexport HOME=/bench/home TMPDIR=/bench/tmp MESA_SHADER_CACHE_DIR=/bench/mesa AIVERSE_VK_CACHE_DIR=/bench/cache LP_NUM_THREADS=1 VK_ICD_FILENAMES=\"$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)\"\nmkdir -p home tmp obj\nsrc=/bench/src\ncc=(c++ -std=c++20 -g0 -Wall -Wextra -Wpedantic -Wno-misleading-indentation -fno-fast-math -DAIVERSE_WITH_VULKAN=1 -DENABLE_OPT=1 -I\"$src\" -I/third_party/vulkan/include -I/third_party/glslang -I/third_party/glslang/generated -I/third_party/spirv-tools/include -I/third_party/spirv-headers/include)\nlibs=(/libs/third_party/glslang/libaiverse_glslang.a /libs/third_party/spirv-tools/source/opt/libSPIRV-Tools-opt.a /libs/third_party/spirv-tools/source/libSPIRV-Tools.a -lrt -ldl)\nobjs=()\nfor f in \"$src\"/engine/gfx/vulkan/*.cpp;do\no=\"obj/$(basename \"$f\" .cpp).o\"\n\"${cc[@]}\" -c \"$f\" -o \"$o\"\nobjs+=(\"$o\")\ndone\ntest \"${#objs[@]}\" = 10\nar rcs obj/libvk.a \"${objs[@]}\"\n\"${cc[@]}\" -fno-access-control \"$src/tests/render/vulkan_cached_readback.cpp\" obj/libvk.a \"${libs[@]}\" -o fixture\n./fixture\n\"${cc[@]}\" \"$src/apps/twinbench/twin_bench_vulkan.cpp\" \"$src/engine/core/Fixed.cpp\" \"$src/engine/core/FixedMath.cpp\" obj/libvk.a \"${libs[@]}\" -o bench\n./bench --reps 1 --sizes 3\nDOCK"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/vk-cached-abi3-50.log.txt",
+  "sha256": "d5e49d0897e78d7e52faa311a22e2b6fc0b771e199264f117fdefbf5146c7614"
+}

@@ -54,24 +54,30 @@ inline constexpr char kBake[]=R"S(
     uint ix=g%p.dims.x,iy=(g/p.dims.x)%p.dims.y,iz=g/(p.dims.x*p.dims.y);
     vec3 q=p.origin.xyz+vec3(p.origin.w*float(ix),p.origin.w*float(iy),p.origin.w*float(iz));
     float best=3.4e38;uint bestT=0xffffffffu,bestF=0u;vec3 bestQ=vec3(0.0);
-    uint stack[64];uint top=0u;
-    if(p.dims.w>0u){stack[0]=0u;top=1u;}
-    while(top>0u){
-        --top;BoxNode n=nodes[stack[top]];
-        if(nodeD2(n,q)>best)continue;
-        if(n.info.z==0xffffffffu){
-            for(uint j=n.info.x;j<n.info.x+n.info.y;++j){
-                uint t=order[j];Tri T=tris[t];
-                uint f;vec3 c=closestTri(q,T.a.xyz,T.b.xyz,T.c.xyz,f);
-                vec3 d=q-c;float d2=d.x*d.x+d.y*d.y+d.z*d.z;
-                if(d2<best||(d2==best&&t<bestT)){best=d2;bestT=t;bestF=f;bestQ=c;}
+    // Keep the near node in a register. Pushing both children after a pop can
+    // revisit a stale parent on lavapipe. Only deferred siblings need the stack.
+    uint stack[64];uint top=0u,current=0u;
+    while(p.dims.w>0u){
+        BoxNode n=nodes[current];
+        if(nodeD2(n,q)<=best){
+            if(n.info.z==0xffffffffu){
+                for(uint j=n.info.x;j<n.info.x+n.info.y;++j){
+                    uint t=order[j];Tri T=tris[t];
+                    uint f;vec3 c=closestTri(q,T.a.xyz,T.b.xyz,T.c.xyz,f);
+                    vec3 d=q-c;float d2=d.x*d.x+d.y*d.y+d.z*d.z;
+                    if(d2<best||(d2==best&&t<bestT)){best=d2;bestT=t;bestF=f;bestQ=c;}
+                }
+            }else{
+                if(top+2u>64u)break;
+                float dl=nodeD2(nodes[n.info.z],q),dr=nodeD2(nodes[n.info.w],q);
+                stack[top]=dl<=dr?n.info.w:n.info.z;
+                current=dl<=dr?n.info.z:n.info.w;
+                ++top;
+                continue;
             }
-            continue;
         }
-        if(top+2u>64u)break;
-        float dl=nodeD2(nodes[n.info.z],q),dr=nodeD2(nodes[n.info.w],q);
-        if(dl<=dr){stack[top]=n.info.w;stack[top+1u]=n.info.z;}else{stack[top]=n.info.z;stack[top+1u]=n.info.w;}
-        top+=2u;
+        if(top==0u)break;
+        --top;current=stack[top];
     }
     if(bestT==0xffffffffu){values[g]=3.4e38;return;}
     Tri T=tris[bestT];

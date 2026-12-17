@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "id": "studio-window-scroll",
+  "owner": "studio",
+  "changed_paths": [
+    "apps/studio-web/src/styles.css",
+    "apps/studio-web/tests/windowScroll.mjs",
+    "apps/studio-web/src/panels/PluginWindowPanel.css"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Bound the Studio window and honor the hidden state of plugin bootstrap frames.",
+      "evidence": [
+        "docs/agent-handoffs/studio-window-scroll-initial.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "CSS only. The native viewport and bridge remain unchanged.",
+      "evidence": [
+        "docs/agent-handoffs/studio-window-scroll-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "not_applicable",
+      "note": "This CSS correction changes no native api behavior or interface.",
+      "evidence": []
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "This CSS correction changes no skill behavior or interface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "This CSS correction changes no mcp behavior or interface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "The top-level window owns this CSS. No dock registration or bridge method is introduced.",
+      "evidence": [
+        "docs/agent-handoffs/studio-window-scroll-initial.md"
+      ]
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "This CSS correction changes no inspector behavior or interface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "This CSS correction changes no persistence behavior or interface.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "This CSS correction changes no graphs behavior or interface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_applicable",
+      "note": "This CSS correction changes no performance behavior or interface.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Road Circuit passed in native Mac WKWebView and Linux ARM64 WebKitGTK with sandbox plugins. The Windows host remains unverified.",
+      "evidence": [
+        "docs/evidence/studio-native-window-645.json",
+        "docs/evidence/studio-gtk-window-645.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No runtime dependency added. Browser regression uses the existing Playwright setup.",
+      "evidence": [
+        "docs/agent-handoffs/studio-window-scroll-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "This CSS correction changes no headless behavior or interface.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "This CSS correction changes no examples behavior or interface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Verified hidden bootstrap and slot frames, visible plugin sizing, document bounds, Project scrolling and status bar position. Production build, typecheck and 540 web tests passed. Python UI suite had one skip.",
+      "evidence": [
+        "docs/evidence/studio-scroll-plugin-645.json",
+        "docs/evidence/studio-native-window-645.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Baseline and acceptance conditions recorded.",
+      "evidence": [
+        "docs/agent-handoffs/studio-window-scroll-initial.md",
+        "docs/handoff/studio-html5/window-scroll-645.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The regression test and handoff describe the sizing invariant.",
+      "evidence": [
+        "docs/agent-handoffs/studio-window-scroll-initial.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Awaiting the integrated site update on main.",
+      "evidence": [
+        "docs/agent-handoffs/studio-window-scroll-initial.md"
+      ]
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/studio-full-web-abi3-50.json",
+    "docs/evidence/studio-scroll-plugin-645.json",
+    "docs/evidence/studio-native-window-645.json",
+    "docs/evidence/studio-gtk-window-645.json"
+  ]
+}

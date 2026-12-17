@@ -3,6 +3,9 @@
 # made player seats the first entities of the World, which moves every unit handle and the index-staggered
 # work (movement, combat retargeting), so the matches play out differently; the lines were re-recorded from the C++
 # modules on Linux x86_64 GCC Release (deterministic mode). The C++ modules must reproduce every line.
+# ECS E5.3 reserves entities for map waves before dynamic spawns. Packed unit handles are part of the digest.
+# Re-recorded only action-rpg and survivors from the original Lua projects at 601497adf on the 5.0 deterministic
+# engine. The other 27 lines still match. Run the same parity binary on both project roots with --expect.
 idle seed 1 tick=621 result=1 messages=0 digest=576a6e16b5eb4a09
 idle seed 2 tick=581 result=1 messages=0 digest=2ea136b161b1ea38
 idle seed 3 tick=601 result=1 messages=0 digest=7a5381f3334e7227
@@ -21,12 +24,12 @@ tower-defense seed 3 tick=1801 result=1 messages=0 digest=59383c95852e163f
 moba seed 1 tick=1051 result=1 messages=0 digest=a8426ccef38e2983
 moba seed 2 tick=821 result=2 messages=0 digest=1611627231ae72f9
 moba seed 3 tick=801 result=2 messages=0 digest=3475d5cd54f3df63
-action-rpg seed 1 tick=941 result=1 messages=0 digest=8dabdb53016664c9
-action-rpg seed 2 tick=961 result=1 messages=0 digest=3da73c6bd292d148
-action-rpg seed 3 tick=941 result=1 messages=0 digest=d6f4da688cf32d40
-survivors seed 1 tick=941 result=1 messages=0 digest=de997fbeaf69a49c
-survivors seed 2 tick=961 result=1 messages=0 digest=6999f2db16af9549
-survivors seed 3 tick=941 result=1 messages=0 digest=c2661f74926eb44e
+action-rpg seed 1 tick=941 result=1 messages=0 digest=540f01f325523c8c
+action-rpg seed 2 tick=961 result=1 messages=0 digest=0b12a2b8bc8897bf
+action-rpg seed 3 tick=941 result=1 messages=0 digest=4e50753c8c11b8d9
+survivors seed 1 tick=941 result=1 messages=0 digest=410bbdbed678dcaa
+survivors seed 2 tick=961 result=1 messages=0 digest=7ab115d259a534a4
+survivors seed 3 tick=941 result=1 messages=0 digest=6e83df726d0c0888
 order-upgrade seed 1 tick=900 result=0 messages=1 digest=b70dcc17ea47e697
 order-upgrade seed 2 tick=900 result=0 messages=1 digest=b70dcc17ea47e697
 order-upgrade seed 3 tick=900 result=0 messages=1 digest=b70dcc17ea47e697

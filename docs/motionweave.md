@@ -1,5 +1,32 @@
 # AIVERSE MotionWeave
 
+## ECS playback in 5.0
+
+A presentation World owns the data for each actor. AnimationPlayerComponent.instance
+is an optional AnimationGraphPlayback. The immutable AnimationGraph contains
+the compiler output. Child clocks, motion selection, controller layers, trait
+state and rigs detach with the World, including on the first write to a COW copy.
+Use the normal MotionWeave update once per frame. A standalone preview can still
+own AnimationGraphInstance. Read its playback with playback().
+
+The serial system declares animationPresentationAccess(). The hybrid scheduler
+uses motionWeaveScheduleAccess(), which also reads AnimationWorkHintComponent.
+Use animationRebindAccess() for hot reload and animationCrowdAccess() for the
+baked path. Resolve pools on the owner thread before starting workers.
+A writable borrow through World::prepareExistingWrite is visible to the audit
+even when all individual writes happen on workers.
+
+Use playAnimationSlot for overlays. Slots store MontagePlayback and recovery
+stores PoseRecoveryState. A baked actor holds AnimatorPlayback in playback.
+The graph and crowd still use the same clip sampler and the same phase transfer.
+AnimationGraphInstance::child, motion and controller return playback records.
+Native callers must rebuild against these headers. Authored files are unchanged.
+
+Motion generation and capture registration run in the host. GPU and SIMD
+exemptions for animation.motion_registry and animation.pose_registry cover
+name lookup, session setup and operation dispatch. Sampling, IK, tracking
+and SYNAPSE kernels keep their existing numerical implementations.
+
 ## BVH walk capture import
 
 `render::parseBvhMotion(text)` reads a BVH hierarchy and sampled motion;

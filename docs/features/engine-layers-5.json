@@ -244,8 +244,8 @@
     "engine/spatial/FloatVector.h",
     "engine/spatial/Surface.h",
     "engine/spatial/TriangleBvh.h",
-    "engine/systems/voxel/VoxelPersistence.h",
-    "engine/systems/voxelticks/VoxelTicksPersistence.h",
+    "engine/toolkit/voxel/VoxelPersistence.h",
+    "engine/toolkit/voxelticks/VoxelTicksPersistence.h",
     "engine/vehicles/DurableRaceState.h",
     "engine/vehicles/DurableVehicleComponents.h",
     "engine/view/CameraModelSnapshot.h",
@@ -433,7 +433,7 @@
     "tests/world/vehicle_region_group_test.cpp",
     "tests/world_processes_gamecore_native_test.cpp",
     "tools/agents/feature_automation.py",
-    "tools/ecs/ecs_debt.json",
+    "tools/ecs/check_ecs.py",
     "tools/i18n/main.cpp",
     "tools/layers/check_layers.py",
     "tools/layers/engine_tiers.json",
@@ -558,6 +558,7 @@
         "tests/layers_subsystems_test.py",
         "docs/evidence/engine-layers-5-zero-mac.json",
         "docs/evidence/engine-layers-5-landing.json",
+        "docs/evidence/layers-direct-control-rc5.json",
         "docs/evidence/engine-layers-5-merged-mac.json"
       ]
     },
@@ -589,6 +590,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/engine-layers-5-landing.json"
+    "docs/evidence/layers-direct-control-rc5.json"
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "sha": "2a2f54a07eba6c766dde6e6ae1ddb1c7c752440d",
+  "argv": [
+    "bash",
+    "-c",
+    "\nset -eo pipefail\nulimit -c 0\ngit diff --exit-code 5e9f500248 HEAD -- tests/view/frustum.cpp tests/libraries/spatium_migration.cpp tests/simd/spatial_query_simd_tests.cpp\nfor mode in on off;do\nfor file in tests/view/frustum.cpp tests/libraries/spatium_migration.cpp tests/simd/spatial_query_simd_tests.cpp;do\n clang++ -std=c++20 -O3 -DNDEBUG -ffp-contract=\"$mode\" -Wall -Wextra -Werror -I. -Ilibraries/include \"$file\" -o \"$TMPDIR/frustum-test\"\n \"$TMPDIR/frustum-test\"\n echo \"$file fp-contract=$mode passed\"\ndone\ndone\npython3 tools/layers/check_layers.py\npython3.12 tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/frustum-strict-50.log.txt",
+  "sha256": "ecf2fb4464cb35faf87a87ff39fdc909740bb58e1765cbf473178723db5d35ef"
+}

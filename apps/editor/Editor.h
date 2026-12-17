@@ -22,6 +22,7 @@
 
 #include "ClientHost.h"
 #include "EditorProfile.h"
+#include "EditorSelection.h"
 #include "EditorTheme.h"
 #include "EditorNativeBuild.h"
 #include "engine/view/game/GameViewScript.h"
@@ -78,22 +79,6 @@ struct SpectraGpuPreviewFrameRecord {
     bool deviceHealthy=false;
 };
 
-
-// What the Inspector shows. Hierarchy/Project/Scene set it.
-struct Selection {
-    enum Kind { None, Entity, Player, Area, Region, Wave, Trigger, Type, Resource, Tech, Faction, MapProps, GameProps,
-                Live,       // an object of the world tree that is not a map entity being edited (ref): created by the game, or play mode
-                MapBlock,   // a block of the map document's extra JSON (key = path: "lights[2]", "gridFields")
-                Road,       // map road (index)
-                ActorObject,  // FPS document collider/spawn, stable source key in ref
-                ActorActor,   // FPS runtime actor ECS identity, slot index for editor UI
-                ActorRuntimeObject, // FPS projectile, loot or vehicle ECS entity; stable kind/id key in ref
-                Body } kind = None;   // planet map body (index)
-    int index = -1;          // entity / player (0-based) / wave / trigger / road / body
-    std::string key;         // area name, region letter, rule id, map block path
-    uint64_t ref = 0;        // Live: worldRef (packed + 1) of an entity of the world tree (Editor::world())
-    bool operator==(const Selection& o) const { return kind == o.kind && index == o.index && key == o.key && ref == o.ref; }
-};
 
 enum class Tool { Select, Place, Terrain, Level, Height, Field, Region, Area, Start, Road, Erase, Count };
 // Universal Scene Transform interaction mode. Unsupported operations are
@@ -312,7 +297,7 @@ public:
     // play-test (Game window)
     bool playing() const { return sim_ != nullptr; }
     Simulation* sim() { return sim_.get(); }
-    game::GameCore* simModule() { return sim_ ? dynamic_cast<game::GameCore*>(&sim_->module()) : nullptr; }
+    game::GameCore* simModule() { return sim_ ? sim_->module().getIf<game::GameCore>() : nullptr; }
     void startFpsPlay(bool listen=false, const std::string& address="");
     void enqueueFpsSceneGeometry(const render::Camera&, bool editOverlays=true);
     const Json& fpsRuntimeSnapshot(); // FPS character / projectile / loot / vehicle entities; cached by document/rules revision

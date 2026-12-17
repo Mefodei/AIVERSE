@@ -1,0 +1,17 @@
+100% tests passed, 0 tests failed out of 1
+seed 1 Checksum: 4da70ab80df17d24 pre-migration hash log, sidecar and entire archive after generation marker equal. Old marker rejected. New save restored. 23644646bc87e9fe82b9de71279c36a63ad6898b71143d17e38f0d8a6b82700b
+Replay OK: 900 ticks, 39 commands, 45 checkpoints
+seed 2 Checksum: 1092fc263dc432c8 pre-migration hash log, sidecar and entire archive after generation marker equal. Old marker rejected. New save restored. 2ba2cccb5a784e0ae9c021ad06962fe3f8ddce2bb4c9d8965ba7ec1f2a1a8665
+Replay OK: 900 ticks, 38 commands, 45 checkpoints
+seed 3 Checksum: c37f0070fb8ef53e pre-migration hash log, sidecar and entire archive after generation marker equal. Old marker rejected. New save restored. 31bf54d157a0664b581bce7f8a0155265438433625af0b9336fb2f8df3ac7564
+Replay OK: 900 ticks, 39 commands, 45 checkpoints
+Restore OK (snapshot): 300 per-tick checks, from tick 400
+Restore OK (serialized): 300 per-tick checks, from tick 400
+Restore OK (fresh serialized): 300 per-tick checks, from tick 400
+Validated 166 catalog entries
+0 error(s), 0 warning(s)
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+313 entries, 0 errors

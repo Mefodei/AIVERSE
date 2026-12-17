@@ -5,6 +5,7 @@
 // know about. Undo/redo are whole-document snapshots (maps are small).
 #pragma once
 #include "ProjectFileEdits.h"
+#include "MapObjectRows.h"
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -68,7 +69,7 @@ struct DocBody {
     size_t cornerIndex(int face, int i, int j) const { return (size_t(face) * size_t(faceSize + 1) + size_t(j)) * size_t(faceSize + 1) + size_t(i); }
 };
 
-struct MapData {
+struct MapData : MapObjectStorage<DocBody> {
     // One scene document: grid maps parse their layers into the fields below and keep every other key in `extra`;
     // a world-space scene (colliders + spawns, metres) is kept whole in `extra` and the grid fields stay unused.
     bool worldSpace = false;
@@ -93,10 +94,8 @@ struct MapData {
     std::map<char, std::string> regionNames;
     std::vector<DocPlayer> players{{"Blue", 1}, {"Red", 2}};
     std::vector<DocEntity> entities;
-    std::vector<std::pair<int, int>> roads;   // entity indices
     Json extra = Json::object();               // areas, waves, triggers, victory, ...
     // planet maps (`world` block): the bodies; the flat layers above are then unused (kept at 4x4)
-    std::vector<DocBody> bodies;
     Json worldExtra = Json::object();          // world keys other than bodies (start, ...)
     bool planet() const { return !bodies.empty(); }
     int findBody(const std::string& id) const { for (size_t i = 0; i < bodies.size(); ++i) if (bodies[i].id == id) return int(i); return -1; }

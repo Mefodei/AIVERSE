@@ -1,7 +1,7 @@
 #pragma once
 // Immutable synthetic BIM pose binding for the existing lift controller.
 // This is derived presentation data, not a second controller or collider owner.
-#include "engine/systems/BuildingCirculationRuntime.h"
+#include "engine/toolkit/BuildingCirculationRuntime.h"
 #include "engine/data/Json.h"
 #include "engine/core/Fixed.h"
 #include <array>

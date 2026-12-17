@@ -1,0 +1,11 @@
+{
+  "sha": "93b620619585f52895b6833e4d0eaf986554721f",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\npython3 tests/web/webgpu_pack_extend_test.py\npython3 tests/web/webgpu_record_pack_python_test.py\nnode tests/web/webgpu_twin_results_test.mjs\nnode tests/web/webgpu_chrome_flags_test.mjs\npython3 tools/compute/check_twin_catalog.py\npython3 tests/build/content_pack_wgslpack_test.py \"$PACKER\"\n\"$W/mac/aiverse_wgsl_pack_test\"\n\"$W/mac/aiverse_web_graphics_settings_test\"\n\"$W/mac/aiverse_compute_gpu_metal\" >\"$W/native-verified.log\" 2>&1\ngrep 'COMPUTE GPU twins PASS' \"$W/native-verified.log\"\nif grep -E 'SKIP|FAIL' \"$W/native-verified.log\";then exit 1;fi\ngrep -E 'LIQUA flood|D3Q19|LIQUA mesh|APIC |FLIP |synthetic/chunked|long/chunked|neural quantized' \"$W/native-verified.log\"\npython3 tools/webgpu/wgsl_pack.py --wgsl \"$AN/wgsl\" --base-pack \"$G/fluid.pack\" --out \"$W/final/shaders.wgslpack\"\npython3 tools/webgpu/wgsl_pack.py --wgsl \"$AN/wgsl\" --base-pack \"$W/final/shaders.wgslpack\" --out \"$W/again.pack\"\ncmp -s \"$W/again.pack\" \"$W/final/shaders.wgslpack\"\ngrep -q 'Built target aiverse_compute_gpu_web' \"$W/final-relink.log\"\ngrep -q -- '-msimd128' \"$W/final/CMakeFiles/aiverse_compute_gpu_web.dir/link.txt\"\ngrep -q -- '--lto-O1' \"$W/final/CMakeFiles/aiverse_compute_gpu_web.dir/link.txt\"\ngrep -q -- '-sSTACK_SIZE=2097152' \"$W/final/CMakeFiles/aiverse_compute_gpu_web.dir/link.txt\"\n(cd \"$W/final\" && shasum -a 256 shaders.wgslpack compute-gpu-web.wasm)\nnode tools/webgpu/record_misses.mjs --dir \"$W/final\" --corpus \"$W/current-misses\" --channel chrome --check-twins 21 --require-adapter metal --query '&log=1' --until \"^TWINS [0-9]|pageerror\" --seconds 240 >\"$W/browser-verified.log\" 2>&1\ngrep -E '^TWINS|^TWIN [^ ]+ PASS|misses this run|LIQUA flood|LIQUA mesh|D3Q19|APIC |FLIP |synthetic/chunked|long/chunked' \"$W/browser-verified.log\"\nfor marker in \"LIQUA flood\" \"LIQUA mesh\" \"D3Q19\" \"APIC \" \"FLIP \" \"synthetic/chunked\" \"long/chunked\" \"TWINS 21/21 passed, 0 skipped\" \"misses this run: 0\"; do grep -q \"$marker\" \"$W/browser-verified.log\" || exit 1;done"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/webgpu-twins-50-93b620.log.txt",
+  "sha256": "531969c441f2b6a24bb03bf0f894e4690e2159317fa6e9bd8a2ff3fc43118d13"
+}

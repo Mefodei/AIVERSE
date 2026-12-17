@@ -1128,7 +1128,25 @@ def handler(online, public_origin=None):
                     return self.send(413, {'code': 'too_large', 'detail': 'request size'})
                 if size:
                     if self.headers.get('Content-Type', '').split(';')[0].strip() != 'application/json':
-                        return self.send(415, {'code': 'invalid', 'detail': 'expected application/json'})
+                        self.send(415, {'code': 'invalid', 'detail': 'expected application/json'})
+                        # Closing with unread bytes can reset the connection on Windows
+                        # before the client receives the status. Limit both bytes and time
+                        # on this single-threaded server, even for an incomplete upload.
+                        self.close_connection = True
+                        deadline = time.monotonic() + 1.0
+                        try:
+                            while size:
+                                remaining = deadline - time.monotonic()
+                                if remaining <= 0:
+                                    break
+                                self.connection.settimeout(remaining)
+                                chunk = self.rfile.read1(min(size, 65536))
+                                if not chunk:
+                                    break
+                                size -= len(chunk)
+                        except OSError:
+                            pass  # The response was already sent.
+                        return
                     try:
                         body = json.loads(self.rfile.read(size))
                     except (ValueError, UnicodeError):

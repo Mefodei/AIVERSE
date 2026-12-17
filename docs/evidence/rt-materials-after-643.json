@@ -1,0 +1,11 @@
+{
+  "sha": "56a57f2feb1d4aaf01e18b1aa392e212fad79ce9",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nclang++ -arch arm64 -std=c++20 -O2 -I. -Ithird_party/imgui tests/render/rt_material_tables.cpp engine/render/RtMaterials.cpp engine/data/Json.cpp engine/core/Fixed.cpp engine/core/FixedMath.cpp -o \"$TMPDIR/rt-material-tables\"\n\"$TMPDIR/rt-material-tables\"\n\"$RC_BUILD/aiverse_rt_scene_contract_tests\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/rt-materials-after-643.log.txt",
+  "sha256": "05ad9f7f72d671aa818d0b747e16ed48fc93f5ccc25463ead9f1a284772ca6a7"
+}

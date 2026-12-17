@@ -275,9 +275,9 @@ static void duplicateSedimentLinksDoNotThrow(){
 // The routing system steps the resource in place (no extra copy): a COW
 // rollback snapshot taken before the tick must keep the old volumes, and the
 // configured ports (including a dead inflow skipped this tick) must persist.
-struct FloodHost final:GameModule {
-    std::string name() const override {return "flood-host";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+struct FloodHost final {
+    std::string name() const {return "flood-host";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         auto& w=sim.world();
         auto r=twoCells(40,w.create());
         nw::WaterFloodPort dead;dead.x=0;dead.z=0;
@@ -289,10 +289,10 @@ struct FloodHost final:GameModule {
         w.setResource<nw::WaterFloodResource>(std::move(r));
         nw::addNereidFloodRoutingSystem(sim,"water.flood");
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    int result(Simulation&) override {return 0;}
-    bool serializeState(Simulation&,Archive& a) override {return a.ok();}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) {return 0;}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
 };
 
 static void floodSystemStepsInPlace(){

@@ -1,0 +1,11 @@
+{
+  "sha": "ce82d8e3cc11163fa924a1e340398833c4a94003",
+  "argv": [
+    "bash",
+    "-ec",
+    "export B=\"$D/e5\"; ulimit -c 0; \"$B/region_test\"; \"$B/wave_test\"; \"$B/script_test\"; \"$B/editor_test\"\npython3 tests/game/map_wave_compat.py \"$B/headless\" \"$B/headless21\" \"$B\"\nfor seed in 1 2 3; do\n  \"$B/headless21\" --project tests/checksums/games/triggerlab --seed \"$seed\" --quiet --checksum-log \"$B/v21.$seed.log\" > \"$B/v21.$seed.out\" 2>&1\n  cmp -s \"$B/v21.$seed.log\" \"$B/normal$seed.log\"\n  echo \"triggerlab $seed matches E5.2 control (historical golden mismatch)\"; tail -1 \"$B/v21.$seed.log\"\ndone\nfor seed in 1 2 3; do\n  cmp -s <(tail -n +4 \"$B/normal$seed.log\") <(tail -n +2 \"$B/disk$seed.log\") || { echo disk-desync;exit 1; }\n  cmp -s \"$B/normal$seed.log\" \"$B/current$seed.log\"\n  cmp -s \"$B/early$seed.log\" \"$B/prezone$seed.log\"\n  echo \"triggerlab $seed: disk continuation matches all $(($(wc -l < \"$B/disk$seed.log\") - 1)) remaining rows, control matches pre-zone run\"; tail -1 \"$B/normal$seed.log\"\ndone\npython3 tests/game/script_queries.py\npython3 tools/ecs/check_ecs.py\npython3 tools/agents/check_feature.py docs/features/ecs-only-migration.json\ngit diff --check 08bcf4323d HEAD\npython3 tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e53-scripted-waves.log.txt",
+  "sha256": "86e8212d1228bb074501f40171c3fc4a96c24c49b59a9147285fd5891fa03cbd"
+}

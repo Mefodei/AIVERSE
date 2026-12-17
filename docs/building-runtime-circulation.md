@@ -7,7 +7,7 @@ NO second pathfinding engine or standalone scene physics simulator.
 
 ## Native headers
 
-- engine/systems/BuildingCirculationRuntime.h:
+- engine/toolkit/BuildingCirculationRuntime.h:
   deterministic room BFS and authoritative lift controller.
 - engine/buildings/BuildingNavMeshBridge.h: resolves room floor positions
   and vertical edge endpoints onto nav::Mesh polygon IDs. All horizontal
@@ -64,6 +64,39 @@ NO second pathfinding engine or standalone scene physics simulator.
     occupancy and monotonic revision) using the game's existing
     network model. A client may call applyReplicatedLiftState; the
     authoritative server must never accept arbitrary client snapshots.
+
+## Moving a building project from 4.x to 5.0
+
+1. Keep the 4.x game, assets and match files together. Finish any active trip in
+   that build. A 4.x save starts with `RTSV`. Loading it in 5.0 reports the
+   original game version requirement before the live world is changed.
+2. Follow the [project migration guide](migration-5.0.md) on a copy. Project
+   migration covers source assets only. Start a new match in 5.0. There is no
+   save converter. Never edit the signature or the schema count.
+3. Install `BuildingWorldRuntime` during setup before persistent ECS registration
+   closes. Keep scene IDs and lift feature IDs stable. The runtime registers
+   `building.lift.cabin` v1 for entity identity. It reuses the scene checkpoint for
+   floor, motion and occupancy and `building.lift.passenger` for actor bindings.
+   Let the runtime create each cabin once. A standalone authored BLCP checkpoint
+   covers one lift and cannot replace a Simulation save.
+4. Save a new match with a passenger in transit. Confirm the `AVS5` signature.
+   Layout numbers vary by numeric mode and active modules. A pre-cabin archive
+   missing the registered schema fails validation even if its layout is familiar.
+   On this failure the simulation rolls back the archive. Its restore hook can
+   put the building host into recovery and clear transient trip requests.
+   Check readiness and reconcile before continuing. A rejected RTSV file
+   returns earlier and leaves the active trip queue intact.
+5. Load the new save with the same project and content. Rebuild the external
+   actor colliders, then call `BuildingWorldRuntime::reconcile()` for the
+   authoritative host. Wait for `ready()` before advancing. Check one cabin per
+   feature, the same passenger and height, and no repeated travel delta.
+   Queued requests are transient and are cleared on successful recovery.
+
+Regression coverage lives in `tests/building_authored_world_test.cpp`.
+The standard test probes the old signature during a trip. A third fixture
+argument accepts an unmodified pre-cabin RTSV save from the same lift scenario.
+An optional fourth fixture checks rejection and rollback of a development
+AVS5 save written before cabin registration.
 
 ## Limits and ownership
 

@@ -1,0 +1,15 @@
+=== root-release-tests ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests: ALL PASSED
+=== root-release-example ===
+[SoF] crawling=1 hidden_zones=2 hash=6953300818127879270
+[FLESH] fractures=1 severed_children=3 fatal=1 hash=7863772845122544070
+[Mech] reattached_slot10=1000 hash=11870731563531158407
+=== root-release-ecs ===
+ecs_cross_genre_anatomy_test: ALL PASSED
+=== root-release-demo-direct-smoke ===
+[render] slow frame: 133.1 ms CPU in render/resolve: shadow.sun 2.3 | main.opaqueMeshes 7.1 | main.gbufferModels 105.5 | main.transparentModels 7.2 | post 9.7
+[anatomy-fps-spas] smoke PASS: enemies=2 hits=5 severCount=2 floorHits=2 persistentPieces=14 bloodPools=3 skyEncoded=1 externalPresets=1
+=== root-release-demo-settle-smoke ===
+[render] slow frame: 129.6 ms CPU in render/resolve: shadow.sun 2.6 | main.opaqueMeshes 6.9 | main.gbufferModels 103.3 | main.transparentModels 7.0 | post 8.6
+[anatomy-fps-spas] smoke PASS: enemies=2 hits=5 severCount=2 floorHits=4 persistentPieces=18 bloodPools=23 skyEncoded=1 externalPresets=1

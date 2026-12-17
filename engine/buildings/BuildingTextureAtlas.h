@@ -1,7 +1,7 @@
 #pragma once
 // Deterministic unique triangle charts for a building's generated PBR maps.
 // CPU-only, no changes to source geometry/collision and no external assets.
-#include <engine/systems/BuildingStyle.h>
+#include <engine/toolkit/BuildingStyle.h>
 #include <algorithm>
 #include <array>
 #include <cmath>

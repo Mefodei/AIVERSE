@@ -2,7 +2,11 @@
 // part of GameState, field by field (engine/core/Archive.h). Rules, triggers, the planet surface and derived
 // pathing caches come from setup on the loading side. Format rule: append fields at the end of a type's list
 // and bump kSaveVersion in Simulation.cpp; a component type missing from kPools makes saving fail loudly.
+#include "engine/game/MapZone.h"
+#include "TriggerArchive.h"
+#include "Save.h"
 #include "Internal.h"
+#include "ComputerPlayer.h"
 #include "PlanetSurfaceState.h"
 #include "../vehicles/Vehicles.h"
 #include <algorithm>
@@ -134,7 +138,13 @@ void io(Archive& a, PlayerEconomy& x) {
       x.researched, x.researching, x.mods, x.gatherMult, x.regions, x.faction, x.typeDisabled, x.statuses, x.statusFlags);
     a(x.heroesMade, x.deadHeroes);   // originals heroes (save version 4: were hashed but not saved)
 }
+void io(Archive& a, MapZone& x) {
+    auto& b = x.bounds;
+    a(x.slot, x.name, b.x, b.z, b.w, b.h);
+}
+void io(Archive& a, MapRegion& x) { a(x.slot, x.owner, x.name, x.adjacent, x.center); }
 void io(Archive& a, WaveDef& x) { a(x.tick, x.player, x.spawn, x.at, x.spread, x.every, x.growth, x.repeats, x.done, x.route); }
+void io(Archive& a, MapWave& x) { a(x.slot, x.definition); }
 void io(Archive& a, RoomZone& x) { a(x.type, x.owner, x.cells, x.center); }
 void io(Archive& a, PlayerAbilityState& x) {
     a(x.readyAt, x.charges, x.rearm, x.owned, x.level, x.stolenUntil, x.pendingAt, x.pendingPoint, x.pendingTarget, x.nextAuto);
@@ -145,19 +155,53 @@ void io(Archive& a, ScriptData& x) { a(x.blob, x.hash); x.serial = 0; }   // scr
 void io(Archive& a, ScriptStats::Entry& x) { a(x.stat, x.base); }   // scripting: game.set_stat_base
 void io(Archive& a, ScriptStats& x) { a(x.list); }
 void io(Archive& a, ScriptTimer& x) { a(x.tick, x.seq, x.fn, x.arg); }   // scripting (Script.h)
+// GPU-TWIN: exempt — archive I/O. SIMD: exempt — ordered, sparse seat records.
+// The Lua stream has always stored one flat vector including an unused slot zero.
+// Native-only rules first persist it in v19. Older native saves had no deadlines.
+static void ioCooldowns(Archive& a, World& w) {
+    const auto& seats = w.resourceConst<PlayerRoster>()->bySlot;
+    const size_t count = scriptCommands(w).size();
+    const size_t size = (seats.size() + 1) * count;
+    const auto rows = w.countExisting<ScriptCooldowns>();
+    if (a.writing() && rows && (rows != seats.size() || !count)) { a.fail(); return; }
+    const auto n = a.count(rows ? size : 0, sizeof(uint32_t));
+    if (!a.ok() || (n && n != size)) { a.fail(); return; }
+    if (!a.writing()) w.pool<ScriptCooldowns>().clear();
+    if (!n) return;
+    for (size_t i = 0; i < count; ++i) {
+        uint32_t zero = 0;
+        a(zero);
+        if (zero || !a.ok()) { a.fail(); return; }
+    }
+    for (Entity seat : seats) {
+        if (a.writing()) {
+            const auto* row = w.tryGetConst<ScriptCooldowns>(seat);
+            if (!row || row->ready.size() != count) { a.fail(); return; }
+            for (size_t i = 0; i < count; ++i) {
+                uint32_t t = row->ready[i];
+                a(t);
+            }
+        } else {
+            auto& row = w.add<ScriptCooldowns>(seat);
+            row.ready.resize(count);
+            for (auto& t : row.ready) a(t);
+            if (!a.ok()) return;
+        }
+    }
+}
 static void ioScripts(Archive& a, World& w, ScriptStore& x) {
     const auto handlers = x.disabled.size();
     auto& areas = scriptPart<ScriptAreaMembership>(w, x);
     auto& timers = scriptPart<ScriptTimers>(w, x);
     // Keep the original module stream exactly, including slots for non-area handlers.
-    a(x.state, x.started, x.disabled, x.disabledFns, areas.inside, timers.pending, timers.nextSeq, x.cmdReady);
+    a(x.state, x.started, x.disabled, x.disabledFns, areas.inside, timers.pending, timers.nextSeq);
+    ioCooldowns(a, w);
     if (!a.ok() || a.writing()) return;
     if (x.disabled.size() != handlers || areas.inside.size() != handlers ||
         !std::is_sorted(timers.pending.begin(), timers.pending.end(), ScriptTimer::earlier)) a.fail();
     for (const auto& row : areas.inside)
         if (!std::is_sorted(row.begin(), row.end()) || std::adjacent_find(row.begin(), row.end()) != row.end()) a.fail();
 }
-void io(Archive& a, TriggerState& x) { a(x.enabled, x.fired, x.inside, x.edge, x.vars, x.messages, x.started); }
 void io(Archive& a, RoadGraph& x) { a(x.nodes, x.adj); }
 void io(Archive& a, SpatialHash& x) { a(x.cell, x.w, x.h, x.buckets, x.used); }
 
@@ -207,6 +251,120 @@ void ioGrid(Archive& a, MapGrid& g) {
     ioRle(a, g.wall); a(g.airSolid);   // dungeon walls (territory.fortify), rock-bound fliers (save version 3)
 }
 
+// Versions before 20 stored parallel lists. Rebuild the roster only after the old
+// allocator is restored: its units can occupy the indices reserved during setup.
+void ioLegacyRegions(Archive& a, World& w, GameState& s) {
+    int count = 0;
+    std::vector<uint8_t> owners;
+    std::vector<std::vector<uint16_t>> adjacent;
+    std::vector<std::string> names;
+    std::vector<Vec3> centers;
+    a(count, owners, adjacent, names, centers);
+    const size_t n = s.regions.size();
+    if (!a.ok() || size_t(count) != n || owners.size() != n || adjacent.size() != n ||
+        names.size() != n || centers.size() != n) { a.fail(); return; }
+    if (a.writing()) return; // new writers use v20 whenever regions exist
+    w.pool<MapRegion>().clear();
+    for (size_t i = 0; i < n; ++i) {
+        s.regions[i] = w.create();
+        w.add<MapRegion>(s.regions[i]) = {uint16_t(i), owners[i], std::move(names[i]), std::move(adjacent[i]), centers[i]};
+    }
+}
+
+bool regionRoster(const Archive& a, World& w, GameState& s, const std::vector<MapRegion>* authored) {
+    auto& pool = w.pool<MapRegion>();
+    const size_t count = s.regions.size();
+    if (pool.size() != count || count > 256) return false;
+    std::vector<Entity> slots(count, kNullEntity);
+    for (size_t i = 0; i < count; ++i) {
+        Entity e = pool.entityAt(i);
+        const auto& r = pool.dataAt(i);
+        if (!w.alive(e) || w.has<PlayerInfo>(e) || w.has<Unit>(e) || w.has<Transform>(e) ||
+            r.slot >= count || slots[r.slot] != kNullEntity ||
+            (r.owner != kHostileNeutral && r.owner >= sideEconomySlots(w))) return false;
+        if (authored) {
+            const auto& expected = (*authored)[r.slot];
+            if (r.name != expected.name || r.adjacent != expected.adjacent ||
+                (a.numericMode == kNumericMode && r.center != expected.center)) return false;
+        } else if (s.regions[r.slot] != e) return false;
+        slots[r.slot] = e;
+    }
+    if (authored) s.regions = std::move(slots);
+    return true;
+}
+
+// Trigger layouts are immutable for a match. Only use the authored input here
+// and at setup. Do not retain a second mutable runtime rectangle list.
+bool zoneRoster(Archive& a, World& w, const TriggerSet& input) {
+    auto& pool = w.pool<MapZone>();
+    if (!a.writing() && a.formatVersion < 20) {
+        pool.clear();
+        createMapZones(w, input);
+    }
+    if (pool.size() != input.areas.size()) return false;
+    const auto* index = w.resourceConst<MapZoneIndex>();
+    if (!index) return pool.size() == 0;
+    if (pool.size() != index->bySlot.size()) return false;
+    std::vector<Entity> slots(pool.size(), kNullEntity);
+    for (size_t i = 0; i < pool.size(); ++i) {
+        const auto e = pool.entityAt(i);
+        const auto& zone = pool.dataAt(i);
+        const auto slot = zone.slot;
+        if (!w.alive(e) || w.has<PlayerInfo>(e) || w.has<Unit>(e) || w.has<Transform>(e) ||
+            w.has<MapRegion>(e) || slot >= slots.size() || slots[slot] != kNullEntity ||
+            zone.name != input.areaNames[slot]) return false;
+        const auto& b = zone.bounds;
+        const auto& expected = input.areas[slot];
+        if (a.numericMode == kNumericMode && (b.x != expected.x || b.z != expected.z ||
+            b.w != expected.w || b.h != expected.h)) return false;
+        slots[slot] = e;
+    }
+    if (a.writing()) return slots == index->bySlot;
+    w.setResource<MapZoneIndex>(MapZoneIndex{std::move(slots)});
+    return true;
+}
+
+bool waveRoster(Archive& a, World& w, GameState& s, const std::vector<WaveDef>& authored) {
+    auto& pool = w.pool<MapWave>();
+    if (pool.size() != s.waves.size()) return false;
+    std::vector<Entity> slots(pool.size(), kNullEntity);
+    for (size_t i = 0; i < pool.size(); ++i) {
+        const auto e = pool.entityAt(i);
+        const auto& row = pool.dataAt(i);
+        const auto& wd = row.definition;
+        if (!w.alive(e) || w.has<PlayerInfo>(e) || w.has<Unit>(e) || w.has<Transform>(e) ||
+            w.has<MapRegion>(e) || w.has<MapZone>(e) || row.slot >= slots.size() ||
+            slots[row.slot] != kNullEntity || wd.done < 0 ||
+            (wd.repeats >= 0 && wd.done > int64_t(wd.repeats) + 1)) return false;
+        if (!a.writing()) {
+            const auto& expected = authored.at(row.slot);
+            if (wd.player != expected.player || wd.spawn != expected.spawn ||
+                wd.repeats != expected.repeats || wd.route.size() != expected.route.size()) return false;
+            if (a.numericMode == kNumericMode && (wd.tick != expected.tick || wd.every != expected.every ||
+                wd.at != expected.at || wd.spread != expected.spread || wd.growth != expected.growth ||
+                wd.route != expected.route)) return false;
+        }
+        slots[row.slot] = e;
+    }
+    if (a.writing()) return slots == s.waves;
+    s.waves = std::move(slots);
+    return true;
+}
+
+void ioLegacyWaves(Archive& a, World& w, GameState& s) {
+    const auto n = a.count(0);
+    if (!a.ok() || n != s.waves.size()) { a.fail(); return; }
+    if (a.writing()) return; // the only writer below v21 has no scripted waves
+    w.pool<MapWave>().clear();
+    for (uint32_t slot = 0; slot < n && a.ok(); ++slot) {
+        WaveDef wave;
+        a(wave);
+        if (!a.ok()) return;
+        s.waves[slot] = w.create();
+        w.add<MapWave>(s.waves[slot]) = {slot, std::move(wave)};
+    }
+}
+
 void ioState(Archive& a, World& w, GameState& s) {
     // Side economies live on the side entities (ECS-only E1.2); the stream keeps the former slot-ordered list.
     std::vector<PlayerEconomy> sides;
@@ -221,7 +379,10 @@ void ioState(Archive& a, World& w, GameState& s) {
             if (const Entity e = bySlot[slot]; !w.alive(e) || !w.has<PlayerEconomy>(e) || w.has<Transform>(e) || w.has<Unit>(e)) { a.fail(); return; }
         for (size_t i = 0; i < sides.size(); ++i) sideEconomy(w, i) = std::move(sides[i]);
     }
+    const int width = s.grid.w, height = s.grid.h;
+    const auto tiles = a.writing() ? std::vector<int16_t>{} : s.grid.region;
     ioGrid(a, s.grid);
+    if (!a.writing() && (width != s.grid.w || height != s.grid.h || tiles != s.grid.region)) { a.fail(); return; }
     a(s.roads, s.hash, s.roadsOnly);
     // Per-side vectors are Side* components (ECS-only E1.3); the stream keeps the former slot-ordered layout.
     auto vision = gatherSides(w, &SideVision::cells);
@@ -237,7 +398,14 @@ void ioState(Archive& a, World& w, GameState& s) {
     a(visibleCells, s.fogMode);
     ioRle(a, s.visionBase); ioRle(a, s.visionOcc);
     if (!a.writing()) s.visionToken = 0;   // a loaded state never matches a vision cache (Vision.cpp)
-    a(s.regionCount, s.regionOwner, s.regionAdj, s.regionNames, s.regionCenter, s.victory, s.tickets, s.wavePlayers, s.waves, s.fieldsDirty,
+    if (a.formatVersion < 20) ioLegacyRegions(a, w, s);
+    if (!a.ok()) return;
+    const auto wavePlayers = s.wavePlayers;
+    a(s.victory, s.tickets, s.wavePlayers);
+    if (!a.writing() && wavePlayers != s.wavePlayers) { a.fail(); return; }
+    if (a.formatVersion < 21) ioLegacyWaves(a, w, s);
+    if (!a.ok()) return;
+    a(s.fieldsDirty,
       s.nextWaveTick, s.score, autoBuilt, s.winnerTeam, s.trig, territoryCells, s.territoryTotal, s.territoryDirty, s.roomZones, roomCells,
       s.roomsDirty, hand, possessed, playerAbilities, s.nextGroupId);
     ioRle(a, s.roadComp);
@@ -295,15 +463,17 @@ using kPools = PoolList<Transform, Owner, Unit, Orders, Mobile, Combat, Cargo, P
                         Suppression, Turret, GrowState, Morale,
                         Weathering, TrapState, TeleportBack, Belt, Crafter, TurnBudget, Altitude, ScriptData, ScriptStats,
                         Pulled, Transfer, vehicles::VehicleDrive, vehicles::VehicleOccupant,
-                        SpeedModifier, SendGate, DamageTaken, DefeatGuard, GarrisonGrowthMod, UpgradeModifier>;
+                        SpeedModifier, SendGate, DamageTaken, DefeatGuard, GarrisonGrowthMod, UpgradeModifier, MapRegion, MapZone, MapWave>;
 // save version 7 appended Pulled, 8 Transfer; the vehicle system (engine/vehicles) appended VehicleDrive and
 // VehicleOccupant (keep new pools at the end; saves written before them do not load); version 18 the gameplay data
 // game code writes (ECS-only E4.2, kGameplayDataPools), written only while one of them is used (DefeatGuard sits on a
 // seat entity: the allocator is restored before the pools, so any live entity can carry a pool row)
-// Per-side components on the seat entities, saved by ioState (ECS-only E1.2/E1.3) and by the Career, Prompts and Raid
-// module streams (E1.4).
-using kScriptPools = PoolList<ScriptTimers, ScriptAreaMembership>;  // serialized by ioScripts
+// Host-only command producers use the v4 bot sidecar. Never write them
+// into the shared command replay or the game checksum.
+using kInputPools = PoolList<ComputerPlayerState>;
+using kScriptPools = PoolList<ScriptTimers, ScriptAreaMembership, ScriptCooldowns>;  // serialized by ioScripts
 static_assert(kScriptPools::count == kScriptComponentCount);
+// Per-side components saved by ioState, Career, Prompts and Raid (ECS-only E1.2 through E1.4).
 using kSidePoolList = PoolList<PlayerEconomy, SideVision, SideVisibleCells, SideFogMemory, SideAutoBuilt, SideTerritory,
                                SideRoomCells, SideHand, SidePossessed, SideAbilities, SideCareer, SidePrompt, RaidPlayer,
                                SideFogSeen, SideDeck, SideAllyRequests, SideProgression, SideMatch,
@@ -315,9 +485,15 @@ using kModulePoolList = PoolList<FieldSelfDestruct, FieldStockpile, FieldAttackR
 constexpr size_t kModulePools = kModulePoolList::count;
 static_assert(kModulePools == kModuleComponentCount);
 constexpr size_t kGameplayDataPools = 6;
-constexpr size_t kPoolsBefore7 = kPools::count - kGameplayDataPools - 4, kPoolsBefore8 = kPools::count - kGameplayDataPools - 3;
-constexpr size_t kPoolsBefore18 = kPools::count - kGameplayDataPools;
+constexpr size_t kPoolsBefore21 = kPools::count - 1;
+constexpr size_t kPoolsBefore20 = kPoolsBefore21 - 2;
+constexpr size_t kPoolsBefore18 = kPoolsBefore20 - kGameplayDataPools;
+constexpr size_t kPoolsBefore7 = kPoolsBefore18 - 4, kPoolsBefore8 = kPoolsBefore18 - 3;
 } // namespace
+
+std::size_t nonSceneSavePoolCount() {
+    return Simulation::kCorePools + kInputPools::count + kSidePools + kScriptPools::count + kModulePools;
+}
 
 bool GameCore::serializeState(Simulation& sim, Archive& a) {
     if (systems_) return systems_->serializeState(sim, a);
@@ -329,17 +505,23 @@ bool GameCore::serializeState(Simulation& sim, Archive& a) {
         for (const auto& payload : rules_->payloads) for (const auto& e : payload) if (e.delivery.flight.enabled) { a.fail(); return false; }
     }
     if (a.writing()) {
-        if (script_) script_->flush(sim);   // Lua state / entity data are written into the world lazily
+        if (script_) script_->flush(sim);   // include writes made after scripts.flush
         collectAvoidance(sim);              // pipelined ORCA batch in flight: into Mobile::plan (save version 17)
         // every component type the world has must be in kPools (+1: the GameState resource is not a pool)
         kPools::touch(w);   // creates the listed pools that don't exist yet
         (void)w.pool<PlayerInfo>();  // kCorePools counts the seat pool even on maps with no players
+        kInputPools::touch(w);
         kSidePoolList::touch(w);
         kScriptPools::touch(w);
         kModulePoolList::touch(w);
     }
-    const bool gameplayData = a.writing() ? usesGameplayData(w) : a.formatVersion >= 18;
-    uint32_t pools = uint32_t(gameplayData ? kPools::count : kPoolsBefore18);
+    // A disk load into an existing world must discard future input memory.
+    // The enclosing transactional load restores the old world on failure.
+    if (!a.writing()) w.pool<ComputerPlayerState>().clear();
+    const size_t expect = a.formatVersion < 7 ? kPoolsBefore7 : a.formatVersion < 8 ? kPoolsBefore8 :
+                          a.formatVersion < 18 ? kPoolsBefore18 : a.formatVersion < 20 ? kPoolsBefore20 :
+                          a.formatVersion < 21 ? kPoolsBefore21 : kPools::count;
+    uint32_t pools = uint32_t(expect);
     // The high bit versions the module hash independently of the outer save and
     // native ECS formats. Original files omit the weapon cooldown hash stream.
     constexpr uint32_t cadenceHash = 1u << 31;
@@ -349,13 +531,34 @@ bool GameCore::serializeState(Simulation& sim, Archive& a) {
                 if (weapon.preciseCooldown || weapon.hasAttackTiming()) pools |= cadenceHash;
     }
     io(a, pools);
-    a.moduleHashVersion = (pools & cadenceHash) ? 1 : 0;
+    a.moduleHashVersion = (pools & cadenceHash) ? kHashCadence : 0u;
+    if (a.formatVersion >= 20) a.moduleHashVersion |= kHashRegionsAndZones;
+    if (a.formatVersion >= 21) a.moduleHashVersion |= kHashWaves;
     pools &= ~cadenceHash;
     // Native C++ extra pools are allowed only when registered for deterministic persistence.
     // Simulation-owned pools (player seats) are saved by the Simulation itself.
-    if (a.writing() && w.poolCount() != kPools::count + kSidePools + kScriptPools::count + kModulePools + sim.persistentEcs().componentCount() + Simulation::kCorePools) return false;
-    const size_t expect = a.writing() ? size_t(pools) : a.formatVersion < 7 ? kPoolsBefore7 : a.formatVersion < 8 ? kPoolsBefore8
-                        : a.formatVersion < 18 ? kPoolsBefore18 : kPools::count;
+    if (a.writing() && w.poolCount() != kPools::count + nonSceneSavePoolCount() + sim.persistentEcs().componentCount()) return false;
+    // Setup definitions survive the allocator swap but their entity handles may now be stale.
+    std::vector<MapRegion> authored;
+    std::vector<WaveDef> authoredWaves;
+    if (!a.writing()) {
+        auto& waves = w.pool<MapWave>();
+        if (waves.size() != gs.waves.size()) return false;
+        authoredWaves.resize(waves.size());
+        for (size_t i = 0; i < waves.size(); ++i) {
+            const auto& row = waves.dataAt(i);
+            if (row.slot >= gs.waves.size() || waves.entityAt(i) != gs.waves[row.slot]) return false;
+            authoredWaves[row.slot] = row.definition;
+        }
+        auto& pool = w.pool<MapRegion>();
+        if (pool.size() != gs.regions.size() || pool.size() > 256) return false;
+        authored.resize(pool.size());
+        for (size_t i = 0; i < pool.size(); ++i) {
+            const auto& r = pool.dataAt(i);
+            if (r.slot >= authored.size() || pool.entityAt(i) != gs.regions[r.slot]) return false;
+            authored[r.slot] = r;
+        }
+    }
     if (!a.writing() && pools != expect) { a.fail(); return false; }
     kPools::run(a, w, expect);
     // Opt-in versioned module extension, following the built-in pool stream.
@@ -417,6 +620,8 @@ bool GameCore::serializeState(Simulation& sim, Archive& a) {
         });
     }
     ioState(a, w, gs);
+    if (!a.ok() || !regionRoster(a, w, gs, a.writing() ? nullptr : &authored) ||
+        !zoneRoster(a, w, *triggers_) || !waveRoster(a, w, gs, authoredWaves)) return false;
     if (!a.writing()) {
         // LivePatch Stage 46: a save written before types were appended to the rules (same types first, new ones
         // after). Pad the per-type player arrays to the rules; a save of the same rules is unchanged.
@@ -477,6 +682,12 @@ bool GameCore::serializeState(Simulation& sim, Archive& a) {
     if (auto* ss = w.resource<ScriptStore>(); ss && ss->userScripts) {
         ioScripts(a, w, *ss);
         if (!a.writing()) ss->serial = 0;   // never a VM write stamp: the VM restores `state` from it
+    } else if (a.formatVersion >= 19 && a.nativeTimers != Archive::NativeTimers::LegacyAbsent) {
+        if (!a.writing() && (a.formatVersion == 20 || a.formatVersion == 21))
+            a.nativeTimers = Archive::NativeTimers::Encountered;
+        ioCooldowns(a, w);
+    } else if (!a.writing() && w.countExisting<ScriptCooldowns>()) {
+        w.pool<ScriptCooldowns>().clear();
     }
     if (gridFieldsData(sim.world())) ioGridFields(sim, a);   // grid fields (games with rules / map fields only)
     if (raidActive(sim.world())) ioRaid(sim, a);         // extraction raids (games with rules "raid" only)

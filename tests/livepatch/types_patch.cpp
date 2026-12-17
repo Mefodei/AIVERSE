@@ -64,7 +64,7 @@ int main() {
     std::string err;
     check(b->deserialize(saved, &err), "save of the old rules loads with appended types");
     check(b->tick() == a->tick() && b->stateChecksum() == a->stateChecksum(), "same tick and state hash after reopen");
-    auto& core = static_cast<game::GameCore&>(b->module());
+    auto& core = b->module().as<game::GameCore>();
     const int t = core.rules().findType("newbie");
     check(t == int(core.rules().types.size()) - 1, "new type is last");
     for (const auto& p : game::sideEconomies(b->world()))

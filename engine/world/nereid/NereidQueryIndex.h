@@ -140,7 +140,10 @@ private:
 // cache invalidation after rollback, movement, edits or deserialization.
 // Updates only WaterContact; never touches source water bodies or the renderer.
 inline void addIndexedWaterSamplingSystem(Simulation& sim,std::string name) {
-    sim.addSystem(std::move(name),[](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<WaterProbeComponent>()
+        .write<WaterContactComponent>()
+        .include(waterQueryAccess()),[](Simulation& current) {
         World& world=current.world();
         if(!world.countExisting<WaterContactComponent>())return;
         auto* contacts=&world.pool<WaterContactComponent>();
@@ -150,6 +153,7 @@ inline void addIndexedWaterSamplingSystem(Simulation& sim,std::string name) {
             const Entity entity=contacts->entityAt(i);
             if(!read.alive(entity))continue;
             const auto* probe=read.tryGetConst<WaterProbeComponent>(entity);
+            world.notifyComponentChange<WaterContactComponent>(entity);
             auto& contact=contacts->dataAt(i);
             contact.sample=probe?index.sample(probe->position):WaterSample{};
             contact.sampledTick=current.tick();

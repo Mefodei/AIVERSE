@@ -7,8 +7,8 @@
     "docs/agents/feature-policy.json",
     "docs/devlog/systems.json",
     "docs/building-runtime-circulation.md",
-    "engine/systems/BuildingRouteExecutor.h",
-    "engine/systems/BuildingCirculationRuntime.h",
+    "engine/toolkit/BuildingRouteExecutor.h",
+    "engine/toolkit/BuildingCirculationRuntime.h",
     "tests/libraries/building_structure_graph_tests.cpp",
     "skills/world/aiverse-building-gen/SKILL.md",
     "docs/agent-handoffs/building-transfer-2026-12-03.md"
@@ -24,21 +24,21 @@
       "status": "pass",
       "note": "Check connected rooms and preserve an occupied lift reservation.",
       "evidence": [
-        "engine/systems/BuildingRouteExecutor.h"
+        "engine/toolkit/BuildingRouteExecutor.h"
       ]
     },
     "architecture": {
       "status": "pass",
       "note": "Existing graph, controller and movement acknowledgements remain authoritative.",
       "evidence": [
-        "engine/systems/BuildingRouteExecutor.h"
+        "engine/toolkit/BuildingRouteExecutor.h"
       ]
     },
     "native_api": {
       "status": "pass",
       "note": "BuildingRouteExecutor begin and pump retain the existing signatures.",
       "evidence": [
-        "engine/systems/BuildingRouteExecutor.h"
+        "engine/toolkit/BuildingRouteExecutor.h"
       ]
     },
     "skill": {
@@ -67,7 +67,7 @@
       "status": "pass",
       "note": "No serialized state changes. The executor validates transient requests before use.",
       "evidence": [
-        "engine/systems/BuildingRouteExecutor.h"
+        "engine/toolkit/BuildingRouteExecutor.h"
       ]
     },
     "graphs": {
@@ -79,21 +79,21 @@
       "status": "pass",
       "note": "The optimized full graph test completed on this Mac. Validation runs at route creation.",
       "evidence": [
-        "docs/evidence/route-merged-20261203.json"
+        "docs/evidence/toolkit-route-1217.json"
       ]
     },
     "platforms": {
       "status": "pass",
       "note": "Portable C++20 compiled with Apple Clang in default and optimized configurations. Other platforms unverified.",
       "evidence": [
-        "docs/evidence/route-merged-20261203.json"
+        "docs/evidence/toolkit-route-1217.json"
       ]
     },
     "dependencies": {
       "status": "pass",
       "note": "No new library or platform dependency.",
       "evidence": [
-        "engine/systems/BuildingRouteExecutor.h"
+        "engine/toolkit/BuildingRouteExecutor.h"
       ]
     },
     "headless": {
@@ -114,7 +114,7 @@
       "status": "pass",
       "note": "Debug and optimized standalone graph checks passed.",
       "evidence": [
-        "docs/evidence/route-merged-20261203.json"
+        "docs/evidence/toolkit-route-1217.json"
       ]
     },
     "handoff": {
@@ -146,6 +146,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/route-merged-20261203.json"
+    "docs/evidence/toolkit-route-1217.json"
   ]
 }

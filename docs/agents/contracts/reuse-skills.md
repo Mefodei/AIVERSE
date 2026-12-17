@@ -35,7 +35,7 @@ Pick the folder by what the code is, not by who wrote it or which game needs it 
 **The engine never depends on libraries (owner rule, 2026-11-22).** `engine/` must not include anything under
 `libraries/`; `tools/layers/check_layers.py` (CI `layers`) enforces it with an empty allowlist. When engine code needs
 a library header, move that header and everything it includes down into `engine/` (`engine/mechanics`, `engine/bots`,
-`engine/gameplay`, `engine/systems`, `engine/core`, ...), keep the namespace, update every user and leave no
+`engine/gameplay`, `engine/toolkit`, `engine/core`, ...), keep the namespace, update every user and leave no
 forwarding header (docs/architecture-layers.md, L1 and L3). Libraries may include the engine.
 
 | Folder | Holds | Examples |

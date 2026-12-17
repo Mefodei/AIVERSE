@@ -1,0 +1,11 @@
+{
+  "sha": "b65f633f9d427d448c554719aad75806de8f88d0",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport LINUX_WORK=\"/aivbench\"\nset -euo pipefail\ngit archive b65f633f9d427d448c554719aad75806de8f88d0 -- 'engine/*.h' 'engine/*.inc' engine/data/Json.cpp engine/data/JsonCompose.cpp engine/core/Fixed.cpp engine/pack/Sha256.cpp 'apps/editor/*.h' 'apps/studio-native/*.h' 'libraries/include/*.h' 'third_party/box3d/include/*' 'apps/editor/core/*.inc' apps/editor/core/StudioPlugin.cpp apps/studio-native/CMakeLists.txt tests/project_migrate_test.cpp tests/TestCheck.h tests/studio_plugins tests/studio_plugin_manager.py tools/migrate tools/pkg tools/studio-plugins examples/studio-plugins |docker run --rm --pull=never --network=none --cpus=1 --read-only --tmpfs \"$LINUX_WORK:exec,size=512m\" --workdir \"$LINUX_WORK\" -i --entrypoint bash 4674059c7439 -ec 'set -euo pipefail\nexport TMPDIR=\"$PWD/work\" HOME=\"$PWD/home\" PYTHONDONTWRITEBYTECODE=1 AIVERSE_PACKAGES_OFFLINE=1\nmkdir -p \"$HOME\" \"$TMPDIR\" src\ntar xf - -C src\ncd src\nc++ --version|head -1\nuname -m\npkg-config --modversion webkit2gtk-4.1\nc++ -std=c++20 -g0 -I. -Ilibraries/include -Iengine tests/project_migrate_test.cpp tools/migrate/ProjectMigrate.cpp engine/data/Json.cpp engine/data/JsonCompose.cpp engine/core/Fixed.cpp -o \"$TMPDIR/planner\"\n\"$TMPDIR/planner\"\nCXXFLAGS=\"-Ithird_party/box3d/include -g0\" bash tests/studio_plugins/run_standalone.sh\npython3 -B tests/studio_plugin_manager.py'"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-linux-focused-1217.log.txt",
+  "sha256": "010d8f7b6d608eef85f890d74b8a08536f64b4a0cbb8af271f90e69d4273331f"
+}

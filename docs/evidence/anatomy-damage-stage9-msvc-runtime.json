@@ -1,0 +1,11 @@
+{
+  "sha": "5573f452c9eb2116db27a79eb2c6ec3d721e3ae0",
+  "argv": [
+    "python",
+    "-c",
+    "import os, subprocess; r=os.environ['BUILD_ROOT']; cmds=[('root-release-tests',[r+'/root-msvc/Release/aiverse_anatomy_damage_tests.exe','examples/libraries/mechanics/anatomy'],None),('root-release-example',[r+'/root-msvc/Release/aiverse_anatomy_example.exe','examples/libraries/mechanics/anatomy'],None),('root-release-ecs',[r+'/root-msvc/Release/aiverse_ecs_cross_genre_anatomy_test.exe','examples/libraries/mechanics/anatomy'],None),('root-release-demo-vivid-actors-smoke',[r+'/root-msvc/Release/aiverse_demo_anatomy_fps_spas.exe','--smoke-settle'],r+'/root-msvc/Release')]; [print('===',n,'===',flush=True) or subprocess.run(c,cwd=w,check=True) for n,c,w in cmds]"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/anatomy-damage-stage9-msvc-runtime.log.txt",
+  "sha256": "2f9073708f2feb8fbba9a00b6cc927c77ef36ba2cfd0c9c7fc281165be933e02"
+}

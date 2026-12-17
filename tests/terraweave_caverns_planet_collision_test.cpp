@@ -5,11 +5,85 @@
 #include "engine/view/game/caverns/TerraWeaveCavernsPlanetGiPublication.h"
 #include "engine/view/game/caverns/TerraWeaveCavernsPlanetNativeHost.h"
 #include "engine/view/game/caverns/TerraWeaveCavernsNativeCheckpoint.h"
+#include "engine/physis/PhysisIntegration.h"
+#include "engine/world/TerraWeaveCavernsGraphSolvers.h"
 #include <stdexcept>
 #include <iostream>
 using namespace aiverse;
 using namespace aiverse::terraweave::caverns;
 static void check(bool ok,const char* why){if(!ok)throw std::runtime_error(why);}
+// The native position reader may depend on both a local component and a
+// World resource. Exercise an actual route so discovery observes both calls.
+static void checkNativePositionAccess(){
+    struct LocalPosition { Vec3 point; };
+    struct Origin { Vec3 offset; };
+    struct Host final {
+        std::string name()const {return "cave-position-access";}
+        void setup(Simulation& sim,const Json&,const Json&) {
+            auto surface=std::make_shared<game::Surface>();
+            game::BodyDef body;body.id="planet";body.radius=100_fx;body.faceSize=16;
+            surface->bodies.push_back(body);surface->build();
+            const CavePlanetAnchor anchor{"planet",0,8_fx,8_fx,800};
+            const auto frame=CavePlanetFrame::make(surface,anchor);
+            CaveVolumeSnapshot volume;volume.settings.tunnelChance=volume.settings.chamberChance=0;
+            volume.settings.minYcm=-750;volume.settings.maxYcm=0;
+            volume.stamps.push_back({1,{0,-350,0},300,CaveStampMode::Carve});
+            canonicalizeCaveSnapshot(volume);
+            auto doc=Json::object();doc.set("version",Json::number(int64_t(1)));
+            doc.set("anchor",cavePlanetAnchorToJson(anchor));doc.set("volume",caveSnapshotToJson(volume));
+            physis::InstallOptions options;
+            options.climate.width=options.climate.height=1;options.enableGravityFields=true;
+            physis::install(sim,options);
+            physis::GravitySettings gravity;gravity.baseline=frame.east()*(-10_fx);
+            sim.world().setResource<physis::GravitySettings>(gravity);
+            auto actor=sim.world().create();
+            sim.world().setResource<Origin>(Origin{frame.toSimulation({})});
+            const auto start=frame.toSimulation(CavePlanetFrame::metres({-250,-350,0}));
+            sim.world().add<LocalPosition>(actor,LocalPosition{start-frame.toSimulation({})});
+            auto router=std::make_shared<CavePathRouter>();
+            CaveGraphSolverSettings cfg;cfg.cellCm=10;cfg.regionMarginCells=2;
+            registerCaveSharedGraphSolvers(*router,cfg);
+            sim.addSystem(SystemAccess::named("fixture.motor"),[](Simulation&){});
+            const auto position=[](const World& world,Entity e)->std::optional<Vec3>{
+                const auto* local=world.tryGetConst<LocalPosition>(e);
+                const auto* origin=world.resourceConst<Origin>();
+                if(!local||!origin)return {};
+                return origin->offset+local->point;
+            };
+            check(bool(installPlanetCavesInNativeSimulation(sim,doc,surface,router,position,
+                "fixture.motor",1,{},{},SystemAccess{}.read<LocalPosition>().readResource<Origin>())),
+                "native position installer");
+            CaveAgentProfile agent;agent.radiusCm=10;agent.heightCm=100;
+            agent.sampleCm=25;agent.groundProbeCm=75;agent.maxStepCm=10;
+            check(assignCavePlanetMotorGoal(sim.world(),actor,surface,1,
+                frame.toSimulation(CavePlanetFrame::metres({-250,-275,0})),agent),"native position goal");
+        }
+        void applyCommand(Simulation&,const Command&) {}
+        void hashState(Simulation&,Hasher&) {}
+        int result(Simulation&) {return 0;}
+    };
+    Simulation sim({},std::make_unique<Host>());
+    sim.setup(Json::object(),Json::object());
+    sim.setAccessAudit(true);sim.setAccessDiscovery(true);
+    SimSnapshot snapshot;sim.saveState(snapshot);
+    sim.step();sim.loadState(snapshot);sim.step();
+    check(sim.accessViolations().empty(),"unexpected native access");
+    const auto position=accessId<LocalPosition>(),origin=accessId<Origin>();
+    size_t readers=0;
+    for(size_t i=0;i<sim.systemCount();++i){
+        const auto& name=sim.systemName(i);
+        const auto& decl=sim.systemAccess(i);
+        const auto& used=sim.discoveredAccess().at(name);
+        const bool reader=name=="caverns.navigation.repath"||name=="caverns.navigation.intent";
+        check(decl.mayRead(position)==reader&&!decl.mayWrite(position),"position declaration");
+        check(SystemAccess::contains(decl.resourceReads,origin)==reader&&!decl.mayWriteResource(origin),
+            "origin declaration");
+        check(SystemAccess::contains(used.reads,position)==reader&&
+              SystemAccess::contains(used.resourceReads,origin)==reader,"position discovery");
+        if(reader){check(used.declared&&used.runs==2,"position reader after restore");++readers;}
+    }
+    check(readers==2,"both native position readers");
+}
 static void checkBaselineTransfer(){
     physics::Scene box;world::SpatialWorld spatial;CaveColliderLeasePool pool(20000,100);
     CavePlanetBaselineCollision exterior(box,spatial,pool),interior(box,spatial,pool);
@@ -361,6 +435,7 @@ static void checkGiPublication(){
     check(scene.current()->findChunk(99)->triangles[0].a.z==5&&target.snapshot==scene.currentShared(),"GI shared owner identity");
 }
 int main(){
+    checkNativePositionAccess();
     CavePlanetRestoreNotice notice;
     check(!notice.pending()&&!notice.consume(),"initial restore notice");
     notice.mark();notice.mark();

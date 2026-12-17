@@ -1,0 +1,11 @@
+{
+  "sha": "6f68ffd7d4d8fb3865b80a0326f1ef39665cfd6a",
+  "argv": [
+    "python3",
+    "-c",
+    "import os,re,subprocess\nfrom pathlib import Path\nbuild=Path(os.environ['RC_BUILD'])\nfor name in ['world_tree_describes_every_component_pool','world_tree_map_scene_rows','animation_notifies_lua_drain','view_entity_fx_script_api','view_match_script_lifetime','view_visual_position_follows_presented_unit','view_script_log_callback','progression_bot_choices_determinism_save_rollback_and_lua']:\n p=subprocess.run([build/'aiverse_tests', name],text=True,capture_output=True)\n m=re.search(r'(\\d+) checks, 0 failed',p.stdout)\n assert not p.returncode and m and int(m[1]) and '[ OK ] '+name in p.stdout,name\n print(name,m[0])"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-ecs-view-editor.log.txt",
+  "sha256": "c7f5a8a2fecbf5a891c627ef5fec38fcfe7af2b28df5070c08f2b3779e4bad34"
+}

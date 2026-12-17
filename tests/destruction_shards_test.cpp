@@ -50,10 +50,10 @@ static void geometry() {
 }
 
 namespace {
-struct Host final : GameModule {
+struct Host final {
     Entity owner = kNullEntity, column = kNullEntity, base = kNullEntity;
-    std::string name() const override { return "destruction-shards-host"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "destruction-shards-host"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         ds::install(sim);
         auto& w = sim.world();
         owner = ds::createDestructible(w);
@@ -69,17 +69,17 @@ struct Host final : GameModule {
         column = ds::addChunk(w, owner, {kNullEntity, 50, 0, false, b(0, 1, 2, 3), 1});
         ds::addBond(w, base, column, 1000);
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& ar) override { return ar.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& ar) { return ar.ok(); }
 };
 }  // namespace
 
 static void inWorld() {
     auto sim = std::make_unique<Simulation>(SimConfig{1, 20, 0, false}, std::make_unique<Host>());
     sim->setup(Json::object(), Json::object());
-    auto& h = static_cast<Host&>(sim->module());
+    auto& h = sim->module().as<Host>();
     auto& w = sim->world();
     AIVERSE_TEST_CHECK(ds::applyDamage(w, {1, h.column, 100}));
     sim->step();

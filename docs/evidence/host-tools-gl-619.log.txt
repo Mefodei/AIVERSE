@@ -1,0 +1,27 @@
+Windows MSVC at cce5bab9e3e262cf063a54dc85184947b6b61c21 predates the mobile sky change. All differences outside docs: engine/render/MobileGlslPolicy.h engine/render/PhysicalSky.cpp engine/render/Renderer3D.cpp tests/render/physical_sky.cpp
+Windows MSVC 153364482479 failure
+livepatch_hot absent. Four other tests failed, tracked in #622.
+light_shaders_glsl passed 0.17 s
+strata_editor passed 0.55 s
+aiverse_tests passed 124.31 s
+CI on 42516ebad42e9e6f5951d125b13c11a7bbfe4d2b differs outside docs only in the PULSE writer and standalone PULSE recovery test.
+Linux x64 gcc 153437631274 success
+CMAKE_COMPILE_WARNING_AS_ERROR=ON
+libaiverse_game.a
+libaiverse_game_view.a
+aiverse_client.dir/apps/client/main.cpp.o
+light_shaders_glsl passed 0.20 s
+strata_editor passed 0.01 s
+livepatch_hot passed 0.01 s
+genre_free_engine passed 20.45 s
+aiverse_tests passed 147.63 s
+Linux x64 clang 153437631826 success
+CMAKE_COMPILE_WARNING_AS_ERROR=ON
+libaiverse_game.a
+libaiverse_game_view.a
+aiverse_client.dir/apps/client/main.cpp.o
+light_shaders_glsl passed 0.19 s
+strata_editor passed 0.01 s
+livepatch_hot passed 0.02 s
+genre_free_engine passed 19.10 s
+aiverse_tests passed 123.89 s

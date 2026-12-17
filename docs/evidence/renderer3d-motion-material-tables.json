@@ -1,0 +1,11 @@
+{
+  "sha": "b4ccbdf6a50558506f0087eee58cb268519d582e",
+  "argv": [
+    "bash",
+    "-c",
+    "set -euo pipefail\nd=\"$STAGE/motion\"\nclang++ -arch arm64 -mmacosx-version-min=15.6 -std=c++20 -O2 -I. -Ithird_party/imgui -c tests/render/rt_material_tables.cpp -o \"$d/rt_material_tables.o\"\nclang++ -arch arm64 -mmacosx-version-min=15.6 -std=c++20 -O2 -I. -Ithird_party/imgui -c engine/render/RtMaterials.cpp -o \"$d/RtMaterials.o\"\nclang++ -arch arm64 -mmacosx-version-min=15.6 \"$d/rt_material_tables.o\" \"$d/RtMaterials.o\" \"$BUILD_ROOT/aiv545-review/mac/libaiverse_engine.a\" -o \"$d/rt-material-tables\"\n\"$d/rt-material-tables\"\n\"$B/aiverse_rt_scene_contract_tests\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/renderer3d-motion-material-tables.log.txt",
+  "sha256": "05ad9f7f72d671aa818d0b747e16ed48fc93f5ccc25463ead9f1a284772ca6a7"
+}

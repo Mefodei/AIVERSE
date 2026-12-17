@@ -7,8 +7,8 @@
 
 <p align="center">
   <img alt="Release 4.2.0" src="https://img.shields.io/badge/release-4.2.0-2ea44f">
-  <img alt="339 agent skills" src="https://img.shields.io/badge/agent%20skills-339-d97757">
-  <img alt="161 libraries" src="https://img.shields.io/badge/libraries-161-6a3de8">
+  <img alt="341 agent skills" src="https://img.shields.io/badge/agent%20skills-341-d97757">
+  <img alt="166 libraries" src="https://img.shields.io/badge/libraries-166-6a3de8">
   <img alt="Deterministic" src="https://img.shields.io/badge/simulation-deterministic-111">
 </p>
 
@@ -19,7 +19,7 @@
 <h3 align="center">모든 장르를 위한 게임 엔진. AI 에이전트가 코드가 아닌 데이터로 게임을 만듭니다</h3>
 
 <p align="center">
-  모든 장르 · 완전한 RTS 및 FPS 모듈 · 161개 메커닉 라이브러리 · 결정론적 시뮬레이션 · 약 190개 MCP 도구 · 6개 플랫폼
+  모든 장르 · 완전한 RTS 및 FPS 모듈 · 166개 메커닉 라이브러리 · 결정론적 시뮬레이션 · 약 190개 MCP 도구 · 6개 플랫폼
 </p>
 
 <p align="center">
@@ -94,12 +94,12 @@
 
 | 문제 | AIVERSE의 해결 방식 |
 |---|---|
-| **범용 엔진은 게임플레이를 제공하지 않습니다.** Unity, Unreal, Godot는 렌더링과 물리를 제공하지만, 대규모 길찾기, 콤보와 패리가 있는 전투, 적 AI, 턴 순서, 카드 규칙, 경제는 모든 스튜디오가 몇 달씩 직접 작성합니다. | 메커닉이 곧 엔진의 구성 요소입니다. 완전한 RTS·FPS 모듈과 다른 장르를 위한 161개의 결정론적 라이브러리. 데이터로 설정하고, 부족하면 프로젝트 자체 C++ 모듈로 확장합니다. Lua는 UI 로직용입니다. |
+| **범용 엔진은 게임플레이를 제공하지 않습니다.** Unity, Unreal, Godot는 렌더링과 물리를 제공하지만, 대규모 길찾기, 콤보와 패리가 있는 전투, 적 AI, 턴 순서, 카드 규칙, 경제는 모든 스튜디오가 몇 달씩 직접 작성합니다. | 메커닉이 곧 엔진의 구성 요소입니다. 완전한 RTS·FPS 모듈과 다른 장르를 위한 166개의 결정론적 라이브러리. 데이터로 설정하고, 부족하면 프로젝트 자체 C++ 모듈로 확장합니다. Lua는 UI 로직용입니다. |
 | **기존 엔진은 AI 에이전트에게 불편합니다.** 바이너리 씬, 모든 것이 GUI를 거치고 빠른 피드백이 없어 에이전트는 눈을 감고 일합니다. | 프로젝트는 읽을 수 있는 텍스트 파일입니다. 약 190개의 MCP 도구가 맵, 규칙, 지형, UI, 이펙트, 조명, 빌드를 다룹니다. 에이전트는 결과를 스스로 검증합니다. 봇 대전, 합격/불합격 판정이 있는 시나리오, 밸런스 매트릭스, "did you mean…" 힌트를 주는 규칙 린터, 스크린샷. |
 | **멀티플레이는 끝없는 동기화 오류입니다.** `float` 하나만으로 iPhone과 Android의 경기가 어긋나기 시작합니다. | 시뮬레이션은 어디서나 비트 단위로 동일합니다. 부동소수점 대신 고정소수점, 자체 난수 생성기, 체크섬. CI가 푸시할 때마다 Linux x64/ARM64, Windows, macOS의 경기를 비교합니다. 네트워크로는 명령만 전송되며, 롤백 락스텝과 매치메이킹 및 리플레이 판정을 갖춘 서버가 있습니다. |
 | **모바일 GPU는 약하지만 게임은 아름다워야 합니다.** | 그림자, 파티클, 지형, 포스트 이펙트 등 비용이 큰 모든 기능에는 품질 단계가 있으며, 오래된 Mali와 Adreno부터 Apple Silicon까지 GPU에 맞춰 자동 조정됩니다. |
 | **모든 플랫폼 출시는 그 자체로 하나의 프로젝트입니다.** 서명, 아이콘, 스토어와 광고 SDK. | `aiversebuild` 명령 하나로 .app, Xcode 프로젝트, Gradle/APK, 웹, .exe를 만듭니다. 아이콘과 스플래시 화면은 자동 생성됩니다. App Store, Google Play, RuStore, Yandex Games, Steam, AdMob, AppLovin 등의 플러그인이 있으며, 빌드에는 게임이 선택한 것만 들어갑니다. |
-| **새 게임은 매번 처음부터 시작합니다.** | 30개 이상의 플레이 가능한 템플릿, 인수 체크리스트가 포함된 장르 키트, 에이전트용 스킬 339개. 새 게임은 이미 돌아가는 게임에서 출발합니다. |
+| **새 게임은 매번 처음부터 시작합니다.** | 30개 이상의 플레이 가능한 템플릿, 인수 체크리스트가 포함된 장르 키트, 에이전트용 스킬 341개. 새 게임은 이미 돌아가는 게임에서 출발합니다. |
 | **메타와 LiveOps는 프로젝트마다 다시 작성됩니다.** | `aiverse::meta`: 상점, 재화, 퀘스트, 패스, 일일 보상, 에너지, 클랜, 토너먼트, 천장이 있는 상자 — JSON으로 설정합니다. |
 
 ---
@@ -113,7 +113,7 @@
 |---|---|
 | **RTS, 타워 디펜스, 땅따먹기** | 완전한 `rts` 모듈: 데이터 기반 유닛과 건물, 최대 2048² 맵에서 수천 유닛의 군대를 움직이는 A\* / HPA\* / 플로우 필드, 경제, 건설, 전장의 안개, AI, 지형과 행성, 템플릿 26개 |
 | **FPS와 TPS** | 완전한 `fps` 모듈: 클라이언트와 권한 서버, 최대 100명의 스트리밍 대형 월드, 봇, 템플릿 4개. `weapon-policies`(반동, 탄도, 관통), `match-rules`(라운드, 화물 호송, 폭탄 설치/해체, 탈출) |
-| **액션, 대전 격투, 소울라이크** | `combat-actions`, `melee-combat`: 히트박스와 허트박스, 콤보와 캔슬 구간, 회피 무적 프레임, 패리, 강인도, 락온. 상대는 `action-bots` |
+| **액션, 대전 격투, 소울라이크** | `combat-actions`, `melee-combat`, `anatomy-damage`: 히트박스와 허트박스, 콤보와 캔슬 구간, 회피 무적 프레임, 패리, 강인도, 락온. 상대는 `action-bots` |
 | **플랫포머, 메트로배니아** | `character-locomotion`: 코요테 타임, 점프 버퍼, 난간 잡기, 사다리, 수영, 벽 오르기, 넘기. `zone-graph`: 능력 게이트, 체크포인트, 진행 불가 상태가 없음을 증명 |
 | **스텔스, 이머시브 심** | `stealth-senses`: 시야 원뿔, 청각, 의심과 경보, 수색, 변장. `physical-interactions`: 들기, 던지기, 로프, 문, 움직이는 발판, 파괴 가능한 오브젝트 |
 | **스토리 게임, 비주얼 노벨** | `narrative-graphs`: 조건이 있는 대화, 호감도, 선택의 결과, VN 백로그와 자동 넘김. `cinematic-gameplay`: 타임라인, QTE, 슬로 모션 |
@@ -217,7 +217,7 @@ python3 tools/importers/port/aiverse_port.py /path/to/UnityProject --out /path/t
 **게임플레이**
 - 고정소수점 ECS 시뮬레이션, 리플레이, 롤백용 스냅샷
 - 장르 모듈: RTS(경제, 건설, 군대, AI)와 FPS(권한 서버, 대형 월드)
-- 161개 라이브러리: 이동, 전투, 무기, 감각, 대화, 턴, 카드, 퍼즐, 런, 리듬, 생산
+- 166개 라이브러리: 이동, 전투, 무기, 감각, 대화, 턴, 카드, 퍼즐, 런, 리듬, 생산
 - 길찾기: A\*, HPA\*, 플로우 필드, 내비메시, ORCA/RVO2
 - 경사와 시야를 고려한 지형, 최대 2048² 맵, 구형 행성
 - 트리거, Lua 5.4, 네이티브 C++ 모듈
@@ -243,7 +243,7 @@ python3 tools/importers/port/aiverse_port.py /path/to/UnityProject --out /path/t
 - `aiversemcp` — 에이전트용 MCP 서버 — 맵 PHYSIS 설정, 검증 및 Undo/Redo
 - [PULSE](docs/pulse.md) — 위치, 카메라 방향, 이벤트별로 느린 프레임 찾기
 - **"게임 만들기"** 마법사
-- 에이전트용 스킬 339개와 인수 체크리스트가 있는 장르 키트
+- 에이전트용 스킬 341개와 인수 체크리스트가 있는 장르 키트
 - 직접 소유한 사본에서 고전 게임 에셋을 가져오는 임포터
 
 </td>
@@ -265,20 +265,20 @@ python3 tools/importers/port/aiverse_port.py /path/to/UnityProject --out /path/t
 
 ## 🚀 빠른 시작
 
-**1. 엔진 빌드** (macOS, Xcode와 CMake 필요):
+**1. 엔진 빌드** (macOS, Xcode, Python 3와 CMake 필요):
 
 ```bash
-./studio_mac.command                    # AIVERSE Studio 에디터 (Xcode, CMake, Node.js 필요)
+./studio_mac.command                    # AIVERSE Studio 에디터 (Xcode, CMake, Python 3, Node.js 필요)
 ./studio_mac.command ~/.aiverse/packages/templates/mushrooms   # ...다른 프로젝트로
 ```
 
 Windows: `studio_windows.cmd [project]`가 `AiverseStudio.exe`를 빌드하고 엽니다 (Visual Studio 2022,
-CMake, Node.js 필요, WebView2 Runtime과 Vulkan에서 동작).
+CMake, Python 3, Node.js 필요, WebView2 Runtime과 Vulkan에서 동작).
 
 `studio_mac.command`는 웹 UI와 네이티브 Studio를 빌드하고 엽니다. 엔진만 빌드하려면:
 `cmake -S . -B build/mac -DCMAKE_BUILD_TYPE=Release && cmake --build build/mac -j 8`.
 
-Linux에서 HTML5 Studio는 WebKitGTK 4.1(2.40 이상), SQLite, X11, Vulkan을 사용합니다. 이들의 개발 패키지와 Node.js, CMake, Ninja를 설치한 뒤 Studio를 구성하기 전에 웹 UI를 빌드하세요.
+Linux에서 HTML5 Studio는 WebKitGTK 4.1(2.40 이상), SQLite, X11, Vulkan을 사용합니다. 이들의 개발 패키지와 Node.js, Python 3, CMake, Ninja를 설치한 뒤 Studio를 구성하기 전에 웹 UI를 빌드하세요.
 
 ```bash
 (cd apps/studio-web && npm install && npm run build)

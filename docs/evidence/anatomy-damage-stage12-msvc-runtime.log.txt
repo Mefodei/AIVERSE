@@ -1,0 +1,30 @@
+=== root-release-tests ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests: ALL PASSED
+=== root-release-example ===
+[SoF] crawling=1 hidden_zones=2 hash=6953300818127879270
+[FLESH] fractures=1 severed_children=3 fatal=1 hash=7863772845122544070
+[Mech] reattached_slot10=1000 hash=11870731563531158407
+=== root-release-ecs ===
+ecs_cross_genre_anatomy_test: ALL PASSED
+=== standalone-release-tests ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests: ALL PASSED
+=== standalone-portable-mul-tests ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests: ALL PASSED
+=== demo-stage12-holes ===
+[render] slow frame: 255.2 ms CPU in render/resolve: shadow.sun 9.0 | lights.map 3.7 | main.opaqueMeshes 7.8 | main.gbufferModels 165.4 | main.transparentModels 59.1 | post 9.3
+[anatomy-fps-spas] smoke PASS: scenario=holes enemies=1 hits=3 wounds=6 severCount=0 persistentPieces=0 bloodPools=0 ragdoll=0 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1
+=== demo-stage12-cavity ===
+[render] slow frame: 233.2 ms CPU in render/resolve: shadow.sun 8.2 | lights.map 3.2 | main.opaqueMeshes 7.5 | main.gbufferModels 151.5 | main.transparentModels 53.2 | post 8.8
+[anatomy-fps-spas] smoke PASS: scenario=cavity enemies=1 hits=2 wounds=4 severCount=0 persistentPieces=4 bloodPools=0 ragdoll=0 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1
+=== demo-stage12-leg-ik ===
+[render] slow frame: 235.4 ms CPU in render/resolve: shadow.sun 7.5 | lights.map 4.1 | main.opaqueMeshes 7.7 | main.gbufferModels 153.3 | main.transparentModels 53.3 | post 8.6
+[anatomy-fps-spas] smoke PASS: scenario=leg-ik enemies=1 hits=1 wounds=0 severCount=1 persistentPieces=1 bloodPools=3 ragdoll=0 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1
+=== demo-stage12-leg-ragdoll ===
+[render] slow frame: 237.1 ms CPU in render/resolve: shadow.sun 7.6 | lights.map 3.3 | main.opaqueMeshes 7.9 | main.gbufferModels 154.2 | main.transparentModels 54.6 | post 9.0
+[anatomy-fps-spas] smoke PASS: scenario=leg-ragdoll enemies=1 hits=1 wounds=0 severCount=1 persistentPieces=1 bloodPools=2 ragdoll=1 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1
+=== demo-stage12-default-settle ===
+[render] slow frame: 244.0 ms CPU in render/resolve: shadow.sun 7.7 | lights.map 3.4 | main.opaqueMeshes 7.9 | main.gbufferModels 159.2 | main.transparentModels 56.2 | post 8.8
+[anatomy-fps-spas] smoke PASS: scenario=default enemies=2 hits=3 wounds=4 severCount=1 persistentPieces=1 bloodPools=2 ragdoll=1 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1

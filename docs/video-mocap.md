@@ -5,6 +5,23 @@ You don't need a suit or markers. It ships in release 4.2.0: the CMake flag `AIV
 once the engine version is 4.2.0. In earlier builds, configure with `-DAIVERSE_VIDEO_MOCAP=ON` to get the operations
 and the Studio panel.
 
+## Native streams in 5.0
+
+Register the neural estimator at startup. createPoseEstimator returns a stream
+record with its landmark set, crop and inference resources. Pass it by reference
+to captureFromVideo or call estimatePose(state, image, result, error) for one
+picture. A cut resets state.next. Register another kernel at startup using
+registerPoseEstimator(name, description, setup, estimate). Repeating an
+identical registration is safe. A conflicting operation for a live ID is rejected.
+
+The optional file regression uses the Halpe26 model and both silent Mixkit
+excerpts described in the MIMIC acceptance handoff. Run the estimate test with
+the arguments below. It checks all 36 timestamps, detections and keypoint counts.
+
+```sh
+"$BUILD_ROOT/aiverse_video_mocap_estimate_tests" --halpe26-pair "$POSE_MODEL" "$CLIP_4855" "$CLIP_32743"
+```
+
 ## Pipeline
 
 1. **Keypoints.** There are two ways to get them:

@@ -1,0 +1,11 @@
+{
+  "sha": "d8df4870363bfffcd38f8fd6096c17f9f7a9888b",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nPH=\"$OUT/e62\"\n\"$PH/physics_runtime\" examples/physics/scene.json\n\"$PH/old_scene\" \"$PH/legacy.seed\" save > \"$PH/legacy.txt\"\n\"$PH/new_scene\" \"$PH/legacy.seed\" > \"$PH/from-legacy.txt\"\ncmp \"$PH/legacy.txt\" \"$PH/from-legacy.txt\"\ntest \"$(wc -l < \"$PH/from-legacy.txt\")\" -eq 121\necho \"PASS old seed at tick 180 and 120 additional trajectory hashes\"\ntail -1 \"$PH/from-legacy.txt\"\npython3 -B tools/ecs/check_ecs.py\npython3 -B tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e62-physics.log.txt",
+  "sha256": "ff19545c88714ac7c07e63d3125bdb863979c258a2a24492e41c65fd9913f254"
+}

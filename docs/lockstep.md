@@ -7,6 +7,25 @@ and adds the numeric-mode guard, desync diagnosis, client recording and replay s
 
 Include `engine/net/lockstep/Lockstep.h`; link `AIVERSE::lockstep`. Skill: `skills/network/aiverse-lockstep`.
 
+## Connection timing
+
+`NetClient::rttMs()` uses the transport estimate when available. Browser
+WebSockets do not expose control-frame timing, so the client also measures
+the existing application Ping/Pong exchange. Only a complete reply for the
+latest outstanding ping within its two-second interval supplies a sample.
+The first measurement seeds the estimate. Later samples have weight 1/8.
+Disconnecting clears the estimate. Both live and queued clock updates use
+the same RTT as the lobby. The wire format and simulation state are unchanged.
+
+## Match presentation
+
+Local and network matches share view script setup and map lighting. The
+network client loads the embedded view scripts with the assigned local slot
+(zero for a spectator), attaches the read-only event collector and configures
+map lights and shadow settings before the first frame. Ending the match
+clears the script VM, scripted UI, queued commands and canvas batches.
+Host callbacks stay available for the next match.
+
 ## When to use it
 
 | Game | Mode | Numeric mode |
@@ -72,8 +91,8 @@ The differing sections are listed in hashing order (`game.unit #<entity>` at det
 - Server replays: `aiverse_server --replays DIR`; a desync replay has the `-desync` suffix.
 - Client recording: `lockstep::recordMatch(sim, session, source, checksumInterval)` stops at the newest checksum the
   client sent, so it never contains predicted ticks and verifies bit for bit.
-- Replay v2 records the numeric mode and `Replay::currentBuildId()`; deterministic replays play on any
-  deterministic build of the same data, float replays only on the same build. Version 1 files read as deterministic.
+- Replay v3 records the numeric mode and `Replay::currentBuildId()`; deterministic replays play on any
+  deterministic build of the same data, float replays only on the same build. Open v1 and v2 files in the original game version. See [migration](migration-5.0.md).
 - Seeking: `ReplayKeyframes` keeps bounded `SimSnapshot` keyframes; the game client exposes Lua
   `match_files.seek(tick)`.
 

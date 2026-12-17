@@ -67,9 +67,11 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Built and run with gcc on Linux x64 and Linux arm64 and with MinGW under Wine in the fork CI; MSVC, clang and macOS were not run.",
-      "evidence": []
+      "status": "pass",
+      "note": "Windows MSVC and Linux x64 GCC at cce5bab9e3. Only the listed targets are claimed. Four other Windows tests failed.",
+      "evidence": [
+        "docs/evidence/host-builds-619.json"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -89,9 +91,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "strata_debug_view passed in the fork CI on the three compilers that failed (see the handoff); no test report file is recorded.",
-      "evidence": []
+      "status": "pass",
+      "note": "strata_debug_view compiled and passed on both hosts. The earlier MinGW and arm64 results remain in the original handoff.",
+      "evidence": [
+        "docs/evidence/host-builds-619.json"
+      ]
     },
     "handoff": {
       "status": "pass",
@@ -119,5 +123,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/host-builds-619.json"
+  ]
 }

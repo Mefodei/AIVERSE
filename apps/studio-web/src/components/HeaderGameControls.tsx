@@ -1,3 +1,4 @@
+import { keyLabels } from '../keyboard';
 import { useEffect, useState } from 'react';
 import { ArchiveRestore, LocateFixed, Play, Pause, Square, StepForward } from 'lucide-react';
 import { invoke } from '../bridge';
@@ -54,15 +55,15 @@ export default function HeaderGameControls({enabled,onPlay,onError,state,setStat
   const keep=()=>{onPlay();setNote('Game → Review changes');};
   return <div className={'header-game-controls'+(playing?' is-playing':'')} role="group" aria-label="Play controls">
     {playing
-      ? <button className="icon-button is-on" aria-label="Stop" title="Stop (⌘P)" disabled={pending}
+      ? <button className="icon-button is-on" aria-label="Stop" title={keyLabels('Stop (⌘P)')} disabled={pending}
           onClick={()=>void action('stop')}><Square size={14}/></button>
-      : <button className="icon-button" aria-label="Play" title="Play saved map (⌘P) · ⌥-click: from the Scene view" disabled={!enabled||pending}
+      : <button className="icon-button" aria-label="Play" title={keyLabels('Play saved map (⌘P) · ⌥-click: from the Scene view')} disabled={!enabled||pending}
           onClick={e=>void action(e.altKey?'here':'play')}><Play size={16}/></button>}
     {!playing && <button className="icon-button" aria-label="Play from here" title="Play from here: start with the Scene view's camera"
       disabled={!enabled||pending} onClick={()=>void action('here')}><LocateFixed size={15}/></button>}
     <button className={'icon-button'+(state?.paused?' is-on':'')} aria-label={state?.paused?'Resume':'Pause'} aria-pressed={!!state?.paused}
-      title="Pause (⇧⌘P)" disabled={!state?.canControl||pending} onClick={()=>void action('pause')}><Pause size={16}/></button>
-    <button className="icon-button" aria-label="Step one tick" title="Step one tick (⌥⌘P)"
+      title={keyLabels('Pause (⇧⌘P)')} disabled={!state?.canControl||pending} onClick={()=>void action('pause')}><Pause size={16}/></button>
+    <button className="icon-button" aria-label="Step one tick" title={keyLabels('Step one tick (⌥⌘P)')}
       disabled={!state?.canStep||!state?.paused||pending} onClick={()=>void action('step')}><StepForward size={16}/></button>
     {playing && <button className="icon-button" aria-label="Keep play changes"
       title="Open Game to review and selectively keep play changes"

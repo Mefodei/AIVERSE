@@ -1,0 +1,14 @@
+Version 5.0.0, ABI 3, 30 former GameCore sys methods have one free definition each
+Registration order unchanged for 43 core systems. Runtime gate required separately.
+PASS ecs_only_engine: zero findings
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 293 files / 1476 Q16 bridge uses (q16/fromQ16/kQ16One))
+113 bindQ registrations without direct GameCore access
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+genre-free engine: 1 files with debt, ident 0, game 0, word 5
+compute_twin_catalog: OK, 252 algorithms (62 bit-exact, 59 tolerance/conservative, 131 exempt), 40 support headers
+Validated 342 skills, 27 intents and isolated library mappings
+0 error(s), 0 warning(s)
+315 entries, 0 errors

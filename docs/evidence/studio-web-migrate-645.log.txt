@@ -1,0 +1,26 @@
+Verified 613 Studio web source and test files
+registered=729, required_families=36
+PASS difficulty: balance_curve_catalog, balance_curve_evaluate, balance_curve_trial, balance_curve_get, balance_curve_preview, balance_curve_set, balance_curve_study, balance_curve_experiment
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+PASS strict Studio migration audit
+# tests 94
+# suites 0
+# pass 94
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2393.212
+Ran 77 tests in 0.069s
+OK
+PASS studio plugin manager: catalog listing, panel, native and studio-plugin-1 install, dependencies, enable/disable, update, rollback, removal, signed catalog, Dev mode folder installs
+PASS skill audit and catalog, numeric mode, twin catalog, engine genre checks
+Units InputFlow semantic input / context routing passed
+InputFlow config/schema/profile roundtrip passed
+Cross-compiled only migrate.exe PE32+ executable (console) x86-64, for MS Windows
+Cross-compiled only plugin-loader.exe PE32+ executable (console) x86-64, for MS Windows
+Cross-compiled only base.dll PE32+ executable (DLL) (console) x86-64, for MS Windows
+Cross-compiled only dependent.dll PE32+ executable (DLL) (console) x86-64, for MS Windows
+Cross-compiled only plugin-ops.exe PE32+ executable (console) x86-64, for MS Windows
+Cross-compiled only frame-policy.exe PE32+ executable (console) x86-64, for MS Windows
+PASS map_rules_direct_control_mixed_versions isolated case, 12 assertions

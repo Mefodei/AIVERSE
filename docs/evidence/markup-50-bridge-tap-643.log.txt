@@ -1,0 +1,11 @@
+✓ 2091 modules transformed.
+✓ built in 3.70s
+# tests 50
+# pass 50
+# fail 0
+# skipped 0
+FAIL: test_4_full_flow (test_gateway.GatewayTest.test_4_full_flow)
+Ran 50 tests in 18.275s
+FAILED (failures=1)
+ERROR gameplay-lua rules.json -> scripts/game.lua: simulation Lua; port to a C++ native module under native/
+ERROR gameplay-lua maps/a.json -> scripts/map.lua: simulation Lua; port to a C++ native module under native/

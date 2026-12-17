@@ -1,4 +1,5 @@
 // Kinematic projectile system: fixed-tick travel and replay in unrelated hosts.
+#include "tests/RuntimeAccess.h"
 #include "engine/mechanics/EcsKinematicProjectileSystems.h"
 #include "engine/mechanics/EcsOrderedImpactSystems.h"
 #include <algorithm>
@@ -16,10 +17,10 @@ struct StrategyTag {};
 struct ShooterTag {};
 struct ArrivalLog {std::vector<uint32_t> ids;std::vector<int64_t> x;};
 struct MovingTarget {Vec3 position{};};
-template<class Tag> class Host final:public GameModule {
+template<class Tag> class Host final {
 public:
-    std::string name()const override{return "kinematic-projectile-host";}
-    void setup(Simulation& sim,const Json&,const Json&)override {
+    std::string name()const{return "kinematic-projectile-host";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         auto& world=sim.world();
         world.setResource<ArrivalLog>();
         const Entity owner=world.create();
@@ -71,10 +72,10 @@ public:
                 if(!shot.target.valid())return shot.destination;
                 const auto* target=current.world().tryGetConst<MovingTarget>(shot.target);
                 return target ? target->position : shot.destination;
-            });
+            }, SystemAccess{}.read<MovingTarget>().writeResource<ArrivalLog>());
     }
-    void applyCommand(Simulation&,const Command&)override {}
-    void hashState(Simulation& sim,Hasher& h)override {
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation& sim,Hasher& h) {
         const auto& world=sim.world();
         world.eachExistingConst<lg::KinematicProjectileComponent>(
             [&](Entity e,const lg::KinematicProjectileComponent& shot) {
@@ -92,11 +93,12 @@ public:
             h.u32(log->ids[i]);h.i64(log->x[i]);
         }
     }
-    int result(Simulation&)override{return 0;}
+    int result(Simulation&){return 0;}
 };
 template<class Tag> uint64_t exercise(bool cow) {
     Simulation sim(SimConfig{51,20,0,true},std::make_unique<Host<Tag>>());
     sim.setup(Json::object(),Json::object());
+    aiverse::runtime_test::traceAccess(sim);
     if(cow)sim.world().enableCowSnapshots(true);
     sim.step();
     SimSnapshot checkpoint;
@@ -118,6 +120,7 @@ template<class Tag> uint64_t exercise(bool cow) {
     sim.loadState(checkpoint);
     for(int i=0;i<4;++i)sim.step();
     check(sim.checksum()==expected,"snapshot replay mismatch");
+    aiverse::runtime_test::checkAccess(sim, {"kinematic"});
     return expected;
 }
 // Impact ordering is synchronous by design: legacy RTS damage/armor hooks

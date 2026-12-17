@@ -1,0 +1,11 @@
+{
+  "sha": "cce5bab9e3e262cf063a54dc85184947b6b61c21",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport json,os,re,subprocess\ndef verify(job,name,conclusion):\n    meta=json.loads(subprocess.check_output(['gh','api','repos/chromealex/AIVERSE/actions/jobs/'+str(job)]))\n    assert meta['head_sha']=='cce5bab9e3e262cf063a54dc85184947b6b61c21' and meta['run_id']==49781113300\n    assert meta['name']==name and meta['conclusion']==conclusion\n    log=(Path(os.environ['CI_LOG_DIR'])/f'job-{job}.log').read_bytes()\n    assert log==subprocess.check_output(['gh','api','--allow-escape-sequences',meta['url']+'/logs'])\n    print(name,job,conclusion)\n    return log.decode(errors='replace'),[s['name'] for s in meta['steps'] if s['conclusion']=='success']\nlog,steps=verify(153364482123,'Web (Emscripten) + Chromium','success')\nassert 'Emscripten 6.0.13' in log and log.count('webgl2')>=2\nfor step in ('Build','Smoke test in headless Chromium','Smoke without KHR_parallel_shader_compile'):\n    assert step in steps\n    print('6.0.13',step,'passed')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/web-build-619.log.txt",
+  "sha256": "cab5310347ef4d46f61801bafb07d71a89d73119da8a4b68a1418f155c055dc8"
+}

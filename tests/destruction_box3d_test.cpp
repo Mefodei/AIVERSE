@@ -9,19 +9,19 @@
 using namespace aiverse;
 namespace ds = aiverse::destruction;
 
-struct Host final : GameModule {
-    std::string name() const override { return "destruction-box3d-host"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+struct Host final {
+    std::string name() const { return "destruction-box3d-host"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         ds::install(sim);
         auto& w = sim.world();
         w.get<ds::DebrisSettings>(ds::root(w)).external = true;
         const Entity t = ds::createDestructible(w);
         ds::addChunk(w, t, {kNullEntity, 100, 0, false, {{Real{}, Real::fromInt(3), Real{}}, {Real::fromInt(1), Real::fromInt(4), Real::fromInt(1)}}, 5});
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& ar) override { return ar.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& ar) { return ar.ok(); }
 };
 
 int main() {

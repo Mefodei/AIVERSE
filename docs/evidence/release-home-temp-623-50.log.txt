@@ -1,0 +1,2 @@
+Mac release tools passed with temporary directory inside the fixture home in 0.588 s
+Mac release tools passed with temporary directory outside the fixture home in 0.39 s

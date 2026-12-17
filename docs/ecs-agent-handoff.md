@@ -680,3 +680,60 @@ Local 9348ba35ad2d85401346989e2d8350efad23b7a5 on claude/project-thread-pmoarn. 
 
 Local ecadda9a6902be9f253b22f294d88a2f27f6072b on claude/project-thread-pmoarn. Lua scheduling, seatless saves and restore checks in
 docs/agent-handoffs/ecs-only-migration-e4-3b.md. Historical checksum investigation in docs/agent-handoffs/lua-lab-seat-indices.md.
+
+## 2026-12-17 E8
+
+Local 3ea4e5a55aa26d30284634fefc61b9ce1e7e2c39 on feature/aiv616_device_report,
+synced to 08bcf4323df35bcc79960bf6eb946b77d1edd8e0. ComputerPlayerState on
+permanent player entities owns the bot memory. Disk sidecars stay compatible,
+ordinary snapshots rewind it and network corrections preserve submitted inputs.
+See docs/agent-handoffs/ecs-only-migration-e8.md for the API, five local
+regressions, library CTest, replay hashes and pending platform checks.
+
+## 2026-12-16 E4.3c and E4.1b
+
+After merge 9300a19aadee5713716c1c4d2ef5030b49d56f0c, track publication on pause, same-tick rewind,
+seat cooldowns and typed native lifecycle in docs/agent-handoffs/ecs-only-migration-native-system.md.
+
+### E5.1 · 2026-12-16
+
+Painted region entities, v19 and older wire migration at e9574d4d1212ee3631e86e315976f547bf788cca.
+Focused verification and next area in docs/agent-handoffs/ecs-only-migration-e5.md.
+
+### E5.2 · 2026-12-17
+
+Trigger areas have their own entities. Region and zone saves use v20.
+Keep the Lua native cooldown branch on v19. See docs/agent-handoffs/ecs-only-migration-e5.md
+for the exact implementation SHA, verification and integration notes.
+
+### E5.3 · 2026-12-17
+
+MapWave entities carry scripted definitions and progress. v21 reads earlier
+lists. See docs/agent-handoffs/ecs-only-migration-e5.md for verified scope
+and integration order with native cooldowns and regions.
+
+### E5.4 · 2026-12-17
+
+Detached ECS rows hold per-node counts and observer lists. The source of
+truth stays in orders, units, terrain and per-side vision. Drift now declares
+reads and a single Transform write. No change to archives, Lua, or shared
+GPU inventory. See docs/agent-handoffs/ecs-only-migration-e5.md.
+
+## World Processes installers, 5.0.0
+
+Move the library and planet demo factories to NativeSystem installers. Verify that both load without NativeStore and preserve map hydration and save round trips. Public engine ABI work remains separate.
+
+05f887170a3512b5a77cd3e87ee5bb8c5801e85a on codex/land-50-all-stages
+changed libraries/include/aiverselib/world/WorldProcessesNativeModule.h,
+examples/native/world_processes/planet-demo/native/PlanetDemoModule.h and
+tests/world_processes_gamecore_native_test.cpp. Use the existing v1 factories.
+Code directly constructing the former subclasses must switch to the factories.
+The installers take no legacy state. There is no change to the shared ABI.
+
+docs/evidence/ecs-world-installers-50.json and its log record the Mac
+x86_64 GameCore test using the 1a28b0babf build libraries and a rebuilt
+test translation unit. Set C to that CMake tree and S to isolated scratch.
+Both maps ran without NativeStore. Persistence, replay and rollback passed.
+The optional forest physics syntax check initially lacked the Box3D include
+directory and passed with the bundled headers. Physics execution and the
+full merged gate remain separate. Recheck both on the final candidate.

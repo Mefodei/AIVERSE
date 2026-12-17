@@ -197,7 +197,7 @@ void GameClient::updateNet(double dt, bool& advanced) {
             break;
         case K::LivePatchApplied:   // another player's MARKUP edits ran here at the stop tick (Stage 50)
             if (netMatch_ && sim_) {
-                game::copyRulesTuning(static_cast<GameCore&>(sim_->module()).rules(), rules_);   // display copy follows
+                game::copyRulesTuning(sim_->module().as<GameCore>().rules(), rules_);   // display copy follows
                 notice(text);
             }
             break;
@@ -211,8 +211,12 @@ void GameClient::updateNet(double dt, bool& advanced) {
         case K::ControlChanged:
             // slots of players who dropped may be handed to us: their bots run here now
             if (netMatch_ && sim_ && net_->session()) {
+                const auto& controlled = net_->session()->controlled();
+                for (const auto& bot : bots_)
+                    if (std::find(controlled.begin(), controlled.end(), bot.player()) == controlled.end())
+                        bot.release(*sim_);
                 bots_.clear();
-                for (uint8_t sl : net_->session()->controlled())
+                for (uint8_t sl : controlled)
                     if (sl != human_) bots_.emplace_back(sl, sim_->config().seed, AIConfig{});
             }
             break;
@@ -388,13 +392,15 @@ void GameClient::startNetMatch() {
     std::string rulesText, mapText;
     if (!platform::readContentFile(manifest_.getStr("rules", "rules.json"), rulesText) || !platform::readContentFile(m.map.file, mapText)) {
         netError_ = tr("lobby.map_missing", Args().str("map", m.map.file));
-        net_->leaveMatch();
+        if (netMatch_) leaveNetMatch();
+        else net_->leaveMatch();
         return;
     }
     Json map;
     try {
         selection_.clear();
         for (auto& g : groups_) g.clear();
+        if (viewScripts_.active()) viewScripts_.clear();
         city_.reset(); sim_.reset(); // MatchStart already dropped the previous session
         Json rules;
         std::string terr;
@@ -403,12 +409,19 @@ void GameClient::startNetMatch() {
         sim_ = std::make_unique<Simulation>(net_->simConfig(), std::make_unique<GameCore>());
         sim_->setup(rules, map);
         attachNoticeEvents(true);
+        // The match payload already identifies spectators (slot zero) before human_ is updated.
+        startMatchView(rules, map, m.localSlot);
         configurePrisma(map);
         natureStart(map);
     } catch (const std::exception& e) {
         netError_ = e.what();
-        city_.reset(); sim_.reset();
-        net_->leaveMatch();
+        if (netMatch_) leaveNetMatch();
+        else {
+            net_->leaveMatch();
+            clearMatchView();
+            noticeEvents_.reset();
+            city_.reset(); sim_.reset();
+        }
         return;
     }
     net_->attach(*sim_);
@@ -444,6 +457,7 @@ void GameClient::leaveNetMatch() {
     mapLoading_ = false; loadingTypes_.clear(); loadingSplash_.shutdown();
     if (net_) { net_->leaveMatch(); if (!battle_) net_->refreshRooms(); }   // detach before the simulation goes away
     if (battle_) { net_.reset(); battle_ = false; }   // a battle has no lobby to return to
+    clearMatchView();
     natureStop();
     fxStopMatch();
     noticeEvents_.reset();

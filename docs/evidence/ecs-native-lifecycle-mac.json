@@ -1,0 +1,11 @@
+{
+  "sha": "040ed3fc8a33bda5774609e703621ba230d66266",
+  "argv": [
+    "bash",
+    "-c",
+    "set -eo pipefail\nexport AIVERSE_NO_FOCUS=1\n\"$B/native/native_system\"\n\"$B/native/native_unit\"\n\"$B/native/script_data\"\n\"$B/native/bench\"\npython3 tests/game/script_queries.py\npython3 tools/ecs/check_ecs.py\npython3 tools/genre/check_registry.py\npython3 tools/layers/check_layers.py\nfor sample in idle city-builder colony survival; do python3 tools/agent_bridge/lua_policy.py \"examples/genres/rts/$sample\"; done\npython3 tools/skills/audit.py --strict\npython3.12 tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-native-lifecycle-mac.log.txt",
+  "sha256": "cbfa38799c1f18d8571eb405e64b0eb9d97ce8710338e38c726055914c0c308d"
+}

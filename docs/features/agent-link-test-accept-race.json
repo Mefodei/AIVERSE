@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "id": "agent-link-test-accept-race",
+  "owner": "build",
+  "changed_paths": [
+    "tests/editor/agent_link_tests.cpp",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/systems.json",
+    "docs/features/agent-link-test-accept-race.json",
+    "docs/agent-handoffs/agent-link-test-accept-race-initial.md",
+    "docs/evidence/agent-link-mac-635.json",
+    "docs/evidence/agent-link-mac-635.log.txt",
+    "docs/evidence/agent-link-mac-635-50.json",
+    "docs/evidence/agent-link-mac-635-50.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "tests/editor/agent_link_tests.cpp: polls until the second client is accepted before it sends.",
+      "evidence": [
+        "docs/agent-handoffs/agent-link-test-accept-race-initial.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "The fix changes the existing platform owner in place.",
+      "evidence": [
+        "docs/agent-handoffs/agent-link-test-accept-race-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "No API change.",
+      "evidence": [
+        "docs/agent-handoffs/agent-link-test-accept-race-initial.md"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "No Studio surface changes.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "No on-disk contract changes.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_applicable",
+      "note": "Test only.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Focused editor_agent_link passed on Windows MSVC (job 153695189087) and Linux arm64 GCC (153695188996) at a2f9fc8f28. Both jobs failed elsewhere. At 89c0b87372 the test, Net.cpp and Net.h are byte-identical to that revision and passed 20/20 more times with AppleClang. Windows 360/360 is author-reported. Combined Mac quick and CI pending.",
+      "evidence": [
+        "docs/evidence/agent-link-mac-635.json",
+        "docs/agent-handoffs/agent-link-test-accept-race-initial.md",
+        "docs/evidence/agent-link-mac-635-50.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency.",
+      "evidence": [
+        "docs/agent-handoffs/agent-link-test-accept-race-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "The correction runs outside the headless simulation runner.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "On a2f9fc8f28 AppleClang built the existing test directly with Net.cpp and warnings as errors. All 20 consecutive runs passed. The full Mac integration suite remains pending. The focused test passed 20/20 again at 89c0b87372. The integrated 5.0 tree passed 20 consecutive local runs of the freshly linked test.",
+      "evidence": [
+        "docs/evidence/agent-link-mac-635.json",
+        "docs/evidence/agent-link-mac-635-50.json",
+        "docs/evidence/release-50-link-integrated.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source revision, changed paths and verification limits are recorded.",
+      "evidence": [
+        "docs/agent-handoffs/agent-link-test-accept-race-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The code comment at the change states the rule.",
+      "evidence": [
+        "docs/agent-handoffs/agent-link-test-accept-race-initial.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Only the test synchronizes with the second client. Production code, UI and public behavior are unchanged.",
+      "evidence": [
+        "tests/editor/agent_link_tests.cpp"
+      ]
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/agent-link-mac-635-50.json",
+    "docs/evidence/release-50-link-integrated.json"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "sha": "ab968252985338dd2c897691ad482d0eeaddb4de",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nfor t in view_match_script_lifetime view_screen_host_state view_selection_request_is_local_and_bounded local_order_feedback_is_delivered_once_without_a_tick lighting_day_night_cycle lighting_type_and_map_data; do\n  result=$(\"$TEST_BUILD/aiverse_tests\" \"$t\")\n  echo \"$result\" | grep -Fx \"[ OK ] $t\"\n  echo \"$result\" | grep -E '^[1-9][0-9]* checks, 0 failed$'\ndone\nclang++ -std=c++20 -I. -Ithird_party/box3d/include -Ithird_party/imgui -Ithird_party/stb -Ithird_party/lua/src -Ithird_party/rmlui/Include -fsyntax-only apps/client/Lobby.cpp apps/client/GameClientMatch.cpp\necho 'Lobby and match host syntax passed'\npython3 tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/network-regression-630.log.txt",
+  "sha256": "344d1aa50202d87163065bf1780d01dc0058e95c8de472e1de2d3c6a2dda23b0"
+}

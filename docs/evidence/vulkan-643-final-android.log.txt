@@ -1,0 +1,13 @@
+Galaxy A05s Vulkan arm64 Release
+[gfx] Vulkan: R8G8B8A8_USCALED vertex attributes unsupported, UByte4 inputs are read as UNORM and rescaled in the vertex shader
+[gfx] Vulkan gpuTiming=0
+[rt-deform-visibility-vulkan] GLSL compile PASS
+[rt-deform-visibility-vulkan] actual posed positions / ALR2 ray / invalid joint / status PASS
+[gfx] Vulkan: R8G8B8A8_USCALED vertex attributes unsupported, UByte4 inputs are read as UNORM and rescaled in the vertex shader
+[gfx] Vulkan gpuTiming=0
+[rt-deform-visibility-vulkan] GLSL compile PASS
+[rt-deform-visibility-vulkan] actual posed positions / ALR2 ray / invalid joint / status PASS
+[gfx] Vulkan: R8G8B8A8_USCALED vertex attributes unsupported, UByte4 inputs are read as UNORM and rescaled in the vertex shader
+[gfx] Vulkan gpuTiming=0
+[rt-deform-visibility-vulkan] GLSL compile PASS
+[rt-deform-visibility-vulkan] actual posed positions / ALR2 ray / invalid joint / status PASS

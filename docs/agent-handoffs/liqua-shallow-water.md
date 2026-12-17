@@ -32,3 +32,19 @@ classifies world positions. The CPU owns the stable commit and material rules.
 Next add authored ports to existing scene owners, schedule classification on
 real compute hosts, measure whole-map costs, and test the full target matrix.
 Keep the roadmap in progress.
+
+### 2026-12-16 · F30 · cross-backend verification
+
+F26 added authored ports through the existing NEREID body binding.
+The final liqua_nereid, liqua_gamecore, liqua_mcp and studio_liqua_session
+checks passed. The two-port case conserved 8 L and reproduced ten ticks.
+Metal and browser WebGPU matched 385 classification masks in both
+numeric modes. Routing and storage remain with NEREID on the CPU.
+
+On `claude/project-thread-tf8bqe` the final test tree was
+0f6259213206b77ce80d189b7c8889188847e7ef. Evidence commit
+73b40971df7089cf144f71e598fedcb4d81e8b8e. See the commands and logs in
+`docs/evidence/liqua-{neighbors,optics,game,session}-f30.json` and
+the F30 entries in `docs/agent-handoffs/liqua-mesh-surface.md`.
+No format or API change in this verification. CI and full Mac quick
+NOT RUN here. The integrator owns the merged-tree checks.

@@ -8,6 +8,7 @@
 // Vehicles without a type keep the arcade car (ActorSystems actorSystems). Passengers and gunners may shoot; the driver
 // steers. A destroyed vehicle ejects and kills its occupants.
 #include "ActorModule.h"
+#include "engine/vehicles/VehicleSystems.h"
 #include "engine/mechanics/VehiclePersistence.h"
 #include "engine/mechanics/VehicleDrive.h"
 #include "engine/core/FixedMath.h"
@@ -21,62 +22,64 @@ const VehicleSeatDef* driverSeat(const VehicleSeatsDef& d){for(const auto& seat:
 }
 
 // ---------------------------------------------------------------- the vehicle system's world query on a metre map
-class VehicleWorld final : public vs::VehicleHost {
-public:
-    VehicleWorld(ActorHost& m,Simulation& sim):m_(m),sim_(sim),w_(sim.world()),now_(sim.tick()){}
-    bool driverPedals(Entity e,const vs::VehicleDrive& d,VehicleInput& in) override {
-        const Vehicle* v=w_.tryGet<Vehicle>(e);if(!d.player||!v||v->health<=0)return false;
-        in=m_.driverInput(m_.character(static_cast<const Simulation&>(sim_),d.player),now_);return true;
+struct ActorVehicleSystems {
+    ActorVehicleSystems() = delete;
+    struct Tick { ActorHost& owner; Simulation& sim; World& world; };
+    static bool active(Tick, Entity, const vs::VehicleDrive&) { return true; }
+    static bool botPedals(Tick, Entity, const vs::VehicleDrive&, VehicleInput&) { return false; }
+    static bool driverPedals(Tick ctx, Entity e,const vs::VehicleDrive& d,VehicleInput& in) {
+        const Vehicle* v=ctx.world.tryGetConst<Vehicle>(e);if(!d.player||!v||v->health<=0)return false;
+        in=ctx.owner.driverInput(ctx.owner.character(static_cast<const Simulation&>(ctx.sim),d.player),ctx.sim.tick());return true;
     }
-    VehicleInput parked(Entity,const vs::VehicleDrive&) override {VehicleInput in;in.brake=1_fx;return in;}
-    bool controllable(Entity e,const vs::VehicleDrive& d) override {const Vehicle* v=w_.tryGet<Vehicle>(e);return d.player&&v&&v->health>0;}
-    VehicleContacts ground(Entity,const vs::VehicleDrive& d) override {
-        auto under=d.controller.position+Vec3{{},2_fx,{}};auto hit=m_.collision_.cast(under,{{},-64_fx,{}});
-        VehicleContacts k;k.groundHeight=hit.hit?under.y-64_fx*hit.fraction:m_.groundBelow(d.controller.position);k.groundNormal=hit.hit&&hit.normal.y>Real{}?hit.normal:Vec3{{},1_fx,{}};
+    static VehicleInput parked(Tick, Entity,const vs::VehicleDrive&) {VehicleInput in;in.brake=1_fx;return in;}
+    static bool controllable(Tick ctx, Entity e,const vs::VehicleDrive& d) {const Vehicle* v=ctx.world.tryGetConst<Vehicle>(e);return d.player&&v&&v->health>0;}
+    static VehicleContacts ground(Tick ctx, Entity,const vs::VehicleDrive& d) {
+        auto under=d.controller.position+Vec3{{},2_fx,{}};auto hit=ctx.owner.collision_.cast(under,{{},-64_fx,{}});
+        VehicleContacts k;k.groundHeight=hit.hit?under.y-64_fx*hit.fraction:ctx.owner.groundBelow(d.controller.position);k.groundNormal=hit.hit&&hit.normal.y>Real{}?hit.normal:Vec3{{},1_fx,{}};
         k.grounded=d.controller.position.y<=k.groundHeight+Real::fromRatio(1,10);
         // Per wheel (only with surfaces on the map or a suspended type; else the legacy whole-car contact): the
         // surface under the wheel (zones over tagged colliders) and, with suspension, the support height under it.
-        const auto* type=m_.drive_.type(d.type);
-        const bool surfaces=!m_.vehicleSurfaceZones_.empty()||!m_.colliderSurfaces_.empty();
+        const auto* type=ctx.owner.drive_.type(d.type);
+        const bool surfaces=!ctx.owner.vehicleSurfaceZones_.empty()||!ctx.owner.colliderSurfaces_.empty();
         if(!type||type->def.kind!=VehicleKind::Wheeled||(!surfaces&&!type->def.wheeled.suspension.enabled()))return k;
         const auto& def=type->def.wheeled;const bool suspended=def.suspension.enabled();
-        auto tagged=[&](uint32_t id,int64_t fallback){auto it=m_.colliderSurfaces_.find(id);return it==m_.colliderSurfaces_.end()?fallback:it->second;};
+        auto tagged=[&](uint32_t id,int64_t fallback){auto it=ctx.owner.colliderSurfaces_.find(id);return it==ctx.owner.colliderSurfaces_.end()?fallback:it->second;};
         const int64_t base=hit.hit?tagged(hit.id,0):0;
         k.wheels.assign(def.wheels.size(),VehicleWheelContact{});
         for(size_t i=0;i<def.wheels.size();++i){
             auto& c=k.wheels[i];c.grounded=k.grounded;int64_t surface=base;
             auto p=vehicleWorldPoint(d.controller,{def.wheels[i].offset.x,{},def.wheels[i].offset.z});
             if(suspended&&k.grounded){
-                auto top=Vec3{p.x,k.groundHeight+1_fx,p.z};auto h=m_.collision_.cast(top,{{},-2_fx,{}});
+                auto top=Vec3{p.x,k.groundHeight+1_fx,p.z};auto h=ctx.owner.collision_.cast(top,{{},-2_fx,{}});
                 if(h.hit){c.height=fxClamp(top.y-2_fx*h.fraction-k.groundHeight,-1_fx,1_fx);surface=tagged(h.id,surface);}
                 else c.grounded=false;   // over an edge: this wheel hangs
             }
-            applyVehicleSurface(m_.drive_.surfaces,vehicleSurfaceAt(m_.vehicleSurfaceZones_,p.x,p.z,surface),c);
+            applyVehicleSurface(ctx.owner.drive_.surfaces,vehicleSurfaceAt(ctx.owner.vehicleSurfaceZones_,p.x,p.z,surface),c);
         }
         return k;
     }
-    void sweep(Entity self,vs::VehicleDrive& d,const VehicleStepResult& step,vs::VehicleImpacts& impacts) override {
+    static void sweep(Tick ctx, Entity self,vs::VehicleDrive& d,const VehicleStepResult& step,auto& impacts) {
         const auto before=step.from;auto delta=d.controller.position-before;Vec3 half{1_fx,Real::fromRatio(1,2),2_fx};
-        auto hit=m_.collision_.cast(before+Vec3{{},1_fx,{}},Vec3{delta.x,{},delta.z},half);
+        auto hit=ctx.owner.collision_.cast(before+Vec3{{},1_fx,{}},Vec3{delta.x,{},delta.z},half);
         if(hit.hit&&hit.normal.y<Real::fromRatio(1,2)){
             auto stop=before+Vec3{delta.x,{},delta.z}*fxMax(Real{},hit.fraction-Real::fromRatio(1,100));stop.y=d.controller.position.y;
             vs::VehicleSweep s;s.hit=true;s.impact=vehicleResolveCollision(d.controller,stop,hit.normal);
-            impacts.apply(s);   // hard crash: (impact - 8 m/s) * 10 health (racers: rules race.crashDamage)
+            impacts(s);   // hard crash: (impact - 8 m/s) * 10 health (racers: rules race.crashDamage)
         }
-        if(m_.config_.vehicleCollisions)collideCars(self,d,*m_.config_.vehicleCollisions,impacts);
-        auto& p=d.controller.position;const auto limit=m_.config_.worldLimit;p.x=fxClamp(p.x,-limit,limit);p.z=fxClamp(p.z,-limit,limit);
+        if(ctx.owner.config_.vehicleCollisions)collideCars(ctx, self,d,*ctx.owner.config_.vehicleCollisions,impacts);
+        auto& p=d.controller.position;const auto limit=ctx.owner.config_.worldLimit;p.x=fxClamp(p.x,-limit,limit);p.z=fxClamp(p.z,-limit,limit);
     }
     // Typed car against typed car (actor.vehicleCollisions): each body is three circles of the car's half width along
     // its length (the grid-map host's shape); the deepest overlap pushes both apart half each and the shared pair rule
     // exchanges the closing speed. Ascending entity index, as every vehicle loop; bodies more than 2 m apart in height
     // (a ramp above a road) pass. The other car's Vehicle pose follows at once.
-    void collideCars(Entity self,vs::VehicleDrive& d,Real restitution,vs::VehicleImpacts& impacts){
-        const auto* type=m_.drive_.type(d.type);if(!type)return;
+    static void collideCars(Tick ctx, Entity self,vs::VehicleDrive& d,Real restitution,auto& impacts){
+        const auto* type=ctx.owner.drive_.type(d.type);if(!type)return;
         auto shape=[](const vs::VehicleType& t){auto r=t.width/2;return std::pair{r,fxMax(t.length/2-r,Real{})};};
         auto [r,half]=shape(*type);vs::VehicleSweep out;
-        for(Entity o:vs::vehicleEntities(w_)){
-            if(o==self)continue;vs::VehicleDrive* od=vs::driveOf(w_,o);Vehicle* ov=w_.tryGet<Vehicle>(o);
-            if(!od||!ov||ov->health<=0)continue;const auto* otype=m_.drive_.type(od->type);if(!otype)continue;
+        for(Entity o:vs::vehicleEntities(ctx.world)){
+            if(o==self)continue;vs::VehicleDrive* od=vs::driveOf(ctx.world,o);Vehicle* ov=ctx.world.tryGet<Vehicle>(o);
+            if(!od||!ov||ov->health<=0)continue;const auto* otype=ctx.owner.drive_.type(od->type);if(!otype)continue;
             auto [orad,ohalf]=shape(*otype);
             auto& a=d.controller;auto& b=od->controller;
             if(fxAbs(a.position.y-b.position.y)>2_fx)continue;
@@ -92,82 +95,78 @@ public:
             if(deepest <= Real{})continue;
             auto shift=normal*(deepest/2);a.position+=shift;b.position=b.position-shift;
             auto j=vehicleResolvePair(a,b,normal,restitution);
-            ov->pos=b.position;ov->velocity=b.velocity;w_.notifyComponentChange<Vehicle>(o);
-            if(!m_.reportRegionMoveIfCrossed(sim_,o))throw std::logic_error("regionOwnership: pushed vehicle move report failed");
+            ov->pos=b.position;ov->velocity=b.velocity;ctx.world.notifyComponentChange<Vehicle>(o);
+            if(!ctx.owner.reportRegionMoveIfCrossed(ctx.sim,o))throw std::logic_error("regionOwnership: pushed vehicle move report failed");
             out.hit=true;
             if(j > Real{}){out.impact=fxMax(out.impact,j);out.hits.push_back({vs::VehicleHit::Crash,o,j});}
         }
-        if(out.hit)impacts.apply(out);
+        if(out.hit)impacts(out);
     }
-    void placed(Entity e,vs::VehicleDrive& d) override {
-        Vehicle* v=w_.tryGet<Vehicle>(e);if(!v)return;
+    static void placed(Tick ctx, Entity e,vs::VehicleDrive& d) {
+        Vehicle* v=ctx.world.tryGet<Vehicle>(e);if(!v)return;
         v->pos=d.controller.position;v->yaw=d.controller.yaw;v->velocity=d.controller.velocity;
-        if(!m_.reportRegionMoveIfCrossed(sim_,e))
+        if(!ctx.owner.reportRegionMoveIfCrossed(ctx.sim,e))
             throw std::logic_error("regionOwnership: typed vehicle move report failed");
-        const auto* type=m_.drive_.type(d.type);if(!type)return;
-        const auto count=int64_t(m_.characterCount(sim_));
+        const auto* type=ctx.owner.drive_.type(d.type);if(!type)return;
+        const auto count=int64_t(ctx.owner.characterCount(ctx.sim));
         for(auto [seat,actor]:d.seats.occupants){
-            if(actor<=0||actor>count)continue;auto a=m_.character(sim_,uint8_t(actor));
+            if(actor<=0||actor>count)continue;auto a=ctx.owner.character(ctx.sim,uint8_t(actor));
             for(const auto& s:type->seats.seats)if(s.id==seat)a.pos=vehicleWorldPoint(d.controller,s.entry)+Vec3{{},Real::fromRatio(1,2),{}};
             a.velocity=d.controller.velocity;a.grounded=true;
-            if(!m_.reportRegionMoveIfCrossed(sim_,a.entity))
+            if(!ctx.owner.reportRegionMoveIfCrossed(ctx.sim,a.entity))
                 throw std::logic_error("regionOwnership: typed passenger move report failed");
         }
     }
     // Presentation cache (ActorHost::vehicleTelemetry): written after the step, never read by the simulation.
-    void stepped(Entity e,const vs::VehicleDrive&,const lib::mechanics::VehicleStepResult& r) override {m_.vehicleTelemetry_[e.packed()]=r.telemetry;}
-    void damage(Entity victim,Real amount,Entity,uint8_t) override {
-        if(Vehicle* v=w_.tryGet<Vehicle>(victim))v->health=std::max(0,v->health-int32_t(amount.toInt()));
+    static void stepped(Tick ctx, Entity e, const vs::VehicleDrive&, const VehicleStepResult& r) {
+        auto& rows = ctx.owner.vehicleTelemetry_;
+        if (rows.has(e.index) && !rows.hasEntity(e)) rows.remove(e.index);
+        rows.emplace(e, r.telemetry);
     }
-private:
-    ActorHost& m_;Simulation& sim_;World& w_;uint32_t now_;
-};
+    static void damage(Tick ctx, Entity victim,Real amount,Entity,uint8_t) {
+        if(Vehicle* v=ctx.world.tryGet<Vehicle>(victim))v->health=std::max(0,v->health-int32_t(amount.toInt()));
+    }
 
-// ---------------------------------------------------------------- the race's seats (engine/vehicles/VehicleRace.h)
-class RaceSeats final : public vs::RaceHost {
-public:
-    RaceSeats(ActorHost& m,Simulation& sim):m_(m),sim_(sim),w_(sim.world()){}
-    void placeOnGrid(size_t,Entity,vs::VehicleDrive& d,const RaceGridSlot& slot) override {
-        d.controller=makeVehicleState(m_.drive_.type(d.type)->def,slot.position,slot.yaw);
+    // Race grid, seats and result use the same tick inputs.
+    static void placeOnGrid(Tick ctx, size_t,Entity,vs::VehicleDrive& d,const RaceGridSlot& slot) {
+        d.controller=makeVehicleState(ctx.owner.drive_.type(d.type)->def,slot.position,slot.yaw);
     }
-    bool seat(size_t i,Entity car,vs::VehicleDrive& d) override {
-        auto& v=*w_.tryGet<Vehicle>(car);auto a=m_.character(sim_,uint8_t(i+1));
-        const auto* seat=driverSeat(m_.drive_.type(d.type)->seats);
+    static bool seat(Tick ctx, size_t i,Entity car,vs::VehicleDrive& d) {
+        auto& v=*ctx.world.tryGet<Vehicle>(car);auto a=ctx.owner.character(ctx.sim,uint8_t(i+1));
+        const auto* seat=driverSeat(ctx.owner.drive_.type(d.type)->seats);
         v.pos=d.controller.position;v.yaw=d.controller.yaw;v.velocity={};
-        w_.notifyComponentChange<CharacterBody>(a.entity);
-        w_.notifyComponentChange<Vehicle>(car);
+        ctx.world.notifyComponentChange<CharacterBody>(a.entity);
+        ctx.world.notifyComponentChange<Vehicle>(car);
         d.seats.occupants[seat->id]=a.slot;d.seats.team=a.team;d.seats.locked=true;d.driver=a.entity;d.player=a.slot;
         a.vehicle=v.id;a.velocity={};a.pos=vehicleWorldPoint(d.controller,seat->entry)+Vec3{{},Real::fromRatio(1,2),{}};v.driver=a.slot;
-        return i<m_.bots_.size()&&m_.bots_[i];
+        return i<ctx.owner.bots_.size()&&ctx.owner.bots_[i];
     }
-    VehicleInput pedals(size_t i,Entity,const vs::VehicleDrive&) override {
-        return m_.driverInput(m_.character(static_cast<const Simulation&>(sim_),uint8_t(i+1)),sim_.tick());
+    static VehicleInput pedals(Tick ctx, size_t i,Entity,const vs::VehicleDrive&) {
+        return ctx.owner.driverInput(ctx.owner.character(static_cast<const Simulation&>(ctx.sim),uint8_t(i+1)),ctx.sim.tick());
     }
-    bool wantsRespawn(size_t,Entity car,const vs::VehicleDrive& d) override {   // wrecked or fallen off the world
-        const Vehicle* v=w_.tryGet<Vehicle>(car);return (v&&v->health<=0)||d.controller.position.y< -50_fx;
+    static bool wantsRespawn(Tick ctx, size_t,Entity car,const vs::VehicleDrive& d) {   // wrecked or fallen off the world
+        const Vehicle* v=ctx.world.tryGetConst<Vehicle>(car);return (v&&v->health<=0)||d.controller.position.y< -50_fx;
     }
-    void respawned(size_t,Entity car,vs::VehicleDrive& d) override {
-        w_.notifyComponentChange<Vehicle>(car);
-        if(Vehicle* v=w_.tryGet<Vehicle>(car)){v->pos=d.controller.position;v->yaw=d.controller.yaw;v->velocity={};if(v->health<=0)v->health=Vehicle{}.health;}
-        if(!m_.reportRegionMoveIfCrossed(sim_,car))
+    static void respawned(Tick ctx, size_t,Entity car,vs::VehicleDrive& d) {
+        ctx.world.notifyComponentChange<Vehicle>(car);
+        if(Vehicle* v=ctx.world.tryGet<Vehicle>(car)){v->pos=d.controller.position;v->yaw=d.controller.yaw;v->velocity={};if(v->health<=0)v->health=Vehicle{}.health;}
+        if(!ctx.owner.reportRegionMoveIfCrossed(ctx.sim,car))
             throw std::logic_error("regionOwnership: race car respawn report failed");
-        const auto count=int64_t(m_.characterCount(sim_));const auto& type=*m_.drive_.type(d.type);
+        const auto count=int64_t(ctx.owner.characterCount(ctx.sim));const auto& type=*ctx.owner.drive_.type(d.type);
         for(auto [seat,actor]:d.seats.occupants)for(const auto& s:type.seats.seats)if(s.id==seat&&actor>=1&&actor<=count){
-            auto a=m_.character(sim_,uint8_t(actor));w_.notifyComponentChange<CharacterBody>(a.entity);a.pos=vehicleWorldPoint(d.controller,s.entry)+Vec3{{},Real::fromRatio(1,2),{}};a.velocity={};
-            if(!m_.reportRegionMoveIfCrossed(sim_,a.entity))
+            auto a=ctx.owner.character(ctx.sim,uint8_t(actor));ctx.world.notifyComponentChange<CharacterBody>(a.entity);a.pos=vehicleWorldPoint(d.controller,s.entry)+Vec3{{},Real::fromRatio(1,2),{}};a.velocity={};
+            if(!ctx.owner.reportRegionMoveIfCrossed(ctx.sim,a.entity))
                 throw std::logic_error("regionOwnership: race passenger respawn report failed");}
     }
-    int32_t raceOver(int64_t winner) override {   // the race decides the round
-        auto& s=m_.state(sim_);
-        if(!s.winner)s.winner=winner?teamOf(winner):-1;
+    static int32_t raceOver(Tick ctx, int64_t winner) {   // the race decides the round
+        auto& s=ctx.owner.state(ctx.sim);
+        if(!s.winner)s.winner=winner?teamOf(ctx, winner):-1;
         return std::max(s.winner,0);
     }
-    int32_t teamOf(int64_t racer) const {
-        const auto count=int64_t(m_.characterCount(static_cast<const Simulation&>(sim_)));
-        return racer>=1&&racer<=count?int32_t(m_.character(static_cast<const Simulation&>(sim_),uint8_t(racer)).team):-1;
+    static int32_t teamOf(Tick ctx, int64_t racer) {
+        const auto count=int64_t(ctx.owner.characterCount(static_cast<const Simulation&>(ctx.sim)));
+        return racer>=1&&racer<=count?int32_t(ctx.owner.character(static_cast<const Simulation&>(ctx.sim),uint8_t(racer)).team):-1;
     }
-private:
-    ActorHost& m_;Simulation& sim_;World& w_;
 };
 
 // ---------------------------------------------------------------- typed vehicles
@@ -175,6 +174,8 @@ vs::VehicleDrive* ActorHost::vehicleDrive(Simulation& sim,uint32_t vehicle) cons
     return vs::driveOf(sim.world(),vehicleEntity(sim,vehicle));
 }
 void ActorHost::setupVehicles(Simulation& sim,const Json& map) {
+    vehicleTelemetry_.clear();
+    telemetryRevision_ = sim.stateRestoreSerial();
     // fps.vehicleTypes as the shared vehicle types (metres; seat lists); a hard crash costs (impact - 8 m/s) * 10 health
     drive_={};
     if(config_.vehicleTypes){
@@ -369,7 +370,7 @@ bool ActorHost::placeTypedRegionMove(Simulation& sim,Entity car,Vec3 destination
     vehicle->velocity=controller.velocity;
     // Keep existing seat assignments and authoritative character data.
     // Reposition each occupied seat from the controller's new world frame,
-    // just as VehicleWorld::placed does during normal vehicle stepping.
+    // just as ActorVehicleSystems::placed does during normal vehicle stepping.
     for(const auto& [seat,slot]:drive->seats.occupants) {
         const auto it=std::find_if(definition->seats.seats.begin(),
                                    definition->seats.seats.end(),
@@ -448,7 +449,11 @@ VehicleInput ActorHost::driverInput(const ConstCharacterRef& a,uint32_t now) con
 }
 // 1. Seats of every typed vehicle (ascending id): enter / exit requests of this tick, ejections of knocked / killed /
 //    thrown-out occupants; the driver seat's occupant becomes VehicleDrive::driver. 2. The vehicle system steps them all.
-void ActorHost::tickVehicles(Simulation& sim,std::span<const vs::RacePedals> race) {
+void ActorHost::tickVehicles(Simulation& sim,vs::VehicleFrames frames) {
+    if (telemetryRevision_ != sim.stateRestoreSerial()) {
+        vehicleTelemetry_.clear();
+        telemetryRevision_ = sim.stateRestoreSerial();
+    }
     World& w=sim.world();if(!w.countExisting<vs::VehicleDrive>())return;auto now=sim.tick();
     const auto count=int64_t(characterCount(sim));
     for(const Entity entity:vehicleEntities(sim)){
@@ -482,8 +487,7 @@ void ActorHost::tickVehicles(Simulation& sim,std::span<const vs::RacePedals> rac
         v->driver=uint8_t(driver);
         run.player=uint8_t(driver);run.driver=driver?characterEntity(sim,uint8_t(driver)):kNullEntity;
     }
-    VehicleWorld host(*this,sim);
-    vs::stepVehicles(w,host,drive_,now,sim.dt(),race,race_.get());
+    vs::stepVehicles<ActorVehicleSystems>({*this,sim,w},drive_,now,sim.dt(),frames,race_.get());
 }
 
 // ---------------------------------------------------------------- races
@@ -499,20 +503,19 @@ void ActorHost::setupRace(Simulation& sim,const Json& rules,const Json& map){
     cars.resize(n);
     for(const Entity e:cars){const auto& d=*vs::driveOf(w,e);if(!driverSeat(drive_.type(d.type)->seats))throw JsonError("actor.race: vehicle type "+std::to_string(d.type)+" needs a driver seat");}
     race_=std::move(race);
-    RaceSeats seats(*this,sim);
-    if(!race_->start(w,seats,drive_,cars,sim.tick()))throw JsonError(race_->line?"map race: invalid race":"map race: bots need a racing line (\"line\")");
+    ActorVehicleSystems::Tick ctx{*this,sim,w};
+    if(!race_->start<ActorVehicleSystems>(ctx,drive_,cars,sim.tick()))throw JsonError(race_->line?"map race: invalid race":"map race: bots need a racing line (\"line\")");
 }
 void ActorHost::tickRace(Simulation& sim){
-    World& w=sim.world();auto now=sim.tick();RaceSeats seats(*this,sim);
+    World& w=sim.world();auto now=sim.tick();ActorVehicleSystems::Tick ctx{*this,sim,w};
     // 1. Pedals: countdown brakes, race bots, players' own input. 2. The vehicle system steps the cars (seats too).
-    const auto pedals=race_->pedals(w,seats,now);
-    tickVehicles(sim,pedals);
+    tickVehicles(sim,race_->pedals<ActorVehicleSystems>(ctx,now));
     // 3. Race: checkpoints, laps, standings; wrecked or fallen cars go back to their last checkpoint; the result.
-    race_->after(w,seats,drive_,now);
+    race_->after<ActorVehicleSystems>(ctx,drive_,now);
     // 4. At the round limit the leader wins.
     auto& s=state(sim);if(s.winner)return;
     const auto* rs=vs::VehicleRace::state(static_cast<const World&>(w));
-    if(rs&&now+1>=config_.roundTicks)s.winner=rs->session.standings.empty()?-1:seats.teamOf(rs->session.standings.front().racer);
+    if(rs&&now+1>=config_.roundTicks)s.winner=rs->session.standings.empty()?-1:ActorVehicleSystems::teamOf(ctx, rs->session.standings.front().racer);
 }
 bool ActorHost::validRace(const vs::RaceState& r,const std::vector<Entity>& typedVehicles) const {
     const size_t n=spawns_.size();

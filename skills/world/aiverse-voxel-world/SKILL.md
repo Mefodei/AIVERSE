@@ -8,7 +8,7 @@ description: Store and edit a mutable AIVERSE block world (Minecraft-like) - 16^
 Use for any game whose world is made of blocks that players and rules change: sandbox, survival, colony
 digging, destructible cover. Heightfield maps stay with `skills/world/aiverse-terrain`.
 
-Read `docs/voxel.md` first; API: `engine/systems/voxel/VoxelWorld.h`, `VoxelTypes.h`,
+Read `docs/voxel.md` first; API: `engine/toolkit/voxel/VoxelWorld.h`, `VoxelTypes.h`,
 `VoxelCodec.h`, `VoxelQuery.h`, `VoxelData.h`, `VoxelPersistence.h`. Example data: `examples/libraries/voxel/blocks.json`.
 
 1. Blocks: `readBlockRegistry(Json)`; air is id 0, ids follow list order - never reorder a shipped list.

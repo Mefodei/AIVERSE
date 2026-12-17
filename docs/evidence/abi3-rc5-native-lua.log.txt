@@ -1,0 +1,37 @@
+Only changed test source is native_system. Recompile it with the unchanged 4eb594bf5f libraries.
+fixed 0
+native_system: v1 goal checksums, byte equality, bidirectional load and mismatched settings passed
+native_system: income adapters, AVS5 and typed swap refusals passed
+native_system: mutable scalar v1 cross-load, identical bytes and five malformed payloads passed
+native_system: array compatibility, canonical projection and failed decoder isolation passed
+native_system: typed and mixed modules, direct and rules commands, v19, v20 and Lua saves, validator, deep/COW rewind passed
+livepatch_hot: ok
+PASS real unit NativeModule, ECS v9/v10, COW, replay, rogue pool, corruption
+scene_history: native, preview, duplicate, generation, simulation isolation and snapshot checks passed
+scene_objects 8192 rows x 64 refills, 9 pairs, median us vector=78322 components=127644
+scene_history 8192 entities x 64 ticks, 9 pairs, median us map=62463 pool=28941
+scene_history: generation, expiry, pose, deep/COW rollback and archive parity passed
+queries: shared public API version, simulation and view VM without a module pointer, equal archives passed
+scripts.flush: global and entity writes during gameplay pause passed
+players: const seat lookup, defeated player, invalid slots and recycled handles passed
+same-tick rollback: cached, dirty and rejected-load callbacks passed
+schedule: equal-tick FIFO, nested timer, area transitions, seatless, rollback and archive checks passed
+script_data: native/Lua key parity, recycled handles, tick visibility, access audit, deep/COW rollback and save continuation passed
+113 bindQ registrations without direct GameCore access
+PASS ecs_only_engine: zero findings
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+PASS two-second AVS5 Lua saves identical and cross-load through eight seconds
+Checksum: ac166e81058411d2
+lua_lab 1 fb4eba5b78b09493
+PASS Lua control and golden 1, rows      463, SHA-256 919769fe0340b2fdf7f0921807d2fd3df69548a959d6d643634c2c50ca2fd079
+lua_lab 2 b137b821323ec7e4
+PASS Lua control and golden 2, rows     1528, SHA-256 70c7d018212516f08c4ce6bce05cd065cc8ffad9f9a26017728e0c2a36aa17f5
+lua_lab 3 9e268bd3d0da00af
+PASS Lua control and golden 3, rows      641, SHA-256 d5efc84440b4188c78ff1238cf1c4a9f228bfe8bc3596f1c0baaf5e2d2d9ad1c
+Restore OK (snapshot): 100 per-tick checks, from tick 40
+Restore OK (serialized): 100 per-tick checks, from tick 40
+Restore OK (fresh serialized): 100 per-tick checks, from tick 40
+Checksum: fb4eba5b78b09493
+Replay OK: 9221 ticks, 396 commands, 461 checkpoints

@@ -45,21 +45,33 @@
   },
   "checks": {
     "implementation": {
-      "status": "not_run",
-      "note": "Implemented: TerrainLook::Cover (terrain.cover, amount mode and PHYSIS threshold mode \"level\": \"physis\"), composeSeasonCover -> tex3.a, vertex lift / ice raise and fragment cover in GLSL + MSL; PHYSIS external snow/ice authority (physis.snowIce \"external\", SurfaceAuthority, writeSnowIce) and the NEREID map water rise (lib::nereid::MapWaterLevel, terrain.water.floodMax) read in sceneFromSim. Pending the merged-tree Mac quick gate. Metal frames checked on three tiers. Terrain publication keeps the default ice height and first-frame cover. A dry bank with a submerged edge receives the last water quad without further propagation.",
+      "status": "pass",
+      "note": "Implemented: TerrainLook::Cover (terrain.cover, amount mode and PHYSIS threshold mode \"level\": \"physis\"), composeSeasonCover -> tex3.a, vertex lift / ice raise and fragment cover in GLSL + MSL; PHYSIS external snow/ice authority (physis.snowIce \"external\", SurfaceAuthority, writeSnowIce) and the NEREID map water rise (lib::nereid::MapWaterLevel, terrain.water.floodMax) read in sceneFromSim. Mac quick passed on 4412f941cb with identical code. Metal and offscreen Android GLES confirmed the same seasonal transitions. Metal frames checked on three tiers. Terrain publication keeps the default ice height and first-frame cover. A dry bank with a submerged edge receives the last water quad without further propagation.",
       "evidence": [
         "engine/view/game/GameTerrainRender.cpp",
         "engine/view/game/GameTerrainShaders.h",
         "engine/physis/Physis.h",
         "engine/world/nereid/NereidMapWaterLevel.h",
-        "docs/evidence/terrain-season-bank-metal.json"
+        "docs/evidence/terrain-season-bank-metal.json",
+        "docs/evidence/terrain-season-hardware-1217.json",
+        "docs/evidence/release50-mac-quick-4412.json"
       ]
     },
     "architecture": {
-      "status": "not_run",
-      "note": "Owners per the user (2026-12-14): snow and ice are PHYSIS state (Surface.snowpack / Surface.ice; a game with a scripted calendar takes them over with snowIce external, one writer per field), the map water rise is NEREID state (MapWaterLevel, one writer per world). The view only reads them plus a static per-cell threshold grid field; it writes no simulation state, map cells or checksum. No new sampler (alpha of the existing dynamic texture). Genre-neutral. Not yet reviewed by the terraweave / physis / nereid owners.",
+      "status": "pass",
+      "note": "Reviewed PHYSIS, NEREID and TerraWeave ownership against the sources, external writer rejection, save and restore, raster parity, map flags and presentation checksums. PHYSIS retains Surface state when a host opts into writing snow and ice. NEREID stores one derived rise per world and the host reapplies it after load. The view takes a const snapshot, uses the existing dynamic texture alpha and applies the same bounded lift to terrain and converted water. One writer per world is a host contract. See the review in the handoff.",
       "evidence": [
-        "docs/game-format.md"
+        "docs/game-format.md",
+        "docs/physis.md",
+        "docs/nereid/legacy-water-migration.md",
+        "engine/physis/PhysisIntegration.h",
+        "engine/world/nereid/NereidMapWaterLevel.h",
+        "engine/view/game/GameView.cpp",
+        "engine/view/game/GameTerrainRender.cpp",
+        "tests/tests_view.cpp",
+        "tests/physis_integration_test.cpp",
+        "docs/agent-handoffs/terrain-season-hardware-1217.md",
+        "docs/evidence/terrain-season-hardware-1217.json"
       ]
     },
     "native_api": {
@@ -82,11 +94,13 @@
     },
     "mcp": {
       "status": "pass",
-      "note": "Read and update shared field bindings with the existing manifest history. Isolated MCP test covers rejection, unbinding, painting, save, reopen and undo/redo. Registry audit passed.",
+      "note": "Read and update shared field bindings with the existing manifest history. Isolated MCP test covers rejection, unbinding, painting, save, reopen and undo/redo. Registry audit passed. Repeated registry and standalone checks on the integration candidate.",
       "evidence": [
         "apps/editor/core/TerrainDetailOps.cpp",
         "tests/terrain_season_mcp.py",
-        "docs/evidence/terrain-season-50.json"
+        "docs/evidence/terrain-season-50.json",
+        "docs/evidence/terrain-cover-acceptance-1217.json",
+        "docs/evidence/terrain-season-hardware-1217.json"
       ]
     },
     "studio": {
@@ -97,7 +111,8 @@
         "tests/terrain_season_studio.py",
         "apps/studio-web/tests/terrainSeasonForm.mjs",
         "docs/devlog/media/2026-12-16-terraweave-seasonal-cover/04.png",
-        "docs/evidence/terrain-season-50.json"
+        "docs/evidence/terrain-season-50.json",
+        "docs/evidence/terrain-cover-acceptance-1217.json"
       ]
     },
     "inspector": {
@@ -106,7 +121,8 @@
       "evidence": [
         "apps/studio-web/src/panels/TerrainSeasonInspector.tsx",
         "apps/studio-web/tests/terrainSeasonForm.mjs",
-        "docs/devlog/media/2026-12-16-terraweave-seasonal-cover/04.png"
+        "docs/devlog/media/2026-12-16-terraweave-seasonal-cover/04.png",
+        "docs/evidence/terrain-cover-acceptance-1217.json"
       ]
     },
     "persistence": {
@@ -114,7 +130,8 @@
       "note": "A new simulation restores two distinct external PHYSIS cells and matches checksums through two ticks. The writer derives NEREID rise again after loading.",
       "evidence": [
         "tests/physis_integration_test.cpp",
-        "docs/evidence/terrain-season-metal.json"
+        "docs/evidence/terrain-season-metal.json",
+        "docs/evidence/terrain-season-hardware-1217.json"
       ]
     },
     "graphs": {
@@ -123,22 +140,26 @@
       "evidence": []
     },
     "performance": {
-      "status": "not_run",
-      "note": "Debug CPU uncached amount rebuild on 1024 squared yields a 1 MiB mask. Diagnostic timing in the native readback test. Large-map GPU budget and mobile timings are open.",
+      "status": "pass",
+      "note": "Measured 1024² cover on Galaxy A05s. CPU uncached median 32.477 ms for amount and 73.432 ms for a 256² PHYSIS sample grid. Each rebuild allocated one 1 MiB mask. Uniform snow shifts reused storage at 0.8464 ms per call on average within the median batch. No scalar new in 240 cached calls per mode. GLES timer median 21.379 ms with cover and 18.647 ms disabled, p95 21.688 and 18.816 ms, with 640×360 output, a 64² visible patch and an existing 4 MiB RGBA texture. A full threshold rebuild exceeds a 33.3 ms frame by itself. These are isolated costs. Full client frame rate remains unverified.",
       "evidence": [
         "tests/render/season_cover_frame.cpp",
-        "docs/evidence/terrain-season-50.json"
+        "docs/evidence/terrain-season-50.json",
+        "docs/agent-handoffs/terrain-season-hardware-1217.md",
+        "docs/evidence/terrain-season-hardware-1217.json"
       ]
     },
     "platforms": {
       "status": "not_run",
-      "note": "Metal readbacks at three settings. Chromium WebGL2 on SwiftShader with production ES 3.00 terrain shaders, exported native map and simplified water. Hardware Android and full game builds pending.",
+      "note": "Native Mac Metal at three historical settings and a fresh 11-phase rerun. Desktop Chromium WebGL2 on SwiftShader previously replayed the exported map with plain water. Real Galaxy A05s Adreno GLES3 pbuffer passed both 64² and 1024² texture replays with the same production ES 3.00 terrain shaders. Android used a test executable and plain water. Full game builds, mobile browser, Vulkan and alternate NEREID surface readbacks remain unverified.",
       "evidence": [
         "docs/evidence/terrain-season-bank-metal.json",
         "tests/render/season_cover_frame.cpp",
         "tests/render/season_webgl.mjs",
         "tests/render/season_webgl.html",
-        "docs/evidence/terrain-season-50.json"
+        "docs/evidence/terrain-season-50.json",
+        "docs/evidence/terrain-season-frames/desktop/metal-raised-ice.png",
+        "docs/evidence/terrain-season-hardware-1217.json"
       ]
     },
     "dependencies": {
@@ -153,7 +174,8 @@
       "note": "Native save, load and deterministic continuation without a graphics device.",
       "evidence": [
         "tests/physis_integration_test.cpp",
-        "docs/evidence/terrain-season-metal.json"
+        "docs/evidence/terrain-season-metal.json",
+        "docs/evidence/terrain-season-hardware-1217.json"
       ]
     },
     "examples": {
@@ -166,22 +188,30 @@
     },
     "tests": {
       "status": "pass",
-      "note": "450 focused terrain and seasonal checks passed. PHYSIS save, load and deterministic continuation passed. Eleven Metal captures per requested tier verify snow, freeze, thaw, bounded flood, recession, prepared maps and raised ice. Combined CMake gate outstanding. Desktop GL and ES shader compilation, Chromium WebGL2 replay, real Studio controls, React submit, native MCP operations and bilingual site validation passed on the recorded commit.",
+      "note": "Mac quick recorded 1025 passed, 6 skipped, no failures on identical code. Focused reruns passed 41 game_season_cover checks, PHYSIS core and save/load, NEREID legacy raster, MCP operations, 11 Metal frames and Android CPU and GLES tests. Previous Studio controls, React submit, desktop WebGL2 and bilingual site checks retain their original scope.",
       "evidence": [
         "docs/evidence/terrain-season-bank-metal.json",
         "docs/evidence/terrain-season-metal.json",
         "tests/physis_integration_test.cpp",
         "tests/render/season_cover_frame.cpp",
-        "docs/evidence/terrain-season-50.json"
+        "docs/evidence/terrain-season-50.json",
+        "docs/evidence/terrain-season-metal-repeat.json",
+        "docs/evidence/terrain-season-frames/desktop/chromium.log.txt",
+        "docs/evidence/terrain-cover-acceptance-1217.json",
+        "docs/evidence/terrain-season-hardware-1217.json",
+        "docs/evidence/release50-mac-quick-4412.json"
       ]
     },
     "handoff": {
       "status": "pass",
-      "note": "Initial implementation, native verification and the elevated lake regression with reproducible Metal readbacks.",
+      "note": "Implementation, elevated lake regression, Studio bindings, ownership review, Mac quick and A05s offscreen checks with measured limits.",
       "evidence": [
         "docs/agent-handoffs/terrain-season-cover-initial.md",
         "docs/agent-handoffs/terrain-season-metal.md",
-        "docs/handoff/studio-html5/terrain-season-cover.md"
+        "docs/handoff/studio-html5/terrain-season-cover.md",
+        "docs/handoff/studio-html5/terrain-cover-50.md",
+        "docs/agent-handoffs/terrain-cover-acceptance-1217.md",
+        "docs/agent-handoffs/terrain-season-hardware-1217.md"
       ]
     },
     "documentation": {
@@ -193,7 +223,7 @@
     },
     "publishing": {
       "status": "not_run",
-      "note": "Local bilingual devlog, native captures and automatic browser demo. Hardware acceptance, integration and publication remain with the release queue.",
+      "note": "Local bilingual devlog, native captures and automatic browser demo. Hardware GLES replay is recorded separately. Release integration and publication remain with the release queue.",
       "evidence": [
         "tests/render/season_cover_frame.cpp",
         "docs/evidence/terrain-season-frames/bare.png",
@@ -223,6 +253,7 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/terrain-season-50.json"
+    "docs/evidence/release50-mac-quick-4412.json",
+    "docs/evidence/terrain-season-hardware-1217.json"
   ]
 }

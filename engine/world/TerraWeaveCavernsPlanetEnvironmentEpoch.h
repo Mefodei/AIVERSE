@@ -168,7 +168,7 @@ inline std::shared_ptr<CavePlanetCanonicalNavigationSources> installCanonicalCav
         std::shared_ptr<const CavePathRouter> router,CaveSimulationPosition position,
         const std::string& motorSystem,uint64_t policyRevision,
         CavePlanetDemandConfig lattice={},CaveEnvironmentCostSettings settings={},
-        uint32_t maxRepairs=8,uint32_t maxSteered=65536){
+        uint32_t maxRepairs=8,uint32_t maxSteered=65536, SystemAccess positionAccess={}){
     if(!surface||!router||!position||!policyRevision||
        !maxRepairs||maxRepairs>65536||!maxSteered||maxSteered>65536||
        sim.world().resourceConst<CavePlanetEnvironmentEpoch>())
@@ -194,9 +194,16 @@ inline std::shared_ptr<CavePlanetCanonicalNavigationSources> installCanonicalCav
     hooks.scopedSearch=cavePlanetRouteSearch(std::move(router));
     hooks.invalidateDerived=[sources]{sources->clear();};
     hooks.maxRepairsPerTick=maxRepairs;
+    hooks.providerAccess.readResource<CavePlanetAuthoritySet, CavePlanetEnvironmentEpoch>()
+        .include(positionAccess);
     nav::installCaveMotorNavigationBefore(sim,std::move(hooks),
         cavePlanetChartPosition(surface,std::move(position)),motorSystem,maxSteered);
-    sim.insertSystem(*index,"caverns.navigation.capture",
+    sim.insertSystem(*index, SystemAccess::named("caverns.navigation.capture")
+        .read<physis::GravityField, physis::Cell, physis::Atmosphere, physis::Surface, physis::SurfaceMaterial>()
+        .include(lib::nereid::waterQueryAccess())
+        .read<lib::nereid::WaterSphereComponent, lib::nereid::WaterSphereWavesComponent>()
+        .readResource<physis::GravitySettings, physis::State, CavePlanetAuthoritySet>()
+        .writeResource<CavePlanetEnvironmentEpoch>().hasOrderedEffects(),
         [sources,surface,inputs,lattice,policyRevision](Simulation& state){
             try{
                 (void)advanceCavePlanetEnvironment(state.world(),policyRevision,state.dt()*Real::fromInt(state.tick()));

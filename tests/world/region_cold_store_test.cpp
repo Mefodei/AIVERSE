@@ -1,4 +1,5 @@
-#include "engine/mechanics/world/RegionColdStore.h"
+#include "engine/mechanics/world/RegionLifecycleRuntime.h"
+#include "tests/RuntimeAccess.h"
 #include "engine/sim/Simulation.h"
 #include "tests/AlwaysCheck.h"
 #include <array>
@@ -39,19 +40,27 @@ namespace {
 constexpr Cell home{0,0,0};
 const Vec3 placed{Real::fromInt(10),{},Real::fromInt(5)};
 
-struct Host final: GameModule {
+struct Host final {
     std::array<Entity,2> members{};
-    std::string name()const override{return "region-cold-store-fixture";}
-    void setup(Simulation& sim,const Json&,const Json&)override {
-        registerRegionEntityLedger(sim);
-        registerRegionStableIdentity(sim);
-        registerRegionColdState(sim);
+    bool scheduled=false;
+    std::string name()const{return "region-cold-store-fixture";}
+    void setup(Simulation& sim,const Json&,const Json&) {
+        if (scheduled) {
+            RegionDormancyController controller;
+            AIVERSE_TEST_CHECK(controller.registerComponent<Brain>("test.region_brain"));
+            RegionLifecycleRuntime::install(sim, std::move(controller));
+        } else {
+            registerRegionEntityLedger(sim);
+            registerRegionStableIdentity(sim);
+            registerRegionColdState(sim);
+            sim.world().setResource<RegionEntityLedger>();
+            sim.world().setResource<RegionColdStore>();
+        }
         sim.registerPersistentComponent<Transform>("test.region_transform",1);
         sim.registerPersistentComponent<Brain>("test.region_brain",1);
         sim.registerPersistentComponent<Engine>("test.region_engine",1);
         auto& w=sim.world();
-        auto& ledger=w.setResource<RegionEntityLedger>(RegionEntityLedger{});
-        w.setResource<RegionColdStore>(RegionColdStore{});
+        auto& ledger=*w.resource<RegionEntityLedger>();
         for(size_t i=0;i<members.size();++i) {
             members[i]=w.create();
             w.add<Transform>(members[i],Transform{placed,placed,Real{}});
@@ -61,10 +70,10 @@ struct Host final: GameModule {
             w.add<Engine>(members[i],Engine{int32_t(i),{1,2,3,int32_t(i)}});
         }
     }
-    void applyCommand(Simulation&,const Command&)override {}
-    void hashState(Simulation&,Hasher&)override {}
-    bool serializeState(Simulation&,Archive&)override{return true;}
-    int result(Simulation&)override{return 0;}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    bool serializeState(Simulation&,Archive&){return true;}
+    int result(Simulation&){return 0;}
 };
 std::unique_ptr<Simulation> makeSim() {
     auto sim=std::make_unique<Simulation>(SimConfig{},std::make_unique<Host>());
@@ -72,7 +81,7 @@ std::unique_ptr<Simulation> makeSim() {
     return sim;
 }
 std::array<Entity,2> members(Simulation& sim) {
-    return static_cast<Host&>(sim.module()).members;
+    return sim.module().as<Host>().members;
 }
 RegionDormancyController controller() {
     RegionDormancyController result;
@@ -360,6 +369,22 @@ void rollbackAndRetirement() {
 } // namespace
 
 int main() {
+    {
+        auto host=std::make_unique<Host>();
+        host->scheduled=true;
+        Simulation sim(SimConfig{}, std::move(host));
+        sim.setup(Json::object(), Json::object());
+        aiverse::runtime_test::traceAccess(sim);
+        const auto e=members(sim)[0];
+        for (bool active : {false,true}) {
+            AIVERSE_TEST_CHECK(RegionLifecycleRuntime::request(sim,home,active));
+            sim.step();
+            aiverse::runtime_test::checkAccess(sim, {"world.regionLifecycle"});
+            AIVERSE_TEST_CHECK(sim.world().has<Brain>(e)==active);
+            AIVERSE_TEST_CHECK(sim.world().has<Engine>(e));
+        }
+        AIVERSE_TEST_CHECK(!sim.systemAccess(0).mayWrite(accessId<Engine>()));
+    }
     clockedGroup();
     regionWideActivation();
     rejectPartialAndInvalidSave();

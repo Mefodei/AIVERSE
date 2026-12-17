@@ -1,0 +1,11 @@
+{
+  "sha": "dabc32cdc8e68ae159e748be5ea06c7c5cc4e6b8",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nflags=(-std=c++20 -arch arm64 -I. -Ilibraries/include -Ithird_party/lua -Ithird_party/box3d/include -Ithird_party/rmlui/Include -DRMLUI_STATIC_LIB '-DAIVERSE_TEMPLATES_DIR=\"templates\"' -Wall -Wextra -Werror -fno-fast-math)\nflags+=(-Itests '-DAIVERSE_SOURCE_DIR=\".\"')\ncat >\"$D/spine.cpp\" <<'CPP'\n#define AIVERSE_TEST_PART 0\n#include \"tests/UnitTests.h\"\nint g_failed=0,g_checks=0;\nTestList& testRegistry(int p){static TestList l[kTestParts];return l[p];}\nCPP\nsed '/^#include \"engine\\/platform\\/Plugins.h\"/,$d' tests/tests_clientkit.inc >> \"$D/spine.cpp\"\ncat >>\"$D/spine.cpp\" <<'CPP'\n#include \"tests/render/client_spine_portraits.inc\"\nint main(){for(auto& t :testRegistry(0)){printf(\"%s\\n\",t.first);t.second();} printf(\"%d checks, %d failed\\n\",g_checks,g_failed);return g_failed || testRegistry(0).size()!=7;}\nCPP\nclang++ \"${flags[@]}\" -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -Wl,-dead_strip \"$D/spine.cpp\" engine/spine/SpineData.cpp engine/spine/SpineSkeleton.cpp engine/data/Json.cpp engine/core/Fixed.cpp apps/client/ClientSpine.cpp engine/spine/SpineRender.cpp -o \"$D/spine\"\n\"$D/spine\"\nfor i in apps/client/ClientSpine.cpp engine/spine/SpineRender.cpp engine/spine/SpineSkeleton.cpp;do echo \"Syntax $i\";clang++ \"${flags[@]}\" -fsyntax-only \"$i\";done\nclang++ \"${flags[@]}\" -DAIVERSE_CLIENT_NO_SPINE -fsyntax-only apps/client/ClientSpineDisabled.cpp\necho \"Disabled syntax passed\"\nclang++ \"${flags[@]}\" -fsyntax-only tests/tests_gameplay_kits.cpp\npython3.12 -B tools/ecs/check_ecs.py --report"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e7-spine-1217.log.txt",
+  "sha256": "79edf73fbd05773fd5b78f7e238df9a370e221ec34c832e2240f76fff6ce1690"
+}

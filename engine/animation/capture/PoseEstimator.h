@@ -12,11 +12,11 @@
 #include "FingerSolver.h"
 #include "LandmarkSets.h"
 #include "PoseImage.h"
-#include <functional>
 #include <map>
 #include <memory>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace aiverse::animation::capture {
@@ -30,40 +30,66 @@ struct EstimateResult {
     bool hasHands = false;
 };
 
-class PoseEstimator {
-public:
-    virtual ~PoseEstimator() = default;
-    virtual std::string_view name() const = 0;
-    virtual const LandmarkSet& landmarkSet() const = 0;
-    // One picture. False only on a backend error (a picture without a person returns true with person = false).
-    virtual bool estimate(const ImageView& image, EstimateResult& out, std::string* error) = 0;
-    // Forget tracking state (a cut, a seek).
-    virtual void reset() {}
+// Host-only input state. Each stream has its own tracking history and inference buffers.
+// SIMD: exempt — backend lookup and session lifetime.
+// GPU-TWIN: exempt — backend lookup and session lifetime.
+using EstimatorOptions = std::map<std::string, std::string>;
+struct NeuralPoseResources;
+struct PoseEstimator {
+    std::string backend;
+    LandmarkSet set;
+    CropBox next;
+    EstimatorOptions options;
+    std::shared_ptr<NeuralPoseResources> neural;
+
+    PoseEstimator() = default;
+    PoseEstimator(const PoseEstimator&) = delete;
+    PoseEstimator& operator=(const PoseEstimator&) = delete;
+    PoseEstimator(PoseEstimator&&) = default;
+    PoseEstimator& operator=(PoseEstimator&&) = default;
 };
 
-// Backend options as strings ("model", "preset", "set", "backend", ...), as they come from MCP / Studio / a project file.
-using EstimatorOptions = std::map<std::string, std::string>;
-using EstimatorFactory = std::function<std::unique_ptr<PoseEstimator>(const EstimatorOptions&, std::string* error)>;
+using EstimateFrame = bool (*)(PoseEstimator&, const ImageView&, EstimateResult&, std::string*);
+using EstimatorSetup = bool (*)(PoseEstimator&, const EstimatorOptions&, std::string*);
 
 struct EstimatorInfo {
     std::string name, description;
-    EstimatorFactory create;
+    EstimatorSetup setup;
+    EstimateFrame estimate;
 };
 
 inline std::vector<EstimatorInfo>& poseEstimatorRegistry() {
     static std::vector<EstimatorInfo> r;
     return r;
 }
-// Registers (or replaces) a backend.
-inline void registerPoseEstimator(std::string name, std::string description, EstimatorFactory f) {
+
+// Startup-only registration. An active stream must never switch kernels under its existing state.
+inline bool registerPoseEstimator(std::string name, std::string description, EstimatorSetup setup, EstimateFrame estimate) {
+    if (name.empty() || !setup || !estimate) return false;
     auto& r = poseEstimatorRegistry();
-    for (auto& e : r)
-        if (e.name == name) { e.description = std::move(description); e.create = std::move(f); return; }
-    r.push_back({std::move(name), std::move(description), std::move(f)});
+    for (const auto& e : r)
+        if (e.name == name) return e.setup == setup && e.estimate == estimate;
+    r.push_back({std::move(name), std::move(description), setup, estimate});
+    return true;
 }
+
+inline bool estimatePose(PoseEstimator& state, const ImageView& image, EstimateResult& out, std::string* error) {
+    out = {};
+    for (const auto& e : poseEstimatorRegistry())
+        if (e.name == state.backend) return e.estimate(state, image, out, error);
+    if (error) *error = "pose estimator not open";
+    return false;
+}
+
 inline std::unique_ptr<PoseEstimator> createPoseEstimator(std::string_view name, const EstimatorOptions& options, std::string* error) {
     for (const auto& e : poseEstimatorRegistry())
-        if (e.name == name) return e.create(options, error);
+        if (e.name == name) {
+            auto state = std::make_unique<PoseEstimator>();
+            state->backend = name;
+            state->options = options;
+            if (!e.setup(*state, options, error)) return nullptr;
+            return state;
+        }
     if (error) {
         *error = "unknown pose estimator '" + std::string(name) + "'; registered:";
         for (const auto& e : poseEstimatorRegistry()) *error += " " + e.name;

@@ -1,4 +1,5 @@
 #include "AIControllers.h"
+#include <stdexcept>
 
 namespace aiverse::game {
 namespace {
@@ -6,6 +7,8 @@ std::vector<AIControllerKind>& kinds() { static std::vector<AIControllerKind> k;
 } // namespace
 
 void registerAIController(AIControllerKind kind) {
+    if (kind.name.empty() || !kind.create || !kind.update || !kind.archive)
+        throw std::invalid_argument("incomplete controller kind");
     for (auto& k : kinds()) if (k.name == kind.name) { k = std::move(kind); return; }
     kinds().push_back(std::move(kind));
 }

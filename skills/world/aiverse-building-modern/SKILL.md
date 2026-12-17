@@ -6,7 +6,7 @@ description: Modern / Contemporary architecture style, portable AIVERSE building
 # Modern / Contemporary — building setting
 
 Style: `engine/assets/building-styles/modern.json`.
-Parser: `engine/systems/BuildingStyle.h`.
+Parser: `engine/toolkit/BuildingStyle.h`.
 Portable surface textures: `BuildingSurfacePattern.h`.
 All construction gameplay, collision/PHYSIS, door movement and graph systems remain in the common engine independent of this setting.
 

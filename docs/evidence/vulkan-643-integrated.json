@@ -1,0 +1,11 @@
+{
+  "sha": "028d35bc200b7084b640e8b26a64403ac7ad51d3",
+  "argv": [
+    "bash",
+    "-ec",
+    "test \"$(\"$ADB\" shell getprop ro.product.model | tr -d \"\\\\r\")\" = SM-A057F; h=\"$(shasum -a 256 \"$LOCAL_PROBE\"|cut -d\" \" -f1)\"; test \"$h\" = \"$(\"$ADB\" shell sha256sum \"$PROBE\" | cut -d\" \" -f1)\"; echo \"Galaxy A05s Vulkan arm64 Release SHA256 $h\"; for run in 1 2 3; do \"$ADB\" shell -n \"$PROBE\" --require-device; done"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/vulkan-643-integrated.log.txt",
+  "sha256": "bb40657511b7777c24f20414bd426212a092b9638fdd34f5c3d267fdb9a38bed"
+}

@@ -46,6 +46,7 @@ struct TerrainLook {
     // (render/StochasticTileSampling.h) so sediment/gravel/sand maps show no tile period.
     struct Layer { std::string id, texture, normal; float scale = 4; render::float3 tint{1, 1, 1}; bool stochastic = false; };
     std::vector<Layer> layers;                 // <= 4 splat layers
+    Json groundCover;                          // terrain.groundCover (GameGroundCover.h), parsed by the view
     int cellLayer[8] = {0, 0, 0, 0, 0, 0, 0, 0}; // per cell kind (CellKind) -> layer index
     bool hasColor[8] = {};
     render::float3 color[8];                    // per cell kind: vertex colour override (all tiers)
@@ -265,6 +266,8 @@ public:
     // Per-cell season cover byte (bits 0..6 amount, bit 7 water/ice); empty without terrain.cover.
     const std::vector<uint8_t>& seasonCover() const { return coverPx_; }
     const TerrainLook& look() const { return look_; }
+    // Map key terrainMaterial: per cell 0..3 = layer index, 255 = by cell kind (empty: no rows).
+    const std::vector<uint8_t>& materialLayer() const { return materialLayer_; }
     const render::HeightField& heightField() const { return heightField_; }   // valid after draw() on the trace tier
 
     struct Stats { int chunks = 0, drawn = 0, lodMax = 0, detailK = 0; uint64_t triangles = 0; double buildMs = 0; int rebuilt = 0; size_t geometryBytes = 0; };

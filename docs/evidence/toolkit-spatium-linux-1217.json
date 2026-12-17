@@ -1,0 +1,11 @@
+{
+  "sha": "ac5d0688c703dea8f955c27a75e45e6b579fb59f",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nimage=sha256:17cbd5bb756d13427295afb4834ea905267c11578c4ac1f6a07fd82a577a175d\ngit archive HEAD engine tests/AlwaysCheck.h libraries/include third_party/box3d/include tests/view/frustum.cpp tests/libraries/spatium_migration.cpp tests/simd/spatial_query_simd_tests.cpp | docker run --rm --cpus=1 --memory=1152m --memory-swap=1152m --pids-limit=64 --pull=never --network=none -i --entrypoint /bin/bash \"$image\" -ec '\nmkdir -p /work;cd /work;tar -xf -\ntest \"$(uname -m)\" = aarch64\nuname -sm\ng++ --version|head -1\nfor mode in on off;do\nfor f in tests/view/frustum.cpp tests/libraries/spatium_migration.cpp tests/simd/spatial_query_simd_tests.cpp;do\ng++ -std=c++20 -O3 -DNDEBUG -fno-fast-math -ffp-contract=\"$mode\" -Wall -Wextra -Werror -Wpedantic -Wno-error=array-bounds -Wno-error=stringop-overflow -Wno-error=nonnull -Wno-error=dangling-pointer -Wno-misleading-indentation -Wno-dangling-reference -I. -Ilibraries/include -Ithird_party/box3d/include \"$f\" -o testbin 2>diagnostics || { cat diagnostics; exit 1; }\ngrep \"warning:\" diagnostics || true\n./testbin\necho \"PASS $f contract=$mode\"\ndone\ndone'"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/toolkit-spatium-linux-1217.log.txt",
+  "sha256": "8ce2665911ad57f25102ac489a399fb099a3dd02fb902471f4d91d62ae0cd876"
+}

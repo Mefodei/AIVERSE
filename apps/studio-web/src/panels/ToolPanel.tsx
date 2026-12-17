@@ -3,6 +3,7 @@ import ModelingWorkbench from './ModelingWorkbench';
 import ModelingPackExport from './ModelingPackExport';
 import { ChevronDown, ChevronRight, Play, RefreshCw, Search } from 'lucide-react';
 import { invoke } from '../bridge';
+import TerrainGroundCoverInspector from './TerrainGroundCoverInspector';
 import TerrainSeasonInspector, { type SeasonSettings } from './TerrainSeasonInspector';
 import TerrainClipmapInspector, { type TerrainClipmapState } from './TerrainClipmapInspector';
 import type { StudioSnapshot } from '../types';
@@ -146,12 +147,14 @@ export default function ToolPanel({ panel, snapshot, commitSnapshot, openAttachm
   if (!projectPath) return <div className="tool__empty">Open a project to use this panel.</div>;
   const q = filter.trim().toLowerCase();
   const season = state.terrain_season_get as SeasonSettings | undefined;
-  const shown = ops.filter(o => !o.name.startsWith('terrain_season_') && !o.name.startsWith('terraweave_clipmap_') && o.name!=='physis_demo' && !o.name.startsWith('physis_zone') && !(panel==='project_import' && (o.name==='port_scan'||o.name==='port_import')) && !o.name.startsWith('material_techniques_') && !spec.state.includes(o.name) && (!q || opLabel(o.name, spec.prefix).toLowerCase().includes(q) || o.name.includes(q) || o.description.toLowerCase().includes(q)));
+  const groundCover = panel==='terrain' && ops.some(op => op.name==='terrain_ground_cover');
+  const showGroundCover = groundCover && (!q || 'terrain_ground_cover ground cover models moss grass подлесок покров трава мох'.includes(q));
+  const shown = ops.filter(o => o.name!=='terrain_ground_cover' && !o.name.startsWith('terrain_season_') && !o.name.startsWith('terraweave_clipmap_') && o.name!=='physis_demo' && !o.name.startsWith('physis_zone') && !(panel==='project_import' && (o.name==='port_scan'||o.name==='port_import')) && !o.name.startsWith('material_techniques_') && !spec.state.includes(o.name) && (!q || opLabel(o.name, spec.prefix).toLowerCase().includes(q) || o.name.includes(q) || o.description.toLowerCase().includes(q)));
   const operationCards=<>
       {Object.entries(state).filter(([name]) => name !== 'terrain_season_get' || !season?.fields).map(([name, value]) => <div key={name} className="tool__state">
         <JsonTree value={value} name={opLabel(name, spec.prefix)} open={false}/>
       </div>)}
-      {q && !shown.length && <p role="status" className="tool__empty">No matching operations.</p>}
+      {q && !shown.length && !showGroundCover && <p role="status" className="tool__empty">No matching operations.</p>}
       {shown.map(op => <OpCard key={op.name + projectPath} op={op} prefix={spec.prefix} initiallyOpen={spec.open.includes(op.name)} onDone={done}/>)}
   </>;
   return <div className="tool">
@@ -186,6 +189,9 @@ export default function ToolPanel({ panel, snapshot, commitSnapshot, openAttachm
       {panel==='terrain' && typeof (state.terraweave_clipmap_get as TerrainClipmapState | undefined)?.map==='string' &&
         <TerrainClipmapInspector value={state.terraweave_clipmap_get as TerrainClipmapState} onChanged={()=>done(true)}/>}
       {BRUSHES[panel] && <SceneBrushBar project={projectPath} tileCatalog={state.tileset_list as Parameters<typeof SceneBrushBar>[0]['tileCatalog']} kinds={BRUSHES[panel]!} fields={(state.field_list as {fields?:BrushField[]} | undefined)?.fields}/>}
+      {groundCover && <div hidden={!showGroundCover}>
+        <TerrainGroundCoverInspector key={projectPath} project={projectPath} snapshot={snapshot} onChanged={()=>done(true)}/>
+      </div>}
       {(panel==='water'||panel==='generate'||panel==='physis'||panel==='raid'||panel==='terrain') ? <details className="water-shores__operations" open={q ? true : undefined}>
         <summary>{panel==='terrain'?'Terrain operations':panel==='raid'?'Advanced raid operations':panel==='water'?'Water operations':panel==='physis'?'Map configuration':'Map operations'}</summary>{operationCards}
       </details> : operationCards}

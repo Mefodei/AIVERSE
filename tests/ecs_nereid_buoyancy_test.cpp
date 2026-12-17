@@ -10,11 +10,11 @@ static void check(bool value,const char* why){if(!value)throw std::runtime_error
 struct ShipTag {};
 struct SwimmerTag {};
 template<class Tag>
-class Host final:public GameModule {
+class Host final {
 public:
     Entity object=kNullEntity;
-    std::string name()const override{return "nereid-buoyancy-host";}
-    void setup(Simulation& sim,const Json&,const Json&)override {
+    std::string name()const{return "nereid-buoyancy-host";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         nw::registerNereidWaterPersistence(sim);
         nw::registerNereidBuoyancyPersistence(sim);
         auto& w=sim.world();
@@ -43,10 +43,10 @@ public:
         nw::addWaterSamplingSystem(sim,"nereid.sample");
         nw::addWaterBuoyancySystem(sim,"nereid.buoyancy");
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation&,Hasher&){}
+    int result(Simulation&){return 0;}
+    bool serializeState(Simulation&,Archive& a){return a.ok();}
 };
 template<class Tag>
 uint64_t exercise(bool cow) {

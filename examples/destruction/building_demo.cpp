@@ -45,13 +45,13 @@ namespace md = aiverse::modeling;
 using V = ds::ShardVec;
 
 namespace {
-struct Host final : GameModule {
-    std::string name() const override { return "shatter-building-demo"; }
-    void setup(Simulation& sim, const Json&, const Json&) override { ds::install(sim); }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& ar) override { return ar.ok(); }
+struct Host final {
+    std::string name() const { return "shatter-building-demo"; }
+    void setup(Simulation& sim, const Json&, const Json&) { ds::install(sim); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& ar) { return ar.ok(); }
 };
 
 struct Rgb {

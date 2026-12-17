@@ -20,7 +20,7 @@ bot: `skills/gameplay/aiverse-vehicle-controllers`). Presentation: `engine/ui/Ra
    --radius M --width M --laps N]` (walls, cars, the map race block, the car and the knobs); sample `~/.aiverse/packages/templates/racing`.
 5. The race adapter is shared engine code: `vehicles::VehicleRace` (`engine/vehicles/VehicleRace.h`; state
    `vehicles::RaceState`). A new host for cars runs its cars on the vehicle system (`engine/vehicles`,
-   `vehicles::VehicleHost`) and implements only `vehicles::RaceHost` (grid placement, seating a player / bot, the
+   `vehicles::stepVehicles`) and binds the race systems in `VehicleSystems.h` (grid placement, seating a player / bot, the
    racer's own pedals, respawn request and sync, the match result): `VehicleRace::read` at setup, `start`, per tick
    `pedals` -> `vehicles::stepVehicles` -> `after`, `view` for the HUD, `hash` / `io`. No rules of its own
    (`docs/races.md` § One adapter, two hosts).

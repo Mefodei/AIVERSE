@@ -1,0 +1,45 @@
+The native_system test is run separately in abi3-rc5-native-lua with its corrected fixture.
+Unchanged CTest files in independent test directory 10
+Python 3.12.0
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 3.092s
+
+OK
+compute_twin_catalog: OK, 252 algorithms (62 bit-exact, 59 tolerance/conservative, 131 exempt), 40 support headers
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 293 files / 1476 Q16 bridge uses (q16/fromQ16/kQ16One))
+Validated 342 skills, 27 intents and isolated library mappings
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+PASS ecs_only_engine: zero findings
+runtime flags: 387 listed, 0 problems
+316 entries, 0 errors
+PASS engine_layers 7.65569
+PASS ecs_derived 0.609873
+PASS i18n_text 0.0528736
+PASS speech_lua 0.20071
+PASS view_genre_boundary 0.247485
+PASS pulse_client 0.0531262
+PASS aiverse_battle_tests 1.82181
+PASS editor_scene_adapter 0.564798
+PASS ecs_native_persistence_test 0.0835868
+PASS library_snapshot_delta 0.168048
+PASS library_voxel 17.8319
+PASS world_streaming 0.388154
+direct_control
+
+272 checks, 0 failed
+hero
+
+86 checks, 0 failed
+raid
+
+65 checks, 0 failed
+trigger
+
+41 checks, 0 failed
+encounters
+
+140 checks, 0 failed

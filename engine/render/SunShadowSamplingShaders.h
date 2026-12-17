@@ -83,12 +83,13 @@ VSM_FN float vsmFilterLevel(VSM_U,vec2 q,float d,vec2 gradient,int level,VSM_FIL
 #endif
     // Keep tap order, weights and per-texel depth checks unchanged.
     // Zero-weight taps do not require a page. No mixing fallback per tap.
+    // GLSL division is not correctly rounded (NVIDIA Vulkan), so such a tap can get a tiny positive weight.
     for(int y=-1;y<=2;++y)for(int x=-1;x<=2;++x){
         ivec2 texel=base+ivec2(x,y);
         vec2 delta=vec2(texel)-center;
         vec2 w=max(vec2(0.0),2.0-abs(delta));
         float a=w.x*w.y;
-        if(a<=0.0)continue;
+        if(a<=1.e-4)continue;
         ivec2 local=firstLocal+ivec2(x+1,y+1);
         ivec2 offset=local/128;
         int key=offset.x+2*offset.y;

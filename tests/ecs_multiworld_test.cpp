@@ -7,24 +7,24 @@ using namespace aiverse;
 namespace sc = aiverse::scene;
 
 struct Counter { uint32_t value = 0; };
-class CounterModule final : public GameModule {
+class CounterModule final {
 public:
-    std::string name() const override { return "multiworld-host-test"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "multiworld-host-test"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         Entity e = sim.world().create();
         sim.world().add<Counter>(e);
         sim.addSystem("counter", [e](Simulation& s) {
             ++s.world().get<Counter>(e).value;
         });
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation& sim, Hasher& h) override {
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation& sim, Hasher& h) {
         sim.world().eachExistingConst<Counter>([&](Entity e, const Counter& counter) {
             h.u64(e.packed());
             h.u32(counter.value);
         });
     }
-    int result(Simulation&) override { return 0; }
+    int result(Simulation&) { return 0; }
 };
 static std::unique_ptr<Simulation> make(uint64_t seed) {
     auto sim = std::make_unique<Simulation>(SimConfig{seed,20,0,true},

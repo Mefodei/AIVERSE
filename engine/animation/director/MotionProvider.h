@@ -1,13 +1,13 @@
 #pragma once
 // Motion Director: the extension point between a sequence of constraints and the clip that satisfies them.
 //
-// A MotionProvider receives the sequence (prompt segments, root path and timing, key poses, effector targets,
+// A registered operation receives the sequence (prompt segments, root path and timing, key poses, effector targets,
 // reference clips, duration, fps, seed) and the target skeleton, and returns a skeleton clip plus how well each
 // constraint was met. The built-in "director.stub" provider (StubMotionProvider.h) does this with interpolation and
 // the engine IK; a learned text-to-motion model plugs in later as another provider (native, out-of-process or remote)
 // without changes to the document, the editor or the bake path.
 //
-// Threading: generate() runs synchronously on the caller's thread. Editors call it from a background job and use
+// Threading: generateMotion() runs synchronously on the caller's thread. Editors call it from a background job and use
 // MotionProgress for progress and cancellation; a provider must poll `cancelled()` between frames or batches.
 #include "MotionSequence.h"
 #include "../../render/Animation.h"
@@ -81,43 +81,44 @@ struct MotionResult {
     float maxEffectorError = 0, maxKeyPoseError = 0, maxRootError = 0;
 };
 
-class MotionProvider {
-public:
-    virtual ~MotionProvider() = default;
-    virtual ProviderInfo info() const = 0;
-    virtual MotionResult generate(const MotionRequest& request, MotionProgress* progress = nullptr) const = 0;
-};
+// Host operations are registered once per id. A request never owns a provider.
+// SIMD: exempt — registry control and locking.
+// GPU-TWIN: exempt — registry control and locking.
+using MotionGenerate = std::function<MotionResult(const MotionRequest&, MotionProgress*)>;
 
 // Providers by id. Thread-safe; the built-in registry is filled by registerBuiltinMotionProviders()
 // (StubMotionProvider.h) and by plugins.
 class MotionProviderRegistry {
 public:
-    bool add(std::shared_ptr<const MotionProvider> provider) {
-        if (!provider) return false;
-        const std::string id = provider->info().id;
-        if (id.empty()) return false;
+    bool add(ProviderInfo info, MotionGenerate generate) {
+        if (info.id.empty() || !generate) return false;
+        const auto id = info.id;
         std::lock_guard lock(mutex_);
-        return providers_.emplace(id, std::move(provider)).second;
+        return providers_.try_emplace(id, Entry{std::move(info), std::move(generate)}).second;
     }
     bool remove(const std::string& id) {
         std::lock_guard lock(mutex_);
         return providers_.erase(id) > 0;
     }
-    std::shared_ptr<const MotionProvider> find(const std::string& id) const {
+    MotionGenerate find(const std::string& id) const {
         std::lock_guard lock(mutex_);
         auto it = providers_.find(id);
-        return it == providers_.end() ? nullptr : it->second;
+        return it == providers_.end() ? MotionGenerate{} : it->second.generate;
     }
     std::vector<ProviderInfo> list() const {
         std::lock_guard lock(mutex_);
         std::vector<ProviderInfo> out;
-        for (const auto& [id, p] : providers_) out.push_back(p->info());
+        for (const auto& [id, entry] : providers_) out.push_back(entry.info);
         return out;
     }
     static MotionProviderRegistry& global() { static MotionProviderRegistry r; return r; }
 private:
     mutable std::mutex mutex_;
-    std::map<std::string, std::shared_ptr<const MotionProvider>> providers_;
+    struct Entry {
+        ProviderInfo info;
+        MotionGenerate generate;
+    };
+    std::map<std::string, Entry> providers_;
 };
 
 // Validates the request and dispatches to the provider named by the sequence.
@@ -129,7 +130,7 @@ inline MotionResult generateMotion(const MotionRequest& request, MotionProgress*
     if (!r.diagnostics.empty()) { r.error = "sequence is invalid: " + r.diagnostics.front().path + " " + r.diagnostics.front().message; return r; }
     auto provider = registry.find(request.sequence->provider);
     if (!provider) { r.error = "unknown motion provider '" + request.sequence->provider + "'"; return r; }
-    return provider->generate(request, progress);
+    return provider(request, progress);
 }
 
 } // namespace aiverse::animation::director

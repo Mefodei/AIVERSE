@@ -1,0 +1,34 @@
+Checked native cache against 60d89b84065d4e25a9133865316ad4f700290701 candidate ea54890a567eedd9e1aeaffd050ce922f9d87cb8
+Game, tests, disabled 124 3 9
+Verified 1 examples/genres/rts/idle/native/GameRules.cpp
+Verified 11 engine/game/AIControllers.cpp
+Verified 21 engine/game/ComputerPlayer.cpp
+Verified 31 engine/game/Effects.cpp
+Verified 41 engine/game/FogMemory.cpp
+Verified 51 engine/game/LiveEdits.cpp
+Verified 61 engine/game/MechData4.cpp
+Verified 71 engine/game/ModesData.cpp
+Verified 81 engine/game/PromptApi.cpp
+Verified 91 engine/game/Routes.cpp
+Verified 101 engine/game/Settlers.cpp
+Verified 111 engine/game/TrafficRoads.cpp
+Verified 121 engine/game/gen/GenContent.cpp
+Verified 131 engine/game/disabled/Traffic.cpp
+Linked aiverse_script_data_test b01be3be39e031e716072353d2c92a3423570683aabe69f1e170f5cd48d0c6bb
+Linked aiverse_native_system_test e0b8c1ed5f94a77a5f1bf87bfe140ac8596bb6eff040eccdfe2b726f3aa34e24
+Linked aiverse_systems_engine_tests 053567f1c8b1ff6139aa39201fa6b5ac787a786f4c8203ed592d7e2b9ba25729
+1/3 Test #1: script_data ......................   Passed    3.52 sec
+2/3 Test #2: native_system ....................   Passed    3.41 sec
+3/3 Test #3: aiverse_systems_engine_tests .....   Passed    2.94 sec
+100% tests passed, 0 tests failed out of 3
+Total Test time (real) =   9.89 sec
+Removed 25 game host and four script virtual declarations. State, damage query and bounty logic unchanged.
+virtual_sim: 40 in 3 files
+       18  engine/game/Native.h
+       14  engine/sim/Simulation.h
+        8  engine/sim/HostSystems.h
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+compute_twin_catalog: OK, 249 algorithms (62 bit-exact, 59 tolerance/conservative, 128 exempt), 40 support headers
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}

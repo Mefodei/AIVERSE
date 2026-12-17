@@ -72,10 +72,13 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Linux gcc, clang and arm64 in fork CI, GPU tests on Linux software drivers; Windows MSVC by hand. macOS and Metal not run; see the handoff.",
+      "status": "pass",
+      "note": "AppleClang macOS CPU rerun. Earlier Linux GCC and Clang results remain historical. No fresh Metal or Windows run.",
       "evidence": [
-        "docs/agent-handoffs/nav-raycast-corner-exit-initial.md"
+        "docs/agent-handoffs/nav-raycast-corner-exit-initial.md",
+        "docs/evidence/mac-tools-lua-gl-619.json",
+        "docs/evidence/linux-web-regressions-619.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
       ]
     },
     "dependencies": {
@@ -96,17 +99,21 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "nav_corridor, nav_links, nav_search, nav_gpu_vulkan (lavapipe) and nav_gpu_gles (Mesa) run in fork CI (runs linked in the handoff); the ten NAV CPU tests built and run by hand with MSVC. No test report file is recorded.",
+      "status": "pass",
+      "note": "nav_corridor, nav_links and nav_search passed on the current Mac CPU build.",
       "evidence": [
-        "docs/agent-handoffs/nav-raycast-corner-exit-initial.md"
+        "docs/agent-handoffs/nav-raycast-corner-exit-initial.md",
+        "docs/evidence/mac-tools-lua-gl-619.json",
+        "docs/evidence/linux-web-regressions-619.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Branch commits, changed paths, runs and verification limits are recorded.",
       "evidence": [
-        "docs/agent-handoffs/nav-raycast-corner-exit-initial.md"
+        "docs/agent-handoffs/nav-raycast-corner-exit-initial.md",
+        "docs/agent-handoffs/release50-noise-619-mac-1217.md"
       ]
     },
     "documentation": {
@@ -128,5 +135,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/release50-noise-619-mac-1217.json"
+  ]
 }

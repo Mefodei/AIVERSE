@@ -1,0 +1,11 @@
+{
+  "sha": "3d832eea81e9c74c663ae76580073de56bad3382",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -o pipefail; cd \"$BUILD_ROOT/aiv565-review/check\"; grep \"^CMAKE_CXX_FLAGS:STRING=\" CMakeCache.txt | grep -F -- \"-fsanitize=address,undefined\"; ctest -C Debug --output-on-failure --no-tests=error -R \"^library_(mesh_fracture|anatomy_damage|anatomy_example)$\" | sed \"/^Test project /d\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/anatomy-damage-565-mac-sanitizers.log.txt",
+  "sha256": "a9c818a609e4b64047c3969bf851606d76478ba4c3b2493efc40ab4525db4340"
+}

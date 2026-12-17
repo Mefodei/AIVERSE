@@ -1,0 +1,11 @@
+Mac WKWebView – candidate ebc2626d3b54972d6134ef1e4cb011f69819721f using native cache ABI 68be94836869597d844c9917d57c3733d5115c45
+Linked probe SHA-256 9009e93d89bd15fe279a9c23320645b427b206fa06a4aacd1e77997763ce2319
+Studio Lighting panel with freshly compiled StudioSession from 68be948368
+game-initial ['WK load', 'WK controls', 'WK history', 'WK persist', 'WK done', 'WKWebView inspector PASS']
+game-initial saved split/8, project defaults preserved, capture SHA-256 175789fbe675021bf73306d792a33ed000dd80c25a4b573d75e9c8db1b153606
+game-reopen ['WK load', 'WK controls', 'WK history', 'WK persist', 'WK done', 'WKWebView inspector PASS']
+game-reopen saved split/8, project defaults preserved, capture SHA-256 175789fbe675021bf73306d792a33ed000dd80c25a4b573d75e9c8db1b153606
+actor-initial ['WK load', 'WK controls', 'WK history', 'WK persist', 'WK done', 'WKWebView inspector PASS']
+actor-initial saved split/8, project defaults preserved, capture SHA-256 175789fbe675021bf73306d792a33ed000dd80c25a4b573d75e9c8db1b153606
+actor-reopen ['WK load', 'WK controls', 'WK history', 'WK persist', 'WK done', 'WKWebView inspector PASS']
+actor-reopen saved split/8, project defaults preserved, capture SHA-256 175789fbe675021bf73306d792a33ed000dd80c25a4b573d75e9c8db1b153606

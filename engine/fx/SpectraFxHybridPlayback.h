@@ -2,6 +2,7 @@
 // Project assets and routes are presentation resources. ECS SimEvent remains
 // authoritative for the occurrence of events, never for effect particles.
 #pragma once
+#include "engine/core/SceneRows.h"
 #include <algorithm>
 
 #include <cstddef>
@@ -89,7 +90,7 @@ public:
     // the host owns CPU ParticleSystem::setQuality for a shared CPU backend.
     void setGlobalQuality(FxQuality quality) {
         globalQuality_=quality;
-        for(auto& entry:active_) entry.second->setGlobalQuality(quality);
+        for(auto entry:active_) dedicated_[entry.second.slot]->setGlobalQuality(quality);
         for(auto& shot:oneShots_) shot.emitter->setGlobalQuality(quality);
         for(auto& pool:pools_) pool.second.arena->setGlobalQuality(quality);
     }
@@ -183,10 +184,10 @@ public:
             auto it=active_.find(cue.key);
             if(it==active_.end()) {++stats_.missing;return false;}
             if(cue.action==SpectraFxCue::Action::Move) {
-                it->second->moveOrigin(cue.position,cue.direction);
+                dedicated_[it->second.slot]->moveOrigin(cue.position,cue.direction);
                 ++stats_.moved;return true;
             }
-            auto retired=std::move(it->second);
+            auto retired=std::move(dedicated_[it->second.slot]);
             active_.erase(it);
             retireDedicatedEmitter(std::move(retired),
                                    cue.action==SpectraFxCue::Action::Kill);
@@ -313,11 +314,7 @@ public:
                 ++stats_.failed;
                 return false;
             }
-            auto it=active_.find(cue.key);
-            if(it!=active_.end()) {
-                it->second->stop();
-                it->second=std::move(next);
-            } else active_.emplace(cue.key,std::move(next));
+            attachDedicated(cue.key,std::move(next));
         }
         ++stats_.played;
         return true;
@@ -337,12 +334,12 @@ public:
         // keeps its last known safe scale (1 by default).
         gpuGovernor_.observe(float(device_.gpuFrameMs()),dt);
         const float spawnScale=gpuGovernor_.spawnScale();
-        for(auto& pair:active_) {
-            if(pair.second->collectDeferredGpuRelease())
+        for(auto pair:active_) {
+            if(dedicated_[pair.second.slot]->collectDeferredGpuRelease())
                 ++stats_.gpuDeferredReleaseCompleted;
-            pair.second->setExternalSpawnScale(spawnScale);
-            sampleAcceleration(*pair.second);
-            advanceGpu(*pair.second,dt);
+            dedicated_[pair.second.slot]->setExternalSpawnScale(spawnScale);
+            sampleAcceleration(*dedicated_[pair.second.slot]);
+            advanceGpu(*dedicated_[pair.second.slot],dt);
         }
         for(size_t i=0;i<oneShots_.size();) {
             auto& shot=oneShots_[i];
@@ -440,10 +437,10 @@ public:
     void updateGpu(float dt,render::float3 cameraEye,
                    render::float3 cameraForward) {
         lastCameraEye_=cameraEye;
-        for(auto& pair:active_) {
-            pair.second->updateLod(cameraEye);
+        for(auto pair:active_) {
+            dedicated_[pair.second.slot]->updateLod(cameraEye);
             if(render::length(cameraForward)>1e-6f)
-                pair.second->setSortView(cameraEye,cameraForward);
+                dedicated_[pair.second.slot]->setSortView(cameraEye,cameraForward);
         }
         for(auto& shot:oneShots_) {
             shot.emitter->updateLod(cameraEye);
@@ -459,8 +456,8 @@ public:
     // Invoke only outside any render/compute encoder, after prior pass ends.
     bool prepareRenderView(render::float3 eye,render::float3 forward) {
         bool ok=true;
-        for(auto& pair:active_) {
-            if(!pair.second->prepareRenderView(eye,forward)) {
+        for(auto pair:active_) {
+            if(!dedicated_[pair.second.slot]->prepareRenderView(eye,forward)) {
                 ++stats_.failed;ok=false;
             }
         }
@@ -480,8 +477,8 @@ public:
     void renderGpu(const render::mat4& viewProj,render::float3 cameraRight,
                    render::float3 cameraUp) {
         const auto encodeStart=cpuEncodeProfiling_?Clock::now():Clock::time_point{};
-        for(auto& pair:active_)
-            drawGpu(*pair.second,viewProj,cameraRight,cameraUp);
+        for(auto pair:active_)
+            drawGpu(*dedicated_[pair.second.slot],viewProj,cameraRight,cameraUp);
         for(auto& shot:oneShots_)
             drawGpu(*shot.emitter,viewProj,cameraRight,cameraUp);
         // One billboard draw per homogeneous pool regardless of source count.
@@ -529,7 +526,7 @@ public:
                 --remaining;
             },remaining);
         };
-        for(auto& pair:active_) forward(pair.first,*pair.second);
+        for(auto pair:active_) forward(pair.first,*dedicated_[pair.second.slot]);
         for(auto& oneShot:oneShots_) forward(0,*oneShot.emitter);
     }
 
@@ -548,7 +545,7 @@ public:
                 --remaining;
             },remaining);
         };
-        for(auto& pair:active_) emit(*pair.second);
+        for(auto pair:active_) emit(*dedicated_[pair.second.slot]);
         for(auto& shot:oneShots_) emit(*shot.emitter);
     }
 
@@ -559,9 +556,10 @@ public:
     // Returns false with NO state changes if the device is not safe.
     bool resetPresentation() {
         if(!device_.canUpdateSharedBuffers()) return false;
-        for(auto& item:active_)
-            retireDedicatedEmitter(std::move(item.second),true);
+        for(auto item:active_)
+            retireDedicatedEmitter(std::move(dedicated_[item.second.slot]),true);
         active_.clear();
+        dedicated_.clear();
         for(auto& item:oneShots_)
             retireDedicatedEmitter(std::move(item.emitter),true);
         oneShots_.clear();
@@ -576,8 +574,9 @@ public:
     // Host teardown only: device is no longer submitting draws and the
     // RHI owner guarantees it is safe to destroy all resources now.
     void reset() {
-        for(auto& pair:active_) pair.second->stop();
+        for(auto pair:active_) dedicated_[pair.second.slot]->stop();
         active_.clear();
+        dedicated_.clear();
         for(auto& shot:oneShots_) shot.emitter->stop();
         oneShots_.clear();
         pooledActive_.clear();
@@ -597,7 +596,7 @@ public:
     std::vector<LiveFxTarget> liveAppearanceTargets(size_t limit=24) const {
         std::vector<LiveFxTarget> result;
         auto add=[&](const SpectraFxHybridEmitter& e){if(auto t=e.liveAppearanceTarget())result.push_back(std::move(*t));};
-        for(const auto& item:active_)add(*item.second);
+        for(const auto& item:active_)add(*dedicated_[item.second.slot]);
         for(const auto& shot:oneShots_)add(*shot.emitter);
         for(const auto& [name,group]:pools_)if(group.drawReady&&!group.failurePending)
             for(auto& t:group.arena->liveAppearanceTargets())result.push_back(std::move(t));
@@ -607,7 +606,7 @@ public:
     }
     std::optional<LiveFxTarget> liveAppearanceTarget(uint64_t publication) const {
         if(!publication)return {};
-        for(const auto& item:active_)if(auto t=item.second->liveAppearanceTarget();t&&t->publication==publication)return t;
+        for(const auto& item:active_)if(auto t=dedicated_[item.second.slot]->liveAppearanceTarget();t&&t->publication==publication)return t;
         for(const auto& shot:oneShots_)if(auto t=shot.emitter->liveAppearanceTarget();t&&t->publication==publication)return t;
         for(const auto& [name,group]:pools_)if(group.drawReady&&!group.failurePending)
             if(auto t=group.arena->liveAppearanceTarget(publication))return t;
@@ -615,7 +614,7 @@ public:
     }
     bool publishLiveAppearance(uint64_t publication,uint64_t version,const LiveFxAppearance& value) {
         if(!publication)return false;
-        for(auto& item:active_)if(item.second->publishLiveAppearance(publication,version,value))return true;
+        for(auto item:active_)if(dedicated_[item.second.slot]->publishLiveAppearance(publication,version,value))return true;
         for(auto& shot:oneShots_)if(shot.emitter->publishLiveAppearance(publication,version,value))return true;
         for(auto& [name,group]:pools_)if(group.drawReady&&!group.failurePending)
             if(group.arena->publishLiveAppearance(publication,version,value))return true;
@@ -624,7 +623,7 @@ public:
     std::vector<LiveSpawnEmissionTarget> liveSpawnEmissionTargets(size_t limit=24)const{
         std::vector<LiveSpawnEmissionTarget> result;
         auto add=[&](const SpectraFxHybridEmitter& e){if(auto t=e.liveSpawnEmissionTarget())result.push_back(std::move(*t));};
-        for(const auto& item:active_)add(*item.second);
+        for(const auto& item:active_)add(*dedicated_[item.second.slot]);
         for(const auto& shot:oneShots_)add(*shot.emitter);
         for(const auto& [name,group]:pools_)if(group.drawReady&&!group.failurePending)
             for(auto& t:group.arena->liveSpawnEmissionTargets())result.push_back(std::move(t));
@@ -634,7 +633,7 @@ public:
     }
     std::optional<LiveSpawnEmissionTarget> liveSpawnEmissionTarget(uint64_t publication)const{
         if(!publication)return {};
-        for(const auto& item:active_)if(auto t=item.second->liveSpawnEmissionTarget();t&&t->publication==publication)return t;
+        for(const auto& item:active_)if(auto t=dedicated_[item.second.slot]->liveSpawnEmissionTarget();t&&t->publication==publication)return t;
         for(const auto& shot:oneShots_)if(auto t=shot.emitter->liveSpawnEmissionTarget();t&&t->publication==publication)return t;
         for(const auto& [name,group]:pools_)if(group.drawReady&&!group.failurePending)
             if(auto t=group.arena->liveSpawnEmissionTarget(publication))return t;
@@ -642,7 +641,7 @@ public:
     }
     bool publishLiveSpawnEmission(uint64_t publication,uint64_t version,const LiveSpawnEmission& value)noexcept{
         if(!publication)return false;
-        for(auto& item:active_)if(item.second->publishLiveSpawnEmission(publication,version,value))return true;
+        for(auto item:active_)if(dedicated_[item.second.slot]->publishLiveSpawnEmission(publication,version,value))return true;
         for(auto& shot:oneShots_)if(shot.emitter->publishLiveSpawnEmission(publication,version,value))return true;
         for(auto& [name,group]:pools_)if(group.drawReady&&!group.failurePending)
             if(group.arena->publishLiveSpawnEmission(publication,version,value))return true;
@@ -682,7 +681,7 @@ public:
             if(emitter.gpuResourcesHeld())
                 out.activeGpuSlots+=emitter.config().backend.particles;
         };
-        for(const auto& entry:active_) classify(*entry.second);
+        for(const auto& entry:active_) classify(*dedicated_[entry.second.slot]);
         for(const auto& shot:oneShots_) classify(*shot.emitter);
         out.pooledSources=pooledActive_.size()+pooledShots_.size();
         out.pooledGroups=pools_.size();
@@ -702,7 +701,7 @@ public:
     // transient staging and texture memory alignment are not accounted for.
     uint64_t nominalGpuBytes() const {
         uint64_t bytes=0;
-        for(const auto& entry:active_) bytes+=entry.second->nominalGpuBytes();
+        for(const auto& entry:active_) bytes+=dedicated_[entry.second.slot]->nominalGpuBytes();
         for(const auto& entry:oneShots_)
             bytes+=entry.emitter->nominalGpuBytes();
         for(const auto& entry:pools_)
@@ -717,8 +716,8 @@ public:
     uint64_t usedGpuSlots() const {
         uint64_t total=uint64_t(totalPoolCapacity_)+retiringGpuSlots_;
         for(const auto& e:active_)
-            if(e.second->gpuResourcesHeld())
-                total+=e.second->config().backend.particles;
+            if(dedicated_[e.second.slot]->gpuResourcesHeld())
+                total+=dedicated_[e.second.slot]->config().backend.particles;
         for(const auto& e:oneShots_)
             if(e.emitter->gpuResourcesHeld())
                 total+=e.emitter->config().backend.particles;
@@ -811,7 +810,7 @@ private:
             if(it->second.name!=name) {++it;continue;}
             auto cpu=makePooledCpuFallback(it->second);
             if(cpu) {
-                active_[it->first]=std::move(cpu);
+                attachDedicated(it->first,std::move(cpu));
                 ++stats_.pooledCpuRecoveries;
             } else ++stats_.pooledRecoveryDropped;
             it=pooledActive_.erase(it);
@@ -944,7 +943,7 @@ private:
         }
         auto direct=active_.find(key);
         if(direct!=active_.end()) {
-            auto retired=std::move(direct->second);
+            auto retired=std::move(dedicated_[direct->second.slot]);
             active_.erase(direct);
             retireDedicatedEmitter(std::move(retired),true);
         }
@@ -1040,13 +1039,25 @@ private:
     bool sharedAlphaSortAttempted_=false;
     bool sharedCompactionAttempted_=false;
     std::unordered_map<uint32_t,Route> routes_;
-    std::unordered_map<uint64_t,std::unique_ptr<SpectraFxHybridEmitter>> active_;
+    // Only the lease lives on the source. Noncopyable device resources
+    // stay with the renderer, outside the snapshot-capable component pool.
+    struct DedicatedLease { uint32_t slot=0; };
+    view::SceneRows<DedicatedLease> active_;
+    std::vector<std::unique_ptr<SpectraFxHybridEmitter>> dedicated_;
+    void attachDedicated(uint64_t key,std::unique_ptr<SpectraFxHybridEmitter> emitter){
+        auto [row,inserted]=active_.emplace(key);
+        const auto slot=row.entity().index;
+        if(!inserted)dedicated_[slot]->stop();
+        if(slot>=dedicated_.size())dedicated_.resize(size_t(slot)+1);
+        row->second.slot=slot;
+        dedicated_[slot]=std::move(emitter);
+    }
     std::vector<OneShot> oneShots_;
     std::map<std::string,PoolGroup> pools_;
     std::vector<RetiringPool> retiringPools_;
     std::vector<RetiringEmitter> retiringDedicated_;
     uint64_t retiringGpuSlots_=0;
-    std::unordered_map<uint64_t,PooledRef> pooledActive_;
+    view::SceneRows<PooledRef> pooledActive_;
     std::vector<PooledShot> pooledShots_;
     uint32_t totalPoolCapacity_=0;
     uint64_t nextPoolTicket_=0;

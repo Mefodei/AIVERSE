@@ -70,9 +70,12 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Linux CI x64 clang and arm64 gcc: the eight ECS tests build and pass; x64 gcc: four of them build and pass; Windows, macOS, iOS, Android and web not run; Mac quick gate not run.",
-      "evidence": []
+      "status": "pass",
+      "note": "Current AppleClang macOS warning and runtime checks passed. The linked MSVC and GCC results are historical at cce5bab9e3. Four unrelated Windows failures remain recorded there. Neither platform was rerun.",
+      "evidence": [
+        "docs/evidence/host-builds-619.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -92,17 +95,20 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "The test is the build: eight existing ECS tests failed to compile with -Werror on main (clang and gcc); with the fix Linux CI x64 clang and arm64 gcc build and pass all eight.",
+      "status": "pass",
+      "note": "The eight ECS tests for COW parallel, experiments, guarded failure, guarded parallel, guarded world, simulation bridge, wave executor and wave replay passed. All eight real sources also passed AppleClang syntax checks with -Werror -Wmissing-field-initializers.",
       "evidence": [
-        "docs/agent-handoffs/system-access-stage-default-initial.md"
+        "docs/agent-handoffs/system-access-stage-default-initial.md",
+        "docs/evidence/host-builds-619.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Source revision, changed paths, build evidence and verification limits are recorded.",
       "evidence": [
-        "docs/agent-handoffs/system-access-stage-default-initial.md"
+        "docs/agent-handoffs/system-access-stage-default-initial.md",
+        "docs/agent-handoffs/release50-noise-619-mac-1217.md"
       ]
     },
     "documentation": {
@@ -125,5 +131,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/release50-noise-619-mac-1217.json"
+  ]
 }

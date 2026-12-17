@@ -69,40 +69,40 @@ void testCompiledRig() {
     Pose pose;bindPose(model,pose);
     FacialControlState state;
     std::string error;
-    AIVERSE_TEST_CHECK(rig.apply(model,params,pose,state,0.016f,1.f,&error));
+    AIVERSE_TEST_CHECK(FacialControlRig::apply(rig,model,params,pose,state,0.016f,1.f,&error));
     AIVERSE_TEST_CHECK(near(pose[0].w[0],.8f));
     AIVERSE_TEST_CHECK(near(pose[0].w[1],.25f));
     AIVERSE_TEST_CHECK(state.initialized && state.smoothed.size()==2);
     AIVERSE_TEST_CHECK(pose[1].r.w<.999f); // eye Aim driven by existing rig
     params.values.at("jawOpen")=0.f;
     bindPose(model,pose);
-    AIVERSE_TEST_CHECK(rig.apply(model,params,pose,state,.2f,1.f,&error));
+    AIVERSE_TEST_CHECK(FacialControlRig::apply(rig,model,params,pose,state,.2f,1.f,&error));
     AIVERSE_TEST_CHECK(near(pose[0].w[0],.4f)); // one half-life
     auto savedPose=pose;
     auto savedState=state.smoothed;
     params.values.at("jawOpen")=std::numeric_limits<float>::quiet_NaN();
-    AIVERSE_TEST_CHECK(!rig.apply(model,params,pose,state,.2f,1.f,&error));
+    AIVERSE_TEST_CHECK(!FacialControlRig::apply(rig,model,params,pose,state,.2f,1.f,&error));
     AIVERSE_TEST_CHECK(!error.empty());
     AIVERSE_TEST_CHECK(near(pose[0].w[0],savedPose[0].w[0]));
     AIVERSE_TEST_CHECK(state.smoothed==savedState);
     params.values.at("jawOpen")=1.f;
     params.vectors.erase("lookAt");
-    AIVERSE_TEST_CHECK(!rig.apply(model,params,pose,state,.1f,1.f,&error));
+    AIVERSE_TEST_CHECK(!FacialControlRig::apply(rig,model,params,pose,state,.1f,1.f,&error));
     AIVERSE_TEST_CHECK(near(pose[0].w[0],savedPose[0].w[0]));
     params.vectors.emplace("lookAt",float3{2,1,3});
-    AIVERSE_TEST_CHECK(!rig.apply(model,params,pose,state,-1.f,1.f,&error));
+    AIVERSE_TEST_CHECK(!FacialControlRig::apply(rig,model,params,pose,state,-1.f,1.f,&error));
     AIVERSE_TEST_CHECK(near(pose[0].w[0],savedPose[0].w[0]));
     // Re-import into a previously used pointer invalidates the compiled
     // semantic channel map even when the node graph has the same shape.
     model.meshes[0].morphTargetNames[0]="renamed";
-    AIVERSE_TEST_CHECK(!rig.matches(model));
-    AIVERSE_TEST_CHECK(!rig.apply(model,params,pose,state,.1f,1.f,&error));
+    AIVERSE_TEST_CHECK(!FacialControlRig::matches(rig,model));
+    AIVERSE_TEST_CHECK(!FacialControlRig::apply(rig,model,params,pose,state,.1f,1.f,&error));
     model.meshes[0].morphTargetNames[0]="face-0";
     model.nodes[1].t.y=2.f; // same pointer, changed bind hierarchy
-    AIVERSE_TEST_CHECK(!rig.matches(model));
+    AIVERSE_TEST_CHECK(!FacialControlRig::matches(rig,model));
     model.nodes[1].t.y=1.f;
     model.meshes[0].primitives[0].morphTargets=2; // same names, changed GPU cap
-    AIVERSE_TEST_CHECK(!rig.matches(model));
+    AIVERSE_TEST_CHECK(!FacialControlRig::matches(rig,model));
 }
 void testBadDefinitions() {
     auto m=modelWithFace();
@@ -148,7 +148,7 @@ void testManyChannels() {
     AIVERSE_TEST_CHECK(rig.bindings().size()==52);
     Pose pose;bindPose(m,pose);
     FacialControlState state;
-    AIVERSE_TEST_CHECK(rig.apply(m,params,pose,state,0.f));
+    AIVERSE_TEST_CHECK(FacialControlRig::apply(rig,m,params,pose,state,0.f));
     for(int i=0;i<52;++i)
         AIVERSE_TEST_CHECK(near(pose[0].w[i],(i%2)?0.f:1.f));
 }
@@ -193,7 +193,7 @@ void testStudioFacialNativePreview() {
 void testEcsComposition() {
     auto model=modelWithFace();
     auto faceParams=controls();
-    auto compiled=std::make_shared<const FacialControlRig>(
+    auto compiled=std::make_shared<const FacialControlProgram>(
         FacialControlRig::compile(model,authored(),faceParams));
     auto graph=AnimationGraph::compile(model,Json::parse(
         R"({"nodes":[{"id":"bind","kind":"bind"}],"output":"bind"})"));
@@ -228,7 +228,7 @@ void testEcsComposition() {
     auto onlyMorph=authored();
     onlyMorph.erase("rig");
     auto& morphOnly=presentation.get<AnimationFacialControlComponent>(e);
-    morphOnly.rig=std::make_shared<const FacialControlRig>(
+    morphOnly.rig=std::make_shared<const FacialControlProgram>(
         FacialControlRig::compile(model,onlyMorph,faceParams));
     morphOnly.state.reset();
     const auto parallel=scheduler.update(presentation,.016f);

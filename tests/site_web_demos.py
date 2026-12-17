@@ -14,6 +14,17 @@ from web_demos import check_portable, portable_loader, copy_web_demos, unversion
 from render import catalog_nav, catalog_systems, core_html, system_entries, Ctx, SITE_LANGS, esc, roadmap_lines, sorted_roadmap
 
 
+class LiveFeed(unittest.TestCase):
+    def test_every_roadmap_row_has_its_own_line(self):
+        from build import _systems_lines
+        systems = [{'id': 'render', 'roadmap': [{'id': 'a', 'title': 'x'}, {'id': 'b', 'title': 'y'}], 'relatedEntries': ['e']},
+                   {'id': 'meta', 'roadmap': []}, {'id': 'ui'}]
+        text = _systems_lines(systems)
+        self.assertEqual(json.loads(text), systems)
+        for row in systems[0]['roadmap']:
+            self.assertIn(json.dumps(row, separators=(',', ':')), [line.rstrip(',') for line in text.split('\n')])
+
+
 class MobileSky(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("AIVERSE_SKY_WEB_DIR"), "requires a built mobile sky demo")
     def test_webgl_pixels(self):

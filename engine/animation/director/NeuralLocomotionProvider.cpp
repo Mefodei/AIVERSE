@@ -95,7 +95,7 @@ bool locomotionDataset(const render::Model& m, const std::vector<LocomotionClip>
     return true;
 }
 
-ad::ProviderInfo NeuralLocomotionProvider::info() const {
+static ad::ProviderInfo locomotionInfo() {
     ad::ProviderInfo i;
     i.id = "neural.locomotion";
     i.name = "Neural locomotion (SYNAPSE)";
@@ -114,7 +114,8 @@ static bool readText(const std::string& path, std::string& out) {
     return true;
 }
 
-ad::MotionResult NeuralLocomotionProvider::generate(const ad::MotionRequest& request, ad::MotionProgress* progress) const {
+static ad::MotionResult generateLocomotion(const std::function<std::string(const std::string&)>& resolve,
+                                           const ad::MotionRequest& request, ad::MotionProgress* progress) {
     ad::MotionResult r;
     if (!request.sequence || !request.skeleton) { r.error = "request needs a sequence and a skeleton"; return r; }
     const ad::MotionSequence& s = *request.sequence;
@@ -123,7 +124,7 @@ ad::MotionResult NeuralLocomotionProvider::generate(const ad::MotionRequest& req
     if (frames < 2) { r.error = "sequence needs a positive duration and fps"; return r; }
     const std::string modelPath = s.providerParams.getStr("model");
     if (modelPath.empty()) { r.error = "providerParams.model: path of the locomotion model is missing"; return r; }
-    const std::string file = resolve_ ? resolve_(modelPath) : modelPath;
+    const std::string file = resolve ? resolve(modelPath) : modelPath;
 
     std::string error, sidecar;
     LocomotionSpec spec;
@@ -196,6 +197,13 @@ ad::MotionResult NeuralLocomotionProvider::generate(const ad::MotionRequest& req
     r.notifies = s.notifies;
     r.ok = true;
     return r;
+}
+
+void registerNeuralMotionProviders(ad::MotionProviderRegistry& registry,
+                                   std::function<std::string(const std::string&)> resolve) {
+    registry.add(locomotionInfo(), [resolve = std::move(resolve)](const ad::MotionRequest& request, ad::MotionProgress* progress) {
+        return generateLocomotion(resolve, request, progress);
+    });
 }
 
 } // namespace aiverse::neural

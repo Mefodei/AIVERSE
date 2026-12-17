@@ -151,3 +151,17 @@ for query in ('цены в игровом магазине пусть меняю
     assert m.match_intents(query)==[],query
 assert [i['id'] for i in m.match_intents('магазин скинов за донат')]==['economy-shop']
 print('Skill intent corpus v2 passed')
+
+# #443: a presentation timeline cannot supply the simulated weather fields.
+for query in ('want rain and snow and wind rolling through, changing things in the world over time',
+              'хочу дождь, снег и ветер, которые меняют мир',
+              'weather should affect the world', 'пусть погода влияет на мир',
+              'weather changes the world', 'погода меняет мир',
+              'simulate rain and snow', 'симуляция дождя и снега',
+              'мир с дождём, снегом и ветром'):
+    assert 'aiverse-physis' in [s for i in m.match_intents(query) for s in i['skills']],query
+    assert m.search(entries,query)[0][1]['id']=='aiverse-physis',query
+    assert _plan(query)['result']['requested']==['aiverse-physis'],query
+for query in ('rain and snow particles', 'анимация ветра на деревьях', 'add a weather radar satellite network'):
+    assert 'weather-simulation' not in [i['id'] for i in m.match_intents(query)],query
+print('Weather simulation routing passed')

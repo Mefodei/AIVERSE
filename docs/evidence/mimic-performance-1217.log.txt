@@ -1,0 +1,31 @@
+Apple clang version 17.0.0 (clang-1700.6.4.2)
+verified pose.onnx 26f3a19e61304a600dfb82d1001d41d24343b89fc70a33ffc84657e0b0bf2ecf
+verified 4855.mov bd393d1a7cfcfc81692ef30c89fc0e0ee487edafb03c0f953201b6edd1a8211b
+verified 32743.mov 0cff42337c04b4c005f94661734cf554d319820790943ed9d8e56687ded0fd47
+load wall_us=156206 cpu_us=153653 arena_bytes=7667712
+run=-1 clip=4855 pictures=3 people=3 open_us=759 wall_us=3399042 cpu_us=3343132 rss_bytes=214941696 hash=d91ce64f240ddbbc
+run=-1 clip=32743 pictures=3 people=3 open_us=262 wall_us=3357115 cpu_us=3320163 rss_bytes=225509376 hash=d1d4fd1b1ec78e72
+run=0 clip=32743 pictures=3 people=3 open_us=39 wall_us=3382067 cpu_us=3342033 rss_bytes=234242048 hash=d1d4fd1b1ec78e72
+run=0 clip=4855 pictures=3 people=3 open_us=62 wall_us=3381393 cpu_us=3338626 rss_bytes=246956032 hash=d91ce64f240ddbbc
+run=1 clip=4855 pictures=3 people=3 open_us=48 wall_us=3383661 cpu_us=3342035 rss_bytes=254984192 hash=d91ce64f240ddbbc
+run=1 clip=32743 pictures=3 people=3 open_us=67 wall_us=3392575 cpu_us=3349149 rss_bytes=263667712 hash=d1d4fd1b1ec78e72
+run=2 clip=32743 pictures=3 people=3 open_us=52 wall_us=3443252 cpu_us=3379463 rss_bytes=268320768 hash=d1d4fd1b1ec78e72
+run=2 clip=4855 pictures=3 people=3 open_us=50 wall_us=3405142 cpu_us=3354004 rss_bytes=276447232 hash=d91ce64f240ddbbc
+run=3 clip=4855 pictures=3 people=3 open_us=49 wall_us=3387032 cpu_us=3342512 rss_bytes=283770880 hash=d91ce64f240ddbbc
+run=3 clip=32743 pictures=3 people=3 open_us=58 wall_us=3383218 cpu_us=3340235 rss_bytes=285245440 hash=d1d4fd1b1ec78e72
+run=4 clip=32743 pictures=3 people=3 open_us=63 wall_us=3367969 cpu_us=3327031 rss_bytes=285278208 hash=d1d4fd1b1ec78e72
+run=4 clip=4855 pictures=3 people=3 open_us=52 wall_us=3373197 cpu_us=3330611 rss_bytes=286687232 hash=d91ce64f240ddbbc
+run=5 clip=4855 pictures=3 people=3 open_us=86 wall_us=3383163 cpu_us=3336114 rss_bytes=289357824 hash=d91ce64f240ddbbc
+run=5 clip=32743 pictures=3 people=3 open_us=70 wall_us=3387174 cpu_us=3341030 rss_bytes=290717696 hash=d1d4fd1b1ec78e72
+run=6 clip=32743 pictures=18 people=18 open_us=68 wall_us=20320074 cpu_us=20049507 rss_bytes=292175872 hash=97faac9087f26adb
+run=6 clip=4855 pictures=18 people=18 open_us=198921 wall_us=20742069 cpu_us=20306862 rss_bytes=293617664 hash=f37654787fa25772
+run=7 clip=4855 pictures=18 people=18 open_us=79 wall_us=20942128 cpu_us=20414668 rss_bytes=293748736 hash=f37654787fa25772
+run=7 clip=32743 pictures=18 people=18 open_us=69 wall_us=20913113 cpu_us=20382965 rss_bytes=293797888 hash=97faac9087f26adb
+run=8 clip=32743 pictures=18 people=18 open_us=48 wall_us=20930894 cpu_us=20419526 rss_bytes=293896192 hash=97faac9087f26adb
+run=8 clip=4855 pictures=18 people=18 open_us=83 wall_us=20845387 cpu_us=20376347 rss_bytes=293961728 hash=f37654787fa25772
+clip=4855 n=3 trials=6 wall_ms_median=3383.412 min=3373.197 max=3405.142 cpu_ms_median=3340.331 pics_per_s=0.887 cpu_wall_pct=98.67
+clip=32743 n=3 trials=6 wall_ms_median=3385.196 min=3367.969 max=3443.252 cpu_ms_median=3341.532 pics_per_s=0.886 cpu_wall_pct=98.64
+clip=4855 n=18 trials=3 wall_ms_median=20845.387 min=20742.069 max=20942.128 cpu_ms_median=20376.347 pics_per_s=0.864 cpu_wall_pct=97.71
+clip=32743 n=18 trials=3 wall_ms_median=20913.113 min=20320.074 max=20930.894 cpu_ms_median=20382.965 pics_per_s=0.861 cpu_wall_pct=97.89
+peak_rss_bytes 293961728
+PASS fixed sample bounds, monotonic timestamps, 26 finite keypoints and repeat signatures

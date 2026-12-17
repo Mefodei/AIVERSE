@@ -30,47 +30,6 @@ std::shared_ptr<const VehicleRace> VehicleRace::read(World& w, const Json& rules
     return d;
 }
 
-bool VehicleRace::start(World& w, RaceHost& host, const DriveRules& drive, std::span<const Entity> cars, uint32_t tick) const {
-    RaceState* rs = state(w);
-    if (!rs) return false;
-    rs->started = true;
-    size_t n = std::min(cars.size(), lm::kRaceMaxRacers);
-    if (mapGrid) n = std::min(n, course.grid.size());
-    std::vector<lm::RaceSessionRacer> racers;
-    for (size_t i = 0; i < n; ++i) {
-        VehicleDrive* d = driveOf(w, cars[i]);
-        if (!d || !drive.type(d->type)) continue;
-        if (mapGrid) { host.placeOnGrid(i, cars[i], *d, course.grid[i]); d = driveOf(w, cars[i]); }
-        rs->grid.push_back({d->controller.position, d->controller.yaw});
-        const bool bot = host.seat(i, cars[i], *d);
-        d = driveOf(w, cars[i]);
-        rs = state(w);
-        d->locked = true;
-        rs->racers.push_back(cars[i]);
-        racers.push_back({int64_t(rs->racers.size()), bot});
-    }
-    lm::RaceCourse c = course;
-    c.grid = rs->grid;
-    auto session = lm::makeRaceSession(c, config, racers, line ? &*line : nullptr, tick);
-    if (!session) { rs->racers.clear(); rs->grid.clear(); return false; }
-    rs->session = std::move(*session);
-    return true;
-}
-
-std::vector<RacePedals> VehicleRace::pedals(World& w, RaceHost& host, uint32_t tick) const {
-    std::vector<RacePedals> out;
-    RaceState* rs = state(w);
-    if (!rs || rs->racers.empty()) return out;
-    std::vector<lm::RaceDriver> drivers;
-    for (size_t i = 0; i < rs->racers.size(); ++i)
-        if (const VehicleDrive* d = driveOf(w, rs->racers[i]))
-            drivers.push_back({int64_t(i + 1), d->controller.position, d->controller.velocity, d->controller.yaw, host.pedals(i, rs->racers[i], *d)});
-    rs = state(w);
-    if (auto in = lm::raceSessionInputs(config, line ? &*line : nullptr, rs->session, tick, drivers))
-        for (const auto& x : *in) out.push_back({rs->racers[size_t(x.racer - 1)].index, x.input});
-    return out;
-}
-
 std::vector<Vec3> VehicleRace::possibleRespawnPositions(const World& w) const {
     const RaceState* state=VehicleRace::state(w);
     if(!state || !state->started || state->racers.empty())return {};
@@ -153,38 +112,6 @@ std::vector<Vec3> VehicleRace::imminentRespawnPositions(const World& w,
     });
     positions.erase(std::unique(positions.begin(),positions.end()),positions.end());
     return positions;
-}
-
-void VehicleRace::after(World& w, RaceHost& host, const DriveRules& drive, uint32_t tick) const {
-    RaceState* rs = state(w);
-    if (!rs || rs->racers.empty()) return;
-    std::vector<lm::RaceSample> samples;
-    std::vector<int64_t> requests;
-    for (size_t i = 0; i < rs->racers.size(); ++i)
-        if (const VehicleDrive* d = driveOf(w, rs->racers[i])) {
-            samples.push_back({int64_t(i + 1), d->controller.position, d->controller.velocity});
-            if (host.wantsRespawn(i, rs->racers[i], *d)) requests.push_back(int64_t(i + 1));
-        }
-    rs = state(w);
-    lm::RaceCourse c = course;
-    c.grid = rs->grid;
-    auto report = lm::stepRaceSession(c, config, rs->session, tick, samples, requests);
-    if (!report) return;
-    for (const auto& spot : report->race.respawns) {   // back on the track at the last checkpoint
-        const size_t i = size_t(spot.racer - 1);
-        const Entity car = state(w)->racers[i];
-        VehicleDrive* d = driveOf(w, car);
-        const VehicleType* vt = d ? drive.type(d->type) : nullptr;
-        if (!vt) continue;
-        lm::respawnVehicle(vt->def, d->controller, spot.position, spot.yaw);
-        d->deck = -1;
-        host.respawned(i, car, *d);
-    }
-    rs = state(w);
-    if (rs->session.phase == lm::RacePhase::Finished && rs->winnerTeam < 0) {   // the race decides the match
-        const int32_t team = host.raceOver(lm::raceSessionWinner(rs->session));
-        state(w)->winnerTeam = team;
-    }
 }
 
 int64_t VehicleRace::racerOf(const World& w, Entity car) const {

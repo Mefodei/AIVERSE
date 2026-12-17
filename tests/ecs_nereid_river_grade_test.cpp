@@ -6,20 +6,20 @@
 using namespace aiverse;
 namespace nw=aiverse::lib::nereid;
 static void check(bool value,const char* message){if(!value)throw std::runtime_error(message);}
-struct Host final:GameModule {
+struct Host final {
     Entity river{};
-    std::string name()const override{return "graded-river";}
-    void setup(Simulation& sim,const Json&,const Json&)override{
+    std::string name()const{return "graded-river";}
+    void setup(Simulation& sim,const Json&,const Json&){
         nw::registerNereidWaterPersistence(sim);nw::registerNereidGeometryPersistence(sim);nw::registerNereidRiverGradePersistence(sim);
         auto& w=sim.world();river=w.create();nw::WaterBodyComponent b;b.kind=nw::WaterKind::River;b.surfaceY=2_fx;b.bottomY=0_fx;
         nw::WaterGeometryComponent g;g.kind=nw::WaterGeometryKind::RiverSpline;g.points={{0_fx,-100_fx,5_fx},{0_fx,100_fx,5_fx}};
         nw::WaterRiverGradeComponent grade;grade.risePerMetre={0_fx,Real::fromRatio(1745,100000)};
         w.add<nw::WaterBodyComponent>(river,b);w.add<nw::WaterGeometryComponent>(river,g);w.add<nw::WaterRiverGradeComponent>(river,grade);
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation&,Hasher&){}
+    int result(Simulation&){return 0;}
+    bool serializeState(Simulation&,Archive& a){return a.ok();}
 };
 static std::unique_ptr<Simulation> create(){auto s=std::make_unique<Simulation>(SimConfig{42,20,0,true},std::make_unique<Host>());s->setup(Json::object(),Json::object());return s;}
 int main(){

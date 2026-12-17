@@ -11,6 +11,25 @@ namespace aiverse::spatial {
 // presentation query margin. Both use the same support-point convention.
 enum class PlaneBoundary { Exact, Conservative };
 
+template<std::size_t N>
+inline std::array<float,3> planeSupportPoint(const std::array<float,4>& plane,
+                                             const std::array<float,N>& lo,
+                                             const std::array<float,N>& hi) noexcept {
+    static_assert(N>=3);
+    const float qx=plane[0]>=0?hi[0]:lo[0];
+    const float qy=plane[1]>=0?hi[1]:lo[1];
+    const float qz=plane[2]>=0?hi[2]:lo[2];
+    return {qx,qy,qz};
+}
+
+// View compares to its pre-SIMD expression at the boundary, including the
+// caller's multiply-add rounding. A box uses its support point and zero limit.
+// A sphere uses its center and the signed radius in plane units.
+inline bool viewPlaneRejects(const std::array<float,4>& plane,
+                             const std::array<float,3>& point,float limit) noexcept {
+    return plane[0]*point[0]+plane[1]*point[1]+plane[2]*point[2]+plane[3]<limit;
+}
+
 // Strict IEEE evaluation (no FMA contraction): the batch SIMD path in
 // SpatialSimd.h reproduces this expression lane by lane, bit for bit.
 template<PlaneBoundary Boundary,std::size_t N>
@@ -19,13 +38,8 @@ inline bool planeRejectsAabb(const std::array<float,4>& plane,
                             const std::array<float,N>& lo,
                             const std::array<float,N>& hi) noexcept {
     AIVERSE_SIMD_STRICT_FP
-    static_assert(N>=3);
-    const float qx=plane[0]>=0?hi[0]:lo[0];
-    const float qy=plane[1]>=0?hi[1]:lo[1];
-    const float qz=plane[2]>=0?hi[2]:lo[2];
+    const auto [qx,qy,qz]=planeSupportPoint(plane,lo,hi);
     if constexpr(Boundary==PlaneBoundary::Exact) {
-        // Preserve the legacy View expression, including boundary equality
-        // and IEEE comparisons on nonfinite input. No new bounds validation.
         return plane[0]*qx+plane[1]*qy+plane[2]*qz+plane[3]<0.f;
     }else{
         const float x=plane[0]*qx,y=plane[1]*qy,z=plane[2]*qz;

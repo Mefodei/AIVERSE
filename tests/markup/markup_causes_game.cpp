@@ -1,6 +1,7 @@
 // Real GameCore command -> captured event -> Lua handler -> Owner.player.
 #include "apps/client/MatchFiles.h"
 #include "engine/game/GameCore.h"
+#include "engine/game/ScriptInternal.h"
 #include "engine/markup/MarkupRepro.h"
 #include "engine/data/JsonCompose.h"
 #include "tests/AlwaysCheck.h"
@@ -14,7 +15,7 @@ std::unique_ptr<Simulation> match(const Json& rules,const Json& map) {
     auto sim=std::make_unique<Simulation>(SimConfig{17,20,1,true},std::make_unique<game::GameCore>());
     AIVERSE_TEST_CHECK(sim->registerSharedCommandHandler(grant,[](Simulation& s,const Command& c){
         if(!s.world().alive(c.target)||!s.world().has<game::Unit>(c.target))return;
-        static_cast<game::GameCore&>(s.module()).setUnitOwner(s,c.target,2);
+        s.module().as<game::GameCore>().setUnitOwner(s,c.target,2);
     }));
     sim->setup(rules,map);
     return sim;
@@ -30,7 +31,11 @@ int main(int argc,char** argv) {
     names.push(Json::string("trace.lua"));
     scripts.set("trace.lua",Json::string(R"(
         on("captured", function(e)
-          if e.owner == 2 then game.set_owner(e.unit, e.old_owner) end
+          if e.owner == 2 then
+            state.captured = e.owner
+            game.data(e.unit).captured = e.owner
+            game.set_owner(e.unit, e.old_owner)
+          end
         end)
     )"));
     rules.set("scripts",names);rules.set("$scriptSources",scripts);
@@ -43,14 +48,27 @@ int main(int argc,char** argv) {
     AIVERSE_TEST_CHECK(observed->traceField(entity,"Owner","player"));
     Command c;c.type=grant;c.player=1;c.seq=13;c.tick=1;c.target=entity;
     for(auto* s:{observed.get(),control.get()}){s->inject(c);s->step();s->step();}
+    // E4.3a publishes both stores at tick end. Looking at a checksum or
+    // serializing before this assertion could mask a missing flush.
+    const auto* state=observed->world().resourceConst<game::ScriptStore>();
+    const auto* data=observed->world().tryGetConst<game::ScriptData>(entity);
+    const auto* otherState=control->world().resourceConst<game::ScriptStore>();
+    const auto* otherData=control->world().tryGetConst<game::ScriptData>(entity);
+    AIVERSE_TEST_CHECK(state&&data&&otherState&&otherData);
+    const auto globals=state->state,local=data->blob;
+    AIVERSE_TEST_CHECK(game::script::blobHasKey(globals,"captured")&&globals==otherState->state);
+    AIVERSE_TEST_CHECK(game::script::blobHasKey(local,"captured")&&local==otherData->blob);
     AIVERSE_TEST_CHECK(control->checksum()==observed->checksum());
-    const auto& core=static_cast<game::GameCore&>(observed->module());
+    const auto* afterState=observed->world().resourceConst<game::ScriptStore>();
+    const auto* afterData=observed->world().tryGetConst<game::ScriptData>(entity);
+    AIVERSE_TEST_CHECK(afterState&&afterData&&afterState->state==globals&&afterData->blob==local);
+    const auto& core=observed->module().as<game::GameCore>();
     AIVERSE_TEST_CHECK(core.scripts()&&core.scripts()->errorCount()==0);
     using K=ExecutionTrace::Kind;
     const auto& watch=*observed->executionTrace();
     bool found=false;
     for(const auto& change:watch.nodes()) {
-        if(change.kind!=K::Change||change.before.words[0]!=2||change.after.words[0]!=1)continue;
+        if(change.kind!=K::Change||change.before.components[0]!=2||change.after.components[0]!=1)continue;
         const auto* delivery=watch.find(change.parent);
         AIVERSE_TEST_CHECK(delivery&&delivery->kind==K::Delivery);
         const auto* system=watch.find(delivery->context);
@@ -83,5 +101,5 @@ int main(int argc,char** argv) {
     AIVERSE_TEST_CHECK(std::filesystem::remove(dir/"repro.avreplay"));
     AIVERSE_TEST_CHECK(std::filesystem::remove(dir/"repro.json"));
     AIVERSE_TEST_CHECK(std::filesystem::remove(dir));
-    std::cout<<"Owner.player 2 -> 1 via scripts, captured, command 28763 at tick 1. Replay matched.\n";
+    std::cout<<"Owner.player 2 -> 1 via scripts, captured, command 28763 at tick 1. Both Lua stores flushed before checksum. Replay matched.\n";
 }

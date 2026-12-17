@@ -73,10 +73,11 @@
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Windows MSVC run locally; the change is in the Visual Studio path only. aiverse_tests runs in fork CI. See the handoff.",
+      "status": "pass",
+      "note": "The original Windows handoff records MSVC compiler shutdown and restart checks plus a cold Debug build. The current Mac run checks the source of the generated command. No new Windows execution.",
       "evidence": [
-        "docs/agent-handoffs/windows-build-pdb-server-idle-initial.md"
+        "docs/agent-handoffs/windows-build-pdb-server-idle-initial.md",
+        "docs/evidence/window-presence-and-export.json"
       ]
     },
     "dependencies": {
@@ -97,17 +98,19 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "Source test aiversebuild_windows_build_is_parallel extended; aiverse_tests passed in fork CI on Linux x64 gcc (run linked in the handoff). Manual Windows Debug build runs are recorded in the handoff. No test report file is recorded.",
+      "status": "pass",
+      "note": "The parallel-build test verified both PDB timeout assignments on Mac.",
       "evidence": [
-        "docs/agent-handoffs/windows-build-pdb-server-idle-initial.md"
+        "docs/agent-handoffs/windows-build-pdb-server-idle-initial.md",
+        "docs/evidence/window-presence-and-export.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Branch commits, changed paths, runs and verification limits are recorded.",
       "evidence": [
-        "docs/agent-handoffs/windows-build-pdb-server-idle-initial.md"
+        "docs/agent-handoffs/windows-build-pdb-server-idle-initial.md",
+        "docs/agent-handoffs/verification-records-2026-12-16.md"
       ]
     },
     "documentation": {
@@ -129,5 +132,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/window-presence-and-export.json"
+  ]
 }

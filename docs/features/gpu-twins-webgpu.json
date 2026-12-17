@@ -22,7 +22,7 @@
   "checks": {
     "implementation": {
       "status": "pass",
-      "note": "Strict browser verdict and opt-in incremental compute pack extension verified on Chrome Metal.",
+      "note": "Strict browser verdict, incremental compute pack, SIMD-enabled test page and project-specific local Release pack verified with Chrome Metal.",
       "evidence": [
         "tools/webgpu/record_misses.mjs",
         "tools/webgpu/twin_results.mjs",
@@ -78,13 +78,19 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Old pack 16/21. Chrome Metal 21/21 with ab9920de4c audio before and after incremental packaging. Native Vulkan/GLES runs and shipped pack refresh remain open. Chrome WebGPU on Metal verified in the 21-family run including the new LIQUA kernels. Native Vulkan/GLES device checks remain open.",
+      "status": "pass",
+      "note": "At 965387a577, native Mac ARM64 Metal, Chrome WebGPU on Apple Metal (21/21) and Linux ARM64 Mesa 22.3.6 software Vulkan and GLES passed. GI explicitly skips unsupported GLES. Both Linux backends also passed separate LIQUA reruns. Preserved b1ea4dcc49 failures for comparison. No physical mobile run or publication.",
       "evidence": [
         "tests/webgpu/compute_gpu_web.cpp",
         "docs/evidence/webgpu-note-phase.json",
         "docs/evidence/webgpu-pack-extend.json",
-        "docs/evidence/combined-5-browser-retry.json"
+        "docs/evidence/combined-5-browser-retry.json",
+        "docs/evidence/webgpu-twins-50-93b620.json",
+        "docs/evidence/webgpu-skirmish-50-65d3.json",
+        "docs/evidence/webgpu-mesa-50-b1ea.json",
+        "docs/evidence/webgpu-mesa-additional-50-b1ea.json",
+        "docs/evidence/webgpu-fix-metal-chrome-965387.json",
+        "docs/evidence/webgpu-fix-mesa-965387.json"
       ]
     },
     "dependencies": {
@@ -108,7 +114,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Five pack tests, runner regressions, positive and negative Chrome cases and all 21 groups with the corrected audio fixture passed. Mac a161f04800 passed webgpu_pack_extend, webgpu_twin_results. See the combined handoff for scope and historical reports. On 3ea3931a92 the rebuilt browser runner passed all 21 groups on Chrome WebGPU with a local 196-program pack, zero skips and zero misses. The distribution pack remains pending.",
+      "note": "The Release test page failed with JS v128 arguments under size LTO, then neural execution failed with the default stack. The corrected test-only link retained SIMD. Five pack cases, launcher, flags and verdict tests, content exclusion, native pack reader and settings, Metal and 21 Chrome families passed. Repeated the 21 on the staged 270-program pack. Older combined reports remain historical. At 965387a577 repeated Metal, Chrome (276-program pack) and both software Mesa backends after SDF, SHATTER and APIC repairs.",
       "evidence": [
         "docs/evidence/webgpu-twin-checks.json",
         "docs/evidence/webgpu-pack-extend.json",
@@ -116,7 +122,11 @@
         "docs/agent-handoffs/verify-5-stages-dec16.md",
         "docs/evidence/combined-5-verified-dec16.json",
         "docs/evidence/combined-5-browser-verified.json",
-        "docs/evidence/combined-5-audio-webgpu-refresh.json"
+        "docs/evidence/combined-5-audio-webgpu-refresh.json",
+        "docs/evidence/webgpu-twins-50-93b620.json",
+        "docs/evidence/webgpu-skirmish-50-65d3.json",
+        "docs/evidence/webgpu-fix-metal-chrome-965387.json",
+        "docs/evidence/webgpu-fix-mesa-965387.json"
       ]
     },
     "handoff": {
@@ -147,8 +157,9 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/combined-5-verified-dec16.json",
-    "docs/evidence/combined-5-browser-verified.json",
-    "docs/evidence/combined-5-audio-webgpu-refresh.json"
+    "docs/evidence/webgpu-twins-50-93b620.json",
+    "docs/evidence/webgpu-skirmish-50-65d3.json",
+    "docs/evidence/webgpu-fix-metal-chrome-965387.json",
+    "docs/evidence/webgpu-fix-mesa-965387.json"
   ]
 }

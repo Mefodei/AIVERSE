@@ -76,10 +76,10 @@ static void stableOrderAndAcknowledgement() {
             "rollback did not reconstruct pending events");
 }
 
-class FractureHost final : public GameModule {
+class FractureHost final {
 public:
-    std::string name() const override { return "physis-fracture-outbox"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "physis-fracture-outbox"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         pn::InstallOptions options;
         options.climate.width = options.climate.height = 1;
         options.climate.seed = 41;
@@ -113,10 +113,10 @@ public:
         world.add<pn::NatureFractureOutboxComponent>(
             tree, pn::NatureFractureOutboxComponent{});
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& archive) override {
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& archive) {
         return archive.ok();
     }
 };

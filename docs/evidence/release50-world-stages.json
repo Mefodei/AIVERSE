@@ -1,0 +1,11 @@
+{
+  "sha": "8ee04e88e2c3fea7808b8d61e0d096d23eb010c3",
+  "argv": [
+    "python3",
+    "-c",
+    "import subprocess,os,re\nresult=subprocess.run([\"ctest\",\"--test-dir\",os.environ[\"RC_BUILD\"],\"--no-tests=error\",\"-R\",\"^(world_processes_(map_hydration|linked)_test|ecs_world_access_test)$\"],text=True,capture_output=True)\nrows=[r for r in result.stdout.splitlines() if re.search(r\"Test +#[0-9]+: .*Passed\",r)]\nprint(*rows,sep=\"\\n\")\nassert result.returncode==0 and len(rows)==3"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-world-stages.log.txt",
+  "sha256": "9a9f8076894bdeccfa60a0c355b0b40e15f9b5bf5a191f01d64f217e1bb4860f"
+}

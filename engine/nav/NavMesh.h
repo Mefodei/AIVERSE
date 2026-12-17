@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <concepts>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -30,14 +31,12 @@ struct Span {
     uint16_t area = 0;     // area class: rectangles merge only equal areas; Query::areaCost scales travel cost
 };
 
-class Source {
-public:
-    virtual ~Source() = default;
-    // Walkable spans of column (x, z), ascending height. Append to `out` (it arrives empty).
-    virtual void spans(int32_t x, int32_t z, std::vector<Span>& out) const = 0;
-    // Can an agent cross between span i of column (x0, z0) and span j of the orthogonal neighbour (x1, z1)?
-    // Must be symmetric and depend only on the source's own state.
-    virtual bool link(int32_t x0, int32_t z0, uint32_t i, int32_t x1, int32_t z1, uint32_t j) const = 0;
+// Borrow a concrete column source only for build/refresh. Spans are appended in
+// ascending height order. The link test between neighbours must be symmetric.
+template<class T>
+concept Source = requires(const T& source, int32_t x, int32_t z, uint32_t i, std::vector<Span>& out) {
+    { source.spans(x, z, out) } -> std::same_as<void>;
+    { source.link(x, z, i, x, z, i) } -> std::same_as<bool>;
 };
 
 struct Config {
@@ -159,7 +158,7 @@ class Mesh {
 public:
     static constexpr uint32_t kNone = 0xFFFFFFFFu;
 
-    bool build(const Source& src, const Config& cfg, std::string* err = nullptr) {
+    bool build(const Source auto& src, const Config& cfg, std::string* err = nullptr) {
         if (cfg.width <= 0 || cfg.depth <= 0 || cfg.tile <= 0 || cfg.tile > 1024 || cfg.cell <= Real{}) {
             if (err) *err = "navmesh: invalid size, tile or cell";
             return false;
@@ -201,7 +200,7 @@ public:
     const std::optional<RefreshTelemetry>& lastRefreshTelemetry()const noexcept{return lastRefresh_;}
 
     // Rebuilds dirty tiles (spans, rectangles) and the portals of every tile that can see them.
-    bool refresh(const Source& src, std::string* err = nullptr) {
+    bool refresh(const Source auto& src, std::string* err = nullptr) {
         if (!anyDirty_) return true;
         const auto started=telemetryEnabled_?std::chrono::steady_clock::now():std::chrono::steady_clock::time_point{};
         RefreshTelemetry measured;
@@ -758,7 +757,7 @@ private:
     }
     bool mergeable(const Span& a, const Span& b) const { return a.area == b.area && (!cfg_.flat || a.y == b.y); }
 
-    void rebuildTile(const Source& src, Tile& t, std::vector<Span>& tmp) {
+    void rebuildTile(const Source auto& src, Tile& t, std::vector<Span>& tmp) {
         t.colFirst.assign(size_t(t.w) * size_t(t.d) + 1, 0);
         t.spans.clear();
         for (int32_t lz = 0; lz < t.d; ++lz)
@@ -832,7 +831,7 @@ private:
     }
     // The corner between (near, far) and their neighbours one step along (dx, dz): open (no wall touches it), or
     // solid with the side(s) that continue: push +1 = only the far side continues, -1 = only the near side.
-    bool openCorner(const Source& src, int32_t nx, int32_t nz, uint32_t ni, int32_t fx, int32_t fz, uint32_t fi, int32_t dx, int32_t dz, int8_t& push) const {
+    bool openCorner(const Source auto& src, int32_t nx, int32_t nz, uint32_t ni, int32_t fx, int32_t fz, uint32_t fi, int32_t dx, int32_t dz, int8_t& push) const {
         push = 0;
         const ColRef a = column(nx + dx, nz + dz), b = column(fx + dx, fz + dz);
         bool nearOpen = false, farOpen = false;
@@ -847,7 +846,7 @@ private:
         return false;
     }
 
-    void rebuildPortals(const Source& src, uint32_t ti) {
+    void rebuildPortals(const Source auto& src, uint32_t ti) {
         Tile& t = tiles_[ti];
         for (uint32_t ri = 0; ri < t.rects.size(); ++ri) {
             const Rect r = t.rects[ri];

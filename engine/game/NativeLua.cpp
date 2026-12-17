@@ -155,11 +155,11 @@ void pushCommand(lua_State* L, const Command& c) {
 }
 bool truthy(lua_State* L, int idx, bool nilDefault) { return lua_isnil(L, idx) ? nilDefault : lua_toboolean(L, idx) != 0; }
 
-class LuaTwin final : public NativeModule {
+} // namespace
+
+class LuaTwin final {
 public:
-    LuaTwin(std::shared_ptr<NativeModule> base, std::string id) : base_(std::move(base)), id_(std::move(id)) {
-        tickAccess_ = base_->tickAccess();   // the twin implements the same module: held to the same declared access
-    }
+    LuaTwin(std::shared_ptr<NativeModule> base, std::string id) : base_(std::move(base)), id_(std::move(id)) {}
 
     bool load(const std::string& source, std::string* why) {
         auto fail = [&](const std::string& r) { if (why) *why = "lua:" + id_ + ": " + r; return false; };
@@ -251,52 +251,26 @@ public:
     const NativeModule& base() const { return *base_; }
     LuaTwinStatus status() const { return {true, errors_, lastError_}; }
 
-    // ---- delegated to the C++ module: configuration, edit fields, inspection, presentation
-    void setup(GameCore& g, Simulation& s, NativeState& st, const Json& config) const override { base_->setup(g, s, st, config); }
-    void inspectComponents(World& w, Entity e, Json& c, Json& sc) const override { base_->inspectComponents(w, e, c, sc); }
-    bool inspectWriteback(const std::string& c, const std::string& f, const Json& v, const Json& cur, Json& out) const override {
-        return base_->inspectWriteback(c, f, v, cur, out);
-    }
-    void liveEditFields(std::vector<LiveEditDecl>& out) const override { base_->liveEditFields(out); }
-    bool liveEditWrite(GameCore& g, Simulation& s, NativeState& st, Entity e, const std::string& c, const std::string& f,
-                       std::span<const int64_t> v) const override {
-        return base_->liveEditWrite(g, s, st, e, c, f, v);
-    }
-    bool liveEditRead(const Simulation& s, const NativeState& st, Entity e, const std::string& c, const std::string& f,
-                      std::vector<int64_t>& out) const override {
-        return base_->liveEditRead(s, st, e, c, f, out);
-    }
-    bool liveConfigSupported() const override { return base_->liveConfigSupported(); }
-    bool liveConfig(GameCore& g, Simulation& s, NativeState& st, const Json& prev, const Json& next, bool migrate) const override {
-        return base_->liveConfig(g, s, st, prev, next, migrate);
-    }
-    bool adoptState(GameCore& g, Simulation& s, NativeState& st) const override { return base_->adoptState(g, s, st); }
-    uint32_t hooks() const override { return base_->hooks(); }
-    void sceneBodies(GameCore& g, Simulation& s, const NativeState& st, std::vector<Body>& out) const override {
-        base_->sceneBodies(g, s, st, out);
-    }
-    Json viewSnapshot(GameCore& g, Simulation& s, uint8_t viewer) const override { return base_->viewSnapshot(g, s, viewer); }
-
     // ---- logic: the twin's function when defined, otherwise the C++ hook
-    void tick(GameCore& g, Simulation& s, NativeState& st) const override {
+    void tick(GameCore& g, Simulation& s, NativeState& st) const {
         if (!defined(kTick)) return base_->tick(g, s, st);
         Scope c(*this, g, s, &st, false, kTick);
         c.run(1, 0);
     }
-    void command(GameCore& g, Simulation& s, NativeState& st, const Command& cmd) const override {
+    void command(GameCore& g, Simulation& s, NativeState& st, const Command& cmd) const {
         if (!defined(kCommand)) return base_->command(g, s, st, cmd);
         Scope c(*this, g, s, &st, false, kCommand);
         pushCommand(vm_.L, cmd);
         c.run(2, 0);
     }
-    bool scriptCommand(GameCore& g, Simulation& s, NativeState& st, const ScriptCommandDef& def, const Command& cmd) const override {
+    bool scriptCommand(GameCore& g, Simulation& s, NativeState& st, const ScriptCommandDef& def, const Command& cmd) const {
         if (!defined(kScriptCommand)) return base_->scriptCommand(g, s, st, def, cmd);
         Scope c(*this, g, s, &st, false, kScriptCommand);
         lua_pushlstring(vm_.L, def.id.data(), def.id.size());
         pushCommand(vm_.L, cmd);
         return c.run(3, 1) && truthy(vm_.L, -1, false);
     }
-    bool filterCommand(GameCore& g, Simulation& s, NativeState& st, Command& cmd) const override {
+    bool filterCommand(GameCore& g, Simulation& s, NativeState& st, Command& cmd) const {
         if (!defined(kFilterCommand)) return base_->filterCommand(g, s, st, cmd);
         Scope c(*this, g, s, &st, false, kFilterCommand);
         pushCommand(vm_.L, cmd);
@@ -361,26 +335,34 @@ private:
     mutable std::string lastError_;
     mutable std::set<std::string> logged_;
 };
-} // namespace
 
 std::shared_ptr<NativeModule> makeLuaTwin(std::shared_ptr<NativeModule> base, const std::string& id,
                                           const std::string& source, std::string* why) {
     if (!base) { if (why) *why = "lua:" + id + ": no C++ module to shadow"; return nullptr; }
-    if (const auto* twin = dynamic_cast<const LuaTwin*>(base.get())) {
-        (void)twin;
+    if (base->typed()) {
+        if (why) *why = "lua:" + id + ": legacy twins require NativeState, this system owns typed ECS state";
+        return nullptr;
+    }
+    if (base->lua) {
         if (why) *why = "lua:" + id + ": a twin cannot shadow another twin";
         return nullptr;
     }
+    auto module = std::make_shared<NativeModule>(*base);
     auto twin = std::make_shared<LuaTwin>(std::move(base), id);
     if (!twin->load(source, why)) return nullptr;
-    return twin;
+    module->lua = twin;
+    module->tick = [twin](auto&... args) { twin->tick(args...); };
+    module->command = [twin](auto&... args) { twin->command(args...); };
+    module->scriptCommand = [twin](auto&... args) { return twin->scriptCommand(args...); };
+    module->filterCommand = [twin](auto&... args) { return twin->filterCommand(args...); };
+    return module;
 }
 LuaTwinStatus luaTwinStatus(const NativeModule& instance) {
-    if (const auto* t = dynamic_cast<const LuaTwin*>(&instance)) return t->status();
+    if (instance.lua) return instance.lua->status();
     return {};
 }
 const NativeModule& luaTwinBase(const NativeModule& instance) {
-    if (const auto* t = dynamic_cast<const LuaTwin*>(&instance)) return t->base();
+    if (instance.lua) return instance.lua->base();
     return instance;
 }
 } // namespace aiverse::game

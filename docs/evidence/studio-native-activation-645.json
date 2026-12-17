@@ -1,0 +1,11 @@
+{
+  "sha": "bd5b1a29f14461e8b0aa3e2febf45a73eb4d4df6",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eu\nexport HOST=\"$P/final.app\"\npython3 - <<'PY'\nimport os,hashlib\nfrom pathlib import Path\np=Path(os.environ['P'])\nfailed=(p/'activationfail/1.out').read_bytes()\nassert b'Timed out waiting for linked Studio activation' in failed\nprint(\"Earlier failure, no page state recorded\",hashlib.sha256(failed).hexdigest())\nfor name,n in [('start',12),('alternate',18)]:\n    delayed=0\n    elapsed=[]\n    digest=hashlib.sha256()\n    errors=0\n    for i in range(1,n+1):\n        output=(p/name/f'{i}.out').read_bytes()\n        digest.update(output)\n        assert b'PASS linked WebView plugin activation and negotiated APIs' in output\n        delayed+=int(b'(None, None, None)' in output)\n        rows=[line for line in output.splitlines() if line.startswith(b'states ')]\n        assert rows[-1].endswith(b\"('running', 'running', 'running')\")\n        elapsed.append(float(rows[-1].split()[1]))\n        log=(p/name/f'{i}.log').read_bytes().lower()\n        errors+=int(any(word in log for word in [b'error',b'timeout',b'failed',b'exception']))\n    print(name,n,\"activation passes, pending at first poll\",delayed,\"max seconds since polling began\",max(elapsed),\"host logs with error markers\",errors,\"stdout digest\",digest.hexdigest())\nPY\nfor trial in road_race Harbor topdown_arena;do\n echo \"Complete fixture $trial\"\n set -- --studio \"$HOST/Contents/MacOS/AiverseStudioHTML5\" --mcp \"$M\" --log \"$P/activation-$trial.log\"\n if test \"$trial\" != Harbor; then set -- \"$@\" --template \"$R/$trial\";fi\n if test \"$trial\" = topdown_arena;then set -- \"$@\" --play --fx; fi\n python3.12 -B tests/studio_plugins/project_compatibility.py \"$@\" >\"$P/activation-$trial.out\" 2>&1 || { grep -E '^PASS|^Studio activation|^RuntimeError: Timed out' \"$P/activation-$trial.out\"; exit 1; }\n grep -E '^PASS|^Studio activation' \"$P/activation-$trial.out\"\ndone"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-native-activation-645.log.txt",
+  "sha256": "99b41c7d4a17dccac6ec69c19c0601114fe9d7148bbeaf9519f4cb01524ab7f3"
+}

@@ -1,0 +1,11 @@
+{
+  "sha": "e703f363b8dfd6f2a082626980ec3a589ad47db7",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nB=\"$T/hierarchy50\"\nmkdir -p \"$B\"\nexport TMPDIR=\"$B\" CLANG_MODULE_CACHE_PATH=\"$B/cc\" PYTHONDONTWRITEBYTECODE=1\n(cd apps/studio-web; npm run typecheck && npm run test:web && npm run build -- --outDir \"$B/web\") >\"$B/npm-evidence.log\" 2>&1\nawk '/^# tests /{t+=$3}/^# pass /{p+=$3}/^# skipped /{s+=$3}END{print \"TypeScript and Vite OK. Web tests\", t, \"passed\",p,\"skipped\",s; if(t!=p+s||t==0)exit 1}' \"$B/npm-evidence.log\"\npython3.12 -B -m unittest discover -s tools/studio -p 'test_*.py' >\"$B/pystudio.log\" 2>&1\ntail -4 \"$B/pystudio.log\"\npython3.12 -B tools/agents/check_feature.py docs/features/studio-hierarchy-groups-50.json\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-hierarchy-groups-50-web.log.txt",
+  "sha256": "9e2c95ac0c94862620147a61cf65918d702b3744fcc71e91a95ac258174db55d"
+}

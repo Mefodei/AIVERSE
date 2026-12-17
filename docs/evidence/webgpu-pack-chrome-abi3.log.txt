@@ -1,0 +1,14 @@
+webgpu chrome flags: ok
+WebGPU twin result checks passed
+8eeca2dfb07e651e3178ac848e327359f09489d64e14a140320a123c617b2b82  webgpu-orca.wasm
+523781d314dea2bf786e1d63a4aa1ad678c52c73290cfc4ff518ab45d8bae029  shaders.wgslpack
+ok   pack requested
+ok   pack download aborted
+ok   page on WebGL2
+ok   no page errors
+PASS webgpu pack abort on fallback: requests 1, completed 0, aborted 1
+ok   pack requested
+ok   pack download completed
+ok   page on WebGPU
+ok   no page errors
+PASS webgpu pack success path: requests 1, completed 1, aborted 0

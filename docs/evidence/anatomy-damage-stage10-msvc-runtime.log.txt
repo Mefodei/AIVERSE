@@ -1,0 +1,19 @@
+=== root-release-tests ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests: ALL PASSED
+=== root-release-example ===
+[SoF] crawling=1 hidden_zones=2 hash=6953300818127879270
+[FLESH] fractures=1 severed_children=3 fatal=1 hash=7863772845122544070
+[Mech] reattached_slot10=1000 hash=11870731563531158407
+=== root-release-ecs ===
+ecs_cross_genre_anatomy_test: ALL PASSED
+=== standalone-release-tests ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests: ALL PASSED
+=== standalone-portable-mul-tests ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests: ALL PASSED
+=== root-release-demo-stage10-smoke ===
+[render] slow frame: 237.6 ms CPU in render/resolve: shadow.sun 5.5 | main.opaqueMeshes 6.7 | main.gbufferModels 158.7 | main.transparentModels 57.0 | post 8.5
+[render] slow frame: 112.1 ms CPU in render/resolve: main.gbufferModels 111.4
+[anatomy-fps-spas] smoke PASS: enemies=2 hits=8 severCount=2 floorHits=3 persistentPieces=18 texturedChunks=6 bloodPools=24 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1

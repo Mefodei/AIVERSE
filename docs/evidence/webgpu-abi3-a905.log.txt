@@ -1,0 +1,71 @@
+Native revision ABI 3, Emscripten 6.0.13, Release, deterministic, SIMD128 and LTO
+Extended pack: 276 programs, 251 modules, 3063903 bytes
+shaders.wgslpack 523781d314dea2bf786e1d63a4aa1ad678c52c73290cfc4ff518ab45d8bae029
+compute-gpu-web.wasm d5a8901dcacab16b9a0e80f8146484f96855b540bc4f6f967946e36afab7bf22
+compute_twin_catalog: OK, 249 algorithms (62 bit-exact, 59 tolerance/conservative, 128 exempt), 40 support headers
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 1.345s
+
+OK
+webgpu record_pack python: ok
+webgpu chrome flags: ok
+WebGPU twin result checks passed
+misses this run: 0, new pairs written: 0
+TWINS device: WebGPU apple metal-3
+TWIN noise PASS 1102 ms
+TWIN grid-fields PASS 1263 ms
+TWIN bc PASS 753 ms
+TWIN gen PASS 381 ms
+TWIN bake-sdf PASS 1821 ms
+TWIN vision PASS 103 ms
+TWIN caves PASS 7163 ms
+TWIN modeling-sdf PASS 5288 ms
+TWIN modeling-bake PASS 820 ms
+TWIN terrain-brush PASS 400 ms
+TWIN modeling-image PASS 158 ms
+TWIN fx-evolution PASS 605 ms
+TWIN video-color PASS 1202 ms
+TWIN speech PASS 374 ms
+TWIN audio-notes PASS 2460 ms
+TWIN audio-notes   audio note render: worst max err 0.000357, worst PSNR 108.7 dB (bound 2e-3, 70 dB)
+TWIN neural PASS 773 ms
+TWIN destruction PASS 1152 ms
+TWIN voice-denoise PASS 148 ms
+TWIN liqua PASS 5443 ms
+TWIN liqua   D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+TWIN liqua   FLIP 12 steps, 288 particles, bit-exact, max error 0
+TWIN liqua   APIC 12 steps, 288 particles, bit-exact, max error 0
+TWIN gi PASS 165 ms
+TWIN orca PASS 48 ms
+TWIN orca   NAV GPU ORCA parity PASS (2616 agents, 304 infeasible -> lp3; fixed-point velocities bit-identical)
+TWINS 21/21 passed, 0 skipped
+8eeca2dfb07e651e3178ac848e327359f09489d64e14a140320a123c617b2b82  webgpu-orca.wasm
+523781d314dea2bf786e1d63a4aa1ad678c52c73290cfc4ff518ab45d8bae029  shaders.wgslpack
+ORCA every=3 gaps=0
+[gfx] WebGPU: WGSL pack 104 programs, 172 compute, 251 modules
+misses this run: 0, new pairs written: 0
+settled: webgpu
+    [gfx] WebGPU: WGSL pack 104 programs, 172 compute, 251 modules
+    [gfx] WebGPU apple metal-3 (surface bgra8unorm, bc=1 etc2=1 astc=1 timestamps=1, present direct)
+    [orca-web] OK pipelined ORCA on WebGPU: 240 ticks, 238 batches, 238 submitted, 237 applied from the GPU, 0 solved on the CPU, first difference -1, checksums
+[orca-web] OK pipelined ORCA on WebGPU: 240 ticks, 238 batches, 238 submitted, 237 applied from the GPU, 0 solved on the CPU, first difference -1, checksums
+ORCA every=3 gaps=1
+[gfx] WebGPU: WGSL pack 104 programs, 172 compute, 251 modules
+misses this run: 0, new pairs written: 0
+settled: webgpu
+    [gfx] WebGPU: WGSL pack 104 programs, 172 compute, 251 modules
+    [gfx] WebGPU apple metal-3 (surface bgra8unorm, bc=1 etc2=1 astc=1 timestamps=1, present direct)
+    [orca-web] OK pipelined ORCA on WebGPU: 240 ticks, 238 batches, 190 submitted, 189 applied from the GPU, 48 solved on the CPU, first difference -1 (gaps), checksums
+[orca-web] OK pipelined ORCA on WebGPU: 240 ticks, 238 batches, 190 submitted, 189 applied from the GPU, 48 solved on the CPU, first difference -1 (gaps), checksums
+ok   pack requested
+ok   pack download aborted
+ok   page on WebGL2
+ok   no page errors
+PASS webgpu pack abort on fallback: requests 1, completed 0, aborted 1
+Scratch pack success probe with project Chrome Metal flags, original assertions
+ok   pack requested
+ok   pack download completed
+ok   page on WebGPU
+ok   no page errors
+PASS webgpu pack success path: requests 1, completed 1, aborted 0

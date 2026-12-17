@@ -1,0 +1,12 @@
+{
+  "sha": "4191498559d678e80d99510ec64b5ed5297c657c",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "import os,re,sys,subprocess\njobs=['tools/agents/check_contracts.py','tools/skills/catalog.py check','tools/skills/audit.py --strict','tools/numeric/check_numeric_mode.py','tools/genre/check_engine_genre_free.py','tools/ecs/check_ecs.py','tests/feature_gate_test.py','tests/native_project_build.py','-m unittest discover -s tools/studio -p test_*.py','tests/site_web_demos.py','tools/site/build.py check']\nfail=[]\nfor job in jobs:\n p=subprocess.run([sys.executable,'-B',*job.split()],capture_output=True,text=True)\n out=p.stdout+'\\n'+p.stderr\n counts=re.findall(r'Ran \\d+ tests? in [0-9.]+s|OK \\(skipped=\\d+\\)|[0-9]+ entries, [0-9]+ errors|\\d+ known debt hit\\(s\\) in \\d+ files',out)\n print(job,'exit',p.returncode,*counts,flush=True)\n if p.returncode:fail.append(job)\nassert not fail,fail"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-guard-suites.log.txt",
+  "sha256": "e5ff1108387630ff596d98a5e020e8c25d05214fae7332305d96ea3f85ba42a5"
+}

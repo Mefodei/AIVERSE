@@ -1,0 +1,12 @@
+{
+  "sha": "30b53cc9e98746cbc773c02cadef52775c005ea4",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "import os,re,sys,subprocess\nfrom pathlib import Path\nbuild=Path(os.environ['RC_BUILD'])\ndef run(args,expect=None):\n p=subprocess.run(args,capture_output=True,text=True)\n out=p.stdout+'\\n'+p.stderr\n assert not p.returncode and (not expect or expect in out),Path(args[0]).name\n return out\nfor name in 'lockstep replay_v3 desync net_room_match_with_rollback net_matchmaking_lockstep_reconnect net_server_verdict snapshot net_clock_rate_messages_are_optional'.split():\n s=run([build/'aiverse_net_tests',name])\n m=re.search(r'(\\d+) checks, 0 failed',s)\n assert m and int(m[1]) and '[ OK ]' in s,name\n print(name,m[0])\nrun([build/'aiverse_ecs_cow_rollback_session_test'])\nprint('COW rollback passed')\nfor arg in ['tools/numeric/check_numeric_mode.py','tools/genre/check_engine_genre_free.py','tools/skills/catalog.py check','tools/skills/audit.py --strict','tools/agents/check_contracts.py','tools/site/build.py check']:\n run([sys.executable,'-B',*arg.split()])\n print('PASS',arg)\nbad=subprocess.run([build/'aiverse_headless','--replay','/dev/null'],capture_output=True,text=True)\nassert 'replay:' in bad.stdout+bad.stderr\nprint('Empty replay rejected' if bad.returncode else 'Replay diagnostic emitted')\nrun([sys.executable,'-B','tests/lockstep_mcp.py',build/'aiversemcp','.',build/'aiverse_headless'])\nrun([sys.executable,'-B','tools/mcp/audit_registry.py',build/'aiversemcp','--engine','.'],'PASS tools/list')\nprint('Lockstep MCP and workspace tool registry passed')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-lockstep-verified.log.txt",
+  "sha256": "73c155d0f426c6c0d15a348f59d281ba640f368a4664758345b50093cddddb68"
+}

@@ -1,0 +1,32 @@
+Earlier failure, no page state recorded d364f69fe39f6a0cf5d30c5f8ee53febf75ad55ea9e2a18e243c44cd1d58cdcd
+start 12 activation passes, pending at first poll 6 max seconds since polling began 0.383 host logs with error markers 0 stdout digest bdda69e2191291e044423d8abecea75ffb2e1a8225947b6762cf9aa72c0580d5
+alternate 18 activation passes, pending at first poll 5 max seconds since polling began 0.397 host logs with error markers 0 stdout digest f44714ae1ed19d4055bacc8d2aded0bd2798f0504dae33373beeb779fc9ab782
+Complete fixture road_race
+PASS offline Plugin Manager catalog and signing over MCP
+Studio activation legacy=awaiting-page reviewer=awaiting-page sandbox=awaiting-page
+Studio activation legacy=running reviewer=running sandbox=running
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Complete fixture Harbor
+PASS offline Plugin Manager catalog and signing over MCP
+Studio activation legacy=awaiting-page reviewer=awaiting-page sandbox=awaiting-page
+Studio activation legacy=running reviewer=running sandbox=running
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Complete fixture topdown_arena
+PASS offline Plugin Manager catalog and signing over MCP
+Studio activation legacy=awaiting-page reviewer=awaiting-page sandbox=awaiting-page
+Studio activation legacy=running reviewer=running sandbox=running
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS SpectraFX GPU capture Metal GPU 187 256 4119
+PASS paused Game tick 13 -> 14
+PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop

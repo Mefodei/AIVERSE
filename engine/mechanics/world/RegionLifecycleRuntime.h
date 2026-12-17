@@ -74,9 +74,12 @@ inline void io(Archive& archive,RegionActivationQueue& queue) {
 class RegionReferenceAdmission {
     using Members=std::set<uint64_t>;
     std::vector<std::function<bool(const World&,const Members&)>> checks_;
+    SystemAccess access_;
 public:
+    const SystemAccess& access() const { return access_; }
     template<class Component,class Visit>
     void addComponent(Visit visit) {
+        access_.read<Component>();
         checks_.emplace_back([visit=std::move(visit)](const World& world,const Members& group) {
             bool closed=true;
             world.eachExistingConst<Component>([&](Entity owner,const Component& component) {
@@ -111,6 +114,7 @@ public:
         Admission mayPark;
         Admission mayWake;
         RegionReferenceAdmission references{};
+        SystemAccess admissionAccess{}; // additional reads in mayPark / mayWake
     };
 
 private:
@@ -178,7 +182,9 @@ public:
                         uint32_t maxTransitionsPerTick=2) {
         installResources(sim,controller,maxTransitionsPerTick);
         auto policy=std::make_shared<const RegionDormancyController>(std::move(controller));
-        sim.addSystem("world.regionLifecycle",
+        auto access=policy->lifecycleAccess();
+        access.writeResource<RegionActivationQueue>();
+        sim.addSystem(std::move(access),
             [policy,maxTransitionsPerTick](Simulation& current){
                 RegionLifecycleRuntime::step(current,*policy,maxTransitionsPerTick);
             });
@@ -197,7 +203,9 @@ public:
         auto policy=std::make_shared<const RegionDormancyController>(std::move(controller));
         auto guards=std::make_shared<const GuardedPolicy>(std::move(guarded));
         installResources(sim,*policy,maxTransitionsPerTick);
-        sim.addSystem("world.regionLifecycle",
+        auto access=policy->lifecycleAccess();
+        access.writeResource<RegionActivationQueue>().include(guards->references.access()).include(guards->admissionAccess);
+        sim.addSystem(std::move(access),
             [policy,guards,maxTransitionsPerTick](Simulation& current){
                 RegionLifecycleRuntime::stepGuarded(current,*policy,*guards,maxTransitionsPerTick);
             });

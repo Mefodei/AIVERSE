@@ -1,0 +1,11 @@
+{
+  "sha": "eeff66fedca2fd179990a94db143e2b19449a345",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\ncmp apps/studio-web/src/styles.css \"$X/src/styles.css\"\ncmp apps/studio-web/tests/windowScroll.mjs \"$X/tests/windowScroll.mjs\"\npython3 -m unittest discover -s tools/studio -p 'test_*.py' >\"$S/pyfinal.log\" 2>&1\ntail -3 \"$S/pyfinal.log\"\ncd \"$X\"\nfor name in typecheck build test:web; do\n npm run \"$name\" >\"$S/$name-final.log\" 2>&1\n echo \"PASS $name\"\ndone\nawk '/^# pass /{s+=$3}END{print s,\"passing web tests\"}' \"$S/test:web-final.log\"\nnode tests/windowScroll.mjs\n\"$S/checkwk\" \"$X/dist/index.html\" 2>\"$S/wkfinal.log\" | tee \"$S/wkfinal.txt\"\ngrep -Fx '[600, 400, 600, 400, 0, 400, 400, 50]' \"$S/wkfinal.txt\" >/dev/null\ngrep -Fx '[960, 620, 960, 620, 0, 620, 620, 50]' \"$S/wkfinal.txt\" >/dev/null\ngrep -Fx '[1440, 900, 1440, 900, 0, 900, 900, 0]' \"$S/wkfinal.txt\" >/dev/null"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-scroll-645.log.txt",
+  "sha256": "3331642766c81745719eb638325a6838657ee4cad534a204251ee78a412ff347"
+}

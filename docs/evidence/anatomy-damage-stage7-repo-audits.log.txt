@@ -1,0 +1,14 @@
+=== libraries-catalog ===
+Validated 164 catalog entries
+=== skills-catalog ===
+Validated 315 skills and isolated library mappings
+=== skills-catalog-test ===
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+=== skills-strict-audit ===
+0 error(s), 0 warning(s)
+=== layers-check ===
+layer edges by debt id: {}
+layers: OK
+=== readme-check ===
+9 README files checked, 0 problem(s)

@@ -1,0 +1,50 @@
+PASS Agent Bridge MCP: five MARKUP tools, synthetic roundtrip, session isolation and role refusal
+MARKUP session checks passed
+PASS markup_session
+MARKUP UI coverage: bounds, alpha and reactive snapshot checks passed
+PASS markup_ui_coverage
+MARKUP UI alpha: 18 checks passed
+PASS markup_alpha_stats
+MARKUP reactive statistics: 14 checks passed
+PASS markup_reactive_stats
+MARKUP post execution: 20 checks passed
+PASS markup_post_execution
+MARKUP agent journal: 164 checks passed
+PASS markup_agent_journal
+MARKUP fresh recheck: 65 checks passed
+PASS markup_fresh_recheck
+MARKUP shortcuts: 39 checks passed
+PASS markup_shortcut_input
+MARKUP drawing input: 101 checks passed
+PASS markup_drawing_input
+MARKUP view: 11 checks passed
+PASS markup_view
+MARKUP agent review: 24 checks passed
+PASS markup_agent_review
+MARKUP history: 40 checks passed
+PASS markup_history
+MARKUP frame delivery: 16 checks passed
+PASS markup_frame_delivery
+MARKUP native identity: 17 checks passed
+PASS markup_native_identity
+MARKUP reviewed draft: 42 checks passed
+PASS markup_reviewed_draft
+Studio Object authority: 23 checks passed
+PASS markup_object_authority
+MARKUP Object outcome: 15 checks passed
+PASS markup_object_outcome
+MARKUP Object transaction: 79 checks passed
+PASS markup_object_transaction
+MARKUP refresh: 31 checks passed
+PASS markup_refresh
+Scene MARKUP capture: 42 checks passed
+PASS markup_scene_capture
+markup_edits: all checks passed
+PASS markup_edits
+markup_redact: all checks passed
+PASS markup_redact
+markup_perf: clip diagnostics and render aggregation checks passed
+PASS markup_perf
+markup_clip: all checks passed
+PASS markup_clip
+PASS 24 standalone C++ cases

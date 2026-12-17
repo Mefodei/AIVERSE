@@ -619,7 +619,7 @@ void GameView::drawPlanets(Renderer3D& r, const GameScene& s, double time, const
             lo.facing = {dot(o.facing, east), 0, dot(o.facing, south)};
             const float3 t = o.target - o.pos;
             lo.target = lo.pos + float3{dot(t, east), dot(t, up), dot(t, south)};
-            planetLast_[key] = {body, g, lift};
+            appearanceHistory_.put(key, AppearanceHistory::PlanetPlace{body, g, lift});
         } else { // transit: the frame above has east = travel direction
             lo.pos = o.pos; lo.facing = {1, 0, 0}; lo.hasTarget = false;
         }
@@ -640,24 +640,24 @@ void GameView::drawPlanets(Renderer3D& r, const GameScene& s, double time, const
     drawTracers(r, dt);
     // corpses: last known placement, fading out
     for (auto it = anims_.begin(); it != anims_.end();) {
-        EntityAnim& st = it->second;
+        EntityAnim& st = anims_.at(it->second);
         if (st.seen == frame_ && !st.dead) { ++it; continue; }
         if ((!st.dead || !st.initialized) && !fxCorpse(it->first, st)) {
-            if (st.seen + 2 < frame_) { planetLast_.erase(it->first); it = anims_.erase(it); } else ++it;
+            if (st.seen + 2 < frame_) { appearanceHistory_.forgetPlace(it->first); it = anims_.erase(it); } else ++it;
             continue;
         }
         float adt = dt;
         st.deathAge = corpseAge(it->first, st.deathAge, dt, adt);
-        if (st.type >= looks_.size() || st.deathAge > looks_[st.type].corpse) { planetLast_.erase(it->first); it = anims_.erase(it); continue; }
+        if (st.type >= looks_.size() || st.deathAge > looks_[st.type].corpse) { appearanceHistory_.forgetPlace(it->first); it = anims_.erase(it); continue; }
         const TypeLook& L = looks_[st.type];
-        auto pl = planetLast_.find(it->first);
-        if (st.seen != frame_ && st.last.visible && pl != planetLast_.end() && planets_->surface(pl->second.body)) {
+        const auto* pl = appearanceHistory_.find<AppearanceHistory::PlanetPlace>(it->first);
+        if (st.seen != frame_ && st.last.visible && pl && planets_->surface(pl->body)) {
             SceneObject o = st.last;
             o.selected = o.hovered = false;
-            const float3 up = normalize(pl->second.ground);
+            const float3 up = normalize(pl->ground);
             float3 east, south;
-            tangentFrame(pl->second.body, up, east, south);
-            const mat4 place = frameAt(pl->second.body, pl->second.ground + up * pl->second.lift, up, east, south);
+            tangentFrame(pl->body, up, east, south);
+            const mat4 place = frameAt(pl->body, pl->ground + up * pl->lift, up, east, south);
             const float3 pv = place.transformPoint({0, 0, 0});
             animate(st, o, adt, nullptr, &pv);
             drawObject(r, st, o, 0, L.dissolveDeath ? 1.0f : L.corpseAlpha(st.deathAge), nullptr, &place);

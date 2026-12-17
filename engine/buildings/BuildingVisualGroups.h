@@ -2,7 +2,7 @@
 // Shared CPU ownership map for runtime render groups and GLB serialization.
 // Atlas remapping is supported only for a mesh with identical part/triangle
 // order (the existing BuildingTextureAtlas preserves this contract).
-#include "engine/systems/BuildingStructure.h"
+#include "engine/toolkit/BuildingStructure.h"
 #include <map>
 #include <stdexcept>
 #include <vector>

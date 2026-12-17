@@ -73,7 +73,7 @@ void parseTrafficGangs(const Json& j, TrafficRules& r, const std::vector<std::st
 }
 
 // The gang is over: its people are where `state` says (home, jail, the hospital).
-void trGangEnd(Simulation& sim, GameHost& m, TrafficStore& st, uint8_t state, bool paid) {
+void trGangEnd(Simulation& sim, GameCore& m, TrafficStore& st, uint8_t state, bool paid) {
     TrafficData& T = trafficDataOf(sim.world());
     World& w = sim.world();
     TrafficGang& g = st.gang;
@@ -100,7 +100,7 @@ void trGangEnd(Simulation& sim, GameHost& m, TrafficStore& st, uint8_t state, bo
     g = TrafficGang{};
 }
 
-void trGangs(Simulation& sim, GameHost& m, TrafficStore& st, const std::vector<Vec2>& foci) {
+void trGangs(Simulation& sim, GameCore& m, TrafficStore& st, const std::vector<Vec2>& foci) {
     TrafficData& T = trafficDataOf(sim.world());
     const TrafficGangRules& gr = T.rules.gangs;
     if (!gr.on || st.citizens.empty() || T.gangTargets.empty()) return;

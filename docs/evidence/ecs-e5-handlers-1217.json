@@ -1,0 +1,11 @@
+{
+  "sha": "a82c971fbfef393489c58b50ba41b76569da3b16",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nflags=(-std=c++20 -arch arm64 -I. -Ilibraries/include -Ithird_party/lua -Ithird_party/box3d/include -Ithird_party/rmlui/Include -DRMLUI_STATIC_LIB '-DAIVERSE_TEMPLATES_DIR=\"templates\"' -Wall -Wextra -Werror -fno-fast-math)\nflags+=(-Itests '-DAIVERSE_SOURCE_DIR=\".\"')\ncat >\"$D/triggers.cpp\" <<'CPP'\n#define AIVERSE_TEST_PART 0\n#include \"tests/UnitTests.h\"\n#include \"engine/game/GameState.h\"\nint g_failed=0,g_checks=0;\nTestList& testRegistry(int p){static TestList l[kTestParts];return l[p];}\n#include \"tests/game/trigger_runtime.inc\"\nint main(){for(auto& t :testRegistry(0)){printf(\"%s\\n\",t.first);t.second();} printf(\"%d checks, %d failed\\n\",g_checks,g_failed);return g_failed || testRegistry(0).size()!=2;}\nCPP\nfor mode in 0 1;do\necho \"AIVERSE_NUMERIC_FLOAT=$mode\"\nclang++ \"${flags[@]}\" -DAIVERSE_NUMERIC_FLOAT=$mode -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -Wl,-dead_strip \"$D/triggers.cpp\" -o \"$D/triggers\"\n\"$D/triggers\"\ndone\nclang++ \"${flags[@]}\" -fsyntax-only tests/tests_world.cpp\n\nfor i in engine/game/{ScriptStd,ScriptApi,GameCore,Save,Triggers}.cpp;do echo \"Syntax $i\";clang++ \"${flags[@]}\" -fsyntax-only \"$i\";done\nfor i in engine/game/{ScriptStd,ScriptApi,GameCore,Save,Triggers}.cpp;do echo \"wasm32 syntax: $i\"; \"$SDK/upstream/emscripten/em++\" -std=c++20 \"${flags[@]:3}\" -fexceptions -fsyntax-only \"$i\";done\npython3.12 -B tests/game/script_queries.py\npython3.12 -B tools/ecs/check_ecs.py --report"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e5-handlers-1217.log.txt",
+  "sha256": "667583c347a5775ffe22e14b013faa4ad7aac83cfa48b0088c6a6146d9287c77"
+}

@@ -232,24 +232,26 @@ Real GameCore::modesLevelStat(Simulation& sim, uint8_t player, uint16_t type, St
 
 // ================================================================= tick
 
-void GameCore::sysModes(Simulation& sim) {
+void sysModes(Simulation& sim) {
+    GameCore& core = hostOf(sim);
     World& w = sim.world();
-    GameState& gs = state(sim);
+    const Rules& rules = *gameRules(w);
+    GameState& gs = *w.resource<GameState>();
     ModesState& ms = gs.modes;
-    const ModesRules& M = *modes_;
+    const ModesRules& M = modesRules(w);
     const Real dt = sim.dt();
     const size_t np = sideEconomySlots(w);
     ms.realTime += dt / fxMax(ms.speed, Real::fromRatio(1, 100));   // one tick lasts 1 / speed real ticks
     const Real T = ms.realTime;
 
-    auto teamOfSlot = [&](uint8_t p) { return int(teamOf(sim, p)); };
+    auto teamOfSlot = [&](uint8_t p) { return int(matchTeam(sim, p)); };
     auto isPoint = [&](Entity e) {
         const Unit& u = w.get<Unit>(e);
         if (u.hp <= Real{}) return false;
-        return M.garrisonPoints ? w.has<Garrison>(e) : (rules_->types[u.type].structure && rules_->types[u.type].countsForVictory);
+        return M.garrisonPoints ? w.has<Garrison>(e) : (rules.types[u.type].structure && rules.types[u.type].countsForVictory);
     };
     auto inZone = [&](uint8_t owner, Vec3 pos) {   // a point outside its owner's zone / screen does not count
-        if (!M.zones) return onScreen(sim, pos);   // multiscreen / map scroller (Routes.cpp)
+        if (!M.zones) return core.onScreen(sim, pos);   // multiscreen / map scroller (Routes.cpp)
         if (owner >= sideCount<SideMatch>(w) || !sideOf<SideMatch>(w, owner).zone.on) return true;
         return inRect(sideOf<SideMatch>(w, owner).zone.rect, pos);
     };
@@ -262,7 +264,7 @@ void GameCore::sysModes(Simulation& sim) {
     auto defeatTeam = [&](int team) {
         for (auto& p : sim.players())
             if (int(p.team) == team && !isWavePlayer(gs, p.slot)) {
-                if (!defeatAllowed(sim, p.slot)) continue;   // game code may keep a side in the match (DefeatGuard)
+                if (!core.defeatAllowed(sim, p.slot)) continue;   // game code may keep a side in the match (DefeatGuard)
                 if (p.slot < sideCount<SideMatch>(w) && sideOf<SideMatch>(w, p.slot).outcome == 0) sideOf<SideMatch>(w, p.slot).outcome = 2;
                 if (!p.alive) continue;
                 p.alive = false;
@@ -344,7 +346,7 @@ void GameCore::sysModes(Simulation& sim) {
             const Vec3 pos = w.get<Transform>(e).pos;
             sim.emit({kEvCaptured, 0, e, kNullEntity, old, pos});
             sim.emit({kEvModePhase, old, e, kNullEntity, kModeZoneLost, pos});
-            if (M.zoneNeutralType != 0xFFFF) changeUnitType(*this, sim, e, M.zoneNeutralType);
+            if (M.zoneNeutralType != 0xFFFF) changeUnitType(core, sim, e, M.zoneNeutralType);
         }
     }
 
@@ -353,7 +355,7 @@ void GameCore::sysModes(Simulation& sim) {
         int best = -1;
         for (size_t r = 0; r < M.timedRules.size(); ++r) {
             const TimedRule& tr = M.timedRules[r];
-            if (tr.levelRes >= 0) { best = -1; for (size_t p = 1; p < np; ++p) best = std::max(best, modeLevel(sim, uint8_t(p), tr.levelRes)); }
+            if (tr.levelRes >= 0) { best = -1; for (size_t p = 1; p < np; ++p) best = std::max(best, core.modeLevel(sim, uint8_t(p), tr.levelRes)); }
             for (size_t p = 1; p < np; ++p) {
                 const auto* pi = sim.player(uint8_t(p));
                 bool valid = pi && pi->alive;
@@ -365,7 +367,7 @@ void GameCore::sysModes(Simulation& sim) {
                             int64_t v = sideCount<SideMatch>(w) == 0 ? 0 : sideOf<SideMatch>(w, p).stats[kMsAbilities];
                             if (v <= 0 || v % s.everyAbilities != 0) { ok = false; decided = true; }
                         }
-                        if (!decided && s.levelBehind && s.behind != best - modeLevel(sim, uint8_t(p), tr.levelRes)) { ok = false; decided = true; }
+                        if (!decided && s.levelBehind && s.behind != best - core.modeLevel(sim, uint8_t(p), tr.levelRes)) { ok = false; decided = true; }
                         if (!decided && s.checkTime) {
                             if (s.inverse) { if (T < s.from || T > s.to) { ok = false; decided = true; } }
                             else if (T >= s.from && T <= s.to) { ok = true; decided = true; }
@@ -379,7 +381,7 @@ void GameCore::sysModes(Simulation& sim) {
                 if (valid && !on) {
                     on = 1;
                     EffectCtx ctx; ctx.owner = 0;
-                    addPlayerStatus(sim, uint8_t(p), tr.status, Real{}, ctx);
+                    core.addPlayerStatus(sim, uint8_t(p), tr.status, Real{}, ctx);
                 } else if (!valid && on) {
                     on = 0;
                     for (auto& in : sideEconomy(w, p).statuses)
@@ -392,11 +394,11 @@ void GameCore::sysModes(Simulation& sim) {
     // ---- resource levels: decay after a quiet period (Player.UpdateMorale / SubtractMoralePoints(checkTime))
     for (size_t l = 0; l < M.levels.size(); ++l) {
         const ResourceLevels& rl = M.levels[l];
-        const Real floor = rules_->resources[size_t(rl.res)].min;
+        const Real floor = rules.resources[size_t(rl.res)].min;
         for (size_t p = 1; p < np; ++p) {
             Real& stock = sideEconomy(w, p).stock[size_t(rl.res)];
             if (stock > sideOf<SideMatch>(w, p).lastStock[l]) sideOf<SideMatch>(w, p).lastGain[l] = sim.tick();
-            const int lv = modeLevel(sim, uint8_t(p), int16_t(l));
+            const int lv = core.modeLevel(sim, uint8_t(p), int16_t(l));
             if (lv >= 0) {
                 const LevelDef& d = rl.levels[size_t(lv)];
                 if (d.decayEvery > Real{}) {
@@ -408,7 +410,7 @@ void GameCore::sysModes(Simulation& sim) {
                     }
                 }
             }
-            const int now = modeLevel(sim, uint8_t(p), int16_t(l));
+            const int now = core.modeLevel(sim, uint8_t(p), int16_t(l));
             if (sideCount<SideMatch>(w) != 0 && now != sideOf<SideMatch>(w, p).level[l]) {
                 sideOf<SideMatch>(w, p).stats[now > sideOf<SideMatch>(w, p).level[l] ? kMsLevelUps : kMsLevelDowns] += std::abs(now - sideOf<SideMatch>(w, p).level[l]);
                 sideOf<SideMatch>(w, p).stats[kMsMaxLevel] = std::max<int64_t>(sideOf<SideMatch>(w, p).stats[kMsMaxLevel], now);
@@ -514,7 +516,7 @@ void GameCore::sysModes(Simulation& sim) {
         if (ms.sdPhase == 1 && T >= start) {
             ms.sdPhase = 2; ms.sdSpeed = kOne;
             if (M.sdStatus >= 0)
-                for (size_t p = 1; p < np; ++p) { EffectCtx ctx; ctx.owner = 0; addPlayerStatus(sim, uint8_t(p), M.sdStatus, Real{}, ctx); }
+                for (size_t p = 1; p < np; ++p) { EffectCtx ctx; ctx.owner = 0; core.addPlayerStatus(sim, uint8_t(p), M.sdStatus, Real{}, ctx); }
             sim.emit({kEvModePhase, 0, kNullEntity, kNullEntity, kModeSdStart, {}});
         }
         if (ms.sdPhase == 2 && M.sdEnd > Real{}) {
@@ -576,9 +578,11 @@ void GameCore::sysModes(Simulation& sim) {
 
 // ================================================================= match statistics
 
-void GameCore::sysMatchStats(Simulation& sim) {
+void sysMatchStats(Simulation& sim, bool pointStats) {
     World& w = sim.world();
-    GameState& gs = state(sim);
+    GameState& gs = *w.resource<GameState>();
+    const Rules& rules = *gameRules(w);
+    const ModesRules& modes = modesRules(w);
     ModesState& ms = gs.modes;
     if (sideCount<SideMatch>(w) == 0) return;
     const size_t np = sideCount<SideMatch>(w);
@@ -586,11 +590,11 @@ void GameCore::sysMatchStats(Simulation& sim) {
     for (const SimEvent& ev : sim.events()) {
         switch (ev.type) {
         case kEvDied: {
-            if (ev.value < 0 || size_t(ev.value) >= rules_->types.size() || rules_->types[size_t(ev.value)].structure) break;
+            if (ev.value < 0 || size_t(ev.value) >= rules.types.size() || rules.types[size_t(ev.value)].structure) break;
             if (ok(ev.player)) ++sideOf<SideMatch>(w, ev.player).stats[kMsLost];
             if (w.alive(ev.b))
                 if (auto* o = w.tryGet<Owner>(ev.b); o && ok(o->player) && o->player != ev.player) ++sideOf<SideMatch>(w, o->player).stats[kMsKills];
-            if (aiKind_ && aiKind_->pointStats && w.alive(ev.b) && w.has<Garrison>(ev.b)) {   // a tower's kills (controllers with pointStats)
+            if (pointStats && w.alive(ev.b) && w.has<Garrison>(ev.b)) {   // a tower's kills (controllers with pointStats)
                 if (auto* ps = w.tryGet<ModePointStats>(ev.b)) ++ps->kills;
                 else w.add<ModePointStats>(ev.b, ModePointStats{0, 1});
             }
@@ -616,17 +620,17 @@ void GameCore::sysMatchStats(Simulation& sim) {
     std::vector<int64_t> units(np, 0), points(np, 0);
     w.each<Unit, Owner>([&](Entity e, Unit& u, Owner& o) {
         if (!ok(o.player) || u.hp <= Real{}) return;
-        const UnitType& t = rules_->types[u.type];
+        const UnitType& t = rules.types[u.type];
         if (!t.structure) { if (!(u.flags & kUnitOffMap)) ++units[o.player]; return; }
-        if (modes_->garrisonPoints ? w.has<Garrison>(e) : t.countsForVictory) ++points[o.player];
+        if (modes.garrisonPoints ? w.has<Garrison>(e) : t.countsForVictory) ++points[o.player];
     });
     for (size_t p = 1; p < np; ++p) {
         auto& s = sideOf<SideMatch>(w, p).stats;
         s[kMsMaxUnits] = std::max(s[kMsMaxUnits], units[p]);
         s[kMsPoints] = points[p];
         s[kMsMaxPoints] = std::max(s[kMsMaxPoints], points[p]);
-        const size_t t = size_t(teamOf(sim, uint8_t(p)));
-        if (modes_->koh && t < ms.kohScore.size()) s[kMsModeScore] = q16(ms.kohScore[t]);
+        const size_t t = size_t(matchTeam(sim, uint8_t(p)));
+        if (modes.koh && t < ms.kohScore.size()) s[kMsModeScore] = q16(ms.kohScore[t]);
     }
 }
 

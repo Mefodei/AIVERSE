@@ -29,12 +29,12 @@ namespace {
 const FieldOpsRules kNoFieldOps{};
 const FieldOpsRules& rulesOf(const World& w) { const FieldOpsRules* r = fieldOpsRules(w); return r ? *r : kNoFieldOps; }
 } // namespace
-static bool builder(const GameHost& m, uint16_t type);
-static Real payStep(Simulation& sim, GameHost& m, uint8_t player, const std::vector<Amount>& cost, Real step);
-static void interceptors(Simulation& sim, GameHost& m, FieldOpsStore& st);
-static void patrolWork(Simulation& sim, GameHost& m);
-static void attackRuns(Simulation& sim, GameHost& m, FieldOpsStore& st);
-static void pads(Simulation& sim, GameHost& m);
+static bool builder(const GameCore& m, uint16_t type);
+static Real payStep(Simulation& sim, GameCore& m, uint8_t player, const std::vector<Amount>& cost, Real step);
+static void interceptors(Simulation& sim, GameCore& m, FieldOpsStore& st);
+static void patrolWork(Simulation& sim, GameCore& m);
+static void attackRuns(Simulation& sim, GameCore& m, FieldOpsStore& st);
+static void pads(Simulation& sim, GameCore& m);
 
 const FieldOpsRules* fieldOpsRules(const World& w) { return w.resourceConst<FieldOpsRules>(); }
 const FieldOpsStore* fieldOpsStore(const World& w) { return fieldOpsRules(w) ? w.resourceConst<FieldOpsStore>() : nullptr; }
@@ -44,7 +44,7 @@ const FieldOpsTypeDef* fieldOpsDef(const World& w, uint16_t type) {
 }
 FieldOpsStore* fieldOpsStore(Simulation& sim) { return fieldOpsRules(sim.world()) ? sim.world().resource<FieldOpsStore>() : nullptr; }
 
-void setupFieldOps(Simulation& sim, GameHost& m, const Json& rulesJson, const Json& map) {
+void setupFieldOps(Simulation& sim, GameCore& m, const Json& rulesJson, const Json& map) {
     World& w = sim.world();
     FieldOpsRules F;
     const Rules& R = m.rules();
@@ -158,12 +158,12 @@ void setupFieldOps(Simulation& sim, GameHost& m, const Json& rulesJson, const Js
     w.setResource<FieldOpsStore>().wind = windMin;
 }
 
-static bool builder(const GameHost& m, uint16_t type) { return !m.rules().types[type].builds.empty(); }
+static bool builder(const GameCore& m, uint16_t type) { return !m.rules().types[type].builds.empty(); }
 
 Real fieldOpsWind(Simulation& sim) { auto* st = fieldOpsStore(sim); return st ? st->wind : Real{}; }
 
 // Progressive payment: pays `cost * step`, less when short (the ratio of the scarcest resource). Returns the step paid.
-static Real payStep(Simulation& sim, GameHost& m, uint8_t player, const std::vector<Amount>& cost, Real step) {
+static Real payStep(Simulation& sim, GameCore& m, uint8_t player, const std::vector<Amount>& cost, Real step) {
     if (step <= Real{} || player >= sideEconomySlots(sim.world())) return Real{};
     PlayerEconomy& eco = sideEconomy(sim.world(), player);
     const Rules& R = m.rules();
@@ -181,7 +181,7 @@ static Real payStep(Simulation& sim, GameHost& m, uint8_t player, const std::vec
 
 // ---------------------------------------------------------------- commands
 
-bool fieldOpsCommand(Simulation& sim, GameHost& m, const Command& cmd) {
+bool fieldOpsCommand(Simulation& sim, GameCore& m, const Command& cmd) {
     const FieldOpsRules& F = rulesOf(sim.world());
     if (cmd.type != kCmdRepair && cmd.type != kCmdReclaim && cmd.type != kCmdSelfDestruct) return false;
     if (!F.enabled) return true;
@@ -235,7 +235,7 @@ bool fieldOpsCommand(Simulation& sim, GameHost& m, const Command& cmd) {
 
 // ---------------------------------------------------------------- reclaim order
 
-bool fieldOpsRunReclaim(Simulation& sim, GameHost& m, Entity e, Order& o) {
+bool fieldOpsRunReclaim(Simulation& sim, GameCore& m, Entity e, Order& o) {
     const FieldOpsRules& F = rulesOf(sim.world());
     World& w = sim.world();
     if (!F.enabled || !w.alive(o.target) || !w.has<Unit>(o.target)) return true;
@@ -264,7 +264,7 @@ bool fieldOpsRunReclaim(Simulation& sim, GameHost& m, Entity e, Order& o) {
 
 // ---------------------------------------------------------------- hooks
 
-Real fieldOpsAssistMult(Simulation& sim, GameHost& m, Entity producer) {
+Real fieldOpsAssistMult(Simulation& sim, GameCore& m, Entity producer) {
     const FieldOpsRules& F = rulesOf(sim.world());
     if (!F.anyAssist) return kOne;
     World& w = sim.world();
@@ -341,7 +341,7 @@ void fieldOpsEconomy(Simulation& sim) {
 
 // ---------------------------------------------------------------- tick
 
-void tickFieldOps(Simulation& sim, GameHost& m) {
+void tickFieldOps(Simulation& sim, GameCore& m) {
     const FieldOpsRules& F = rulesOf(sim.world());
     if (!F.enabled) return;
     World& w = sim.world();
@@ -390,7 +390,7 @@ void tickFieldOps(Simulation& sim, GameHost& m) {
     if (F.anyPad) pads(sim, m);
 }
 
-static void interceptors(Simulation& sim, GameHost& m, FieldOpsStore& st) {
+static void interceptors(Simulation& sim, GameCore& m, FieldOpsStore& st) {
     const FieldOpsRules& F = rulesOf(sim.world());
     (void)st;
     World& w = sim.world();
@@ -424,7 +424,7 @@ static void interceptors(Simulation& sim, GameHost& m, FieldOpsStore& st) {
     }
 }
 
-static void patrolWork(Simulation& sim, GameHost& m) {
+static void patrolWork(Simulation& sim, GameCore& m) {
     const FieldOpsRules& F = rulesOf(sim.world());
     World& w = sim.world();
     GameState& gs = m.state(sim);
@@ -470,7 +470,7 @@ static void patrolWork(Simulation& sim, GameHost& m) {
     }
 }
 
-static void attackRuns(Simulation& sim, GameHost& m, FieldOpsStore& st) {
+static void attackRuns(Simulation& sim, GameCore& m, FieldOpsStore& st) {
     const FieldOpsRules& F = rulesOf(sim.world());
     World& w = sim.world();
     const GameState& gs = m.state(sim);
@@ -509,7 +509,7 @@ static void attackRuns(Simulation& sim, GameHost& m, FieldOpsStore& st) {
     for (auto& [e, run] : keep) w.add<FieldAttackRun>(e, run);
 }
 
-static void pads(Simulation& sim, GameHost& m) {
+static void pads(Simulation& sim, GameCore& m) {
     const FieldOpsRules& F = rulesOf(sim.world());
     World& w = sim.world();
     GameState& gs = m.state(sim);

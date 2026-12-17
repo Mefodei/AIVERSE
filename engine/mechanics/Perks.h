@@ -9,7 +9,7 @@
 // (e.g. to Lua functions). Integer math, owner-saved PCG32 stream, deterministic order (ascending ids).
 #include "engine/mechanics/BattleDeck.h"
 #include "engine/core/progression/Progression.h"
-#include "engine/systems/Curves.h"
+#include "engine/toolkit/Curves.h"
 #include "engine/core/Random.h"
 #include <functional>
 #include <optional>

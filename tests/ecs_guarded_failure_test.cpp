@@ -11,12 +11,12 @@ using namespace aiverse;
 using namespace aiverse::ecs_experiment;
 struct ValueA{int64_t x=0;};
 struct ValueB{int64_t x=0;};
-class FailingModule final : public GameModule {
+class FailingModule final {
     unsigned workers_;
 public:
     explicit FailingModule(unsigned workers):workers_(workers){}
-    std::string name() const override{return "ecs-failure";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const{return "ecs-failure";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         auto& world=sim.world();
         for(uint32_t i=0;i<100;++i){
             Entity e=world.create();
@@ -34,13 +34,13 @@ public:
         addGuardedGroup(sim,"transactional-failure",std::move(systems),
             workers_,GuardedGroupOptions{true});
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation& sim,Hasher& hash) override {
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation& sim,Hasher& hash) {
         sim.world().each<ValueA,ValueB>([&](Entity e,ValueA& a,ValueB& b) {
             hash.u64(e.packed());hash.i64(a.x);hash.i64(b.x);
         });
     }
-    int result(Simulation&) override{return 0;}
+    int result(Simulation&){return 0;}
 };
 int main(){
     for(unsigned workerCount:{0u,3u,7u}){

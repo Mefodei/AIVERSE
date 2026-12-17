@@ -1,0 +1,36 @@
+PASS ecs_only_engine: 246 known debt hit(s) in 103 files, none new
+build ecs_world_access_test
+26200 KiB
+ecs_world_access: 35 + 3 declared systems, discovery and rollback OK
+build physis_tornado_test
+14564 KiB
+PHYSIS TORNADO: OK
+build physis_parallel_test
+14276 KiB
+PHYSIS parallel: PASS
+build physis_project_config_test
+14432 KiB
+PHYSIS ProjectConfig: PASS
+build physis_firestorm_test
+14544 KiB
+map run: peak fireness 0.937, waterspout 0, over water 1, dissipated 1, scour cells 748
+PHYSIS FIRESTORM: OK
+build physis_planet_snowpack_test
+15744 KiB
+PHYSIS planetary snowpack: PASS
+build terraweave_caverns_planet_authority_test
+18832 KiB
+PASS planetary cave region set, edit isolation, save and rollback
+build ecs_nereid_native_pipeline_test
+19600 KiB
+PASS NEREID adaptive... setup, save, cross-genre, COW, rollback
+build ecs_nereid_sphere_water_test
+19468 KiB
+nereid sphere water: ok
+build physis_snow_contacts_test
+15740 KiB
+PHYSIS snow contacts: PASS
+build ecs_system_access_test
+14632 KiB
+PASS declared system access: declarations, waves, audit, checksum parity, rollback, discovery
+Standalone syntax OK for CavernsRuntimeFrame, GameCore, GameCoreAccess and Planets

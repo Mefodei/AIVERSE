@@ -1,0 +1,13 @@
+Income wire float=0
+Income v1 settings, bytes, hash and refusals passed
+Income wire float=1
+Income v1 settings, bytes, hash and refusals passed
+Income numeric float=0
+Income numeric float=1
+Income side module linked
+Income ABI export present
+Generator, typed state/commands, references, trace diff, upgrades and external native build: OK
+Ran 11 tests in 15.389s
+OK
+PASS ecs_only_engine: zero findings
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 293 files / 1476 Q16 bridge uses (q16/fromQ16/kQ16One))

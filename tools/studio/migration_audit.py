@@ -50,6 +50,58 @@ def scan(root: Path) -> dict:
     }
 
 
+def window_routes(root: Path) -> dict[str, str]:
+    """Cross-check the migration table against registrations and native aliases."""
+    table = (root / "docs/studio-html5-parity.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| \x60([^\x60]+)\x60 \| \x60(apps/editor/windows/[^\x60]+\.cpp)\x60 \|", table, re.M)
+    inventory = {name: path for name, path in rows}
+    if not rows or len(inventory) != len(rows) or len(set(inventory.values())) != len(rows):
+        raise ValueError("Missing or duplicate Studio migration rows")
+    windows = root / "apps/editor/windows"
+    registered = {}
+    for path in sorted(windows.glob("*.cpp")):
+        code = path.read_text(encoding="utf-8")
+        count = len(re.findall(r"^\s*AIVERSE_EDITOR_WINDOW\s*\(", code, re.M))
+        if not count:
+            continue
+        ids = re.findall(r'\bid\s*\(\s*\)\s*const\s*(?:override\s*)?\{\s*return\s*"([^"]+)"', code)
+        if count != 1 or len(ids) != 1 or ids[0] in registered:
+            raise ValueError("Ambiguous window registration in " + path.name)
+        registered[ids[0]] = path.relative_to(root).as_posix()
+    if windows.exists() and registered != inventory:
+        diff = sorted(set(registered.items()) ^ set(inventory.items()))
+        raise ValueError(f"Studio inventory differs from editor registrations: {diff}")
+    host = (root / "apps/studio-native/StudioHost.cpp").read_text(encoding="utf-8")
+    aliases = host.split("migratedPanels{", 1)[1].split("};", 1)[0]
+    routes = dict(re.findall(r'\{\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\}', aliases))
+    targets = {name: routes.get(name, name) for name in inventory}
+    # Support project layouts saved before the FPS window was renamed.
+    targets["FpsWindow"] = "actor"
+    return targets
+
+
+def verify_windows(root: Path, call, until) -> None:
+    """Open panels via the same background MCP route as project authors."""
+    routes = window_routes(root)
+    panels = {row["id"] for row in call("editor_windows")["windows"]}
+    missing = sorted(set(routes.values()) - panels)
+    if missing:
+        raise RuntimeError(f"Missing Studio panel targets: {missing}")
+    for source, target in routes.items():
+        request = call("editor_ui", panel=source)["request"]
+
+        def finished():
+            state = call("editor_ui_state")
+            if state.get("request") == request and state.get("done"):
+                return state
+            return None
+
+        report = until(finished, "Studio panel " + source, timeout=20)
+        if not report.get("ok") or report.get("panel") != target or "panel" not in report.get("applied", []):
+            raise RuntimeError(f"Studio did not activate {source} as {target}")
+        print(f"PASS {source} -> {target}", flush=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])

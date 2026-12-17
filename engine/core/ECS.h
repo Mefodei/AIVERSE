@@ -111,6 +111,23 @@ public:
         return result;
     }
 
+    // Append-only detached frames allocate the next slot in dense order.
+    // The value may alias a prior row. Append it directly without a second
+    // materialization, and publish membership only after every column grew.
+    template<class U>
+    T& appendSequential(Entity e, U&& value) {
+        const size_t pos = dense_.size();
+        if (paged_ || pos != sparse_.size() || pos != e.index || !e.valid())
+            throw std::logic_error("Pool requires the next contiguous entity");
+        data_.push_back(std::forward<U>(value));
+        try {
+            dense_.push_back(e);
+            try { sparse_.push_back(e.index); }
+            catch (...) { dense_.pop_back(); throw; }
+        } catch (...) { data_.pop_back(); throw; }
+        return data_.back();
+    }
+
     template <class... Args>
     T& emplace(Entity e,Args&&... args) {
         if(!paged_) {
@@ -195,6 +212,10 @@ public:
         (*sparseCow_)[index]=kNone;
     }
 
+    // Borrowed until structural change or a COW mode switch. A paged pool
+    // has no single backing vector, even when it currently has just one page.
+    const std::vector<T>* contiguousData() const { return paged_ ? nullptr : &data_; }
+
     // Detached presentation pools have no World::alive guard. Check the dense generation too.
     bool hasEntity(Entity e) const { return has(e.index) && entityAt(indexOf(e.index)) == e; }
     bool has(uint32_t index) const override {
@@ -261,7 +282,8 @@ private:
 // World API access recorded while a Simulation audits system access (SystemAccess.h). components / resources:
 // every non-const World call (add/remove/get/tryGet/each/eachExisting/resource<T>()). reads / resourceReads: const
 // reads (has/tryGetConst/eachExistingConst/countExisting/resourceConst). structural: create/destroy/add/remove.
-// Direct Pool access is not seen. names: type ids -> typeid names, filled only while an audit is attached.
+// prepareExistingWrite<T>() records each owner borrow. Direct Pool access is not seen.
+// names: type ids -> typeid names, filled only while an audit is attached.
 // Only the thread that attached the audit (owner) records: access from worker lanes is not seen.
 struct WorldAccessAudit {
     std::vector<uint32_t> components, resources;            // type ids, unsorted, may repeat
@@ -557,9 +579,21 @@ public:
 
     template <class T> Pool<T>* prepareExistingWrite() {
         auto* pool=poolIfExists<T>();
-        if(pool)pool->prepareParallelWrite();
+        if(pool) {
+            // Direct Pool writes on workers are invisible to the owner-thread audit.
+            // Declare the actual writable borrow once, before the parallel barrier.
+            if(accessAudit_) {
+                const auto id=detail::componentTypeId<T>();
+                accessAudit_->noteComponent(id);
+                accessAudit_->noteName(id,typeid(T).name());
+            }
+            pool->prepareParallelWrite();
+        }
         return pool;
     }
+
+    // Read dense entity order without creating a pool or detaching a snapshot.
+    template <class T> const Pool<T>* readPool() const { return poolIfExists<T>(); }
 
     template <class T> size_t count() { return countExisting<T>(); }
 

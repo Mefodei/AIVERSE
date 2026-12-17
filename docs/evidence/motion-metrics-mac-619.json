@@ -1,0 +1,11 @@
+{
+  "sha": "98a9ad8cb9d18e17ca6d828a836b456a9c194990",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport tempfile,subprocess,os,json\nsha='42516ebad42e9e6f5951d125b13c11a7bbfe4d2b'\nassert subprocess.check_output(['git','diff','--name-only',sha,'HEAD','--',':!docs'],text=True).splitlines()==['apps/client/ClientPulseRecovery.h','tests/pulse/recovery.cpp']\ntool=Path(os.environ['TEST_HOST'])/'aiverse_motionweave_locomotion_review'\nwith tempfile.TemporaryDirectory() as work:\n    # A directory at the exact output filename reliably rejects fopen for writing.\n    target=Path(work)/'metrics.json'\n    target.mkdir()\n    run=subprocess.run([tool,work],capture_output=True,text=True)\n    assert run.returncode==1 and str(target)+': cannot open for writing' in run.stderr\n    print('Mac tool from',sha,'refused a directory in place of metrics.json, printed the requested filename and returned 1.')\n    target.rmdir()\n    run=subprocess.run([tool,work],capture_output=True,text=True)\n    assert run.returncode==0\n    data=json.loads(target.read_text())\n    assert data and all((Path(work)/(name+'.csv')).stat().st_size>0 for name in ['blend','blend-sync','motion-matching'])\n    print('Writable destination produced valid metrics JSON and three nonempty CSV files.')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/motion-metrics-mac-619.log.txt",
+  "sha256": "f8f1144e122f5f39b6d97e8d3865dbe183531efba996cd02ebb76d100a8e6c2e"
+}

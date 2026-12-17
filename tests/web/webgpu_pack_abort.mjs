@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { chromeFlags } from '../../tools/webgpu/chrome_flags.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, v, i, a) => {
     if (v.startsWith('--')) acc.push([v.slice(2), a[i + 1] && !a[i + 1].startsWith('--') ? a[i + 1] : true]);
@@ -51,8 +52,7 @@ const port = server.address().port;
 const { chromium } = createRequire(import.meta.url)('playwright');
 // --channel chrome: the installed Chrome, which gives headless pages a WebGPU adapter on Windows hosts.
 const browser = await chromium.launch({ ...(typeof args.channel === 'string' ? { channel: args.channel } : {}), args: args.webgpu
-    ? ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', ...(process.platform === 'linux'   // as tools/webgpu/smoke.mjs
-        ? ['--enable-features=Vulkan,WebGPU', '--disable-features=SkiaGraphite', '--use-gl=angle', '--use-angle=vulkan'] : [])]
+    ? chromeFlags(process.platform)
     : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const logs = [], pageErrors = [];

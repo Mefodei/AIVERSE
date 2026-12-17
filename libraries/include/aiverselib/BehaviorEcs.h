@@ -111,7 +111,12 @@ inline void addAiPlanningSystem(Simulation& sim,std::string name,
             return true;
         });
     auto traceSlot=registerAiPlanningTrace(sim);
-    sim.addSystem(std::move(name),[definitions=std::move(definitions),identity,traceSlot,
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<AiBudgetParticipant, AiPlanningInputComponent>()
+        .write<AiPlanningIntentComponent>()
+        .writeResource<AiPlanningSchedule, AiSharedBudget>()
+        .hasOrderedEffects().stage("ai.planning"),
+        [definitions=std::move(definitions),identity,traceSlot,
         tickCredits,credits,desiredPeriod,expectShared=shared!=nullptr](Simulation& current) {
         auto& world=current.world();
         auto* schedule=world.resource<AiPlanningSchedule>();

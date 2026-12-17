@@ -1,0 +1,11 @@
+{
+  "sha": "a38f62ad29880306e2e53d828bc93df776febb08",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport tempfile,hashlib,time,subprocess\nwith tempfile.TemporaryDirectory() as work:\n    root=Path(work)\n    def build(src,name,*flags):\n        out=root/name\n        subprocess.run(['clang++','-std=c++20','-O2','-I.','-Iengine/render',*flags,'tests/render/'+src+'.cpp','-o',out],check=True)\n        return out\n    def run(exe,*args):\n        start=time.monotonic()\n        subprocess.run([exe,*args],check=True)\n        print(exe.name,round((time.monotonic()-start)*1000,3),'ms including process start',flush=True)\n    for name in ['sun_vsm_sampling','sun_vsm_depth_atlas']:\n        run(build(name,name))"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/sun-vsm-mac-626-50.log.txt",
+  "sha256": "93b8a159ee907dc6f167cf61df46df3638dcaff7136872a63f3827a163269f50"
+}

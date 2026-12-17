@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "id": "terrain-ground-cover",
+  "owner": "render",
+  "changed_paths": [
+    "engine/view/game/GameGroundCoverConfig.h",
+    "engine/view/game/GameGroundCover.h",
+    "engine/view/game/GameGroundCover.cpp",
+    "engine/view/game/GameTerrainLook.cpp",
+    "engine/view/game/GameTerrainRender.h",
+    "engine/view/game/GameView.h",
+    "engine/view/game/GameView.cpp",
+    "apps/editor/core/TerrainDetailOps.cpp",
+    "tests/view/ground_cover.cpp",
+    "CMakeLists.txt",
+    "docs/game-format.md",
+    "skills/world/aiverse-terrain/SKILL.md",
+    "apps/studio-native/StudioTools.h",
+    "apps/studio-native/StudioSession.cpp",
+    "apps/studio-native/tests/StudioSessionTests.cpp",
+    "apps/studio-web/src/panels/ToolPanel.tsx",
+    "apps/studio-web/src/panels/TerrainGroundCoverInspector.tsx",
+    "apps/studio-web/tests/terrainGroundCoverForm.mjs",
+    "tests/terrain_ground_cover_mcp.py"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "GameGroundCover streams per-layer models around the camera; rendered in the Taiga demo (Linux client, Mesa llvmpipe).",
+      "evidence": [
+        "docs/evidence/terrain-ground-cover-taiga.jpg"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "View-only presentation owned by GameView like terrain detail; no simulation state; placements are a pure function of map + config. GPU-TWIN: exempt (streaming control path, per-chunk hashing of at most 6 chunks a frame; drawing is GPU instancing).",
+      "evidence": [
+        "docs/agent-handoffs/terrain-ground-cover-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "game::parseGroundCover / groundCoverCell (GameGroundCoverConfig.h), GameView::groundCover().",
+      "evidence": [
+        "engine/view/game/GameGroundCoverConfig.h"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "skills/world/aiverse-terrain documents terrain.groundCover.",
+      "evidence": [
+        "skills/world/aiverse-terrain/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Registered terrain_ground_cover. Verified reads without a history change, warnings, variants, changes to game.json and rules.json, undo/redo, clear, reopen and preservation of seasonal fields.",
+      "evidence": [
+        "apps/editor/core/TerrainDetailOps.cpp",
+        "docs/evidence/terrain-cover-acceptance-1217.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Native StudioSession suite and a 350 px Terrain floating dock in WKWebView. The production Studio form, bridge and session saved changes, rejected conflicts, cleared, restored and reopened the temporary project. Minimal host with 6f68ffd7d4 Studio sources and compatible headers and libraries from 2a6189b520. No full application or renderer claim.",
+      "evidence": [
+        "apps/studio-native/StudioSession.cpp",
+        "apps/studio-native/tests/StudioSessionTests.cpp",
+        "docs/evidence/terrain-cover-acceptance-1217.json",
+        "docs/evidence/terrain-cover-wk-1217.json",
+        "docs/evidence/terrain-cover-wk-1217.png",
+        "docs/agent-handoffs/terrain-cover-wk-1217.md"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Actual React inspector in Chromium at 240 and 1440 px with English and Russian, validation, model variants, layers, stale edits, confirmed clear and recreation. At 320 px a test adapter forwarded to real standalone MCP for disk readback, undo/redo, reopen and clear. The WKWebView probe also exercised the floating dock with native StudioSession dispatch.",
+      "evidence": [
+        "docs/evidence/terrain-cover-ground-inspector-1217.png",
+        "docs/evidence/terrain-cover-form-mcp-1217.json",
+        "docs/evidence/terrain-cover-acceptance-1217.json",
+        "apps/studio-web/tests/terrainGroundCoverForm.mjs",
+        "docs/evidence/terrain-cover-wk-1217.json",
+        "docs/evidence/terrain-cover-wk-1217.png"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Real MCP saves and reopens both game.json and rules.json. Undo and redo restore the full block. React form also verified with a forwarding test adapter. A new WKWebView and session reopened the edited project and verified radius, model paths and layer density.",
+      "evidence": [
+        "docs/game-format.md",
+        "docs/evidence/terrain-cover-acceptance-1217.json",
+        "docs/evidence/terrain-cover-form-mcp-1217.json",
+        "docs/evidence/terrain-cover-wk-1217.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph authoring surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Measured the Mac Metal Debug client at 1280x760 with three matched off/on pairs. At radius 30 the per-run median GPU time rose from 0.6140 to 0.6578 ms. Frame body p95 rose from 9.2716 to 12.4556 ms within the 16.67 ms frame budget. Peak process footprint rose by 14.22 MiB. All 236 resident draws of 337 instances used zero ordinary C++ new calls on the submitting thread. See the workload and limits in the handoff. This does not certify Taiga, Release performance or mobile devices.",
+      "evidence": [
+        "docs/evidence/release50-ground-cover-metal.json",
+        "docs/evidence/release50-ground-cover-alloc.json",
+        "docs/agent-handoffs/ground-cover-metal-50.md"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Linux GLES software renderer and a Mac Metal heightfield fixture ran. Web and device checks on the combined code remain open.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Uses existing render::loadModel/uploadModel and retirement; no new third-party code.",
+      "evidence": [
+        "CMakeLists.txt"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "Presentation only; headless builds skip GameView.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Taiga demo (AIVERSE-Demo-Bear) authors four kinds.",
+      "evidence": [
+        "docs/evidence/terrain-ground-cover-taiga.jpg"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "C++ parsing, warnings, placement, determinism and density. Standalone project history and reopen in both storage layouts, Chromium inspector tests, Studio TypeScript and C++ syntax. Focused native session suite and WKWebView test passed with the library baseline documented in the handoff.",
+      "evidence": [
+        "docs/evidence/terrain-ground-cover-2026-12-16.json",
+        "docs/evidence/terrain-cover-acceptance-1217.json",
+        "docs/evidence/terrain-cover-form-mcp-1217.json",
+        "docs/evidence/terrain-cover-wk-1217.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Initial runtime and subsequent Studio acceptance handoffs with implementation SHAs and limits.",
+      "evidence": [
+        "docs/agent-handoffs/terrain-ground-cover-initial.md",
+        "docs/handoff/studio-html5/terrain-cover-50.md",
+        "docs/agent-handoffs/terrain-cover-acceptance-1217.md",
+        "docs/agent-handoffs/terrain-cover-wk-1217.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "docs/game-format.md Ground cover section.",
+      "evidence": [
+        "docs/game-format.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Devlog entry after merge.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-terrain"
+    ],
+    "mcp_tools": [
+      "terrain_ground_cover"
+    ],
+    "studio_panels": [
+      "terrain"
+    ],
+    "studio_methods": [
+      "studio.ops",
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/release50-ground-cover-metal.json",
+    "docs/evidence/release50-ground-cover-alloc.json",
+    "docs/evidence/terrain-studio-current-643.json"
+  ]
+}

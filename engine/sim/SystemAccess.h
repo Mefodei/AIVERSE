@@ -86,6 +86,21 @@ struct SystemAccess {
     bool mayRead(AccessId id) const { return contains(reads, id) || contains(writes, id); }
     bool mayWriteResource(AccessId id) const { return contains(resourceWrites, id); }
 
+    // A replacement runs under the installed system name. Access sets are
+    // unordered, and a write already grants the corresponding read.
+    bool sameDependencies(const SystemAccess& other) const {
+        auto covers = [](const SystemAccess& a, const SystemAccess& b) {
+            for (auto id : b.writes) if (!a.mayWrite(id)) return false;
+            for (auto id : b.reads) if (!a.mayRead(id)) return false;
+            for (auto id : b.resourceWrites) if (!a.mayWriteResource(id)) return false;
+            for (auto id : b.resourceReads)
+                if (!a.mayWriteResource(id) && !contains(a.resourceReads, id)) return false;
+            return true;
+        };
+        return structural == other.structural && orderedSideEffects == other.orderedSideEffects &&
+               stageName == other.stageName && covers(*this, other) && covers(other, *this);
+    }
+
     static bool contains(const std::vector<AccessId>& ids, AccessId id) {
         return std::find(ids.begin(), ids.end(), id) != ids.end();
     }

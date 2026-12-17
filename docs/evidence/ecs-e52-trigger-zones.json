@@ -1,0 +1,11 @@
+{
+  "sha": "7808e60d7090de93ea012ccfe86870e293459186",
+  "argv": [
+    "bash",
+    "-ec",
+    "export B=\"$D/e5\"; \"$B/region_test\"; \"$B/script_test\"; \"$B/editor_test\"; python3 tests/game/script_queries.py; python3 tools/ecs/check_ecs.py; python3 tools/agents/check_feature.py docs/features/ecs-only-migration.json; git diff --check 08bcf4323d HEAD\nfor seed in 1 2 3; do\n  cmp -s <(tail -n +4 \"$B/normal$seed.log\") <(tail -n +2 \"$B/disk$seed.log\") || { echo disk-desync;exit 1; }\n  cmp -s \"$B/normal$seed.log\" \"$B/current$seed.log\"\n  cmp -s \"$B/early$seed.log\" \"$B/prezone$seed.log\"\n  echo \"triggerlab $seed: disk continuation matches all $(($(wc -l < \"$B/disk$seed.log\") - 1)) remaining rows, control matches pre-zone run\"; tail -1 \"$B/normal$seed.log\"\ndone\npython3 tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e52-trigger-zones.log.txt",
+  "sha256": "0436eed2befa3ed2d3bfd056594ce164ddc4e06d315cc69c3b160f0bf16f8772"
+}

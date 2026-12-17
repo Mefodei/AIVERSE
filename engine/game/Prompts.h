@@ -4,9 +4,11 @@
 // A script opens a prompt for a player (prompt.show: an id, a title, lines of text, options). The client shows it
 // and sends kCmdPrompt with the option picked; the prompt closes and the game's global on_prompt(player,
 // "<id>:<option>") runs. kCmdPrompt with -1 is the "interact" key with no prompt open: on_interact(player, "").
-// One prompt per player; state lives in the PromptStore world resource (hashed, saved).
+// Each seat has a SidePrompt. PromptStore holds the ordered pick log. Both are hashed and saved.
 #pragma once
 #include <cstdint>
+#include <optional>
+#include "../sim/SystemAccess.h"
 #include <string>
 #include <vector>
 #include "../core/ECS.h"
@@ -16,7 +18,7 @@ namespace aiverse { class Simulation; class Hasher; class Archive; struct Comman
 
 namespace aiverse::game {
 
-class GameHost;
+class GameCore;
 
 struct Prompt {
     std::string id, title;
@@ -47,7 +49,16 @@ constexpr int64_t kPromptInteract = -1;
 // only in games with rules "prompts", the open prompts are SidePrompt components on the seats.
 void setupPrompts(Simulation& sim, const Json& rulesJson);
 PromptStore* promptStore(Simulation& sim);                 // null: the game has no prompts
-bool promptCommand(Simulation& sim, GameHost& m, const Command& cmd);   // true: kCmdPrompt handled
+// The command phase consumes the selection before invoking Lua. A value
+// owns its text so opening a new prompt cannot invalidate it.
+SystemAccess promptCommandAccess();
+struct PromptInvocation {
+    const char* function;
+    std::string argument;
+};
+std::optional<PromptInvocation> consumePrompt(Simulation& sim, const Command& cmd);
+// ABI v2 compatibility for native clients calling the original entry point.
+bool promptCommand(Simulation& sim, GameCore& m, const Command& cmd);   // true: kCmdPrompt handled
 void hashPrompts(Simulation& sim, Hasher& h);
 void ioPrompts(Simulation& sim, Archive& a);
 const Prompt* promptOf(Simulation& sim, uint8_t player);   // the open prompt, or null

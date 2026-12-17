@@ -7,8 +7,8 @@
 
 <p align="center">
   <img alt="Release 4.2.0" src="https://img.shields.io/badge/release-4.2.0-2ea44f">
-  <img alt="339 agent skills" src="https://img.shields.io/badge/agent%20skills-339-d97757">
-  <img alt="161 libraries" src="https://img.shields.io/badge/libraries-161-6a3de8">
+  <img alt="341 agent skills" src="https://img.shields.io/badge/agent%20skills-341-d97757">
+  <img alt="166 libraries" src="https://img.shields.io/badge/libraries-166-6a3de8">
   <img alt="Deterministic" src="https://img.shields.io/badge/simulation-deterministic-111">
 </p>
 
@@ -19,7 +19,7 @@
 <h3 align="center">あらゆるジャンルのためのゲームエンジン。AI エージェントがコードではなくデータでゲームを作る</h3>
 
 <p align="center">
-  あらゆるジャンル · 完全な RTS / FPS モジュール · 161 のメカニクスライブラリ · 決定論的シミュレーション · 約 190 の MCP ツール · 6 プラットフォーム
+  あらゆるジャンル · 完全な RTS / FPS モジュール · 166 のメカニクスライブラリ · 決定論的シミュレーション · 約 190 の MCP ツール · 6 プラットフォーム
 </p>
 
 <p align="center">
@@ -96,12 +96,12 @@ AIVERSE はメカニクスそのものを提供し、エージェントがゲー
 
 | 課題 | AIVERSE の解決策 |
 |---|---|
-| **汎用エンジンはゲームプレイを提供しない。** Unity、Unreal、Godot はレンダリングと物理を提供しますが、大群の経路探索、コンボとパリィのある戦闘、敵 AI、ターン順、カードのルール、経済は、どのスタジオも数か月かけて自作しています。 | メカニクスがエンジンの構成要素です。完全な RTS / FPS モジュールに加え、他ジャンル向けの 161 の決定論的ライブラリ。データで設定し、足りなければプロジェクト独自の C++ モジュールで拡張します。Lua は UI ロジック用です。 |
+| **汎用エンジンはゲームプレイを提供しない。** Unity、Unreal、Godot はレンダリングと物理を提供しますが、大群の経路探索、コンボとパリィのある戦闘、敵 AI、ターン順、カードのルール、経済は、どのスタジオも数か月かけて自作しています。 | メカニクスがエンジンの構成要素です。完全な RTS / FPS モジュールに加え、他ジャンル向けの 166 の決定論的ライブラリ。データで設定し、足りなければプロジェクト独自の C++ モジュールで拡張します。Lua は UI ロジック用です。 |
 | **従来のエンジンは AI エージェントに向いていない。** バイナリのシーン、すべてが GUI 経由、素早いフィードバックがない。エージェントは手探りで作業することになります。 | プロジェクトは読めるテキストファイルです。約 190 の MCP ツールがマップ、ルール、地形、UI、エフェクト、ライティング、ビルドをカバー。エージェントは結果を自分で検証できます。ボット対戦、合否判定付きシナリオ、バランス表、「did you mean…」と提案するルールリンター、スクリーンショット。 |
 | **マルチプレイは同期ズレとの終わりなき戦い。** `float` がひとつあるだけで、iPhone と Android の対戦はずれていきます。 | シミュレーションはどこでもビット単位で同一です。浮動小数点ではなく固定小数点、独自の乱数生成器、チェックサム。CI はプッシュのたびに Linux x64/ARM64、Windows、macOS の対戦結果を照合します。ネットワークに流れるのはコマンドだけ。ロールバック付きロックステップと、マッチメイキングとリプレイ判定を備えたサーバーがあります。 |
 | **モバイル GPU は非力なのに、ゲームは美しくなければならない。** | 影、パーティクル、地形、ポストエフェクトなど、負荷の高い機能はすべて品質レベルを持ち、古い Mali や Adreno から Apple Silicon まで GPU に合わせて自動調整されます。 |
 | **全プラットフォームでのリリースはそれだけで一大プロジェクト。** 署名、アイコン、ストアや広告の SDK。 | `aiversebuild` ひとつのコマンドで .app、Xcode プロジェクト、Gradle/APK、Web、.exe を作成。アイコンとスプラッシュ画面は自動生成。App Store、Google Play、RuStore、Yandex Games、Steam、AdMob、AppLovin などのプラグインを用意し、ビルドにはゲームが選んだものだけが含まれます。 |
-| **新しいゲームは毎回ゼロから。** | 30 以上のプレイ可能なテンプレート、受け入れチェックリスト付きのジャンルキット、エージェント向けの 339 のスキル。新しいゲームは動くゲームから始まります。 |
+| **新しいゲームは毎回ゼロから。** | 30 以上のプレイ可能なテンプレート、受け入れチェックリスト付きのジャンルキット、エージェント向けの 341 のスキル。新しいゲームは動くゲームから始まります。 |
 | **メタと LiveOps はプロジェクトごとに書き直し。** | `aiverse::meta`：ショップ、通貨、クエスト、パス、デイリー報酬、スタミナ、クラン、トーナメント、天井付きの宝箱。JSON で設定します。 |
 
 ---
@@ -116,7 +116,7 @@ AIVERSE はメカニクスそのものを提供し、エージェントがゲー
 |---|---|
 | **RTS、タワーディフェンス、陣取り** | 完全な `rts` モジュール：データ駆動のユニットと建物、最大 2048² のマップで数千ユニットの軍勢を動かせる A\* / HPA\* / フローフィールド、経済、建設、戦場の霧、AI、地形と惑星、26 のテンプレート |
 | **FPS と TPS** | 完全な `fps` モジュール：クライアントと権威サーバー、最大 100 人のストリーミング大規模ワールド、ボット、4 つのテンプレート。`weapon-policies`（反動、弾道、貫通）、`match-rules`（ラウンド、ペイロード、爆破、脱出） |
-| **アクション、格闘、ソウルライク** | `combat-actions`、`melee-combat`：ヒットボックスとハートボックス、コンボとキャンセル猶予、回避の無敵時間、パリィ、体幹、ロックオン。対戦相手には `action-bots` |
+| **アクション、格闘、ソウルライク** | `combat-actions`、`melee-combat`、`anatomy-damage`：ヒットボックスとハートボックス、コンボとキャンセル猶予、回避の無敵時間、パリィ、体幹、ロックオン。対戦相手には `action-bots` |
 | **プラットフォーマー、メトロイドヴァニア** | `character-locomotion`：コヨーテタイム、ジャンプ先行入力、崖つかまり、はしご、水泳、壁登り、乗り越え。`zone-graph`：能力ゲート、チェックポイント、詰み状態がないことの証明 |
 | **ステルス、イマーシブシム** | `stealth-senses`：視界の円錐、聴覚、疑念と警戒、捜索、変装。`physical-interactions`：持ち運び、投てき、ロープ、ドア、動く足場、破壊可能オブジェクト |
 | **ストーリーゲーム、ビジュアルノベル** | `narrative-graphs`：条件付き会話、好感度、結果の分岐、VN のバックログとオート送り。`cinematic-gameplay`：タイムライン、QTE、スローモーション |
@@ -220,7 +220,7 @@ python3 tools/importers/port/aiverse_port.py /path/to/UnityProject --out /path/t
 **ゲームプレイ**
 - 固定小数点の ECS シミュレーション、リプレイ、ロールバック用スナップショット
 - ジャンルモジュール：RTS（経済、建設、軍勢、AI）と FPS（権威サーバー、大規模ワールド）
-- 161 のライブラリ：移動、戦闘、武器、知覚、会話、ターン、カード、パズル、ラン、リズム、生産
+- 166 のライブラリ：移動、戦闘、武器、知覚、会話、ターン、カード、パズル、ラン、リズム、生産
 - 経路探索：A\*、HPA\*、フローフィールド、ナビメッシュ、ORCA/RVO2
 - 傾斜と視線を考慮した地形、最大 2048² のマップ、球体の惑星
 - トリガー、Lua 5.4、ネイティブ C++ モジュール
@@ -246,7 +246,7 @@ python3 tools/importers/port/aiverse_port.py /path/to/UnityProject --out /path/t
 - `aiversemcp`：エージェント向け MCP サーバー — マップの PHYSIS 設定、検証、Undo/Redo
 - [PULSE](docs/pulse.md) — 場所、カメラの向き、イベントから遅いフレームを特定
 - **「ゲームを作る」**ウィザード
-- エージェント向けの 339 のスキルと、受け入れチェックリスト付きのジャンルキット
+- エージェント向けの 341 のスキルと、受け入れチェックリスト付きのジャンルキット
 - 手持ちのコピーから名作ゲームのアセットを取り込むインポーター
 
 </td>
@@ -268,20 +268,20 @@ python3 tools/importers/port/aiverse_port.py /path/to/UnityProject --out /path/t
 
 ## 🚀 クイックスタート
 
-**1. エンジンをビルドする**（macOS。Xcode と CMake が必要）：
+**1. エンジンをビルドする**（macOS。Xcode、Python 3 と CMake が必要）：
 
 ```bash
-./studio_mac.command                    # AIVERSE Studio（エディタ。Xcode、CMake、Node.js が必要）
+./studio_mac.command                    # AIVERSE Studio（エディタ。Xcode、CMake、Python 3、Node.js が必要）
 ./studio_mac.command ~/.aiverse/packages/templates/mushrooms   # ……別のプロジェクトで
 ```
 
 Windows：`studio_windows.cmd [project]` で `AiverseStudio.exe` をビルドして開きます（Visual Studio 2022、
-CMake、Node.js が必要。WebView2 Runtime と Vulkan で動作）。
+CMake、Python 3、Node.js が必要。WebView2 Runtime と Vulkan で動作）。
 
 `studio_mac.command` は Web UI とネイティブの Studio をビルドして開きます。エンジンだけなら：
 `cmake -S . -B build/mac -DCMAKE_BUILD_TYPE=Release && cmake --build build/mac -j 8`。
 
-Linux では HTML5 Studio は WebKitGTK 4.1（2.40 以降）、SQLite、X11、Vulkan を使います。これらの開発パッケージと Node.js、CMake、Ninja を入れ、Studio を構成する前に Web UI をビルドします。
+Linux では HTML5 Studio は WebKitGTK 4.1（2.40 以降）、SQLite、X11、Vulkan を使います。これらの開発パッケージと Node.js、Python 3、CMake、Ninja を入れ、Studio を構成する前に Web UI をビルドします。
 
 ```bash
 (cd apps/studio-web && npm install && npm run build)

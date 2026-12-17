@@ -1,7 +1,7 @@
 // Standalone C++20 test. BuildingStructureGraph is independent of engine
 // materials, rendering, game modules and editor runtime.
-#include <engine/systems/BuildingStructureGraph.h>
-#include <engine/systems/BuildingRouteExecutor.h>
+#include <engine/toolkit/BuildingStructureGraph.h>
+#include <engine/toolkit/BuildingRouteExecutor.h>
 #include <cmath>
 #include <cstdio>
 #include <stdexcept>

@@ -1,0 +1,10 @@
+Sun VSM sampling: signed addressing, PCF boundary, slope, coarse and conventional fallback OK
+sun_vsm_sampling 6638.562 ms including process start
+Sun VSM atlas mock contract: OK
+sun_vsm_depth_atlas 986.75 ms including process start
+PASS shader source storage GLSL=94255 MSL=74086
+before 237.746 ms including process start
+PASS shader source storage GLSL=94255 MSL=74086
+after 274.593 ms including process start
+byte identical glsl 94255 53a8b128894fd6d07cba3eacbee79edfae1bb725a08733fc6a38886a71219989
+byte identical metal 74086 9dbcfef1aa96406829814504712bc504c08fe46d3fe1a97a41fe131947aa3501

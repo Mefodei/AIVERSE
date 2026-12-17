@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-17-studio-scene-utf8-labels",
+  "date": "2026-12-17",
+  "system": "studio",
+  "status": "in-progress",
+  "branch": "codex/50-world-processes-planet-perf",
+  "commit": "fa0d6bfd7c",
+  "author": "studio",
+  "title": "Кириллица в подписях сцены",
+  "summary": "В Scene можно читать русские названия из Lua и World Processes. При переименовании подпись обновляется даже без движения камеры.",
+  "body": [
+    "В функции scene_gizmos расширения Lua верните метку с полем text. Studio показывает до 64 символов и сохраняет целую букву на границе строки.",
+    "На кадрах розовая подпись меняется со «Скалы» на «Почву». Голубая метка «Ветер» остаётся на месте. Чистый экспорт скрывает обе подписи."
+  ],
+  "verified": "На Mac в Metal сравнили два кадра Scene с разными именами и чистый экспорт.",
+  "limits": "Это инструмент редактора без веб-демо. Набор букв зависит от шрифта Studio. Проверка на Windows ещё впереди.",
+  "titleEn": "Cyrillic text in Scene labels",
+  "summaryEn": "Scene displays Russian names from Lua and World Processes. Renaming a label updates the view even when the camera stays still.",
+  "bodyEn": [
+    "Return a label with a text field from the Lua extension’s scene_gizmos function. Studio shows up to 64 Unicode code points and keeps the last character intact.",
+    "The pink label changes from Скала to Почва while the cyan Ветер label stays in place. Clean exports hide both labels."
+  ],
+  "verifiedEn": "Two Scene captures with different names and a clean export were compared on Mac using Metal.",
+  "limitsEn": "This editor tool has no web demo. Character coverage depends on the Studio font. Windows verification is pending.",
+  "media": [
+    {"src":"docs/evidence/studio-scene-utf8-labels.png","caption":"Подписи Lua и World Processes.","captionEn":"Lua and World Processes labels."},
+    {"src":"docs/evidence/studio-scene-utf8-renamed.png","caption":"Новое имя на той же позиции.","captionEn":"The new name at the same position."}
+  ],
+  "links": [{"href":"docs/studio-scene-labels.md","title":"Пример для Lua","titleEn":"Lua example"}]
+}

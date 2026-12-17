@@ -1,0 +1,11 @@
+{
+  "sha": "98a9ad8cb9d18e17ca6d828a836b456a9c194990",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport tempfile,subprocess,re,os\nroot=Path(os.environ['WEB_PARENT'])\ntool=Path('tools/webgpu/record_misses.mjs').resolve()\nwith tempfile.TemporaryDirectory() as d:\n    for folder in ('web',str(root/'web')):\n        result=subprocess.run(['node',tool,'--dir',folder,'--corpus',d,'--seconds','30','--play','1','--gfx','webgl2','--chrome','use-angle=swiftshader,enable-unsafe-swiftshader,disable-features=Vulkan,disable-gpu-watchdog','--show','stall: frame|Failed to load resource|pageerror:|404 Not Found','--verbose','1'],cwd=root,text=True,capture_output=True,timeout=125,check=True)\n        s=result.stdout\n        assert 'pageerror:' not in s and 'Failed to load resource' not in s and '404 Not Found' not in s\n        frames=[int(v) for v in re.findall(r'stall: frame ([0-9]+)',s)]\n        assert len(set(frames))>1 and max(frames)>5\n        print('absolute' if Path(folder).is_absolute() else 'relative','directory served the real walk build. Last observed frame',max(frames),'with no reported 404 or page error.')\n        print('Backend label:',re.search(r'settled: (\\w+)',s)[1],'. This checks path handling only.')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/relative-web-paths-619.log.txt",
+  "sha256": "9193b3eeada4f8fb358ebd3cffae74375d5d408b491629e0e9ccf14d8605a87c"
+}

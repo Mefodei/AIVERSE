@@ -16,11 +16,11 @@ struct Shooter {};
 struct Strategy {};
 
 template<class Tag>
-class Host final : public GameModule {
+class Host final {
 public:
     Entity weapon=kNullEntity,unit=kNullEntity,temporary=kNullEntity;
-    std::string name()const override{return "ecs-shared-timed-mechanics";}
-    void setup(Simulation& sim,const Json&,const Json&)override {
+    std::string name()const{return "ecs-shared-timed-mechanics";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         auto& world=sim.world();
         weapon=world.create();
         unit=world.create();
@@ -43,8 +43,8 @@ public:
         lg::addEnergyRegenerationSystem(sim,"energy-regen");
         lg::addTimedExpirySystem(sim,"ttl");
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation& sim,Hasher& hash)override {
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation& sim,Hasher& hash) {
         const auto& world=sim.world();
         const auto* w=world.tryGetConst<lg::WeaponStateComponent>(weapon);
         const auto* r=world.tryGetConst<lg::WeaponReloadComponent>(weapon);
@@ -62,7 +62,7 @@ public:
         hash.i64(q16(regen->remainder));hash.i64(q16(e->current));
         hash.u32(world.alive(temporary)?1:0);
     }
-    int result(Simulation&)override{return 0;}
+    int result(Simulation&){return 0;}
 };
 
 template<class Tag>uint64_t exercise(bool cow) {

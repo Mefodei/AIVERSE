@@ -57,7 +57,11 @@ inline uint64_t enqueueInventoryAction(World& world,InventoryAction request) {
 // shop/loot completion). Transactions are applied once in enqueue order.
 // Invalid targets, stacks and capacity failures must leave both bags intact.
 inline void addInventoryTransactionSystem(Simulation& sim,std::string name) {
-    sim.addSystem(std::move(name),[](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .write<InventoryComponent>()
+        .readResource<InventoryCatalog>()
+        .writeResource<InventoryCommandQueue, InventoryResultQueue>()
+        .hasOrderedEffects().stage("inventory"), [](Simulation& current) {
         World& world=current.world();
         auto* requests=world.resource<InventoryCommandQueue>();
         auto* results=world.resource<InventoryResultQueue>();

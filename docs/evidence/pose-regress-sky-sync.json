@@ -1,0 +1,10 @@
+{
+  "sha": "7cd8f184d6cb7cec48db5e4e7fd263e0a85be082",
+  "argv": [
+    "python3",
+    "tests/perf/pose_regress_test.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/pose-regress-sky-sync.log.txt",
+  "sha256": "cb87b6d2581b4de139dd6fb0ccebf93185670453ecf46dfc744fc81d95847b4f"
+}

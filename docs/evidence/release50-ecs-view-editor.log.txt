@@ -1,0 +1,8 @@
+world_tree_describes_every_component_pool 6 checks, 0 failed
+world_tree_map_scene_rows 13 checks, 0 failed
+animation_notifies_lua_drain 6 checks, 0 failed
+view_entity_fx_script_api 15 checks, 0 failed
+view_match_script_lifetime 16 checks, 0 failed
+view_visual_position_follows_presented_unit 17 checks, 0 failed
+view_script_log_callback 4 checks, 0 failed
+progression_bot_choices_determinism_save_rollback_and_lua 17 checks, 0 failed

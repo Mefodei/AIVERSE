@@ -19,11 +19,11 @@ int failures = 0;
 
 struct Setup { int size = 128; std::int32_t chunk = 0; unsigned lanes = 1; bool anchor = true; Real radius = Real::fromInt(1000); };
 
-class Host final : public GameModule {
+class Host final {
 public:
     explicit Host(Setup s) : s_(s) {}
-    std::string name() const override { return "physis-streaming-host"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "physis-streaming-host"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         InstallOptions o;
         o.climate.width = s_.size; o.climate.height = s_.size;
         o.climate.cellSizeMeters = 64; o.climate.seed = 5;
@@ -43,10 +43,10 @@ public:
         for (int k = 0; k < 30; ++k)
             (void)ignite(w, int(mix64(k) % std::uint64_t(s_.size)), int(mix64(k + 7) % std::uint64_t(s_.size)));
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& a) override { return a.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& a) { return a.ok(); }
 private:
     Setup s_;
 };

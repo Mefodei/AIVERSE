@@ -14,7 +14,10 @@ static void require(bool condition) {
     if (!condition) std::abort();
 }
 
+#include "map_object_rows.inc"
+
 int main() {
+    checkMapObjectRows();
     MapDoc map;
     map.reset(16,16);
     require(map.data.extra.getStr("terrainPresentation")=="entities");

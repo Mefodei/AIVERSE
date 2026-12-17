@@ -1,0 +1,50 @@
+.s..........
+----------------------------------------------------------------------
+Ran 12 tests in 4.253s
+
+OK (skipped=1)
+313 entries, 0 errors
+Parsed systems round-trip: 64 systems. Old layout conflicted. New layout preserved both independent rows.
+ok   related posts in the directory, diary and live filter
+ok   re-render equals baked: en/index.html
+ok   re-render equals baked: en/roadmap.html
+ok   re-render equals baked: en/releases.html
+ok   re-render equals baked: ru/index.html
+ok   re-render equals baked: ru/roadmap.html
+ok   re-render equals baked: ru/releases.html
+ok   re-render equals baked: zh-CN/index.html
+ok   re-render equals baked: zh-CN/roadmap.html
+ok   re-render equals baked: zh-CN/releases.html
+ok   re-render equals baked: ja/index.html
+ok   re-render equals baked: ja/roadmap.html
+ok   re-render equals baked: ja/releases.html
+ok   re-render equals baked: ko/index.html
+ok   re-render equals baked: ko/roadmap.html
+ok   re-render equals baked: ko/releases.html
+ok   re-render equals baked: es/index.html
+ok   re-render equals baked: es/roadmap.html
+ok   re-render equals baked: es/releases.html
+ok   re-render equals baked: pt-BR/index.html
+ok   re-render equals baked: pt-BR/roadmap.html
+ok   re-render equals baked: pt-BR/releases.html
+ok   re-render equals baked: de/index.html
+ok   re-render equals baked: de/roadmap.html
+ok   re-render equals baked: de/releases.html
+ok   re-render equals baked: fr/index.html
+ok   re-render equals baked: fr/roadmap.html
+ok   re-render equals baked: fr/releases.html
+ok   devlog from main equals baked devlog: en
+ok   devlog from main equals baked devlog: ru
+ok   devlog from main equals baked devlog: zh-CN
+ok   devlog from main equals baked devlog: ja
+ok   devlog from main equals baked devlog: ko
+ok   devlog from main equals baked devlog: es
+ok   devlog from main equals baked devlog: pt-BR
+ok   devlog from main equals baked devlog: de
+ok   devlog from main equals baked devlog: fr
+ok   devlog loads by pages: first page, show more, scroll, search, entry link
+ok   unchanged feed is not re-rendered
+ok   new entry in main appears; failure keeps the baked page
+ok   theme follows the system until overridden, including across languages and tabs
+ok   theme works without storage at mobile width
+all passed

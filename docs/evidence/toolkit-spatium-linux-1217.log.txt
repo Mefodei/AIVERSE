@@ -1,0 +1,14 @@
+Linux aarch64
+g++ (GCC) 13.5.0
+PASS tests/view/frustum.cpp contract=on
+/usr/local/include/c++/13.5.0/bits/stl_uninitialized.h:1131:28: warning: 'void* __builtin_memmove(void*, const void*, long unsigned int)' offset 16 is out of the bounds [0, 16] [-Warray-bounds=]
+SPATIUM migration CPU parity PASS integerQueries=2025 planeQueries=51005
+PASS tests/libraries/spatium_migration.cpp contract=on
+spatial_query_simd: widest=neon checked=40104 failures=0
+PASS tests/simd/spatial_query_simd_tests.cpp contract=on
+PASS tests/view/frustum.cpp contract=off
+/usr/local/include/c++/13.5.0/bits/stl_uninitialized.h:1131:28: warning: 'void* __builtin_memmove(void*, const void*, long unsigned int)' offset 16 is out of the bounds [0, 16] [-Warray-bounds=]
+SPATIUM migration CPU parity PASS integerQueries=2025 planeQueries=51005
+PASS tests/libraries/spatium_migration.cpp contract=off
+spatial_query_simd: widest=neon checked=40104 failures=0
+PASS tests/simd/spatial_query_simd_tests.cpp contract=off

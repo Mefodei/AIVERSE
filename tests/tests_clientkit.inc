@@ -20,6 +20,8 @@ static std::shared_ptr<spine::SkeletonData> mini() {
 }
 } // namespace ckit
 
+#include "render/spine_playback.inc"
+
 TEST(spine_atlas_reads_both_layouts_and_rotated_regions) {
     auto a = spine::parseAtlas(ckit::readText("tests/data/spine/mini.atlas"));
     CHECK(a.pages.size() == 1 && a.pages[0].pma && a.pages[0].width == 64);

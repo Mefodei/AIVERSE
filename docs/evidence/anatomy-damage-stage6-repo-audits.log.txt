@@ -1,0 +1,14 @@
+=== python tools/libraries/catalog.py check ===
+Validated 164 catalog entries
+=== python tools/skills/catalog.py check ===
+Validated 315 skills and isolated library mappings
+=== python tests/skills/catalog_test.py ===
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+=== python tools/skills/audit.py --strict --skills aiverse-anatomy-damage ===
+0 error(s), 0 warning(s)
+=== python tools/layers/check_layers.py ===
+layer edges by debt id: {}
+layers: OK
+=== python tools/readme/check.py ===
+9 README files checked, 0 problem(s)

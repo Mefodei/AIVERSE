@@ -32,10 +32,10 @@ static std::string expectError(const std::string& volume) {
     return err;
 }
 
-struct Host final : GameModule {
+struct Host final {
     std::vector<LiquaSpawned> spawned;
-    std::string name() const override { return "liqua-data-test"; }
-    void setup(Simulation& s, const Json&, const Json& map) override {
+    std::string name() const { return "liqua-data-test"; }
+    void setup(Simulation& s, const Json&, const Json& map) {
         install(s);
         lib::nereid::registerNereidWaterPersistence(s);
         installNereidHandover(s);
@@ -45,10 +45,10 @@ struct Host final : GameModule {
         if (!liquaParseSection(map["liqua"], vols, err)) throw std::runtime_error(err);
         for (const auto& d : vols) spawned.push_back(liquaSpawn(s.world(), d, true));
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& a) override { return a.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& a) { return a.ok(); }
 };
 
 int main() {
@@ -220,7 +220,7 @@ int main() {
             auto a = std::make_unique<Simulation>(SimConfig{}, std::make_unique<Host>());
             a->setup(Json::object(), openScene);
             for (int t = 0; t < 30; ++t) a->step();
-            const Entity ve = static_cast<Host&>(a->module()).spawned[0].volume;
+            const Entity ve = a->module().as<Host>().spawned[0].volume;
             const auto& va = a->world().get<LiquaVolume>(ve);
             CHECK(va.solver.params().open && va.lost > 0, "open puddle fell off the limit: lost %llu", (unsigned long long)va.lost);
             const std::string save = a->serialize();
@@ -228,7 +228,7 @@ int main() {
             b->setup(Json::object(), openScene);
             std::string lerr;
             CHECK(b->deserialize(save, &lerr), "open load: %s", lerr.c_str());
-            const Entity vb = static_cast<Host&>(b->module()).spawned[0].volume;
+            const Entity vb = b->module().as<Host>().spawned[0].volume;
             CHECK(b->world().get<LiquaVolume>(vb).solver.params().open, "open survives save/load");
             for (int t = 0; t < 10; ++t) { a->step(); b->step(); }
             CHECK(a->checksum() == b->checksum(), "open: checksum after load and 10 ticks");
@@ -300,7 +300,7 @@ int main() {
             };
             auto a = makeSim(true);
             for (int t = 0; t < 20; ++t) a->step();
-            const Entity ve = static_cast<Host&>(a->module()).spawned[0].volume;
+            const Entity ve = a->module().as<Host>().spawned[0].volume;
             const auto& za = a->world().get<LiquaZone>(ve);
             CHECK(za.placed && za.placedTop == Real::fromRatio(9, 10) && za.spawned > 500, "zone filled from the NEREID body: %llu",
                   (unsigned long long)za.spawned);
@@ -315,7 +315,7 @@ int main() {
         // spawn into a Simulation from the map section
         auto sim = std::make_unique<Simulation>(SimConfig{}, std::make_unique<Host>());
         sim->setup(Json::object(), scene);
-        auto& host = static_cast<Host&>(sim->module());
+        auto& host = sim->module().as<Host>();
         CHECK(host.spawned.size() == 2 && host.spawned[0].links.size() == 3 && host.spawned[1].links.empty(), "spawned entities");
         for (int t = 0; t < 10; ++t) sim->step();
         const auto& vol = sim->world().get<LiquaVolume>(host.spawned[0].volume);

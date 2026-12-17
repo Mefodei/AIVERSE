@@ -1,0 +1,21 @@
+Same source as 65007c4f952de52e16a9340c7d2b3c700fd85db1 in engine libraries CMakeLists.txt third_party cmake apps/client platform
+Release, opt-in OFF, no Bridge identity or MARKUP defines in target, client NDEBUG compilation commands 35
+Identical Release relink, stripped SHA-256 3633c19e59dce6fe79928590b846a9194561c98d72ad83e3a791656054b00019
+PRESENT GameClient::
+PRESENT NetClient::applyLivePatch
+PRESENT NetClient::requestMarkupPause
+PRESENT Server::Impl::onLivePatchCommit
+PRESENT Simulation::applyAgreedLiveCommands
+Absent in link map MarkupDebugHost
+Absent in link map MarkupView
+Absent in link map captureMarkupContext
+Absent in link map livePatchRelaunch
+Absent in link map aiverse::markup::
+Absent in link map aiverse::livepatch::
+Absent in link map aiverse::agent_bridge::
+Absent in link map DeviceClient::
+Network pause/edit protocol and catalog metadata retained. Full removal of all LivePatch functions is NOT established.
+castle 2f26cef89eb348bd04d6416eab78fc05d44b12c62d2fa93392f154ffe47c5716 testOnly, no debuggable, permissions or network security config, verified APK, DEX, RPAK and native hashes, no selected Bridge/host endpoint markers
+skirmish 8b380453bf246a015b927a8a0663f25f1b5dd76bc00fc7ae2a5bb0b805e3bbcc testOnly, no debuggable, permissions or network security config, verified APK, DEX, RPAK and native hashes, no selected Bridge/host endpoint markers
+spheres aa509c9255e4d44b08842ce7b53b865a8f12a2c492bcdf818a4c88e89662c8e8 testOnly, no debuggable, permissions or network security config, verified APK, DEX, RPAK and native hashes, no selected Bridge/host endpoint markers
+Static Android test-package inspection only. No production packaging, device execution, new build of objects, opt-in test or other platform checks.

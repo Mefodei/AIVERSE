@@ -47,9 +47,25 @@ struct SpineAsset {
 // .atlas.txt). Throws std::runtime_error with a readable message.
 SpineAsset loadSpineAsset(const std::string& skeleton, const std::string& atlas = "", float scale = 1);
 
+struct SpinePlayback {
+    SkeletonPose pose;
+    AnimationTracks tracks;
+    DrawList list;
+    std::vector<std::string> pagePaths;
+    std::vector<gfx::TextureHandle> pages;
+    std::vector<uint8_t> pma;
+};
+
 class SpinePlayer {
 public:
     explicit SpinePlayer(const SpineAsset& asset);
+    explicit SpinePlayer(SpinePlayback&& data) noexcept
+        : skeleton(std::move(data.pose)), state(std::move(data.tracks)), list(std::move(data.list)),
+          pagePaths_(std::move(data.pagePaths)), pages_(std::move(data.pages)), pma_(std::move(data.pma)) {}
+    SpinePlayback release() && noexcept {
+        return {std::move(skeleton), std::move(state), std::move(list),
+                std::move(pagePaths_), std::move(pages_), std::move(pma_)};
+    }
     Skeleton skeleton;
     AnimationState state;
     DrawList list;
@@ -62,6 +78,18 @@ private:
     std::vector<std::string> pagePaths_;
     std::vector<gfx::TextureHandle> pages_;
     std::vector<uint8_t> pma_;
+};
+
+// Scoped access to one component. No structural changes or script dispatch until the
+// buffers have been returned. The listener is dropped at the end of the scope.
+class SpineFrame {
+    SpinePlayback& data_;
+public:
+    SpinePlayer player;
+    explicit SpineFrame(SpinePlayback& data) noexcept : data_(data), player(std::move(data)) {}
+    SpineFrame(const SpineFrame&) = delete;
+    SpineFrame& operator=(const SpineFrame&) = delete;
+    ~SpineFrame() { data_ = std::move(player).release(); }
 };
 
 // Column-major orthographic mvp that puts skeleton-space `bounds` (minX, minY, maxX, maxY; with

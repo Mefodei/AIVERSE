@@ -536,12 +536,12 @@ private:
         if (section(ICON_ROADS, "Дороги", "#roads", d.roads.size()))
             for (size_t i = 0; i < d.roads.size(); ++i) {
                 auto nm = [&](int k) { const auto& e = d.entities[size_t(k)]; return e.id.empty() ? e.type + " #" + std::to_string(k) : e.id; };
-                leaf(ICON_ROADS, nm(d.roads[i].first) + " — " + nm(d.roads[i].second), {Selection::Road, int(i), {}});
+                leaf(ICON_ROADS, nm(d.roads[i].first) + " — " + nm(d.roads[i].second), selectMapObject(d, Selection::Road, i));
             }
         if (section(ICON_GLOBE, "Тела (планеты)", "#bodies", d.bodies.size()))
             for (size_t i = 0; i < d.bodies.size(); ++i)
                 leaf(ICON_GLOBE, d.bodies[i].id + (d.bodies[i].surface() ? "  · грань " + std::to_string(d.bodies[i].faceSize) : std::string("  · без поверхности")),
-                     {Selection::Body, int(i), {}});
+                     selectMapObject(d, Selection::Body, i));
         // every other block of the map (lights, gridFields, fx, script data, ...) - generic, edited as JSON
         static const std::set<std::string> known = {"areas", "waves", "triggers", "victory"};
         size_t blocks = 0;
@@ -895,7 +895,7 @@ private:
             ed.select({});
             break;
         case Selection::Road:
-            if (s.index >= 0 && s.index < int(d.roads.size())) ed.doc().removeRoad(size_t(s.index));
+            if (int road = resolveMapObject(d, s); road >= 0) ed.doc().removeRoad(size_t(road));
             ed.select({});
             break;
         default: break;

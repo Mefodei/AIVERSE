@@ -1,0 +1,11 @@
+{
+  "sha": "faf7c6819ea4919483ddaa3b4e4965c71994e987",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\ngit archive 601497adf9d1cc86eead93a6b849098acf0a3533 examples/genres/rts/{idle,city-builder,colony,survival,tower-defense,moba,action-rpg,survivors} demos/{order-upgrade,selection-targeting,campaign-encounter} | tar -xf - -C \"$OLDLUA\"\nfor project in \"$OLDLUA\" .;do \"$PARITY_EXE\" \"$project\" --expect tests/lua_port/baseline.txt;done"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/original-native-parity-643.log.txt",
+  "sha256": "0927265832b89d1b395554e73762540d070fb6ec2825c1a41f90de22fc156ec8"
+}

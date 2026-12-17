@@ -1,0 +1,22 @@
+Units InputFlow semantic input / context routing passed
+InputFlow config/schema/profile roundtrip passed
+Cross-compiled only migrate.exe PE32+ executable (console) x86-64, for MS Windows
+Cross-compiled only plugin-loader.exe PE32+ executable (console) x86-64, for MS Windows
+Cross-compiled only base.dll PE32+ executable (DLL) (console) x86-64, for MS Windows
+Cross-compiled only dependent.dll PE32+ executable (DLL) (console) x86-64, for MS Windows
+Cross-compiled only plugin-ops.exe PE32+ executable (console) x86-64, for MS Windows
+Cross-compiled only frame-policy.exe PE32+ executable (console) x86-64, for MS Windows
+Studio export matches 901 tracked files
+PASS strict Studio migration audit
+ℹ tests 94
+ℹ suites 0
+ℹ pass 94
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1977.221875
+Ran 77 tests in 1.661s
+OK
+PASS studio plugin manager: catalog listing, panel, native and studio-plugin-1 install, dependencies, enable/disable, update, rollback, removal, signed catalog, Dev mode folder installs
+PASS skill audit and catalog, numeric mode, twin catalog, engine genre checks

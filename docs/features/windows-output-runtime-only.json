@@ -92,17 +92,19 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "aiversebuild_windows_output_is_runtime_only ran in aiverse_tests (Windows, MSVC Release) and passed; no recorded test report under docs/evidence, so the status stays not_run.",
+      "status": "pass",
+      "note": "All four packaging source checks passed against the checked-out buildWindows implementation.",
       "evidence": [
-        "docs/agent-handoffs/windows-output-runtime-only-initial.md"
+        "docs/agent-handoffs/windows-output-runtime-only-initial.md",
+        "docs/evidence/window-presence-and-export.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Source revision, changed paths and verification limits are recorded.",
       "evidence": [
-        "docs/agent-handoffs/windows-output-runtime-only-initial.md"
+        "docs/agent-handoffs/windows-output-runtime-only-initial.md",
+        "docs/agent-handoffs/verification-records-2026-12-16.md"
       ]
     },
     "documentation": {
@@ -124,5 +126,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/window-presence-and-export.json"
+  ]
 }

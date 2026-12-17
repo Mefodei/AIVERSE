@@ -113,7 +113,7 @@ struct BwTrigger {
     std::vector<Group> groups;
 };
 
-struct BwAIConfig : AIControllerConfig {
+struct BwAIConfig {
     std::map<std::string, BwProfile> profiles;            // by name (easy, normal, hard, expert + custom)
     std::string defaultProfile = "normal";
     std::map<int, std::string> slotProfile;              // slot -> profile name
@@ -184,15 +184,10 @@ struct BwRoutes {
 };
 
 // Registered as the computer controller "bw" (rules ai.controller "bw", settings ai.bw + map "ai").
-class BwAI : public AIController {
-public:
+struct BwAI {
     BwAI(uint8_t player, uint64_t seed) : player_(player), rng_(seed ^ 0xb3a1u, player) {}
-    std::unique_ptr<AIController> clone() const override { return std::make_unique<BwAI>(*this); }
-    void update(Simulation& sim) override;
-    void stateIo(Archive& a) override;
-
     struct Ctx;   // per-update context (BwAIInternal.h)
-    // The bot's state below is plain data shared by the BwAI*.cpp files (saved by stateIo).
+    // The bot's state below is plain data shared by the BwAI*.cpp files (saved by archiveBwAI).
     uint8_t player_;
     Random rng_;
     bool init_ = false;
@@ -261,7 +256,6 @@ public:
     Real bMaxRoute_{};
     // derived (not saved)
     BwRoutes routes_;
-    std::shared_ptr<const BwAIConfig> cfg_;
 };
 
 } // namespace aiverse::game

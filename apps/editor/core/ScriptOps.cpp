@@ -174,7 +174,7 @@ void registerScriptOps(Workspace& ws) {
             try {
                 Simulation sim(cfg, std::make_unique<game::GameCore>());
                 sim.setup(ws.project.simRules(map), map);
-                auto& m = static_cast<game::GameCore&>(sim.module());
+                auto& m = sim.module().as<game::GameCore>();
                 std::vector<game::ComputerPlayer> bots;
                 for (auto& pl : sim.players()) bots.emplace_back(pl.slot, cfg.seed);
                 const uint32_t ticks = uint32_t(seconds * sim.tickRate());

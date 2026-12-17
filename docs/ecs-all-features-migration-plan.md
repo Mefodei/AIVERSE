@@ -48,7 +48,7 @@ Work from command dispatch, queues and phase ordering toward small neutral syste
 | ID | Existing code | Disposition | Action |
 |---|---|---|---|
 | `abilities` | `libraries/include/aiverselib/gameplay/Abilities.h` | ECS | Extract state+systems; preserve and reuse existing policy |
-| `gear-tiers` | `engine/systems/Gear.h` | ECS | Extract state+systems; preserve and reuse existing policy |
+| `gear-tiers` | `engine/toolkit/Gear.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 | `attribute-modifiers` | `libraries/include/aiverselib/systems/EngineMechanics.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 | `status-effects` | `libraries/include/aiverselib/systems/EngineMechanics.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 | `melee-combat` | `engine/mechanics/Melee.h` | ECS | Extract state+systems; preserve and reuse existing policy |
@@ -85,7 +85,7 @@ Work from command dispatch, queues and phase ordering toward small neutral syste
 | `squads` | `libraries/include/aiverselib/gameplay/Squads.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 | `tutorial` | `libraries/include/aiverselib/gameplay/Tutorial.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 | `object-interactions` | `libraries/include/aiverselib/systems/Interactions.h` | ECS | Extract state+systems; preserve and reuse existing policy |
-| `reservations` | `engine/systems/Reservations.h` | ECS | Extract state+systems; preserve and reuse existing policy |
+| `reservations` | `engine/toolkit/Reservations.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 | `action-sequences` | `libraries/include/aiverselib/systems/Sequence.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 | `loot-tables` | `engine/core/progression/Loot.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 | `offline-production` | `libraries/include/aiverselib/strategy/Offline.h` | ECS | Extract state+systems; preserve and reuse existing policy |
@@ -96,8 +96,8 @@ Work from command dispatch, queues and phase ordering toward small neutral syste
 | ID | Existing code | Disposition | Action |
 |---|---|---|---|
 | `save-migrations` | `libraries/include/aiverselib/gameplay/Saves.h` | ECS | Extract state+systems; preserve and reuse existing policy |
-| `tag-conditions` | `engine/systems/Tags.h` | ECS | Extract state+systems; preserve and reuse existing policy |
-| `progression-curves` | `engine/systems/Curves.h` | ECS | Extract state+systems; preserve and reuse existing policy |
+| `tag-conditions` | `engine/toolkit/Tags.h` | ECS | Extract state+systems; preserve and reuse existing policy |
+| `progression-curves` | `engine/toolkit/Curves.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 | `ai-perception` | `libraries/include/aiverselib/systems/Perception.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 | `bots-commander` | `libraries/include/aiverselib/bots/Commander.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 | `bots-combatant` | `libraries/include/aiverselib/bots/Fps.h` | ECS | Extract state+systems; preserve and reuse existing policy |
@@ -123,10 +123,10 @@ Work from command dispatch, queues and phase ordering toward small neutral syste
 | `boss-encounters` | `engine/mechanics/Telegraphs.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 | `match-progression` | `engine/mechanics/Perks.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 | `world-calendar` | `libraries/include/aiverselib/systems/Calendar.h` | ECS | Extract state+systems; preserve and reuse existing policy |
-| `voxel-world` | `engine/systems/voxel/VoxelWorld.h` | ECS | Extract state+systems; preserve and reuse existing policy |
-| `voxel-light` | `engine/systems/voxellight/VoxelLight.h` | ECS | Extract state+systems; preserve and reuse existing policy |
-| `voxel-gen` | `engine/systems/voxelgen/VoxelGen.h` | ECS | Extract state+systems; preserve and reuse existing policy |
-| `voxel-ticks` | `engine/systems/voxelticks/VoxelTicks.h` | ECS | Extract state+systems; preserve and reuse existing policy |
+| `voxel-world` | `engine/toolkit/voxel/VoxelWorld.h` | ECS | Extract state+systems; preserve and reuse existing policy |
+| `voxel-light` | `engine/toolkit/voxellight/VoxelLight.h` | ECS | Extract state+systems; preserve and reuse existing policy |
+| `voxel-gen` | `engine/toolkit/voxelgen/VoxelGen.h` | ECS | Extract state+systems; preserve and reuse existing policy |
+| `voxel-ticks` | `engine/toolkit/voxelticks/VoxelTicks.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 
 ### KEEP — 52 packages
 | ID | Existing code | Disposition | Action |
@@ -181,7 +181,7 @@ Work from command dispatch, queues and phase ordering toward small neutral syste
 | `vehicle-fx` | `libraries/include/aiverselib/mechanics/vehicle-fx/VehicleLights.h` | ADAPTER | Extract state+systems; preserve and reuse existing policy |
 | `derived-keys` | `libraries/include/aiverselib/runtime/DerivedKeys.h` | ECS | Extract state+systems; preserve and reuse existing policy |
 | `rules-files` | `tools/rules/rules_io.py` | KEEP | Extract state+systems; preserve and reuse existing policy |
-| `voxel-mesh` | `engine/systems/voxelmesh/VoxelMesh.h` | ADAPTER | Extract state+systems; preserve and reuse existing policy |
+| `voxel-mesh` | `engine/toolkit/voxelmesh/VoxelMesh.h` | ADAPTER | Extract state+systems; preserve and reuse existing policy |
 | `voxel-replication` | `engine/net/voxel/VoxelReplication.h` | KEEP | Extract state+systems; preserve and reuse existing policy |
 
 

@@ -70,7 +70,9 @@ inline void prepareCollective(g::GameCore& game,Simulation& sim,const Collective
                 !aiGameOrderActor(game,sim,b.actor,b.owner))return;
             AiGroupMember m;m.id=b.actor.packed();m.leaderEligible=true;
             m.leadership=static_cast<std::int16_t>(p->personality.traits[static_cast<std::size_t>(AiTrait::Discipline)]);
-            const auto& grid=game.state(sim).grid;
+            const auto* state=read.resourceConst<g::GameState>();
+            if(!state)return;
+            const auto& grid=state->grid;
             for(std::size_t k=0;k<route.members.size();++k){
                 const auto& lane=route.members[k];
                 if(grid.passableAt(lane.points[0],game.rules().types[u->type].pathLayer)&&

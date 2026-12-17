@@ -1,0 +1,14 @@
+PASS shared save signature, ECS schema and cabin sources match d53ed77c5b
+Testing branch (current uses Simulation.cpp from d53ed77c5b)
+PASS authored world occupied save, restore, deterministic resume, unload
+PASS occupied pre-cabin RTSV rejected without changing the live trip
+PASS incomplete AVS5 schema rejected with transactional rollback
+PASS authored world occupied save, restore, deterministic resume, unload
+Testing current (current uses Simulation.cpp from d53ed77c5b)
+PASS authored world occupied save, restore, deterministic resume, unload
+PASS occupied pre-cabin RTSV rejected without changing the live trip
+PASS incomplete AVS5 schema rejected with transactional rollback
+PASS authored world occupied save, restore, deterministic resume, unload
+PASS ecs_only_engine: 310 known debt hit(s) in 140 files, none new
+Feature gate: 1 manifest(s), 0 error(s)
+Feature compliance: 1 manifest(s), 0 error(s)

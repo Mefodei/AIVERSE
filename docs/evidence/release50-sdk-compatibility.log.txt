@@ -1,0 +1,26 @@
+PASS human-creator install 0.2.0 dc8eef6bbc4c2b68f710afdb95af3075809f4f84504f3e92ea14b4cfe7e65afb
+PASS human-creator update 0.2.1 d88a59345b88aa58a22bcc2ab94b75973376a0aea3e6fe25343fb9d92327075c
+PASS human-creator uninstall
+PASS simulation-sdk install 0.3.0 50c9595af75a2330bbc8b09769f23f140cc1abbaa56fb0cbfd73046850ee1c07
+PASS simulation-sdk update 0.3.1 94bdaa3039d515545e1288b01f1ca461d1843018f748220bb910d5648e5bc180
+PASS simulation-sdk uninstall
+PASS vision-sdk install 0.7.40 598fbea8499786f27d4ee6169b2ac17af874b2aca6135551f488d79b38d146d2
+PASS vision-sdk update 0.7.41 f1d653527f95b94200c442ed7b018467e485e29dc4639025ac1d546603129562
+PASS vision-sdk uninstall
+AIVERSE-SDK-Medical 4b162be008a3dab130211287bb87c83268dad341
+AIVERSE-SDK-Hospital 0d69bcef7bdeab89ec2dd0ec39f53499dd57aab5
+AIVERSE-SDK-HumanCreator fb34bba28a6c72e2e74a2be85eda39ec54de8035
+AIVERSE-Simulation-SDK 1aca9d7b21b07207011e439f542ad54f9cf45528
+AIVERSE-Vision-SDK 0e7f72825fa2b984506132229f10230fc4583e36
+AIVERSE-PACKAGES 2b944bd9044037b7c50cda87d0d3664b66ae013b
+vision-node.log 168 pass
+public-tests.log 35 pass
+Vision panel, five synthetic videos and 120 frames, five invalid files refused
+Simulation SDK, 10 native tests plus Chromium sandbox against Studio bootstrap
+profile hospital-sdk 0.2.1 3 files validated
+profile medical-sdk 1.5.4 4 files validated
+Hospital synthetic ward, 89 commands, matching trace and route
+pinned-profile hospital-sdk 0.2.1 3 files validated
+pinned-profile medical-sdk 1.5.4 4 files validated
+Hospital synthetic ward, 89 commands, matching trace and route
+Verified lift fixture log and 46 package catalog checks. No tags or package publication.

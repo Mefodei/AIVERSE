@@ -1,0 +1,3 @@
+    real sockets: udp at tick 153 (confirmed 152, rtt 3), ws at tick 150 (confirmed 150, rtt 104)
+[ OK ] net_real_sockets_udp_and_websocket
+10 checks, 0 failed

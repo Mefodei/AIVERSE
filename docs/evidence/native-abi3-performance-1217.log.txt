@@ -1,0 +1,22 @@
+Darwin arm64
+Apple clang version 17.0.0 (clang-1700.6.4.2)
+ABI 1 bytes=50792 first_ns=893519667
+ABI 2 bytes=50792 first_ns=656622833
+ABI 3 bytes=73304 first_ns=730237167
+ABI 1 reject warm_load_ns samples=120 min=339125 p50=363916 p95=495750 max=813750
+ABI 2 reject warm_load_ns samples=120 min=330166 p50=362250 p95=573125 max=685042
+ABI 3 accept warm_load_ns samples=120 min=473250 p50=504375 p95=673708 max=899917
+ABI 3 create_batch_ns_per_registration count=1024 descriptor_bytes=464 samples=41 min=30 p50=31 p95=33 max=34
+engine/game/NativeHotReload.cpp: OK
+engine/game/NativeAbi.h: OK
+engine/game/Native.h: OK
+tests/livepatch/old_native_abi.cpp: OK
+Linux aarch64
+c++ (GCC) 13.5.0
+ABI 1 bytes=70224 first_ns=778542
+ABI 2 bytes=70224 first_ns=711166
+ABI 3 bytes=81536 first_ns=933584
+ABI 1 reject warm_load_ns samples=120 min=612417 p50=648542 p95=940917 max=1105333
+ABI 2 reject warm_load_ns samples=120 min=624625 p50=651084 p95=936208 max=5875541
+ABI 3 accept warm_load_ns samples=120 min=714084 p50=754042 p95=990209 max=1357834
+ABI 3 create_batch_ns_per_registration count=1024 descriptor_bytes=480 samples=41 min=74 p50=80 p95=92 max=158

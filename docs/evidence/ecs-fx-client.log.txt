@@ -1,0 +1,32 @@
+Run contract
+SpectraFX native contracts passed
+Run entities
+[spectrafx-entities] cues=18 routes=4 gpuPlays=4 errors=0
+Run scheduler
+PASS SpectraFX cue scheduler: two genres, bounded queues, ECS generation, tick dedup and rollback handles
+Run spectrafx_retirement_test
+[spectrafx-retirement] frames=1024 retired=2049 peak_slots=48 peak_rhi_handles=30 created_rhi_handles=8202 wall_ms=24.55
+[spectrafx-retirement] serial=1036 live=0 errors=0
+Run vfx_ecs_presentation_test
+PASS vfx_ecs_presentation_test (two genres, attaches, events, generation and reset)
+Run vfx_gpu_backend_test
+PASS SpectraFX compute policy, config validation, CPU fallback and lifecycle
+Run livepatch
+LivePatch effect owner checks passed
+Run sparse
+PASS scene_history sparseLifetime only
+Run mixed
+mixed presentation failures 0
+Run deferred
+PASS 3 ordered collectors, 2 audited ticks, no component or resource access
+PASS animation, notify expiry, FX, event sources and native frames
+PASS 120 hierarchy frames, sprite expiry, gather snapshot and rollback
+PASS appearance history, generation, variants, placement, rollback, lifetime and capacity
+Only FX and client limits removed: {'entity_map': 16, 'undeclared_system': 5}
+PASS ecs_only_engine: 248 known debt hit(s) in 102 files, none new
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+compute_twin_catalog: OK, 243 algorithms (62 bit-exact, 59 tolerance/conservative, 122 exempt), 40 support headers
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+39460 KiB

@@ -1,0 +1,11 @@
+{
+  "sha": "38b4ce3374c708ef1bb28eab545fe75e82feca28",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport tempfile,subprocess,re,shutil,json,os\nfrom tools.mcp.workspace_stdio import run\nbinary=Path(os.environ['TEST_HOST'])/'aiversemcp'\nsha='42516ebad42e9e6f5951d125b13c11a7bbfe4d2b'\nassert not subprocess.check_output(['git','diff','--name-only',sha,'HEAD','--','apps/editor/core','tools/mcp','tests/tests_rules_split.inc'])\nwith tempfile.TemporaryDirectory() as work:\n    root=Path(work)\n    doc=json.loads(Path('docs/features/rules-edit-load-error.json').read_text())\n    doc['integrations']['mcp_tools']=['rules_set','rules_merge','map_validate']\n    draft=root/'rules-edit-load-error.json'\n    draft.write_text(json.dumps(doc))\n    report=subprocess.run(['python3','tools/mcp/audit_registry.py',binary,'--engine','.','--feature-manifest',draft],capture_output=True,check=True,text=True)\n    assert 'PASS tools/list == mcp_registry' in report.stdout and '\"missing\": []' in report.stdout\n    print('Native registry exposes rules_set, rules_merge and map_validate. Mac server built at',sha,flush=True)\n    project=root/'fixture'\n    shutil.copytree(os.environ['RULE_FIXTURE'],project)\n    path=project/'maps/valley.json'\n    data,n=re.subn(r'(\"entities\"\\s*:\\s*\\[)',r'\\1{\"type\":\"ghost\",\"owner\":1,\"pos\":[3,3]},',path.read_text(),count=1)\n    assert n==1\n    path.write_text(data)\n    responses=run(str(binary),project,[('map_open',{'file':'maps/valley.json'}),('rules_set',{'path':'supplyCap','value':150}),('rules_merge',{'path':'fogOfWar','value':{'memory':'none'}}),('map_validate',{})])\n    for result in responses:\n        assert 'failure' not in result and 'error' not in result\n    for result in responses[1:3]:\n        assert 'ghost' in result['loadError'] and 'unknownKeys' not in result\n    issues=json.dumps(responses[-1]['issues'])\n    assert 'ghost' in issues and 'never reads' not in issues\n    print('Both edits reported the missing type without spurious unknown keys. Validation reported the missing type without unread-key warnings.')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/rules-mcp-619.log.txt",
+  "sha256": "6e062dea801087d444043457b7d79ffd105b6322339ab75210304c928f2986d4"
+}

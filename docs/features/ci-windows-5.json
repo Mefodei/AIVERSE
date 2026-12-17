@@ -4,6 +4,9 @@
   "owner": "build",
   "changed_paths": [
     ".github/workflows/ci.yml",
+    ".github/workflows/studio-html5-web.yml",
+    "apps/studio-native/tests/stage_windows_launch.ps1",
+    "tools/studio/test_preview_workflow.py",
     "tests/online/online_backend_test.py",
     "tests/online_mcp.py",
     "tests/speech/speech_mcp.py",
@@ -79,15 +82,15 @@
       "evidence": []
     },
     "platforms": {
-      "status": "pass",
-      "note": "The four failing fixtures passed on MSVC and Linux GCC on ec9974923c. The Windows test process used verified Mesa software GL. The archive was removed before packaging.",
+      "status": "not_run",
+      "note": "The packaged Studio launch on the integrated revision is pending. The four failing fixtures passed on MSVC and Linux GCC on ec9974923c. The Windows test process used verified Mesa software GL. The archive was removed before packaging.",
       "evidence": [
         "docs/evidence/combined-5-ci-windows-linux.json"
       ]
     },
     "dependencies": {
       "status": "pass",
-      "note": "Mesa 26.3.1 MSVC x64 for CTest only. SHA-256 verified locally and checked before extraction in CI.",
+      "note": "Mesa 26.3.1 MSVC x64 for CTest and the isolated Studio launch only. SHA-256 verified locally and checked before extraction in CI.",
       "evidence": [
         "docs/agent-handoffs/verify-5-stages-dec16.md"
       ]
@@ -147,6 +150,7 @@
     "studio_methods": []
   },
   "test_reports": [
+    "docs/evidence/ci-studio-msvc-main-50.json",
     "docs/evidence/combined-5-win-fixtures.json",
     "docs/evidence/combined-5-ci-windows-linux.json"
   ]

@@ -1,0 +1,11 @@
+{
+  "sha": "fa0d6bfd7c29994a0208c7fc00cb989475daabbc",
+  "argv": [
+    "bash",
+    "-c",
+    "\"$STUDIO_METAL_TEST\" \"$BUILD_ROOT\" \"$PWD/engine/assets\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-scene-utf8-labels-1217.log.txt",
+  "sha256": "dbc9ff6506c2ca83c5f28dea428dcc86e6f1a3f8bc17fa48c966aa12b9fe5f03"
+}

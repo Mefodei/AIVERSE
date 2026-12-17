@@ -1,0 +1,11 @@
+{
+  "sha": "7cd8f184d6cb7cec48db5e4e7fd263e0a85be082",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport tempfile,subprocess,sys,socket,time,json,os\nwith tempfile.TemporaryDirectory() as work:\n    root=Path(work)\n    doc=Path('tools/web/smoke.mjs').read_text()\n    ci=Path('platform/web/smoke.mjs').read_text()\n    start=ci.index('await page.addInitScript(')\n    block=ci[start:ci.index('\\n    });',start)+8].replace('await page.', 'await context.')\n    before='const cold = await visit('\n    assert doc.count(before)==1 and 'parallel_shader_compile' in block\n    with socket.socket() as sock:\n        sock.bind(('127.0.0.1',0))\n        port=sock.getsockname()[1]\n    url='http://127.0.0.1:'+str(port)+'/'\n    server=subprocess.Popen([sys.executable,'tools/web/serve.py',os.environ['WALK_WEB'],'--port',str(port)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)\n    try:\n        time.sleep(1)\n        for option in ['default','no-khr']:\n            assert server.poll() is None\n            tool=Path('tools/web/smoke.mjs')\n            if option=='no-khr':\n                tool=root/'no-khr.mjs'\n                tool.write_text(doc.replace(before,block+'\\n    '+before))\n            report=root/(option+'.json')\n            subprocess.run(['node',tool,'--url',url,'--size','640x360','--chromium',os.environ['CHROMIUM'],'--timeout','180','--json',report],check=True)\n            data=json.loads(report.read_text())\n            for visit in ('cold','repeat'):\n                v=data[visit]\n                assert v['crossOriginIsolated'] and v['webgl2'] and v['readySeconds'] and not v['errors']\n                print(option,data['browser'],visit,v['readySeconds'],flush=True)\n    finally:\n        server.terminate()\n        server.wait(timeout=10)"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/web-walk-sky-sync.log.txt",
+  "sha256": "890fdf65a9fcab2171c4d8fc36585c404f4ae680a7ee99e57a7cadb1c3e151d1"
+}

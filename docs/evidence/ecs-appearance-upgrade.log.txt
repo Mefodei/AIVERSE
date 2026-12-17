@@ -1,0 +1,5 @@
+PASS structure_upgrade_appearance_projects_only_active_production 6 checks
+PASS appearance history, generation, variants, placement, rollback, lifetime and capacity
+PASS E7.1 combined view history
+PASS 20000 mixed history operations against 3 independent control maps, 320 full source identities
+PASS ecs_only_engine: 309 known debt hit(s) in 141 files, none new

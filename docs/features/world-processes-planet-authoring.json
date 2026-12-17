@@ -82,6 +82,8 @@
     "apps/studio-web/tests/mock.test.mjs",
     "apps/studio-web/tests/planetForestSchema.test.mjs",
     "apps/studio-web/tests/workspaces.test.mjs",
+    "docs/agent-handoffs/ecs-library-access-1217.md",
+    "docs/agent-handoffs/world-processes-planet-perf-1217.md",
     "docs/agent-handoffs/world-processes-pr124-current-main-2026-11-25.md",
     "docs/agent-handoffs/world-processes-stage161d5d-2026-11-24.md",
     "docs/agents/contracts/world-ownership.md",
@@ -129,6 +131,9 @@
     "engine/world/nereid/NereidSedimentTransport.h",
     "engine/world/nereid/NereidSphereWater.h",
     "examples/native/world_processes/planet-demo/README.md",
+    "examples/native/world_processes/planet-demo/maps/planet.json",
+    "examples/native/world_processes/planet-demo/native/PlanetDemoModule.h",
+    "examples/native/world_processes/planet-demo/rules.json",
     "libraries/catalog.json",
     "libraries/include/aiverselib/world/AetherEcs.h",
     "libraries/include/aiverselib/world/AetherPhysisBridge.h",
@@ -248,6 +253,7 @@
     "tests/world_processes_authoring_test.cpp",
     "tests/world_processes_gamecore_native_test.cpp",
     "tests/world_processes_inspector_test.cpp",
+    "tests/ecs_library_surface_access_test.cpp",
     "tests/world_processes_linked_test.cpp",
     "tests/world_processes_map_hydration_test.cpp",
     "tests/world_processes_native_acceptance.sh",
@@ -349,10 +355,12 @@
       "evidence": []
     },
     "performance": {
-      "status": "not_run",
-      "note": "On a one-plant Terra map, 50 authenticated live requests after five warmups took 17.07 ms median and 23.27 ms p95 end-to-end. Studio RSS grew by 16 KiB over the sample. GPU execution time and multi-plant stress remain unmeasured.",
+      "status": "pass",
+      "note": "GameCore Terra, 1/128/129/1024/4096 plants, 5 warmups and 50 uncached Studio diagnostic samples per size. At 4096 plants CPU median/p95 102.333/105.462 ms, wall 103.700/108.264 ms, RSS +20112 KiB, 39368 ordinary C++ allocations requesting 11634168 bytes on one additional sample. All count, truncation, payload and read-only checks passed. This CPU-only query issues no GPU work. Separate Scene GPU time and multi-plant IPC latency are unmeasured. Historical one-plant authenticated median/p95 was 17.07/23.27 ms.",
       "evidence": [
-        "docs/agent-handoffs/world-processes-pr124-current-main-2026-11-25.md"
+        "docs/agent-handoffs/world-processes-pr124-current-main-2026-11-25.md",
+        "docs/evidence/world-processes-planet-perf-1217.json",
+        "docs/agent-handoffs/world-processes-planet-perf-1217.md"
       ]
     },
     "platforms": {
@@ -385,16 +393,19 @@
     },
     "tests": {
       "status": "pass",
-      "note": "All 11 focused native World Processes, physics and Studio cases passed on the refreshed checkout.",
+      "note": "The current Mac quick log confirms five World Processes cases, including inspector, authoring, hydration, linking and GameCore. A separate native probe verified five forest sizes through 4096 plants. The prior 11-case PR124 run remains historical.",
       "evidence": [
-        "docs/evidence/pr124-world-processes-48352ee2.json"
+        "docs/evidence/pr124-world-processes-48352ee2.json",
+        "docs/evidence/release50-mac-quick-4412.json",
+        "docs/evidence/world-processes-planet-perf-1217.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Stage SHAs, integration decisions, captures and the verification boundary are recorded in the integration handoff.",
       "evidence": [
-        "docs/agent-handoffs/world-processes-pr124-current-main-2026-11-25.md"
+        "docs/agent-handoffs/world-processes-pr124-current-main-2026-11-25.md",
+        "docs/agent-handoffs/world-processes-planet-perf-1217.md"
       ]
     },
     "documentation": {
@@ -413,6 +424,7 @@
     }
   },
   "test_reports": [
-    "docs/evidence/pr124-world-processes-48352ee2.json"
+    "docs/evidence/release50-mac-quick-4412.json",
+    "docs/evidence/world-processes-planet-645.json"
   ]
 }

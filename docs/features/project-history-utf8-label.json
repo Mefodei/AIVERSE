@@ -68,9 +68,11 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Windows MSVC test run; Linux gcc compiles the header (fork verify, aiverse_tests passed), see the handoff. macOS not run.",
-      "evidence": []
+      "status": "pass",
+      "note": "Mac AppleClang standalone build of StudioOwnerHistoryTests.cpp. The initial handoff records Windows results.",
+      "evidence": [
+        "docs/evidence/mac-tools-lua-gl-619.json"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -90,10 +92,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "aiverse_studio_owner_history_tests: new check 'labels cut at whole UTF-8 characters' fails on the old header and passes with the fix (Windows MSVC), see the handoff. No test report file is recorded.",
+      "status": "pass",
+      "note": "All ten history cases passed, including labels cut at whole UTF-8 characters.",
       "evidence": [
-        "docs/agent-handoffs/project-history-utf8-label-initial.md"
+        "docs/agent-handoffs/project-history-utf8-label-initial.md",
+        "docs/evidence/mac-tools-lua-gl-619.json"
       ]
     },
     "handoff": {
@@ -122,5 +125,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/mac-tools-lua-gl-619.json"
+  ]
 }

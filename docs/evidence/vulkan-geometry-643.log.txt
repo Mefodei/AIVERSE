@@ -1,0 +1,9 @@
+PASS clang syntax engine/gfx/vulkan/VkCompute.cpp
+PASS clang syntax tests/render/rt_deform_visibility_vulkan.cpp
+Recording RHI: Debug
+Hybrid AO GPU layout 12477/12477 passed
+Recording RHI: NDEBUG
+Hybrid AO GPU layout 12477/12477 passed
+rt_deform_visibility_caster: private relink using cached integration 4412f941cb caster and runtime plus the new RtDeform object
+PASS rt_deform_visibility_caster 329f5611ac1e959c3a43af116ac0d1a50ba70d0f2b56a1d8cee374cc38017ca3
+Local test uses recording devices. Physical Vulkan execution is reported separately.

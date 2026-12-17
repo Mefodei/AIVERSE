@@ -432,14 +432,13 @@ bool RtDeform::encodeJob(gfx::Device& dev,const RtDeformJob& job,gfx::BufferHand
     if (!dev.beginCompute(storageSource?storageCompute_:compute_)) return fail("deform: beginCompute refused");
     dev.setComputeBuffer(0, pose);
     dev.setComputeBuffer(1, paramsBuffer_);
-    if (metal||storageSource) {
-        dev.setComputeBuffer(2, j->source);
+    if (metal||storageSource||checked) {
+        if(dev.info().backend==gfx::Backend::Vulkan){
+            if(!dev.bindComputeGeometryRead(2,j->source)){
+                dev.endCompute();return fail("deform: readonly source binding refused");
+            }
+        }else dev.setComputeBuffer(2,j->source);
         if(status.valid())dev.setComputeBuffer(3,status);
-    }else if(checked){
-        if(!dev.bindComputeGeometryRead(2,j->source)){
-            dev.endCompute();return fail("deform: readonly source binding refused");
-        }
-        dev.setComputeBuffer(3,status);
     }
     dev.setComputeTexture(0, j->bakedTex.valid() ? j->bakedTex : dummy_);
     dev.setComputeTexture(1, j->morphTex.valid() ? j->morphTex : dummy_);

@@ -27,6 +27,29 @@ struct LinearTarget final : PostProcess {
     }
 };
 
+void motionFrameContract() {
+    using Key = std::tuple<uint64_t, int, uint32_t, uint32_t>;
+    using History = aiverse::render::detail::MotionFrame<Key, uint32_t>;
+    History current;
+    constexpr uint64_t id = (uint64_t(2) << 32) | 7;
+    const Key first{id, 1, 0, 0};
+    AIVERSE_TEST_CHECK(current.insert(first, 1));
+    AIVERSE_TEST_CHECK(!current.insert(first, 2) && *current.find(first) == 1);
+    current.replace(first, 3);
+    for (uint32_t i = 1; i < 4096; ++i)
+        AIVERSE_TEST_CHECK(current.insert({id, 1, 0, i}, uint32_t(i)));
+    AIVERSE_TEST_CHECK(current.insert({id, 1, 1, 0}, 42));
+    AIVERSE_TEST_CHECK(current.insert({id, 2, 0, 0}, 43));
+    AIVERSE_TEST_CHECK(current.insert({7, 1, 0, 0}, 44));
+    History previous = std::move(current);
+    AIVERSE_TEST_CHECK(*previous.find(first) == 3 && *previous.find({7, 1, 0, 0}) == 44);
+    AIVERSE_TEST_CHECK(*previous.find({id, 1, 1, 0}) == 42 && *previous.find({id, 2, 0, 0}) == 43);
+    for (uint32_t i = 1; i < 4096; ++i)
+        AIVERSE_TEST_CHECK(*previous.find({id, 1, 0, i}) == i);
+    previous.clear();
+    AIVERSE_TEST_CHECK(!previous.find(first) && previous.insert(first, 5) && *previous.find(first) == 5);
+}
+
 struct Frame {
     std::vector<uint8_t> color, depth;
     bool operator==(const Frame&) const = default;
@@ -123,6 +146,7 @@ void checkFrames(gfx::Device& dev, Renderer3D& renderer, const Mesh& box,
 } // namespace
 
 int aiverseMain(int argc, char** argv) {
+    motionFrameContract();
     std::ofstream dump;
     if (argc == 3 && std::strcmp(argv[1], "--dump") == 0) {
         dump.open(argv[2], std::ios::binary);

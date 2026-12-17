@@ -51,7 +51,10 @@ std::vector<TextureResourceInfo> VulkanDevice::textureResources() const {
 }
 
 // ---------- memory ----------
-namespace { constexpr VkDeviceSize kBlockSize = VkDeviceSize(64) << 20; }
+namespace {
+constexpr VkDeviceSize kBlockSize = VkDeviceSize(64) << 20;
+constexpr size_t kCachedReadbackBytes = size_t(64) << 10;
+}
 
 void MemoryAllocator::init(VkPhysicalDevice gpu, VkDevice device) {
     device_ = device;
@@ -69,7 +72,7 @@ int MemoryAllocator::findType(uint32_t bits, VkMemoryPropertyFlags want) const {
     return -1;
 }
 
-bool MemoryAllocator::allocate(const VkMemoryRequirements& req, VkMemoryPropertyFlags want, bool linear, Allocation& out) {
+bool MemoryAllocator::allocate(const VkMemoryRequirements& req, VkMemoryPropertyFlags want, bool linear, Allocation& out, bool dedicated) {
     int type = findType(req.memoryTypeBits, want);
     if (type < 0 && (want & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT)) type = findType(req.memoryTypeBits, want & ~VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
     if (type < 0) return false;
@@ -83,7 +86,7 @@ bool MemoryAllocator::allocate(const VkMemoryRequirements& req, VkMemoryProperty
     auto flagsInfo = vkStruct<VkMemoryAllocateFlagsInfo>(VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_FLAGS_INFO);
     flagsInfo.flags = VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT;
     const void* allocNext = linear && bufferDeviceAddress_ ? &flagsInfo : nullptr;
-    if (req.size > kBlockSize / 2) {   // dedicated
+    if (dedicated || req.size > kBlockSize / 2) {
         auto ai = vkStruct<VkMemoryAllocateInfo>(VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO);
         ai.pNext = allocNext;
         ai.allocationSize = req.size;
@@ -124,6 +127,21 @@ bool MemoryAllocator::allocate(const VkMemoryRequirements& req, VkMemoryProperty
         if (slot != blocks_.end()) *slot = std::move(nb); else blocks_.push_back(std::move(nb));
     }
     return false;
+}
+
+bool MemoryAllocator::allocateCachedReadback(const VkMemoryRequirements& req, VkMemoryPropertyFlags want, Allocation& out) {
+    const VkMemoryPropertyFlags cached = want | VK_MEMORY_PROPERTY_HOST_CACHED_BIT;
+    const int type = findType(req.memoryTypeBits, cached);
+    if (type < 0 || type == findType(req.memoryTypeBits, want)) return false;
+    Allocation candidate;
+    if (!allocate(req, cached, true, candidate, true)) return false;
+    // Mapping can fail independently of allocation. Retry ordinary host memory before binding.
+    if (!candidate.mapped) {
+        release(candidate);
+        return false;
+    }
+    out = candidate;
+    return true;
 }
 
 void MemoryAllocator::release(Allocation& a) {
@@ -207,7 +225,12 @@ bool VulkanDevice::createBufferObject(size_t size, VkBufferUsageFlags usage, boo
     VkMemoryRequirements req;
     vkGetBufferMemoryRequirements(device_, buf, &req);
     const VkMemoryPropertyFlags want = host ? VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT : VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
-    if (!memory_.allocate(req, want, true, alloc)) { vkDestroyBuffer(device_, buf, nullptr); buf = VK_NULL_HANDLE; error_ = "out of GPU memory"; return false; }
+    // Readback: the first host-visible type is usually write-combined on discrete GPUs, and the CPU reads that at a few
+    // hundred MB/s. Large readbacks take cached memory when the device has it. Dedicated, because a block of their own
+    // type would be empty, and so allocated and freed again, on every read.
+    const bool cachedReadback = host && usage == VK_BUFFER_USAGE_TRANSFER_DST_BIT && size > kCachedReadbackBytes &&
+                                memory_.allocateCachedReadback(req, want, alloc);
+    if (!cachedReadback && !memory_.allocate(req, want, true, alloc)) { vkDestroyBuffer(device_, buf, nullptr); buf = VK_NULL_HANDLE; error_ = "out of GPU memory"; return false; }
     // A successfully created VkBuffer is not usable unless its memory bind
     // succeeds. Model uploaders must never observe an apparently valid handle
     // whose storage is unbound.

@@ -1,3 +1,4 @@
+import {useLocale} from '../locale';
 import {StudioAlert,StudioButton,StudioInput} from '../ui';
 import {EffectNumber} from './EffectRangeEditor';
 
@@ -18,18 +19,20 @@ function hex(channels:number[]){
   return '#'+channels.map(n=>Math.round(clamp(n)*255).toString(16).padStart(2,'0')).join('');
 }
 export function ColorFields({color,change}:{color:Color;change:(value:Color)=>void}){
+  const ru=useLocale()==='ru';
   const channels=rgba(color);
   return <>
-    <label>Color<StudioInput type="color" value={hex(channels.slice(0,3))} onChange={e=>{
+    <label>{ru?'Цвет':'Color'}<StudioInput type="color" value={hex(channels.slice(0,3))} onChange={e=>{
       const next=rgba(e.target.value);next[3]=channels[3];
       change(Array.isArray(color)?next:hex(next));
     }}/></label>
-    <EffectNumber label="Opacity" min={0} max={1} value={channels[3]} change={alpha=>{
+    <EffectNumber label={ru?'Прозрачность':'Opacity'} min={0} max={1} value={channels[3]} change={alpha=>{
       change([...channels.slice(0,3),alpha]);
     }}/>
   </>;
 }
 export function Gradient({name,label,value,patch,positionLabel='Particle age'}:{positionLabel?:string;name:string;label:string;value:unknown;patch:Patch}){
+  const ru=useLocale()==='ru';
   const constant=isColor(value);
   const stops:Stop[]=constant?[[0,value]]:value===undefined?defaultFade:Array.isArray(value)?value:[];
   if(!stops.length||!stops.every(s=>Array.isArray(s)&&s.length===2&&Number.isFinite(s[0])&&isColor(s[1])))
@@ -59,10 +62,10 @@ export function Gradient({name,label,value,patch,positionLabel='Particle age'}:{
         <StudioButton disabled={stops.length===1} onClick={()=>{
           if(value===undefined)patch([name],stops.filter((_,i)=>i!==index));
           else patch([name,index],undefined);
-        }}>Remove stop</StudioButton>
+        }}>{ru?'Удалить точку':'Remove stop'}</StudioButton>
       </div>;
     })}
-    <StudioButton onClick={add}>Add stop</StudioButton>
+    <StudioButton onClick={add}>{ru?'Добавить точку':'Add stop'}</StudioButton>
   </fieldset>;
 }
 export default function EffectLifetimeColor({emitter,patch}:{emitter:Record<string,unknown>;patch:Patch}){

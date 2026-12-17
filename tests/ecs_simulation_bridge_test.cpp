@@ -17,12 +17,12 @@ struct Velocity { int64_t v=1; };
 struct Score { int64_t value=0; };
 struct Counter { int64_t value=1; };
 
-class ToyModule final : public GameModule {
+class ToyModule final {
     unsigned workerCount_;
 public:
     explicit ToyModule(unsigned workerCount):workerCount_(workerCount){}
-    std::string name() const override{return "ecs-experiment-toy";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const{return "ecs-experiment-toy";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         World& world=sim.world();
         for(uint32_t i=0;i<1024;++i) {
             Entity e=world.create();
@@ -57,13 +57,13 @@ public:
             }});
         addGuardedGroup(sim,"experimental-guarded-wave",std::move(systems),workerCount_);
     }
-    void applyCommand(Simulation& sim,const Command& command) override {
+    void applyCommand(Simulation& sim,const Command& command) {
         Counter* c=sim.world().resource<Counter>();
         AIVERSE_TEST_CHECK(c);
         if(command.type==1)c->value+=command.param;
         else if(command.type==2)c->value*=command.param;
     }
-    void hashState(Simulation& sim,Hasher& hash) override {
+    void hashState(Simulation& sim,Hasher& hash) {
         auto& world=sim.world();
         world.each<Position,Velocity>([&](Entity e,Position& pos,Velocity& vel) {
             hash.u64(e.packed());hash.i64(pos.x);hash.i64(vel.v);
@@ -76,7 +76,7 @@ public:
         for(auto g:state.gens)hash.u32(g);
         for(auto id:state.free)hash.u32(id);
     }
-    int result(Simulation&) override{return 0;}
+    int result(Simulation&){return 0;}
 };
 static void submitOutOfOrder(Simulation& sim,uint32_t tick) {
     Command second;second.tick=tick;second.player=2;second.seq=1;

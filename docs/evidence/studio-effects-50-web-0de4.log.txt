@@ -1,0 +1,8 @@
+2d07dcd2bb355505fb2446200aee78a1164b00924f5f5bc1fdc44d61e4a157f7
+studio-web, fixtures and referenced native files match 626
+v22.23.5
+
+> @aiverse/studio-web@0.1.0 typecheck
+> tsc --noEmit
+
+test:web {'tests': 552, 'pass': 552, 'fail': 0, 'skipped': 0}

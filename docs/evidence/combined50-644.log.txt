@@ -1,0 +1,54 @@
+release50-window-checks
+window_presence_no_focus_and_background checks=24 failures=0
+aiversebuild_windows_output_is_runtime_only checks=4 failures=0
+aiversebuild_windows_build_is_parallel checks=7 failures=0
+release50-schism-local
+mesh_fracture hashes: glass=10650842620845712174 wall3d=7861625390588571179
+mesh_fracture_bench: plane_cut_5120tri_median_ms=0.228708 voronoi16_1536tri_median_ms=7.58788
+mesh_fracture_tests: ALL PASSED
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests v2_golden_hash=993920601994720978
+anatomy_bench: bodies=256 ticks=100 median_ms_per_tick=0.217959 checksum=2310924867478234056
+anatomy_tests: ALL PASSED
+windows-415-50
+HTTP 415 and 413 body boundaries passed for POST and PUT
+100/100 HTTP 415 responses on loopback, no retries
+313 entries, 0 errors
+integrated-v50-simd-wizard-619
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+Skill intent glossary passed
+Skill plan threshold passed
+Skill short list passed
+Skill intent corpus v2 passed
+Weather simulation routing passed
+Validated 342 skills, 27 intents and isolated library mappings
+WizardAgent syntax passed
+integrated-weather-simd-617
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+Skill intent glossary passed
+Skill plan threshold passed
+Skill short list passed
+Skill intent corpus v2 passed
+Weather simulation routing passed
+Validated 342 skills, 27 intents and isolated library mappings
+integrated-v50-simd-layers-619
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+Compute and forwarding headers compiled
+genre-free engine: 1 files with debt, ident 0, game 0, word 5
+Genre checker accepted the neutral fixture and rejected both new violations
+release50-guard-suites
+tools/agents/check_contracts.py exit 0
+tools/skills/catalog.py check exit 0
+tools/skills/audit.py --strict exit 0
+tools/numeric/check_numeric_mode.py exit 0
+tools/genre/check_engine_genre_free.py exit 0
+tools/ecs/check_ecs.py exit 0 69 known debt hit(s) in 5 files
+tests/feature_gate_test.py exit 0 Ran 26 tests in 70.525s
+tests/native_project_build.py exit 0
+-m unittest discover -s tools/studio -p test_*.py exit 0 Ran 77 tests in 0.082s
+tests/site_web_demos.py exit 0 Ran 12 tests in 0.396s OK (skipped=1)
+tools/site/build.py check exit 0 313 entries, 0 errors

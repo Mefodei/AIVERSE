@@ -12,7 +12,7 @@ const RaidRules& rulesOf(const World& w) { const RaidRules* r = raidRules(w); re
 
 const RaidRules* raidRules(const World& w) { return w.resourceConst<RaidRules>(); }
 bool raidActive(const World& w) { const RaidRules* r = raidRules(w); return r && r->enabled; }
-bool isRaider(Simulation& sim, GameHost& m, Entity e) {
+bool isRaider(Simulation& sim, GameCore& m, Entity e) {
     const RaidRules& RD = rulesOf(sim.world());
     const Unit* u = sim.world().tryGet<Unit>(e);
     if (!u) return false;
@@ -22,7 +22,7 @@ bool isRaider(Simulation& sim, GameHost& m, Entity e) {
     return t.mech.inventorySlots > 0;
 }
 
-std::vector<Entity> raidersOf(Simulation& sim, GameHost& m, uint8_t player) {
+std::vector<Entity> raidersOf(Simulation& sim, GameCore& m, uint8_t player) {
     std::vector<Entity> out;
     sim.world().each<Unit, Owner>([&](Entity e, Unit& u, Owner& o) {
         if (o.player == player && u.hp > Real{} && !(u.flags & kUnitOffMap) && isRaider(sim, m, e)) out.push_back(e);

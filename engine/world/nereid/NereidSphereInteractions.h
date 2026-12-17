@@ -56,7 +56,9 @@ inline WaterInteractionOutputComponent evaluateSphereWaterInteraction(const Sphe
 // Entities with a WaterSphereContactComponent (+ WaterInteractionComponent, WaterSphereInteractionStateComponent,
 // WaterInteractionOutputComponent) get their output from it. With plane water too, run it after the plane system.
 inline void addSphereWaterInteractionSystem(Simulation& sim, std::string name) {
-    sim.addSystem(std::move(name), [](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<WaterSphereContactComponent, WaterInteractionComponent, WaterProbeComponent>()
+        .write<WaterInteractionOutputComponent, WaterSphereInteractionStateComponent>(), [](Simulation& current) {
         World& world = current.world();
         if (!world.countExisting<WaterSphereContactComponent>()) return;
         auto* outputs = world.prepareExistingWrite<WaterInteractionOutputComponent>();
@@ -68,6 +70,7 @@ inline void addSphereWaterInteractionSystem(Simulation& sim, std::string name) {
             if (!read.alive(e)) continue;
             const auto* contact = read.tryGetConst<WaterSphereContactComponent>(e);
             if (!contact) continue;
+            world.notifyComponentChange<WaterInteractionOutputComponent>(e);
             auto& output = outputs->dataAt(i);
             output = {};
             output.tick = current.tick();
@@ -75,6 +78,7 @@ inline void addSphereWaterInteractionSystem(Simulation& sim, std::string name) {
             const auto* config = read.tryGetConst<WaterInteractionComponent>(e);
             const auto* probe = read.tryGetConst<WaterProbeComponent>(e);
             if (!state) continue;
+            world.notifyComponentChange<WaterSphereInteractionStateComponent>(e);
             if (!config || !probe || contact->sampledTick != current.tick()) { state->initialized = false; continue; }
             output = evaluateSphereWaterInteraction(contact->sample, probe->position, *config, *state, current.tick());
         }

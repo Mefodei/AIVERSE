@@ -50,7 +50,7 @@ int main(){
     {
         Simulation scaled(SimConfig{31,8,0,true},std::make_unique<game::GameCore>());
         scaled.setup(Json::parse(R"({"victory":"noUnits","types":{"caster":{"health":{"max":100},"weapons":[{"damage":20},{"damage":8}],"abilities":[{"id":"cleave","effects":[{"type":"damage","weaponDamage":1.5}]},{"id":"heal","effects":[{"type":"heal","weaponDamage":1.25,"weaponIndex":1}]},{"id":"missing","effects":[{"type":"damage","weaponDamage":1,"weaponIndex":5}]},{"id":"zero","effects":[{"type":"damage","weaponDamage":0}]}]},"target":{"health":{"max":100}}}})"),Json::parse(R"({"size":[8,8],"players":[{"name":"A","team":1},{"name":"B","team":2}],"terrain":{"rows":["........","........","........","........","........","........","........","........"]},"entities":[{"type":"caster","owner":1,"pos":[2,2]},{"type":"target","owner":2,"pos":[6,6]}]})"));
-        auto& host=static_cast<game::GameCore&>(scaled.module());
+        auto& host=scaled.module().as<game::GameCore>();
         Entity caster,target;
         scaled.world().each<game::Unit>([&](Entity e,auto& unit){if(host.rules().types[unit.type].id=="caster")caster=e;else target=e;});
         CHECK(caster.valid()&&target.valid());
@@ -108,7 +108,7 @@ int main(){
     {
         Simulation multi(SimConfig{31,8,0,true},std::make_unique<game::GameCore>());
         multi.setup(Json::parse(R"({"victory":"noUnits","types":{"shooter":{"health":{"max":100},"weapons":[{"range":6,"damage":10,"cooldown":60,"projectileSpeed":2,"extraTargets":2,"extraTargetTags":["eligible"],"extraIgnoreTags":["immune"],"onHit":{"type":"damage","amount":5}}]},"primary":{"health":{"max":100}},"secondary":{"health":{"max":100},"tags":["eligible"]},"ignored":{"health":{"max":100},"tags":["eligible","immune"]}}})"),Json::parse(R"({"size":[8,8],"players":[{"name":"A","team":1},{"name":"B","team":2}],"terrain":{"rows":["........","........","........","........","........","........","........","........"]},"entities":[{"type":"shooter","owner":1,"pos":[1,1]},{"type":"primary","owner":2,"pos":[3,1]},{"type":"secondary","owner":2,"pos":[2,3]},{"type":"secondary","owner":2,"pos":[4,3]},{"type":"ignored","owner":2,"pos":[2,1]},{"type":"secondary","owner":1,"pos":[1,3]}]})"));
-        auto& host=static_cast<game::GameCore&>(multi.module());
+        auto& host=multi.module().as<game::GameCore>();
         Entity shooter,primary;std::vector<Entity> eligible,excluded;
         multi.world().each<game::Unit,Owner>([&](Entity e,auto& unit,auto& owner){
             const auto& id=host.rules().types[unit.type].id;
@@ -224,7 +224,7 @@ int main(){
         Simulation grouped({},std::make_unique<GameCore>());
         grouped.setup(Json::parse(R"({"victory":"noUnits","statuses":{"slow":{"mods":[{"stat":"speed","mul":0.25,"stackingGroup":"slow"}]},"haste":{"mods":[{"stat":"speed","mul":2,"stackingGroup":"haste"}]}},"types":{"unit":{"health":{"max":100},"move":{"speed":4}}}})"),Json::parse(R"({"size":[8,8],"players":[{"name":"A","team":1},{"name":"B","team":2}],"terrain":{"rows":["........","........","........","........","........","........","........","........"]},"entities":[{"type":"unit","owner":1,"pos":[2,2]},{"type":"unit","owner":2,"pos":[6,6]}]})"));
         Entity e;grouped.world().each<Unit>([&](Entity candidate,auto&){if(!e.valid())e=candidate;});CHECK(e.valid());
-        auto& m=static_cast<GameCore&>(grouped.module());
+        auto& m=grouped.module().as<GameCore>();
         const auto& groups=m.rules().modifierGroups;
         CHECK(groups.size()==2);
         uint16_t slow=0,haste=0;
@@ -290,7 +290,7 @@ int main(){
     Simulation sim({},std::make_unique<game::GameCore>());
     sim.setup(Json::parse(R"({"victory":"noUnits","statuses":{"slow":{"mods":[{"stat":"speed","mul":0.5}]}},"types":{"unit":{"health":{"max":100},"move":{"speed":4}}}})"),Json::parse(R"({"size":[8,8],"players":[{"name":"A","team":1},{"name":"B","team":2}],"terrain":{"rows":["........","........","........","........","........","........","........","........"]},"entities":[{"type":"unit","owner":1,"pos":[2,2]},{"type":"unit","owner":2,"pos":[6,6]}]})"));
     Entity unit;sim.world().each<game::Unit>([&](Entity e,auto&){if(!unit.valid())unit=e;});CHECK(unit.valid());
-    auto& module=static_cast<game::GameCore&>(sim.module());std::array stats{game::Stat::Speed};
+    auto& module=sim.module().as<game::GameCore>();std::array stats{game::Stat::Speed};
     CHECK(effectiveStats(module,sim,unit,stats)->front().value==Real::fromInt(4));
     game::EffectCtx context;context.caster=unit;context.owner=1;context.target=unit;
     CHECK(!applyStatus(module,sim,unit,999,Real::fromInt(2),context));
@@ -303,7 +303,7 @@ int main(){
         Simulation bounded({},std::make_unique<game::GameCore>());
         bounded.setup(Json::parse(R"({"minUnitSpeed":2,"maxUnitSpeed":3,"victory":"noUnits","statuses":{"slow":{"mods":[{"stat":"speed","mul":0.25}]}},"types":{"unit":{"health":{"max":100},"move":{"speed":4}}}})"),Json::parse(R"({"size":[8,8],"players":[{"name":"A","team":1},{"name":"B","team":2}],"terrain":{"rows":["........","........","........","........","........","........","........","........"]},"entities":[{"type":"unit","owner":1,"pos":[2,2]},{"type":"unit","owner":2,"pos":[6,6]}]})"));
         Entity e;bounded.world().each<game::Unit>([&](Entity candidate,auto&){if(!e.valid())e=candidate;});CHECK(e.valid());
-        auto& m=static_cast<game::GameCore&>(bounded.module());
+        auto& m=bounded.module().as<game::GameCore>();
         CHECK(effectiveStats(m,bounded,e,stats)->front().value==Real::fromInt(3));
         game::EffectCtx ctx;ctx.caster=e;ctx.owner=1;ctx.target=e;
         CHECK(applyStatus(m,bounded,e,0,Real::fromInt(2),ctx));

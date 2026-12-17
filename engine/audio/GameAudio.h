@@ -18,9 +18,8 @@
 #include <deque>
 #include <memory>
 #include <string>
-#include <unordered_map>
 #include <vector>
-#include "Audio.h"
+#include "AudioEmitter.h"
 #include "../sim/Simulation.h"
 
 namespace aiverse::game {
@@ -66,6 +65,7 @@ public:
     void play(Cue c);   // UI cues (click, error) and anything without a position
 
     // How many sounds update() started since attach (tests, debug overlay).
+    size_t pendingEvents() const;
     int played() const { return played_; }
 
 private:
@@ -84,8 +84,8 @@ private:
 
     void stopConstructionLoops();
     void updateConstructionLoops(Simulation& sim);
-    struct ConstructionVoice { audio::VoiceId voice; audio::SoundId sound; Vec3 position; bool seen; };
-    std::unordered_map<uint64_t, ConstructionVoice> constructionVoices_;
+    Pool<audio::AudioEmitter> constructionVoices_;
+    uint64_t restoreSerial_ = 0;
     bool hasConstructionLoops_ = false;
     audio::SoundId resolve(const Json& name, const std::string& where);
     audio::SoundId cueFor(int type, Cue c) const;
@@ -97,7 +97,7 @@ private:
     const Rules* rules_ = nullptr;
     std::array<audio::SoundId, size_t(Cue::Count)> global_{};
     std::vector<TypeSounds> types_;
-    std::unordered_map<uint64_t, uint8_t> lastWeapon_;   // shooter -> the weapon it fired last (its "hit" sound)
+    Pool<uint8_t> lastWeapon_;   // latest cue index for a live source generation
     std::vector<audio::SoundId> notEnoughRes_;   // by resource index
     std::vector<std::string> warnings_;
     std::shared_ptr<Collector> collector_;

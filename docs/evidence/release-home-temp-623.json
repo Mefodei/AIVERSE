@@ -1,0 +1,11 @@
+{
+  "sha": "805a1b1c1175e83f899a5746c51d10ecfbc28b90",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport tempfile,subprocess,sys,os,time\nwith tempfile.TemporaryDirectory() as work:\n    root=Path(work)\n    home=root/'home'\n    for temp in (home/'temp',root/'other'):\n        temp.mkdir(parents=True)\n        env=dict(os.environ,HOME=str(home),TMPDIR=str(temp),TEMP=str(temp),TMP=str(temp))\n        nested=temp.is_relative_to(home)\n        check=subprocess.check_output([sys.executable,'-B','-c','from pathlib import Path; import tempfile; print(Path(tempfile.gettempdir()).resolve().is_relative_to(Path.home().resolve()))'],env=env,text=True)\n        assert check.strip()==str(nested)\n        start=time.monotonic()\n        run=subprocess.run([sys.executable,'-B','tools/release/test_release.py'],env=env,capture_output=True)\n        assert run.returncode==0\n        print('Mac release tools passed with temporary directory', 'inside' if nested else 'outside','the fixture home in',round(time.monotonic()-start,3),'s')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release-home-temp-623.log.txt",
+  "sha256": "78a0e4b7914ca69298beafb02d726409c1d6472f2ce1369d7cef2f9b0d848cef"
+}

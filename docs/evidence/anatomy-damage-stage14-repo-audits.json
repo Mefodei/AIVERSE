@@ -1,0 +1,11 @@
+{
+  "sha": "1a0ee670192b7bbffb44cc450330f3b2368a0a41",
+  "argv": [
+    "python",
+    "-c",
+    "import subprocess; cmds=[('libraries-catalog',['python','tools/libraries/catalog.py','check']),('skills-catalog',['python','tools/skills/catalog.py','check']),('skills-catalog-test',['python','tests/skills/catalog_test.py']),('skills-strict-audit',['python','tools/skills/audit.py','--strict','--skills','aiverse-anatomy-damage,aiverse-mesh-fracture']),('readme-check',['python','tools/readme/check.py']),('layers-check',['python','tools/layers/check_layers.py']),('engine-genre-free',['python','tools/genre/check_engine_genre_free.py']),('numeric-mode',['python','tools/numeric/check_numeric_mode.py']),('compute-twin-catalog',['python','tools/compute/check_twin_catalog.py'])]; [print('===',n,'===',flush=True) or subprocess.run(c,check=True) for n,c in cmds]"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/anatomy-damage-stage14-repo-audits.log.txt",
+  "sha256": "e592689aa0263840e847d79ece8499bd68359309f9f9c6bb5b96c3fce50079f6"
+}

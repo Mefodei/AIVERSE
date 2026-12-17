@@ -2246,6 +2246,37 @@ kind. Painted with the editor's **Рельеф** window or `terrain_material`.
 game without `layers`), Medium = splat textures + cliff texture, High = + normal maps and triplanar cliffs. Shaders:
 `engine/view/game/GameTerrainShaders.h` (GLSL + MSL, sun + soft shadows + point lights + clouds as the lit shader).
 
+### Ground cover
+
+Optional `terrain.groundCover` (visual, heightfield maps): small models scattered over the ground around the camera by
+the cell's terrain layer (`terrainMaterial` row value, otherwise the layer of the cell kind in `cells`) - undergrowth,
+moss cushions, leaf litter, pebbles. Presentation only: no entities, nothing in the simulation, the checksum or a save
+(like TerraWeave grass); the same cell always shows the same plants (hash of `seed`, cell and kind). Water cells and
+cells steeper than a kind's `maxSlope` get none. Without the block nothing changes.
+
+```jsonc
+"terrain": {
+  "groundCover": {
+    "radius": 30,                          // world units around the camera at High materials (x0.7 Medium, x0.45 Low as the QualityGovernor steps down)
+    "chunk": 8,                            // cells per chunk side (placements of a chunk are built once, <= 6 chunks a frame)
+    "seed": 909,
+    "kinds": [
+      {"id": "fern", "model": ["models/fern_0.glb", "models/fern_1.glb"],   // one picked per placement
+       "perCell": {"moss": 0.25, "litter": 0.1},   // expected placements per cell on each terrain.layers id
+       "scale": [0.8, 1.2], "maxSlope": 0.7,       // rise per cell unit
+       "sink": 0.01,                               // world units below the ground (x scale)
+       "castShadow": false}                        // default: receives shadows, casts none
+    ]
+  }
+}
+```
+
+A kind with many small plants is best authored as a patch model (a square metre or more of plants) with `perCell`
+below 1, so a frame draws hundreds of instances rather than thousands. Code: `engine/view/game/GameGroundCover.h`
+(`parseGroundCover`, `groundCoverCell`), drawn from `GameView` as the "ground cover" surface layer; test
+`tests/view/ground_cover.cpp`. Sample: the Bear demo (`taiga/game.json`, patches baked from its original three.js
+`forest.js`).
+
 ### Season cover
 
 On an elevated lake, omit `cover.ice.top` to follow the lowest water surface plus
@@ -3134,7 +3165,7 @@ knobs in rules `ai` (above). What it does with the terrain:
   reached only through orbit; towers that hit the orbit when attacks come from there.
 - **Per-slot styles**: map `players[i].ai` (see "Maps") gives one slot a preset and its own knobs; applied before
   the first think (and again identically after a load), so `thinkTicks` from the slot is used from the start.
-- **Save states**: `ComputerPlayer::saveState()` / `loadState()` (headless `--save F` writes `F.ai` next to the sim state,
+- **Save states**: `ComputerPlayer::saveState(sim)` / `loadState(sim, bytes)` (headless `--save F` writes `F.ai` next to the sim state,
   `--load F` reads it): a restored bot plays on exactly like the saved one.
 
 

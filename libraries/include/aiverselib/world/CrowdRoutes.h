@@ -103,7 +103,8 @@ inline bool advanceRoutes(World& world,std::uint32_t tick){
 inline void installRoutes(Simulation& sim,
                           std::string name="crowd.nav_routes"){
     sim.registerPersistentComponent<Route>("crowd.route",1);
-    sim.addSystem(std::move(name),[](Simulation& s){
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .write<Agent, Route>().stage("crowd.routes"), [](Simulation& s){
         (void)advanceRoutes(s.world(),s.tick());
     });
 }

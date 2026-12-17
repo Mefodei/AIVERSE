@@ -3,6 +3,7 @@
 // Uses one existing BatchWorld for all CPU graph/effect instances.
 // The host controls when BatchWorld::update()/draw() run, exactly once per frame.
 #pragma once
+#include "engine/core/SceneRows.h"
 
 #include "SpectraBatchWorld.h"
 #include <array>
@@ -126,7 +127,7 @@ private:
     CueSchedulerStats stats_;
     std::map<std::string, EffectRef> effects_;
     std::map<uint32_t, std::string> bindings_;
-    std::map<uint64_t, Active> active_;
+    view::OrderedSceneRows<Active> active_;
     std::deque<Queued> queue_;
     std::deque<fx::FxHandle> oneShots_;
     bool haveTick_ = false;

@@ -141,13 +141,18 @@ contraction and a check of the default floating-point environment: `engine/game/
 ### State: `state`, `game.data(h)`, not upvalues
 
 Everything a script remembers between ticks must be in the global table **`state`**, in an
-entity's own table **`game.data(h)`**, or in trigger variables (`game.set_var`). The engine writes
-entity tables into ScriptData with sorted keys before the scripts system returns. Later systems
-can read the components without requesting a checksum. The global table is written on observation
-(checksum, rollback snapshot or save), together with any subsequent entity writes. Both are hashed,
-copied by rollback snapshots, saved and read back into the VM after a rewind or load.
+entity's own table **`game.data(h)`**, or in trigger variables (`game.set_var`). The system
+`scripts.flush` follows `scripts` even while gameplay is paused. It commits the global table to
+`ScriptStore` and touched entity tables to `ScriptData` with sorted keys. A checksum, snapshot or
+save also commits later writes. Rewinding reloads these tables from the world, including when
+a snapshot separates two calls in the same tick.
 
-Native systems use [hasScriptDataKey](native-modules.md#read-committed-lua-entity-data) after scripts.
+A command with a cooldown starts it only after its handler accepts. The deadline lives in
+`ScriptCooldowns` on the issuing seat. Games with user scripts keep their existing archive layout.
+For a native handler without user scripts, saves use v19 after the first cooldown starts.
+Older native-only saves omitted deadlines and load with commands ready.
+
+Native systems use [hasScriptDataKey](native-modules.md#read-committed-lua-entity-data) after `scripts.flush`.
 The Lua key test and unit filter read the same component, with pending edits visible in the current handler.
 
 - **`game.data(h)`** returns the entity's own table (created on first use, gone when the entity
@@ -259,6 +264,7 @@ Queries (simulation and view scripts):
 
 | function | result |
 |---|---|
+| `game.api_version()` | public API version as a string, e.g. `"5.0"`, shared with C++ and MCP |
 | `game.tick()`, `game.time()`, `game.tick_rate()` | tick, seconds (fx), ticks per second |
 | `game.players()` | player seats in slot order, including defeated players |
 | `game.player(p)` | `{slot, team, alive, name, controller, faction, supply, supply_cap}` or nil for an unknown seat |

@@ -10,11 +10,11 @@ void captureHistory(const markup::CauseReport&);
 namespace {
 struct Calibration {};
 struct Meter { std::int64_t value=10; };
-class Fixture final: public GameModule {
+class Fixture final {
 public:
-    std::string name() const override { return "fixture"; }
-    int result(Simulation&) override { return 0; }
-    void setup(Simulation& s,const Json&,const Json&) override {
+    std::string name() const { return "fixture"; }
+    int result(Simulation&) { return 0; }
+    void setup(Simulation& s,const Json&,const Json&) {
         const auto e=s.world().create();
         s.world().add<Meter>(e,Meter{});
         s.registerLiveEditField({"Meter","value","Level",LiveEditValue::Integer,
@@ -48,7 +48,7 @@ public:
             sim.world().each<Meter>([](Entity,Meter& m){++m.value;});
         });
     }
-    void applyCommand(Simulation& sim,const Command& c) override {
+    void applyCommand(Simulation& sim,const Command& c) {
         if(!sim.world().alive(c.target))return;
         if(c.type==16)sim.world().get<Meter>(c.target).value=37;
         if(c.type==14) {
@@ -78,7 +78,7 @@ public:
             sim.emit(event);
         }
     }
-    void hashState(Simulation& sim,Hasher& h) override {
+    void hashState(Simulation& sim,Hasher& h) {
         sim.world().each<Meter>([&](Entity e,Meter& m){h.u64(e.packed());h.u64(std::uint64_t(m.value));});
     }
 };
@@ -243,7 +243,7 @@ void commandAudit() {
     AIVERSE_TEST_CHECK(actual.resourceReads==baseline.resourceReads);
     const auto& trace=*traced.sim.executionTrace();
     const auto& change=trace.nodes().back();
-    AIVERSE_TEST_CHECK(change.kind==Kind::Change&&change.before.words[0]==10&&change.after.words[0]==37);
+    AIVERSE_TEST_CHECK(change.kind==Kind::Change&&change.before.components[0]==10&&change.after.components[0]==37);
     const auto* cause=trace.find(change.parent);
     AIVERSE_TEST_CHECK(cause&&cause->kind==Kind::Command&&cause->type==16&&cause->seq==41);
     Match declared;
@@ -294,7 +294,7 @@ void liveEdits() {
     AIVERSE_TEST_CHECK(local.sim.applyLiveEdit(edit)==LiveEditResult::Ok);
     const auto& trace=*local.sim.executionTrace();
     const auto& change=trace.nodes().back();
-    AIVERSE_TEST_CHECK(change.kind==Kind::Change&&change.before.words[0]==10&&change.after.words[0]==47);
+    AIVERSE_TEST_CHECK(change.kind==Kind::Change&&change.before.components[0]==10&&change.after.components[0]==47);
     const auto* origin=trace.find(change.parent);
     AIVERSE_TEST_CHECK(origin&&origin->kind==Kind::Command&&origin->type==kLiveEditCommand&&origin->player==0);
     const auto target=markup::ReproSelection{local.entity.packed(),false};

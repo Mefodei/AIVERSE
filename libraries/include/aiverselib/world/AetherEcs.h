@@ -189,7 +189,9 @@ inline void registerPersistence(Simulation& sim){
 }
 inline void install(Simulation& sim,std::string name="aether.transport"){
     registerPersistence(sim);
-    sim.addSystem(std::move(name),[](Simulation& s){
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<GasDuct, GasFlux>()
+        .write<GasCell>().stage("aether"), [](Simulation& s){
         (void)advance(s.world(),s.tick());
     });
 }

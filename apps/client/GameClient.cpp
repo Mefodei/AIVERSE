@@ -1311,7 +1311,7 @@ bool GameClient::renderPausedPresentation(gfx::Device& dev) {
 // AIVERSE_COMPUTE=auto|cpu|gpu sets the starting mode of every algorithm (default auto: by device load).
 void GameClient::computeFrame(gfx::Device& dev, double cpuFrameMs) {
     if (!sim_) return;
-    auto* core = dynamic_cast<GameCore*>(&sim_->module());
+    auto* core = sim_->module().getIf<GameCore>();
     if (!core) return;
     if (!computeRuntime_) {
         const char* env = std::getenv("AIVERSE_COMPUTE");

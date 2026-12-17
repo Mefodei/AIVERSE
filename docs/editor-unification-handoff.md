@@ -2152,3 +2152,51 @@ override, FLIP hash and D3Q19 probe checks passed. No changes to the web UI.
 APIC joins PBF and FLIP in the existing Liquids operation schema. The separate
 native StudioSession test exercises replacement of a FLIP volume, undo/redo,
 save, reopen and repeated APIC previews. No web UI or tool allowlist changes.
+
+### E5.1 · 2026-12-16
+
+e9574d4d1212ee3631e86e315976f547bf788cca exposes MapRegion via WorldInspect
+with slot, owner, name, centre and neighbours. Focused native row probe passed.
+No document write or input change. See docs/agent-handoffs/ecs-only-migration-e5.md.
+
+### E5.2 · 2026-12-17
+
+WorldInspect reads MapZone rows and exposes name, slot, rectangle and centre.
+The focused native probe verified both named and inline zones. The inventory
+test now uses the same non-scene count as the archive. See the E5 handoff.
+
+### E5.3 · 2026-12-17
+
+Read-only MapWave rows in WorldInspect expose owner, spawn position, timing,
+repeat count, completion count, units and route. The document layout is
+unchanged. See the E5 handoff for verification.
+
+### E7 · Ordered preview components
+
+The internal GameScene adapter will append editor placements as components of
+presentation entities. Keep document selection, authored transforms and native
+module ABI unchanged. Check the borrowed FX input and measure frame rebuilds.
+
+The first syntax check found legacy GameState.vision and GameState.players
+reads in the same file. Use the existing side vision and economy components.
+The native scene_history test passed with the detached rows. The repeated
+Editor.cpp syntax check using modelview flags passed. No editor launch
+or interaction test. See docs/agent-handoffs/ecs-view-objects.md for
+the final stage commit, measurements and integration gate.
+
+### 2026-12-17 · E5.6 Road and body document storage
+
+codex/50-world-processes-planet-perf, 3ae64a30fbe4bcd75a032c08a5344325f1bfc678.
+One authoring World, preserved order and remapped road endpoints.
+Mac standalone JSON, undo/redo and copy/move cases passed 22 checks,
+also under ASan and UBSan. See docs/agent-handoffs/ecs-mapdoc-50.md for
+files, dependency corrections and open host checks. Selection is next.
+
+### 2026-12-17 · E5.7 Road and body selection
+
+codex/50-world-processes-planet-perf, d7d84fa3fc0afb94d9fde504e8f099fdd0a92120.
+Selection resolves by document stamp and entity generation, including
+Hierarchy deletion, Inspector and focus. See docs/agent-handoffs/ecs-mapdoc-50.md
+for exact files, syntax coverage and the existing Studio terrain warning.
+Mac arm64 ASan + UBSan document/selection regression passed 32 checks.
+No integrated host or interaction run. Integrator to rebuild Editor and Studio.

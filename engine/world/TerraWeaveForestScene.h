@@ -1082,7 +1082,7 @@ private:
         uint64_t revision = 0;
         std::shared_ptr<const FiniteCatalog> finiteCatalog;
     };
-    struct PreparedPatch final : world::AsyncChunkStream::Resource {
+    struct PreparedPatch final {
         uint64_t revision = 0;
         std::vector<FoliageInstance> instances;
     };
@@ -1231,7 +1231,7 @@ private:
         async_->update({}, std::span<const world::Cell>(pins.data(),pins.size()),
             settings_.requestsPerUpdate, settings_.publicationsPerUpdate,
             [this](world::Cell cell,const world::AsyncChunkStream::Payload& payload) {
-                const auto& patch = static_cast<const PreparedPatch&>(*payload);
+                const auto& patch = *payload.get<PreparedPatch>();
                 if (patch.revision != revision_ || !asyncCatalog_.contains(cell))
                     return false;
                 patches_[{cell.x,cell.z}] = patch.instances;

@@ -1,0 +1,36 @@
+Running release50-final-match-issues
+view_match_script_lifetime 16 checks, 0 failed
+view_screen_host_state 7 checks, 0 failed
+view_selection_request_is_local_and_bounded 4 checks, 0 failed
+local_order_feedback_is_delivered_once_without_a_tick 7 checks, 0 failed
+lighting_day_night_cycle 11 checks, 0 failed
+lighting_type_and_map_data 9 checks, 0 failed
+net_pong_rtt_fallback 30 checks, 0 failed
+net_render_alpha_follows_session_clock 125 checks, 0 failed
+net_render_alpha_survives_late_input_and_rate_change 4 checks, 0 failed
+net_clock_rate_messages_are_optional 7 checks, 0 failed
+net_match_clock_follows_the_game_speed 10 checks, 0 failed
+net_network_drop_resumes_with_a_delta 8 checks, 0 failed
+PASS site check
+Running release50-ecs-view-editor
+world_tree_describes_every_component_pool 6 checks, 0 failed
+world_tree_map_scene_rows 13 checks, 0 failed
+animation_notifies_lua_drain 6 checks, 0 failed
+view_entity_fx_script_api 15 checks, 0 failed
+view_match_script_lifetime 16 checks, 0 failed
+view_visual_position_follows_presented_unit 17 checks, 0 failed
+view_script_log_callback 4 checks, 0 failed
+progression_bot_choices_determinism_save_rollback_and_lua 17 checks, 0 failed
+Running rc50-editor-trace-mac
+Standalone MCP registry passed
+view_entity_fx_script_api 15 checks, 0 failed
+animation_notifies_lua_drain 6 checks, 0 failed
+world_tree_describes_every_component_pool 6 checks, 0 failed
+world_tree_map_scene_rows 13 checks, 0 failed
+view_match_script_lifetime 16 checks, 0 failed
+view_visual_position_follows_presented_unit 17 checks, 0 failed
+Test #729: difficulty_curve_mcp .............   Passed   11.99 sec
+Test #536: compute_twin_catalog .............   Passed    0.47 sec
+Test #537: numeric_mode_debt ................   Passed    4.71 sec
+Test #940: markup_causes ....................   Passed    1.11 sec
+Test #941: markup_causes_game ...............   Passed    0.78 sec

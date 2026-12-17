@@ -1,0 +1,11 @@
+{
+  "sha": "06cb7c20c9e941da89fd642ac08a6b8fe673536d",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport tempfile,subprocess as sp,os,shlex,hashlib\nb=Path(os.environ['RC_BUILD'])\nflagfile=b/'CMakeFiles/aiverse_markup_causes_tests.dir/flags.make'\nflags=[]\nfor line in flagfile.read_text().splitlines():\n if line.startswith(('CXX_DEFINES =','CXX_INCLUDES =','CXX_FLAGS =')):flags.extend(shlex.split(line.split(' =',1)[1]))\nroot=Path.cwd()\nwith tempfile.TemporaryDirectory(dir=os.environ['CHECK_STAGE']) as tmp:\n d=Path(tmp)\n names=['engine/sim/ExecutionTrace.h','engine/markup/MarkupCauses.h','tests/markup/markup_causes.cpp']\n binaries=[]\n for rev in ['1e55ef247f^','HEAD']:\n  for name in names:\n   p=d/name\n   p.parent.mkdir(parents=True,exist_ok=True)\n   p.write_bytes(sp.check_output(['git','show',rev+':'+name]))\n  (d/'engine/markup/MarkupRepro.h').write_bytes((root/'engine/markup/MarkupRepro.h').read_bytes())\n  cmd=['clang++','-I',d,'-I',root,'-I',root/'engine/sim','-I',root/'engine/markup',*flags,'-O2','-g0','-S',d/names[-1],'-o',d/'sample.o']\n  proc=sp.run(cmd,cwd=b,capture_output=True,text=True)\n  if proc.returncode:\n   print([s.split('error:')[-1][:90] for s in proc.stderr.splitlines() if 'error:' in s][:3])\n   raise SystemExit(1)\n  binaries.append((d/'sample.o').read_bytes())\n  print(rev,len(binaries[-1]),hashlib.sha256(binaries[-1]).hexdigest())\n  lines=binaries[-1].splitlines()\n  changed=[line for line in lines if b'.asciz' in line and b'change.kind==Kind::Change&&change.before.' in line]\n  print(\"diagnostic strings\",len(changed))\n  assert len(changed)==2\n  binaries[-1]=[line.replace(b'.components[0]',b'.raw[0]') if line in changed else line for line in lines]\n if binaries[0]!=binaries[1]:\n  import difflib\n  print([s[:100] for s in difflib.unified_diff(*[[l.decode() for l in lines] for lines in binaries],n=0)][:9])\n  raise SystemExit(1)\n print(\"Trace regression assembly identical except two assertion strings at -O2 without debug data\")"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-trace-object.log.txt",
+  "sha256": "5180f0be3e2f41f0a54354409f2c2c3e1c7dbed9fc0ee2b2481be5ea0cfe2a8a"
+}

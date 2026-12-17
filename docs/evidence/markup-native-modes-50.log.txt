@@ -1,0 +1,40 @@
+Unchanged CTest files in independent test directory 10
+studio panel input: select, drag, cancel, pan, zoom, hover, keys, focus, rebinding, host owners, MARKUP scope, pen pressure
+PASS studio_panel_input
+PASS studio_scene_capture_generation
+CTest passed 35 ecs_only_engine livepatch_object markup_agent_journal markup_agent_review markup_alpha_stats markup_causes markup_causes_game markup_causes_metal markup_clip markup_drawing_input markup_edits markup_frame_delivery markup_fresh_recheck markup_history markup_native_identity markup_object_authority markup_object_outcome markup_object_transaction markup_opaque_metal markup_perf markup_post_execution markup_reactive_stats markup_redact markup_refresh markup_repro markup_reviewed_draft markup_scene_capture markup_session markup_shortcut_input markup_studio_capture markup_ui_coverage markup_view simd_nav_step_mask simulation_profile_test video_player
+936: markup_edits: all checks passed
+937: markup_redact: all checks passed
+939: markup_clip: all checks passed
+940: markup_causes: all checks passed
+941: Owner.player 2 -> 1 via scripts, captured, command 28763 at tick 1. Both Lua stores flushed before checksum. Replay matched.
+942: markup_repro: all checks passed
+945: markup_causes: all checks passed
+100% tests passed, 0 tests failed out of 35
+Total Test time (real) =  26.75 sec
+940: markup_causes: all checks passed
+941: Owner.player 2 -> 1 via scripts, captured, command 28763 at tick 1. Both Lua stores flushed before checksum. Replay matched.
+100% tests passed, 0 tests failed out of 2
+Total Test time (real) =   0.49 sec
+AIVERSE_NUMERIC_FLOAT=0
+601 ticks, two systems, one field, watch off: 14 us
+601 ticks, two systems, one field, watch on: 60 us
+node bytes 128, retained 512, report bytes 46661
+markup_causes: all checks passed
+markup_causes.cpp passed
+markup_repro: all checks passed
+markup_repro.cpp passed
+simulation_profile_test.cpp passed
+Pulse and Lua regression syntax passed
+AIVERSE_NUMERIC_FLOAT=1
+601 ticks, two systems, one field, watch off: 13 us
+601 ticks, two systems, one field, watch on: 60 us
+node bytes 128, retained 512, report bytes 46661
+markup_causes: all checks passed
+markup_causes.cpp passed
+markup_repro: all checks passed
+markup_repro.cpp passed
+simulation_profile_test.cpp passed
+Pulse and Lua regression syntax passed
+940: markup_causes: all checks passed
+100% tests passed, 0 tests failed out of 1

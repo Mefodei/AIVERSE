@@ -1,0 +1,11 @@
+{
+  "sha": "3c4ef843ff79f59c8707acbf5fc87b565be9215a",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nexport AIVERSE_NO_FOCUS=1\ncompat=\"$OUT/e62/savecheck\"\ngit diff --exit-code d53ed77c5b HEAD -- engine/core/SaveFormat.h engine/sim/PersistentEcs.h engine/sim/Simulation.h engine/buildings/BuildingLiftCheckpointPersistence.h engine/buildings/BuildingWorldRuntime.h engine/buildings/BuildingCirculationEcsScene.h engine/buildings/BuildingCirculationHost.h engine/systems/BuildingCirculationRuntime.h\necho \"PASS shared save signature, ECS schema and cabin sources match d53ed77c5b\"\nfor runner in branch current; do\necho \"Testing $runner (current uses Simulation.cpp from d53ed77c5b)\"\n\"$compat/$runner\" \"$BASE/lift-collision-fixture.json\" \"$BASE/lift-collision-fixture.glb\"\n\"$compat/$runner\" \"$BASE/lift-collision-fixture.json\" \"$BASE/lift-collision-fixture.glb\" \"$compat/old.save\" \"$compat/pre5.save\"\ndone\npython3 -B tools/ecs/check_ecs.py\npython3 -B tools/agents/check_feature.py docs/features/ecs-only-migration.json\npython3 -B tools/agents/audit_compliance.py --base 2528dad53b --allow-partial\ngit diff --check 2528dad53b HEAD"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e6-building-save.log.txt",
+  "sha256": "51219207fb4f81fc273983e4033f021419efff2341542e45869df5d133fc1a9d"
+}

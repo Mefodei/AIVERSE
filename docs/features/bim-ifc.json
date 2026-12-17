@@ -80,7 +80,7 @@
     "tools/importers/bim/lift_doors.py",
     "tools/importers/bim/test_lift_doors.py",
     "docs/agent-handoffs/bim-ifc-stage6c.md",
-    "engine/systems/BuildingCirculationRuntime.h",
+    "engine/toolkit/BuildingCirculationRuntime.h",
     "engine/buildings/BuildingLiftAuthoredPose.h",
     "docs/agent-handoffs/bim-ifc-stage6d.md",
     "engine/buildings/BuildingLiftPresentation.h",

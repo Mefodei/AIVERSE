@@ -21,7 +21,7 @@
 //
 // Persistent script state: the global table `state` (and the trigger variables). It is serialized
 // canonically (sorted keys; integers, fx, strings, booleans, nested tables) into the ScriptStore world
-// resource on observation, so it is hashed (GameCore::hashState), copied by rollback snapshots and
+// resource by scripts.flush and on observation, so it is hashed (GameCore::hashState), copied by rollback snapshots and
 // restored into the VM when a rollback rewinds the world. Globals are read-only after loading and
 // file-level locals must not be mutated by handlers (that state would escape snapshots) - see docs.
 // Replays re-run setup, so the VM is re-created identically from the same sources.
@@ -37,7 +37,6 @@
 #include "../core/Fixed.h"
 #include "../data/Json.h"
 #include "Components.h"
-#include "ScriptHooks.h"
 
 namespace aiverse { class Simulation; class Hasher; struct Command; struct PlayerInfo; }
 
@@ -70,6 +69,10 @@ struct ScriptTimer {
         return a.tick != b.tick ? a.tick < b.tick : a.seq < b.seq;
     }
 };
+// One row per permanent player seat after the first command with a cooldown.
+struct ScriptCooldowns {
+    std::vector<uint32_t> ready;
+};
 struct ScriptTimers {
     std::vector<ScriptTimer> pending;
     uint32_t nextSeq = 0;
@@ -77,13 +80,13 @@ struct ScriptTimers {
 struct ScriptAreaMembership {
     std::vector<std::vector<uint64_t>> inside;  // handler index -> sorted packed entity handles
 };
-// Script component pools every save touches (ScriptTimers, ScriptAreaMembership; Save.cpp kScriptPools).
-inline constexpr size_t kScriptComponentCount = 2;
+
+// ScriptTimers, ScriptAreaMembership and ScriptCooldowns. Verified against kScriptPools.
+inline constexpr size_t kScriptComponentCount = 3;
 
 // Script state of a match (a World resource, present only in games with scripts).
 struct ScriptStore {
-    std::string state;                          // canonical serialization of the `state` table (flushed lazily:
-                                                // before checksums, snapshots and saves - ScriptEngine::flush)
+    std::string state;                          // canonical serialization published by scripts.flush
     uint64_t serial = 0;                        // epoch stamp written by the VM when it enters a tick: a different
                                                 // value means the world was replaced (rollback / load), so the VM
                                                 // restores `state` and the per-entity data from the world
@@ -91,8 +94,6 @@ struct ScriptStore {
     std::vector<uint8_t> disabled;              // per handler: switched off after an error
     std::vector<std::string> disabledFns;       // functions called from data that failed (sorted)
     Entity scheduleSeat;                        // derived at setup, never serialized
-    std::vector<uint32_t> cmdReady;             // script commands: tick each (player, command) is off cooldown
-                                                // (index player * commands + command; empty until one is used)
     bool userScripts = false;                   // the game has its own simulation scripts: hashed only then (the
                                                 // standard library keeps its state in the C++ GameState)
     void hash(const World& world, Hasher& h) const;
@@ -166,7 +167,7 @@ enum class StdFn : uint8_t { Victory, Waves, Triggers, AutoBuild, Sell, Count };
 
 // The simulation VM of one match (owned by GameCore). It always runs the standard library;
 // game scripts (rules/map "scripts") are loaded on top.
-class ScriptEngine : public ScriptHooks {
+class ScriptEngine final {
 public:
     explicit ScriptEngine(GameCore& module);
     ~ScriptEngine();
@@ -176,7 +177,7 @@ public:
     // Create the VM and run every file (script errors are logged). A packaged
     // build without user scripts rejects a project requiring them before VM creation.
     void load(Simulation& sim, const Json& rules, const Json& map);
-    void tick(Simulation& sim);   // the "scripts" system (last in the tick)
+    void tick(Simulation& sim);   // the "scripts" system (before scripts.flush)
     // A standard-library system (no instruction budget: engine code). Errors are logged once.
     // Extra integer arguments follow the tick (entities as packed handles).
     void callStd(Simulation& sim, StdFn fn, std::initializer_list<int64_t> args = {});
@@ -223,7 +224,7 @@ public:
 
     struct Impl;
 private:
-    void payScriptCommand(Simulation& sim, ScriptStore& st, const ScriptCommandDef& d, const Command& c, size_t slot);
+    void payScriptCommand(Simulation& sim, const ScriptCommandDef& d, const Command& c);
     std::unique_ptr<Impl> impl_;
     std::vector<ScriptLogEntry> log_;
     std::shared_ptr<const ScriptCommands> commands_ = std::make_shared<const ScriptCommands>();

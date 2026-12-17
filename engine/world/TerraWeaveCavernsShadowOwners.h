@@ -43,7 +43,7 @@ class CaveNavShadow {
 public:
     bool prepared()const noexcept{return bool(staged_);}
     uint64_t revision()const noexcept{return stagedRevision_;}
-    bool prepare(const nav::Source& source,const nav::Config& cfg,
+    bool prepare(const nav::Source auto& source,const nav::Config& cfg,
                  uint64_t revision,std::string* error=nullptr){
         if(!revision || (active_&&revision<=activeRevision_) ||
            (staged_&&revision<=stagedRevision_))

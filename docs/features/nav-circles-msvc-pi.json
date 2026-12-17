@@ -70,10 +70,11 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Windows MSVC compiled and run locally. Linux, macOS and other compilers not run: std::numbers::pi is standard C++20 and the target already requires cxx_std_20.",
+      "status": "pass",
+      "note": "Windows MSVC and Linux x64 GCC at cce5bab9e3. Only the listed targets are claimed. Four other Windows tests failed.",
       "evidence": [
-        "docs/agent-handoffs/nav-circles-msvc-pi-initial.md"
+        "docs/agent-handoffs/nav-circles-msvc-pi-initial.md",
+        "docs/evidence/host-builds-619.json"
       ]
     },
     "dependencies": {
@@ -94,10 +95,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "aiverse_nav_circles_tests compiled with MSVC 19.44 (cl /std:c++20, Debug /MDd and Release /O2) and ran: nav_circles PASS in both. Before the change the same compile failed with C2065. Run by hand with cl, not through CTest; no test report file is recorded.",
+      "status": "pass",
+      "note": "MSVC linked aiverse_nav_circles_tests. nav_circles passed on both hosts.",
       "evidence": [
-        "docs/agent-handoffs/nav-circles-msvc-pi-initial.md"
+        "docs/agent-handoffs/nav-circles-msvc-pi-initial.md",
+        "docs/evidence/host-builds-619.json"
       ]
     },
     "handoff": {
@@ -126,5 +128,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/host-builds-619.json"
+  ]
 }

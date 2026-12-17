@@ -219,7 +219,7 @@ SegmentStats run(const std::string& variant, const Model& model, const fx::Human
         }
         prev2 = prev; prev = charSpace; prevPose = pose;
         std::string state = inst.state();
-        if (const MotionPlayer* mm = inst.motion("mm"); mm && mm->clip() >= 0) {
+        if (const MotionPlayback* mm = inst.motion("mm"); mm && mm->clip() >= 0) {
             char buf[64]; std::snprintf(buf, sizeof buf, "%s@%.2f", model.clips[size_t(mm->clip())].name.c_str(), mm->time());
             state = buf;
         }

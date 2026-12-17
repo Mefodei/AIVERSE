@@ -43,7 +43,13 @@ std::shared_ptr<const AnimationEnvironment> GameView::animationEnvironment(const
         for(int i=1;i<=32;++i){float t=float(i)/32;auto p=start+delta*t;float d=p.y-ground(p);if(previous>=0&&d<=0){float lo=float(i-1)/32,hi=t;for(int j=0;j<12;++j){float mid=(lo+hi)*.5f;auto q=start+delta*mid;if(q.y>=ground(q))lo=mid;else hi=mid;}best=(lo+hi)*.5f;auto q=start+delta*best;hit={q,normal(q),0,1};found=true;break;}previous=d;}
         for(const auto& box:boxes){IKHit h;if(ikRayBox(start,end,box.localMin,box.localMax,box.transform,h)){float t=dot(h.point-start,delta)/std::max(dot(delta,delta),1e-9f);if(t<best){best=t;hit=h;hit.surface=box.surface;found=true;}}}
         return found;};
-    auto frames=animationSurfaceFrames_;environment->surfaceTransform=[frames](uint64_t id,mat4& frame){if(id==1){frame={};return true;}if(!frames)return false;auto it=frames->find(id);if(it==frames->end())return false;frame=it->second;return true;};
+    environment->surfaceTransform = [frames=animationSurfaceFrames_](uint64_t id, mat4& frame) {
+        if (id == 1) { frame = {}; return true; }
+        const auto* transform = frames ? frames->find(id) : nullptr;
+        if (!transform) return false;
+        frame = *transform;
+        return true;
+    };
     if(animationEnvironmentQuery_)animationEnvironmentQuery_(o.entity,*environment);return environment;
 }
 
@@ -64,8 +70,7 @@ void GameView::handleEvents(const GameScene& s) {
     lastTick_ = s.tick;
     // Most simulation ticks have no attack events. Avoid allocating and
     // populating a scene-wide lookup for events that never query it.
-    std::unordered_map<uint64_t, const SceneObject*> objects;
-    bool objectsIndexed = false;
+    std::optional<EventObjects> objects;
     for (const auto& ev : s.events) {
         if (!ev.a.valid()) continue;
         const uint64_t key = ev.a.packed();
@@ -75,20 +80,16 @@ void GameView::handleEvents(const GameScene& s) {
             case kEvAttack: {
                 const bool windup = ev.type == kEvAttackWindup;
                 const uint8_t bit = ev.value >= 0 && ev.value < 4 ? uint8_t(1u << ev.value) : 0;
-                const bool hadWindup = it != anims_.end() && (it->second.pendingAttackWindups & bit);
-                if (!windup && it != anims_.end()) it->second.pendingAttackWindups &= uint8_t(~bit);
-                if (!objectsIndexed) {
-                    objects.reserve(s.objects.size());
-                    for (const auto& o : s.objects)
-                        if (!o.isProjectile) objects.emplace(o.entity.packed(), &o);
-                    objectsIndexed = true;
-                }
-                auto source = objects.find(key), target = objects.find(ev.b.packed());
-                if (!ev.b.valid() && source != objects.end() && source->second->visible) { anims_[key].eventAge[kProcEvAttack] = 0; break; }   // free fire (arsenal): no target
-                if (source == objects.end() || target == objects.end()) break;
-                const auto& a = *source->second; const auto& b = *target->second;
+                const bool hadWindup = it && (it->pendingAttackWindups & bit);
+                if (!windup && it) it->pendingAttackWindups &= uint8_t(~bit);
+                if (!objects) objects.emplace(s.objects, EventObjects::Duplicate::First);
+                const auto* source = objects->find(key);
+                const auto* target = objects->find(ev.b.packed());
+                if (!ev.b.valid() && source && source->visible) { anims_.ensure(key).eventAge[kProcEvAttack] = 0; break; }   // free fire (arsenal): no target
+                if (!source || !target) break;
+                const auto& a = *source; const auto& b = *target;
                 if (!a.visible || !b.visible || a.type >= looks_.size() || a.body != b.body) break;
-                EntityAnim& st = anims_[key];
+                EntityAnim& st = anims_.ensure(key);
                 if (windup || !hadWindup) st.eventAge[kProcEvAttack] = 0;
                 if (windup) st.pendingAttackWindups |= bit;
                 else st.pendingAttackWindups &= uint8_t(~bit);
@@ -103,23 +104,23 @@ void GameView::handleEvents(const GameScene& s) {
                 break;
             }
             case kEvAttackCancelled: {
-                if (it != anims_.end() && ev.value >= 0 && ev.value < 4) {
-                    it->second.pendingAttackWindups &= uint8_t(~(1u << ev.value));
-                    if (!it->second.pendingAttackWindups) it->second.eventAge[kProcEvAttack] = 1e9f;
+                if (it && ev.value >= 0 && ev.value < 4) {
+                    it->pendingAttackWindups &= uint8_t(~(1u << ev.value));
+                    if (!it->pendingAttackWindups) it->eventAge[kProcEvAttack] = 1e9f;
                 }
                 break;
             }
-            case kEvHit: if (it != anims_.end()) it->second.eventAge[kProcEvHit] = 0; break;
-            case kEvAbility: if (it != anims_.end()) it->second.castAge = 0; break;
+            case kEvHit: if (it) it->eventAge[kProcEvHit] = 0; break;
+            case kEvAbility: if (it) it->castAge = 0; break;
             case kEvSpawned: case kEvTrainDone: {
-                EntityAnim& st = anims_[key]; // may arrive before the object is first drawn
+                EntityAnim& st = anims_.ensure(key); // may arrive before the object is first drawn
                 st.eventAge[kProcEvSpawn] = 0;
                 st.seen = frame_;
                 break;
             }
             case kEvDied:
-                if (it != anims_.end() && !it->second.dead) {
-                    EntityAnim& st = it->second;
+                if (it && !it->dead) {
+                    EntityAnim& st = *it;
                     st.dead = true;
                     st.deathAge = 0;
                     st.eventAge[kProcEvDeath] = 0;
@@ -132,30 +133,25 @@ void GameView::handleEvents(const GameScene& s) {
 }
 
 GameView::EntityAnim& GameView::stateFor(uint64_t key, const SceneObject& o) {
-    EntityAnim& st = anims_[key];
+    EntityAnim& st = anims_.ensure(key);
     int pinned = -1;
-    if (!entityLooks_.empty()) if (auto it = entityLooks_.find(key); it != entityLooks_.end()) pinned = it->second.variant;
+    if (const auto* look = bindings_.find<EntityLook>(key)) pinned = look->variant;
     if (pinned >= 0 && (o.modelType() >= looks_.size() || size_t(pinned) >= looks_[o.modelType()].models.size())) pinned = -1;
     if (!st.initialized || st.type != o.modelType() || st.forcedChoice != pinned) {
         const TypeLook& L = looks_[o.modelType()];
         const uint64_t h = mix64(key);
-        auto resumed=reloadPlayback_.find(key);
-        const bool compatibleReload=resumed!=reloadPlayback_.end() &&
-            resumed->second.type==o.modelType() &&
-            frame_>=resumed->second.capturedFrame &&
-            frame_-resumed->second.capturedFrame<=120;
+        const auto* resumed = appearanceHistory_.find<ReloadPlayback>(key);
+        const bool compatibleReload = resumed && AppearanceHistory::compatible(*resumed, o.modelType(), frame_);
         st.type = o.modelType();
         st.choice = int(h % L.models.size());
-        auto saved = streamingChoices_.find(key);
-        if (saved != streamingChoices_.end() && saved->second.first == o.modelType() &&
-            saved->second.second>=0 &&
-            size_t(saved->second.second)<L.models.size())
-            st.choice = saved->second.second;
+        const auto* saved = appearanceHistory_.find<AppearanceHistory::StreamingChoice>(key);
+        if (saved && saved->type == o.modelType() && saved->choice >= 0 &&
+            size_t(saved->choice) < L.models.size())
+            st.choice = saved->choice;
         else if (L.nextVariant < L.pendingVariants.size())
-            streamingChoices_[key] = {o.modelType(), st.choice};
-        if(compatibleReload && resumed->second.choice>=0 &&
-           size_t(resumed->second.choice)<L.models.size())
-            st.choice=resumed->second.choice;
+            appearanceHistory_.put(key, AppearanceHistory::StreamingChoice{o.modelType(), st.choice});
+        if (compatibleReload && resumed->choice >= 0 && size_t(resumed->choice) < L.models.size())
+            st.choice = resumed->choice;
         if(pinned>=0)st.choice=pinned;   // LivePatch entity look
         st.forcedChoice=pinned;
         st.anim.setModel(L.models[size_t(st.choice)].model);
@@ -167,14 +163,14 @@ GameView::EntityAnim& GameView::stateFor(uint64_t key, const SceneObject& o) {
         st.rt.clear();
         st.poseValid = false;
         st.initialized = true;
-        if(resumed!=reloadPlayback_.end()) {
+        if (resumed) {
             // Consume once: an entity recycled with a different generation,
             // missing for >120 frames, or changed type must not inherit
             // playback. Compatible reimports restore only scalar clocks,
             // never obsolete Model/rig/pose/native solver resources.
-            auto previous=std::move(resumed->second);
-            reloadPlayback_.erase(resumed);
-            if(compatibleReload) {
+            auto snapshot = appearanceHistory_.takeReload(key);
+            if (compatibleReload && snapshot) {
+                auto& previous = *snapshot;
                 std::copy(std::begin(previous.eventAge),
                           std::end(previous.eventAge),
                           std::begin(st.eventAge));
@@ -331,11 +327,7 @@ void GameView::animate(EntityAnim& st, const SceneObject& o, float dt, const Map
     // The same entity animation entry is used for locomotion, stride and
     // programmable animation. Resolve it once instead of three map lookups
     // per visible object (especially costly in large editor scenes).
-    EntityAnimationEntry* control = nullptr;
-    if (fx_ && !fx_->animations.empty()) {
-        auto found = fx_->animations.find(o.entity.packed());
-        if (found != fx_->animations.end()) control = &found->second;
-    }
+    EntityAnimationEntry* control = fx_ ? fx_->animations.get(o.entity.packed()) : nullptr;
     float locomotionSpeed = -1.f;
     float strideScale = 1.f;
     if (control) {
@@ -453,15 +445,17 @@ void GameView::animate(EntityAnim& st, const SceneObject& o, float dt, const Map
             p.set("hitAge", std::min(st.eventAge[kProcEvHit], 1000.f));
             p.set("spawnAge", std::min(st.eventAge[kProcEvSpawn], 1000.f));
         }
-        if (fx_ && !fx_->animations.empty()) {
-            auto it = fx_->animations.find(o.entity.packed());
-            if (it != fx_->animations.end()) {
-                for (const auto& [key, value] : it->second.parameters.values) p.set(key, value);
-                for (const auto& [key, value] : it->second.parameters.vectors) p.set(key, value);
-            }
+        if (control) {
+            for (const auto& [key, value] : control->parameters.values) p.set(key, value);
+            for (const auto& [key, value] : control->parameters.vectors) p.set(key, value);
         }
         if(st.graph.hasContacts()&&grid&&o.body==-1)p.environment=animationEnvironment(o,st,ch,*grid);
         st.graph.update(dt);
+        if (control)   // clip notifies for the view scripts (view.animation_notifies): sounds and effects, never gameplay
+            for (const auto& n : st.graph.notifies()) {
+                if (control->notifies.size() >= EntityAnimationEntry::kNotifyKeep) control->notifies.erase(control->notifies.begin());
+                control->notifies.push_back({n.node, n.name});
+            }
         if (updatePose || st.pose.empty()) st.graph.evaluate(st.pose);
         if(control){control->state=st.graph.state();control->contacts=st.graph.contactReport();control->locomotion=st.graph.locomotionReport();if(!st.graph.healthy())control->error=st.graph.error();}
     } else if (!st.genericViewPose && !m.clips.empty()) {
@@ -640,7 +634,7 @@ void GameView::animate(EntityAnim& st, const SceneObject& o, float dt, const Map
 namespace aiverse::game {
 // LivePatch entity look (Stage 40): GameView.h.
 bool GameView::setEntityLook(uint64_t entity, uint16_t entityType, const std::optional<EntityLook>& look) {
-    if (!look) { entityLooks_.erase(entity); entityMaterials_.erase(entity); return true; }
+    if (!look) { bindings_.erase<EntityLook>(entity); bindings_.erase<EntityMaterials>(entity); return true; }
     if (!look->materials.empty()) {
         const auto names = materialLibraryNames();
         for (const auto& [slot, name] : look->materials) {
@@ -654,18 +648,18 @@ bool GameView::setEntityLook(uint64_t entity, uint16_t entityType, const std::op
     if (look->variant >= 0 && size_t(look->variant) >= looks_[size_t(shown)].models.size()) return false;
     for (float s : {look->scale.x, look->scale.y, look->scale.z}) if (!(s >= 0.05f && s <= 20.f)) return false;
     if (look->type >= 0 && rules_->types[size_t(shown)].structure != rules_->types[entityType].structure) return false;
-    entityLooks_[entity] = *look;
-    entityMaterials_.erase(entity);   // rebuilt for the drawn choice on the next draw
+    bindings_.ensure<EntityLook>(entity) = *look;
+    bindings_.erase<EntityMaterials>(entity);   // rebuilt for the drawn choice on the next draw
     return true;
 }
 
 void GameView::applyEntityLooks(GameScene& scene) const {
-    if (entityLooks_.empty()) return;
+    if (!bindings_.count<EntityLook>()) return;
     for (auto& o : scene.objects) {
         if (!o.entity.valid()) continue;
-        auto it = entityLooks_.find(o.entity.packed());
-        if (it == entityLooks_.end()) continue;
-        const EntityLook& l = it->second;
+        auto it = bindings_.find<EntityLook>(o.entity.packed());
+        if (!it) continue;
+        const EntityLook& l = *it;
         if (l.type >= 0 && size_t(l.type) < looks_.size() && typeLoaded(uint16_t(l.type))) o.upgradeType = uint16_t(l.type);
         if (l.scale.x != 1.f || l.scale.y != 1.f || l.scale.z != 1.f) {
             if (!o.posed) { o.posed = true; o.poseScale = {1, 1, 1}; }

@@ -1,0 +1,11 @@
+{
+  "sha": "e9574d4d1212ee3631e86e315976f547bf788cca",
+  "argv": [
+    "bash",
+    "-ec",
+    "export B=\"$D/e5\"; \"$B/region_test\"; \"$B/script_test\"; \"$B/editor_test\"; python3 tests/game/script_queries.py; python3 tools/ecs/check_ecs.py; python3 tools/agents/check_feature.py docs/features/ecs-only-migration.json; git diff --check d43151bdff HEAD"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e51-map-regions.log.txt",
+  "sha256": "8d8cc1c904f36b65b47dfff079779fc19b943df22c3374eb2bf00dd14c020306"
+}

@@ -1206,7 +1206,6 @@ void Editor::buildEditScene(game::GameScene& out) const {
     // Keep these caches local to the frame: rules, visibility and selections can
     // change through editor commands without a map revision. Cache the expensive
     // type lookup and visibility result for repeated entity types/owners.
-    out.objects.reserve(d.entities.size() + (showGameObjects ? world_.rows.size() : 0));
     out.roads.reserve(d.roads.size());
     std::unordered_map<std::string, int> typeCache;
     typeCache.reserve(std::min(d.entities.size(), rules().types.size()));
@@ -2285,12 +2284,12 @@ void Editor::renderGame(Viewport& vp, const Camera& cam, uint64_t prismaViewId) 
     setOverlayContext(vp, cam, true);
     const bool previousOutline = view_.selectionOutline();
     if (!sceneView) view_.setSelectionOutline(ws_.project.manifest.getBool("selectionOutline", previousOutline));
-    view_.draw(r3d_, sc, time_, human_ ? &gs.vision[size_t(human_)] : nullptr, gs.grid);
+    view_.draw(r3d_, sc, time_, human_ ? &game::sideOf<game::SideVision>(std::as_const(sim_->world()), human_).cells : nullptr, gs.grid);
     view_.setSelectionOutline(previousOutline);
     if (const auto& oc = view_.overlays().context(); overlayPreviewType >= 0 && oc.placeType >= 0)
         view_.drawGhost(r3d_, uint16_t(oc.placeType), oc.placeAt, oc.placeOk, gs.grid, time_);
     nereidPreview_.draw(r3d_);
-    tickFx(cam,renderW,renderH,&sc.objects);
+    tickFx(cam,renderW,renderH,&sc.objects.values());
     tickSpectraGpuPreview(cam,renderW,renderH,true);
     gfx::PassDesc pass;
     pass.colorTarget = vp.color;
@@ -2482,8 +2481,7 @@ void Editor::samplePlayStats() {
     if (!sim_) return;
     float t = float(sim_->tick()) / float(sim_->tickRate());
     if (!playHistory.empty() && t - playHistory.back().t < 1.0f) return;
-    auto* m = simModule();
-    auto& gs = m->state(*sim_);
+    const auto& world = sim_->world();
     PlaySample s;
     s.t = t;
     for (auto& p : sim_->players()) {
@@ -2492,7 +2490,8 @@ void Editor::samplePlayStats() {
         s.units.push_back(units);
         s.structures.push_back(structs);
         std::vector<float> res;
-        for (size_t r = 0; r < rules().resources.size(); ++r) res.push_back(float(gs.players[p.slot].stock[r].toDouble()));
+        const auto& stock = sideEconomy(world, p.slot).stock;
+        for (size_t r = 0; r < rules().resources.size(); ++r) res.push_back(float(stock[r].toDouble()));
         s.resources.push_back(res);
     }
     playHistory.push_back(std::move(s));

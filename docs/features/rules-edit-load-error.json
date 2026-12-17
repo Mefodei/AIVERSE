@@ -38,10 +38,11 @@
       "evidence": []
     },
     "mcp": {
-      "status": "not_run",
-      "note": "rules_set / rules_merge now return loadError instead of unknownKeys when the full load stops on the open map; map_validate adds no unread-key noise (rules_edit_reports_load_error_not_unread_keys). Fork CI and local results are recorded in the handoff; no in-repo test report.",
+      "status": "pass",
+      "note": "Verified registry and actual stdio operations on a disposable project. rules_set and rules_merge returned loadError for ghost with no unknownKeys. map_validate reported the missing type without unread-key warnings.",
       "evidence": [
-        "docs/agent-handoffs/rules-edit-load-error-initial.md"
+        "docs/agent-handoffs/rules-edit-load-error-initial.md",
+        "docs/evidence/rules-mcp-619.json"
       ]
     },
     "studio": {
@@ -70,10 +71,12 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Windows MSVC and Linux gcc/clang pass; macOS not run (Mac quick gate asked of the project owner). Fork CI and local results are recorded in the handoff; no in-repo test report.",
+      "status": "pass",
+      "note": "Mac AppleClang server and test runner. The original handoff records MSVC and Linux runs.",
       "evidence": [
-        "docs/agent-handoffs/rules-edit-load-error-initial.md"
+        "docs/agent-handoffs/rules-edit-load-error-initial.md",
+        "docs/evidence/mac-tools-lua-gl-619.json",
+        "docs/evidence/rules-mcp-619.json"
       ]
     },
     "dependencies": {
@@ -94,10 +97,12 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "rules_edit_reports_load_error_not_unread_keys passes on Windows MSVC and Linux gcc/clang; full aiverse_tests passes on all three. Fork CI and local results are recorded in the handoff; no in-repo test report.",
+      "status": "pass",
+      "note": "All four rules_edit_reports_load_error_not_unread_keys assertions passed on Mac. A separate native stdio test exercised both edits and map validation.",
       "evidence": [
-        "docs/agent-handoffs/rules-edit-load-error-initial.md"
+        "docs/agent-handoffs/rules-edit-load-error-initial.md",
+        "docs/evidence/mac-tools-lua-gl-619.json",
+        "docs/evidence/rules-mcp-619.json"
       ]
     },
     "handoff": {
@@ -122,9 +127,16 @@
   },
   "integrations": {
     "skills": [],
-    "mcp_tools": [],
+    "mcp_tools": [
+      "rules_set",
+      "rules_merge",
+      "map_validate"
+    ],
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/mac-tools-lua-gl-619.json",
+    "docs/evidence/rules-mcp-619.json"
+  ]
 }

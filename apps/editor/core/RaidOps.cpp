@@ -100,7 +100,7 @@ Json raidRun(const Workspace& ws, uint64_t seed, double seconds) {
     Simulation sim(cfg, std::make_unique<game::GameCore>());
     const Json simMap = mapForSim(ws.map.toJson(), ws.project.dir);
     sim.setup(ws.project.simRules(simMap), simMap);
-    auto& mod = *dynamic_cast<game::GameCore*>(&sim.module());
+    auto& mod = sim.module().as<game::GameCore>();
     const game::RaidRules* raid = game::raidRules(sim.world());
     if (!raid || !raid->enabled) throw std::runtime_error("the game has no rules \"raid\" block (docs/raid.md)");
     std::vector<game::ComputerPlayer> bots;

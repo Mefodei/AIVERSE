@@ -28,6 +28,11 @@ the same strict spool protocol. No Python or HTTP dependency in the simulation.
 ## Host owner wiring
 
 Create the spool under a private trusted directory outside project assets.
+In 5.0, `AiLlmHostTransport` is a C++20 concept. Provide `enqueue(job)`,
+`poll()` and `cancelSession(session)` on the host transport. Remove base
+inheritance and override specifiers. Use `AiLlmHostPump<Transport>` for a
+member or let the constructor deduce the type for a local variable.
+
 The path must not exist; keep transport and pump alive in that order. The
 owner must install the existing reply-command decoder with a collision-free
 command type and authenticate server-owned player-zero inputs through its

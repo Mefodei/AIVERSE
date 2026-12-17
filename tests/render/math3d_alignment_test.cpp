@@ -4,11 +4,16 @@
 // member offset and give exactly the reference sums (same products, same order).
 #include "engine/render/Math3D.h"
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
 #include <new>
 
 using aiverse::render::mat4;
+
+#if defined(_MSC_VER)
+#define AIVERSE_TEST_NOINLINE __declspec(noinline)
+#else
+#define AIVERSE_TEST_NOINLINE __attribute__((noinline))
+#endif
 
 // External linkage on purpose: inside an anonymous namespace GCC propagated the call site's alignment and did not
 // reproduce the miscompile.
@@ -19,10 +24,10 @@ struct alignas(16) Lane { float v[4]; };
         Lane lane;       /* makes the holder 16-aligned */                                                            \
         char pad[Pad];   /* member offset 16 + Pad */                                                                 \
         mat4 member;                                                                                                  \
-        __attribute__((noinline)) mat4 left(const mat4& w) const { return member * w; }                               \
-        __attribute__((noinline)) mat4 right(const mat4& w) const { return w * member; }                              \
+        AIVERSE_TEST_NOINLINE mat4 left(const mat4& w) const { return member * w; }                                   \
+        AIVERSE_TEST_NOINLINE mat4 right(const mat4& w) const { return w * member; }                                  \
         /* the crashing shape (Renderer3D::sunCasterVisible): product used in the same function */                    \
-        __attribute__((noinline)) float used(const mat4& w) const {                                                   \
+        AIVERSE_TEST_NOINLINE float used(const mat4& w) const {                                                       \
             const mat4 x = member * w;                                                                                \
             return x.m[0] + x.m[5] + x.m[10] + x.m[15];                                                               \
         }                                                                                                             \
@@ -32,6 +37,7 @@ AIVERSE_HOLDER(Holder8, 8)
 AIVERSE_HOLDER(Holder12, 12)
 AIVERSE_HOLDER(Holder16, 16)
 #undef AIVERSE_HOLDER
+#undef AIVERSE_TEST_NOINLINE
 
 namespace {
 mat4 sample(float seed) {
@@ -52,7 +58,8 @@ mat4 reference(const mat4& a, const mat4& b) {
 }
 int failures = 0;
 template <class Holder> void check() {
-    void* p = std::aligned_alloc(64, 256);
+    constexpr std::align_val_t alignment{64};   // std::aligned_alloc does not exist in the MSVC and MinGW runtimes
+    void* p = ::operator new(256, alignment);
     auto* h = new (p) Holder{};
     h->member = sample(1.5f + float(sizeof(Holder)));
     const mat4 w = sample(-0.25f);
@@ -64,7 +71,7 @@ template <class Holder> void check() {
         ++failures;
         std::printf("FAIL member offset %d\n", int(reinterpret_cast<char*>(&h->member) - reinterpret_cast<char*>(h)));
     }
-    std::free(p);
+    ::operator delete(p, alignment);
 }
 } // namespace
 

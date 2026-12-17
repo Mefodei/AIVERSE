@@ -1,0 +1,6 @@
+TypeScript and Vite OK. Web tests 547 passed 542 skipped 5
+----------------------------------------------------------------------
+Ran 77 tests in 0.065s
+
+OK (skipped=1)
+Feature gate: 1 manifest(s), 0 error(s)

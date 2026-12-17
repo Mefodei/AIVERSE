@@ -1,0 +1,11 @@
+{
+  "sha": "84a787827223af4fcaf937a41d7f10082a46dfa4",
+  "argv": [
+    "bash",
+    "-c",
+    "set -euo pipefail\npython3.12 - <<'PY'\nfrom pathlib import Path\nimport subprocess,os\nd=Path(os.environ['D'])\ndemo=Path('examples/world/terraweave_native/PlanetCavernsDemo.cpp')\ncollision=Path('tests/terraweave_caverns_planet_collision_test.cpp')\nhost=Path('engine/view/game/caverns/TerraWeaveCavernsPlanetNativeHost.h')\nassert (d/'demo-access.cpp').read_text().startswith(demo.read_text().split('struct Demo {')[0])\nassert (d/'position-access.cpp').read_text().startswith(collision.read_text().split('static void checkBaselineTransfer()')[0])\nfor f,exe in [(demo,'demo-access'),(collision,'position-access'),(Path('tests/terraweave_caverns_planet_authority_test.cpp'),'planet-authority')]:\n assert (d/exe).stat().st_mtime>=max(f.stat().st_mtime,host.stat().st_mtime)\n subprocess.run([str(d/exe)],check=True)\n print('PASS',exe,flush=True)\nfor parent in ('cbae2f8399','30d4cdd6bd'):\n subprocess.run(['/usr/bin/git','merge-base','--is-ancestor',parent,'HEAD'],check=True)\n print('PASS ancestor',parent)\nprint('KiB',subprocess.check_output(['du','-sk',str(d)],text=True).split()[0])\nPY\npython3.12 tools/ecs/check_ecs.py\npython3.12 tools/compute/check_twin_catalog.py\npython3.12 tools/layers/check_layers.py\npython3.12 tools/genre/check_registry.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-view-position-access.log.txt",
+  "sha256": "359c509157f5048173a2d26a61c6b3e83e5f23bf2ebf69a66a444c5c89df9d3d"
+}

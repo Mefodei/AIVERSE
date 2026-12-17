@@ -108,6 +108,8 @@ ALIASES = {
  'aiverse-snapshot-delta':'snapshot delta compression baseline ack bandwidth netcode replication diff дельта снапшот сжатие трафик канал репликац',
  'aiverse-last-standing':'battle royale last standing shrinking zone circle storm safe zone phase red zone bombardment airdrop supply drop plane jump skydive parachute knockdown knock revive placement killfeed lobby countdown королевская битва зона сужающ круг фаз красн бомбардир аирдроп сброс самолет прыжок парашют нокдаун нокнут поднять место киллфид лобби отсчет',
  'aiverse-boss-encounters':'boss telegraph windup cone slam phase enrage adds rotation status stun burn slow mob wander hunt flee swarm босс телеграф замах конус фаз ярост призыв ротаци статус оглушен горен замедлен моб блужд охот бегств рой',
+ 'aiverse-anatomy-damage':'anatomy dismemberment gore flesh limb sever amputation fracture gib torso head arm leg hitzone tissue layer capability loss crawling disarm stump расчленение конечности ткани перелом отсечение анатомия ранение ползание обезоруживание',
+ 'aiverse-mesh-fracture':'mesh fracture slice cut plane voronoi shatter glass concrete cap triangulation island split obb hull разрушение раскол разрез меша плоскостью вороной стекло осколки триангуляция крышки',
 }
 
 # MCP and repository workflows (no runtime library): id, summary, source of truth.
@@ -188,7 +190,7 @@ WORKFLOWS=[
  ('aiverse-genesis-world','GENESIS Studio plugin: populate a planet with evolved trees, grazers and predators from a designer brief via the genesis_world MCP tool, then bake GLB','skills/world/aiverse-genesis-world/SKILL.md'),
  ('aiverse-terra-vegetation','Native Arbor trees, dense grass patches, rocks, PBR and LOD authoring','skills/world/aiverse-terra-vegetation/SKILL.md'),
  ('aiverse-terraweave-caverns','Deterministic underground chambers, tunnels, cave meshes and planetary portals','engine/world/TerraWeaveCaverns.h'),
- ('aiverse-bridge-engineering','16 ARCHON constructive bridge schemes x 5 material systems, unified LOD0-3 / STRATA GLB, RoadView spline bridges and NEREID pier/pontoon water integration','engine/systems/BridgeGenerator.h'),
+ ('aiverse-bridge-engineering','16 ARCHON constructive bridge schemes x 5 material systems, unified LOD0-3 / STRATA GLB, RoadView spline bridges and NEREID pier/pontoon water integration','engine/toolkit/BridgeGenerator.h'),
  ('aiverse-terraweave','Procedural world terrain, biomes, Arbor/Flora, Horizon HLOD, authored seams and native C++ scene integration','docs/terrain/TERRAWEAVE.md'),
  ('aiverse-water','Spline straits, rivers and open sea with shore types, bridges and the water window','docs/water.md'),
  ('aiverse-physis-authoring','PHYSIS map configuration through revision-checked MCP operations and Undo/Redo','apps/editor/core/PhysisOps.cpp'),

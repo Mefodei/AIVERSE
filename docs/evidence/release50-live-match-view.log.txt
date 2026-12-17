@@ -1,0 +1,5 @@
+exit 0 lines 15
+[lighting] requested VSM combined (7 jobs); checking native source owners
+[view] t=0 net630 seat=1 frame=1
+[view] t=117 net630 seat=1 frame=20
+server confirmed one network player and one bot

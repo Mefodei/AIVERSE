@@ -1,14 +1,29 @@
 #pragma once
 #include "ChunkStreamer.h"
+#include <any>
 #include <memory>
+#include <utility>
 #include <string>
 
 namespace aiverse::world {
 // CPU preparation owns no GPU or live collision objects. Publication/retirement run on caller thread.
 class AsyncChunkStream {
 public:
-    struct Resource { virtual ~Resource()=default; };
-    using Payload=std::shared_ptr<Resource>;
+    // A job transports prepared data only. Keep the concrete shared owner for
+    // destruction on cancellation and check its type at the publication boundary.
+    struct Payload {
+        Payload() = default;
+        template<class T> Payload(std::shared_ptr<T> data) {
+            if (data) value = std::move(data);
+        }
+        explicit operator bool() const { return value.has_value(); }
+        template<class T> const std::shared_ptr<T>& get() const {
+            return std::any_cast<const std::shared_ptr<T>&>(value);
+        }
+        void reset() { value.reset(); }
+    private:
+        std::any value;
+    };
     using Prepare=std::function<Payload(Cell)>;
     using Publish=std::function<bool(Cell,const Payload&)>;
     struct Status {

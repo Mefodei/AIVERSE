@@ -56,6 +56,8 @@ class RecordingDevice final : public gfx::Device {
  std::vector<GpuTiming> scopeResults_;
 public:
  bool refuseScope{};
+ int refusedGeometrySlot{-1};
+ unsigned geometrySlots{};
  uint64_t fence{1},completed{};
  bool failNext{},badLifetime{},badBindings{},computeReadable{true};
  uint32_t failBufferAfter{UINT32_MAX};
@@ -137,10 +139,16 @@ public:
  void destroyCompute(gfx::ComputeHandle h)override{pipelines_.erase(h.id);}
  bool beginCompute(gfx::ComputeHandle h)override{
   if(active_.valid()||!pipelines_.count(h.id))return false;
-  active_=h;bindings_={};uniforms_.clear();return true;
+  active_=h;bindings_={};geometrySlots=0;uniforms_.clear();return true;
  }
  void setComputeBuffer(int slot,gfx::BufferHandle h)override{
-  if(slot<0||slot>=int(bindings_.size())){badBindings=true;return;}bindings_[slot]=h;
+  if(slot<0||slot>=int(bindings_.size())){badBindings=true;return;}
+  bindings_[slot]=h;geometrySlots&=~(1u<<slot);
+ }
+ bool bindComputeGeometryRead(int slot,gfx::BufferHandle h)override{
+  if(info_.backend!=gfx::Backend::Vulkan||!active_.valid()||slot<0||slot>=int(bindings_.size())||
+     slot==refusedGeometrySlot||!computeReadable||!buffers_.count(h.id))return false;
+  bindings_[slot]=h;geometrySlots|=1u<<slot;return true;
  }
  void setComputeUniforms(const void* data,size_t size)override{
   const auto* p=static_cast<const uint8_t*>(data);uniforms_.assign(p,p+size);
@@ -148,6 +156,9 @@ public:
  bool dispatchChecked(uint32_t x,uint32_t y)override{
   if(!active_.valid()||!x||y!=1)return false;
   const auto& label=pipelines_.at(active_.id);dispatches.push_back(label);
+  const unsigned expectedReads=label=="RtDeform storage"?4u:
+   (label=="Hybrid AO GPU triangle gather"||label=="Hybrid AO cutout gather")?3u:0u;
+  if(geometrySlots!=(info_.backend==gfx::Backend::Vulkan?expectedReads:0u)){badBindings=true;return false;}
   const bool regionalCutout=label=="LumaWeave cutout BVH AO"||label=="LumaWeave transmission BVH AO";
   const bool instancedCutout=label=="LumaWeave instanced cutout BVH AO"||label=="LumaWeave instanced transmission BVH AO";
   const unsigned needed=label=="Hybrid AO regional TLAS"?1u:
@@ -203,6 +214,34 @@ public:
  }
  void endCompute()override{active_={};}
 };
+template<class Check>void geometryReadRegression(Check&& check){
+ RecordingDevice d(gfx::Backend::Vulkan);
+ const auto allocate=[&](gfx::BufferType type,size_t bytes){
+  gfx::BufferDesc desc{};desc.type=type;desc.size=bytes;
+  return HybridLightingBuffer{d.createBuffer(desc),bytes};
+ };
+ HybridAoGpuIndexedSource src{};
+ src.vertices=allocate(gfx::BufferType::Vertex,180);
+ src.indices=allocate(gfx::BufferType::Index,12);
+ src.vertexCount=src.indexCount=3;src.storageBindable=true;src.submissionFence=d.fence;
+ const auto triangles=allocate(gfx::BufferType::Storage,48),metadata=allocate(gfx::BufferType::Storage,64);
+ const float origin[3]{};
+ for(bool cutout:{false,true}){
+  src.alpha.enabled=src.alpha.certified=cutout;src.alpha.width=src.alpha.height=1;
+  const auto pipeline=cutout?createHybridAoGpuAlphaGather(d):createHybridAoGpuBuild(d,true);
+  const auto encode=[&]{
+   return cutout?encodeHybridAoGpuAlphaGather(d,pipeline,src,origin,triangles,0,1,metadata,0,1,1):
+    encodeHybridAoGpuGather(d,pipeline,src,origin,triangles,0,1);
+  };
+  const auto before=d.dispatches.size();
+  for(int slot:{0,1}){
+   d.refusedGeometrySlot=slot;
+   check(!encode()&&d.dispatches.size()==before,"rejected geometry read stops gather before dispatch");
+  }
+  d.refusedGeometrySlot=-1;
+  check(encode()&&!d.badBindings&&d.dispatches.size()==before+1,"gather reads dedicated VB and IB after rejection");
+ }
+}
 template<class Check>void ownerRegression(Check&& check,gfx::Backend backend){
  RecordingDevice d(backend);HybridAoGpuGeometryOwner owner;
  constexpr uint32_t n=17;
@@ -1324,6 +1363,7 @@ int main(){
   check(mergeReference(n),"Morton merge rank coverage/ties");
  }
  check(!hybridAoGpuMortonPlan({}).valid(),"Morton rejects empty tree");
+ geometryReadRegression(check);
  ownerRegression(check,aiverse::gfx::Backend::Metal);
  ownerRegression(check,aiverse::gfx::Backend::Vulkan);
  rangeRegression(check);

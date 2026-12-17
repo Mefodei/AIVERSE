@@ -140,16 +140,18 @@
     },
     "performance": {
       "status": "pass",
-      "note": "The native arm64 release benchmark reports scalar and NEON batch timings, repeats and deterministic result checksums over size, dimension and error-policy combinations.",
+      "note": "Current arm64 -O3 measurements cover 2D and 3D periodic and nonperiodic Value Noise, both layouts and error policies at 17, 1024 and 65536 points, seven trials per available backend. The report retains ns/sample and checksums. No general speedup is inferred.",
       "evidence": [
-        "docs/evidence/pr124-shared-algorithms-13c013c7.log.txt"
+        "docs/evidence/pr124-shared-algorithms-13c013c7.log.txt",
+        "docs/evidence/release50-noise-619-mac-1217.json"
       ]
     },
     "platforms": {
       "status": "pass",
-      "note": "Native Apple Silicon exercised scalar and NEON. SSE2 and AVX2 are explicitly reported as unavailable by this executable.",
+      "note": "Mac x86_64 library_noise regression and Apple Silicon native arm64 test plus benchmark. SSE2 and AVX2 are unavailable in the arm64 benchmark.",
       "evidence": [
-        "docs/evidence/pr124-shared-algorithms-13c013c7.log.txt"
+        "docs/evidence/pr124-shared-algorithms-13c013c7.log.txt",
+        "docs/evidence/release50-noise-619-mac-1217.json"
       ]
     },
     "dependencies": {
@@ -175,16 +177,19 @@
     },
     "tests": {
       "status": "pass",
-      "note": "A native CTest run and the compiled release benchmark are captured with exit code and digest.",
+      "note": "The current library_noise CTest passed on x86_64. The arm64 release test and -O3 benchmark passed all 48 workload groups with identical checksums for Scalar, Auto and NEON.",
       "evidence": [
-        "docs/evidence/pr124-shared-algorithms-13c013c7.log.txt"
+        "docs/evidence/pr124-shared-algorithms-13c013c7.log.txt",
+        "docs/evidence/pr124-world-processes-48352ee2.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "The stage record documents benchmark scope, build invocation and coverage boundaries.",
       "evidence": [
-        "docs/handoffs/algorithms-stage50-noise-benchmark.md"
+        "docs/handoffs/algorithms-stage50-noise-benchmark.md",
+        "docs/agent-handoffs/release50-noise-619-mac-1217.md"
       ]
     },
     "documentation": {
@@ -197,6 +202,6 @@
     }
   },
   "test_reports": [
-    "docs/evidence/pr124-world-processes-48352ee2.json"
+    "docs/evidence/release50-noise-619-mac-1217.json"
   ]
 }

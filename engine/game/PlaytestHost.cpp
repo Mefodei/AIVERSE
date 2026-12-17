@@ -28,7 +28,7 @@ PlaytestMatchResult runPlaytestMatch(Simulation& sim, uint64_t seed, const Playt
     Replay& rep = res.replay;
     rep.module = o.module; rep.rulesPath = o.rulesPath; rep.mapPath = o.mapPath; rep.dataHash = o.dataHash;
     rep.seed = seed; rep.tickRate = sim.tickRate(); rep.inputDelay = sim.config().inputDelayTicks;
-    auto* core = dynamic_cast<GameCore*>(&sim.module());
+    auto* core = sim.module().getIf<GameCore>();
     const Rules* rules = core ? &core->rules() : nullptr;
     AIConfig ai;
     ai.thinkTicks = o.difficulty <= 0 ? 20 : o.difficulty >= 2 ? 6 : 10;

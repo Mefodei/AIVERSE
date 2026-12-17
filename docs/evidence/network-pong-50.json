@@ -1,0 +1,11 @@
+{
+  "sha": "0de9830107032d98d5f27cdfe9c98824305be72f",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nfor t in net_pong_rtt_fallback net_render_alpha_follows_session_clock net_render_alpha_survives_late_input_and_rate_change net_clock_rate_messages_are_optional net_match_clock_follows_the_game_speed net_network_drop_resumes_with_a_delta; do\n  result=$(\"$TEST_BUILD/aiverse_net_tests\" \"$t\")\n  echo \"$result\" | grep -Fx \"[ OK ] $t\"\n  echo \"$result\" | grep -E '^[1-9][0-9]* checks, 0 failed$'\ndone\n\npython3 tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/network-pong-50.log.txt",
+  "sha256": "92d8cd5a2e09c8e7588f58f750019225e6d18c29e31e011dfb94c493df06dd6e"
+}

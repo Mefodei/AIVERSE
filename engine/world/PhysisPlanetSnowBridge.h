@@ -257,6 +257,7 @@ inline bool initializePlanetSnowpack(World& world,const game::Surface& surface,
         totalArea+=area;cells.push_back(std::move(cell));
     }
     World staged=world;
+    staged.setAccessAudit(world.accessAudit());
     for(auto& cell:cells)staged.add<PlanetSnowCell>(staged.create(),std::move(cell));
     staged.setResource<PlanetSnowpackState>(PlanetSnowpackState{config,0,totalArea,uint32_t(cells.size())});
     world=std::move(staged);return true;
@@ -311,6 +312,7 @@ inline std::optional<PlanetSnowReceipt> advancePlanetSnowpack(
     }
     if(receipt.after!=receipt.before+receipt.accepted-receipt.melted)return {};
     World staged=world;
+    staged.setAccessAudit(world.accessAudit());
     for(auto& w:work)staged.get<PlanetSnowCell>(w.entity)=std::move(w.cell);
     staged.resource<PlanetSnowpackState>()->lastTick=tick;
     world=std::move(staged);return receipt;

@@ -42,7 +42,53 @@
     "docs/agent-handoffs/native-lua-api-v2-queries.md",
     "docs/ru/native-modules.md",
     "docs/ru/scripting.md",
-    "docs/devlog/entries/2026-12-16-ecs-lua-queries.json"
+    "docs/devlog/entries/2026-12-16-ecs-lua-queries.json",
+    "engine/game/NativeSystem.h",
+    "engine/game/Native.cpp",
+    "engine/game/Internal.h",
+    "engine/game/Save.cpp",
+    "engine/game/Planets.cpp",
+    "engine/sim/Simulation.cpp",
+    "tests/game/native_system.cpp",
+    "docs/agent-handoffs/ecs-only-migration-e4-plan.md",
+    "docs/ecs-agent-handoff.md",
+    "tools/genres/create_samples.py",
+    "docs/agents/ecs-only-audit.md",
+    "docs/devlog/systems.json",
+    "examples/genres/rts/idle/native/GameRules.cpp",
+    "examples/genres/rts/colony/native/GameRules.cpp",
+    "examples/genres/rts/city-builder/native/GameRules.cpp",
+    "examples/genres/rts/survival/native/GameRules.cpp",
+    "docs/devlog/live/site.json",
+    "docs/agent-handoffs/ecs-only-migration-native-system.md",
+    "docs/agent-handoffs/native-ecs-persistence.md",
+    "docs/api-versioning.md",
+    "docs/agent-handoffs/native-lua-api-v2-lifecycle.md",
+    "docs/agent-handoffs/ecs-only-migration-e4-4-plan.md",
+    "tests/lua_port_parity_test.cpp",
+    "examples/genres/rts/moba/native/GameRules.cpp",
+    "examples/genres/rts/action-rpg/native/GameRules.cpp",
+    "examples/genres/rts/survivors/native/GameRules.cpp",
+    "examples/genres/rts/tower-defense/native/GameRules.cpp",
+    "demos/campaign-encounter/native/EncounterRules.cpp",
+    "demos/order-upgrade/native/CourtyardRules.cpp",
+    "demos/fog-memory/native/FogTour.cpp",
+    "demos/selection-targeting/native/SelectionRules.cpp",
+    "games/bunker-wars/native/bw-ai/BwAIModule.cpp",
+    "examples/native/universal_ai/native/WaypointModule.cpp",
+    "examples/native/universal_ai_director/native/DirectorModule.cpp",
+    "examples/native/universal_ai_gather/native/GatherModule.cpp",
+    "tests/ecs_ai_gather_gamecore_test.cpp",
+    "tests/ecs_ai_waypoints_gamecore_test.cpp",
+    "docs/agent-handoffs/ecs-only-migration-e4-4-5.md",
+    "docs/agent-handoffs/native-lua-api-v2-array-plan.md",
+    "examples/native/strategy/Definitions.h",
+    "examples/native/strategy/Strategy.cpp",
+    "examples/native/strategy/Probe.cpp",
+    "examples/native/libraries/LibraryDemo.cpp",
+    "examples/native/libraries/SystemsConsumer.cpp",
+    "examples/native/libraries/Workshop.h",
+    "docs/agent-handoffs/native-lua-api-v2-arrays.md"
   ],
   "traits": {
     "editable": false,
@@ -53,9 +99,11 @@
   "checks": {
     "implementation": {
       "status": "not_run",
-      "note": "Script data and player reads share const World queries. Validate the full-width seat number before conversion. Full conversion of module lifecycle entry points and adapters remains open. Migrate the entire game.bindQ table to shared ECS reads and existing narrow services, with no direct GameCore access. Exercise deterministic and performance controls.",
+      "note": "Script data and player reads share const World queries. Validate the full-width seat number before conversion. Full conversion of module lifecycle entry points and adapters remains open. Migrate the entire game.bindQ table to shared ECS reads and existing narrow services, with no direct GameCore access. Exercise deterministic and performance controls. Reconcile scripts.flush during gameplay pauses, persist per-seat command cooldowns including native-only games, and bind typed module state through the existing persistent ECS registry. Migrate the four generated resource goal modules with a checked read-only projection of their v1 saves. Report the shared kApiVersionString through game.api_version() in simulation and view VMs. The binary ABI revision is integrated separately. E4.4 and E4.5 preserve local seat snapshots, typed controller state and existing native sample streams on the combined v19/v20 tree. Move structured strategy and workshop runtime data into typed resources with the existing v4/v8 field codecs.",
       "evidence": [
-        "engine/game/Script.cpp"
+        "engine/game/Script.cpp",
+        "engine/game/NativeSystem.h",
+        "tests/game/native_system.cpp"
       ]
     },
     "architecture": {
@@ -68,11 +116,13 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "GameQueries.h exposes ECS queries for match state. Existing lifecycle signatures remain in use.",
+      "note": "GameQueries.h exposes ECS queries for match state. Existing lifecycle signatures remain in use. NativeSystem::create and configured expose static systems behind the existing native factory. NativeSystem::ported preserves sorted v1 scalar fields. NativeSystem::installer registers existing systems without a legacy store. NativeSystem::encoded uses existing array codecs. The strategy and workshop examples preserve v4 and v8 archives.",
       "evidence": [
         "engine/game/GameQueries.h",
         "engine/game/Script.h",
-        "tests/game/script_data.cpp"
+        "tests/game/script_data.cpp",
+        "engine/game/NativeSystem.h",
+        "tests/game/native_system.cpp"
       ]
     },
     "skill": {
@@ -148,18 +198,27 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Focused deterministic Mac scope only. Three lua_lab references and all 2629 control rows, deep and COW rollback, disk and replay passed. Full matrix pending.",
+      "note": "Focused deterministic Mac arm64. Typed and mixed state, Lua version, ABI overlay, all 33 port outcomes, three lua_lab seeds, replay, rollback and cross-load. Full matrix pending. E4.4 and E4.5 focused Mac arm64 rerun at 59baff53cd covers typed controllers, v19/v20, 33 outcomes and eight cross-load pairs. Structured v4 and v8 module checks and the combined E4 focused rerun at fbe5d12ecd.",
       "evidence": [
-        "docs/evidence/ecs-e71-scene-queries-mac.json",
-        "docs/agent-handoffs/ecs-only-migration-e7-1.md",
-        "docs/agent-handoffs/native-lua-api-v2-queries.md"
+        "docs/evidence/ecs-native-lua-version-mac.json",
+        "docs/agent-handoffs/native-lua-api-v2-lifecycle.md",
+        "docs/agent-handoffs/ecs-only-migration-native-system.md",
+        "docs/evidence/ecs-e44-e45-combined-mac.json",
+        "docs/agent-handoffs/ecs-only-migration-e4-4-5.md",
+        "docs/evidence/ecs-native-lifecycle-mac.json",
+        "docs/evidence/ecs-e45-structured-mac.json",
+        "docs/agent-handoffs/native-lua-api-v2-arrays.md"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Local code SHA, test scope, control comparison and remaining work.",
       "evidence": [
-        "docs/agent-handoffs/native-lua-api-v2-queries.md"
+        "docs/agent-handoffs/native-lua-api-v2-lifecycle.md",
+        "docs/agent-handoffs/ecs-only-migration-native-system.md",
+        "docs/agent-handoffs/native-lua-api-v2-queries.md",
+        "docs/agent-handoffs/ecs-only-migration-e4-4-5.md",
+        "docs/agent-handoffs/native-lua-api-v2-arrays.md"
       ]
     },
     "documentation": {
@@ -185,6 +244,7 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/ecs-e71-scene-queries-mac.json"
+    "docs/evidence/abi3-rc5-native-lua.json",
+    "docs/evidence/native-lockstep-render-50.json"
   ]
 }

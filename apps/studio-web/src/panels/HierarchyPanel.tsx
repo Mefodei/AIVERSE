@@ -1,12 +1,12 @@
-import {useReferenceDrag} from '../ui/useReferenceDrag';
+import {useReferenceDrag,referenceTarget} from '../ui/useReferenceDrag';
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import {useLocale, tr} from '../locale';
-import { shortcutKey } from '../keyboard';
+import { menuShortcut, shortcutKey } from '../keyboard';
 import { Box, ChevronDown, ChevronRight, Copy, Eye, EyeOff, Focus, Lightbulb, ListTree, Lock, LockOpen, Plus, RefreshCw, Search, Shield, Trash2, User, X } from 'lucide-react';
-import { nestedDocumentRows, groupedHierarchy, matchesHierarchy, parseHierarchyFilter, rangeIds, type HierarchyGrouping } from '../hierarchyFilter';
+import { hierarchyAssignmentIds, hierarchyTypeIds, nestedDocumentRows, groupedHierarchy, matchesHierarchy, parseHierarchyFilter, rangeIds, type HierarchyGrouping } from '../hierarchyFilter';
 import { HierarchyPreviewRow } from './HierarchyPreviewRow';
-import { invoke } from '../bridge';
-import type { StudioMapProperties, StudioEntity, StudioEntityCatalog, StudioSnapshot, StudioHierarchyPaths } from '../types';
+import { invoke, nativeConnected } from '../bridge';
+import type { StudioHierarchyAssignment, StudioHierarchyGroup, StudioMapProperties, StudioEntity, StudioEntityCatalog, StudioSnapshot, StudioHierarchyPaths } from '../types';
 import { StudioButton, StudioIconButton, StudioSelect, type StudioMenuItem } from '../ui';
 import type { StudioPanelContext } from './StudioPanelRenderer';
 import './HierarchyPanel.css';
@@ -20,7 +20,7 @@ const kindIcon = (node: StudioEntity) => node.kind === 'Light' ? Lightbulb
 
 /** Compact, content-first Hierarchy: search on top, dense rows, drag reorder, context menu. */
 export default function HierarchyPanel({ snapshot, busy, connected, search, setSearch,
-  rows, select, selectIds, hoverId, updateSnapshot, setBusy, showPanel }: StudioPanelContext) {
+  rows, select, selectIds, hoverId, playing, updateSnapshot, setBusy, showPanel }: StudioPanelContext) {
   const locale=useLocale();
   const [grouping, setGrouping] = useState<HierarchyGrouping>('scene');
   const peerSelection = useCollabSelection();
@@ -55,7 +55,7 @@ export default function HierarchyPanel({ snapshot, busy, connected, search, setS
       if (active) { setCatalog(result); setType(result.types[0]?.id ?? ''); }
     }).catch(e => { if (active) setError(String(e)); });
     return () => { active = false; };
-  }, [connected, project]);
+  }, [connected, project, snapshot?.graphDocument?.epoch, snapshot?.project.historyVersion]);
   const [playersOpen, setPlayersOpen] = useState(false);
   const [areasOpen, setAreasOpen] = useState(false);
   const [blocksOpen,setBlocksOpen]=useState(false);
@@ -153,26 +153,43 @@ export default function HierarchyPanel({ snapshot, busy, connected, search, setS
   const visible = useMemo(() => display.flatMap(row => 'node' in row && !row.node.preview ? [row] : []), [display]);
   const occurrenceKeys = useMemo(() => visible.map(r => r.occurrence ?? r.node.id), [visible]);
   const idsByOccurrence = useMemo(() => new Map(visible.map(r => [r.occurrence ?? r.node.id, r.node.id])), [visible]);
-  const dragReference=useReferenceDrag('hierarchy',project);
+  const dragReference=useReferenceDrag('hierarchy',JSON.stringify([project,scope?.epoch,scope?.revision]));
+  const entities=useMemo(()=>new Map(rows.map(({node})=>[node.id,node])),[rows]);
+  const activations=useRef(Promise.resolve());
+  const generation=useRef(0);
+  useEffect(()=>()=>{generation.current++},[project,scope?.epoch,scope?.revision,grouping,search]);
+  const activate=(event:Pick<React.MouseEvent,'metaKey'|'ctrlKey'|'shiftKey'>,run:(intent:'replace'|'toggle'|'range'|'extend')=>Promise<void>)=>{
+    const current=generation.current;
+    const keys:string[]=[];
+    if(event.shiftKey)keys.push('ShiftLeft');
+    if(event.ctrlKey)keys.push('ControlLeft');
+    if(event.metaKey)keys.push('MetaLeft');
+    activations.current=activations.current.then(async()=>{
+      if(current!==generation.current)return;
+      const result=nativeConnected()?await invoke('studio.panelInput',{panel:'hierarchy',viewport:'rows',
+        widgetSelection:true,samples:[{cancel:false,keys}]}):undefined;
+      if(current===generation.current && result?.focused!==false)await run(result?.selection??'replace');
+    }).catch(e=>{if(current===generation.current)setError(String(e))});
+  };
   const canReorder = grouping === 'scene' && !search && !busy;
   // Selection targets for row actions: the whole selection when the row is part of it.
   const toggleCollapsed=(key:string)=>setCollapsed(current=>{
     const next=new Set(current);if(next.has(key))next.delete(key);else next.add(key);return next;
   });
   const targets = (id: string) => selectedSet.has(id) ? [...selectedSet] : [id];
-  const click = (event: React.MouseEvent, id: string, occurrence:string) => {
-    if (event.shiftKey && anchor.current) {
+  const click = (event: React.MouseEvent | React.KeyboardEvent, id: string, occurrence:string) => activate(event, async intent=>{
+    if ((intent==='range'||intent==='extend') && anchor.current) {
       const range=rangeIds(occurrenceKeys, anchor.current, occurrence);
       const ids=new Set(range.map(key=>idsByOccurrence.get(key)!));
       ids.delete(id);
-      void selectIds([...ids,id], event.metaKey || event.ctrlKey ? 'add' : 'replace');
+      await selectIds([...ids,id], intent==='extend'?'add':'replace');
       return;
     }
     anchor.current = occurrence;
-    void select(id, event.metaKey || event.ctrlKey ? 'toggle' : 'replace');
-  };
+    await select(id,intent==='toggle'?'toggle':'replace');
+  });
   const setFlags = (ids: string[], flags: { hidden?: boolean; locked?: boolean }) =>
-    void mutate(() => invoke('studio.entityFlags', { entityIds: ids, ...flags }));
+    void mutate(() => invoke('studio.entityFlags', { entityIds: ids, scope, ...flags }));
   const hover = (id: string) => void invoke('studio.viewportInput', { kind: 'hover', id }).catch(() => {});
 
   const mutate = async (operation: () => Promise<StudioSnapshot>) => {
@@ -252,7 +269,7 @@ export default function HierarchyPanel({ snapshot, busy, connected, search, setS
     }
     if ((event.key === 'Enter' || event.key === ' ') && event.target instanceof HTMLElement && event.target.matches('[role=option]')) {
       const id = event.target.dataset.id;
-      if (id) { event.preventDefault(); anchor.current = focused ?? id; void select(id, event.metaKey || event.ctrlKey ? 'toggle' : 'replace'); }
+      if (id) { event.preventDefault(); click(event,id,focused??id); }
       return;
     }
     if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && event.target instanceof HTMLElement) {
@@ -313,10 +330,45 @@ export default function HierarchyPanel({ snapshot, busy, connected, search, setS
     void mutate(() => invoke('studio.entityMove', { entityId, targetId, placement }));
   };
 
+  const owners=[{id:0,name:tr(locale,'Neutral')},{id:-1,name:tr(locale,'Hostile')},
+    ...(snapshot?.scene.owners??[]).map((name,i)=>({id:i+1,name:(i+1)+' · '+(name||tr(locale,'Player'))}))];
+  const assign=(ids:string[],change:StudioHierarchyAssignment)=>{
+    if(!scope||playing||busy)return;
+    if(!ids.length){setError(tr(locale,'Select only map objects'));return}
+    void mutate(()=>invoke('studio.entitiesAssign',{entityIds:ids,scope,...change}));
+  };
+  const dropOwner=(owner:number)=>({
+    'data-reference-target':'owner',
+    title:tr(locale,'Drop objects to change owner'),
+    ref:referenceTarget({
+      accepts:source=>source===DRAG_MIME&&!busy&&!playing&&!!scope,
+      assign:id=>assign(hierarchyAssignmentIds(id,selectedSet,entities),{owner})
+    })
+  });
+  const actions=(ids:string[],kind?:string):StudioMenuItem[]=>{
+    const items:StudioMenuItem[]=[];
+    if(kind && catalog?.types.some(t=>t.id===kind)){
+      items.push({id:'select-type',label:tr(locale,'Select all of this type'),disabled:busy,
+        onSelect:()=>void selectIds(hierarchyTypeIds(kind,entities))},
+        {id:'rules-type',label:tr(locale,'Open type in Rules'),onSelect:()=>{
+          showPanel('rules');
+          window.setTimeout(()=>window.dispatchEvent(new CustomEvent('studio:rules-type',{detail:kind})),0);
+        }});
+    }
+    if(ids.length && ids.every(editable) && scope && !playing){
+      items.push({id:'owner',label:tr(locale,'Change owner'),disabled:busy,onSelect:()=>{},
+        children:owners.map(({id,name})=>({id:'owner-'+id,label:name,onSelect:()=>assign(ids,{owner:id})}))},
+        {id:'type',label:tr(locale,'Change type'),disabled:busy||!catalog?.types.length,onSelect:()=>{},
+          children:catalog?.types.map(({id,name})=>({id:'type-'+id,label:name&&name!==id?name+' · '+id:id,
+            onSelect:()=>assign(ids,{type:id})}))});
+    }
+    return items;
+  };
   const menuItems = (id: string): StudioMenuItem[] => [
+    ...actions(targets(id),editable(id)?entities.get(id)?.kind:undefined),
     { id: 'focus', label: 'Focus in Scene', shortcut: 'F', icon: <Focus size={13}/>, onSelect: () => void focus(id) },
     { id: 'rename', label: 'Rename', shortcut: 'F2', disabled: busy || renameTarget?.id !== id || !renameTarget.nameEditable, onSelect: () => startRename(id) },
-    { id: 'duplicate', label: 'Duplicate', shortcut: '⌘D', icon: <Copy size={13}/>, disabled: !editable(id) || busy, onSelect: () => duplicate(id) },
+    { id: 'duplicate', label: 'Duplicate', shortcut: menuShortcut('D'), icon: <Copy size={13}/>, disabled: !editable(id) || busy, onSelect: () => duplicate(id) },
     { id: 'delete', label: 'Delete', shortcut: '⌫', icon: <Trash2 size={13}/>, danger: true, disabled: !editable(id) || busy, onSelect: () => remove(id) },
     { id: 'hide', label: rows.find(r => r.node.id === id)?.node.visible === false ? 'Show in Scene' : 'Hide in Scene', icon: <EyeOff size={13}/>, separator: true,
       disabled: busy, onSelect: () => setFlags(targets(id), { hidden: rows.find(r => r.node.id === id)?.node.visible !== false }) },
@@ -386,15 +438,38 @@ export default function HierarchyPanel({ snapshot, busy, connected, search, setS
       {project && matches.length === 0 && (!searching || (!players.length && !areas.length && !regions.length && !bodies.length && !scenario.length && !roads.length && !blocks.length)) && <p className="hier__empty">{search ? 'No matching objects.' : 'The scene is empty.'}</p>}
       {display.map(row => {
         if ('members' in row) {
-          const documentMembers=row.members.filter(id=>!id.startsWith('preview:'));
+          const documentMembers=[...new Set(row.members.filter(id=>entities.has(id)))];
+          const members=documentMembers.map(id=>entities.get(id)!);
+          const kind=members.length && members.every(n=>n.id.startsWith('entity:')&&n.kind===members[0].kind)?members[0].kind:undefined;
+          const owner=row.group?.owner;
+          const dynamic:StudioHierarchyGroup|undefined=!searching && documentMembers.length && documentMembers.every(editable) &&
+            (!row.group?.type || catalog?.types.some(t=>t.id===row.group?.type))?row.group:undefined;
+          const flags=dynamic?snapshot?.scene.hierarchyFlags?.find(f=>f.owner===dynamic.owner&&f.type===dynamic.type):undefined;
+          const hidden=dynamic?!!flags?.hidden:members.every(n=>n.visible===false);
+          const locked=dynamic?!!flags?.locked:members.every(n=>n.locked);
+          const changeFlags=(change:{hidden?:boolean;locked?:boolean})=>{
+            if(dynamic&&scope)void mutate(()=>invoke('studio.entityFlags',{scope,group:dynamic,...change}));
+            else setFlags(documentMembers,change);
+          };
+          const label=owner!==undefined&&!row.group?.type?owners.find(item=>item.id===owner)?.name??row.label:row.label;
           const Chevron = row.collapsed ? ChevronRight : ChevronDown;
-          return <div key={'group:'+row.key} className="hier__group" data-hierarchy-key={row.key} data-hierarchy-label={row.label} style={{paddingInlineStart:4+row.depth*12}}>
+          return <div key={'group:'+row.key} className="hier__group" data-hierarchy-key={row.key} data-hierarchy-label={row.label} style={{paddingInlineStart:4+row.depth*12}}
+            {...(owner!==undefined&&!row.group?.type?dropOwner(owner):{})}
+            onContextMenu={event=>void lua.open(event,'hierarchy',row.label,actions(documentMembers,kind),tr(locale,'Group actions'))}>
             <button type="button" aria-label={(row.collapsed?'Expand ':'Collapse ')+row.label} aria-expanded={!row.collapsed}
               onClick={() => toggleCollapsed(row.key)}><Chevron size={13}/></button>
             <button type="button" title={documentMembers.length?'Select '+documentMembers.length+' map objects':'Preview objects'} disabled={busy || !documentMembers.length}
-              onClick={event => {anchor.current = visible.find(r=>r.node.id===documentMembers.at(-1) && r.occurrence?.startsWith(row.key.slice(0,-1)+','))?.occurrence ?? null; void selectIds(documentMembers, event.metaKey || event.ctrlKey ? 'add' : 'replace');}}>
-              <span>{row.label}</span><small>{row.members.length}</small>
+              onClick={event => activate(event,async intent=>{anchor.current = visible.find(r=>r.node.id===documentMembers.at(-1) && r.occurrence?.startsWith(row.key.slice(0,-1)+','))?.occurrence ?? null; await selectIds(documentMembers,intent==='toggle'||intent==='extend'?'add':'replace');})}>
+              <span>{label}</span><small>{row.members.length}</small>
             </button>
+            {!!members.length&&scope&&!playing&&<>
+              <StudioIconButton icon={hidden?<EyeOff size={13}/>:<Eye size={13}/>} disabled={busy}
+                aria-label={tr(locale,hidden?'Show group':'Hide group')+' · '+label}
+                title={tr(locale,hidden?'Show group':'Hide group')} onClick={()=>changeFlags({hidden:!hidden})}/>
+              <StudioIconButton icon={locked?<Lock size={13}/>:<LockOpen size={13}/>} disabled={busy}
+                aria-label={tr(locale,locked?'Unlock group':'Lock group')+' · '+label}
+                title={tr(locale,locked?'Unlock group':'Lock group')} onClick={()=>changeFlags({locked:!locked})}/>
+            </>}
             {scope && snapshot?.scene.mapRegions && <StudioIconButton icon={<Focus size={13}/>} disabled={busy}
               aria-label={'Show '+row.label+' group in Scene'} title="Show group in Scene"
               onClick={()=>void invoke('studio.viewportInput',{kind:'focusGroup',ids:row.members,scope}).catch(e=>setError(String(e)))}/>}
@@ -480,7 +555,7 @@ export default function HierarchyPanel({ snapshot, busy, connected, search, setS
       onToggle={event => { if (!searching) setPlayersOpen(event.currentTarget.open); }}>
       <summary>Map players</summary>
       {(playersOpen || searching) && players.map(({name,index}) => <StudioButton key={index} size="sm" disabled={busy}
-          data-hierarchy-label={name} onClick={() => selectRecord({kind:'player',index})}>
+          data-hierarchy-label={name} {...dropOwner(index)} onClick={() => selectRecord({kind:'player',index})}>
           {index} · {name}
         </StudioButton>)}
     </details>}

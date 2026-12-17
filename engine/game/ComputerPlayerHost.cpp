@@ -1,7 +1,8 @@
 // Stable controller host and archive; independent of the built-in AI policy.
-#include "ComputerPlayer.h"
+#include "ComputerPlayerSystem.h"
 #include "ComputerPlayerTerrain.h"
 #include "../core/Archive.h"
+#include "../sim/LocalInputHistory.h"
 
 namespace aiverse::game {
 bool applyAIPreset(AIConfig& c, const std::string& p) {
@@ -14,77 +15,121 @@ bool applyAIPreset(AIConfig& c, const std::string& p) {
     return true;
 }
 
-void ComputerPlayer::update(Simulation& sim) {
-    auto* m = dynamic_cast<GameCore*>(&sim.module());
-    if (!m || m->systems() || m->rules().scriptedAI) return;   // host systems (actor, voxel): no grid state to play
-    if (const AIControllerKind* k = m->aiKind()) {   // a registered controller keeps its own clock (every tick)
-        if (!ctl_.p) { ctl_.p = k->create(player_, rng_.state()); ctlKind_ = k->name; }
-        ctl_.p->update(sim);
-        return;
-    }
-    updateBuiltin(sim, *m);
+namespace {
+void carryInputs(const World& source, World& prediction) {
+    prediction.pool<ComputerPlayerState>().clear();
+    source.eachExistingConst<ComputerPlayerState>([&](Entity seat, const ComputerPlayerState& state) {
+        if (prediction.has<PlayerInfo>(seat)) prediction.add<ComputerPlayerState>(seat, state);
+    });
+    prediction.setResource<LocalInputHistory>(LocalInputHistory{carryInputs});
 }
 
-// ---------------------------------------------------------------- save states
-std::string ComputerPlayer::saveState() const {
-    std::string out;
-    Archive a(&out);
-    ComputerPlayer& b = const_cast<ComputerPlayer&>(*this);   // io() takes references; writing does not modify
-    b.stateIo(a);
-    return out;
+ComputerPlayerState& install(World& world, Entity seat, ComputerPlayerState state) {
+    if (!world.resourceConst<LocalInputHistory>())
+        world.setResource<LocalInputHistory>(LocalInputHistory{carryInputs});
+    return world.add<ComputerPlayerState>(seat, std::move(state));
 }
 
-bool ComputerPlayer::loadState(const std::string& bytes) {
-    Archive a(bytes);
-    stateIo(a);
-    return a.ok();
-}
-
-void ComputerPlayer::stateIo(Archive& a) {
+void stateIo(Archive& a, uint8_t player, ComputerPlayerState& memory, const AIControllerKind* expected) {
     uint32_t version = 4;
     io(a, version);
     if (version < 1 || version > 4) { a.fail(); return; }
-    uint64_t rs = rng_.state(), ri = rng_.inc();
+    uint64_t rs = memory.rng.state(), ri = memory.rng.inc();
     io(a, rs); io(a, ri);
-    if (!a.writing()) rng_.restore(rs, ri);
-    io(a, player_); io(a, next_); io(a, wave_); io(a, lastBuildTick_); io(a, lastTechTick_); io(a, saveForWorkers_);
-    io(a, lastDungeonTick_); io(a, lastSkillTick_); io(a, savingFor_); io(a, savingUntil_); io(a, lastSettlersTick_);
-    io(a, lastMechTick_); io(a, turnActed_);
-    io(a, rallyTick_); io(a, lastSiteTick_); io(a, allInTick_); io(a, spotRetryTick_); io(a, expandTick_); io(a, rebalanceTick_); io(a, raided_); io(a, hadStructure_);
-    io(a, home_); io(a, enemyHome_); io(a, hasHome_); io(a, hasEnemy_); io(a, homeCell_); io(a, enemyCell_);
-    io(a, mainRoute_); io(a, altRoute_); io(a, routeTick_); io(a, routeEnemyCell_); io(a, rally_); io(a, hasRally_);
-    io(a, chokeCell_); io(a, watchCell_); io(a, wave_units_); io(a, scouts_); io(a, waypoints_);
-    uint64_t wp = wp_; io(a, wp); wp_ = size_t(wp);
-    io(a, wpTick_); io(a, waveTick_); io(a, holdUntil_); io(a, waveStart_); io(a, waveEnemyStructs_); io(a, waveTarget_);
-    io(a, escalation_); io(a, failedWaves_); io(a, lastKillTick_); io(a, lastEscalateTick_); io(a, scoutTick_); io(a, enemyStructsSeen_);
-    uint32_t n = a.count(buildWatch_.size(), 8);
-    if (!a.writing()) buildWatch_.assign(n, StuckBuild{});
-    for (uint32_t i = 0; i < n && a.ok(); ++i) { io(a, buildWatch_[i].entity); io(a, buildWatch_[i].since); io(a, buildWatch_[i].point); io(a, buildWatch_[i].progress); }
-    io(a, waveCentre_); io(a, waveMoveTick_);
-    io(a, badSpots_); io(a, invaders_); io(a, invadeBody_); io(a, invasions_); io(a, invadeTick_); io(a, enemyOffBody_);
+    if (!a.writing()) memory.rng.restore(rs, ri);
+    uint8_t storedPlayer = player;
+    io(a, storedPlayer);
+    if (!a.ok() || storedPlayer != player || ri != (uint64_t(player) * 2 + 1)) { a.fail(); return; }
+    io(a, memory.next); io(a, memory.wave); io(a, memory.lastBuildTick); io(a, memory.lastTechTick); io(a, memory.saveForWorkers);
+    io(a, memory.lastDungeonTick); io(a, memory.lastSkillTick); io(a, memory.savingFor); io(a, memory.savingUntil); io(a, memory.lastSettlersTick);
+    io(a, memory.lastMechTick); io(a, memory.turnActed);
+    io(a, memory.rallyTick); io(a, memory.lastSiteTick); io(a, memory.allInTick); io(a, memory.spotRetryTick); io(a, memory.expandTick); io(a, memory.rebalanceTick); io(a, memory.raided); io(a, memory.hadStructure);
+    io(a, memory.home); io(a, memory.enemyHome); io(a, memory.hasHome); io(a, memory.hasEnemy); io(a, memory.homeCell); io(a, memory.enemyCell);
+    io(a, memory.mainRoute); io(a, memory.altRoute); io(a, memory.routeTick); io(a, memory.routeEnemyCell); io(a, memory.rally); io(a, memory.hasRally);
+    io(a, memory.chokeCell); io(a, memory.watchCell); io(a, memory.wave_units); io(a, memory.scouts); io(a, memory.waypoints);
+    uint64_t wp = memory.wp; io(a, wp); if (!a.writing()) memory.wp = size_t(wp);
+    io(a, memory.wpTick); io(a, memory.waveTick); io(a, memory.holdUntil); io(a, memory.waveStart); io(a, memory.waveEnemyStructs); io(a, memory.waveTarget);
+    io(a, memory.escalation); io(a, memory.failedWaves); io(a, memory.lastKillTick); io(a, memory.lastEscalateTick); io(a, memory.scoutTick); io(a, memory.enemyStructsSeen);
+    uint32_t n = a.count(memory.buildWatch.size(), 8);
+    if (!a.writing()) memory.buildWatch.assign(n, ComputerPlayerState::StuckBuild{});
+    for (uint32_t i = 0; i < n && a.ok(); ++i) { io(a, memory.buildWatch[i].entity); io(a, memory.buildWatch[i].since); io(a, memory.buildWatch[i].point); io(a, memory.buildWatch[i].progress); }
+    io(a, memory.waveCentre); io(a, memory.waveMoveTick);
+    io(a, memory.badSpots); io(a, memory.invaders); io(a, memory.invadeBody); io(a, memory.invasions); io(a, memory.invadeTick); io(a, memory.enemyOffBody);
     if (version >= 2) {   // the terrain analysis' walkable mask from match start (neutral blockers may be gone by now)
         // A freshly restored bot may be saved again before its terrain cache is rebuilt.
-        std::vector<uint8_t> pass = a.writing() ? (terr_ ? terr_->pass : savedPass_) : std::vector<uint8_t>{};
+        std::vector<uint8_t> pass = a.writing() ? (memory.terr ? memory.terr->pass : memory.savedPass) : std::vector<uint8_t>{};
         io(a, pass);
-        if (!a.writing()) { savedPass_ = std::move(pass); terr_.reset(); }
+        if (!a.writing()) { memory.savedPass = std::move(pass); memory.terr.reset(); }
     }
-    if (version >= 3) io(a, noSpot_);
+    if (version >= 3) io(a, memory.noSpot);
     if (version >= 4) {   // controller of a registered kind (rules ai.controller)
-        bool has = ctl_.p != nullptr;
+        bool has = memory.ctl.has_value();
         io(a, has);
         if (has) {
-            std::string kind = a.writing() ? ctlKind_ : std::string();
+            std::string kind = a.writing() ? memory.ctlKind : std::string();
             io(a, kind);   // the controller kind's name: a save restores into the same kind
+            if (!a.ok() || !expected || expected->name != kind) { a.fail(); return; }
             if (!a.writing()) {
-                const AIControllerKind* k = findAIController(kind);
-                if (!k || !k->create) { a.fail(); return; }
-                ctl_.p = k->create(player_, 0);
-                ctlKind_ = kind;
+                memory.ctl = expected->create(player, 0);
+                memory.ctlKind = kind;
             }
-            ctl_.p->stateIo(a);
-        } else if (!a.writing()) ctl_.p.reset();
+            if (!expected->archive(a, memory.ctl, player)) a.fail();
+        } else if (!a.writing()) memory.ctl.reset();
     }
 }
+} // namespace
 
+void ComputerPlayer::update(Simulation& sim) const {
+    auto* m = sim.module().getIf<GameCore>();
+    if (!m || m->systems() || m->rules().scriptedAI) return;
+    const Entity seat = sim.playerEntity(player_);
+    if (!seat.valid()) return;
+    auto& w = sim.world();
+    const auto* previous = w.tryGetConst<ComputerPlayerState>(seat);
+    const auto* kind = m->aiKind();
+    // Query before borrowing mutable storage to avoid detaching COW pages
+    // between decisions. Registered controllers maintain their own clock.
+    if (!kind && previous && sim.tick() < previous->next) return;
+    auto& state = previous ? w.get<ComputerPlayerState>(seat)
+                           : install(w, seat, ComputerPlayerState(player_, seed_, cfg_));
+    if (kind) {
+        if (!state.ctl.has_value()) {
+            state.ctl = kind->create(player_, state.rng.state());
+            state.ctlKind = kind->name;
+        }
+        kind->update(sim, state.ctl);
+        return;
+    }
+    ComputerPlayerSystem{player_, state}.updateBuiltin(sim, *m);
+}
+
+std::string ComputerPlayer::saveState(const Simulation& sim) const {
+    std::string out;
+    Archive a(&out);
+    const auto* memory = sim.world().tryGetConst<ComputerPlayerState>(sim.playerEntity(player_));
+    // Archive writes through non-const references. Snapshot a single value
+    // so even third-party controller writers cannot change the live seat.
+    auto copy = memory ? *memory : ComputerPlayerState(player_, seed_, cfg_);
+    const auto* m = sim.module().getIf<const GameCore>();
+    stateIo(a, player_, copy, m ? m->aiKind() : nullptr);
+    return a.ok() ? out : std::string{};
+}
+
+bool ComputerPlayer::loadState(Simulation& sim, const std::string& bytes) const {
+    auto* m = sim.module().getIf<GameCore>();
+    const Entity seat = sim.playerEntity(player_);
+    if (!m || !seat.valid()) return false;
+    ComputerPlayerState candidate(player_, seed_, cfg_);
+    Archive a(bytes);
+    stateIo(a, player_, candidate, m->aiKind());
+    if (!a.ok() || a.remaining()) return false;
+    if (!m->systems() && !m->rules().scriptedAI)
+        install(sim.world(), seat, std::move(candidate));
+    return true;
+}
+
+void ComputerPlayer::release(Simulation& sim) const {
+    sim.world().remove<ComputerPlayerState>(sim.playerEntity(player_));
+}
 
 } // namespace aiverse::game

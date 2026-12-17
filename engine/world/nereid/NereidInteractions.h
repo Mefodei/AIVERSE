@@ -133,7 +133,9 @@ inline WaterInteractionOutputComponent evaluateWaterInteraction(
 // Missing/stale inputs yield no output and reset state safely; never mutate
 // water body ECS data or the host movement/physics components.
 inline void addWaterInteractionSystem(Simulation& sim,std::string name) {
-    sim.addSystem(std::move(name),[](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<WaterContactComponent, WaterInteractionComponent, WaterProbeComponent>()
+        .write<WaterInteractionOutputComponent, WaterInteractionStateComponent, WaterWakeDirectionComponent>(),[](Simulation& current) {
         World& world=current.world();
         auto* outputs=world.prepareExistingWrite<WaterInteractionOutputComponent>();
         auto* states=world.prepareExistingWrite<WaterInteractionStateComponent>();
@@ -143,16 +145,21 @@ inline void addWaterInteractionSystem(Simulation& sim,std::string name) {
         for(size_t i=0;i<outputs->size();++i) {
             const Entity entity=outputs->entityAt(i);
             if(!read.alive(entity))continue;
+            world.notifyComponentChange<WaterInteractionOutputComponent>(entity);
             auto& output=outputs->dataAt(i);
             output={};
             output.tick=current.tick();
             auto* motion=directionPool?directionPool->tryGet(entity.index):nullptr;
-            if(motion)*motion=WaterWakeDirectionComponent{};
+            if(motion) {
+                world.notifyComponentChange<WaterWakeDirectionComponent>(entity);
+                *motion=WaterWakeDirectionComponent{};
+            }
             auto* state=states?states->tryGet(entity.index):nullptr;
             const auto* config=read.tryGetConst<WaterInteractionComponent>(entity);
             const auto* probe=read.tryGetConst<WaterProbeComponent>(entity);
             const auto* contact=read.tryGetConst<WaterContactComponent>(entity);
             if(!state)continue;
+            world.notifyComponentChange<WaterInteractionStateComponent>(entity);
             if(!config || !probe || !contact || contact->sampledTick!=current.tick()) {
                 state->initialized=false;
                 continue;

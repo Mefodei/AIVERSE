@@ -156,6 +156,7 @@ inline ForestNutrientCycleOutcome advanceForestNutrientCycleEcs(
     auto report=advanceForestNutrientCycle(
         next,completedTick,sample,settings,junctions);
     World staged=ecs;
+    staged.setAccessAudit(ecs.accessAudit());
     // Cursor, last tick and nutrient ledger always persist on a due step,
     // even when no units were transported: rollback must replay the same
     // scheduled sample order.
@@ -180,6 +181,7 @@ inline uint64_t exportForestDissolvedNutrientsEcs(
     const uint64_t exported=exportForestDissolvedNutrients(
         next,cellX,cellZ,maximumUnits,commandId);
     World staged=ecs;
+    staged.setAccessAudit(ecs.accessAudit());
     staged.setResource<ForestDeadwoodResource>(std::move(next));
     ecs=std::move(staged);
     return exported;
@@ -195,7 +197,10 @@ inline void addTerraWeaveForestNutrientSystem(
     validateEcsAuthorityConfig(cfg);
     validateForestNutrientCycleSettings(settings);
     validateNereidNutrientJunctionSettings(junctionSettings);
-    sim.addSystem(std::move(name),
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .readResource<TerraWeaveAuthorityResource, ForestEcologyResource>()
+        .writeResource<ForestDeadwoodResource>().hasOrderedEffects()
+        .include(lib::nereid::waterQueryAccess()),
         [cfg=std::move(cfg),settings,weather=std::move(weather),
          onChange=std::move(onChange),junctionSettings]
         (Simulation& current){

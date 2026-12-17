@@ -9,7 +9,7 @@ namespace aiverse::lib {
 // relationship state, forced consent, war declaration or team assignment.
 inline bool aiGameAllianceEligible(game::GameCore& owner,Simulation& sim,
     Entity actor,std::uint8_t from,std::uint8_t to){
-    if(&sim.module()!=&owner||owner.systems()||!owner.rules().scriptedAI||
+    if(sim.module().getIf<game::GameCore>()!=&owner||owner.systems()||!owner.rules().scriptedAI||
        !owner.rules().mech.diplomacy||!from||!to||from==to)return false;
     const auto* a=sim.player(from);const auto* b=sim.player(to);
     const World& w=sim.world();

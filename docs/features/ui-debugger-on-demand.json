@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "id": "ui-debugger-on-demand",
+  "owner": "ui",
+  "changed_paths": [
+    "apps/client/GameClient.h",
+    "apps/client/GameClientInput.cpp",
+    "apps/client/UiDebuggerInput.h",
+    "docs/enhanced-input.md",
+    "engine/ui/UiLayer.cpp",
+    "tests/ui_viewport.cpp",
+    "docs/agents/feature-policy.json",
+    "docs/agent-handoffs/ui-debugger-inputflow-638.md",
+    "docs/evidence/ui-debugger-inputflow-638.json",
+    "docs/evidence/ui-debugger-inputflow-638.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "The main layer creates the debugger only on a successful first toggle. A failed start is retryable. Secondary layers cannot toggle the owner plugin.",
+      "evidence": [
+        "docs/agent-handoffs/ui-debugger-on-demand-initial.md",
+        "docs/evidence/ui-debugger-inputflow-638.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "The fix changes the existing platform owner in place.",
+      "evidence": [
+        "docs/agent-handoffs/ui-debugger-on-demand-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "No API change.",
+      "evidence": [
+        "docs/agent-handoffs/ui-debugger-on-demand-initial.md"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "No Studio surface changes.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "No on-disk contract changes.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Lenovo TB-X306X (PowerVR GE8320): CPU time per frame 17.40 to 16.38 ms. Galaxy S7 stays at its 60 fps limit. Numbers in the handoff.",
+      "evidence": [
+        "docs/agent-handoffs/ui-debugger-on-demand-initial.md"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "The focused Mac x86_64 rerun used the RmlUi test device. Earlier Windows, Linux and Android checks covered the original lazy initialization only. Other platforms and the merged Mac gate remain open.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency.",
+      "evidence": [
+        "docs/agent-handoffs/ui-debugger-on-demand-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "The correction runs outside the headless simulation runner.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Focused Mac ui_viewport passed remapping, capture, focus, failed debugger setup, retry and secondary layer checks. Full merged-tree testing remains pending.",
+      "evidence": [
+        "docs/evidence/ui-debugger-inputflow-638.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source revision, changed paths and verification limits are recorded.",
+      "evidence": [
+        "docs/agent-handoffs/ui-debugger-on-demand-initial.md",
+        "docs/agent-handoffs/ui-debugger-inputflow-638.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The code comment at the change states the rule.",
+      "evidence": [
+        "docs/agent-handoffs/ui-debugger-on-demand-initial.md",
+        "docs/enhanced-input.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "No capture or web demo was made for this fix.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/ui-debugger-inputflow-638.json"
+  ]
+}

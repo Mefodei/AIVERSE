@@ -15,6 +15,56 @@ and server executables. Adding a module does not require changing the engine sou
 restart are needed; shipped builds never load DLL/dylib code (desktop Debug builds can opt in to hot reload, see below). The mechanism does not depend on a dynamic loader and is
 meant for iOS, Android and web as well.
 
+## Typed systems
+
+Use `engine/game/NativeSystem.h` with the usual factory signature and return
+`game::NativeSystem::create<Logic>()`. Define a copyable, default-constructible `Logic::State`,
+a stable ASCII `schema`, a positive `version` and field-wise `io(Archive&, State&)` in its namespace.
+Use static functions as in [the accounting fixture](../tests/game/native_system.cpp).
+
+* `setup(Simulation&, State&, const Json&)` initializes one registered resource per match.
+  Register explicit schema migrations here. `validate(const World&, const State&, std::string&)`
+  can reject a decoded world before installation. An absent resource always fails validation.
+* `tickAccess()` declares additional dependencies for `tick(Simulation&, State&)`. Mark ordered effects
+  when needed. The host declares the state write and runs the system in rules order.
+* Declare `commandAccess()` when providing `command` or `scriptCommand`. Both take simulation and state
+  followed by a command. The latter also takes the rule definition before the command and returns
+  acceptance. The host owns validation, charging and cooldowns. Borrow state only for the call.
+
+For a module with old scalar saves use `NativeSystem::ported<Logic>()`.
+Define `fields(auto& state, auto emit)` in ascending, unique key order. Emit each configuration
+field as `emit("limit", state.limit)`. Emit mutable int64 counters with inclusive bounds,
+for example `emit("count", state.count, 0, state.limit)`. Keep the field list fixed for a given
+configuration. On load, extra keys, arrays, changed settings or invalid counters fail before
+installation. See [the arena example](../examples/genres/rts/moba/native/GameRules.cpp).
+
+If an existing module uses arrays, `NativeSystem::encoded<Logic>()` keeps the original module
+version and delegates to `encode(const State&)` and `decode(const NativeState&, State&)`.
+Encode a complete NativeState in the original order. Decode into a candidate and return false for
+malformed records. The engine re-encodes and compares all fields before installing the candidate.
+The projection also runs during checksums, so measure its cost on the intended workloads.
+A custom `hashEncoded(const State&, Hasher&)` must stream the exact original count, keys and
+values. Compare every checksum against the legacy factory before using it.
+For new formats prefer registered resource IO. See [the strategy module](../examples/native/strategy/Strategy.cpp).
+
+For setup-only modules use `NativeSystem::installer<Logic>()` with static
+`setup(Simulation&, const Json&)`. Keep component registration inside setup. Static
+Register `inspectComponents` and `viewSnapshot` as static callbacks. The host writes
+the old empty maps and skips the idle tick.
+
+For a local controller register `makeAIController<State, update, archive>("kind")`.
+State must copy independently and accept a slot and seed. The two callbacks receive
+`(Simulation&, State&)` and `(Archive&, State&, uint8_t)`. The optional load function receives
+a null World for validation and the match World during setup. Read settings from that World on
+each decision. See [the controller test](../tests/libraries/bots/aiverse_tests.cpp).
+
+For existing modules whose v1 data was entirely immutable configuration, see
+[ResourceGoal](../examples/genres/rts/idle/native/GameRules.cpp). `configured<Logic>()` reads the settings
+from the world. The scalar fields returned by `legacyConfig` must have unique, sorted keys.
+Hashing streams them in order. Only archive IO builds the v1 map. Loading checks them against
+the running configuration. Typed systems require a rebuild for code changes. Use the existing
+`NativeModule` path below for live code swaps or Lua twins that rely on the legacy maps.
+
 ## Quick start
 
 1. Copy `examples/native/income/` into `<project>/native/`.
@@ -40,10 +90,23 @@ travels with the project even if the data is packed into `.rpak`: the sources si
 CMakeLists. C++ is not included in the resource pack. To develop several games you can build a shared set of modules with
 `-DAIVERSE_NATIVE_DIR=/path/to/modules`. An empty value restores picking `native/` from `AIVERSE_CONTENT_DIR`. For the HTML Studio build, use **Build → Project C++ modules** as described below.
 
+### Choosing an Income factory
+
+The default ENTRY createIncomeModule keeps the v1 LivePatch adapter for
+code:income, lua:income and mod twins, including the Debug web side module.
+For a statically compiled project, change only ENTRY to createTypedIncomeModule
+in the copied CMakeLists.txt and rebuild. Keep ID income and VERSION 1.
+Both factories share validation and income logic. The typed variant registers
+one World resource via NativeSystem::ported, pins amount and resource on
+restore and keeps the v1 byte order. It refuses code swaps and legacy Lua
+twins. Choose one entry for the project. The hot library exports only the
+adapter. For a strict typed module generated from a schema see
+[Native project toolkit](native-toolkit.md).
+
 ## Inspecting native ECS components in the editor
 
 A statically linked `NativeModule` can optionally implement
-`inspectComponents(World&, Entity, Json& components, Json& schemas) const`.
+`static void inspectComponents(World&, Entity, Json& components, Json& schemas)`.
 The editor calls it for the **loaded module instances of the current
 Simulation**, after its built-in ECS inspection. Implementations should
 inspect real component pools with `World::tryGet<T>()`, report only
@@ -188,17 +251,21 @@ links `aiverse_grpc`. Developer tools and tests of the project can be plain `add
   a load error is a `std::runtime_error` with the module ID.
 - `tick(game, sim, state)` — every fixed tick after built-in systems, triggers and user Lua. Events of the current tick
   are visible. Each module's tick is its own system `native.<id>`, in `nativeModules` order.
-- Declared access of `tick` (ECS-only rule, 5.0): set `tickAccess_` in the module's constructor to what `tick` reads
+- Declared access of `tick` (ECS-only rule, 5.0): return a `SystemAccess` from static `tickAccess()` describing what `tick` reads
   and writes. `nativeOpsAccess(NativeOps::...)` covers the GameCore operations it calls (`Match`: messages, variables,
   victory, seats; `Economy`: side stock; `Units`: reading units; `World`: commands, spawning, damage, owners, unit
   types; `None`: only its own state, `sim.rng()`); add the module's own components and resources:
 
   ```cpp
-  class Harvest final : public aiverse::game::NativeModule {
-  public:
-      Harvest() { tickAccess_ = nativeOpsAccess(NativeOps::Match | NativeOps::Economy).write<FieldCrop>(); }
-      // setup, tick ...
+  // In aiverse::game, with the project component FieldCrop in scope.
+  struct Harvest {
+      static void setup(GameCore&, Simulation&, NativeState&, const Json&);
+      static void tick(GameCore&, Simulation&, NativeState&);
+      static SystemAccess tickAccess() {
+          return nativeOpsAccess(NativeOps::Match | NativeOps::Economy).write<FieldCrop>();
+      }
   };
+  std::unique_ptr<NativeModule> createHarvest() { return NativeModule::bind<Harvest>(); }
   ```
 
   A module that declares nothing runs with `NativeOps::All` (every GameCore operation, the widest access).
@@ -250,7 +317,7 @@ modules from `nativeModules` in array order — identically in headless, the cli
 module creates a library table:
 
 ```cpp
-void openLua(lua_State* L) const override {
+static void openLua(lua_State* L) {
     static const luaL_Reg fns[] = {{"flood", flood}, {nullptr, nullptr}};
     luaL_newlib(L, fns);
     lua_setglobal(L, "mygame_native");
@@ -376,7 +443,7 @@ belongs to one module; a repeated ID or command is a load error.
 
 ### Command filter hook
 
-`kNativeHookCommand` (declared in `uint32_t hooks() const`): `bool filterCommand(game, sim, state, Command& cmd)` runs
+`kNativeHookCommand` (inferred by `NativeModule::bind` from `filterCommand`): `bool filterCommand(game, sim, state, Command& cmd)` runs
 for every built-in command (type < 32768) of a living player before it executes, in `nativeModules` order: return false
 to drop the command, or change it (target, param, units). Rules such as "sends only between certain structure types".
 It follows the rules of `tick` (deterministic, mutable state only in `NativeState`) and runs inside the declared
@@ -583,7 +650,7 @@ Use `native_status` to inspect the project build and `native_build` to build a h
 
 ### Explicit player-view snapshot
 
-A loaded NativeModule can optionally override `Json viewSnapshot(GameCore&, Simulation&, uint8_t viewer) const` for public game presentation. The default is null. View Lua calls `view.native_snapshot("module_id")`; the runtime passes the local viewer and resolves only an actually loaded module. Return an object or null. The owner must bound traversal and explicitly check viewer authorization, fog/visibility and its own disclosure rules. This is not editor inspection, generic ECS reflection, network replication or a command interface. Never return private AI evidence, hidden world state, credentials or provider requests. Never write gameplay state, emit commands or call providers. The dispatcher limits payloads to 16 KiB, depth 8, 1024 nodes, key size 128 and string size 512 bytes before Lua conversion. Native calls are outside the Lua instruction count, so producers should be cheap and avoid unbounded scans. Initial use: the fixed visible spectator Gather Lab HUD. Native/view acceptance pending.
+A native logic type can provide `static Json viewSnapshot(GameCore&, Simulation&, uint8_t viewer)` for public game presentation. The default is null. View Lua calls `view.native_snapshot("module_id")`; the runtime passes the local viewer and resolves only an actually loaded module. Return an object or null. The owner must bound traversal and explicitly check viewer authorization, fog/visibility and its own disclosure rules. This is not editor inspection, generic ECS reflection, network replication or a command interface. Never return private AI evidence, hidden world state, credentials or provider requests. Never write gameplay state, emit commands or call providers. The dispatcher limits payloads to 16 KiB, depth 8, 1024 nodes, key size 128 and string size 512 bytes before Lua conversion. Native calls are outside the Lua instruction count, so producers should be cheap and avoid unbounded scans. Initial use: the fixed visible spectator Gather Lab HUD. Native/view acceptance pending.
 
 ### Confirmed system input source (optional server extension)
 
@@ -606,7 +673,7 @@ bool enemies(const aiverse::World& world, uint8_t a, uint8_t b) {
 | mapLevel, mapHeight, connectingLanes | GameState resource |
 | maySend, laneLength, matchScreen, withinScreen | GameState, RoutesConfig and RulesConfig resources, Statuses and SendGate components |
 | abilityAvailable | RulesConfig and SideRoster resources, PlayerEconomy, SideDeck and SideAbilities components for a player |
-| scriptCommands, scriptCommandCooldown | ScriptCommandsConfig and ScriptStore resources |
+| scriptCommands, scriptCommandCooldown | ScriptCommandsConfig, PlayerRoster and ScriptCooldowns |
 
 Use `abilityDefinition` only with a valid index in the player's ability list. For cooldowns pass the
 current simulation tick and tick rate. Slot 0 is passive neutral and slot 255 is hostile neutral.

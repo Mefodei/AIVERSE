@@ -1,0 +1,21 @@
+Prebuilt Mac tests at 42516ebad42e9e6f5951d125b13c11a7bbfe4d2b differ outside docs only in the client PULSE writer and its standalone test.
+script_core_ratio_zero_denominator 1 checks passed
+gl_pending_program_delete 6 checks passed
+aiversebuild_remove_tree_long_paths 5 checks passed
+rules_edit_reports_load_error_not_unread_keys 4 checks passed
+genre_free_engine passed 33.43 s
+strata_editor passed 9.86 s
+nav_search passed 8.54 s
+nav_links passed 12.95 s
+nav_corridor passed 0.96 s
+livepatch_hot passed 5.80 s
+PASS distinct owner epochs
+PASS stable step IDs across undo/redo
+PASS no-op and redo branch fencing
+PASS bounded eviction
+PASS typed move recording
+PASS oversized history barrier
+PASS labels cut at whole UTF-8 characters
+PASS explicit agent policy
+PASS cross-owner batch boundaries and intervening edit refusal
+PASS merged file chain and external conflict refusal

@@ -10,6 +10,45 @@ int main(){try{
     Settings s;s.cells=16;auto grid=std::make_shared<Grid>(s);std::vector<Cloth> a,b;
     for(int i=0;i<16;++i){a.emplace_back(grid);b.emplace_back(grid);a.back().windScale=b.back().windScale=.5f+i*.1f;}
     Batch serial(1),parallel(4);Capsule sphere{{1.5f,-1.5f,.2f},{1.5f,-1.5f,.2f},.5f};Environment env;env.capsules={&sphere,1};
+    {
+        aiverse::World world;
+        world.enableCowSnapshots();
+        const auto e=world.create();
+        world.add<ClothState>(e,grid);
+        Cloth reference(grid);
+        aiverse::WorldAccessAudit audit;
+        world.setAccessAudit(&audit);
+        ClothSystem::step(world,1.f/60,env);
+        world.setAccessAudit(nullptr);
+        require(!audit.structural&&!audit.components.empty(),"cloth nonstructural writes");
+        for(auto id:audit.components)require(ClothSystem::access().mayWrite(id),"cloth access");
+        reference.step(1.f/60,env);
+        aiverse::World saved=world;
+        world.get<ClothState>(e).active=false;
+        ClothSystem::step(world,1.f/60,env);
+        world=std::move(saved);
+        ClothSystem::step(world,1.f/60,env);
+        reference.step(1.f/60,env);
+        const auto positions=world.tryGetConst<ClothState>(e)->positions();
+        require(positions.size()==reference.positions().size(),"restored vertex count");
+        for(size_t i=0;i<positions.size();++i){
+            auto p=positions[i],q=reference.positions()[i];
+            require(p.x==q.x&&p.y==q.y&&p.z==q.z,"restored XPBD parity");
+        }
+        world.destroy(e);
+        const auto next=world.create();
+        require(!world.has<ClothState>(next)&&!world.tryGetConst<ClothState>(e),"cloth generation");
+        world.add<ClothState>(next,grid);
+        Environment calm;calm.wind={};calm.gravity={};calm.floor=-10;
+        Capsule far{{0,10,0},{0,10,0},.2f};calm.capsules={&far,1};
+        for(int i=0;i<60;++i)ClothSystem::step(world,1.f/60,calm);
+        require(world.tryGetConst<ClothState>(next)->sleeping(),"ECS sleep");
+        auto asleep=world;
+        far.radius=.4f;
+        ClothSystem::step(world,1.f/60,calm);
+        require(!world.tryGetConst<ClothState>(next)->sleeping()&&
+                 asleep.tryGetConst<ClothState>(next)->sleeping(),"capsule change and snapshot isolation");
+    }
     for(int t=0;t<360;++t){env.wind.z=3+std::sin(t*.05f);serial.step(a,1.f/60,env);parallel.step(b,1.f/60,env);}
     for(size_t k=0;k<a.size();++k){require(a[k].healthy(),"nonfinite simulation");
         for(size_t i=0;i<a[k].positions().size();++i){auto p=a[k].positions()[i],q=b[k].positions()[i];require(p.x==q.x&&p.y==q.y&&p.z==q.z,"worker result mismatch");

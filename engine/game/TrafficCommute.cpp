@@ -184,7 +184,7 @@ void trArrive(TrafficCitizen& c) {
 }
 
 // Out of the door: by car when it stands there (or unseen), to the bus stop when the bus saves walking, else on foot.
-void trDepart(Simulation& sim, GameHost& m, TrafficStore& st, int32_t id, uint8_t state) {
+void trDepart(Simulation& sim, GameCore& m, TrafficStore& st, int32_t id, uint8_t state) {
     TrafficData& T = trafficDataOf(sim.world());
     World& w = sim.world();
     TrafficCitizen& c = st.citizens[size_t(id)];
@@ -243,7 +243,7 @@ void trDepart(Simulation& sim, GameHost& m, TrafficStore& st, int32_t id, uint8_
 
 // ----------------------------------------------------------------- on foot
 
-Entity trCitizenPerson(Simulation& sim, GameHost& m, TrafficStore& st, int32_t id, Vec3 spot, int goalCell) {
+Entity trCitizenPerson(Simulation& sim, GameCore& m, TrafficStore& st, int32_t id, Vec3 spot, int goalCell) {
     TrafficData& T = trafficDataOf(sim.world());
     World& w = sim.world();
     TrafficCitizen& c = st.citizens[size_t(id)];
@@ -262,7 +262,7 @@ Entity trCitizenPerson(Simulation& sim, GameHost& m, TrafficStore& st, int32_t i
 }
 
 // The whole way to the cell over the sidewalks and crossings of the map.
-bool trWalkTo(Simulation& sim, GameHost& m, TrafficPerson& p, int goalCell) {
+bool trWalkTo(Simulation& sim, GameCore& m, TrafficPerson& p, int goalCell) {
     TrafficData& T = trafficDataOf(sim.world());
     TrafficScratch& TS = trafficScratchOf(sim.world());
     const MapGrid& g = m.state(sim).grid;
@@ -291,7 +291,7 @@ bool trWalkTo(Simulation& sim, GameHost& m, TrafficPerson& p, int goalCell) {
 }
 
 // A citizen standing on the street decides what next (Traffic::people, between walks). True: p.path is his way.
-bool trCitizenStep(Simulation& sim, GameHost& m, TrafficStore& st, TrafficPerson& p, Vec2 pos) {
+bool trCitizenStep(Simulation& sim, GameCore& m, TrafficStore& st, TrafficPerson& p, Vec2 pos) {
     TrafficData& T = trafficDataOf(sim.world());
     TrafficCitizen& c = st.citizens[size_t(p.citizen)];
     const uint32_t rate = sim.tickRate();
@@ -344,7 +344,7 @@ void trCitizenUnseen(Simulation& sim, TrafficStore& st, TrafficPerson& p, Vec2 p
 // A bus stands at the stop. Citizens waiting here for its line get on (they are in that bus from now on); those who
 // ride it to this stop get off, and so do riders nobody saw who are due here on this line.
 // `p`: a person near the stop (boarding), nullptr: let the riders off.
-bool trBusCitizen(Simulation& sim, GameHost& m, TrafficStore& st, int stop, TrafficPerson* p, const TrafficCar& bus) {
+bool trBusCitizen(Simulation& sim, GameCore& m, TrafficStore& st, int stop, TrafficPerson* p, const TrafficCar& bus) {
     TrafficData& T = trafficDataOf(sim.world());
     World& w = sim.world();
     if (st.citizens.empty() || stop < 0 || size_t(stop) >= T.stopCell.size()) return false;   // no population on this map
@@ -468,7 +468,7 @@ void trSetupLines(TrafficData& T) {
 
 // Is the parking lane of side `dir` free at `a` (nothing but `self` within a car's length of it)? Nobody parks
 // within about a car's length of a junction: the crossing is there, and a turning car cuts the corner through the kerb lane.
-bool trKerbFree(Simulation& sim, GameHost& m, int32_t piece, int dir, Real a, Entity self) {
+bool trKerbFree(Simulation& sim, GameCore& m, int32_t piece, int dir, Real a, Entity self) {
     TrafficData& T = trafficDataOf(sim.world());
     const auto& P = T.net.pieces[size_t(piece)];
     const Real lo = Real::fromInt(P.along0) + (P.junction[0] >= 0 ? Real::fromInt(2) : kOne);
@@ -492,7 +492,7 @@ bool trKerbFree(Simulation& sim, GameHost& m, int32_t piece, int dir, Real a, En
 
 // A free spot of the parking lane next to the place (side `dir` of its road), nearest to the door first.
 // `from`, `ahead`: only spots at least that far ahead of a car at `from` driving `dir`.
-bool trKerbSpot(Simulation& sim, GameHost& m, const TrafficPlace& pl, int dir, Real& along, Entity self, const Real* from, Real ahead) {
+bool trKerbSpot(Simulation& sim, GameCore& m, const TrafficPlace& pl, int dir, Real& along, Entity self, const Real* from, Real ahead) {
     TrafficData& T = trafficDataOf(sim.world());
     if (pl.piece < 0 || T.rules.net.parkingLanes <= 0) return false;
     static const int kTry[9] = {0, 3, -3, 6, -6, 9, -9, 12, -12};   // halves of a cell along the kerb
@@ -512,7 +512,7 @@ bool trHasLivePassengers(const World& world, Entity vehicle) {
 }
 
 // His car while he is at home / at work: a real car at the kerb when a hero is around, nothing when nobody is.
-void trKeepCar(Simulation& sim, GameHost& m, TrafficStore& st, TrafficCitizen& c, const std::vector<Vec2>& foci, int& parked) {
+void trKeepCar(Simulation& sim, GameCore& m, TrafficStore& st, TrafficCitizen& c, const std::vector<Vec2>& foci, int& parked) {
     TrafficData& T = trafficDataOf(sim.world());
     (void)st;
     World& w = sim.world();
@@ -539,7 +539,7 @@ void trKeepCar(Simulation& sim, GameHost& m, TrafficStore& st, TrafficCitizen& c
 }
 
 // He gets into his parked car and it becomes traffic with an address.
-bool trStartTrip(Simulation& sim, GameHost& m, TrafficStore& st, int32_t id, Entity car) {
+bool trStartTrip(Simulation& sim, GameCore& m, TrafficStore& st, int32_t id, Entity car) {
     TrafficData& T = trafficDataOf(sim.world());
     World& w = sim.world();
     const TrafficCitizen& c = st.citizens[size_t(id)];
@@ -561,7 +561,7 @@ bool trStartTrip(Simulation& sim, GameHost& m, TrafficStore& st, int32_t id, Ent
 }
 
 // A citizen who drives unseen comes into sight: his car on the lane nearest to where he is, heading for his address.
-bool trSpawnTrip(Simulation& sim, GameHost& m, TrafficStore& st, int32_t id, Vec2 at) {
+bool trSpawnTrip(Simulation& sim, GameCore& m, TrafficStore& st, int32_t id, Vec2 at) {
     TrafficData& T = trafficDataOf(sim.world());
     World& w = sim.world();
     GameState& gs = m.state(sim);
@@ -608,7 +608,7 @@ bool trSpawnTrip(Simulation& sim, GameHost& m, TrafficStore& st, int32_t id, Vec
 
 // Approaching the address: how far to the kerb side of its lane the car steers (into the parking lane, when the
 // spot is free).
-Real trTripShift(Simulation& sim, GameHost& m, const TrafficCar& c, Vec2 pos, Vec2 fwd, Vec2 target) {
+Real trTripShift(Simulation& sim, GameCore& m, const TrafficCar& c, Vec2 pos, Vec2 fwd, Vec2 target) {
     TrafficData& T = trafficDataOf(sim.world());
     if (c.task != kTaskTrip || c.destPiece < 0 || T.rules.net.parkingLanes <= 0) return Real{};
     if (const auto* stq = trafficStore(sim); stq && c.citizen >= 0 && size_t(c.citizen) < stq->citizens.size() && stq->citizens[size_t(c.citizen)].via) return Real{};   // only a stop at the school
@@ -625,7 +625,7 @@ Real trTripShift(Simulation& sim, GameHost& m, const TrafficCar& c, Vec2 pos, Ve
 
 // The cars on a trip: at the address the driver gets out on the kerb side and walks to the door. The car stays at
 // the kerb as his parked car; when it could not get to the kerb it drives on (somebody gave him a lift).
-void trTrips(Simulation& sim, GameHost& m, TrafficStore& st) {
+void trTrips(Simulation& sim, GameCore& m, TrafficStore& st) {
     TrafficData& T = trafficDataOf(sim.world());
     World& w = sim.world();
     GameState& gs = m.state(sim);
@@ -694,7 +694,7 @@ void trTripGone(Simulation& sim, TrafficStore& st, TrafficCar& c) {
 }
 
 // A hero took the car: its driver is on the street at `spot` and goes on on foot. Null: no citizen drove it.
-Entity trTripDriverOut(Simulation& sim, GameHost& m, TrafficStore& st, TrafficCar& c, Vec3 spot, bool passable) {
+Entity trTripDriverOut(Simulation& sim, GameCore& m, TrafficStore& st, TrafficCar& c, Vec3 spot, bool passable) {
     TrafficData& T = trafficDataOf(sim.world());
     if (c.citizen < 0 || size_t(c.citizen) >= st.citizens.size() || st.citizens[size_t(c.citizen)].e != c.e) { c.citizen = -1; return kNullEntity; }
     const int32_t id = c.citizen;

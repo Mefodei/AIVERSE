@@ -4,7 +4,7 @@
 // Assets importer resolves Images; this layer does no file or GPU IO.
 #include "engine/buildings/RuntimeBuildingModel.h"
 #include "engine/buildings/BuildingTextureAtlas.h"
-#include "engine/systems/BuildingSurfaceCache.h"
+#include "engine/toolkit/BuildingSurfaceCache.h"
 #include <array>
 #include <functional>
 #include <map>

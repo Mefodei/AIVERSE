@@ -47,7 +47,7 @@ struct Rig {
     Pose pose;
     void build(const Model& m, const Json& j) { graph = AnimationGraph::compile(m, j); inst.reset(graph); }
     void step(float dt) { inst.update(dt); inst.evaluate(pose); }
-    const AnimationControllerPlayer& player() { return *inst.controller("animator"); }
+    const ControllerPlayback& player() { return *inst.controller("animator"); }
 };
 static Json graphWith(const char* params, const char* controller) {
     std::string s = std::string("{\"parameters\":") + params + ",\"nodes\":[{\"id\":\"animator\",\"kind\":\"controller\",\"controller\":" + controller + "}],\"output\":\"animator\"}";

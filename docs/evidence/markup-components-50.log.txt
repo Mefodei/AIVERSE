@@ -1,0 +1,21 @@
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 293 files / 1476 Q16 bridge uses (q16/fromQ16/kQ16One))
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+310 entries, 0 errors
+AIVERSE_NUMERIC_FLOAT=0
+601 ticks, two systems, one field, watch off: 170 us
+601 ticks, two systems, one field, watch on: 1499 us
+node bytes 128, retained 512, report bytes 46661
+markup_causes: all checks passed
+markup_causes passed
+markup_repro: all checks passed
+markup_repro passed
+AIVERSE_NUMERIC_FLOAT=1
+601 ticks, two systems, one field, watch off: 169 us
+601 ticks, two systems, one field, watch on: 6027 us
+node bytes 128, retained 512, report bytes 46661
+markup_causes: all checks passed
+markup_causes passed
+markup_repro: all checks passed
+markup_repro passed

@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "id": "skill-weather-search",
+  "owner": "agents",
+  "changed_paths": [
+    "docs/agent-handoffs/skill-weather-search-initial.md",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/live/site.json",
+    "docs/devlog/systems.json",
+    "docs/evidence/weather-search-main-617.json",
+    "docs/evidence/skill-weather-search-443.log.txt",
+    "docs/features/skill-weather-search.json",
+    "tests/skills/catalog_test.py",
+    "tools/skills/intents.json",
+    "docs/evidence/weather-50-617.json",
+    "docs/evidence/weather-50-617.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "The shared glossary maps English and Russian weather simulation requests to PHYSIS.",
+      "evidence": [
+        "tools/skills/intents.json",
+        "tests/skills/catalog_test.py"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Uses the existing catalog matcher and owner without changing scoring or adding a resolver.",
+      "evidence": [
+        "tools/skills/intents.json",
+        "tools/skills/catalog.py"
+      ]
+    },
+    "native_api": {
+      "status": "not_applicable",
+      "note": "Only the Python catalog data changes. Native APIs are untouched.",
+      "evidence": []
+    },
+    "skill": {
+      "status": "pass",
+      "note": "The registered PHYSIS skill ranks first for all nine requests and supplies the only plan root.",
+      "evidence": [
+        "tests/skills/catalog_test.py",
+        "skills/world/aiverse-physis/SKILL.md",
+        "docs/evidence/weather-search-main-617.json"
+      ]
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Existing skill_intent and skill_search delegate to the catalog. No tool or schema change. Live MCP was not exercised.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "No Studio UI or bridge change.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The glossary has no editable scene properties.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "No project or save format changes.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "Discovery data has no graph representation.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_applicable",
+      "note": "One additional entry in the existing offline lookup. No simulation or rendering work.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "not_applicable",
+      "note": "Platform-independent JSON only. The Python tests ran on macOS.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "The entry refers to an existing skill and document validated by catalog check.",
+      "evidence": [
+        "tools/skills/intents.json",
+        "docs/physis.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "No headless engine code or simulation state changes.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Bilingual requests and three negative controls are executable examples.",
+      "evidence": [
+        "tests/skills/catalog_test.py"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Catalog regression passed on the implementation commit. Both selected CTests passed on macOS.",
+      "evidence": [
+        "docs/evidence/weather-search-main-617.json",
+        "docs/agent-handoffs/skill-weather-search-initial.md",
+        "docs/evidence/weather-simd-617.json",
+        "docs/evidence/weather-50-617.json",
+        "docs/evidence/integrated-weather-simd-617.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Records the baseline rank, tested commit, commands, limitations and next step.",
+      "evidence": [
+        "docs/agent-handoffs/skill-weather-search-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The glossary describes map configuration and links the owner documentation.",
+      "evidence": [
+        "tools/skills/intents.json",
+        "docs/physis.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Catalog discovery fix with no new visual output or demo.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-physis"
+    ],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/site-tooling-rc-toolkit.json"
+  ]
+}

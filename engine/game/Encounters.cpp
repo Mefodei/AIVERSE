@@ -2,6 +2,7 @@
 // definitions, unit discovery, boss brains, mob behaviour -> unit orders, telegraph resolution -> damage + statuses,
 // the encounter schedule, hashing and saving. Integer / Fixed maths only; loops in entity order or sorted vectors.
 #include "Encounters.h"
+#include "EncounterCastArchive.h"
 #include "engine/mechanics/EncounterPacing.h"
 #include "Systems.h"
 #include "engine/mechanics/EncounterPersistence.h"
@@ -9,6 +10,7 @@
 #include "../core/FixedMath.h"
 #include <algorithm>
 #include <stdexcept>
+#include <limits>
 
 namespace aiverse::game {
 using namespace detail;
@@ -90,11 +92,14 @@ void ioStore(Archive& a, World& w, EncounterStore& s) {
     ioUnits<EncBossState>(a, w, [&](EncBossState& b) { io(a, b.brain); a(b.target, b.participant, b.window, b.engaged, b.defeated, b.damageMilli, b.speedMilli, b.goal); });
     ioUnits<EncAdd>(a, w, [&](EncAdd& x) { a(x.boss, x.phase, x.wave); });
     ioUnits<EncMobState>(a, w, [&](EncMobState& m) { io(a, m.brain); a(m.priority, m.home, m.goal, m.order, m.readyAt); });
-    uint32_t n = uint32_t(s.casts.size());
-    a(n);
-    if (!a.writing()) s.casts.resize(n);
-    for (auto& c : s.casts) { io(a, c.t); a(c.caster, c.owner, c.attack, c.damageMilli); }
+    auto& casts = *w.resource<EncounterCasts>();
+    ioEncounterCasts(a, casts, encounterConfig(w)->rules.attacks.size());
     a(s.nextCast);
+    if (!a.writing() && (!a.ok() || s.nextCast <= 0 ||
+        (!casts.order.empty() && s.nextCast <= casts.world.get<EncCast>(casts.order.back()).t.id))) {
+        a.fail();
+        return;
+    }
     io(a, s.schedule);
 }
 
@@ -402,16 +407,16 @@ namespace {
 const EncounterConfig kNoEncounters{};
 const EncounterConfig& rulesOf(const World& w) { const EncounterConfig* r = encounterConfig(w); return r ? *r : kNoEncounters; }
 } // namespace
-static Entity anchorOf(Simulation& sim, GameHost& m, uint8_t player);
-static Entity nearestHostile(Simulation& sim, GameHost& m, Entity self, Real range);
-static bool castBusy(const EncounterConfig& EC, const EncounterStore& st, uint64_t caster, uint32_t tick, bool* locked, uint64_t* target);
+static Entity anchorOf(Simulation& sim, GameCore& m, uint8_t player);
+static Entity nearestHostile(Simulation& sim, GameCore& m, Entity self, Real range);
+static bool castBusy(const EncounterConfig& EC, const EncounterCasts& casts, uint64_t caster, uint32_t tick, bool* locked, uint64_t* target);
 static void discover(Simulation& sim, EncounterStore& /*st*/);
-static void tickSchedule(Simulation& sim, GameHost& m, EncounterStore& st);
-static void spawnAdds(Simulation& sim, GameHost& m, EncounterStore& st, Entity boss, EncBossState& b, const lg::BossEvent& ev);
-static void tickBoss(Simulation& sim, GameHost& m, EncounterStore& st, Entity e, EncBossState& b);
-static void order(Simulation& sim, GameHost& m, Entity e, EncMobState& ms, uint8_t kind, Vec3 goal, Entity target, bool flow);
-static void tickMob(Simulation& sim, GameHost& m, EncounterStore& st, Entity e, EncMobState& ms, const EncMobDef& d);
-static void tickCasts(Simulation& sim, GameHost& m, EncounterStore& st);
+static void tickSchedule(Simulation& sim, GameCore& m, EncounterStore& st);
+static void spawnAdds(Simulation& sim, GameCore& m, EncounterStore& st, Entity boss, EncBossState& b, const lg::BossEvent& ev);
+static void tickBoss(Simulation& sim, GameCore& m, EncounterStore& st, Entity e, EncBossState& b);
+static void order(Simulation& sim, GameCore& m, Entity e, EncMobState& ms, uint8_t kind, Vec3 goal, Entity target, bool flow);
+static void tickMob(Simulation& sim, GameCore& m, Entity e, EncMobState& ms, const EncMobDef& d);
+static void tickCasts(Simulation& sim, GameCore& m, EncounterCasts& casts);
 
 const EncounterConfig* encounterConfig(const World& w) { return w.resourceConst<EncounterConfig>(); }
 bool encDrives(const World& w, uint8_t owner, uint16_t type) {
@@ -428,17 +433,17 @@ EncounterStore* encounterStore(Simulation& sim) { return encounterConfig(sim.wor
 bool encMonsterPlayer(const World& w, uint8_t slot) {
     const EncounterConfig& EC = rulesOf(w); return slot == kHostileNeutral || std::binary_search(EC.monsters.begin(), EC.monsters.end(), slot); }
 
-int64_t encTeamKey(Simulation& sim, GameHost& m, uint8_t owner) {
+int64_t encTeamKey(Simulation& sim, GameCore& m, uint8_t owner) {
     if (owner == 0) return 0;                       // passive neutral: unaffiliated
     if (owner == kHostileNeutral) return 256;       // creeps: one side of their own (never hit each other)
     return int64_t(m.teamOf(sim, owner));
 }
 
-void setupEncounters(Simulation& sim, GameHost& m, const Json& rulesJson, const Json& map) {
+void setupEncounters(Simulation& sim, GameCore& m, const Json& rulesJson, const Json& map) {
     World& w = sim.world();
     EncounterConfig EC;
     EC.rules = parseEncounters(rulesJson["encounters"], m.rules(), sim.tickRate());
-    if (!EC.rules.enabled) { w.eraseResource<EncounterConfig>(); w.eraseResource<EncounterStore>(); w.eraseResource<EncPreferred>(); return; }
+    if (!EC.rules.enabled) { w.eraseResource<EncounterConfig>(); w.eraseResource<EncounterStore>(); w.eraseResource<EncounterCasts>(); w.eraseResource<EncPreferred>(); return; }
     if (m.state(sim).surface) throw std::runtime_error("encounters: planet maps are not supported (flat maps only)");
     const Rules& r = m.rules();
     EC.statusKinds.assign(r.statuses.size(), EncStatusKind::Other);
@@ -458,6 +463,7 @@ void setupEncounters(Simulation& sim, GameHost& m, const Json& rulesJson, const 
     w.setResource<EncounterConfig>(EC);
     w.setResource<EncPreferred>();
     sim.world().setResource<EncounterStore>();
+    sim.world().setResource<EncounterCasts>();
     if (EC.rules.maxWaveRestTicks) {
         sim.registerPersistentResource<lg::WavePacingState>("game.encounter.wave-pacing",1);
         sim.world().setResource<lg::WavePacingState>(lg::WavePacingState{EC.rules.maxWaveRestTicks,{}});
@@ -542,7 +548,7 @@ lg::TelegraphView encView(const World& w, const EncCast& c, uint32_t tick) {
 
 // ================================================================= queries
 
-static Entity anchorOf(Simulation& sim, GameHost&, uint8_t player) {
+static Entity anchorOf(Simulation& sim, GameCore&, uint8_t player) {
     if (player == 0) return kNullEntity;
     if (const auto* td = directControlRules(sim.world()); td) {
         Entity h = directControlHeroOf(sim, player);
@@ -557,7 +563,7 @@ static Entity anchorOf(Simulation& sim, GameHost&, uint8_t player) {
     return found;
 }
 
-static Entity nearestHostile(Simulation& sim, GameHost& m, Entity self, Real range) {
+static Entity nearestHostile(Simulation& sim, GameCore& m, Entity self, Real range) {
     World& w = sim.world();
     const Vec3 p = w.get<Transform>(self).pos;
     const uint8_t owner = w.get<Owner>(self).player;
@@ -572,9 +578,10 @@ static Entity nearestHostile(Simulation& sim, GameHost& m, Entity self, Real ran
     return best;
 }
 
-static bool castBusy(const EncounterConfig& EC, const EncounterStore& st, uint64_t caster, uint32_t tick, bool* locked, uint64_t* target) {
+static bool castBusy(const EncounterConfig& EC, const EncounterCasts& casts, uint64_t caster, uint32_t tick, bool* locked, uint64_t* target) {
     bool busy = false;
-    for (auto& c : st.casts) {
+    for (Entity id : casts.order) {
+        const auto& c = *casts.world.tryGetConst<EncCast>(id);
         if (c.caster != caster || !c.t.live) continue;
         busy = true;
         if (locked && lg::telegraphLocksMovement(EC.rules.telegraphs, c.t, tick)) *locked = true;
@@ -585,11 +592,11 @@ static bool castBusy(const EncounterConfig& EC, const EncounterStore& st, uint64
 
 // ================================================================= casting
 
-bool encCast(Simulation& sim, GameHost& m, Entity caster, int attack, Vec3 aim, Entity target, int64_t damageMilli) {
+bool encCast(Simulation& sim, GameCore& m, Entity caster, int attack, Vec3 aim, Entity target, int64_t damageMilli) {
     const EncounterConfig& EC = rulesOf(sim.world());
     EncounterStore* st = encounterStore(sim);
     World& w = sim.world();
-    if (!st || attack < 0 || size_t(attack) >= EC.rules.attacks.size() || !liveUnit(w, caster)) return false;
+    if (!st || st->nextCast == std::numeric_limits<int64_t>::max() || attack < 0 || size_t(attack) >= EC.rules.attacks.size() || !liveUnit(w, caster)) return false;
     Unit& u = w.get<Unit>(caster);
     const Vec3 p = w.get<Transform>(caster).pos;
     const uint8_t owner = w.get<Owner>(caster).player;
@@ -598,16 +605,16 @@ bool encCast(Simulation& sim, GameHost& m, Entity caster, int attack, Vec3 aim, 
     auto inst = lg::beginTelegraph(EC.rules.telegraphs, int64_t(attack) + 1, st->nextCast, sim.tick(), idOf(caster), team, pose, aim.xz(),
                                    w.alive(target) ? idOf(target) : 0);
     if (!inst) return false;
-    ++st->nextCast;
     EncCast c; c.t = std::move(*inst); c.caster = caster.packed(); c.owner = owner; c.attack = uint16_t(attack);
     c.damageMilli = std::clamp<int64_t>(damageMilli, 0, 100000);
-    st->casts.push_back(std::move(c));
+    appendEncounterCast(*w.resource<EncounterCasts>(), std::move(c));
+    ++st->nextCast;
     const Vec3 d = aim - p;
     if (d.x != Real{} || d.z != Real{}) { Vec2 f = forwardOf(yawOf(Vec3{d.x, Real{}, d.z})); u.facing = {f.x, Real{}, f.y}; }
     return true;
 }
 
-void encOnAbility(Simulation& sim, GameHost& m, Entity caster, int index, Entity target, Vec3 point) {
+void encOnAbility(Simulation& sim, GameCore& m, Entity caster, int index, Entity target, Vec3 point) {
     const EncounterConfig& EC = rulesOf(sim.world());
     if (!encounterConfig(sim.world()) || !sim.world().alive(caster)) return;
     const UnitType& t = m.rules().types[sim.world().get<Unit>(caster).type];
@@ -619,7 +626,7 @@ void encOnAbility(Simulation& sim, GameHost& m, Entity caster, int index, Entity
 
 // ================================================================= the system
 
-void tickEncounters(Simulation& sim, GameHost& m) {
+void tickEncounters(Simulation& sim, GameCore& m) {
     const EncounterConfig& EC = rulesOf(sim.world());
     EncounterStore* st = encounterStore(sim);
     if (!st) return;
@@ -641,9 +648,9 @@ void tickEncounters(Simulation& sim, GameHost& m) {
         if (k < 0) continue;
         const EncMobDef& d = EC.rules.mobs[size_t(k)];
         if ((tick + e.index) % d.think != 0) continue;
-        tickMob(sim, m, *st, e, sim.world().get<EncMobState>(e), d);
+        tickMob(sim, m, e, sim.world().get<EncMobState>(e), d);
     }
-    tickCasts(sim, m, *st);
+    tickCasts(sim, m, *sim.world().resource<EncounterCasts>());
     // forget the dead (adds: also those that left), keep the order
     World& w = sim.world();
     for (Entity e : entitiesByPacked<EncBossState>(w)) if (w.get<EncBossState>(e).defeated && !liveUnit(w, e)) w.remove<EncBossState>(e);
@@ -673,7 +680,7 @@ static void discover(Simulation& sim, EncounterStore& /*st*/) {
     }
 }
 
-static void tickSchedule(Simulation& sim, GameHost& m, EncounterStore& st) {
+static void tickSchedule(Simulation& sim, GameCore& m, EncounterStore& st) {
     const EncounterConfig& EC = rulesOf(sim.world());
     if (EC.rules.schedule.windows.empty()) return;
     World& w = sim.world();
@@ -719,7 +726,7 @@ static void tickSchedule(Simulation& sim, GameHost& m, EncounterStore& st) {
     }
 }
 
-static void spawnAdds(Simulation& sim, GameHost& m, EncounterStore& st, Entity boss, EncBossState& b, const lg::BossEvent& ev) {
+static void spawnAdds(Simulation& sim, GameCore& m, EncounterStore& st, Entity boss, EncBossState& b, const lg::BossEvent& ev) {
     const EncounterConfig& EC = rulesOf(sim.world());
     World& w = sim.world();
     (void)st;
@@ -753,7 +760,7 @@ static void spawnAdds(Simulation& sim, GameHost& m, EncounterStore& st, Entity b
     if (made) sim.emit({kEvBossAdds, owner, boss, kNullEntity, int64_t(type) | int64_t(made) << 16, at});
 }
 
-static void tickBoss(Simulation& sim, GameHost& m, EncounterStore& st, Entity e, EncBossState& b) {
+static void tickBoss(Simulation& sim, GameCore& m, EncounterStore& st, Entity e, EncBossState& b) {
     const EncounterConfig& EC = rulesOf(sim.world());
     World& w = sim.world();
     const Unit* initial = w.tryGetConst<Unit>(e);
@@ -783,7 +790,7 @@ static void tickBoss(Simulation& sim, GameHost& m, EncounterStore& st, Entity e,
     uint64_t castTarget = 0;
     const uint32_t flags = m.statusFlags(sim, e);
     const bool stunned = (flags & kStStun) != 0;
-    const bool busy = castBusy(rulesOf(sim.world()), st, e.packed(), tick, &locked, &castTarget) || stunned;
+    const bool busy = castBusy(rulesOf(sim.world()), *sim.world().resourceConst<EncounterCasts>(), e.packed(), tick, &locked, &castTarget) || stunned;
     const lg::BossDef& bd = EC.rules.bossSet.at(b.brain.boss);
     std::vector<uint32_t> alive;
     if (b.brain.initialized && b.brain.phase < bd.phases.size()) {
@@ -847,7 +854,7 @@ static void tickBoss(Simulation& sim, GameHost& m, EncounterStore& st, Entity e,
     }
 }
 
-static void order(Simulation& sim, GameHost& m, Entity e, EncMobState& ms, uint8_t kind, Vec3 goal, Entity target, bool flow) {
+static void order(Simulation& sim, GameCore& m, Entity e, EncMobState& ms, uint8_t kind, Vec3 goal, Entity target, bool flow) {
     Order o;
     o.type = kind == 3 ? OrderType::Attack : kind == 2 ? OrderType::AttackMove : OrderType::Move;
     o.point = goal;
@@ -858,7 +865,7 @@ static void order(Simulation& sim, GameHost& m, Entity e, EncMobState& ms, uint8
     ms.goal = goal;
 }
 
-static void tickMob(Simulation& sim, GameHost& m, EncounterStore& st, Entity e, EncMobState& ms, const EncMobDef& d) {
+static void tickMob(Simulation& sim, GameCore& m, Entity e, EncMobState& ms, const EncMobDef& d) {
     const EncounterConfig& EC = rulesOf(sim.world());
     World& w = sim.world();
     Unit& u = w.get<Unit>(e);
@@ -869,7 +876,7 @@ static void tickMob(Simulation& sim, GameHost& m, EncounterStore& st, Entity e, 
     auto& gs = m.state(sim);
     bool locked = false;
     uint64_t committed = 0;
-    const bool busy = castBusy(rulesOf(sim.world()), st, e.packed(), tick, &locked, &committed);
+    const bool busy = castBusy(rulesOf(sim.world()), *sim.world().resourceConst<EncounterCasts>(), e.packed(), tick, &locked, &committed);
     const uint32_t flags = m.statusFlags(sim, e);
     // priority: the participant hero of the personal boss whose add this is
     ms.priority = 0;
@@ -985,13 +992,15 @@ static void tickMob(Simulation& sim, GameHost& m, EncounterStore& st, Entity e, 
     }
 }
 
-static void tickCasts(Simulation& sim, GameHost& m, EncounterStore& st) {
+static void tickCasts(Simulation& sim, GameCore& m, EncounterCasts& casts) {
     const EncounterConfig& EC = rulesOf(sim.world());
     World& w = sim.world();
     auto& gs = m.state(sim);
     const uint32_t tick = sim.tick();
     const Rules& rules = m.rules();
-    for (auto& c : st.casts) {
+    for (size_t i = 0, count = casts.order.size(); i < count; ++i) {
+        const Entity castId = casts.order[i];
+        auto& c = casts.world.get<EncCast>(castId);
         if (!c.t.live) continue;
         const lg::TelegraphDef& def = EC.rules.telegraphs.at(int64_t(c.attack) + 1);
         const Entity ce = Entity::fromPacked(c.caster);
@@ -1023,18 +1032,22 @@ static void tickCasts(Simulation& sim, GameHost& m, EncounterStore& st) {
                 sim.emit({kEvTelegraphEnd, c.owner, ce, aimTarget, int64_t(c.attack) | int64_t(ev == lg::TelegraphEvent::Cancelled) << 16, origin});
         }
         const EncAttack& at = EC.rules.attacks[c.attack];
+        // A hit can run a script that starts another cast and grows the pool.
+        const auto owner = c.owner;
+        const auto attack = c.attack;
+        const auto damageMilli = c.damageMilli;
         for (auto& h : step->hits) {
             const Entity te = entityOf(h.target);
             if (!liveUnit(w, te)) continue;
-            const Real dmg = Real::fromRatio(h.damage * c.damageMilli / 1000, 1000);
+            const Real dmg = Real::fromRatio(h.damage * damageMilli / 1000, 1000);
             const Vec3 tp = w.get<Transform>(te).pos;
-            if (dmg > Real{}) m.dealDamage(sim, te, dmg, at.damageType, alive ? ce : kNullEntity, c.owner);
-            sim.emit({kEvTelegraphStrike, c.owner, ce, te, int64_t(c.attack) | (dmg.floorInt() << 16), tp});
+            if (dmg > Real{}) m.dealDamage(sim, te, dmg, at.damageType, alive ? ce : kNullEntity, owner);
+            sim.emit({kEvTelegraphStrike, owner, ce, te, int64_t(attack) | (dmg.floorInt() << 16), tp});
             if (!w.alive(te) || at.statuses.empty()) continue;
             const EncBossState* tb = w.tryGetConst<EncBossState>(te);
             const EncBossDef* tdef = nullptr;
             if (tb) if (int16_t k = EC.rules.bossOfType[w.get<Unit>(te).type]; k >= 0) tdef = &EC.rules.bosses[size_t(k)];
-            EffectCtx ctx; ctx.caster = alive ? ce : kNullEntity; ctx.owner = c.owner; ctx.target = te; ctx.point = tp; ctx.origin = origin;
+            EffectCtx ctx; ctx.caster = alive ? ce : kNullEntity; ctx.owner = owner; ctx.target = te; ctx.point = tp; ctx.origin = origin;
             if (alive) ctx.sourceType = w.get<Unit>(ce).type;
             for (int64_t slot : h.statuses) {
                 const EncStatusHit& sh = at.statuses[size_t(slot - 1)];
@@ -1043,18 +1056,19 @@ static void tickCasts(Simulation& sim, GameHost& m, EncounterStore& st) {
             }
         }
         if (alive) {
+            const auto& current = casts.world.get<EncCast>(castId);
             // charges: the caster rides the sweeping line; otherwise windup / recovery pin it
-            if (def.sweep && c.t.released && c.t.live) {
-                const Real reach = lg::sweepReach(EC.rules.telegraphs, c.t, tick);
-                const Vec2 f = forwardOf(c.t.pose.yaw);
-                const Vec3 to{c.t.pose.origin.x + f.x * reach, w.get<Transform>(ce).pos.y, c.t.pose.origin.y + f.y * reach};
+            if (def.sweep && current.t.released && current.t.live) {
+                const Real reach = lg::sweepReach(EC.rules.telegraphs, current.t, tick);
+                const Vec2 f = forwardOf(current.t.pose.yaw);
+                const Vec3 to{current.t.pose.origin.x + f.x * reach, w.get<Transform>(ce).pos.y, current.t.pose.origin.y + f.y * reach};
                 const int cx = gs.grid.cellX(to.x), cy = gs.grid.cellY(to.z);
                 if (gs.grid.inside(cx, cy) && gs.grid.passable(cx, cy, rules.types[w.get<Unit>(ce).type].pathLayer)) w.get<Transform>(ce).pos = to;
             }
-            if (lg::telegraphLocksMovement(EC.rules.telegraphs, c.t, tick)) if (auto* mb = w.tryGet<Mobile>(ce); mb && mb->moving) m.stopMoving(sim, ce);
+            if (lg::telegraphLocksMovement(EC.rules.telegraphs, current.t, tick)) if (auto* mb = w.tryGet<Mobile>(ce); mb && mb->moving) m.stopMoving(sim, ce);
         }
     }
-    std::erase_if(st.casts, [](const EncCast& c) { return !c.t.live; });
+    retireFinishedCasts(casts);
 }
 
 } // namespace aiverse::game

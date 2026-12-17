@@ -22,8 +22,10 @@ int main(int argc,char** argv){try{
     // This host controls every slot. Disable the reference FPS fallback controller.
     for(auto& player:map.member("players").itemsMut())player.set("bot",Json::fromBool(false));
     SimConfig cfg;cfg.seed=3;cfg.inputDelayTicks=0;if(genre=="fps")cfg.tickRate=actor::readConfig(rules).tickRate;
-    std::unique_ptr<GameModule> module;if(genre=="fps")module=std::make_unique<game::GameCore>();else module=std::make_unique<game::GameCore>();
+    auto module=std::make_unique<game::GameCore>();
     Simulation sim(cfg,std::move(module));sim.setup(rules,map);
+    // A snapshot already includes the commander seats. For disk saves pair sim.serialize()
+    // with bot.save(sim) for each descriptor, then bot.load(sim, bytes) after deserialize.
     std::vector<CommanderBot> commanderBots;std::vector<ActorState> combatantBots(sim.players().size());ActorConfig fc;Waypoints waypoints;std::optional<NavMesh> navigation;
     if(genre=="rts")for(const auto& p:sim.players())commanderBots.emplace_back(p.slot,cfg.seed,spec["settings"]);
     else {

@@ -88,6 +88,7 @@ static std::unique_ptr<Simulation> make(const Json& map,bool enable){
     auto sim=std::make_unique<Simulation>(SimConfig{1,20,0,true},
                                          std::make_unique<g::GameCore>(std::move(modules)));
     sim->setup(rules,map);
+    if(enable) AIVERSE_TEST_CHECK(!sim->world().resourceConst<g::NativeStore>());
     return sim;
 }
 static Entity placed(const Simulation& sim,std::size_t i){
@@ -559,7 +560,7 @@ static void checkPlanetEvolveHydration(){
     AIVERSE_TEST_CHECK(!sim->world().has<evolve::Area>(e));
     const auto& area=sim->world().get<evolve::SurfaceArea>(e);
     AIVERSE_TEST_CHECK(area.body==0&&area.local.halfWidthCm==1000);
-    const auto& host=static_cast<const game::GameCore&>(sim->module());
+    const auto& host=sim->module().as<game::GameCore>();
     const auto* surface=host.surface(*sim);
     AIVERSE_TEST_CHECK(surface);
     evolve::SurfaceRegionIndex index;
@@ -1852,7 +1853,7 @@ static void checkGameCorePlanetTerrainPersistence(){
         s->setup(rules,map);return s;
     };
     auto sim=create(),peer=create();
-    auto& core=static_cast<g::GameCore&>(sim->module());
+    auto& core=sim->module().as<g::GameCore>();
     auto& w=sim->world();
     const auto* gs=w.resourceConst<g::GameState>();
     AIVERSE_TEST_CHECK(gs&&gs->grid.hf&&gs->surface&&gs->planetTerrainRevision==0);
@@ -2037,12 +2038,14 @@ static void checkAuthoredPlanetDemo(){
         std::vector<g::NativeDefinition> defs{examples::planet_processes::definition()};
         auto s=std::make_unique<Simulation>(SimConfig{1,20,0,true},
             std::make_unique<g::GameCore>(std::move(defs)));
-        s->setup(rules,map);return s;
+        s->setup(rules,map);
+        AIVERSE_TEST_CHECK(!s->world().resourceConst<g::NativeStore>());
+        return s;
     };
     auto sim=create(),peer=create();
     const auto station=placed(*sim,0),receiver=placed(*sim,1),links=placed(*sim,2);
     const auto walker=placed(*sim,3),slot=placed(*sim,4),eco=placed(*sim,6),moon=placed(*sim,7);
-    const auto& host=static_cast<const g::GameCore&>(sim->module());
+    const auto& host=sim->module().as<g::GameCore>();
     const auto* surface=host.surface(*sim);
     AIVERSE_TEST_CHECK(surface);
     auto& w=sim->world();

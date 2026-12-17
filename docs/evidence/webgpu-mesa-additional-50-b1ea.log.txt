@@ -1,0 +1,33 @@
+Initial diagnostic from the SHATTER fixture
+load paths mismatch n=64 chunk=0 gpu=0/4294967295/1484720 cpu=0/4294967295/2968851
+Software-only Linux ARM64 followups on the same binaries
+4fbc4f006d5d413b7e5cdb086ae63c9c98244c6d37fc4001a65283b2ef8edb1d  gles
+a2243ecbc629b735c6390687c9695634757bb6e9832e110677b9c9bb0ff6d035  vulkan
+Beginning vulkan-liqua
+vulkan-liqua exit code 1
+LIQUA flood fixed 385 exact masks
+LIQUA flood float 385 exact masks
+D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+LIQUA mesh 184 edges, exact topology, max error 2.49897e-07
+FLIP 12 steps, 288 particles, bit-exact, max error 0
+COMPUTE GPU FAIL: FLIP exact mismatch at tick 1: 
+Beginning gles-liqua
+gles-liqua exit code 1
+LIQUA flood fixed 385 exact masks
+LIQUA flood float 385 exact masks
+D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+LIQUA mesh 184 edges, exact topology, max error 1.95191e-06
+FLIP 12 steps, 288 particles, bit-exact, max error 0
+COMPUTE GPU FAIL: FLIP exact mismatch at tick 1: 
+Beginning no-opt-vulkan
+no-opt-vulkan exit code 1
+COMPUTE GPU integer noise parity PASS (79872 points, 55449 valid, all bit-identical)
+COMPUTE GPU grid fields parity PASS
+COMPUTE GPU BC encoder parity PASS
+COMPUTE GPU map generation PASS (22784 noise points)
+COMPUTE GPU FAIL: GPU SDF bake cube max error 3.464101 > 0.000006: 
+Beginning softpipe-gles
+softpipe-gles exit code 139
+bash: line 10:   315 Segmentation fault      timeout 210 stdbuf -oL "./$api" "${args[@]}" > "$test.out" 2> "$test.err"

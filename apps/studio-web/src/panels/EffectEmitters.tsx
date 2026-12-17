@@ -1,5 +1,7 @@
 import {useMemo,useState} from 'react';
 import {applyEdits,createScanner,findNodeAtLocation,getNodeValue,modify,parseTree,type Node,type ParseError} from 'jsonc-parser';
+import EffectModules from './EffectModules';
+import {editModule} from './effectModuleEdit';
 import EffectParticleColor from './EffectParticleColor';
 import EffectLifetimeColor from './EffectLifetimeColor';
 import EffectSimulation from './EffectSimulation';
@@ -100,6 +102,7 @@ export default function EffectEmitters({source,edit,busy}:{source:string;edit:(d
     }} emitter={emitter} patch={(path,value)=>patch(['emitters',index,...path],value)}/>}
     {emitter&&<EffectParticleColor key={'particle-color-'+index} emitter={emitter} patch={(path,value)=>patch(['emitters',index,...path],value)}/>}
     {emitter&&<EffectLifetimeColor key={'color-'+index} emitter={emitter} patch={(path,value)=>patch(['emitters',index,...path],value)}/>}
+    {emitter&&<EffectModules key={'modules-'+index} emitter={emitter} change={changes=>edit(editModule(source,index,changes))}/>}
     {emitter&&<EffectBursts key={'bursts-'+index} source={source} emitterIndex={index} emitter={emitter}
       schedule={findNodeAtLocation(node,['bursts'])} patch={patch} remove={removeEntry}/>}
   </fieldset>

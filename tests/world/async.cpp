@@ -26,7 +26,18 @@ Json manifest(const std::map<std::string,std::string>& files) {
     return m;
 }
 void asynchronous() {
-    struct Payload:AsyncChunkStream::Resource{};
+    struct Payload { int marker=42; };
+    CHECK(!AsyncChunkStream::Payload(std::shared_ptr<Payload>{}));
+    auto ownerData=std::make_shared<Payload>();
+    std::weak_ptr<Payload> borrowed=ownerData;
+    AsyncChunkStream::Payload staged=ownerData;
+    ownerData.reset();
+    CHECK(staged.get<Payload>()->marker==42);
+    bool rejected=false;
+    try{(void)staged.get<int>();}catch(const std::bad_any_cast&){rejected=true;}
+    CHECK(rejected);
+    staged.reset();
+    CHECK(borrowed.expired());
     std::promise<void> release,started;auto go=release.get_future().share();auto begun=started.get_future();
     const auto owner=std::this_thread::get_id();std::atomic<bool> background=false;bool first=true;
     AsyncChunkStream stream({10,1,1},10,1,[&](Cell){background=std::this_thread::get_id()!=owner;if(first){first=false;started.set_value();go.wait();}return std::make_shared<Payload>();});

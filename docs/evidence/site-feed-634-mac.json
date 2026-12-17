@@ -1,0 +1,11 @@
+{
+  "sha": "06bd31f1502a7192c6892f1b618248345e4eb6c5",
+  "argv": [
+    "bash",
+    "-c",
+    "set -eo pipefail\npython3.12 -B tests/site_web_demos.py\npython3.12 -B tools/site/build.py check\npython3.12 -B - <<'PY'\nimport copy,json,sys,tempfile,subprocess\nfrom pathlib import Path\nsys.path.insert(0,'tools/site')\nfrom build import _systems_lines\nfeed=json.loads(Path('docs/devlog/live/site.json').read_text())\ndef compact(x):return json.dumps(x,ensure_ascii=False,separators=(',',':'))\nsystems=feed['systems']\nassert json.loads(_systems_lines(systems))==systems\nindices=[i for i,s in enumerate(systems) if len(s.get('roadmap',[]))>=3]\na,b=indices[0],indices[-1]\nleft,right,wanted=[copy.deepcopy(systems) for _ in range(3)]\nfor data,idx,label in [(left,a,'left'),(right,b,'right')]:\n for obj in [data,wanted]:obj[idx]['roadmap'].insert(1,{'id':label})\nwith tempfile.TemporaryDirectory() as td:\n files=[Path(td)/x for x in ('ours','base','theirs')]\n for fn,expected in [(compact,1),(_systems_lines,0)]:\n  for path,value in zip(files,[left,systems,right]):\n   path.write_text(fn(value)+'\\n')\n  r=subprocess.run(['git','merge-file','-p',*files],stdout=subprocess.PIPE)\n  assert r.returncode==expected\n  if expected==0:assert json.loads(r.stdout)==wanted\nprint('Parsed systems round-trip:',len(systems),'systems.', 'Old layout conflicted. New layout preserved both independent rows.')\nPY\npython3.12 -B tools/site/build.py build --out \"$SITE_TMP/public\" >\"$SITE_TMP/build.log\" 2>&1\nnode tests/site_live_parity.mjs \"$SITE_TMP/public\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/site-feed-634-mac.log.txt",
+  "sha256": "c4b4d1630aa556667277669322b9d7a06a96917258afc46543c4c31c7e82a526"
+}

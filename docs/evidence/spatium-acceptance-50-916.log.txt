@@ -1,0 +1,116 @@
+SPATIUM audit: 0 legacy references, 0 candidate matches
+Validated 166 catalog entries
+Validated 342 skills, 27 intents and isolated library mappings
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+compute_twin_catalog: OK, 248 algorithms (62 bit-exact, 59 tolerance/conservative, 127 exempt), 40 support headers
+Verified archived log SHA-256 and exit code release50-frustum-alignment d5fb1d70f3
+Verified archived log SHA-256 and exit code strata-gpus-50-618 e73b49d6a9
+Archived benchmark only, physical Metal and Vulkan, 48 medians with 15 observations per row
+Verified archived log SHA-256 and exit code frustum-strict-50 2a2f54a07e
+PASS registered spatial guide and native facade aiverse-spatial
+PASS registered spatial guide and native facade aiverse-spatial-queries
+PASS migration guide identifies separate View and SPATIUM arithmetic
+compiled base_tests tests/libraries/spatium.cpp
+SPATIUM CPU backend parity PASS
+PASS base_tests
+compiled dense_buckets_tests tests/libraries/spatium_dense_buckets.cpp
+SPATIUM dense buckets ordered parity PASS queries=16000 sparse=6567 crowdChecks=128000
+PASS dense_buckets_tests
+compiled queries44_tests tests/libraries/spatium_queries44.cpp
+packets: 11824 rays compared (packet==single, box primitive ==brute); packet nodeTests=114616 packetRejects=33822 rayBoxTests=739193 prim=2180; single nodeTests=498482 rayBoxTests=498482 prim=2180
+motion: 2400 box query sets x3 (at/union/during) == brute (1845 at-hits), 2400 timed rays == brute (498 hits); nodeVisits=404412 entryTests=74103
+incremental sap: 660 frames (3D/2D/1D) == brute force == SweepAndPrune, events == PairEvents; 320894 pairs total, 75853 events, 4135994 endpoint swaps (6266.7 per frame; 2032.0 per movement-only frame)
+pvs scene 0: 60 cells, 70 portals, 480 bytes, visits=673 clippedAway=690
+pvs scene 1: 60 cells, 76 portals, 480 bytes, visits=860 clippedAway=1023
+pvs scene 2: 48 cells, 54 portals, 384 bytes, visits=745 clippedAway=961
+pvs scene 3: 48 cells, 59 portals, 384 bytes, visits=661 clippedAway=762
+pvs: sampled truly-visible ordered pairs=1730 all marked; pvs pairs=2720; graph-reachable pairs=10366; runtime PortalGraph cells checked=24777 violations=0; visits=2939
+spatium_queries44: all checks passed
+PASS queries44_tests
+compiled performance_router_tests tests/libraries/spatium_performance_router.cpp
+SPATIUM calibrated router policy PASS
+PASS performance_router_tests
+compiled gpu_contract tests/libraries/spatium_gpu_contract.cpp
+SPATIUM GPU packet and CPU presentation oracle PASS
+PASS gpu_contract
+compiled structures47_tests tests/libraries/spatium_structures47.cpp
+spatium_structures47: R-tree and multi-level grid packing equal brute force
+PASS structures47_tests
+compiled structures48_tests tests/libraries/spatium_structures48.cpp engine/spatial/CubeSphere.cpp engine/core/FixedMath.cpp engine/core/Fixed.cpp
+spatium_structures48: sphere caps and k-nearest equal brute force
+PASS structures48_tests
+compiled topology49_tests tests/libraries/spatium_topology49.cpp engine/spatial/CubeSphere.cpp engine/core/FixedMath.cpp engine/core/Fixed.cpp
+spatium_topology49: geodesic and cube-sphere topologies match brute force
+PASS topology49_tests
+compiled performance_bench tests/libraries/spatium_performance_bench.cpp
+count,layout,flat_batch_us,compact_batch_us,compact_cold_build_us,node_bytes,entry_bytes,selected
+1024,1,57.125,17.208,198.583,37888,49152,compact checksum=1658529494993046787
+1024,2,59.958,10.917,107.167,18208,49152,compact checksum=17208858582756370275
+16384,1,938.167,123.125,4917.71,605280,786432,compact checksum=14216685495464215983
+16384,2,946.5,27.75,1063.17,26944,786432,compact checksum=16687511810259451587
+65536,1,3712,456.959,30873.1,2404480,3145728,compact checksum=7020194664977689087
+65536,2,3992.62,67.125,4404.96,51968,3145728,compact checksum=3757870899615383171
+SPATIUM CPU presentation benchmark parity PASS (logical buffers, not peak memory)
+PASS performance_bench
+compiled frustum-on tests/view/frustum.cpp
+PASS frustum-on
+compiled spatium_migration-on tests/libraries/spatium_migration.cpp
+SPATIUM migration CPU parity PASS integerQueries=2025 planeQueries=51005
+PASS spatium_migration-on
+compiled spatial_query_simd_tests-on tests/simd/spatial_query_simd_tests.cpp
+spatial_query_simd: widest=neon checked=40104 failures=0
+PASS spatial_query_simd_tests-on
+compiled frustum-off tests/view/frustum.cpp
+PASS frustum-off
+compiled spatium_migration-off tests/libraries/spatium_migration.cpp
+SPATIUM migration CPU parity PASS integerQueries=2025 planeQueries=51005
+PASS spatium_migration-off
+compiled spatial_query_simd_tests-off tests/simd/spatial_query_simd_tests.cpp
+spatial_query_simd: widest=neon checked=40104 failures=0
+PASS spatial_query_simd_tests-off
+PASS SpatialHash production archive, five-field order, duplicate IDs, copy, restore, fresh read and truncated input
+PASS 32 x 65536 bounds, flags + collected indices + View AABB/sphere, checksum 794624, warmed regular new/new[] calls 0, elapsed 18.073 ms
+stage 47 exit 0 passing rows 3
+SPATIUM GPU R-tree parity PASS (bit-identical to RTree::query)
+SPATIUM GPU multi-level grid parity PASS (bit-identical to HierarchicalSpatial::query)
+SPATIUM GPU CCD parity PASS (3614 contacts, exact times bit-identical to sweptContacts)
+stage 48 exit 0 passing rows 2
+SPATIUM GPU cube-sphere cellFromDir parity PASS (34512 directions, bit-identical)
+SPATIUM GPU sphere cap and kNN parity PASS (4587503 cap hits, bit-identical to SphereIndex)
+stage 49 exit 0 passing rows 2
+SPATIUM GPU geodesic sphere cellFromDir parity PASS (57742 directions, bit-identical)
+SPATIUM GPU sphere shader functions PASS (20000 directions on both grids, bit-identical)
+Historical Android device measurements only, no connected device in this run 8c8501ec51d3ec22a960dc60dbb82c9e8ff29676 f0350bd4c48a9c912840136bb8eda7e0e9d0c2b51e444e2afd888de13761e979
+Recorded physical Android arm64 results, NDK API 26, rechecking local binary hashes and exact case counts
+gles SHA-256 8bff4b1ba1825f87adc383479a10fd660fdc1ee685663a5427248234552b059c
+gles 47 SPATIUM GPU R-tree parity PASS (bit-identical to RTree::query)
+gles 47 SPATIUM GPU multi-level grid parity PASS (bit-identical to HierarchicalSpatial::query)
+gles 47 SPATIUM GPU CCD parity PASS (3614 contacts, exact times bit-identical to sweptContacts)
+gles 48 SPATIUM GPU cube-sphere cellFromDir parity PASS (34512 directions, bit-identical)
+gles 48 SPATIUM GPU sphere cap and kNN parity PASS (4587503 cap hits, bit-identical to SphereIndex)
+gles 49 SPATIUM GPU geodesic sphere cellFromDir parity PASS (57742 directions, bit-identical)
+gles 49 SPATIUM GPU sphere shader functions PASS (20000 directions on both grids, bit-identical)
+vulkan SHA-256 0de5cf00257781b1f261b22c23935de7f5084a85c31488714226d59540cc09a0
+vulkan 47 SPATIUM GPU R-tree parity PASS (bit-identical to RTree::query)
+vulkan 47 SPATIUM GPU multi-level grid parity PASS (bit-identical to HierarchicalSpatial::query)
+vulkan 47 SPATIUM GPU CCD parity PASS (3614 contacts, exact times bit-identical to sweptContacts)
+vulkan 48 SPATIUM GPU cube-sphere cellFromDir parity PASS (34512 directions, bit-identical)
+vulkan 48 SPATIUM GPU sphere cap and kNN parity PASS (4587503 cap hits, bit-identical to SphereIndex)
+vulkan 49 SPATIUM GPU geodesic sphere cellFromDir parity PASS (57742 directions, bit-identical)
+vulkan 49 SPATIUM GPU sphere shader functions PASS (20000 directions on both grids, bit-identical)
+Linux aarch64
+g++ (GCC) 13.5.0
+PASS tests/view/frustum.cpp contract=on
+/usr/local/include/c++/13.5.0/bits/stl_uninitialized.h:1131:28: warning: 'void* __builtin_memmove(void*, const void*, long unsigned int)' offset 16 is out of the bounds [0, 16] [-Warray-bounds=]
+SPATIUM migration CPU parity PASS integerQueries=2025 planeQueries=51005
+PASS tests/libraries/spatium_migration.cpp contract=on
+spatial_query_simd: widest=neon checked=40104 failures=0
+PASS tests/simd/spatial_query_simd_tests.cpp contract=on
+PASS tests/view/frustum.cpp contract=off
+/usr/local/include/c++/13.5.0/bits/stl_uninitialized.h:1131:28: warning: 'void* __builtin_memmove(void*, const void*, long unsigned int)' offset 16 is out of the bounds [0, 16] [-Warray-bounds=]
+SPATIUM migration CPU parity PASS integerQueries=2025 planeQueries=51005
+PASS tests/libraries/spatium_migration.cpp contract=off
+spatial_query_simd: widest=neon checked=40104 failures=0
+PASS tests/simd/spatial_query_simd_tests.cpp contract=off

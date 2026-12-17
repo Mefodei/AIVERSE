@@ -151,16 +151,20 @@
     },
     "performance": {
       "status": "pass",
-      "note": "31 linked history reads on Mac with 4096 files in 32 directories had a median of 13.50 ms in one run. No throughput guarantee.",
+      "note": "Native Mac loopback on 4096 files in 32 folders. The 31 linked history reads had a median of 16.3227 ms in an unoptimized build. The prior 13.50 ms release median is historical. No throughput guarantee.",
       "evidence": [
-        "docs/agent-handoffs/studio-linked-history-index-2026-12-04.md"
+        "docs/agent-handoffs/studio-linked-history-index-2026-12-04.md",
+        "docs/evidence/release50-studio-history-1217.json",
+        "docs/agent-handoffs/release50-studio-history-1217.md"
       ]
     },
     "platforms": {
       "status": "pass",
-      "note": "Release macOS Studio session, catalog, transfer and owner tests passed. Windows and Linux Studio have not been verified on this revision.",
+      "note": "Current macOS x86_64 native session, owner, transfer and catalog tests plus Studio web and tooling. No new Windows or Linux Studio result.",
       "evidence": [
-        "docs/agent-handoffs/studio-linked-history-index-2026-12-04.md"
+        "docs/agent-handoffs/studio-linked-history-index-2026-12-04.md",
+        "docs/evidence/release50-studio-history-1217.json",
+        "docs/agent-handoffs/release50-studio-history-1217.md"
       ]
     },
     "dependencies": {
@@ -186,10 +190,13 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Release catalog trigger, path exchange, session, transfer, owner and large library checks passed.",
+      "note": "The current four native history cases and --asset-history-scale passed. Typecheck, 545 web cases including 10 history tests, Vite, 77 Studio tooling tests and the MCP registration audit passed. One earlier attempt timed out waiting for fixture-ready. The same test passed again without changing its timeout.",
       "evidence": [
         "docs/agent-handoffs/studio-linked-history-index-2026-12-04.md",
-        "apps/studio-native/tests/StudioSessionTests.cpp"
+        "apps/studio-native/tests/StudioSessionTests.cpp",
+        "docs/evidence/studio-linked-scale-20261204.json",
+        "docs/evidence/release50-studio-history-1217.json",
+        "docs/agent-handoffs/release50-studio-history-1217.md"
       ]
     },
     "handoff": {
@@ -197,7 +204,8 @@
       "note": "Catalog delta and linked history checks recorded separately from the original history work.",
       "evidence": [
         "docs/agent-handoffs/studio-linked-history-index-2026-12-04.md",
-        "docs/agent-handoffs/studio-linked-history-scale-2026-12-04.md"
+        "docs/agent-handoffs/studio-linked-history-scale-2026-12-04.md",
+        "docs/agent-handoffs/release50-studio-history-1217.md"
       ]
     },
     "documentation": {
@@ -217,6 +225,6 @@
     }
   },
   "test_reports": [
-    "docs/evidence/studio-linked-scale-20261204.json"
+    "docs/evidence/release50-studio-history-1217.json"
   ]
 }

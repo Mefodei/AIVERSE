@@ -219,7 +219,7 @@ Json scenarioRun(Workspace& ws, const Json& p) {
     cfg.seed = uint64_t(std::max<int64_t>(0, p["seed"].integer(1)));
     r.sim = std::make_unique<Simulation>(cfg, std::make_unique<GameCore>());
     r.sim->setup(ws.project.rulesJson, map);
-    r.mod = dynamic_cast<GameCore*>(&r.sim->module());
+    r.mod = r.sim->module().getIf<GameCore>();
     r.refs = std::make_unique<SimRefs>(SimRefs{*r.sim, *r.mod, mapEntityIds(*r.sim, *r.mod, map)});
     std::map<std::string, std::vector<Entity>> groups;   // "squad" -> squad#1..N
     for (auto& [name, idx] : spawnNames) {

@@ -1,0 +1,2 @@
+Mac tool from 42516ebad42e9e6f5951d125b13c11a7bbfe4d2b refused a directory in place of metrics.json, printed the requested filename and returned 1.
+Writable destination produced valid metrics JSON and three nonempty CSV files.

@@ -5,11 +5,11 @@ description: Let directly controlled characters of any AIVERSE project get into 
 
 # driving
 
-Behaviour and format: `docs/driving.md`. Simulation: the one vehicle system `engine/vehicles/Vehicles.*` + `VehicleRace.*` (components `vehicles::VehicleDrive` / `VehicleOccupant`, `stepVehicles` over a host `VehicleHost`); grid-map host `engine/game/Driving.*`, metre-map host `engine/actor/ActorVehicles.cpp` (dynamics: `engine/mechanics/VehicleControllers.h`, `skills/gameplay/aiverse-vehicle-controllers`). Client camera: `apps/client/ClientDirectControl.cpp`. Tests: `aiverse_tests driving_`.
+Behaviour and format: `docs/driving.md`. Simulation: the one vehicle system `engine/vehicles/Vehicles.*` + `VehicleRace.*` (components `vehicles::VehicleDrive` / `VehicleOccupant`, `stepVehicles` with `VehicleFrame` inputs and contacts); grid-map host `engine/game/Driving.*`, metre-map host `engine/actor/ActorVehicles.cpp` (dynamics: `engine/mechanics/VehicleControllers.h`, `skills/gameplay/aiverse-vehicle-controllers`). Client camera: `apps/client/ClientDirectControl.cpp`. Tests: `aiverse_tests driving_`.
 
 1. Needs directly controlled characters (rules `topDown`, legacy block name; `docs/direct-control.md`). Vehicle logic lives
-   only in `engine/vehicles` (stage B of `docs/no-genre-split-audit.md`): a host implements `vehicles::VehicleHost`
-   (ground, sweep, driver pedals, placement, damage) and `vehicles::RaceHost` (race seats) and never steps
+   only in `engine/vehicles` (stage B of `docs/no-genre-split-audit.md`): a host supplies static systems for `VehicleSystems.h`
+   (ground, sweep, driver pedals, placement, damage) and the race seats and never steps
    controllers itself. Change behaviour in the shared system, not in `RtsDriving` / `FpsVehicles`.
 2. Rules `driving`: `metersPerCell`, `enterRange`, `exitSpeed`, `controls` (`tank` for keyboard / gamepad, `stick` for touch), `crash`, `runOver`, `wreckDamage`, `doorTime`, and `vehicles.<type>` with `length`, `width` (cells) and the library's `wheeled` keys. Vehicle types are ordinary units placed by the map or spawned.
 3. Handling per vehicle: `python3 tools/citygen/vehicle_handling.py <project>` writes `wheeled` from its table and the wheel positions from `wheel_<axle>_<side>` model nodes, plus the `steer` / `wheel` procedurals. Library defaults are a road car; a bus or a lorry needs its own numbers.

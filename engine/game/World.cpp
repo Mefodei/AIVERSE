@@ -10,17 +10,18 @@ using namespace detail;
 
 // ================================================================= creep
 
-void GameCore::sysCreep(Simulation& sim) {
+void sysCreep(Simulation& sim) {
     if (sim.tick() % 20 != 0) return;
     World& w = sim.world();
-    GameState& gs = state(sim);
+    GameState& gs = *w.resource<GameState>();
+    const Rules& rules = *gameRules(w);
     MapGrid& g = gs.grid;
     bool any = false;
-    for (auto& t : rules_->types) if (t.creepRadius > 0) any = true;
+    for (auto& t : rules.types) if (t.creepRadius > 0) any = true;
     if (!any) return;
     std::vector<uint8_t> next(g.creep.size(), 0);
     w.each<Unit, Transform>([&](Entity, Unit& u, Transform& tr) {
-        const UnitType& t = rules_->types[u.type];
+        const UnitType& t = rules.types[u.type];
         if (t.creepRadius <= 0) return;
         // under construction: creep grows with progress
         int r = t.creepRadius;
@@ -35,14 +36,15 @@ void GameCore::sysCreep(Simulation& sim) {
 
 // ================================================================= control points, regions, tickets
 
-void GameCore::sysCapture(Simulation& sim) {
+void sysCapture(Simulation& sim) {
     World& w = sim.world();
-    GameState& gs = state(sim);
+    GameState& gs = *w.resource<GameState>();
+    const Rules& rules = *gameRules(w);
     const Real dt = sim.dt();
     struct Flip { Entity point; uint8_t newOwner; uint8_t oldOwner; };
     std::vector<Flip> flips;
     w.each<Capture, Unit, Owner, Transform>([&](Entity e, Capture& cp, Unit& u, Owner& o, Transform& tr) {
-        const UnitType& t = rules_->types[u.type];
+        const UnitType& t = rules.types[u.type];
         // who stands on the point?
         uint8_t presentTeam = 0, presentPlayer = 0;
         bool contested = false;
@@ -52,13 +54,13 @@ void GameCore::sysCapture(Simulation& sim) {
             if (!su || su->hp <= Real{}) return;
             uint8_t so = w.get<Owner>(s).player;
             if (so == 0 || so == kHostileNeutral || dist2D(w.get<Transform>(s).pos, tr.pos) > t.captureRadius) return;
-            uint8_t team = teamOf(sim, so);
+            uint8_t team = matchTeam(sim, so);
             if (presentTeam == 0) { presentTeam = team; presentPlayer = so; }
             else if (presentTeam != team) contested = true;
             else if (so < presentPlayer) presentPlayer = so; // deterministic choice
         });
         if (contested || presentTeam == 0) return;
-        const uint8_t ownerTeam = o.player != 0 ? teamOf(sim, o.player) : 0;
+        const uint8_t ownerTeam = o.player != 0 ? matchTeam(sim, o.player) : 0;
         Real step = dt / fxMax(t.captureTime, Real::fromRatio(1, 10));
         if (ownerTeam == presentTeam) { cp.progress = fxMin(kOne, cp.progress + step); cp.team = presentTeam; return; }
         if (o.player != 0) {
@@ -75,15 +77,15 @@ void GameCore::sysCapture(Simulation& sim) {
         w.get<Owner>(f.point).player = f.newOwner;
         const Vec3 pos = w.get<Transform>(f.point).pos;
         sim.emit({kEvCaptured, f.newOwner, f.point, kNullEntity, f.oldOwner, pos});
-        const UnitType& t = rules_->types[w.get<Unit>(f.point).type];
+        const UnitType& t = rules.types[w.get<Unit>(f.point).type];
         if (!t.capturesRegion) continue;
-        int ri = regionAt(sim, pos);
+        int ri = mapRegionAt(gs, pos);
         if (ri < 0) continue;
-        gs.regionOwner[size_t(ri)] = f.newOwner;
+        w.get<MapRegion>(gs.regions[size_t(ri)]).owner = f.newOwner;
         // structures in the sector change sides with the flag (Z)
         w.each<Unit, Owner, Transform>([&](Entity s, Unit& su, Owner& so, Transform& st) {
-            if (s == f.point || !rules_->types[su.type].structure || !rules_->types[su.type].capturable) return;
-            if (regionAt(sim, st.pos) != ri) return;
+            if (s == f.point || !rules.types[su.type].structure || !rules.types[su.type].capturable) return;
+            if (mapRegionAt(gs, st.pos) != ri) return;
             so.player = f.newOwner;
             if (auto* p = w.tryGet<Production>(s)) p->queue.clear();
         });
@@ -92,8 +94,8 @@ void GameCore::sysCapture(Simulation& sim) {
     if (gs.victory.mode == VictoryMode::Tickets && sim.tick() % sim.tickRate() == 0) {
         std::vector<int> held(gs.tickets.size(), 0);
         w.each<Capture, Unit, Owner>([&](Entity, Capture&, Unit& u, Owner& o) {
-            if (o.player == 0 || !rules_->types[u.type].victoryPoint) return;
-            uint8_t team = teamOf(sim, o.player);
+            if (o.player == 0 || !rules.types[u.type].victoryPoint) return;
+            uint8_t team = matchTeam(sim, o.player);
             if (team < held.size()) held[team]++;
         });
         for (size_t a = 1; a < held.size(); ++a) {
@@ -106,13 +108,15 @@ void GameCore::sysCapture(Simulation& sim) {
 
 // ================================================================= neutrals
 
-void GameCore::sysNeutrals(Simulation& sim) {
+void sysNeutrals(Simulation& sim) {
+    GameCore& core = hostOf(sim);
     World& w = sim.world();
-    GameState& gs = state(sim);
+    const Rules& rules = *gameRules(w);
+    GameState& gs = *w.resource<GameState>();
     std::vector<std::pair<Entity, Vec3>> moves;
     const bool enc = encounterConfig(w) != nullptr;
     w.each<Guard, Unit, Transform>([&](Entity e, Guard& g, Unit& u, Transform& tr) {
-        const UnitType& t = rules_->types[u.type];
+        const UnitType& t = rules.types[u.type];
         auto* m = w.tryGet<Mobile>(e);
         if (!m) return;
         if (enc && encDrives(w, w.get<Owner>(e).player, u.type)) return;   // rules "encounters" walk it (Encounters.cpp)
@@ -136,12 +140,12 @@ void GameCore::sysNeutrals(Simulation& sim) {
             moves.push_back({e, g.home});
         } else if (g.returning && fromHome < Real::fromInt(2)) {
             g.returning = false;
-            u.hp = stat(sim, e, Stat::MaxHp); // creeps heal when they reset
+            u.hp = core.stat(sim, e, Stat::MaxHp); // creeps heal when they reset
         } else if (g.returning && !m->moving) {
             moves.push_back({e, g.home});
         }
     });
-    for (auto& [e, p] : moves) moveTo(sim, e, p, Real::fromRatio(1, 2));
+    for (auto& [e, p] : moves) core.moveTo(sim, e, p, Real::fromRatio(1, 2));
 }
 
 // waves: engine/game/lua/waves.lua (standard Lua library, std.waves)

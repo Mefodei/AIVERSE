@@ -1,7 +1,11 @@
 // Embedded UI: isolated project files, viewport density and the shared client's data bindings.
 #include "engine/ui/UiLayer.h"
 #include "apps/client/UiModel.h"
+#include "apps/client/UiDebuggerInput.h"
+#include <RmlUi/Debugger.h>
 #include <cstdio>
+#include <fstream>
+#include <iterator>
 #include <RmlUi/Core.h>
 #include <map>
 class UiTestDevice final : public aiverse::gfx::Device {
@@ -75,6 +79,10 @@ int main() {
     auto c=ui.context()->CreateDataModel("game");
     aiverse::client::UiState bound;
     aiverse::client::bindUiState(c,bound);
+    // The real How to play document uses the client translation transform.
+    c.RegisterTransformFunc("tr", [](const Rml::VariantList& args) -> Rml::Variant {
+        return args.empty() ? Rml::Variant() : args.front();
+    });
     int clicks=0;
     c.BindEventCallback("act",[&](Rml::DataModelHandle,Rml::Event&,const Rml::VariantList&){++clicks;});
     auto* doc=ui.loadDocument("hud.rml");
@@ -130,14 +138,96 @@ int main() {
               "style attribute drops custom properties and var() shorthands it no longer lists");
         vd->Close(); ui.update();
     } else check(false,"style-vars document");
+    // The shipped "How to play" window stays above a menu that took the focus (RmlUi pulls focused documents to the front)
+    {
+        for(const char* name:{"howto.rml","theme.rcss"}) {
+            std::ifstream in(std::string(AIVERSE_UI_ASSETS)+"/"+name,std::ios::binary);
+            files[std::string("ui/")+name]=std::string(std::istreambuf_iterator<char>(in),{});
+        }
+        files["ui/menu-under.rml"]="<rml><head><style>body{position:absolute;left:0;top:0;right:0;bottom:0;} #open{display:block;width:100%;height:100%;}</style></head><body><button id='open'/></body></rml>";
+        auto* menu=ui.loadDocument("menu-under.rml"); auto* howto=ui.loadDocument("howto.rml");
+        check(menu && howto,"menu and How to play documents");
+        if(menu && howto) {
+            menu->Show(); howto->Show(); ui.update();
+            const Rml::Vector2f middle(ui.context()->GetDimensions().x*.5f,ui.context()->GetDimensions().y*.5f);
+            auto top=[&]{ auto* e=ui.context()->GetElementAtPoint(middle); return e?e->GetOwnerDocument():nullptr; };
+            check(top()==menu,"a closed How to play window lets the pointer through");
+            menu->GetElementById("open")->Focus();
+            auto open=bound; open.hasHowto=open.howtoOpen=true;
+            aiverse::client::syncUiState(c.GetModelHandle(),bound,open); ui.update();
+            check(top()==howto,"How to play opens above the focused menu");
+            auto closed=bound; closed.howtoOpen=false;
+            aiverse::client::syncUiState(c.GetModelHandle(),bound,closed);
+            menu->Close(); howto->Close(); ui.update();
+        }
+    }
     check(testScreenReader(ui)==0,"screen reader");
     ui.setViewport(800,600,1); ui.update();
     check(testTouchScroll(ui)==0,"touch scrolling");
+    {   // The RmlUi debugger exists only after F8: its hidden documents would be updated every frame.
+        auto debugDocuments=[&]{
+            int n=0; auto* root=ui.context()->GetRootElement();
+            for(int i=0;i<root->GetNumChildren();++i) n+=root->GetChild(i)->GetId().rfind("rmlui-debug",0)==0;
+            return n;
+        };
+        check(debugDocuments()==0,"no debugger documents before the first toggle");
+        using namespace aiverse;
+        using K = platform::Key;
+        using E = platform::EventType;
+        client::UiDebuggerInput shortcut;
+        auto send = [&](E type, K key = K::Unknown, bool allowed = true, bool repeat = false) {
+            platform::Event event;
+            event.type = type; event.key = key; event.repeat = repeat;
+            const bool captured = ui.handleEvent(event);
+            const auto result = shortcut.route(event, allowed && !captured && !ui.textInputFocused());
+            if (result.toggle) ui.toggleDebugger();
+            return result;
+        };
+        check(!send(E::KeyDown, K::F8, false).toggle, "captured keyboard cannot open debugger");
+        send(E::KeyUp, K::F8);
+        send(E::FocusLost);
+        check(!send(E::KeyDown, K::F8).toggle, "unfocused shortcut ignored");
+        send(E::FocusGained);
+        check(!send(E::KeyDown, K::F8, true, true).toggle && !debugDocuments(), "no repeat after blur");
+
+        // A foreign plugin forces Initialise to fail. Do not change its visibility or
+        // advance the local toggle state. After the plugin leaves, the first press opens.
+        check(Rml::Debugger::Initialise(ui.context()), "foreign debugger setup");
+        Rml::Debugger::SetVisible(false);
+        ui.toggleDebugger(); ui.update();
+        check(!Rml::Debugger::IsVisible(), "initialisation failure leaves foreign debugger hidden");
+        Rml::Debugger::Shutdown(); ui.update();
+        check(!debugDocuments(), "foreign debugger released");
+        auto down = send(E::KeyDown, K::F8);
+        ui.update(); ui.render();
+        check(down.toggle && down.consumed && debugDocuments()>0 && Rml::Debugger::IsVisible(), "F8 creates debugger after failure");
+        auto repeated = send(E::KeyDown, K::F8, true, true);
+        check(!repeated.toggle && repeated.consumed && !send(E::KeyDown, K::F8).toggle, "held key toggles once");
+        check(send(E::KeyUp, K::F8).consumed, "debugger owns key release");
+        check(shortcut.system().rebind(shortcut.context, shortcut.mapping,
+              {lib::gameplay::inputflow::Device::Keyboard, int(K::F7)}), "remap debugger");
+        check(!send(E::KeyDown, K::F8).consumed, "original F8 no longer bound");
+        send(E::KeyUp, K::F8);
+        check(send(E::KeyDown, K::F7).toggle, "rebound key toggles");
+        ui.update();
+        check(!Rml::Debugger::IsVisible() && debugDocuments()>0, "hidden debugger stays allocated");
+        send(E::FocusLost); send(E::FocusGained);
+        check(send(E::KeyDown, K::F7).toggle, "focus loss releases held shortcut");
+        ui.update();
+        check(Rml::Debugger::IsVisible(), "owner debugger visible");
+    }
     // X6c: further layers (several in-world panels): own context, size, documents and input on the first layer's RmlUi.
     {
         aiverse::ui::UiLayer panel;
         check(panel.init(dev,nullptr,read),"second layer");
         check(panel.context() && panel.context()!=ui.context(),"second layer has its own context");
+        ui.toggleDebugger(); ui.update();
+        panel.toggleDebugger(); ui.update();
+        check(!Rml::Debugger::IsVisible(), "secondary layer cannot open owner debugger");
+        ui.toggleDebugger(); ui.update();
+        panel.toggleDebugger(); ui.update();
+        check(Rml::Debugger::IsVisible(), "secondary layer cannot hide owner debugger");
+        ui.toggleDebugger(); ui.update();
         auto pm=panel.context()->CreateDataModel("game");
         int panelClicks=0;
         pm.BindEventCallback("act",[&](Rml::DataModelHandle,Rml::Event&,const Rml::VariantList&){++panelClicks;});
@@ -153,6 +243,8 @@ int main() {
         aiverse::ui::UiLayer third;
         check(third.init(dev,nullptr,read) && third.context()!=panel.context(),"third layer");
         third.shutdown();
+        ui.update(); ui.render(); panel.update(); panel.render();
+        check(dev.viewport.w==512 && dev.viewport.h==256, "remaining panel renders after another closes");
         check(panel.context() && panel.context()->GetNumDocuments()>=1,"shutting a further layer down leaves the others");
         // The first layer shuts RmlUi down: a further layer still alive becomes inert, and its shutdown is safe.
         aiverse::ui::UiLayer late;

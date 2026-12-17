@@ -24,7 +24,7 @@ void require(bool ok,const std::string& reason) {
 std::unique_ptr<Simulation> make(Genre genre,bool cow) {
     const std::string root=AIVERSE_SOURCE_DIR;
     Json rules,map;
-    std::unique_ptr<GameModule> module;
+    std::unique_ptr<game::GameCore> module;
     uint32_t tickRate=20;
     if(genre==Genre::Rts) {
         const std::string base=std::string(AIVERSE_TEMPLATES_DIR)+"/mushrooms/";

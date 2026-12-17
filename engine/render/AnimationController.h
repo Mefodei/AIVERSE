@@ -79,14 +79,7 @@ private:
     std::vector<Input> inputs_;
 };
 
-class AnimationControllerPlayer {
-public:
-    void reset(std::shared_ptr<const AnimationController> controller);
-    // Advances clocks and transitions. Triggers latch on a change to a non-zero value and are
-    // consumed by the transition that uses them.
-    void update(float dt, AnimationParameters& parameters);
-    // Evaluates every layer over `pose` (bind pose for the base layer). Does not advance time.
-    void evaluate(Pose& pose, const AnimationParameters& parameters) const;
+struct ControllerPlayback {
     // Diagnostics: state name / normalized time of a layer, transition progress (-1: none).
     const std::string& state(size_t layer) const;
     float normalizedTime(size_t layer) const;
@@ -94,6 +87,7 @@ public:
     bool triggerLatched(const std::string& name) const;
 
 private:
+    friend class AnimationControllerPlayer;
     struct Play { int state = -1; double time = 0; float speed = 1; };   // time: normalized
     struct LayerState {
         Play current, next;              // next.state >= 0 while a transition runs
@@ -104,13 +98,6 @@ private:
         float weight = 1;
     };
     struct Layered { Pose pose, reference; float coverage = 0; };
-    void advance(Play& p, const AnimationController::Layer& layer, float dt, const AnimationParameters& params);
-    bool fires(const AnimationController::Transition& t, const Play& p, double previous, const AnimationParameters& params) const;
-    void start(size_t layer, const AnimationController::Transition& t, const AnimationParameters& params);
-    float stateSeconds(const AnimationController::Layer& layer, int state, const AnimationParameters& params) const;
-    bool samplePlay(const AnimationController::Layer& layer, const Play& p, const AnimationParameters& params, Pose& out, bool reference) const;
-    void sampleLayer(size_t layer, const AnimationParameters& params, Layered& out) const;
-    void sampleMotion(const AnimationController::Motion& m, double normalized, float cycleOffset, const AnimationParameters& params, Pose& out, bool reference, size_t depth) const;
     std::shared_ptr<const AnimationController> controller_;
     std::vector<LayerState> layers_;
     std::vector<float> lastTrigger_;
@@ -118,5 +105,26 @@ private:
     Pose bind_;
     mutable Layered layered_, transitionPose_;
     mutable std::vector<Pose> stack_;
+};
+
+class AnimationControllerPlayer {
+    using Play = ControllerPlayback::Play;
+    using LayerState = ControllerPlayback::LayerState;
+    using Layered = ControllerPlayback::Layered;
+public:
+    static void reset(ControllerPlayback&, std::shared_ptr<const AnimationController> controller);
+    // Advances clocks and transitions. Triggers latch on a change to a non-zero value and are
+    // consumed by the transition that uses them.
+    static void update(ControllerPlayback&, float dt, AnimationParameters& parameters);
+    // Evaluates every layer over `pose` (bind pose for the base layer). Does not advance time.
+    static void evaluate(const ControllerPlayback&, Pose& pose, const AnimationParameters& parameters);
+private:
+    static void advance(ControllerPlayback&, Play& p, const AnimationController::Layer& layer, float dt, const AnimationParameters& params);
+    static bool fires(const ControllerPlayback&, const AnimationController::Transition& t, const Play& p, double previous, const AnimationParameters& params);
+    static void start(ControllerPlayback&, size_t layer, const AnimationController::Transition& t, const AnimationParameters& params);
+    static float stateSeconds(const ControllerPlayback&, const AnimationController::Layer& layer, int state, const AnimationParameters& params);
+    static bool samplePlay(const ControllerPlayback&, const AnimationController::Layer& layer, const Play& p, const AnimationParameters& params, Pose& out, bool reference);
+    static void sampleLayer(const ControllerPlayback&, size_t layer, const AnimationParameters& params, Layered& out);
+    static void sampleMotion(const ControllerPlayback&, const AnimationController::Motion& m, double normalized, float cycleOffset, const AnimationParameters& params, Pose& out, bool reference, size_t depth);
 };
 } // namespace aiverse::render

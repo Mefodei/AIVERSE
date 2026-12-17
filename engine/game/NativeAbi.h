@@ -2,15 +2,15 @@
 // (docs/livepatch.md, Stage 35). The module source is the same as for the static build (docs/native-modules.md);
 // the shared-library variant adds one exported C entry point with AIVERSE_NATIVE_MODULE_EXPORT. The engine loads it
 // only in desktop Debug builds (engine/game/NativeHotReload.h) and refuses any mismatch of the ABI version, the
-// NativeModule layout or the compiler/standard library identity, because the module's C++ vtable must match.
+// NativeModule layout or the compiler/standard library identity, because C++ descriptors cross the library boundary.
 #pragma once
 #include <cstdint>
 #include "Native.h"
 
 namespace aiverse::game {
 
-// Bump when NativeModule's virtual interface or NativeState changes.
-inline constexpr uint32_t kNativeModuleAbi = 1;
+// Keep the lookup symbol stable so older tables are diagnosed before create(). ABI 3 registers static systems.
+inline constexpr uint32_t kNativeModuleAbi = 3;
 
 #define AIVERSE_ABI_STR2(x) #x
 #define AIVERSE_ABI_STR(x) AIVERSE_ABI_STR2(x)

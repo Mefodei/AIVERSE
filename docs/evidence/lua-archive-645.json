@@ -1,0 +1,11 @@
+{
+  "sha": "2c83d0f678d1065d22808c725e9d26ea4f6117ae",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_NO_FOCUS=1\nd=\"$READY_E/labcross645\"\nmkdir -p \"$d\"\ncommon=(--project tests/checksums/games/lua_lab --seed 1 --max-seconds 8 --quiet)\nold=\"$READY_E/build5/aiverse_headless\"\nnew=\"$C/aiverse_headless\"\n\"$old\" \"${common[@]}\" --save \"$d/old.save\" --save-at 2 |grep '^Checksum:' >\"$d/old.res\"\n\"$new\" \"${common[@]}\" --save \"$d/new.save\" --save-at 2 |grep '^Checksum:' >\"$d/new.res\"\ncmp -s \"$d/old.save\" \"$d/new.save\"\ncmp -s \"$d/old.res\" \"$d/new.res\"\n\"$old\" \"${common[@]}\" --load \"$d/new.save\"|grep '^Checksum:' >\"$d/back.res\"\n\"$new\" \"${common[@]}\" --load \"$d/old.save\"|grep '^Checksum:' >\"$d/forward.res\"\ncmp -s \"$d/old.res\" \"$d/back.res\"\ncmp -s \"$d/old.res\" \"$d/forward.res\"\necho \"PASS two-second AVS5 Lua saves identical and cross-load through eight seconds\"\ncat \"$d/old.res\"\n\n\"$C/aiverse_scene_history_test\"\n\"$C/aiverse_script_data_test\"\nfor seed in 1 2 3;do\n f=\"$READY_E/lab$seed.out\"\n cmp -s \"$f\" \"$EREF/control$seed.log\"\n hash=$(tail -1 \"$f\"|cut -d' ' -f2)\n grep -Fx \"lua_lab $seed $hash\" tests/checksums/baseline.txt\n echo \"PASS Lua control and golden $seed, rows $(wc -l <\"$f\"), SHA-256 $(shasum -a 256 \"$f\"|cut -d' ' -f1)\"\ndone\n\"$C/aiverse_headless\" --project tests/checksums/games/lua_lab --seed 1 --quiet --record \"$d/lab.rpl\" --verify-restore-at 2 --verify-restore-ticks 100|grep -E '^(Restore OK|Checksum:)'\n\"$C/aiverse_headless\" --replay \"$d/lab.rpl\"\npython3 -B tests/game/script_queries.py\npython3 -B tools/ecs/check_ecs.py\npython3 -B tools/genre/check_registry.py\npython3 -B tools/layers/check_layers.py\nfor sample in idle city-builder colony survival; do python3 -B tools/agent_bridge/lua_policy.py \"examples/genres/rts/$sample\"; done\npython3 -B tools/skills/audit.py --strict\npython3.12 -B tools/site/build.py check\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/lua-archive-645.log.txt",
+  "sha256": "cefd3ccac0ed26728cf9d43d188a6593c27b13901d56120b24bb4fde964b55b5"
+}

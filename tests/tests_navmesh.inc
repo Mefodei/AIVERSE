@@ -2,12 +2,12 @@
 #include "engine/nav/NavMesh.h"
 
 namespace navtest {
-struct CharGrid final : nav::Source {
+struct CharGrid final {
     int w = 0, h = 0;
     std::vector<std::string> rows;
     bool open(int x, int z) const { return x >= 0 && z >= 0 && x < w && z < h && rows[size_t(z)][size_t(x)] != '#'; }
-    void spans(int32_t x, int32_t z, std::vector<nav::Span>& out) const override { if (open(x, z)) out.push_back({}); }
-    bool link(int32_t, int32_t, uint32_t, int32_t x1, int32_t z1, uint32_t) const override { return open(x1, z1); }
+    void spans(int32_t x, int32_t z, std::vector<nav::Span>& out) const { if (open(x, z)) out.push_back({}); }
+    bool link(int32_t, int32_t, uint32_t, int32_t x1, int32_t z1, uint32_t) const { return open(x1, z1); }
 };
 static Vec3 navAt(int64_t x2, int64_t z2) { return {Real::fromRatio(x2, 2), Real{}, Real::fromRatio(z2, 2)}; }   // half units
 // Does the polyline enter a wall cell (points strictly inside it; touching an edge is allowed)?

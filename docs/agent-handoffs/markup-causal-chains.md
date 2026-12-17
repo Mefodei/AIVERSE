@@ -299,3 +299,15 @@ The strict branch audit has 26 diagnostics, also covering ECS-only migration,
 stale Studio simulation profiler evidence and compute-profiler API coverage
 for the twin catalog. The added-line privacy scan and `git diff --check`
 passed. No integration gate or release action attempted.
+
+### Numeric guard on the 5.0 trace value, 2026-12-17
+
+At e281cf2f4e3e3b281e896bc5e2e91577bd3e31bd the numeric_mode_debt check reports three uses of the diagnostic integer array as Fixed representation accesses. The numeric checker explicitly recommends a descriptive name for non-Fixed fields. Update the trace observation and display code and the direct regression consumers. Keep the integer element type, width, order and all comparisons. Run the numeric guard and the MARKUP fixtures with float and deterministic builds. Do not edit the numeric baseline.
+
+Plan d0b07d0879f0a036107ced6e11e66d2cb8e2c6c8 records the two failing files and both verification modes.
+
+### Local 5.0 integration fix, 2026-12-17
+
+On codex/markup-trace-components at 1e55ef247f2455a89dd71d67ef4379a6b3910922 the three signed integer values are named components in engine/sim/ExecutionTrace.h, engine/markup/MarkupCauses.h and the two tests/markup/markup_causes fixtures. Direct C++ users of ExecutionTrace::Value::raw must switch to components. Element type, order and layout stay the same. No change to serialization, input or simulation authority. The numeric scanner and baseline are unchanged.
+
+89527430d921ed88f58427b86e918eead0817ab5 records docs/evidence/markup-components-50.json. On Mac, both numeric configurations passed markup_causes and markup_repro. The game test compiled in syntax-only mode for both. The numeric guard passed with 67 fixed representation uses, 1476 bridge uses. Layers and site passed. Partial audit passed. Feature readiness and strict audit report 16 diagnostics on the aiverse-markup prerequisite, including historical reports that are unreachable from the current integration branch. Do not treat this as packaged or interactive acceptance. Verify prerequisites, fresh CI and combined Mac quick before squash.

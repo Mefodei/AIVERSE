@@ -57,7 +57,7 @@ public:
                     throw std::invalid_argument("unknown facial vector: "+key);
                 found->second=value;
             }
-            auto compiled=std::make_shared<const FacialControlRig>(
+            auto compiled=std::make_shared<const FacialControlProgram>(
                 FacialControlRig::compile(
                     model,document,declared));
             // Publish only after the entire rig/model/parameter transaction
@@ -78,7 +78,7 @@ public:
             error="facial preview rig is not compiled";
             return false;
         }
-        return rig_->apply(model,parameters_,evaluatedPose,state_,dt,1.f,&error);
+        return FacialControlRig::apply(*rig_,model,parameters_,evaluatedPose,state_,dt,1.f,&error);
     }
     bool scalar(const std::string& key,float value) {
         if(!std::isfinite(value) || value<0.f || value>1.f)return false;
@@ -104,7 +104,7 @@ public:
         state_.reset();
     }
 private:
-    std::shared_ptr<const FacialControlRig> rig_;
+    std::shared_ptr<const FacialControlProgram> rig_;
     render::AnimationParameters parameters_;
     FacialControlState state_;
 };

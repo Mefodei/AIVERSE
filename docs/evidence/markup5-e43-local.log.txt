@@ -1,0 +1,21 @@
+AIVERSE_NUMERIC_FLOAT=0
+601 ticks, two systems, one field, watch off: 13 us
+601 ticks, two systems, one field, watch on: 60 us
+node bytes 128, retained 512, report bytes 46661
+markup_causes: all checks passed
+markup_causes passed
+markup_repro: all checks passed
+markup_repro passed
+simulation_profile_test passed
+Pulse v1/v2 and E4.3a game fixture syntax passed
+AIVERSE_NUMERIC_FLOAT=1
+601 ticks, two systems, one field, watch off: 13 us
+601 ticks, two systems, one field, watch on: 64 us
+node bytes 128, retained 512, report bytes 46661
+markup_causes: all checks passed
+markup_causes passed
+markup_repro: all checks passed
+markup_repro passed
+simulation_profile_test passed
+Pulse v1/v2 and E4.3a game fixture syntax passed
+compute_twin_catalog: engine/nav/GridStepMasks.h: has a `GPU-TWIN: exempt` marker but engine/compute/ComputeTwinCatalog.h does not name this file

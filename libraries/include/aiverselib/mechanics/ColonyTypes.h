@@ -5,7 +5,7 @@
 // std::map iteration for deterministic order. Jobs reuse lib::Task claiming (Tasks.h) and stock reservations
 // (systems/Reservations.h, one book per stockpile, ticket = job id, owner = colonist id).
 #include "../Tasks.h"
-#include "engine/systems/Reservations.h"
+#include "engine/toolkit/Reservations.h"
 #include <algorithm>
 #include <array>
 #include <cstdint>

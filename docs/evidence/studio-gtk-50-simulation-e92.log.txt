@@ -1,0 +1,27 @@
+GTK full source at 42a1c27eafcd113f2191be2b94f8d84a192f2053
+Verified 11202 source files, mismatches 0 []
+Simulation SDK 1a531c22b1e7de981c5d7fc41b14ac389f7bd2a2
+run 87db6040992ebfffa89fda0d04ccce4c57c080142bc75f34a28c007b20e24c54
+compare 2c17daaedeb12075cf44e1334261fab0344fc1845d02d5362df3edcc22979715
+Native observer SHA-256 cf9be21b624b36a68d50610373d70b66cd2f025b74eb051077217b718dca88b5
+CMAKE_PROJECT_VERSION:STATIC=5.0.0
+GCC collector settings for StudioHost, StudioSession and StudioScene
+--param=ggc-min-expand=10
+--param=ggc-min-heapsize=32768
+0000000000008dd0 T aiverse::game::sysVision(aiverse::Simulation&)
+c++ (GCC) 13.5.0
+aarch64
+2.50.6
+AiverseStudio 5bf153070614cdf9baa6513cf39edcf00203cd47fdf747f6215ab8f678356d6e
+aiversemcp 4d23f8e87a3813431f2d14c0115dc1dc35c72e1dbc996b45f85e5e4c00810dec
+index-CipREnQx.js 227376a4a40b74323e58c789917bdbb72073f07957334442d1d46b7bf1cb216d
+index-gLcD6JSv.css 705a393e9d37676844f1a398fa6b819cd476130fcac569fb3cd62563221c1f6b
+mark-D12d3ouS.png 52f4965682fd643b572759e8b082fdc2d54bde651cbfc3b9f7e048ad9bcd762c
+sky-dawn-CPkS8XPJ.jpg 62251130a1640794740756b0fb325f45a8b84e455ccf1761120f48c218e00d19
+sky-day-CwNvmNJ_.jpg 36764929e45325d9ef569f28802ff80ecdd4e80939a5ca51f17cea352f3e69ad
+sky-dusk-Dp3AnNGr.jpg bcd72fde9f4edacd27bc2887260561640119511524fd50d516fe3d915737abcd
+sky-golden-S5uHUIjB.jpg 60ac12ab4b996d7749dffcb1d9569363d95f39f1ad79579b506ce26328d308de
+sky-storm-BQB4hRNS.jpg 59c3d1a2d7877cf2bea75aaf070931f22bd018834aca3b1787f2b46fc45211ac
+MCP version 5.0.0 shared API 5.0
+Native Studio sandbox running and MCP tools registered
+PASS WebKitGTK examples, run and compare match API 5 CLI at seed 7, repeats 20

@@ -9,15 +9,15 @@ using namespace aiverse::physis;
 namespace {
 int failures=0;
 #define CHECK(c) do { if(!(c)){std::printf("PHYSIS SIM FAIL %s:%d %s\n",__FILE__,__LINE__,#c);++failures;} } while(0)
-class GenericHost final : public GameModule {
+class GenericHost final {
     FloodMode floodMode_ = FloodMode::LocalShallow;
     bool extended_ = false;
     bool externalSnowIce_ = false;
 public:
     explicit GenericHost(FloodMode floodMode = FloodMode::LocalShallow, bool extended = false, bool externalSnowIce = false)
         : floodMode_(floodMode), extended_(extended), externalSnowIce_(externalSnowIce) {}
-    std::string name() const override { return "physis-generic-host"; }
-    void setup(Simulation& simulation, const Json&, const Json&) override {
+    std::string name() const { return "physis-generic-host"; }
+    void setup(Simulation& simulation, const Json&, const Json&) {
         InstallOptions options;
         options.externalSnowIce = externalSnowIce_;
         options.climate.width=2;
@@ -32,10 +32,10 @@ public:
         install(simulation, options);
         (void)ignite(simulation.world(),0,0,Real::fromInt(1));
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&,Archive& archive) override { return archive.ok(); }
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&,Archive& archive) { return archive.ok(); }
 };
 std::unique_ptr<Simulation> make(FloodMode floodMode = FloodMode::LocalShallow,
                                   bool extended = false, bool externalSnowIce = false) {

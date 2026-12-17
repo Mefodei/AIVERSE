@@ -1,3 +1,4 @@
+#include "../CollectEvents.h"
 #include "engine/fx/GameFx.h"
 #include <algorithm>
 #include <cmath>
@@ -263,9 +264,7 @@ void GameFx::attach(Simulation& sim, uint8_t viewer) {
     collector_ = std::make_shared<Collector>();
     std::weak_ptr<Collector> weak = collector_;
     // Runs last in every tick and only copies events out: nothing is written into the simulation.
-    sim.addSystem("fx.collect", [weak](Simulation& s) {
-        if (auto c = weak.lock(); c && c->enabled) c->events.insert(c->events.end(), s.events().begin(), s.events().end());
-    });
+    view::collectEvents(sim, "fx.collect", weak);
     played_ = 0;
     skippedCombatEvents_ = 0;
 }
@@ -274,8 +273,8 @@ void GameFx::detach() {
     if (collector_) collector_->enabled = false;
     collector_.reset();
     if (ps_) {
-        for (auto& [k, a] : trails_) ps_->stop(a.h);
-        for (auto& [k, a] : damaged_) ps_->stop(a.h);
+        trails_.each([this](Attached& a){ ps_->stop(a.h); });
+        damaged_.each([this](Attached& a){ ps_->stop(a.h); });
     }
     for (const auto& entry : viewAnchors_) ps_->stop(entry.second.handle);
     viewAnchors_.clear();
@@ -285,11 +284,12 @@ void GameFx::detach() {
     statusLoops_.clear();
     trails_.clear();
     damaged_.clear();
+    lastWeapon_.clear();
 }
 
 void GameFx::updateViewAnchors(const std::vector<ViewEffect>& effects) {
     if (!ps_) return;
-    for (auto& entry : viewAnchors_) entry.second.seen = false;
+    viewAnchors_.each([](ViewAnchor& anchor){ anchor.seen = false; });
     for (const auto& effect : effects) {
         if (effect.intensity <= 0) continue;
         auto& anchor = viewAnchors_[{effect.entity.packed(), effect.slot}];
@@ -315,7 +315,7 @@ void GameFx::handle(Simulation& sim, const SimEvent& ev) {
     if (ev.presentation == SimEvent::Presentation::MotionFinished) {
         auto it = trails_.find(ev.a.packed());
         if (it == trails_.end() && ev.motion) {
-            auto* mod = dynamic_cast<GameCore*>(&sim.module());
+            auto* mod = sim.module().getIf<GameCore>();
             if (!mod || (viewer_ != 0 && ev.player != viewer_ &&
                 (!mod->isVisible(sim, viewer_, ev.pos) || !mod->isVisible(sim, viewer_, ev.motion->start)))) return;
             const int type = ev.subjectType < types_.size() ? int(ev.subjectType) : -1;
@@ -338,7 +338,7 @@ void GameFx::handle(Simulation& sim, const SimEvent& ev) {
         trails_.erase(it);
         return;
     }
-    auto* mod = dynamic_cast<GameCore*>(&sim.module());
+    auto* mod = sim.module().getIf<GameCore>();
     if (!mod) return;
     World& w = sim.world();
     auto typeOf = [&](Entity e) -> int {

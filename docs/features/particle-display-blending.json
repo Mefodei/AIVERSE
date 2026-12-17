@@ -56,7 +56,10 @@
     "tests/render/camera_sprite_vfx_prepared_api.cpp",
     "tests/tests.cpp",
     "tests/vfx_graph_runtime_test.cpp",
-    "docs/evidence/macro-consumer-review-dec02.json"
+    "docs/evidence/macro-consumer-review-dec02.json",
+    "docs/evidence/renderer3d-motion-history.json",
+    "docs/evidence/renderer3d-motion-history.log.txt",
+    "docs/agent-handoffs/renderer3d-motion-history.md"
   ],
   "traits": {
     "editable": true,
@@ -85,7 +88,7 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "Public FxBlendSpace, renderScene and renderDisplay use existing ParticleSystem/Renderer3D lifetime and view. Real native fixture covers display geometry/depth/fog/resize; upload is reused through resolve.\n2026-12-02 integration: Renderer3D keeps the legacy additive draw contract. The native additive Metal frame covered SpectraFX billboard blending.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. Two-pass visibility applies to rigid opaque raster work. Particle display blending and its controls are unchanged. Rebuild native consumers with the updated headers.",
+      "note": "Public FxBlendSpace, renderScene and renderDisplay use existing ParticleSystem/Renderer3D lifetime and view. Real native fixture covers display geometry/depth/fog/resize; upload is reused through resolve.\n2026-12-02 integration: Renderer3D keeps the legacy additive draw contract. The native additive Metal frame covered SpectraFX billboard blending.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. Two-pass visibility applies to rigid opaque raster work. Particle display blending and its controls are unchanged. Rebuild native consumers with the updated headers.\nE7.4 at 62c16eca72 preserves public declarations. Header comparison isolates the MotionFrame include and three private history fields. Rebuild Renderer3D consumers.",
       "evidence": [
         "engine/fx/FxEffect.h",
         "engine/fx/ParticleSystem.h",
@@ -93,7 +96,8 @@
         "docs/evidence/issues-additive-metal-20261127/result.json",
         "docs/evidence/macro-consumer-review-dec02.json",
         "docs/agent-handoffs/strata-mobile-owners-2026-12-04.md",
-        "docs/agent-handoffs/strata-instanced-2026-12-04.md"
+        "docs/agent-handoffs/strata-instanced-2026-12-04.md",
+        "docs/evidence/renderer3d-motion-history.log.txt"
       ]
     },
     "skill": {
@@ -194,7 +198,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac quick on f045f4e0b passed render_cpu_device, additive_blend_frame. Earlier reports below document historical platform coverage. No new physical mobile or Windows run.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. Current reports cover common renderer fixtures, Metal fallback and indexed Vulkan. Prior feature-specific results above remain historical.\n2026-12-05: the STRATA instanced reports (strata-instanced-fixtures, -validation, -adreno) name tested commits 4dc44fc67, 3cd30c523 and 907104393, which exist neither on origin nor locally, so they are not listed as test reports. test_reports now lists the reports already cited above whose commits are known (f045f4e0b, 0a8ed3c9e, 4ad2f9ad8, daf6ebcbb and the planet mobile checks). Those runs predate later changes to this feature's files, so strict readiness reports them as stale until a new run.",
+      "note": "Mac quick on f045f4e0b passed render_cpu_device, additive_blend_frame. Earlier reports below document historical platform coverage. No new physical mobile or Windows run.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. Current reports cover common renderer fixtures, Metal fallback and indexed Vulkan. Prior feature-specific results above remain historical.\n2026-12-05: the STRATA instanced reports (strata-instanced-fixtures, -validation, -adreno) name tested commits 4dc44fc67, 3cd30c523 and 907104393, which exist neither on origin nor locally, so they are not listed as test reports. test_reports now lists the reports already cited above whose commits are known (f045f4e0b, 0a8ed3c9e, 4ad2f9ad8, daf6ebcbb and the planet mobile checks). Those runs predate later changes to this feature's files, so strict readiness reports them as stale until a new run.\nShared-header verification at 62c16eca72 on macOS arm64 Release. Five CTests passed including RT scene contracts, AO layout and additive blend pixels. Historical GPU ray tracing, full-suite and other platform runs above were not repeated.\n2026-12-17 Mac recheck on b65f633f9d code. render_cpu_device and additive_blend_frame passed on the current Mac build. The Metal blend test passed on both runs. No new mobile or Windows evidence.",
       "evidence": [
         "docs/evidence/aiv298-mac-f045f4e0b.json",
         "docs/evidence/issues-mac-quick-final-retained-20261127.json",
@@ -205,14 +209,19 @@
         "docs/agent-handoffs/strata-mobile-owners-2026-12-04.md",
         "docs/evidence/planet-mobile-checks-20261204.json",
         "docs/agent-handoffs/planet-mobile-integration-2026-12-04.md",
-        "docs/agent-handoffs/strata-instanced-2026-12-04.md"
+        "docs/agent-handoffs/strata-instanced-2026-12-04.md",
+        "docs/evidence/renderer3d-motion-history.json",
+        "docs/evidence/renderer3d-motion-history.log.txt",
+        "docs/evidence/release50-render-history-cpu-1217.json",
+        "docs/evidence/release50-render-history-metal-1217.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Cumulative staged handoff records exact implementation/evidence SHAs, actual checks and failures, ownership, known backend limits and remaining final integration steps. Final gate result will be appended after terminal completion.",
       "evidence": [
-        "docs/agent-handoffs/issues-20261127-verification.md"
+        "docs/agent-handoffs/issues-20261127-verification.md",
+        "docs/agent-handoffs/release50-render-history-1217.md"
       ]
     },
     "documentation": {
@@ -250,10 +259,7 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/aiv298-mac-f045f4e0b.json",
-    "docs/evidence/issues-mac-quick-final-retained-20261127.json",
-    "docs/evidence/museum-native-panels-and-blend-20261202.json",
-    "docs/evidence/museum-combined-owners-20261202.json",
-    "docs/evidence/planet-mobile-checks-20261204.json"
+    "docs/evidence/release50-render-history-cpu-1217.json",
+    "docs/evidence/release50-render-history-metal-1217.json"
   ]
 }

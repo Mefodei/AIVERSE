@@ -1,0 +1,14 @@
+CMAKE_CXX_FLAGS:STRING=-g0 -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+    Start  4: library_anatomy_damage
+1/3 Test  #4: library_anatomy_damage ...........   Passed    7.01 sec
+    Start  5: library_anatomy_example
+2/3 Test  #5: library_anatomy_example ..........   Passed    1.89 sec
+    Start 76: library_mesh_fracture
+3/3 Test #76: library_mesh_fracture ............   Passed    5.51 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =  14.51 sec
+4: anatomy_bench: bodies=256 ticks=100 median_ms_per_tick=1.04888 checksum=2310924867478234056
+The following tests passed:
+100% tests passed, 0 tests failed out of 1

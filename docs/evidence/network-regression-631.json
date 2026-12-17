@@ -1,0 +1,11 @@
+{
+  "sha": "8afc3146b6fc91f7fd5f474e21e9d2e423f3fc94",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nfor t in net_pong_rtt_fallback net_clock_rate_messages_are_optional net_match_clock_follows_the_game_speed net_network_drop_resumes_with_a_delta; do\n  result=$(\"$TEST_BUILD/aiverse_net_tests\" \"$t\")\n  echo \"$result\" | grep -Fx \"[ OK ] $t\"\n  echo \"$result\" | grep -E '^[1-9][0-9]* checks, 0 failed$'\ndone\n\npython3 tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/network-regression-631.log.txt",
+  "sha256": "ea948a5a04513dc394524115335867ea62e4f43813e7d71afdf15a60b74397ba"
+}

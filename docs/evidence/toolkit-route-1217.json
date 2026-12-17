@@ -1,0 +1,11 @@
+{
+  "sha": "dcd2f1a775d6e9a5aea28707404e948f351fa342",
+  "argv": [
+    "bash",
+    "-ec",
+    "\nclang++ -std=c++20 -I. tests/libraries/building_structure_graph_tests.cpp -o \"$B/building-transfer\"\n\"$B/building-transfer\"\nclang++ -O2 -std=c++20 -I. tests/libraries/building_structure_graph_tests.cpp -o \"$B/building-transfer-opt\"\n/usr/bin/time -p \"$B/building-transfer-opt\"\npython3.12 -B tools/skills/catalog.py check\npython3.12 -B tools/skills/audit.py --strict\npython3.12 -B tools/site/build.py check\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/toolkit-route-1217.log.txt",
+  "sha256": "b12923be4a8d3d3566d181183f56f606e209bcd747d917ea5b21d82d0fa65e53"
+}

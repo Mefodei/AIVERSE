@@ -47,6 +47,7 @@ inline ForestDeadwoodDecayOutcome advanceForestDeadwoodEcs(
        (!existing->initialized ||
         next.lastStepTick!=existing->lastStepTick)){
         World staged=ecs;
+        staged.setAccessAudit(ecs.accessAudit());
         staged.setResource<ForestDeadwoodResource>(std::move(next));
         ecs=std::move(staged);
     }
@@ -61,7 +62,8 @@ inline void addTerraWeaveForestDeadwoodSystem(
         std::function<void(const ForestDeadwoodDecayOutcome&)> onDecay={},
         ForestDeadwoodClimateSampler climate={}) {
     validateForestDeadwoodDecaySettings(settings);
-    sim.addSystem(std::move(name),
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .writeResource<ForestDeadwoodResource>().hasOrderedEffects(),
         [settings,onDecay=std::move(onDecay),
          climate=std::move(climate)](Simulation& current){
             auto result=advanceForestDeadwoodEcs(
@@ -99,6 +101,7 @@ inline bool seedFallenForestDeadwoodEcs(
                            nutrientsPermille))
         return false;
     World staged=ecs;
+    staged.setAccessAudit(ecs.accessAudit());
     staged.setResource<ForestDeadwoodResource>(std::move(next));
     ecs=std::move(staged);
     return true;
@@ -187,6 +190,7 @@ inline size_t seedFallenForestDeadwoodEventsEcs(
     ++next.revision;
     const size_t newlySeeded=additions.size();
     World staged=ecs;
+    staged.setAccessAudit(ecs.accessAudit());
     staged.setResource<ForestDeadwoodResource>(std::move(next));
     ecs=std::move(staged);
     return newlySeeded;

@@ -1,4 +1,5 @@
 // Campaign trigger actions (objective, dialog, camera, endMission) and mission-to-mission carry. See Campaign.h.
+#include "engine/game/MapZone.h"
 #include "Campaign.h"
 #include "Internal.h"
 #include <algorithm>
@@ -30,7 +31,7 @@ void GameCore::campaignAction(Simulation& sim, const TrigAction& a, const std::v
         break;
     case TrigAction::Camera: {
         Vec3 p = a.hasAt ? a.at : at;
-        if (a.area >= 0) { const TrigArea& ar = triggers_->areas[size_t(a.area)]; p = {ar.x + ar.w / 2, Real{}, ar.z + ar.h / 2}; }
+        if (a.area >= 0) { const TrigArea& ar = mapZone(sim.world(), size_t(a.area)).bounds; p = {ar.x + ar.w / 2, Real{}, ar.z + ar.h / 2}; }
         int64_t ms = (a.duration * 1000).floorInt();
         sim.emit({kEvCamera, who, kNullEntity, kNullEntity, std::min<int64_t>(ms, 0x7FFFFFFF) | (a.flag ? (int64_t(1) << 31) : 0), p});
         break;
@@ -51,7 +52,7 @@ void GameCore::campaignAction(Simulation& sim, const TrigAction& a, const std::v
 // ================================================================= carry between missions
 
 Json collectCarry(Simulation& sim, const Json& spec, uint8_t player) {
-    auto* mod = dynamic_cast<GameCore*>(&sim.module());
+    auto* mod = sim.module().getIf<GameCore>();
     Json out = Json::object();
     if (!mod) return out;
     const Rules& R = mod->rules();
@@ -103,7 +104,7 @@ void applyCarry(Json& map, const Json& carry, uint8_t player) {
 }
 
 void restoreCarry(Simulation& sim, const Json& carry, uint8_t player) {
-    auto* mod = dynamic_cast<GameCore*>(&sim.module());
+    auto* mod = sim.module().getIf<GameCore>();
     if (!mod) return;
     World& w = sim.world();
     for (auto& [id, v] : carry["resources"].members()) {   // on top of the mission's own starting stock
@@ -134,7 +135,7 @@ void restoreCarry(Simulation& sim, const Json& carry, uint8_t player) {
 
 MissionOutcome missionOutcome(Simulation& sim, const Json& mission, uint8_t player) {
     MissionOutcome o;
-    auto* mod = dynamic_cast<GameCore*>(&sim.module());
+    auto* mod = sim.module().getIf<GameCore>();
     if (!mod) return o;
     const MechState& m = mod->state(sim).mech;
     const int res = sim.result();

@@ -37,6 +37,7 @@
    "name": "simulation-core",
    "dirs": [
     "spatial",
+    "geometry",
     "sim",
     "physis",
     "markup",
@@ -53,7 +54,7 @@
     "physics",
     "mechanics",
     "bots",
-    "systems",
+    "toolkit",
     "actor",
     "vehicles",
     "gameplay",

@@ -1,0 +1,12 @@
+{
+  "title": "AIVERSE",
+  "upload_type": "software",
+  "description": "AIVERSE is a C++ game engine with deterministic fixed-point and float numeric modes, an ECS runtime, the PRISMA renderer and a plugin SDK. The GENESIS SDK (planet-conditioned life and exoplanet climate) builds against a pinned AIVERSE revision.",
+  "creators": [{"name": "Silaev, Alex"}],
+  "license": "MIT",
+  "keywords": ["game engine", "deterministic simulation", "entity component system", "procedural generation"],
+  "related_identifiers": [
+    {"identifier": "https://github.com/chromealex/aiverse-sdk-genesis", "relation": "isRequiredBy", "resource_type": "software"}
+  ],
+  "access_right": "open"
+}

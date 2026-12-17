@@ -78,6 +78,33 @@ int main(int argc, char** argv) {
         else scenePath = a;
     }
 
+    test("ECS lifecycle and atomic joint import", [] {
+        Scene s;
+        s.load(Json::parse(R"({"bodies":[{"id":"a"},{"id":"b"}]})"));
+        auto h = s.find("a");
+        auto e = s.entity(h);
+        require(s.ecs().has<Collider>(e) && s.setUserData(h, 42) &&
+                s.ecs().tryGetConst<SceneBody>(e)->user == 42, "entity metadata");
+        try {
+            s.load(Json::parse(R"({"bodies":[],"joints":[{"a":"a","b":"b"},{"a":"a","b":"missing"}]})"));
+        } catch (const JsonError&) {}
+        require(!s.ecs().countExisting<Joint>() && !b3Body_GetJointCount(s.native(h)), "joint rollback");
+        s.load(Json::parse(R"({"bodies":[],"joints":[{"a":"a","b":"b"}]})"));
+        require(s.ecs().countExisting<Joint>() == 1, "joint entity");
+        WorldAccessAudit audit;
+        s.setAccessAudit(&audit);
+        s.step();
+        s.setAccessAudit(nullptr);
+        const auto access = Scene::stepAccess();
+        require(!audit.structural && audit.components.empty() && !audit.resources.empty(), "scene writes");
+        for (auto id : audit.resources) require(access.mayWriteResource(id), "backend write");
+        for (auto id : audit.reads) require(access.mayRead(id), "scene read");
+        require(s.tick() == 1 && s.ecs().resourceConst<Box3DBackend>()->tick == 1, "solver clock");
+        require(s.destroy(h) && !s.ecs().alive(e) && !s.ecs().countExisting<Joint>(), "cascade");
+        s.load(Json::parse(R"({"bodies":[{"id":"a"}]})"));
+        require(!s.valid(h) && s.entity(s.find("a")) != e, "reloaded identity");
+    });
+
     test("handles: create, destroy, never reused while referenced", [] {
         Scene s({.maxBodies = 600});
         auto a = s.create(box({0, 1, 0}, {1, 1, 1}));
@@ -110,6 +137,13 @@ int main(int argc, char** argv) {
         require(s.create(mesh) == kNoBody, "dynamic mesh rejected");
         mesh.motion = Motion::Static;
         require(s.create(mesh) != kNoBody, "static mesh");
+        Scene single({.maxBodies = 1});
+        auto old = single.create(mesh);
+        require(single.destroy(old), "retire last slot");
+        mesh.indices = {0, 0, 0};
+        require(single.create(mesh) == kNoBody, "degenerate mesh rejected by solver");
+        auto fresh = single.create(box({0, 3, 0}, {1, 1, 1}));
+        require(single.valid(fresh) && !single.valid(old), "failed allocation preserves generation");
         mesh.indices = {0, 2, 7};
         require(s.create(mesh) == kNoBody, "bad mesh index rejected");
         auto u = s.create(box({0, 3, 0}, {1, 1, 1}));

@@ -41,7 +41,9 @@ inline bool sampleCrowdFootprints(World& world,std::uint32_t tick){
 }
 inline void installCrowdFootprints(Simulation& sim,
                                   std::string name="imprint.crowd_sampling"){
-    sim.addSystem(std::move(name),[](Simulation& s){
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<crowd::Agent>()
+        .write<imprint::Tracker>().stage("imprint.sample"), [](Simulation& s){
         (void)sampleCrowdFootprints(s.world(),s.tick());
     });
 }

@@ -19,10 +19,10 @@ void check(bool ok,const char* what) {
 struct Score { Real value{}; };
 
 // Deterministic module with RNG-driven drift and registered writers.
-class ToyModule final:public GameModule {
+class ToyModule final {
 public:
-    std::string name()const override{return "toy";}
-    void setup(Simulation& sim,const Json&,const Json&)override {
+    std::string name()const {return "toy";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         for(int i=0;i<3;++i) {
             const Entity e=sim.world().create();
             sim.world().add<Transform>(e,Transform{{Real::fromInt(i),{},{}},{},{}});
@@ -48,9 +48,9 @@ public:
                 return true;
             }});
     }
-    void applyCommand(Simulation&,const Command&)override {}
-    int result(Simulation&)override {return 0;}
-    void hashState(Simulation& sim,Hasher& h)override {
+    void applyCommand(Simulation&,const Command&) {}
+    int result(Simulation&) {return 0;}
+    void hashState(Simulation& sim,Hasher& h) {
         sim.world().each<Transform,Score>([&](Entity e,Transform& t,Score& sc) {
             h.u32(e.index);h.u32(e.gen);h.v3(t.pos);h.fx(sc.value);
         });

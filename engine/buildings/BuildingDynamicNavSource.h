@@ -14,7 +14,7 @@
 
 namespace aiverse::building {
 
-class BuildingDynamicNavSource final : public nav::Source {
+class BuildingDynamicNavSource final {
 public:
     // The static source must outlive this view, and may not be rebuilt
     // while a nav::Mesh is refreshing against it.
@@ -66,7 +66,7 @@ public:
         return true;
     }
 
-    void spans(int32_t x,int32_t z,std::vector<nav::Span>& out)const override{
+    void spans(int32_t x,int32_t z,std::vector<nav::Span>& out)const{
         std::vector<nav::Span> original;
         base_.spans(x,z,original);
         for(const auto& span:original)
@@ -78,7 +78,7 @@ public:
     // them back to their original source index before delegating a link.
     // Otherwise removing one lower floor would connect the wrong upper floor.
     bool link(int32_t x0,int32_t z0,uint32_t i,
-              int32_t x1,int32_t z1,uint32_t j)const override{
+              int32_t x1,int32_t z1,uint32_t j)const{
         const auto a=filteredIndex(x0,z0,i);
         const auto b=filteredIndex(x1,z1,j);
         if(!a||!b)return false;

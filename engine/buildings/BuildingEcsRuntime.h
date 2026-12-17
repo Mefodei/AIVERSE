@@ -125,19 +125,19 @@ public:
         Simulation& sim,BuildingDualLeafGameSession& session,
         BuildingDualLeafOwner& physics,world::SpatialWorld& spatial,
         BuildingGraphChangeRouter& router,uint16_t stepPermille=100,
-        std::string* error=nullptr) {
+        std::string* error=nullptr, SystemAccess guardAccess = {}) {
         if(sim.tick()!=0){
             if(error)*error="Legacy building registration must precede first tick";
             return {};
         }
-        return attachManaged(sim,session,physics,spatial,router,stepPermille,error,true);
+        return attachManaged(sim,session,physics,spatial,router,stepPermille,error,true,std::move(guardAccess));
     }
     // The common world owner drives managed scenes in one stable-ID system.
     static std::shared_ptr<BuildingEcsRuntime> attachManaged(
         Simulation& sim,BuildingDualLeafGameSession& session,
         BuildingDualLeafOwner& physics,world::SpatialWorld& spatial,
         BuildingGraphChangeRouter& router,uint16_t stepPermille=100,
-        std::string* error=nullptr,bool installCallbacks=false){
+        std::string* error=nullptr,bool installCallbacks=false, SystemAccess guardAccess = {}){
         auto fail=[&](const char* why){
             if(error)*error=why;
             return std::shared_ptr<BuildingEcsRuntime>{};
@@ -166,7 +166,9 @@ public:
         // Never capture a bare pointer into the global system registry.
         // The owner can be destroyed independently; the callback no-ops.
         const std::weak_ptr<BuildingEcsRuntime> weak=runtime;
-        sim.addSystem("building.dual_leaves",[weak](Simulation& s){
+        sim.addSystem(SystemAccess::named("building.dual_leaves")
+            .writeResource<BuildingEcsSceneCollection, BuildingEcsWorldState>()
+            .include(guardAccess).hasOrderedEffects(),[weak](Simulation& s){
             if(auto active=weak.lock())active->advance(s);
         });
         sim.addStateRestoredHook([weak](Simulation&){

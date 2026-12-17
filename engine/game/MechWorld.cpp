@@ -1,6 +1,7 @@
 // agent-mech stage 2, world: gates (own side walks through, enemies are stopped and attack them), bridges
 // (walkable ground over water while they stand), hazards (fields / areas that hurt), cycles (day/night,
 // seasons: a player status per phase), ammo and docks (aircraft rearm), tunnel networks (nydus).
+#include "engine/game/MapZone.h"
 #include "Internal.h"
 #include <algorithm>
 
@@ -95,7 +96,7 @@ void GameCore::mechTickWorld(Simulation& sim) {
                 if (!(ut.layer & h.layers) || (h.tags && !(ut.tags & h.tags))) continue;
                 bool in = false;
                 if (h.field >= 0) in = g.fieldRes[ci] == h.field && g.fieldAmt[ci] > Real{};
-                else { int a = triggers_->findArea(h.area); in = a >= 0 && triggers_->areas[size_t(a)].contains(t.pos); }
+                else { int a = triggers_->findArea(h.area); in = a >= 0 && mapZone(w, size_t(a)).bounds.contains(t.pos); }
                 if (in) hits.push_back({e, &h});
             }
         });

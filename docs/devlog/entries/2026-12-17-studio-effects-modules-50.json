@@ -1,0 +1,44 @@
+{
+  "id": "2026-12-17-studio-effects-modules-50",
+  "date": "2026-12-17",
+  "system": "studio",
+  "status": "in-progress",
+  "branch": "codex/a05s-scenes-50",
+  "commit": "6fe475e321",
+  "author": "studio",
+  "title": "Семь групп настроек частиц в Effects",
+  "titleEn": "Seven particle modules in Effects",
+  "summary": "В панели Effects настраиваются шум, столкновения, триггеры, дочерние эмиттеры, анимация по кадрам, свет и шлейф. При внешней правке файла Studio сохраняет черновик.",
+  "summaryEn": "Tune noise, collisions, triggers, sub-emitters, flipbook animation, light and trails in Effects. Studio preserves the draft if another editor changes the file.",
+  "body": [
+    "Выберите эмиттер в Effects. Для шума можно задать частоту, силу и кривую преобразования. Для шлейфа можно настроить ширину по длине и число лент.",
+    "При сохранении Studio меняет только выбранные поля. Комментарии с двумя косыми чертами и завершающие запятые остаются в файле."
+  ],
+  "bodyEn": [
+    "Select an emitter in Effects to set noise strength, frequency and remapping. Adjust the ribbon count and width along a trail.",
+    "Saving changes only the selected fields. Line comments and trailing commas stay in the file."
+  ],
+  "verified": "В WKWebView на Mac и WebKitGTK на Linux проверены сохранение и повторное чтение семи групп, отклонение неверного числа лент и конфликт с внешней правкой. Снимки панели сделаны в Chrome.",
+  "verifiedEn": "Mac WKWebView and Linux WebKitGTK verified saving and reading all seven modules, rejection of an invalid ribbon count and an external edit conflict. Panel captures are from Chrome.",
+  "limits": "Инструмент редактора без веб-демо. Проверка Windows ещё впереди.",
+  "limitsEn": "Studio editor tool with no web demo. Windows verification is pending.",
+  "media": [
+    {
+      "src": "docs/evidence/studio-effects-modules-50-noise.png",
+      "caption": "Настройка шума и кривой преобразования.",
+      "captionEn": "Noise settings and remap curve."
+    },
+    {
+      "src": "docs/evidence/studio-effects-modules-50-trail.png",
+      "caption": "Ширина вдоль шлейфа.",
+      "captionEn": "Width along the trail."
+    }
+  ],
+  "links": [
+    {
+      "href": "docs/particles.md",
+      "title": "Параметры частиц",
+      "titleEn": "Particle parameters"
+    }
+  ]
+}

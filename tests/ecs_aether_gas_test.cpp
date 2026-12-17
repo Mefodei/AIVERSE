@@ -11,10 +11,10 @@
 using namespace aiverse;
 namespace ae=aiverse::aether;
 
-template<int N>struct GasHost final:GameModule{
+template<int N>struct GasHost final {
     Entity source=kNullEntity,target=kNullEntity,duct=kNullEntity,flux=kNullEntity;
-    std::string name()const override{return "gas-native";}
-    void setup(Simulation& sim,const Json&,const Json&)override{
+    std::string name()const{return "gas-native";}
+    void setup(Simulation& sim,const Json&,const Json&){
         ae::install(sim);
         auto& w=sim.world();
         source=w.create();
@@ -26,10 +26,10 @@ template<int N>struct GasHost final:GameModule{
         flux=w.create();
         w.add<ae::GasFlux>(flux,ae::GasFlux{source,10,0,0,true});
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation&,Hasher&){}
+    int result(Simulation&){return 0;}
+    bool serializeState(Simulation&,Archive& a){return a.ok();}
 };
 template<int N>std::unique_ptr<Simulation> make(bool cow=false){
     auto s=std::make_unique<Simulation>(SimConfig{81,20,0,true},
@@ -39,7 +39,7 @@ template<int N>std::unique_ptr<Simulation> make(bool cow=false){
     return s;
 }
 template<int N>ae::GasCell gas(const Simulation& sim,bool source){
-    const auto& host=static_cast<const GasHost<N>&>(sim.module());
+    const auto& host=sim.module().as<GasHost<N>>();
     const auto* cell=sim.world().tryGetConst<ae::GasCell>(
         source?host.source:host.target);
     AIVERSE_TEST_CHECK(cell!=nullptr);
@@ -162,8 +162,8 @@ int main(){
     AIVERSE_TEST_CHECK(!load->deserialize(saved.substr(0,saved.size()-3),&error));
     AIVERSE_TEST_CHECK(load->checksum()==a->checksum());
     SimSnapshot base;b->saveState(base);
-    auto& ah=static_cast<GasHost<1>&>(a->module());
-    auto& bh=static_cast<GasHost<2>&>(b->module());
+    auto& ah=a->module().as<GasHost<1>>();
+    auto& bh=b->module().as<GasHost<2>>();
     a->world().get<ae::GasDuct>(ah.duct).enabled=false;
     b->world().get<ae::GasDuct>(bh.duct).enabled=false;
     a->step();b->step();
@@ -178,7 +178,7 @@ int main(){
 
     // An invalid source must not partially apply fluxes or diffusion.
     auto invalid=make<3>();
-    auto& ih=static_cast<GasHost<3>&>(invalid->module());
+    auto& ih=invalid->module().as<GasHost<3>>();
     invalid->world().get<ae::GasFlux>(ih.flux).smoke=ae::kMaxDuctRate+1;
     const auto before=gas<3>(*invalid,true);
     AIVERSE_TEST_CHECK(!ae::advance(invalid->world(),19));
@@ -190,7 +190,7 @@ int main(){
 
     // Dead/recycled cell IDs never reconnect old ducts or sources.
     auto stale=make<4>();
-    auto& sh=static_cast<GasHost<4>&>(stale->module());
+    auto& sh=stale->module().as<GasHost<4>>();
     const Entity old=sh.target;
     stale->world().destroy(old);
     const Entity replacement=stale->world().create();

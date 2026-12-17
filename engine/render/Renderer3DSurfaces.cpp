@@ -21,7 +21,7 @@ bool Renderer3D::prepareAoMotionRows(const hybrid::HybridAoMotionRasterRequest& 
     auto& history=view->second;
     const bool consecutive=history.epoch==request.epoch&&history.revision==request.sceneRevision&&
         history.sequence!=UINT64_MAX&&request.sequence==history.sequence+1;
-    std::map<AoMotionKey,AoMotionRigidPose> current;
+    decltype(history.previous) current;
     auto affine=[](const mat4& a){
         for(float x:a.m)if(!std::isfinite(x))return false;
         if(std::abs(a.at(3,0))>1e-5f||std::abs(a.at(3,1))>1e-5f||std::abs(a.at(3,2))>1e-5f||std::abs(a.at(3,3)-1)>1e-5f)return false;
@@ -79,13 +79,13 @@ bool Renderer3D::prepareAoMotionRows(const hybrid::HybridAoMotionRasterRequest& 
             ++deformedCount;
         }
         const AoMotionKey key{it.motionPersistentId,it.motionNodeIndex,it.meshIndex,it.primitiveIndex};
-        if(current.count(key)){aoMotionRows_.clear();aoMotionPreviousPoses_.clear();history={};return false;} // ambiguous stable identity: reject view
+        if(current.find(key)){aoMotionRows_.clear();aoMotionPreviousPoses_.clear();history={};return false;} // ambiguous stable identity: reject view
         AoMotionRigidPose pose{it.model,it.mat,it.world,it.model->geometryRevision,it.model->materialRevision,it.firstIndex,it.indexCount,0,deformation};
         std::shared_ptr<const AoMotionDeformedPose> previousDeformation;
         hybrid::HybridAoRigidMotionRow row{};row.flags[1]=deformed?1u:0u;
         const auto old=history.previous.find(key);
-        if(consecutive&&old!=history.previous.end()){
-            const auto& b=old->second;
+        if(consecutive&&old){
+            const auto& b=*old;
             if(b.model==pose.model&&b.material==pose.material&&b.geometryRevision==pose.geometryRevision&&b.materialRevision==pose.materialRevision&&
                b.firstIndex==pose.firstIndex&&b.indexCount==pose.indexCount&&bool(b.deformation)==bool(pose.deformation)){
                 if(deformed){
@@ -110,7 +110,7 @@ bool Renderer3D::prepareAoMotionRows(const hybrid::HybridAoMotionRasterRequest& 
         }
         row.identity[0]=uint32_t(it.motionPersistentId);row.identity[1]=uint32_t(it.motionPersistentId>>32);
         row.identity[2]=pose.surfaceId;row.identity[3]=1; // unique serial never reused before renderer reset
-        current.emplace(key,pose);aoMotionRows_.push_back(row);aoMotionPreviousPoses_.push_back(std::move(previousDeformation));
+        current.insert(key,std::move(pose));aoMotionRows_.push_back(row);aoMotionPreviousPoses_.push_back(std::move(previousDeformation));
         it.opaqueAoMotionRow=uint32_t(aoMotionRows_.size());
     }
     history.epoch=request.epoch;history.revision=request.sceneRevision;history.sequence=request.sequence;history.previous=std::move(current);

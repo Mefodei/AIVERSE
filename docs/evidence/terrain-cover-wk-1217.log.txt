@@ -1,0 +1,14 @@
+Terrain operation and parser match 2a6189b520. Tests use current Studio files with that revision's headers and shared libraries.
+Reusing isolated StudioSession and WK probes built before recording. Compile and link recipe above.
+session sha256 f5d8b385a2f96020fcb9a3352b9dbd5f67e019cd02ca5b2834d8d2073a3ecf01
+webview sha256 2bdff57572652f7f4c528f86596ab31ea17ece5dab21e968078887e93b14ea20
+PASS studio session contract including terrain_ground_cover checks
+Bundled ToolPanel with current bridge and styles
+WK save
+WK history
+WK conflict
+WK clear
+WK done
+WKWebView inspector PASS
+PASS native disk readback after intervening edit, clear and undo
+PASS fresh WKWebView and StudioSession reopened the same project with both models, radius 21 and density 0.375, then repeated the edits

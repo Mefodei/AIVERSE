@@ -130,13 +130,13 @@ static void internedAndStatic() {
     AIVERSE_TEST_CHECK(st::validateStatic(w,*immutable));
 }
 
-class NativeModule final : public GameModule {
+class NativeModule final {
 public:
     explicit NativeModule(std::shared_ptr<const st::StaticTable<sample::ReadonlyConfig>> defs)
         : definitions(std::move(defs)) {}
-    std::string name() const override {return "native-shared-static-fixture";}
+    std::string name() const {return "native-shared-static-fixture";}
     std::shared_ptr<const st::StaticTable<sample::ReadonlyConfig>> definitions;
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    void setup(Simulation& sim,const Json&,const Json&) {
         st::registerSharedPersistence<sample::ActorConfig>(sim,"sample.actor",1);
         st::registerStaticPersistence<sample::ReadonlyConfig>(sim,"sample.static",1);
         World& w=sim.world();
@@ -148,10 +148,10 @@ public:
             AIVERSE_TEST_CHECK(st::setStatic(w,e,{uint32_t(i%2+1)},*definitions));
         }
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    bool serializeState(Simulation&,Archive&) override {return true;}
-    int result(Simulation&) override {return 0;}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    bool serializeState(Simulation&,Archive&) {return true;}
+    int result(Simulation&) {return 0;}
 };
 
 static std::unique_ptr<Simulation> simulation(

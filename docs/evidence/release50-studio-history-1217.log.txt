@@ -1,0 +1,40 @@
+Verified source base 4412f941cb7e3615a29ba7c3eb36533d44fe319f docs-only delta 33daf99f1fd7922dcfe713a236b8941eaa67b2fa
+StudioSessionTests.cpp SHA256 d0ae66d2a2dd35ae276cb0df57b70f7cd4e9adae95f2f55fe3901e4b8d1f3653
+StudioSession.cpp SHA256 8ae321636dd099f5d1c9603e75b7269db03bf5951741c069c198cfaa6552bb82
+StudioHumanCreator.cpp SHA256 eea1e2e1b4d1b1d165bfd9ce0d5cdf57e1fbf5912642bb3b52059766e1861539
+studio_session size_KiB 102768
+PASS studio_session
+studio_owner_history ms 13.4813 16.5652 13.0921 16.6448 16.7466 0.273 16.8492 16.7746 12.4033 16.8885 17.0409 16.8957 13.8446 16.9088 0.328666 0.210041 14.4838 0.253708 0.338208 16.8429 14.0734 16.936 14.1583
+studio_asset_history ms 13.8872 16.7982 16.7636 16.0084 16.6022 16.3227
+studio_agent_history_list ms 16.5969 15.059
+Linked studio_asset_catalog 196.043 ms
+Linked studio_asset_move_commit 1913.64 ms
+Linked studio_asset_delete 2023.13 ms
+Linked studio_asset_trash_restore 919.995 ms
+Indexed 4096 files in 32 folders
+Linked calls ms 13.4813 16.5652 13.0921 16.6448 16.7466 0.273 16.8492 16.7746 12.4033 16.8885 17.0409 16.8957 13.8446 16.9088 0.328666 0.210041 14.4838 0.253708 0.338208 16.8429 13.8872 16.7982 16.7636 16.0084 16.6022 16.5969 15.059 16.3227 14.0734 16.936 14.1583
+Native median ms 16.3227
+PASS studio_session --asset-history-scale
+StudioOwnerHistoryTests.cpp SHA256 311b626c1745d8d9a85c5fc31869aefea25bf368d75042f404605dc0095c0bd7
+studio_owner_history size_KiB 1300
+PASS studio_owner_history
+StudioAssetCatalogTests.cpp SHA256 303b2de4f42738dd2c04e06e86becb9c2de8579bab7ea382aeb5891e1bb4ab0e
+studio_asset_catalog size_KiB 1479
+PASS studio_asset_catalog
+StudioAssetTransferTests.cpp SHA256 8ad9f82fbc5c4e94d7e592dbbaf479e11ea533ae5c8158b0fee2c23ec27450e4
+studio_asset_transfers size_KiB 3656
+PASS studio_asset_transfers
+Verified source base 4412f941cb7e3615a29ba7c3eb36533d44fe319f docs-only delta 33daf99f1fd7922dcfe713a236b8941eaa67b2fa
+PASS studio-mcp
+PASS catalog
+PASS audit
+PASS site-check
+PASS typecheck
+PASS test-history
+test:history passed [10] total 10
+PASS test-web
+test:web passed [121, 105, 16, 10, 15, 139, 15, 60, 4, 25, 22, 3, 10] total 545
+PASS vite-build
+PASS studio-tools
+Studio tools skips 0
+Ran 77 tests

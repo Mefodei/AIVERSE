@@ -1,0 +1,22 @@
+native_system: v1 goal checksums, byte equality, bidirectional load and mismatched settings passed
+native_system: typed and mixed modules, direct and rules commands, v19 and Lua saves, validator, deep/COW rewind passed
+PASS real unit NativeModule, ECS v9/v10, COW, replay, rogue pool, corruption
+queries: simulation and view VM without a module pointer, equal archives passed
+scripts.flush: global and entity writes during gameplay pause passed
+players: const seat lookup, defeated player, invalid slots and recycled handles passed
+same-tick rollback: cached, dirty and rejected-load callbacks passed
+schedule: equal-tick FIFO, nested timer, area transitions, seatless, rollback and archive checks passed
+script_data: native/Lua key parity, recycled handles, tick visibility, access audit, deep/COW rollback and save continuation passed
+idle_rules 7 alternating pairs x 600 ticks including checksum, matching bidirectional saves, median us legacy=6318 typed=5824
+112 bindQ registrations without direct GameCore access
+PASS ecs_only_engine: 311 known debt hit(s) in 141 files, none new
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+0 error(s), 0 warning(s)
+0 error(s), 0 warning(s)
+0 error(s), 0 warning(s)
+0 error(s), 0 warning(s)
+0 error(s), 0 warning(s)
+299 entries, 0 errors

@@ -2,7 +2,7 @@
 // rules command "restart_upgrade" (HUD button, "native": "courtyard") replays it. Project C++ module
 // (docs/native-modules.md), ported from the former scripts/courtyard.lua (2026-12-05).
 #include "engine/game/GameCore.h"
-#include "engine/game/Native.h"
+#include "engine/game/NativeSystem.h"
 #include <algorithm>
 #include <memory>
 #include <stdexcept>
@@ -13,46 +13,56 @@ namespace {
 using namespace aiverse;
 using namespace aiverse::game;
 
-class CourtyardRules final : public NativeModule {
-public:
-    // tick: postMessage, then transformUnit / applyCommand on the guard house (startUpgrade)
-    CourtyardRules() { tickAccess_ = nativeOpsAccess(NativeOps::Match | NativeOps::Units | NativeOps::World); }
-    void setup(GameCore& game, Simulation&, NativeState& state, const Json& config) const override {
+struct CourtyardRules {
+    struct State {
+        int64_t delay = 0, house = 0, player = 1, started = 0, tower = 0, upgradeAt = -1;
+    };
+    static void fields(auto& v, auto emit) {
+        emit("delay", v.delay);
+        emit("house", v.house);
+        emit("player", v.player);
+        emit("started", v.started, 0, 1);
+        emit("tower", v.tower);
+        emit("upgradeAt", v.upgradeAt, -1, INT64_MAX);
+    }
+    static SystemAccess tickAccess() { return nativeOpsAccess(NativeOps::Match | NativeOps::Units | NativeOps::World); }
+    static SystemAccess commandAccess() { return nativeOpsAccess(NativeOps::Match | NativeOps::Units | NativeOps::World); }
+    static void setup(Simulation& sim, State& v, const Json& config) {
+        const auto& game = sim.module().as<const GameCore>();
         auto type = [&](const char* key, const char* def) {
             const int t = game.rules().findType(config.getStr(key, def));
             if (t < 0) throw std::runtime_error(std::string("native module 'courtyard': unknown type in '") + key + "'");
             return int64_t(t);
         };
-        state.values["player"] = config.getInt("player", 1);
-        state.values["house"] = type("house", "outpost");
-        state.values["tower"] = type("tower", "watchtower");
-        state.values["delay"] = q16(config.getFx("delaySeconds", Real::fromInt(2)));
-        state.values["started"] = 0;
-        state.values["upgradeAt"] = -1;   // tick of the scheduled first upgrade (-1: none)
+        v.player = config.getInt("player", 1);
+        v.house = type("house", "outpost");
+        v.tower = type("tower", "watchtower");
+        v.delay = q16(config.getFx("delaySeconds", Real::fromInt(2)));
+        v.started = 0;
+        v.upgradeAt = -1;   // tick of the scheduled first upgrade (-1: none)
     }
-    void tick(GameCore& game, Simulation& sim, NativeState& state) const override {
-        auto& v = state.values;
-        if (!v.at("started")) {   // first tick (the Lua on_start)
-            v["started"] = 1;
-            game.postMessage(sim, uint8_t(v.at("player")),
+    static void tick(Simulation& sim, State& v) {
+        auto& game = sim.module().as<GameCore>();
+        if (!v.started) {   // first tick (the Lua on_start)
+            v.started = 1;
+            game.postMessage(sim, uint8_t(v.player),
                 "Select the scout and right-click the ground to issue orders. The guard house upgrades in two seconds.");
-            const Real delay = fromQ16(v.at("delay"));
-            v["upgradeAt"] = int64_t(sim.tick()) + std::max<int64_t>(1, (delay * int64_t(sim.tickRate())).toInt());
+            const Real delay = fromQ16(v.delay);
+            v.upgradeAt = int64_t(sim.tick()) + std::max<int64_t>(1, (delay * int64_t(sim.tickRate())).toInt());
         }
-        if (v.at("upgradeAt") >= 0 && int64_t(sim.tick()) >= v.at("upgradeAt")) {
-            v["upgradeAt"] = -1;
-            startUpgrade(game, sim, state);
+        if (v.upgradeAt >= 0 && int64_t(sim.tick()) >= v.upgradeAt) {
+            v.upgradeAt = -1;
+            startUpgrade(game, sim, v);
         }
     }
-    bool scriptCommand(GameCore& game, Simulation& sim, NativeState& state, const ScriptCommandDef& def,
-                       const Command& cmd) const override {
-        const auto& v = state.values;
-        if (cmd.player != v.at("player") || def.id != "restart_upgrade") return false;
-        const auto houses = game.unitsOf(sim, cmd.player, int(v.at("house")));
-        const auto towers = game.unitsOf(sim, cmd.player, int(v.at("tower")));
+    static bool scriptCommand(Simulation& sim, State& v, const ScriptCommandDef& def, const Command& cmd) {
+        auto& game = sim.module().as<GameCore>();
+        if (cmd.player != v.player || def.id != "restart_upgrade") return false;
+        const auto houses = game.unitsOf(sim, cmd.player, int(v.house));
+        const auto towers = game.unitsOf(sim, cmd.player, int(v.tower));
         if (!houses.empty()) issue(game, sim, cmd.player, kCmdCancelTrain, houses[0], 0);   // stop the running upgrade
-        else if (!towers.empty()) game.transformUnit(sim, towers[0], uint16_t(v.at("house")));
-        startUpgrade(game, sim, state);
+        else if (!towers.empty()) game.transformUnit(sim, towers[0], uint16_t(v.house));
+        startUpgrade(game, sim, v);
         return true;
     }
 private:
@@ -61,13 +71,12 @@ private:
         c.tick = sim.tick(); c.player = player; c.type = type; c.units = {unit}; c.param = param;
         game.applyCommand(sim, c);
     }
-    static void startUpgrade(GameCore& game, Simulation& sim, const NativeState& state) {
-        const auto& v = state.values;
-        const auto player = uint8_t(v.at("player"));
-        const auto houses = game.unitsOf(sim, player, int(v.at("house")));
-        if (!houses.empty()) issue(game, sim, player, kCmdUpgrade, houses[0], v.at("tower"));
+    static void startUpgrade(GameCore& game, Simulation& sim, const State& v) {
+        const auto player = uint8_t(v.player);
+        const auto houses = game.unitsOf(sim, player, int(v.house));
+        if (!houses.empty()) issue(game, sim, player, kCmdUpgrade, houses[0], v.tower);
     }
 };
 } // namespace
 
-std::unique_ptr<aiverse::game::NativeModule> createCourtyardRules() { return std::make_unique<CourtyardRules>(); }
+std::unique_ptr<aiverse::game::NativeModule> createCourtyardRules() { return NativeSystem::ported<CourtyardRules>(); }

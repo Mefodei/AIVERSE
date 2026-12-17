@@ -1,0 +1,21 @@
+library_anatomy_damage rel
+4: anatomy_tests golden_hash=4687937066034402219
+4: anatomy_tests v2_golden_hash=993920601994720978
+4: anatomy_bench: bodies=256 ticks=100 median_ms_per_tick=0.220792 checksum=2310924867478234056
+4: anatomy_tests: ALL PASSED
+100% tests passed, 0 tests failed out of 1
+library_anatomy_damage san
+4: anatomy_tests golden_hash=4687937066034402219
+4: anatomy_tests v2_golden_hash=993920601994720978
+4: anatomy_bench: bodies=256 ticks=100 median_ms_per_tick=0.884875 checksum=2310924867478234056
+4: anatomy_tests: ALL PASSED
+100% tests passed, 0 tests failed out of 1
+Budget and benchmark identical to PR 565
+Interleaved release logs old [1.17696, 1.02908, 1.03, 1.02012, 1.03025, 1.02533] median 1.02954
+Interleaved release logs pr [0.281292, 0.291541, 0.271833, 0.267583, 0.267416, 0.565166] median 0.2765625
+Interleaved release logs new [0.22125, 0.224417, 0.219583, 0.219709, 0.218292, 0.242417] median 0.2204795
+Intel amd64 COFF object file, no line number inf
+Validated 166 catalog entries
+Validated 342 skills, 26 intents and isolated library mappings
+310 entries, 0 errors
+PR parity: 524288 profiles, 33614 accepted, identical errors

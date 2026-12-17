@@ -7,8 +7,8 @@
 
 <p align="center">
   <img alt="Release 4.2.0" src="https://img.shields.io/badge/release-4.2.0-2ea44f">
-  <img alt="339 agent skills" src="https://img.shields.io/badge/agent%20skills-339-d97757">
-  <img alt="161 libraries" src="https://img.shields.io/badge/libraries-161-6a3de8">
+  <img alt="341 agent skills" src="https://img.shields.io/badge/agent%20skills-341-d97757">
+  <img alt="166 libraries" src="https://img.shields.io/badge/libraries-166-6a3de8">
   <img alt="Deterministic" src="https://img.shields.io/badge/simulation-deterministic-111">
 </p>
 
@@ -19,7 +19,7 @@
 <h3 align="center">Un motor de juegos para cualquier género, donde un agente de IA construye el juego con datos, no con código</h3>
 
 <p align="center">
-  cualquier género · módulos completos de RTS y FPS · 161 bibliotecas de mecánicas · simulación determinista · ~190 herramientas MCP · 6 plataformas
+  cualquier género · módulos completos de RTS y FPS · 166 bibliotecas de mecánicas · simulación determinista · ~190 herramientas MCP · 6 plataformas
 </p>
 
 <p align="center">
@@ -97,12 +97,12 @@ AIVERSE ofrece las mecánicas en sí y hace que un agente pueda trabajar en el j
 
 | Problema | Cómo lo resuelve AIVERSE |
 |---|---|
-| **Los motores generalistas no traen jugabilidad.** Unity, Unreal y Godot ofrecen renderizado y física; la búsqueda de rutas para multitudes, el combate con combos y paradas, la IA enemiga, el orden de turnos, las reglas de cartas, la economía: cada estudio pasa meses escribiéndolos. | Las mecánicas son las piezas del motor: módulos completos de RTS y FPS más 161 bibliotecas deterministas para otros géneros. Se configuran con datos y, cuando no basta, se amplían con módulos C++ propios del proyecto; Lua es para la lógica de la interfaz. |
+| **Los motores generalistas no traen jugabilidad.** Unity, Unreal y Godot ofrecen renderizado y física; la búsqueda de rutas para multitudes, el combate con combos y paradas, la IA enemiga, el orden de turnos, las reglas de cartas, la economía: cada estudio pasa meses escribiéndolos. | Las mecánicas son las piezas del motor: módulos completos de RTS y FPS más 166 bibliotecas deterministas para otros géneros. Se configuran con datos y, cuando no basta, se amplían con módulos C++ propios del proyecto; Lua es para la lógica de la interfaz. |
 | **Los motores clásicos son incómodos para agentes de IA.** Escenas binarias, todo a través de una GUI, sin respuesta rápida: el agente trabaja a ciegas. | Un proyecto son archivos de texto legibles. ~190 herramientas MCP cubren mapas, reglas, terreno, UI, efectos, iluminación y builds. El agente verifica su propio trabajo: partidas entre bots, escenarios con comprobaciones de éxito/fallo, matrices de equilibrio, un linter de reglas con sugerencias «did you mean…», capturas de pantalla. |
 | **El multijugador implica desincronizaciones sin fin.** Basta un `float` para que una partida entre un iPhone y un Android se desvíe. | La simulación es idéntica bit a bit en todas partes: punto fijo en lugar de flotantes, generador aleatorio propio, sumas de verificación. La CI compara partidas en Linux x64/ARM64, Windows y macOS en cada push. Por la red solo viajan comandos; hay lockstep con rollback y un servidor con emparejamiento y veredictos basados en repeticiones. |
 | **Las GPU móviles son débiles, pero el juego debe verse bien.** | Cada función costosa —sombras, partículas, terreno, posprocesado— tiene niveles de calidad y se adapta a la GPU, desde viejas Mali y Adreno hasta Apple Silicon. |
 | **Publicar en todas las plataformas es un proyecto en sí mismo.** Firmas, iconos, SDK de tiendas y anuncios. | `aiversebuild` genera con un solo comando un .app, un proyecto de Xcode, Gradle/APK, web y .exe. Los iconos y pantallas de carga se generan solos. Plugins para App Store, Google Play, RuStore, Yandex Games, Steam, AdMob, AppLovin y más; cada build incluye solo los que el juego elige. |
-| **Cada juego nuevo empieza de cero.** | Más de 30 plantillas jugables, kits de género con listas de aceptación y 339 habilidades para agentes. Un juego nuevo parte de uno que ya funciona. |
+| **Cada juego nuevo empieza de cero.** | Más de 30 plantillas jugables, kits de género con listas de aceptación y 341 habilidades para agentes. Un juego nuevo parte de uno que ya funciona. |
 | **La meta y el LiveOps se reescriben en cada proyecto.** | `aiverse::meta`: tienda, monedas, misiones, pases, recompensas diarias, energía, clanes, torneos, cofres con garantía, todo configurado en JSON. |
 
 ---
@@ -117,7 +117,7 @@ y tiene una configuración validable.
 |---|---|
 | **RTS, tower defense, juegos de conquista** | Módulo `rts` completo: unidades y edificios definidos por datos, A\* / HPA\* / flow fields para ejércitos de miles de unidades en mapas de hasta 2048², economía, construcción, niebla de guerra, IA, terreno y planetas, 26 plantillas |
 | **FPS y TPS** | Módulo `fps` completo: cliente y servidor autoritativo, grandes mundos por streaming con hasta 100 jugadores, bots, 4 plantillas; `weapon-policies` (retroceso, balística, penetración), `match-rules` (rondas, escolta, bomba, extracción) |
-| **Acción, lucha, soulslike** | `combat-actions`, `melee-combat`: hitboxes y hurtboxes, combos y ventanas de cancelación, invulnerabilidad al esquivar, parada, aguante, fijación de objetivo; `action-bots` para los rivales |
+| **Acción, lucha, soulslike** | `combat-actions`, `melee-combat`, `anatomy-damage`: hitboxes y hurtboxes, combos y ventanas de cancelación, invulnerabilidad al esquivar, parada, aguante, fijación de objetivo; `action-bots` para los rivales |
 | **Plataformas, metroidvania** | `character-locomotion`: coyote time, búfer de salto, salientes, escaleras, nado, escalada, encaramarse; `zone-graph`: puertas de habilidad, puntos de control y prueba de que no hay bloqueos sin salida |
 | **Sigilo, immersive sim** | `stealth-senses`: conos de visión, oído, sospecha y alertas, búsquedas, disfraces; `physical-interactions`: cargar, lanzar, cuerdas, puertas, plataformas, objetos destructibles |
 | **Juegos narrativos, novelas visuales** | `narrative-graphs`: diálogos con condiciones, relaciones, consecuencias, historial y avance automático de VN; `cinematic-gameplay`: líneas de tiempo, QTE, cámara lenta |
@@ -221,7 +221,7 @@ Las plantillas son paquetes del [catálogo](https://chromealex.github.io/AIVERSE
 **Jugabilidad**
 - Simulación ECS en punto fijo, repeticiones, instantáneas para rollback
 - Módulos de género: RTS (economía, construcción, ejércitos, IA) y FPS (servidor autoritativo, mundos grandes)
-- 161 bibliotecas: movimiento, combate, armas, sentidos, diálogos, turnos, cartas, puzles, partidas, ritmo, producción
+- 166 bibliotecas: movimiento, combate, armas, sentidos, diálogos, turnos, cartas, puzles, partidas, ritmo, producción
 - Búsqueda de rutas: A\*, HPA\*, flow fields, navmesh, ORCA/RVO2
 - Terreno con pendientes y línea de visión, mapas de hasta 2048², planetas esféricos
 - Disparadores, Lua 5.4, módulos nativos en C++
@@ -247,7 +247,7 @@ Las plantillas son paquetes del [catálogo](https://chromealex.github.io/AIVERSE
 - `aiversemcp`: servidor MCP para agentes — configuración PHYSIS de mapas, validación y Undo/Redo
 - [PULSE](docs/pulse.md) — Detectar fotogramas lentos por ubicación, dirección de la cámara y eventos
 - Asistente **Crear un juego**
-- 339 habilidades para agentes y kits de género con listas de aceptación
+- 341 habilidades para agentes y kits de género con listas de aceptación
 - Importadores de recursos de juegos clásicos desde tu propia copia
 
 </td>
@@ -269,20 +269,20 @@ Las plantillas son paquetes del [catálogo](https://chromealex.github.io/AIVERSE
 
 ## 🚀 Inicio rápido
 
-**1. Compila el motor** (macOS; requiere Xcode y CMake):
+**1. Compila el motor** (macOS; requiere Xcode, Python 3 y CMake):
 
 ```bash
-./studio_mac.command                    # AIVERSE Studio, el editor (requiere Xcode, CMake, Node.js)
+./studio_mac.command                    # AIVERSE Studio, el editor (requiere Xcode, CMake, Python 3, Node.js)
 ./studio_mac.command ~/.aiverse/packages/templates/mushrooms   # ...con otro proyecto
 ```
 
 Windows: `studio_windows.cmd [project]` compila y abre `AiverseStudio.exe` (requiere Visual Studio 2022,
-CMake, Node.js; funciona con WebView2 Runtime y Vulkan).
+CMake, Python 3, Node.js; funciona con WebView2 Runtime y Vulkan).
 
 `studio_mac.command` compila la interfaz web y el Studio nativo y lo abre. Solo el motor:
 `cmake -S . -B build/mac -DCMAKE_BUILD_TYPE=Release && cmake --build build/mac -j 8`.
 
-En Linux, HTML5 Studio usa WebKitGTK 4.1 (2.40 o posterior), SQLite, X11 y Vulkan. Con sus paquetes de desarrollo, Node.js, CMake y Ninja instalados, compila la interfaz web antes de configurar Studio.
+En Linux, HTML5 Studio usa WebKitGTK 4.1 (2.40 o posterior), SQLite, X11 y Vulkan. Con sus paquetes de desarrollo, Node.js, Python 3, CMake y Ninja instalados, compila la interfaz web antes de configurar Studio.
 
 ```bash
 (cd apps/studio-web && npm install && npm run build)

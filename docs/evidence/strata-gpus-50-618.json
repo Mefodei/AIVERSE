@@ -1,0 +1,11 @@
+{
+  "sha": "e73b49d6a9ac423d0f53edbb76fdb22f6c6f6511",
+  "argv": [
+    "bash",
+    "-ec",
+    "echo \"Metal\"; \"$BENCH_DIR/aiverse_strata_spatial_benchmark\"; echo \"Vulkan\"; \"$ADB\" shell -n \"$PROBE\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/strata-gpus-50-618.log.txt",
+  "sha256": "3c7ee415c0135341cf7a08f0a68751eb4ab33065ec4d2eeb893c1243b7c94306"
+}

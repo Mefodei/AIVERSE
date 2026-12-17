@@ -1,0 +1,15 @@
+ 1/13 Test  #44: ecs_derived .......................   Passed    1.11 sec
+ 2/13 Test  #45: map_waves .........................   Passed    1.40 sec
+ 3/13 Test  #46: map_regions .......................   Passed    1.07 sec
+ 4/13 Test  #48: native_system .....................   Passed    2.24 sec
+ 5/13 Test #116: animation_ragdoll_asset ...........   Passed    0.56 sec
+ 6/13 Test #141: view_ground_cover .................   Passed    0.24 sec
+ 7/13 Test #218: aiverse_net_tests .................   Passed  273.56 sec
+ 8/13 Test #252: aiverse_ui_viewport_tests .........   Passed    1.90 sec
+ 9/13 Test #387: building_lift_collision_fixture ...   Passed    0.92 sec
+10/13 Test #389: building_lift_authored_ecs ........   Passed    0.35 sec
+11/13 Test #431: physics_scene .....................   Passed    0.85 sec
+12/13 Test #779: simd_nav_step_mask ................   Passed    1.70 sec
+13/13 Test #943: cloth_runtime .....................   Passed   33.14 sec
+100% tests passed, 0 tests failed out of 13
+Total Test time (real) = 321.02 sec

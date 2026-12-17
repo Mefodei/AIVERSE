@@ -155,11 +155,11 @@ static void kernels() {
 }
 
 // A tower: base (anchored, mass 10) - mid (10) - top (10); bonds hold 15. Mid's bond carries 20 and breaks.
-struct TowerHost final : GameModule {
+struct TowerHost final {
     Entity base = kNullEntity, mid = kNullEntity, top = kNullEntity, far = kNullEntity;
     std::int64_t strength = 15;
-    std::string name() const override { return "destruction-tower-host"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "destruction-tower-host"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         ds::install(sim);
         auto& w = sim.world();
         const Entity t = ds::createDestructible(w);
@@ -170,10 +170,10 @@ struct TowerHost final : GameModule {
         ds::addBond(w, base, mid, strength);
         ds::addBond(w, mid, top, strength);
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& ar) override { return ar.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& ar) { return ar.ok(); }
 };
 static std::unique_ptr<Simulation> tower(std::int64_t strength) {
     auto host = std::make_unique<TowerHost>();
@@ -185,7 +185,7 @@ static std::unique_ptr<Simulation> tower(std::int64_t strength) {
 
 static void ticks() {
     auto weak = tower(15);
-    auto& h = static_cast<TowerHost&>(weak->module());
+    auto& h = weak->module().as<TowerHost>();
     weak->step();
     auto& w = weak->world();
     AIVERSE_TEST_CHECK(w.tryGetConst<fr::Member>(h.mid)->detached && w.tryGetConst<fr::Member>(h.top)->detached);
@@ -193,7 +193,7 @@ static void ticks() {
     AIVERSE_TEST_CHECK(ds::dirtyRegion(w).has_value());
 
     auto strong = tower(25);  // carries 20: holds
-    auto& s = static_cast<TowerHost&>(strong->module());
+    auto& s = strong->module().as<TowerHost>();
     strong->step();
     auto& sw = strong->world();
     AIVERSE_TEST_CHECK(!sw.tryGetConst<fr::Member>(s.mid)->detached && !sw.tryGetConst<fr::Member>(s.top)->detached);
@@ -201,13 +201,13 @@ static void ticks() {
     auto off = tower(15);
     off->world().get<ds::Settings>(ds::root(off->world())).loadPaths = false;
     off->step();
-    AIVERSE_TEST_CHECK(!off->world().tryGetConst<fr::Member>(static_cast<TowerHost&>(off->module()).mid)->detached);
+    AIVERSE_TEST_CHECK(!off->world().tryGetConst<fr::Member>(off->module().as<TowerHost>().mid)->detached);
 
     // Gravity (sharedLoad): the same tower hung from its top. The tree model lets the anchored top carry the two
     // chunks under it (20 < 25); with supports only from below they hang on nothing and their bonds tear.
     for (const bool shared : {false, true}) {
         auto hung = tower(25);
-        auto& hh = static_cast<TowerHost&>(hung->module());
+        auto& hh = hung->module().as<TowerHost>();
         auto& hw = hung->world();
         hw.get<fr::Member>(hh.base).anchored = false;
         hw.get<ds::Chunk>(hh.base).anchored = false;
@@ -246,12 +246,12 @@ static void ticks() {
 // A bay: three columns on a footing carry two slab cells; an upper column stands on both cells over the middle one.
 // Losing the middle column leaves each cell held at its far edge only. With bending the joints tear and the bay
 // (both cells and the upper column) comes down while the outer columns stand; with shares alone the cells hang on.
-struct BayHost final : GameModule {
+struct BayHost final {
     Entity footing = kNullEntity, left = kNullEntity, middle = kNullEntity, right = kNullEntity, s1 = kNullEntity,
            s2 = kNullEntity, upper = kNullEntity;
     bool bending = true;
-    std::string name() const override { return "destruction-bay-host"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "destruction-bay-host"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         ds::install(sim);
         auto& w = sim.world();
         const Entity t = ds::createDestructible(w);
@@ -270,10 +270,10 @@ struct BayHost final : GameModule {
         st.sharedLoad = true;
         st.bendingLoad = bending;
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& ar) override { return ar.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& ar) { return ar.ok(); }
 };
 static void bay() {
     for (const bool bending : {true, false}) {
@@ -281,7 +281,7 @@ static void bay() {
         host->bending = bending;
         auto sim = std::make_unique<Simulation>(SimConfig{1, 20, 0, true}, std::move(host));
         sim->setup(Json::object(), Json::object());
-        auto& h = static_cast<BayHost&>(sim->module());
+        auto& h = sim->module().as<BayHost>();
         auto& w = sim->world();
         for (int t = 0; t < 3; ++t) sim->step();
         auto down = [&](Entity e) { return w.tryGetConst<fr::Member>(e)->detached; };

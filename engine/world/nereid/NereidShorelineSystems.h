@@ -46,7 +46,9 @@ inline void addNereidBankErosionSystem(Simulation& sim,std::string name,
                                       uint32_t fixedDeltaMs=16u) {
     if(fixedDeltaMs==0 || fixedDeltaMs>1000)
         throw std::invalid_argument("NEREID bank erosion fixed timestep");
-    sim.addSystem(std::move(name),[fixedDeltaMs](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<WaterBankSurfaceCoverComponent, WaterContactComponent>()
+        .write<WaterBankSoilComponent, WaterBankErosionOutputComponent>(),[fixedDeltaMs](Simulation& current) {
         World& world=current.world();
         // pool<T> detaches shared ECS COW pool ownership. The older
         // prepareExistingWrite<T>() only prepares pages and is insufficient
@@ -57,6 +59,7 @@ inline void addNereidBankErosionSystem(Simulation& sim,std::string name,
         for(size_t i=0;i<output->size();++i) {
             const Entity entity=output->entityAt(i);
             if(!read.alive(entity))continue;
+            world.notifyComponentChange<WaterBankErosionOutputComponent>(entity);
             auto& out=output->dataAt(i);
             out={};
             out.sampledTick=current.tick();
@@ -77,6 +80,7 @@ inline void addNereidBankErosionSystem(Simulation& sim,std::string name,
                 forcing.surfaceShieldPermille=cover->shieldPermille;
             const auto result=erodeShore(
                 soil->soil,forcing,fixedDeltaMs,soil->settings);
+            world.notifyComponentChange<WaterBankSoilComponent>(entity);
             soil->soil=result.cell;
             out.beforeGroundCm=original;
             out.afterGroundCm=result.cell.groundCm;

@@ -3,6 +3,7 @@
 // Hot loops stay here as aggregate queries; Lua decides the rules. Everything mirrors the former
 // C++ code exactly (same iteration order, same Fixed operations, same RNG calls), so matches are
 // bit-identical to the C++ implementation. Available to game scripts too (advanced, unstable API).
+#include "engine/game/MapZone.h"
 #include "ScriptInternal.h"
 #include <algorithm>
 #include "Internal.h"
@@ -185,12 +186,13 @@ int rOwner(lua_State* L, Vm& vm) {
 }
 
 // ---------------------------------------------------------------- waves
-// Static wave definitions of the map (GameState::waves): {player, tick, every, repeats, growth, spread, x, z, spawn = {{type, count}}}
+// Static wave definitions from MapWave entities: {player, tick, every, repeats, growth, spread, x, z, spawn = {{type, count}}}
 int rWaves(lua_State* L, Vm& vm) {
-    auto& waves = vm.module->state(*vm.sim).waves;
+    const auto& state = vm.module->state(*vm.sim);
+    const auto& waves = state.waves;
     lua_createtable(L, int(waves.size()), 0);
     for (size_t i = 0; i < waves.size(); ++i) {
-        const WaveDef& wd = waves[i];
+        const WaveDef& wd = mapWave(vm.sim->world(), state, i);
         lua_createtable(L, 0, 9);
         lua_pushinteger(L, wd.player); lua_setfield(L, -2, "player");
         lua_pushinteger(L, wd.tick); lua_setfield(L, -2, "tick");
@@ -214,11 +216,13 @@ int rWaves(lua_State* L, Vm& vm) {
     return 1;
 }
 int rWaveDone(lua_State* L, Vm& vm) {
-    auto& waves = vm.module->state(*vm.sim).waves;
+    const auto& state = vm.module->state(*vm.sim);
+    const auto& waves = state.waves;
     const int64_t i = intArg(L, 1) - 1;
     if (i < 0 || size_t(i) >= waves.size()) return 0;
-    if (!lua_isnoneornil(L, 2)) waves[size_t(i)].done = int(intArg(L, 2));
-    lua_pushinteger(L, waves[size_t(i)].done);
+    World& w = vm.sim->world();
+    if (!lua_isnoneornil(L, 2)) w.get<MapWave>(waves[size_t(i)]).definition.done = int(intArg(L, 2));
+    lua_pushinteger(L, mapWave(w, state, size_t(i)).done);
     return 1;
 }
 // Lane waves: every structure with a wave spawner (not building / unpowered, owner alive) in ECS order:
@@ -384,7 +388,7 @@ int rTriggerAreas(lua_State* L, Vm& vm) {
     const TriggerSet& ts = vm.module->triggers();
     lua_createtable(L, int(ts.areas.size()), 0);
     for (size_t i = 0; i < ts.areas.size(); ++i) {
-        const TrigArea& a = ts.areas[i];
+        const TrigArea& a = mapZone(vm.sim->world(), i).bounds;
         lua_createtable(L, 0, 4);
         pushFx(L, a.x); lua_setfield(L, -2, "x");
         pushFx(L, a.z); lua_setfield(L, -2, "z");
@@ -406,45 +410,34 @@ int rTypeFlags(lua_State* L, Vm& vm) {
     lua_setfield(L, -2, "structure");
     return 1;
 }
-// First call of a match: the runtime arrays of TriggerState sized for the defs.
+// Trigger handlers keep definition order across scheduler calls and restores.
 int rTrigInit(lua_State*, Vm& vm) {
-    TriggerState& ts = vm.module->state(*vm.sim).trig;
-    const auto& defs = vm.module->triggers().defs;
-    const size_t nd = defs.size(), slots = 256;
-    if (ts.enabled.size() != nd) {
-        ts.enabled.resize(nd);
-        for (size_t i = 0; i < nd; ++i) ts.enabled[i] = defs[i].enabled;
-        ts.fired.assign(nd, std::vector<uint8_t>(slots, 0));
-        ts.inside.assign(nd, {});
-        ts.edge.assign(nd, std::vector<uint8_t>(slots, 0));
-    }
+    initTriggerHandlers(vm.module->state(*vm.sim).trig, vm.module->triggers().defs);
     return 0;
 }
-// get/set of TriggerState flags: rts.trig_flag("enabled"|"fired"|"edge", def [, player] [, value])
+TriggerRuntime* triggerHandler(lua_State* L, Vm& vm) {
+    auto& pool = vm.module->state(*vm.sim).trig.handlers;
+    const auto def = intArg(L, 1);
+    return def > 0 && uint64_t(def) <= pool.size() ? &pool.dataAt(size_t(def - 1)) : nullptr;
+}
 int rTrigEnabled(lua_State* L, Vm& vm) {
-    auto& v = vm.module->state(*vm.sim).trig.enabled;
-    const size_t di = size_t(intArg(L, 1) - 1);
-    if (di >= v.size()) { lua_pushboolean(L, 0); return 1; }
-    if (!lua_isnone(L, 2)) v[di] = lua_toboolean(L, 2);
-    lua_pushboolean(L, v[di]);
+    auto* row = triggerHandler(L, vm);
+    if (row && !lua_isnone(L, 2)) row->enabled = lua_toboolean(L, 2);
+    lua_pushboolean(L, row && row->enabled);
     return 1;
 }
-int rTrigFired(lua_State* L, Vm& vm) {
-    auto& v = vm.module->state(*vm.sim).trig.fired;
-    const size_t di = size_t(intArg(L, 1) - 1), p = size_t(intArg(L, 2));
-    if (di >= v.size() || p >= v[di].size()) { lua_pushboolean(L, 0); return 1; }
-    if (!lua_isnone(L, 3)) v[di][p] = lua_toboolean(L, 3);
-    lua_pushboolean(L, v[di][p]);
+template<auto Member>
+int triggerPlayerFlag(lua_State* L, Vm& vm) {
+    auto* row = triggerHandler(L, vm);
+    const auto p = uint64_t(intArg(L, 2));
+    if (!row || p >= TriggerRuntime::slots) { lua_pushboolean(L, 0); return 1; }
+    auto& flags = row->*Member;
+    if (!lua_isnone(L, 3)) flags[size_t(p)] = lua_toboolean(L, 3);
+    lua_pushboolean(L, flags[size_t(p)]);
     return 1;
 }
-int rTrigEdge(lua_State* L, Vm& vm) {
-    auto& v = vm.module->state(*vm.sim).trig.edge;
-    const size_t di = size_t(intArg(L, 1) - 1), p = size_t(intArg(L, 2));
-    if (di >= v.size() || p >= v[di].size()) { lua_pushboolean(L, 0); return 1; }
-    if (!lua_isnone(L, 3)) v[di][p] = lua_toboolean(L, 3);
-    lua_pushboolean(L, v[di][p]);
-    return 1;
-}
+int rTrigFired(lua_State* L, Vm& vm) { return triggerPlayerFlag<&TriggerRuntime::fired>(L, vm); }
+int rTrigEdge(lua_State* L, Vm& vm) { return triggerPlayerFlag<&TriggerRuntime::edge>(L, vm); }
 int rTrigStarted(lua_State* L, Vm& vm) {
     auto& ts = vm.module->state(*vm.sim).trig;
     if (!lua_isnone(L, 1)) ts.started = lua_toboolean(L, 1);
@@ -493,9 +486,10 @@ int rTrigCount(lua_State* L, Vm& vm) {
     const auto& c = m.triggers().defs[size_t(intArg(L, 1) - 1)].conditions[size_t(intArg(L, 2) - 1)];
     const uint8_t player = uint8_t(intArg(L, 3));
     int n = 0;
+    const auto* area = c.area >= 0 ? &mapZone(w, size_t(c.area)).bounds : nullptr;
     w.each<Unit, Owner, Transform>([&](Entity, Unit& u, Owner& o, Transform& t) {
         if (u.hp <= Real{} || !c.filter.matches(R, u.type) || !playerMatches(sim, m, c.player, o.player, player)) return;
-        if (c.area >= 0 && !m.triggers().areas[size_t(c.area)].contains(t.pos)) return;
+        if (area && !area->contains(t.pos)) return;
         ++n;
     });
     lua_pushinteger(L, n);
@@ -511,10 +505,11 @@ int rTrigTargets(lua_State* L, Vm& vm) {
     if (a.triggeringUnit) { if (w.alive(unit) && w.has<Unit>(unit)) out.push_back(unit); }
     else {
         std::vector<uint8_t> players = resolvePlayers(sim, m, a.player, player);
+        const auto* area = a.area >= 0 ? &mapZone(w, size_t(a.area)).bounds : nullptr;
         w.each<Unit, Owner, Transform>([&](Entity e, Unit& u, Owner& o, Transform& t) {
             if (u.hp <= Real{} || !a.filter.matches(R, u.type)) return;
             if (std::find(players.begin(), players.end(), o.player) == players.end()) return;
-            if (a.area >= 0 && !m.triggers().areas[size_t(a.area)].contains(t.pos)) return;
+            if (area && !area->contains(t.pos)) return;
             out.push_back(e);
         });
     }
@@ -527,8 +522,9 @@ int rTrigOwnerTargets(lua_State* L, Vm& vm) {
     CTX;
     const auto& a = m.triggers().defs[size_t(intArg(L, 1) - 1)].actions[size_t(intArg(L, 2) - 1)];
     std::vector<Entity> out;
+    const auto* area = a.area >= 0 ? &mapZone(w, size_t(a.area)).bounds : nullptr;
     w.each<Unit, Owner, Transform>([&](Entity e, Unit& u, Owner&, Transform& t) {
-        if (a.filter.matches(R, u.type) && (a.area < 0 || m.triggers().areas[size_t(a.area)].contains(t.pos))) out.push_back(e);
+        if (a.filter.matches(R, u.type) && (!area || area->contains(t.pos))) out.push_back(e);
     });
     lua_createtable(L, int(out.size()), 0);
     for (size_t i = 0; i < out.size(); ++i) { pushEntity(L, out[i]); lua_rawseti(L, -2, lua_Integer(i + 1)); }
@@ -538,9 +534,14 @@ int rTrigOwnerTargets(lua_State* L, Vm& vm) {
 // (enter: {e, owner at scan time}, leave: {e} of units that left and still exist)
 int rTrigAreaUpdate(lua_State* L, Vm& vm) {
     CTX;
-    const size_t di = size_t(intArg(L, 1) - 1);
+    const auto def = intArg(L, 1);
+    if (def <= 0 || uint64_t(def) > gs.trig.handlers.size() || uint64_t(def) > m.triggers().defs.size()) {
+        lua_newtable(L);
+        return 1;
+    }
+    const size_t di = size_t(def - 1);
     const TriggerDef& d = m.triggers().defs[di];
-    const TrigArea& ar = m.triggers().areas[size_t(d.area)];
+    const TrigArea& ar = mapZone(w, size_t(d.area)).bounds;
     std::vector<uint64_t> now;
     std::vector<std::pair<Entity, uint8_t>> entered;
     w.each<Unit, Owner, Transform>([&](Entity e, Unit& u, Owner& o, Transform& t) {
@@ -550,7 +551,7 @@ int rTrigAreaUpdate(lua_State* L, Vm& vm) {
         entered.push_back({e, o.player});
     });
     std::sort(now.begin(), now.end());
-    auto& prev = gs.trig.inside[di];
+    auto& prev = gs.trig.handlers.dataAt(di).inside;
     lua_newtable(L);
     int n = 0;
     if (d.event == TrigEvent::EnterArea) {
@@ -582,16 +583,18 @@ int rTrigCampaign(lua_State* L, Vm& vm) {
     return 0;
 }
 int rWaveHasRoute(lua_State* L, Vm& vm) {
-    auto& waves = vm.module->state(*vm.sim).waves;
+    const auto& state = vm.module->state(*vm.sim);
+    const auto& waves = state.waves;
     const size_t i = size_t(intArg(L, 1) - 1);
-    lua_pushboolean(L, i < waves.size() && !waves[i].route.empty());
+    lua_pushboolean(L, i < waves.size() && !mapWave(vm.sim->world(), state, i).route.empty());
     return 1;
 }
 int rWaveRoute(lua_State* L, Vm& vm) {     // (unit, wave index): sends a wave unit along its route (agent-mech)
-    auto& waves = vm.module->state(*vm.sim).waves;
+    const auto& state = vm.module->state(*vm.sim);
+    const auto& waves = state.waves;
     const size_t i = size_t(intArg(L, 2) - 1);
     Entity e = entArg(L, 1);
-    if (i < waves.size() && vm.sim->world().alive(e)) vm.module->mechWaveRoute(*vm.sim, e, waves[i].route);
+    if (i < waves.size() && vm.sim->world().alive(e)) vm.module->mechWaveRoute(*vm.sim, e, mapWave(vm.sim->world(), state, i).route);
     return 0;
 }
 int rAliveEntity(lua_State* L, Vm& vm) { lua_pushboolean(L, vm.sim->world().alive(entArg(L, 1))); return 1; }
@@ -693,16 +696,17 @@ int rSetTickets(lua_State* L, Vm& vm) {
     return 0;
 }
 int rSetRegionOwnerByName(lua_State* L, Vm& vm) {
-    auto& gs = vm.module->state(*vm.sim);
+    World& w = vm.sim->world();
     const std::string name = lua_tostring(L, 1) ? lua_tostring(L, 1) : "";
-    for (int i = 0; i < gs.regionCount; ++i)
-        if (gs.regionNames[size_t(i)] == name) gs.regionOwner[size_t(i)] = uint8_t(intArg(L, 2));
+    const auto owner = uint8_t(intArg(L, 2));
+    w.eachExisting<MapRegion>([&](Entity, MapRegion& region) {
+        if (region.name == name) region.owner = owner;
+    });
     return 0;
 }
 int rRegionsOwned(lua_State* L, Vm& vm) {
-    int n = 0;
-    for (auto o : vm.module->state(*vm.sim).regionOwner) if (o == intArg(L, 1)) ++n;
-    lua_pushinteger(L, n);
+    const auto player = intArg(L, 1);
+    lua_pushinteger(L, player >= 0 && player <= 255 ? regionsOwned(vm.sim->world(), int(player)) : 0);
     return 1;
 }
 // Nearest hostile (non-creep) structure of any hp to (x, z), first in ECS order on ties: x, y, z or nothing

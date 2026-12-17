@@ -3,32 +3,31 @@
   "date": "2026-12-16",
   "system": "studio",
   "status": "in-progress",
-  "branch": "claude/project-thread-3z25bf",
-  "commit": "c4f56d50dc",
+  "branch": "claude/project-thread-fqlwc9",
   "author": "studio",
   "title": "Проверка проекта перед переходом на формат 5",
   "titleEn": "Review a project before moving to format 5",
   "summary": "Studio показывает, какие файлы проекта 4.x изменятся при обновлении. Можно отложить переход и вернуться к нему из панели проекта.",
   "summaryEn": "Studio previews the files that will change when upgrading a 4.x project. You can postpone the update and reopen the review from the Project panel.",
   "body": [
-    "Откройте копию проекта и проверьте список изменений. Если в карте есть и старое, и новое название одного поля, мастер укажет на конфликт. Исправьте его и нажмите «Проверить заново».",
+    "В копии Scrapyard Arena мастер предлагает заменить topDown на directControl в настройках игры и правилах, а также создать файл проекта. Если в карте есть оба названия одного поля, мастер укажет на конфликт. Исправьте его и нажмите «Проверить заново».",
     "Перед записью сделайте резервную копию и подтвердите изменения. Если файл успел измениться, Studio потребует повторной проверки. После обновления проект откроется снова.",
     "Авторы плагинов могут задать минимальную версию API в поле minApiVersion. Studio проверяет её перед запуском. Плагины без этого поля по-прежнему получают прежнее значение studio.apiVersion."
   ],
   "bodyEn": [
-    "Open a project copy and review the proposed edits. If a map contains both the old and new names for one field, the dialog flags the conflict. Resolve it and choose Review again.",
+    "In a copy of Scrapyard Arena, Studio proposes renaming topDown to directControl in the game settings and rules and creating a project file. If a map contains both names for the same field, resolve the conflict and choose Review again.",
     "Make a backup and approve the edits. If a file changed since the preview, Studio asks for a fresh review. The project reopens after the update.",
     "Plugin authors can declare a minimum API in minApiVersion. Studio checks it before startup. Plugins without this field keep their previous studio.apiVersion value."
   ],
-  "verified": "В Studio на Mac проект Harbor прошёл обновление после устранения конфликта. Через MCP проверили версию API у доверенных плагинов и плагина в песочнице.",
-  "verifiedEn": "On Mac, Studio upgraded the Harbor project after the conflict was resolved. MCP reported the negotiated API for trusted and sandboxed plugins.",
-  "limits": "Сохранения и повторы 4.x не переносятся. Работа мастера на Windows и Linux пока не проверена.",
-  "limitsEn": "The update does not convert 4.x saves or replays. The dialog still needs verification on Windows and Linux.",
+  "verified": "В Studio на Mac и Linux проверили переход на формат 5 на шести копиях проектов. В Scrapyard Arena запустили игру, поставили её на паузу и продвинули симуляцию на один тик. Выбрали объект в Hierarchy и проверили его свойства в Inspector. После остановки игры файлы обновлённого проекта не изменились.",
+  "verifiedEn": "We checked six project copies in Studio on Mac and Linux. In Scrapyard Arena we started the game, paused it and advanced the simulation by one tick. We selected an entity in Hierarchy and checked its properties in Inspector. Stopping the game left the upgraded project files unchanged.",
+  "limits": "Сохранения и повторы 4.x не переносятся. В Linux мы использовали программную реализацию Vulkan. Мастер в Windows ещё предстоит проверить.",
+  "limitsEn": "The update does not convert 4.x saves or replays. The Linux tests used software Vulkan. The Windows dialog still needs testing.",
   "media": [
     {
       "src": "docs/devlog/media/2026-12-16-studio-project-migration/review.png",
-      "caption": "В копии проекта Harbor мастер показывает два файла, которые изменятся при переходе на формат 5.",
-      "captionEn": "Studio lists two files to update in the Harbor project copy."
+      "caption": "На первом шаге видны два переименования и новый файл Scrapyard Arena.aiverse.",
+      "captionEn": "The first review lists two renamed settings and the new Scrapyard Arena.aiverse file."
     },
     {
       "src": "docs/devlog/media/2026-12-16-studio-project-migration/conflict.png",
@@ -39,6 +38,11 @@
       "src": "docs/devlog/media/2026-12-16-studio-project-migration/confirm.png",
       "caption": "После новой проверки и подтверждения проект можно обновить и открыть снова.",
       "captionEn": "After reviewing and confirming the new plan, the author can apply the changes and reopen the project."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-16-studio-project-migration/play.png",
+      "caption": "После обновления карта открыта в Game. На паузе в Inspector видны свойства выбранного объекта Core на 16-м тике.",
+      "captionEn": "After the upgrade, Game shows the running map. Inspector shows the selected Core entity while the simulation is paused at tick 16."
     }
   ],
   "links": [

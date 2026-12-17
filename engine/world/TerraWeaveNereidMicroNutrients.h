@@ -201,6 +201,7 @@ inline uint64_t claimForestLegacyNereidWaterEcs(
         });
     if(!transferred)return 0;
     World staged=ecs;
+    staged.setAccessAudit(ecs.accessAudit());
     staged.setResource<ForestDeadwoodResource>(std::move(next));
     ecs=std::move(staged);
     return transferred;
@@ -231,6 +232,7 @@ inline uint64_t exportForestNereidMicroOutletEcs(
     const uint64_t exported=exportForestMicroDissolvedNutrients(
         next,key,maximumUnits,commandId);
     World staged=ecs;
+    staged.setAccessAudit(ecs.accessAudit());
     staged.setResource<ForestDeadwoodResource>(std::move(next));
     ecs=std::move(staged);
     return exported;
@@ -280,6 +282,7 @@ inline ForestMicroOutcome advanceForestMicroNutrientsEcs(
         next,completedTick,soilAt,waterAt,settings,links);
     if(!result.due)return result;
     World staged=ecs;
+    staged.setAccessAudit(ecs.accessAudit());
     staged.setResource<ForestDeadwoodResource>(std::move(next));
     ecs=std::move(staged);
     return result;
@@ -294,7 +297,10 @@ inline void addTerraWeaveForestMicroNutrientSystem(
     validateEcsAuthorityConfig(cfg);
     validateForestMicroSettings(settings);
     validateForestNereidMicroJunctionSettings(junctionSettings);
-    sim.addSystem(std::move(name),
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .readResource<TerraWeaveAuthorityResource, ForestEcologyResource>()
+        .writeResource<ForestDeadwoodResource>().hasOrderedEffects()
+        .include(lib::nereid::waterQueryAccess()),
         [cfg=std::move(cfg),settings,weather=std::move(weather),
          junctionSettings,onChange=std::move(onChange)]
         (Simulation& current) {

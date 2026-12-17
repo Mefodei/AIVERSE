@@ -1,0 +1,13 @@
+spine_portrait_components_preserve_tracks_and_retire_generations
+spine_atlas_reads_both_layouts_and_rotated_regions
+spine_setup_pose_world_transforms_and_attachments
+spine_animation_timelines_events_and_mixing
+spine_bad_data_is_reported
+spine_clipping_paths_and_screen_blend
+spine_portrait_script_can_remove_or_replace_during_event_dispatch
+107 checks, 0 failed
+Syntax apps/client/ClientSpine.cpp
+Syntax engine/spine/SpineRender.cpp
+Syntax engine/spine/SpineSkeleton.cpp
+Disabled syntax passed
+PASS ecs_only_engine: zero findings

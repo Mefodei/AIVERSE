@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "id": "trace-value-field-name",
+  "owner": "markup",
+  "changed_paths": [
+    "engine/sim/ExecutionTrace.h",
+    "engine/markup/MarkupCauses.h",
+    "tests/markup/markup_causes.cpp",
+    "tests/markup/markup_causes_game.cpp",
+    "docs/agents/feature-policy.json"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": true,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "ExecutionTrace::Value::components replaces raw throughout the trace, MARKUP and both regression tests.",
+      "evidence": [
+        "docs/agent-handoffs/trace-value-field-name-initial.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "The trace and MARKUP read the same value array. The numeric representation baseline is unchanged.",
+      "evidence": [
+        "docs/agent-handoffs/trace-value-field-name-initial.md",
+        "docs/evidence/rc50-editor-trace-mac.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "ExecutionTrace::Value::components replaces raw. Both in-tree native consumers compiled and the game trace test replayed the same causal report. Direct source users must update the member name.",
+      "evidence": [
+        "docs/evidence/rc50-editor-trace-mac.json"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "No Studio surface changes.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "markup_causes_game wrote and reopened the replay, replayed it into a fresh simulation and matched the saved causal trace.",
+      "evidence": [
+        "docs/evidence/rc50-editor-trace-mac.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Mac Clang -O2 generated identical assembly for the MARKUP trace regression before and after the field rename except two assertion strings. No new instructions, dynamic allocation sites or GPU work in this workload. The diagnostic literals grew by 28 characters in test assembly.",
+      "evidence": [
+        "docs/evidence/release50-trace-object.json"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "The focused Mac Debug cases passed at 974b05f824. The Linux fork used a different revision. The remaining platform matrix has not been verified on this tree.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency.",
+      "evidence": [
+        "docs/agent-handoffs/trace-value-field-name-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "markup_causes_game ran paired GameCore simulations without a renderer and compared script data and checksums with tracing enabled and disabled.",
+      "evidence": [
+        "docs/evidence/rc50-editor-trace-mac.json"
+      ]
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Mac Debug on the integrated revision passed numeric_mode_debt, markup_causes and markup_causes_game.",
+      "evidence": [
+        "docs/evidence/rc50-editor-trace-mac.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source revision, changed paths and verification limits are recorded.",
+      "evidence": [
+        "docs/agent-handoffs/trace-value-field-name-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The integration handoff records the adapted source and the limits of the original fork validation.",
+      "evidence": [
+        "docs/agent-handoffs/release-50-pr-integration.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Internal trace field rename with unchanged values and serialization. No screen or public demo changed.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/rc50-editor-trace-mac.json",
+    "docs/evidence/release50-trace-object.json"
+  ]
+}

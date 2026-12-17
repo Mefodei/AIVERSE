@@ -33,7 +33,7 @@ namespace aiverse { class Simulation; class Hasher; class Archive; class Json; s
 
 namespace aiverse::game {
 
-class GameHost;
+class GameCore;
 struct Order;
 
 struct StockpileDef { int max = 0; Real time = Real::fromInt(60); std::vector<Amount> cost; uint8_t abilities = 0xFF; };
@@ -78,21 +78,21 @@ struct FieldOpsRules {
     std::vector<FieldOpsTypeDef> types;   // [unit type]
 };
 
-void setupFieldOps(Simulation& sim, GameHost& m, const Json& rulesJson, const Json& map);
+void setupFieldOps(Simulation& sim, GameCore& m, const Json& rulesJson, const Json& map);
 const FieldOpsRules* fieldOpsRules(const World& w);           // null: the game uses no field operations
 FieldOpsStore* fieldOpsStore(Simulation& sim);
 const FieldOpsStore* fieldOpsStore(const World& w);
 const FieldOpsTypeDef* fieldOpsDef(const World& w, uint16_t type);
-bool fieldOpsCommand(Simulation& sim, GameHost& m, const Command& cmd);   // kCmdRepair / kCmdReclaim / kCmdSelfDestruct
-void tickFieldOps(Simulation& sim, GameHost& m);              // after targeting: countdowns, stockpiles, interceptors, runs, pads
+bool fieldOpsCommand(Simulation& sim, GameCore& m, const Command& cmd);   // kCmdRepair / kCmdReclaim / kCmdSelfDestruct
+void tickFieldOps(Simulation& sim, GameCore& m);              // after targeting: countdowns, stockpiles, interceptors, runs, pads
 void fieldOpsEconomy(Simulation& sim);                        // sysEconomy: ambient income
 void hashFieldOps(Simulation& sim, Hasher& h);
 void ioFieldOps(Simulation& sim, Archive& a);
 // hooks into the generic code
-Real fieldOpsAssistMult(Simulation& sim, GameHost& m, Entity producer);   // sysProduction: 1 + assisting build power
+Real fieldOpsAssistMult(Simulation& sim, GameCore& m, Entity producer);   // sysProduction: 1 + assisting build power
 bool fieldOpsCastReady(Simulation& sim, Entity caster, int ability);      // canCast: a stockpile charge is there
 void fieldOpsOnCast(Simulation& sim, Entity caster, int ability);         // castAbility: uses the charge
-bool fieldOpsRunReclaim(Simulation& sim, GameHost& m, Entity e, Order& o);   // OrderType::Reclaim
+bool fieldOpsRunReclaim(Simulation& sim, GameCore& m, Entity e, Order& o);   // OrderType::Reclaim
 int fieldOpsStockpile(Simulation& sim, Entity e);                         // charges ready (-1: no stockpile)
 uint32_t fieldOpsSelfDestructAt(Simulation& sim, Entity e);               // 0: not armed
 Real fieldOpsWind(Simulation& sim);

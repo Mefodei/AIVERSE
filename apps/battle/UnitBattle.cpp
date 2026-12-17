@@ -100,7 +100,7 @@ public:
     }
 
 private:
-    static GameCore& mod(Simulation& sim) { return *static_cast<GameCore*>(&sim.module()); }
+    static GameCore& mod(Simulation& sim) { return sim.module().as<GameCore>(); }
     UnitBattleOptions opt_;
     std::string map_, rules_, id_;
 };

@@ -1,3 +1,4 @@
+#include "../PresentationAccess.h"
 // Serial vs hybrid MotionWeave graph parity; callback remains on main thread.
 #include "engine/animation/MotionWeave.h"
 #include <atomic>
@@ -47,10 +48,21 @@ int main(){
         return entities;
     };
     auto aa=populate(a),bb=populate(b);
+    b.add<AnimationBudgetComponent>(bb[0]);
+    b.add<AnimationGraphNotifiesComponent>(bb[0]);
+    b.add<AnimationDiagnosticsComponent>(bb[0]);
+    b.add<AnimationFacialControlComponent>(bb[0]);
+    b.add<AnimationRecoveryComponent>(bb[0]);
+    b.add<AnimationMontageSlotsComponent>(bb[0]);
+    b.add<AnimationPhaseSeedComponent>(bb[0]);
     MotionWeaveScheduler scheduler(3);
     for(int frame=0;frame<5;++frame){
         MotionWeave::update(a,.05f);
+        WorldAccessAudit audit;
+        b.setAccessAudit(&audit);
         auto stats=MotionWeave::update(b,.05f,scheduler);
+        b.setAccessAudit(nullptr);
+        AIVERSE_TEST_CHECK(exactPresentationAccess(motionWeaveScheduleAccess(),audit));
         AIVERSE_TEST_CHECK(stats.eligible==100);
         AIVERSE_TEST_CHECK(stats.serialEntities==6);
         AIVERSE_TEST_CHECK(stats.parallelEntities==94);

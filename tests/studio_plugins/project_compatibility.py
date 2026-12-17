@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 import shutil
 import socket
+import sys
 import subprocess
 import tempfile
 import time
@@ -17,10 +18,36 @@ from contextlib import ExitStack
 ROOT = Path(__file__).resolve().parents[2]
 
 # Only loaded by the temporary profile. Use the actual Studio controls, with
-# test code restricted to the test dialog, without synthesizing device input.
+# no synthetic device input for the migration dialog, SpectraFX or Game.
 WIDGETS = """
   const q = s => document.querySelector(s);
   if (args.action === 'inspect') q('.tour__close')?.click();
+  if (args.action === 'fx') {
+    const button = [...document.querySelectorAll('.spectra-di__actions button')]
+      .find(b => b.textContent.trim() === 'Starter FX');
+    const stage = q('.spectra-native__stage');
+    if (args.command === 'create' && button && !button.disabled) button.click();
+    if (args.command === 'show' && stage) stage.scrollIntoView({block:'center'});
+    const load = [...document.querySelectorAll('.spectra-native__toolbar button')]
+      .find(b => b.textContent.trim() === 'Load graph');
+    if (args.command === 'load' && load && !load.disabled) load.click();
+    return {load: !!load && !load.disabled, starter: !!button && !button.disabled, preview: !!stage};
+  }
+  if (args.action === 'game') {
+    const buttons = [...document.querySelectorAll('.header-game-controls button')];
+    const button = name => buttons.find(b => b.getAttribute('aria-label') === name);
+    const rows = [...document.querySelectorAll('.live-hier__row[role=option]')];
+    const target = args.command === 'Live' ? q('.live__switch button:last-of-type') :
+      args.command === 'Select' ? rows[0] : button(args.command);
+    if (args.command && target && !target.disabled) setTimeout(() => target.click(), 200);
+    const text = q('.studio-game .au-panel__footer')?.textContent || '';
+    const clock = /(Paused|Running) · tick ([0-9]+)/.exec(text);
+    return {accepted: !!target && !target.disabled,
+      toolbar: buttons.filter(b => !b.disabled).map(b => b.getAttribute('aria-label')),
+      paused: clock?.[1] === 'Paused', tick: Number(clock?.[2] ?? -1),
+      rows: rows.length, inspected: !!q('.live-hier__row.is-selected') && !!q('.live-insp'),
+      edit: !!q('.hier__row[data-id]')};
+  }
   const dialog = q('dialog.project-migration[open]');
   const check = dialog?.querySelector('input[type=checkbox]');
   const apply = dialog?.querySelector('.au-button--primary');
@@ -38,7 +65,7 @@ WIDGETS = """
 """
 
 
-def package(home, key, trust, minimum):
+def package(home, key, trust, minimum, widgets=WIDGETS):
     folder = home / key
     folder.mkdir(parents=True)
     name = key.replace('-', '_') + '_version'
@@ -48,7 +75,7 @@ def package(home, key, trust, minimum):
 """ % name
     if key == 'reviewer':
         operations.append({'name': 'reviewer_controls', 'description': 'Exercise migration controls'})
-        script += '  studio.ops.register("reviewer_controls", args => {' + WIDGETS + '});\n'
+        script += '  studio.ops.register("reviewer_controls", args => {' + widgets + '});\n'
     data = (script + '}\n').encode()
     (folder / 'index.js').write_bytes(data)
     manifest = dict(id=key, version='1.0.0', abi='aiverse-studio-plugin-1', trust=trust,
@@ -72,8 +99,9 @@ def stop(process):
 def until(check, label, timeout=70):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        if check():
-            return
+        result = check()
+        if result:
+            return result
         time.sleep(.35)
     raise RuntimeError('Timed out waiting for ' + label)
 
@@ -116,14 +144,28 @@ def run(args, work, stack):
         actions.write_text('{"version":1,"actions":[],"contexts":[{"name":"FPS","mappings":[]}]}')
         bindings.write_text('{"version":1,"rebindings":[{"context":"FPS","id":3,"control":{"device":"keyboard","code":"A"}}]}')
 
-    def snapshot():
-        return {path.relative_to(project).as_posix(): path.read_bytes()
-                for path in project.rglob('*') if path.is_file() and
-                path.relative_to(project).parts[0] != '.aiverse-cache'}
+    def snapshot(*, skip_estimate=False):
+        # Build opens an automatic size estimate in a fresh scratch tree.
+        # Only the panel walk can start it. Always compare every authored file.
+        files = {}
+        for folder, dirs, names in os.walk(project):
+            base = Path(folder)
+            if base == project and '.aiverse-cache' in dirs:
+                dirs.remove('.aiverse-cache')
+            if skip_estimate and base == project / 'Builds/.temp' and 'estimate' in dirs:
+                dirs.remove('estimate')
+            for name in names:
+                path = base / name
+                files[path.relative_to(project).as_posix()] = path.read_bytes()
+        return files
 
     before = snapshot()
     conflict = project / 'district.json'
-    package(plugins, 'reviewer', 'trusted', '5.0')
+    widgets = WIDGETS
+    if args.hierarchy:
+        import hierarchy_groups
+        widgets = hierarchy_groups.WIDGETS + widgets
+    package(plugins, 'reviewer', 'trusted', '5.0', widgets)
     package(plugins, 'legacy', 'trusted', None)
     package(plugins, 'sandbox', 'sandboxed', '5.0')
     package(plugins, 'future', 'trusted', '99.0')
@@ -195,9 +237,25 @@ def run(args, work, stack):
         return {p['id']: p for p in call('studio_plugin_runtime')['plugins']}
 
     if args.studio:
+        required = ('legacy', 'reviewer', 'sandbox')
+        previous = None
+
         def active():
+            nonlocal previous
             runtime = plugins_by_id()
-            return all(runtime[key].get('page', {}).get('state') == 'running' for key in ['legacy', 'reviewer', 'sandbox'])
+            # Admission and the first page report arrive separately. Keep plugin errors and paths out of CI logs.
+            states = {}
+            for key in required:
+                plugin = runtime[key]
+                state = plugin.get('page', {}).get('state')
+                if state not in ('running', 'failed', 'skipped', 'off'):
+                    state = 'awaiting-page' if plugin['ready'] else 'unavailable'
+                states[key] = state
+            if states != previous:
+                print('Studio activation', ' '.join(f'{key}={value}' for key, value in states.items()), flush=True)
+                previous = states
+            return all(state == 'running' for state in states.values())
+
         until(active, 'linked Studio activation')
     listing = plugins_by_id()
     assert listing['reviewer']['engineApiVersion'] == '5.0' and listing['reviewer']['minApiVersion'] == '5.0'
@@ -220,6 +278,17 @@ def run(args, work, stack):
         controls('later')
         until(lambda: not controls()['visible'], 'Later')
         assert snapshot() == before, 'Later modified project files'
+        if args.window_inventory:
+            sys.path.insert(0, str(ROOT / 'tools/studio'))
+            from migration_audit import verify_windows
+            verify_windows(ROOT, call, until)
+            after = snapshot(skip_estimate=True)
+            assert before == after, 'Studio panel activation changed authored project files'
+            print('PASS Studio panel activation, authored project files unchanged', flush=True)
+            return
+        if args.hierarchy:
+            hierarchy_groups.check(call, until, frame)
+            return
         call('editor_ui', panel='project')
         until(lambda: controls()['canReopen'], 'Project panel')
         controls('reopen')
@@ -296,6 +365,102 @@ def run(args, work, stack):
     assert repeat['fromFormat'] == 5 and not repeat['changes'] and not repeat['errors']
     assert snapshot() == after
     print('PASS migration preview, conflict without writes, confirmed update and idempotence')
+    if args.fx:
+        def fx_widget(command=None):
+            return call('reviewer_controls', action='fx', command=command)
+
+        def fx(action, **params):
+            return call('fx_graph_preview', action=action, **params)
+
+        call('editor_ui', panel='fx_graph')
+        until(lambda: fx_widget()['starter'], 'SpectraFX library')
+        fx_widget('create')
+        until(lambda: fx_widget()['preview'], 'Starter FX')
+        fx_widget('show')
+        until(lambda: fx_widget()['load'], 'graph ready for preview')
+        fx_widget('load')
+        until(lambda: fx('status')['ready'], 'native SpectraFX preview')
+        fx('pause')
+        invalid = request('tools/call', name='fx_graph_preview', arguments={
+            'action': 'load', 'graph': {'version': 1}})
+        assert invalid.get('isError') and 'version-2' in json.loads(invalid['content'][0]['text'])['error']
+        # The default starter can use the full CPU path. Request the deterministic GPU sprite subset.
+        graph = {
+            'version': 2,
+            'nodes': [{'id': 'spawn', 'type': 'Spawn', 'properties': {'burst': 5}},
+                      {'id': 'init', 'type': 'Initialize',
+                       'properties': {'life': 0.8, 'speed': 2, 'size': 0.35, 'spread': 0,
+                                      'gravity': [0, -5, 0], 'drag': 0.2}},
+                      {'id': 'out', 'type': 'SpriteOutput', 'properties': {
+                          'texture': 'builtin:soft', 'blend': 'additive', 'align': 'camera'}}],
+            'links': [{'from': 'spawn', 'to': 'init'}, {'from': 'init', 'to': 'out'}],
+            'outputs': ['out']}
+        status = fx('load', graph=graph, play=False)
+        assert status['ready'] and status['gpu']
+        generation = status['generation']
+        fx('step', expectedGeneration=generation)
+        until(lambda: fx('status')['tick'] > status['tick'], 'step particles')
+        capture = fx('capture', maxSide=256, expectedGeneration=generation)['capture']
+        deadline = time.monotonic() + 15
+        while capture['pending'] and time.monotonic() < deadline:
+            time.sleep(.2)
+            capture = fx('captureStatus')['capture']
+        assert capture['ready'] and capture['mime'] == 'image/jpeg'
+        assert 0 < min(capture['width'], capture['height']) <= max(capture['width'], capture['height']) <= 256
+        image = base64.b64decode(capture['image'].split(',', 1)[1], validate=True)
+        assert image.startswith(b'\xff\xd8') and image.endswith(b'\xff\xd9')
+        assert capture['provenance']['generation'] == generation and capture['provenance']['gpu']
+        fx('stop')
+        assert snapshot() == after
+        print('PASS SpectraFX GPU capture', status['backend'], capture['width'], capture['height'], len(image))
+    if args.play:
+        # Exercise only visible Studio widgets. A control can issue an
+        # expensive host request, so acknowledge the click asynchronously.
+        def game(command=None):
+            return call('reviewer_controls', action='game', command=command)
+
+        def click(command):
+            assert game(command)['accepted'], command
+
+        def available(command):
+            until(lambda: command in game()['toolbar'], command, 120)
+
+        call('editor_ui', panel='hierarchy')
+        until(lambda: game()['edit'], 'map hierarchy')
+        available('Play')
+        click('Play')
+        available('Pause')
+        until(lambda: call('play_status')['playing'], 'running saved map')
+        click('Pause')
+        available('Step one tick')
+        # The toolbar and Game footer refresh independently. Step may already be
+        # enabled while the footer still reports the last running tick.
+        def paused_game():
+            state = game()
+            return state if state['paused'] and state['tick'] >= 0 else None
+
+        tick = until(paused_game, 'paused Game tick')['tick']
+        click('Step one tick')
+        until(lambda: (state := paused_game()) and state['tick'] == tick + 1, 'one simulation tick')
+        print('PASS paused Game tick', tick, '->', tick + 1)
+        call('editor_ui', panel='hierarchy')
+        click('Live')
+        until(lambda: game()['rows'] > 0, 'live hierarchy rows')
+        # Other tools can occupy the Inspector dock after a panel change.
+        call('editor_ui', panel='inspector')
+        call('editor_ui', panel='hierarchy')
+        until(lambda: game()['rows'] > 0, 'live hierarchy with Inspector open')
+        click('Select')
+        until(lambda: game()['inspected'], 'live Inspector selection')
+        frame('play')
+        click('Resume')
+        available('Pause')
+        until(lambda: game()['tick'] > tick + 1, 'running Game tick')
+        click('Stop')
+        available('Play')
+        until(lambda: not call('play_status')['playing'] and game()['edit'], 'return to map')
+        assert snapshot() == after, 'Play changed authored data'
+        print('PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop')
     if not args.studio:
         # This is a second disposable fixture inside the isolated catalog.
         installed = catalog / 'sample'
@@ -315,9 +480,24 @@ if __name__ == '__main__':
     parser.add_argument('--studio', type=Path)
     parser.add_argument('--template', type=Path, help='Use a disposable copy of the pre-5.0 catalog template')
     parser.add_argument('--packaged', action='store_true', help='Run MCP without a source tree fallback')
+    parser.add_argument('--window-inventory', action='store_true', help='Activate every legacy window through Studio MCP')
+    parser.add_argument('--play', action='store_true', help='Verify the migrated map in Game and Live Hierarchy')
     parser.add_argument('--frames', type=Path)
     parser.add_argument('--log', type=Path)
+    parser.add_argument('--fx', action='store_true', help='Verify native GPU readback in SpectraFX Graph')
+    parser.add_argument('--hierarchy', action='store_true', help='Exercise owner and type groups on Road Circuit only')
     options = parser.parse_args()
+    if options.window_inventory and (not options.studio or not options.template or options.play or options.fx):
+        parser.error('--window-inventory requires --studio and --template, without --play or --fx')
+    if options.hierarchy and options.window_inventory:
+        parser.error("--hierarchy and --window-inventory are separate scenarios")
+    if options.hierarchy and (not options.studio or not options.template or options.template.name != 'road_race'
+                              or options.fx or options.play):
+        parser.error('--hierarchy requires --studio and road_race, and excludes --fx and --play')
+    if options.fx and not options.studio:
+        parser.error('--fx requires --studio')
+    if options.play and (not options.studio or not options.template or options.template.name != 'topdown_arena'):
+        parser.error('--play requires --studio and the topdown_arena catalog template')
     if not __debug__:
         parser.error('Studio compatibility tests require Python assertions')
     options.mcp = options.mcp.resolve()

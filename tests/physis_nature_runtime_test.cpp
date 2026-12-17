@@ -14,17 +14,17 @@ int failures = 0;
 #define CHECK(c) do { if (!(c)) { std::printf("PHYSIS RUNTIME FAIL %s:%d %s\n", __FILE__, __LINE__, #c); ++failures; } } while (0)
 
 // Any genre: this module knows nothing about PHYSIS unless asked to.
-class PlainModule final : public GameModule {
+class PlainModule final {
 public:
     explicit PlainModule(bool installItself = false) : self_(installItself) {}
-    std::string name() const override { return "plain"; }
-    void setup(Simulation& sim, const Json&, const Json& map) override {
+    std::string name() const { return "plain"; }
+    void setup(Simulation& sim, const Json&, const Json& map) {
         if (self_) (void)physis::installFromMap(sim, map);
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& archive) override { return archive.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& archive) { return archive.ok(); }
 private:
     bool self_;
 };

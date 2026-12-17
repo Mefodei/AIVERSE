@@ -1,0 +1,11 @@
+{
+  "sha": "7d7ed13ee9a6c10ca4eadfd33dc42af97a540ef9",
+  "argv": [
+    "python",
+    "-c",
+    "import os, subprocess; r=os.environ['BUILD_ROOT']; cmds=[('root-release-tests',[r+'/root-msvc/Release/aiverse_anatomy_damage_tests.exe','examples/libraries/mechanics/anatomy'],None),('root-release-example',[r+'/root-msvc/Release/aiverse_anatomy_example.exe','examples/libraries/mechanics/anatomy'],None),('root-release-ecs',[r+'/root-msvc/Release/aiverse_ecs_cross_genre_anatomy_test.exe','examples/libraries/mechanics/anatomy'],None),('standalone-release-tests',[r+'/standalone/Release/aiverse_anatomy_damage_tests.exe','examples/libraries/mechanics/anatomy'],None),('standalone-portable-mul-tests',[r+'/standalone-portable-mul/Debug/aiverse_anatomy_damage_tests.exe','examples/libraries/mechanics/anatomy'],None),('demo-stage12-holes',[r+'/root-msvc/Release/aiverse_demo_anatomy_fps_spas.exe','--smoke-scenario','holes'],r+'/root-msvc/Release'),('demo-stage12-cavity',[r+'/root-msvc/Release/aiverse_demo_anatomy_fps_spas.exe','--smoke-scenario','cavity'],r+'/root-msvc/Release'),('demo-stage12-leg-ik',[r+'/root-msvc/Release/aiverse_demo_anatomy_fps_spas.exe','--smoke-scenario','leg-ik'],r+'/root-msvc/Release'),('demo-stage12-leg-ragdoll',[r+'/root-msvc/Release/aiverse_demo_anatomy_fps_spas.exe','--smoke-scenario','leg-ragdoll'],r+'/root-msvc/Release'),('demo-stage12-default-settle',[r+'/root-msvc/Release/aiverse_demo_anatomy_fps_spas.exe','--smoke-settle'],r+'/root-msvc/Release')]; [print('===',n,'===',flush=True) or subprocess.run(c,cwd=w,check=True) for n,c,w in cmds]"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/anatomy-damage-stage12-msvc-runtime.log.txt",
+  "sha256": "16cfa2575306af77e832843aae862a1ad7db40486c18a8fe2d5d14ec75d99fa1"
+}

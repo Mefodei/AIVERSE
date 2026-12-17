@@ -1,0 +1,6 @@
+Site 49799735763 passed on cec3f65ba501b99f70aa7642b6494677e40be8cb with the same tree as the Mac gate.
+2026-12-12-build-web-walk-regression English and Russian feeds, matching PNG 5be2ab7a21265603e62c7e459b8f64a38ab779f2db78ec4893e488e13ae42fb9
+2026-12-16-lighting-mobile-sky English and Russian feeds, matching PNG 5a737de7a342314700110854329395fd57460a28d2f70c0138e9d1dc2a0cb4eb
+physical_sky passed on Mac
+lighting_lighting_luma_mobile_fallback passed on Mac
+Mac quick 981 passed, 7 skipped, 0 failed. No standalone demo publication tested.

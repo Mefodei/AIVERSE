@@ -1,6 +1,7 @@
 // One complete ECS shooting mechanic in two independent game genres:
 // input -> weapon cooldown/ammo -> spawn -> flight -> hit -> health damage.
 // No FPS/RTS include or library link. Snapshot/COW replay parity is required.
+#include "tests/RuntimeAccess.h"
 #include "engine/mechanics/EcsWeaponLaunchSystems.h"
 #include <cstdint>
 #include <iostream>
@@ -19,12 +20,12 @@ struct ArtilleryTag {};
 struct DamageSummary {uint32_t count=0;int32_t total=0;};
 
 template<class Tag>
-class Host final:public GameModule {
+class Host final {
     world::SpatialWorld collision_{4};
 public:
     Entity gun=kNullEntity,target=kNullEntity;
-    std::string name()const override{return "composable-ecs-weapons";}
-    void setup(Simulation& sim,const Json&,const Json&)override {
+    std::string name()const{return "composable-ecs-weapons";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         World& world=sim.world();
         require(collision_.add({42,{{3_fx,-1_fx,-1_fx},{4_fx,1_fx,1_fx}}}),
                 "collision fixture setup failed");
@@ -51,16 +52,17 @@ public:
             [this](Simulation&)->const world::SpatialWorld&{return collision_;},
             [](Simulation& current,const lg::ProjectileImpactEvent& impact) {
                 lg::enqueueProjectileDamage(current,impact);
-            });
+            }, {}, SystemAccess{}.read<lg::ProjectileDamageComponent>().readResource<lg::ColliderEntityIndex>()
+                .writeResource<lg::DamageQueue>());
         lg::addDamageResolutionSystem(sim,"shared-damage",
             [](Simulation& current,const lg::DamageApplied& report) {
                 auto& summary=*current.world().resource<DamageSummary>();
                 ++summary.count;
                 summary.total+=report.applied;
-            });
+            }, {}, SystemAccess{}.writeResource<DamageSummary>());
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation& sim,Hasher& hash)override {
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation& sim,Hasher& hash) {
         const World& world=sim.world();
         const auto* gunState=world.tryGetConst<lg::WeaponStateComponent>(gun);
         const auto* fire=world.tryGetConst<lg::FireIntentComponent>(gun);
@@ -85,7 +87,7 @@ public:
                 hash.u32(p.state.age);
             });
     }
-    int result(Simulation&)override{return 0;}
+    int result(Simulation&){return 0;}
 };
 
 template<class Tag>
@@ -94,6 +96,7 @@ uint64_t exercise(bool cow) {
     auto* host=module.get();
     Simulation sim(SimConfig{31,20,0,true},std::move(module));
     sim.setup(Json::object(),Json::object());
+    aiverse::runtime_test::traceAccess(sim);
     if(cow)sim.world().enableCowSnapshots(true);
     SimSnapshot original;
     sim.saveState(original);
@@ -142,6 +145,7 @@ uint64_t exercise(bool cow) {
     require(finalHp&&finalHp->current==65,"dry fire changed target health");
     require(finalSummary&&finalSummary->count==1&&finalSummary->total==35,
             "dry fire generated an extra damage event");
+    aiverse::runtime_test::checkAccess(sim, {"shared-launch", "shared-flight", "shared-damage", "shared-spawn"});
     return dryChecksum;
 }
 // A second input inside the fire interval must not produce another shot.

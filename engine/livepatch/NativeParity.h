@@ -12,7 +12,7 @@ namespace aiverse::livepatch {
 
 inline std::vector<ParityProbe> nativeStateProbes(Simulation& sim, const std::string& moduleId = {}) {
     std::vector<ParityProbe> out;
-    auto* core = dynamic_cast<game::GameCore*>(&sim.module());
+    auto* core = sim.module().getIf<game::GameCore>();
     const auto* store = sim.world().resource<game::NativeStore>();
     if (!core || !store) return out;
     const auto ids = core->native().ids();
@@ -24,7 +24,7 @@ inline std::vector<ParityProbe> nativeStateProbes(Simulation& sim, const std::st
             std::string name = "native:" + ids[i] + "/" + key;
             if (!relaunch_detail::probeName(name)) continue;
             out.push_back({std::move(name), [id = ids[i], key](Simulation& s) -> std::optional<int64_t> {
-                auto* c = dynamic_cast<game::GameCore*>(&s.module());
+                auto* c = s.module().getIf<game::GameCore>();
                 const auto* st = s.world().resource<game::NativeStore>();
                 if (!c || !st) return std::nullopt;
                 const auto list = c->native().ids();

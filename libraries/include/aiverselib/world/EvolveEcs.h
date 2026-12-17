@@ -124,6 +124,9 @@ inline void registerPersistence(Simulation& sim){
 }
 inline void install(Simulation& sim,std::string name="evolve.succession"){
     registerPersistence(sim);
-    sim.addSystem(std::move(name),[](Simulation& s){(void)advance(s.world(),s.tick());});
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<Pressure>()
+        .write<Region>().stage("evolve"),
+        [](Simulation& s){(void)advance(s.world(),s.tick());});
 }
 } // namespace aiverse::evolve

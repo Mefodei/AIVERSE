@@ -65,7 +65,7 @@ inline RunResult playCrowd(gfx::Device* device, Run mode, int perSide, uint32_t 
     cfg.seed = 7;
     auto sim = std::make_unique<Simulation>(cfg, std::make_unique<game::GameCore>());
     sim->setup(Json::parse(kCrowdRules), Json::parse(crowdMap(perSide)));
-    auto& core = static_cast<game::GameCore&>(sim->module());
+    auto& core = sim->module().as<game::GameCore>();
     compute::ComputeProfiler profiler;
     compute::ComputePolicy policy;
     profiler.setMonitoring(true);
@@ -109,7 +109,7 @@ inline bool runtimeRun(const compute::ComputeRuntime::DeviceFactory& factory, in
     cfg.seed = 7;
     auto sim = std::make_unique<Simulation>(cfg, std::make_unique<game::GameCore>());
     sim->setup(Json::parse(kCrowdRules), Json::parse(crowdMap(perSide)));
-    auto& core = static_cast<game::GameCore&>(sim->module());
+    auto& core = sim->module().as<game::GameCore>();
     compute::ComputeRuntime rt(factory, compute::ComputeMode::Auto);
     core.setCompute(rt.context(), rt.device());
     for (uint8_t p = 1; p <= 2; ++p) {
@@ -178,7 +178,7 @@ inline PipeResult playPipelined(gfx::Device* device, PipeRun mode, int perSide, 
         core.setCompute({&profiler, &policy}, nullptr);
         if (mode != PipeRun::Cpu) { core.setAsyncCompute(device); policy.setMode(twin, compute::ComputeMode::Gpu); }
     };
-    attach(static_cast<game::GameCore&>(sim->module()));
+    attach(sim->module().as<game::GameCore>());
     for (uint8_t p = 1; p <= 2; ++p) {
         Command c;
         c.player = p;
@@ -190,7 +190,7 @@ inline PipeResult playPipelined(gfx::Device* device, PipeRun mode, int perSide, 
     game::GameCore::AsyncComputeStats before{};
     for (uint32_t t = 0; t < ticks; ++t) {
         if (mode == PipeRun::Reload && t == ticks / 2) {   // save with a batch in flight, load into a fresh simulation
-            auto& old = static_cast<game::GameCore&>(sim->module());
+            auto& old = sim->module().as<game::GameCore>();
             const std::string bytes = sim->serialize();
             before = old.asyncComputeStats();
             old.setAsyncCompute(nullptr);
@@ -201,9 +201,9 @@ inline PipeResult playPipelined(gfx::Device* device, PipeRun mode, int perSide, 
             r.reloaded = !bytes.empty() && next->deserialize(bytes, &err);
             if (!r.reloaded) std::printf("FAIL reload: %s\n", err.c_str());
             sim = std::move(next);
-            attach(static_cast<game::GameCore&>(sim->module()));
+            attach(sim->module().as<game::GameCore>());
         }
-        auto& core = static_cast<game::GameCore&>(sim->module());
+        auto& core = sim->module().as<game::GameCore>();
         sim->step();
         r.run.checksums.push_back(sim->checksum());
         if (t < kFloatTicks) {
@@ -223,7 +223,7 @@ inline PipeResult playPipelined(gfx::Device* device, PipeRun mode, int perSide, 
         device->beginFrame(8, 8);
         device->endFrame();
     }
-    auto& core = static_cast<game::GameCore&>(sim->module());
+    auto& core = sim->module().as<game::GameCore>();
     r.stats = core.asyncComputeStats();
     r.stats.batches += before.batches; r.stats.submitted += before.submitted;
     r.stats.gpuApplied += before.gpuApplied; r.stats.cpuSolved += before.cpuSolved;

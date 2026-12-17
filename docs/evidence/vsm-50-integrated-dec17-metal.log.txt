@@ -1,0 +1,12 @@
+Configured Mac checkout 6f68ffd7d4d8fb3865b80a0326f1ef39665cfd6a
+Mac native targets at 6f68ffd7d4d8fb3865b80a0326f1ef39665cfd6a
+aiverse_sun_vsm_depth_atlas_metal linked inputs checked 25 sha256 6f2ea3cff6aa4c645b4514c2b38fa63dc92c23f17be34ad95a2e94ab105f78e2
+aiverse_sun_vsm_depth_atlas_metal 1.64 s, timeout 90 exit 0
+PASS sun VSM native depth atlas: Metal; 2 initial pages, 1 dirty page, untouched neighbour bit-identical, half-page clear at depth 1
+aiverse_sun_vsm_renderer_casters_metal linked inputs checked 31 sha256 f774992c5a6f9aab49e5151e2dcab4897e194568e6e367a36284dfbfd484ffdc
+STRATA fixture enabled
+aiverse_sun_vsm_renderer_casters_metal 121.98 s, timeout 180 exit 0
+PASS split VSM: static cache reuse, dynamic move/remove, refusal, mode switch and RGBA8 parity
+PASS VSM page cap: combined zero-budget invalidation, 8-job cap and recovery
+PASS VSM page cap: split zero-budget invalidation, 8-job cap and recovery
+PASS Renderer3D VSM caster pages Metal: static=1, moved=2, removed=1, resident=32

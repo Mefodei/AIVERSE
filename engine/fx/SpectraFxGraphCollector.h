@@ -19,7 +19,7 @@ template<class Translator>
 void installSpectraFxGraphCollector(Simulation& simulation,
                                     SpectraFxGraphPlayback& playback,
                                     Translator translator) {
-    simulation.addSystem("spectrafx.graph.collect",
+    simulation.addSystem(SystemAccess::named("spectrafx.graph.collect").hasOrderedEffects().stage("presentation.collect"),
         [&playback, translator=std::move(translator)](Simulation& sim) mutable {
             for(const auto& event:sim.events()) {
                 SpectraFxCue cue;

@@ -42,22 +42,22 @@ Json mapWithWind(double speed) {
     m.set("physis",config);
     return m;
 }
-class Host final: public GameModule, public FieldEditHost {
+class Host final : public FieldEditHost {
     bool allowed_,applies_;
 public:
     Host(bool allowed,bool applies):allowed_(allowed),applies_(applies){}
-    std::string name() const override{return "physis-stage24-test-host";}
-    void setup(Simulation& sim,const Json&,const Json& map) override {
+    std::string name() const{return "physis-stage24-test-host";}
+    void setup(Simulation& sim,const Json&,const Json& map) {
         if(!installEditableFromMap(sim,map)) throw std::runtime_error("init failed");
     }
-    void applyCommand(Simulation& sim,const Command& cmd) override {
+    void applyCommand(Simulation& sim,const Command& cmd) {
         if(applies_ && cmd.type==kEdit) (void)applyFieldEditCommand(sim,cmd,kEdit);
     }
     bool allowLocalFieldEdits(const Simulation&) const override {return allowed_;}
     uint16_t fieldEditCommandType() const override {return kEdit;}
-    void hashState(Simulation&,Hasher&) override {}
-    int result(Simulation&) override{return 0;}
-    bool serializeState(Simulation&,Archive& a) override {return a.ok();}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) {return 0;}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
 };
 std::unique_ptr<Simulation> make(bool allowed=true,bool applies=true) {
     auto sim=std::make_unique<Simulation>(

@@ -134,6 +134,9 @@ inline void registerPersistence(Simulation& sim){
 }
 inline void install(Simulation& sim,std::string name="society.knowledge"){
     registerPersistence(sim);
-    sim.addSystem(std::move(name),[](Simulation& s){(void)advance(s.world(),s.tick());});
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<Message, Contact, DisclosureScope>()
+        .write<Person>().stage("society"),
+        [](Simulation& s){(void)advance(s.world(),s.tick());});
 }
 } // namespace aiverse::society

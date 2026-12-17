@@ -1,0 +1,16 @@
+fog_of_war_modes_and_look PASS
+fog_line_of_sight_3d_blockers PASS
+fog_memory_records_and_orders PASS
+fog_memory_off_by_default PASS
+vision_fast_equals_reference_flat PASS
+vision_fast_equals_reference_planet PASS
+67 checks, 0 failures
+Construction read only
+Vision access discovery 39 instances, 10770 total runs, RulesConfig read only
+fog_of_war_modes_and_look PASS
+fog_line_of_sight_3d_blockers PASS
+fog_memory_records_and_orders PASS
+fog_memory_off_by_default PASS
+vision_fast_equals_reference_flat PASS
+vision_fast_equals_reference_planet PASS
+67 checks, 0 failures

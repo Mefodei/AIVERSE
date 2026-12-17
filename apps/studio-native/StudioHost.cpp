@@ -319,7 +319,7 @@ const std::set<std::string>& documentChangingMethods() {
         "studio.mapPropertiesSet", "studio.mapPlayer", "studio.mapArea", "studio.mapRegionName", "studio.setProperty", "studio.save", "studio.undo", "studio.redo", "studio.nereidFlowSet",
         "studio.planetForestPlant", "studio.planetForestMove", "studio.planetForestSet", "studio.renderLightingSet", "studio.lightingSet", "studio.lightAdd", "studio.lightUpdate", "studio.lightDelete",
         "studio.materialPatch", "studio.materialCreate", "studio.buildingPublishMaterial", "studio.setProperties", "studio.componentAdd",
-        "studio.componentRemove", "studio.entityMove", "studio.entitiesDelete", "studio.entitiesDuplicate",
+        "studio.componentRemove", "studio.entityMove", "studio.entitiesAssign", "studio.entitiesDelete", "studio.entitiesDuplicate",
         "studio.assetPlace", "studio.worldProcessAreaSet", "studio.worldProcessAreaBatchMove", "studio.worldProcessAreaBatchResize", "studio.entityFlags", "studio.rulesSet", "studio.rulesDocumentSave", "studio.entitiesAlign", "studio.historyJump",
         "studio.projectHistoryStep", "studio.assetMetaPatch", "studio.assetHistoryStep", "studio.assetTransferCommit", "studio.assetDelete", "studio.assetFolderCreate", "studio.assetTrashApply", "studio.assetHistoryResetApply", "studio.agentHistoryStep", "studio.agentUndoAll", "studio.agentBatchApply"};
     return methods;
@@ -2327,7 +2327,7 @@ void StudioHost::tick() {
                 const std::string kind = g.getStr("kind");
                 StudioScene::OverlayShape sh;
                 sh.kind = kind == "line" ? 1 : kind == "circle" ? 2 : kind == "point" ? 3 : kind == "label" ? 4 : 0;
-                if (sh.kind == 4) { sh.text = g.getStr("text"); if (sh.text.empty() || sh.text.size() > 200) continue; }
+                if (sh.kind == 4) { sh.text = g.getStr("text"); if (sh.text.empty()) continue; }
                 if (!sh.kind) continue;
                 auto f = [&](const char* k, double d) { const double v = g[k].toDouble(d); return float(std::isfinite(v) ? v : d); };
                 sh.a = {f("x", 0), f("y", 0), f("z", 0)};

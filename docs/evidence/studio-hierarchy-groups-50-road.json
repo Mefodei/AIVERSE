@@ -1,0 +1,11 @@
+{
+  "sha": "964cf9ede66c3761f9bb11ea649b6e86672ad01a",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nB=\"$T/hierarchy50\"\nmkdir -p \"$B\"\nexport TMPDIR=\"$B\" CLANG_MODULE_CACHE_PATH=\"$B/cc\" PYTHONDONTWRITEBYTECODE=1\nexport AIVERSE_AUDIO=off AIVERSE_NO_FOCUS=1 AIVERSE_PACKAGES_OFFLINE=1\nA=\"$T/build/apps/studio-native/AiverseStudioHTML5.app/Contents/MacOS/AiverseStudioHTML5\"\npython3.12 -B tests/studio_plugins/project_compatibility.py --hierarchy --template \"$R/road_race\" --studio \"$A\" --mcp \"$T/build/aiversemcp\" --frames \"$B/frames\" --log \"$B/host.log\" >\"$B/result.log\" 2>&1\ngrep '^PASS' \"$B/result.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-hierarchy-groups-50-road.log.txt",
+  "sha256": "3b90c003b292809ac1c62c3ee60e6ebfdf3838fea76a3e71af89e1ccc404e29c"
+}

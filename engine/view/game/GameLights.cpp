@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <unordered_map>
 
 namespace aiverse::game {
 
@@ -19,10 +18,11 @@ void GameLights::consumeEvents(const GameScene& s, double time, const std::vecto
     if (s.tick == lastTick_) return; // the scene is rebuilt every frame, events change once per tick
     lastTick_ = s.tick;
     if (s.events.empty() || !combatFlashes_) return;   // particle effects with "light" modules light combat instead
-    std::unordered_map<uint64_t, uint16_t> typeOf;
-    typeOf.reserve(s.objects.size());
-    for (const SceneObject& o : s.objects) if (!o.isProjectile) typeOf[o.entity.packed()] = o.type;
-    auto type = [&](Entity e) -> int { auto it = typeOf.find(e.packed()); return it == typeOf.end() ? -1 : int(it->second); };
+    const EventObjects objects(s.objects, EventObjects::Duplicate::Last);
+    auto type = [&](Entity e) -> int {
+        const auto* object = objects.find(e.packed());
+        return object ? int(object->type) : -1;
+    };
     auto seen = [&](float3 p) {
         if (!vision || vision->empty()) return true;
         int x = int(std::floor(p.x)), y = int(std::floor(p.z));
@@ -31,7 +31,7 @@ void GameLights::consumeEvents(const GameScene& s, double time, const std::vecto
     auto spawn = [&](const Flash& f, float3 p, float height) {
         if (!f.on || f.radius <= 0 || !seen(p)) return;
         p.y = view.heightAt(grid, p.x, p.z) + height;
-        active_.push_back({p, f.color, f.radius, f.intensity, float(time), std::max(f.time, 0.03f), std::max(f.halo, 0.0f)});
+        active_.spawn({p, f.color, f.radius, f.intensity, float(time), std::max(f.time, 0.03f), std::max(f.halo, 0.0f)});
     };
     for (const SimEvent& e : s.events) {
         const float3 p = toF(e.pos);
@@ -43,7 +43,7 @@ void GameLights::consumeEvents(const GameScene& s, double time, const std::vecto
             float3 at, dir;
             if (view.muzzleOf(e.a, at, dir)) {   // the model's muzzle: the flash lights the gun, not the body
                 const Flash& f = types_[size_t(t)].attack;
-                if (f.on && f.radius > 0 && seen(at)) active_.push_back({at, f.color, f.radius, f.intensity, float(time), std::max(f.time, 0.03f), std::max(f.halo, 0.0f)});
+                if (f.on && f.radius > 0 && seen(at)) active_.spawn({at, f.color, f.radius, f.intensity, float(time), std::max(f.time, 0.03f), std::max(f.halo, 0.0f)});
             } else spawn(types_[size_t(t)].attack,p,0.8f);
         } break;
         case kEvHit:    if (int t = type(e.b); t >= 0) spawn(types_[size_t(t)].hit, p, 0.5f); break;
@@ -60,25 +60,6 @@ void GameLights::consumeEvents(const GameScene& s, double time, const std::vecto
         default: break;
         }
     }
-    if (active_.size() > 512) active_.erase(active_.begin(), active_.begin() + ptrdiff_t(active_.size() - 512));
-}
-
-void GameLights::emitActive(LightSystem& ls, double time) {
-    const float now = float(time);
-    size_t w = 0;
-    for (size_t i = 0; i < active_.size(); ++i) {
-        const Active& a = active_[i];
-        float t = (now - a.born) / a.life;
-        if (t >= 1.0f || t < -0.5f) continue; // expired (or the clock was reset)
-        float k = 1.0f - std::max(t, 0.0f);
-        // flashes are short: bright and slightly bigger at the start
-        PointLight l{a.pos, a.radius * (0.75f + 0.25f * k), a.color, a.intensity * k * k, 1.5f};
-        l.halo = a.halo * (0.6f + 0.4f * k);
-        l.haloAlpha = k;
-        ls.add(l);
-        active_[w++] = a;
-    }
-    active_.resize(w);
 }
 
 void GameLights::addContactShadows(Renderer3D& r, const GameScene& s, const MapGrid& grid, const GameView& view) {
@@ -191,7 +172,7 @@ void GameLights::draw(Renderer3D& r, const GameScene& s, double time, const std:
         l.beam = m.spot ? m.beam * haloK * lvl : 0.0f;
         ls.add(l);
     }
-    emitActive(ls, time);
+    active_.emit(float(time), [&](const PointLight& light) { ls.add(light); });
 }
 
 } // namespace aiverse::game

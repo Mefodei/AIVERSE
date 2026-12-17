@@ -96,9 +96,9 @@ inline typename O::V step16(const GridStepPlanes& g, int a, int off) {
     const V la = O::ld(g.level + a), lb = O::ld(g.level + a + off);
     const V one = O::splat(1);
     // |la-lb| == 1 exactly: the wrapped byte difference is 1 and the order is right (rules out a true difference of 255)
-    const V near = O::bor(O::band(O::eq(O::sub(la, lb), one), O::gt(la, lb)), O::band(O::eq(O::sub(lb, la), one), O::gt(lb, la)));
+    const V adjacentLevels = O::bor(O::band(O::eq(O::sub(la, lb), one), O::gt(la, lb)), O::band(O::eq(O::sub(lb, la), one), O::gt(lb, la)));
     const V ramp = O::bor(O::ld(g.ramp + a), O::ld(g.ramp + a + off));
-    return O::band(pass, O::bor(O::eq(la, lb), O::band(near, ramp)));
+    return O::band(pass, O::bor(O::eq(la, lb), O::band(adjacentLevels, ramp)));
 }
 // Interior row segment [x0, x1) of row y (1 <= y <= h-2, 1 <= x0, x1 <= w-1). Returns the first x not written.
 template <class O>
@@ -142,7 +142,7 @@ inline void gridStepMasks(const GridStepPlanes& g, uint8_t* out, int x0, int y0,
         int x = x0;
         if (y > 0 && y < g.h - 1 && be != SimdBackend::Scalar) {
             for (; x <= x1 && x < 1; ++x) out[y * g.w + x] = gridStepMaskRef(g, x, y);
-            const int end = std::min(x1 + 1, g.w - 1);
+            [[maybe_unused]] const int end = std::min(x1 + 1, g.w - 1);  // Only compiled SIMD cases use the row limit.
             switch (be) {
 #if defined(AIVERSE_SIMD_SSE2)
                 case SimdBackend::Avx2:   // 16 byte lanes are enough here; the SSE2 rows serve AVX2 machines
@@ -201,8 +201,8 @@ template <class O>
 inline typename O::V stepLanes(bool levelRule, typename O::V la, typename O::V ra, typename O::V pb, typename O::V lb, typename O::V rb) {
     if (!levelRule) return pb;
     const auto one = O::splat(1);
-    const auto near = O::bor(O::band(O::eq(O::sub(la, lb), one), O::gt(la, lb)), O::band(O::eq(O::sub(lb, la), one), O::gt(lb, la)));
-    return O::band(pb, O::bor(O::eq(la, lb), O::band(near, O::bor(ra, rb))));
+    const auto adjacentLevels = O::bor(O::band(O::eq(O::sub(la, lb), one), O::gt(la, lb)), O::band(O::eq(O::sub(lb, la), one), O::gt(lb, la)));
+    return O::band(pb, O::bor(O::eq(la, lb), O::band(adjacentLevels, O::bor(ra, rb))));
 }
 constexpr int kSphereBlock = 64;
 // Cells [c0, c0 + kSphereBlock): gather, then 16 lanes at a time.
@@ -246,22 +246,22 @@ inline void sphereStepMasks(const SphereStepPlanes& p, uint8_t* out, int first, 
     const SimdBackend be = aiverse::simd::simdResolve(backend);
     int c = first;
     constexpr int B = step_simd_detail::kSphereBlock;
-    auto block = [&](int at) -> bool {   // false: no vector path for this backend in this build
+    auto block = [&]() -> bool {   // false: no vector path for this backend in this build
         switch (be) {
 #if defined(AIVERSE_SIMD_SSE2)
             case SimdBackend::Avx2:   // 16 byte lanes; the SSE2 blocks serve AVX2 machines
-            case SimdBackend::Sse2: step_simd_detail::sphereBlock<step_simd_detail::VSse2>(p, out, at); return true;
+            case SimdBackend::Sse2: step_simd_detail::sphereBlock<step_simd_detail::VSse2>(p, out, c); return true;
 #endif
 #if defined(AIVERSE_SIMD_NEON)
-            case SimdBackend::Neon: step_simd_detail::sphereBlock<step_simd_detail::VNeon>(p, out, at); return true;
+            case SimdBackend::Neon: step_simd_detail::sphereBlock<step_simd_detail::VNeon>(p, out, c); return true;
 #endif
 #if defined(AIVERSE_SIMD_WASM128)
-            case SimdBackend::Wasm128: step_simd_detail::sphereBlock<step_simd_detail::VWasm>(p, out, at); return true;
+            case SimdBackend::Wasm128: step_simd_detail::sphereBlock<step_simd_detail::VWasm>(p, out, c); return true;
 #endif
             default: return false;
         }
     };
-    while (be != SimdBackend::Scalar && c + B <= last && block(c)) c += B;
+    while (be != SimdBackend::Scalar && c + B <= last && block()) c += B;
     for (; c < last; ++c) out[c] = sphereStepMaskRef(p, c);
 }
 

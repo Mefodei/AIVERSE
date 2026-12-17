@@ -1,3 +1,4 @@
+import { keyLabels } from '../keyboard';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Bot, CheckCircle2, CircleAlert, MessageSquarePlus, RotateCcw, Send, Square, Wrench, Undo2, Redo2 } from 'lucide-react';
 import { invoke, onNativeEvent } from '../bridge';
@@ -245,7 +246,7 @@ export default function AgentPanel({ snapshot, commitSnapshot }: { snapshot: Stu
     {promptBytes > 20000 && <div className="agent__error" role="status">Shorten the draft to 20,000 UTF-8 bytes to send ({promptBytes.toLocaleString()} bytes).</div>}
     {editingBrief && <div className="agent__draft-title"><strong>Game wizard brief</strong><small>WIZARD_TASK.md</small></div>}
     <div className="agent__composer">
-      <textarea ref={composer} aria-label="Agent request" className="au-input" rows={prompt.includes('\n') ? 5 : 2} placeholder={info?.conversation ? 'Follow up… (⌘↩ to send)' : 'Ask the agent… (⌘↩ to send)'}
+      <textarea ref={composer} aria-label="Agent request" className="au-input" rows={prompt.includes('\n') ? 5 : 2} placeholder={keyLabels(info?.conversation ? 'Follow up… (⌘↩ to send)' : 'Ask the agent… (⌘↩ to send)')}
         value={prompt} onChange={e => saveDraft({ text: e.target.value, brief: !!e.target.value && editingBrief })} onKeyDown={onKey} disabled={busy || !!info?.running}/>
       <div className="agent__composer-actions">
       {editingBrief && <StudioButton size="sm" onClick={() => void copyBrief()}>{copied ? 'Copied' : 'Copy draft'}</StudioButton>}

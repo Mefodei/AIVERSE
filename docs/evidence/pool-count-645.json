@@ -1,0 +1,11 @@
+{
+  "sha": "9f71be9006453cb71b0a2e691957190d39f85763",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_NO_FOCUS=1 RC_BUILD=\"$C\"\npython3 -B - <<'PY'\nimport os,json,subprocess\nfrom pathlib import Path\nfor name in [\"release50-pool-count\"]:\n argv=json.load(open('docs/evidence/'+name+'.json'))['argv']\n assert argv[0] in ('python3','python3.12') and '-c' in argv\n print('Running',name,flush=True)\n r=subprocess.run(argv,capture_output=True,text=True)\n (Path(os.environ['READY_E'])/(name+'.out')).write_text(r.stdout+r.stderr)\n assert r.returncode==0,name\n print(r.stdout.strip(),flush=True)\nPY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/pool-count-645.log.txt",
+  "sha256": "83730c6049fe4e5d56257924c2a82dfdb3757e8c4e056022f49b4f91c299a0d6"
+}

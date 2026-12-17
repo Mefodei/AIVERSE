@@ -1,0 +1,11 @@
+{
+  "sha": "cdae9e5267b913bee8fefaebef5fbc8df00d0b6d",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport os,subprocess,re\nwd=Path(os.environ['WEB_STAGE'])/'apps/studio-web'\nfor argv in [['npm','run','typecheck'],['node_modules/.bin/tsc','--noEmit','-p','.'],['npm','run','test:web']]:\n p=subprocess.run(argv,cwd=wd,capture_output=True,text=True)\n print(*argv,'exit',p.returncode)\n assert p.returncode==0\n if 'test:web' in argv:\n  results=[sum(map(int,re.findall('^\u2139 '+k+' (\\\\d+)',p.stdout,re.M))) for k in ['tests','pass','fail']]\n  print('tests, pass, fail',results)\n  assert results[0]==results[1]>=545 and not results[2]"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-web-contracts.log.txt",
+  "sha256": "12a4ceb2f5c493861e78557fa1bf6c29fe0fa47087408af65ddcd6fc76c05811"
+}

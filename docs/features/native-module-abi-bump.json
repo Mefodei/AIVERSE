@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "id": "native-module-abi-bump",
+  "owner": "ecs",
+  "changed_paths": [
+    "engine/game/NativeSystem.h",
+    "engine/game/Native.h",
+    "engine/game/NativeHotReload.cpp",
+    "engine/game/NativeAbi.h",
+    "docs/agents/feature-policy.json",
+    "docs/evidence/native-abi-mac-621-50.json",
+    "docs/evidence/native-abi-mac-621-50.log.txt",
+    "CMakeLists.txt",
+    "engine/game/Native.cpp",
+    "engine/game/NativeLua.cpp",
+    "engine/game/NativeLua.h",
+    "examples/native/income/Income.cpp",
+    "tests/ecs_ai_director_encounters_test.cpp",
+    "tests/ecs_native_unit_integration_test.cpp",
+    "tests/game/native_system.cpp",
+    "tests/game/scene_history.cpp",
+    "tests/livepatch/generated/PulseModule.cpp",
+    "tests/livepatch/generated/v2/PulseModule.cpp",
+    "tests/livepatch/native_hot.cpp",
+    "tests/livepatch/old_native_abi.cpp",
+    "tests/meta/native_link.py",
+    "tests/tests_env.inc",
+    "tests/tests_modes.inc",
+    "tests/tests_script_commands.cpp",
+    "tests/world/region_gamecore_integration_test.cpp",
+    "tools/agent_bridge/native_module.py",
+    "tools/libraries/native_codegen.py",
+    "docs/agent-handoffs/native-abi3-50.md",
+    "docs/native-modules.md",
+    "docs/migration-5.0.md",
+    "docs/migration-5.0.ru.md",
+    "docs/livepatch.md",
+    "docs/api-versioning.md",
+    "docs/editor-native-ecs-inspector.md",
+    "docs/breaking-changes-5.0.md",
+    "docs/evidence/native-abi3-mac-1217.json",
+    "docs/evidence/native-abi3-mac-1217.log.txt",
+    "docs/evidence/native-abi3-ctest-mac-1217.json",
+    "docs/evidence/native-abi3-ctest-mac-1217.log.txt",
+    "docs/evidence/native-abi3-performance-1217.json",
+    "docs/evidence/native-abi3-performance-1217.log.txt",
+    "docs/agent-handoffs/native-abi3-performance-50.md"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "The loader checks ABI 3 before calling a factory. NativeModule binds static callbacks from an empty logic type.",
+      "evidence": [
+        "docs/agent-handoffs/native-abi3-50.md",
+        "docs/evidence/native-abi3-mac-1217.json",
+        "docs/evidence/native-abi3-ctest-mac-1217.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "The registration owns callback bindings. Simulation state belongs to the World.",
+      "evidence": [
+        "docs/agent-handoffs/native-abi3-50.md",
+        "engine/game/Native.h"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Factories return NativeModule::bind<Logic>(). Rebuild all hosts and libraries. The exported entry name remains unchanged.",
+      "evidence": [
+        "docs/agent-handoffs/native-abi3-50.md",
+        "docs/native-modules.md"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new studio surface.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "No on-disk contract changes.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "120 repeats per ABI and platform. ABI 3 load median 0.504 ms on Mac ARM64 and 0.754 ms on Linux ARM64 tmpfs. First loads took 730.237 and 0.934 ms respectively. Descriptor registration alone took 31 and 80 ns at median.",
+      "evidence": [
+        "docs/agent-handoffs/native-abi3-performance-50.md",
+        "docs/evidence/native-abi3-performance-1217.json"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Mac and Linux ARM64 rejected ABI 1 and 2 before factory invocation and loaded ABI 3. Seven Mac Debug CTests passed. Windows and remaining release platforms pending.",
+      "evidence": [
+        "docs/evidence/native-abi3-mac-1217.json",
+        "docs/evidence/native-abi3-ctest-mac-1217.json",
+        "docs/evidence/native-abi3-performance-1217.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency.",
+      "evidence": [
+        "docs/agent-handoffs/native-module-abi-bump-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "The correction runs outside the headless simulation runner.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Income and generated Pulse modules compiled with static registration.",
+      "evidence": [
+        "examples/native/income/Income.cpp",
+        "docs/evidence/native-abi3-mac-1217.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Mac rejected ABI 1 and 2, accepted ABI 3 and passed 11 generator tests plus seven CTest cases.",
+      "evidence": [
+        "docs/evidence/native-abi3-mac-1217.json",
+        "docs/evidence/native-abi3-ctest-mac-1217.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "The handoff records source, scope, commands and remaining release checks.",
+      "evidence": [
+        "docs/agent-handoffs/native-abi3-50.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Migration guides describe typed host lookup, static registration and required rebuilds.",
+      "evidence": [
+        "docs/native-modules.md",
+        "docs/migration-5.0.md",
+        "docs/migration-5.0.ru.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new publishing surface.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/native-abi3-mac-1217.json",
+    "docs/evidence/native-abi3-ctest-mac-1217.json",
+    "docs/evidence/native-abi3-performance-1217.json"
+  ]
+}

@@ -46,7 +46,7 @@ public:
     const WorldAssets& assets()const{return assets_;}
     bool contentIntegrityFailed()const noexcept{return contentIntegrityFailed_.load();}
 private:
-    struct Prepared final:AsyncChunkStream::Resource { ChunkCollision collision; };
+    struct Prepared final { ChunkCollision collision; };
     WorldAssets assets_;
     SpatialWorld& target_;
     std::map<Cell,std::vector<uint32_t>> ids_;

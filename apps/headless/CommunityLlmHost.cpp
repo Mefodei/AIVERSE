@@ -106,7 +106,7 @@ int live(const std::string& rules,const std::string& map,const std::string& spoo
             [&](const World& w,Entity actor,const AiLlmRequest& req){
                 const auto* person=w.tryGetConst<society::Person>(actor);
                 const auto* target=w.tryGetConst<society::Person>(listener);
-                auto& game=static_cast<g::GameCore&>(sim->module());
+                auto& game=sim->module().as<g::GameCore>();
                 if(actor!=speaker||!person||person->sampledTick!=sim->tick()-1||
                    !communityWorker(game,*sim,base,actor))return false;
                 if(req.purpose==AiLlmPurpose::Strategy)return communityStrategyMatches(w,base,actor,req);

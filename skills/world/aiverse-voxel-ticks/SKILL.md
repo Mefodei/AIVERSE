@@ -5,7 +5,7 @@ description: Run block updates in an AIVERSE voxel world with the `voxel-ticks` 
 
 # voxel-ticks
 
-API: `engine/systems/voxelticks/VoxelTicks.h`, `VoxelTicksData.h`, `VoxelTicksPersistence.h`;
+API: `engine/toolkit/voxelticks/VoxelTicks.h`, `VoxelTicksData.h`, `VoxelTicksPersistence.h`;
 example `examples/libraries/voxel/ticks.json`; reference `docs/voxel.md`.
 
 1. Block behaviour comes from block data (`fluid`, `fluidSpread`, `fluidTicks`, `infiniteSource`, `falls`,

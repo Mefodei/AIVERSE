@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "id": "animation-notifies-lua",
+  "owner": "animation",
+  "changed_paths": [
+    "engine/view/game/EntityFx.h",
+    "engine/view/game/GameAnimate.cpp",
+    "engine/view/game/GameAnimationLua.inc",
+    "engine/view/game/GameViewScript.cpp",
+    "tests/animation/view.inc",
+    "docs/animation-graphs.md",
+    "skills/gameplay/aiverse-animation-ecs/SKILL.md"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-animation-ecs"
+    ],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/release50-ecs-view-editor.json"
+  ],
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "GameView appends graph notifies to EntityAnimationEntry::notifies after each update; view.animation_notifies drains them. Footsteps of the Taiga bear play from them.",
+      "evidence": [
+        "docs/evidence/animation-notifies-lua-2026-12-16.log.txt"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "View-only presentation data in the existing EntityFxStore back channel (like contacts/locomotion reports); the simulation never reads it. GPU-TWIN: exempt (event plumbing, no bulk computation).",
+      "evidence": [
+        "docs/agent-handoffs/animation-notifies-lua-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "EntityAnimationEntry::notifies / kNotifyKeep (EntityFx.h).",
+      "evidence": [
+        "engine/view/game/EntityFx.h"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-animation-ecs documents the notifies route.",
+      "evidence": [
+        "skills/gameplay/aiverse-animation-ecs/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Runtime view-script read of per-frame events; nothing to author through MCP beyond graph JSON notifies, which already exist.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "No authoring surface; clip notifies are authored in graph JSON.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Transient per-frame events.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Transient; not saved.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "pass",
+      "note": "Reads the existing clip notifies of animation graphs.",
+      "evidence": [
+        "docs/animation-graphs.md"
+      ]
+    },
+    "performance": {
+      "status": "pass",
+      "note": "At most 64 short strings per animated entity with a Lua entry; only graphs with notifies produce any.",
+      "evidence": [
+        "engine/view/game/EntityFx.h"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Linux GLES client run; web through the Taiga CI build.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependencies.",
+      "evidence": [
+        "engine/view/game/GameAnimationLua.inc"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "Presentation only.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Taiga demo: bear paw contacts -> footsteps.",
+      "evidence": [
+        "docs/evidence/animation-notifies-lua-2026-12-16.log.txt"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Mac Debug passed animation_notifies_lua_drain (6 checks) and view_entity_fx_script_api (15 checks). Earlier Taiga evidence remains historical.",
+      "evidence": [
+        "docs/evidence/release50-ecs-view-editor.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Initial handoff.",
+      "evidence": [
+        "docs/agent-handoffs/animation-notifies-lua-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "docs/animation-graphs.md",
+      "evidence": [
+        "docs/animation-graphs.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Not user-visible engine behaviour on its own.",
+      "evidence": []
+    }
+  }
+}

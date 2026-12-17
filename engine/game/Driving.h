@@ -37,7 +37,7 @@ struct CrossingWait {
     friend void io(Archive& a, CrossingWait& c) { using aiverse::io; io(a, c.reason); io(a, c.peeked); io(a, c.clearUntil); io(a, c.peekUntil); }
 };
 
-class GameHost;
+class GameCore;
 
 // A deck is a second level of the map: a bridge over a road, a tunnel under houses (map "decks", docs/driving.md).
 // A car gets on at either end and stays between the walls until it leaves through an end; while it is on the
@@ -64,7 +64,7 @@ struct DrivingConfig { std::shared_ptr<DrivingData> data; };
 
 const DrivingData* drivingData(const World& w);   // null: the game has no driving
 const std::vector<DrivingDeck>* drivingDecks(Simulation& sim);   // null without the block
-void setupDriving(Simulation& sim, GameHost& m, const Json& rulesJson);
+void setupDriving(Simulation& sim, GameCore& m, const Json& rulesJson);
 const vehicles::VehicleDrive* drivingCarOf(Simulation& sim, Entity driver);   // the car this unit drives, or null
 Entity drivingVehicleOf(Simulation& sim, Entity driver);   // its entity, or kNullEntity
 const vehicles::VehicleDrive* drivingCar(Simulation& sim, Entity vehicle);   // the state of a vehicle unit, or null
@@ -84,12 +84,12 @@ int drivingDeckIndex(Simulation& sim, const std::string& id);
 Real drivingHeight(Simulation& sim, Entity vehicle);
 bool drivingSetDeck(Simulation& sim, Entity vehicle, int deck);
 // takes a just spawned vehicle unit now (instead of at its next tick), rolling forward at `speed` m/s (traffic)
-bool drivingAdopt(Simulation& sim, GameHost& m, Entity e, Real speed);
+bool drivingAdopt(Simulation& sim, GameCore& m, Entity e, Real speed);
 // The vehicle the enter key of this hero would take now (the nearest free one in reach, locked or not), or null.
-Entity drivingEnterTarget(Simulation& sim, GameHost& m, Entity hero);
-bool drivingPoliceExit(Simulation& sim, GameHost& m, Entity hero);   // the police pull the hero out of a slow car (false: too fast)
-bool drivingCommand(Simulation& sim, GameHost& m, const Command& cmd);   // true: kCmdDirectControlEnter handled
-void tickDriving(Simulation& sim, GameHost& m);   // after the directly controlled heroes moved
+Entity drivingEnterTarget(Simulation& sim, GameCore& m, Entity hero);
+bool drivingPoliceExit(Simulation& sim, GameCore& m, Entity hero);   // the police pull the hero out of a slow car (false: too fast)
+bool drivingCommand(Simulation& sim, GameCore& m, const Command& cmd);   // true: kCmdDirectControlEnter handled
+void tickDriving(Simulation& sim, GameCore& m);   // after the directly controlled heroes moved
 void drivingLoadRace(Simulation& sim, const Json& rules, const Json& map);   // after loadMap; throws readable errors
 // Races (rules "race" + map "race", docs/races.md): racer i + 1 is the i-th car of the map (entity order) and
 // belongs to player i + 1 (bots and players without a hero race with the race bot). drivingRacing: this map has a race.

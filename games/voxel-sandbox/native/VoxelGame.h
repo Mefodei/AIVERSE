@@ -7,9 +7,9 @@
 #include "engine/sim/Simulation.h"
 #include "engine/data/Json.h"
 #include "engine/core/Archive.h"
-#include <engine/systems/voxel/VoxelQuery.h>
-#include <engine/systems/voxelgen/VoxelGen.h>
-#include <engine/systems/voxelticks/VoxelTicks.h>
+#include <engine/toolkit/voxel/VoxelQuery.h>
+#include <engine/toolkit/voxelgen/VoxelGen.h>
+#include <engine/toolkit/voxelticks/VoxelTicks.h>
 #include <engine/bots/voxelnav/VoxelNav.h>
 #include <array>
 #include <functional>
@@ -83,13 +83,13 @@ void io(Archive&,ItemStack&);void io(Archive&,Input&);void io(Archive&,Player&);
 
 // Voxel world systems (blocks, players, mobs, streaming). game::GameCore owns one and runs it when the
 // rules have a "voxelGame" block (engine/game/HostSystems.cpp).
-class VoxelHost final:public game::HostSystems{
+class VoxelHost final {
 public:
-    void setup(Simulation&,const Json& rules,const Json& map)override;
-    void applyCommand(Simulation&,const Command&)override;
-    void hashState(Simulation&,Hasher&)override;
-    bool serializeState(Simulation&,Archive&)override;
-    int result(Simulation&)override{return 0;}
+    void setup(Simulation&,const Json& rules,const Json& map);
+    void applyCommand(Simulation&,const Command&);
+    void hashState(Simulation&,Hasher&);
+    bool serializeState(Simulation&,Archive&);
+    int result(Simulation&){return 0;}
     const Content& content()const{return content_;}
     const Config& config()const{return content_.config;}
     State& state(Simulation& sim)const{return *sim.world().resource<State>();}

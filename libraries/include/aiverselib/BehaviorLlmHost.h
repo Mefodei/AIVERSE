@@ -3,6 +3,7 @@
 // deterministic ECS. The application supplies its own transport.
 #include <aiverselib/BehaviorLlmBridgeEcs.h>
 #include <aiverselib/BehaviorData.h>
+#include <concepts>
 #include <string>
 #include <string_view>
 
@@ -81,12 +82,11 @@ std::optional<AiLlmHostJob> makeAiLlmHostJob(const Simulation& sim,Entity actor,
 // The host supplies bounded queues, cancellation and deadlines and invokes
 // these methods outside simulation. Worker completion retains the exact job.
 struct AiLlmHostCompletion {AiLlmHostJob job;std::string reply;};
-class AiLlmHostTransport {
-public:
-    virtual ~AiLlmHostTransport()=default;
-    virtual bool enqueue(AiLlmHostJob job)=0;
-    virtual std::optional<AiLlmHostCompletion> poll()=0;
-    virtual void cancelSession(std::uint64_t session)=0;
+template<class Transport>
+concept AiLlmHostTransport = requires(Transport& host, AiLlmHostJob job, std::uint64_t session) {
+    { host.enqueue(std::move(job)) } -> std::same_as<bool>;
+    { host.poll() } -> std::same_as<std::optional<AiLlmHostCompletion>>;
+    { host.cancelSession(session) } -> std::same_as<void>;
 };
 // On the authoritative host's sim thread at a completed barrier, validate
 // current routing/session, permissions and exact request before creating a

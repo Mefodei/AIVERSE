@@ -197,7 +197,7 @@ Json curveTrial(Workspace& ws,const Json& p) {
         auto rules=ws.project.simRules(leg);
         configureTrial(leg,rules,settings,2-side);
         auto sim=makeSim(rules,leg,uint64_t(seed));
-        auto& core=static_cast<GameCore&>(sim->module());
+        auto& core=sim->module().as<GameCore>();
         if (core.systems() || core.rules().scriptedAI || core.aiKind())
             throw std::runtime_error("Calibration requires built-in computer players");
         std::vector<ComputerPlayer> bots;
@@ -223,7 +223,8 @@ Json curveTrial(Workspace& ws,const Json& p) {
                 const auto* seat=trialSettings(*sim,core,uint8_t(2-side));
                 if (seat) check.set("thinkTicks",inum(seat->thinkTicks));
                 if (const auto* state=sim->world().resource<GameState>()) {
-                    for (const auto& wave:state->waves) {
+                    for (size_t slot=0;slot<state->waves.size();++slot) {
+                        const auto& wave=mapWave(sim->world(),*state,slot);
                         if (wave.player!=2-side) continue;
                         check.set("firstWaveTime",num(double(wave.tick)/sim->tickRate(),4));
                         check.set("firstWaveInterval",num(double(wave.every)/sim->tickRate(),4));

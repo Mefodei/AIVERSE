@@ -1,4 +1,4 @@
-#include "ComputerPlayer.h"
+#include "ComputerPlayerSystem.h"
 #include "ComputerPlayerTerrain.h"
 #include "Progression.h"
 #include <algorithm>
@@ -27,20 +27,20 @@ bool positiveIncome(const UnitType& t) {
 }
 } // namespace
 
-void ComputerPlayer::send(Simulation& sim, Command c) {
+void ComputerPlayerSystem::send(Simulation& sim, Command c) {
     c.player = player_;
     sim.submit(c);
 }
 
-void ComputerPlayer::updateBuiltin(Simulation& sim, GameCore& module) {
+void ComputerPlayerSystem::updateBuiltin(Simulation& sim, GameCore& module) {
     auto* m=&module;
     auto* pi = sim.player(player_);
-    if (!pi || !pi->alive || sim.result() != 0 || sim.tick() < next_) return;
+    if (!pi || !pi->alive || sim.result() != 0 || sim.tick() < memory.next) return;
     applyRulesConfig(sim, *m);   // before the interval: map players[i].ai may set thinkTicks (same after a load)
-    uint32_t think = cfg_.thinkTicks;
+    uint32_t think = memory.cfg.thinkTicks;
     if (raidActive(sim.world()))   // a raid hero dodges: it re-steers every few ticks
         if (const DirectControlRules* td = directControlRules(sim.world()); td && directControlHeroOf(sim, player_).valid()) think = std::min<uint32_t>(think, 3);
-    next_ = sim.tick() + think + rng_.below(think / 2 + 1);
+    memory.next = sim.tick() + think + memory.rng.below(think / 2 + 1);
     auto* gs = sim.world().resource<GameState>();
     if (m->rules().mech.turns && !mechTurnAI(sim, *m)) return;   // agent-mech TB: act only on its own turn
     if (std::find(gs->wavePlayers.begin(), gs->wavePlayers.end(), player_) != gs->wavePlayers.end()) return; // scripted side
@@ -76,7 +76,7 @@ void ComputerPlayer::updateBuiltin(Simulation& sim, GameCore& module) {
     }
 }
 
-bool ComputerPlayer::train(Simulation& sim, GameCore& m, uint16_t type) {
+bool ComputerPlayerSystem::train(Simulation& sim, GameCore& m, uint16_t type) {
     World& w = sim.world();
     const Rules& R = m.rules();
     const UnitType& ut = R.types[type];
@@ -99,17 +99,17 @@ bool ComputerPlayer::train(Simulation& sim, GameCore& m, uint16_t type) {
 
 // A structure type that found no spot is left out of the chain / siege planners for a minute (else they ask for the
 // same unplaceable mine every think and hold everything else up).
-void ComputerPlayer::markNoSpot(Simulation& sim, uint16_t type) {
+void ComputerPlayerSystem::markNoSpot(Simulation& sim, uint16_t type) {
     const uint32_t now = sim.tick();
-    noSpot_.erase(std::remove_if(noSpot_.begin(), noSpot_.end(), [&](auto& n) { return n.second <= now || n.first == int(type); }), noSpot_.end());
-    noSpot_.push_back({int(type), now + 60 * sim.tickRate()});
+    memory.noSpot.erase(std::remove_if(memory.noSpot.begin(), memory.noSpot.end(), [&](auto& n) { return n.second <= now || n.first == int(type); }), memory.noSpot.end());
+    memory.noSpot.push_back({int(type), now + 60 * sim.tickRate()});
 }
-bool ComputerPlayer::noSpot(Simulation& sim, uint16_t type) const {
-    for (auto& [t, until] : noSpot_) if (t == int(type) && until > sim.tick()) return true;
+bool ComputerPlayerSystem::noSpot(Simulation& sim, uint16_t type) const {
+    for (auto& [t, until] : memory.noSpot) if (t == int(type) && until > sim.tick()) return true;
     return false;
 }
 
-bool ComputerPlayer::build(Simulation& sim, GameCore& m, uint16_t type, int depth, const Vec3* at) {
+bool ComputerPlayerSystem::build(Simulation& sim, GameCore& m, uint16_t type, int depth, const Vec3* at) {
     World& w = sim.world();
     const Rules& R = m.rules();
     const UnitType& bt = R.types[type];
@@ -127,7 +127,7 @@ bool ComputerPlayer::build(Simulation& sim, GameCore& m, uint16_t type, int dept
     w.each<Unit, Owner>([&](Entity, Unit& u, Owner& o) {
         if (o.player == player_ && std::find(R.types[u.type].produces.begin(), R.types[u.type].produces.end(), type) != R.types[u.type].produces.end()) sidebar = true;
     });
-    if (sidebar) { if (train(sim, m, type)) { lastBuildTick_ = sim.tick(); return true; } return false; }
+    if (sidebar) { if (train(sim, m, type)) { memory.lastBuildTick = sim.tick(); return true; } return false; }
 
     Entity builder;
     Vec3 bpos{};
@@ -151,7 +151,7 @@ bool ComputerPlayer::build(Simulation& sim, GameCore& m, uint16_t type, int dept
         w.each<Unit, Transform>([&](Entity, Unit& u, Transform& tr) {
             if (u.type != bt.placeOn) return;
             const int pc = m.state(sim).grid.cellOf(tr.pos);
-            for (auto& [c, until] : badSpots_) if (until > now && c == pc) return;
+            for (auto& [c, until] : memory.badSpots) if (until > now && c == pc) return;
             if (!m.canPlace(sim, player_, type, tr.pos, builder)) return;
             Real d = dist(tr.pos, bpos);
             if (!found || d < bestD) { bestD = d; spot = tr.pos; found = true; }
@@ -160,8 +160,8 @@ bool ComputerPlayer::build(Simulation& sim, GameCore& m, uint16_t type, int dept
     } else if (bt.recipe.enabled && bt.recipe.fromRes >= 0) {
         // a workplace that takes from nodes around it (woodcutter, quarry, hunter): next to the nearest such nodes
         // (at home it would idle for the whole match)
-        if (!hasHome_) refreshBases(sim, m);
-        const Vec3 from = hasHome_ ? home_ : bpos;
+        if (!memory.hasHome) refreshBases(sim, m);
+        const Vec3 from = memory.hasHome ? memory.home : bpos;
         std::vector<std::pair<Real, Vec3>> nodes;
         w.each<ResourceStock, Unit, Owner, Transform>([&](Entity, ResourceStock& rs, Unit& nu, Owner& no, Transform& nt) {
             if (rs.res != bt.recipe.fromRes || (!rs.infinite && rs.amount <= Real{}) || (R.types[nu.type].ownerOnly && no.player != player_)) return;
@@ -179,20 +179,20 @@ bool ComputerPlayer::build(Simulation& sim, GameCore& m, uint16_t type, int dept
         if (!ok) { markNoSpot(sim, type); return false; }
     } else {
         // own spot finder (lanes kept free, random tie-breaks); fidelity games keep the sim's scoring (concrete...)
-        if (!hasHome_) refreshBases(sim, m);
+        if (!memory.hasHome) refreshBases(sim, m);
         bool ok = false;
-        if (!R.fidelity && hasHome_) {
+        if (!R.fidelity && memory.hasHome) {
             const int r = std::max(6, R.buildRadius > 0 ? R.buildRadius : 12);
-            ok = findSpot(sim, m, type, home_, r, spot, false) || findSpot(sim, m, type, home_, r + 10, spot, false);
-            if (!ok && sim.tick() >= spotRetryTick_) {
+            ok = findSpot(sim, m, type, memory.home, r, spot, false) || findSpot(sim, m, type, memory.home, r + 10, spot, false);
+            if (!ok && sim.tick() >= memory.spotRetryTick) {
                 // the core is full: next to one of our other structures (extractors, outposts), chosen at random
-                spotRetryTick_ = sim.tick() + 5 * sim.tickRate();
+                memory.spotRetryTick = sim.tick() + 5 * sim.tickRate();
                 std::vector<Vec3> mine;
                 w.each<Unit, Owner, Transform>([&](Entity, Unit& u, Owner& o, Transform& tr) {
-                    if (o.player == player_ && R.types[u.type].structure && dist(tr.pos, home_) > Real::fromInt(r)) mine.push_back(tr.pos);
+                    if (o.player == player_ && R.types[u.type].structure && dist(tr.pos, memory.home) > Real::fromInt(r)) mine.push_back(tr.pos);
                 });
-                for (int k = 0; k < 3 && !ok && !mine.empty(); ++k) ok = findSpot(sim, m, type, mine[rng_.below(uint32_t(mine.size()))], 6, spot, false);
-                if (!ok && R.buildRadius <= 0) ok = findSpot(sim, m, type, home_, 32, spot, false);   // anywhere flat in reach
+                for (int k = 0; k < 3 && !ok && !mine.empty(); ++k) ok = findSpot(sim, m, type, mine[memory.rng.below(uint32_t(mine.size()))], 6, spot, false);
+                if (!ok && R.buildRadius <= 0) ok = findSpot(sim, m, type, memory.home, 32, spot, false);   // anywhere flat in reach
             }
         }
         if (!ok && !m.findAutoSpot(sim, player_, type, spot)) { markNoSpot(sim, type); return false; }
@@ -200,11 +200,11 @@ bool ComputerPlayer::build(Simulation& sim, GameCore& m, uint16_t type, int dept
     Command c;
     c.type = kCmdBuild; c.units = {builder}; c.param = type; c.point = spot;
     send(sim, c);
-    lastBuildTick_ = sim.tick();
+    memory.lastBuildTick = sim.tick();
     return true;
 }
 
-void ComputerPlayer::special(Simulation& sim, GameCore& m) {
+void ComputerPlayerSystem::special(Simulation& sim, GameCore& m) {
     World& w = sim.world();
     const Rules& R = m.rules();
     GameState& gs = m.state(sim);
@@ -219,16 +219,16 @@ void ComputerPlayer::special(Simulation& sim, GameCore& m) {
             if (m.canPlace(sim, player_, t.deploysTo, tr.pos, e)) { Command c; c.type = kCmdDeploy; c.units = {e}; send(sim, c); }
             else if (auto* ord = w.tryGet<Orders>(e); ord && ord->queue.empty()) {
                 Command c; c.type = kCmdMove; c.units = {e};
-                c.point = tr.pos + Vec3{Real::fromInt(int(rng_.below(7)) - 3), Real{}, Real::fromInt(int(rng_.below(7)) - 3)};
+                c.point = tr.pos + Vec3{Real::fromInt(int(memory.rng.below(7)) - 3), Real{}, Real::fromInt(int(memory.rng.below(7)) - 3)};
                 send(sim, c);
             }
         }
         // sidebar: place finished structures
         if (auto* p = w.tryGet<Production>(e); p && p->ready != kNoType) {
             Vec3 spot;
-            if (!hasHome_) refreshBases(sim, m);
+            if (!memory.hasHome) refreshBases(sim, m);
             const int r = std::max(6, R.buildRadius > 0 ? R.buildRadius : 12);
-            if ((!R.fidelity && hasHome_ && findSpot(sim, m, p->ready, home_, r, spot, false)) || m.findAutoSpot(sim, player_, p->ready, spot)) {
+            if ((!R.fidelity && memory.hasHome && findSpot(sim, m, p->ready, memory.home, r, spot, false)) || m.findAutoSpot(sim, player_, p->ready, spot)) {
                 Command c; c.type = kCmdPlace; c.units = {e}; c.point = spot; send(sim, c);
             }
         }
@@ -237,7 +237,7 @@ void ComputerPlayer::special(Simulation& sim, GameCore& m) {
             Command c; c.type = kCmdReinforce; c.units = {e}; send(sim, c);
         }
         // in-place upgrades (structure levels)
-        if (!t.upgrades.empty() && !(u.flags & kUnitUnderConstruction) && rng_.below(4) == 0) {
+        if (!t.upgrades.empty() && !(u.flags & kUnitUnderConstruction) && memory.rng.below(4) == 0) {
             uint16_t up = t.upgrades[0];
             if (m.requirementsMet(sim, player_, R.types[up].requires_) && m.canAfford(sim, player_, R.types[up].cost)) {
                 Command c; c.type = kCmdUpgrade; c.units = {e}; c.param = up; send(sim, c);
@@ -253,30 +253,30 @@ void ComputerPlayer::special(Simulation& sim, GameCore& m) {
             }
     }
     // regions: claim the cheapest neighbouring region we can afford
-    if (R.regions.enabled && gs.regionCount > 0) {
-        for (int ri = 0; ri < gs.regionCount; ++ri) {
+    if (R.regions.enabled && !gs.regions.empty()) {
+        for (int ri = 0; size_t(ri) < gs.regions.size(); ++ri) {
             if (!m.canClaim(sim, player_, ri)) continue;
-            Command c; c.type = kCmdClaim; c.point = gs.regionCenter[size_t(ri)]; send(sim, c);
+            Command c; c.type = kCmdClaim; c.point = mapRegion(w, gs, size_t(ri)).center; send(sim, c);
             break;
         }
         // regions that must be seen before they can be claimed: one unit at a time walks into the nearest unseen
         // neighbouring region (else the bot stays boxed in its first region for the whole match)
-        if (R.regions.requireExplored && player_ < game::sideCount<game::SideVision>(w) && !game::sideOf<game::SideVision>(w, player_).cells.empty() && hasHome_) {
+        if (R.regions.requireExplored && player_ < game::sideCount<game::SideVision>(w) && !game::sideOf<game::SideVision>(w, player_).cells.empty() && memory.hasHome) {
             const MapGrid& g = gs.grid;
             int pick = -1;
             Real pd{};
-            for (int ri = 0; ri < gs.regionCount; ++ri) {
-                if (gs.regionOwner[size_t(ri)] != 0) continue;
+            for (int ri = 0; size_t(ri) < gs.regions.size(); ++ri) {
+                if (mapRegion(w, gs, size_t(ri)).owner != 0) continue;
                 bool adj = false;
-                for (uint16_t n : gs.regionAdj[size_t(ri)]) if (gs.regionOwner[n] == player_) adj = true;
-                const Vec3 c = gs.regionCenter[size_t(ri)];
+                for (uint16_t n : mapRegion(w, gs, size_t(ri)).adjacent) if (mapRegion(w, gs, n).owner == player_) adj = true;
+                const Vec3 c = mapRegion(w, gs, size_t(ri)).center;
                 const int cell = g.cellOf(c);
                 if (!adj || cell < 0 || game::sideOf<game::SideVision>(w, player_).cells[size_t(cell)] != 0) continue;
-                const Real d = dist(c, home_);
+                const Real d = dist(c, memory.home);
                 if (pick < 0 || d < pd) { pick = ri; pd = d; }
             }
             if (pick >= 0) {
-                const Vec3 goal = gs.regionCenter[size_t(pick)];
+                const Vec3 goal = mapRegion(w, gs, size_t(pick)).center;
                 bool going = false;
                 Entity scout;
                 int scoutRank = 9;
@@ -294,7 +294,7 @@ void ComputerPlayer::special(Simulation& sim, GameCore& m) {
     // player skills (effect engine): every primitive gets a target from smartTarget. Cheap skills are cast
     // when ready (keeping a 20% reserve of capped resources); now and then the bot picks an expensive skill and
     // saves up for it, so costly skills get used too.
-    if (R.advancedEffects && !R.playerAbilities.empty() && sim.tick() >= lastSkillTick_ + 30) {
+    if (R.advancedEffects && !R.playerAbilities.empty() && sim.tick() >= memory.lastSkillTick + 30) {
         const size_t n = R.playerAbilities.size();
         auto& states = game::sideOf<game::SideAbilities>(w, player_).list;
         auto affordable = [&](const PlayerAbilityDef& a, bool reserve) {
@@ -324,21 +324,21 @@ void ComputerPlayer::special(Simulation& sim, GameCore& m) {
             } else if (!m.smartTarget(sim, player_, a.payload, a.target, a.smart, pt, tg)) return false;
             Command c; c.type = kCmdPlayerAbility; c.param = ai | pair; c.point = pt; c.target = tg;
             send(sim, c);
-            lastSkillTick_ = sim.tick();
+            memory.lastSkillTick = sim.tick();
             return true;
         };
-        if (savingFor_ >= 0 && (sim.tick() > savingUntil_ || size_t(savingFor_) >= n)) savingFor_ = -1;
-        if (savingFor_ >= 0) {
-            if (tryCast(savingFor_, false)) savingFor_ = -1;
+        if (memory.savingFor >= 0 && (sim.tick() > memory.savingUntil || size_t(memory.savingFor) >= n)) memory.savingFor = -1;
+        if (memory.savingFor >= 0) {
+            if (tryCast(memory.savingFor, false)) memory.savingFor = -1;
         } else {
-            const size_t start = rng_.below(uint32_t(n));
+            const size_t start = memory.rng.below(uint32_t(n));
             const int goal = int((start + n / 2) % n);   // a random skill to save up for if it is out of reach
             for (size_t k = 0; k < n; ++k)
                 if (tryCast(int((start + k) % n), true)) break;
-            if (sim.tick() != lastSkillTick_ && player_ < game::sideCount<game::SideAbilities>(w) && size_t(goal) < states.size()) {
+            if (sim.tick() != memory.lastSkillTick && player_ < game::sideCount<game::SideAbilities>(w) && size_t(goal) < states.size()) {
                 const PlayerAbilityDef& a = m.playerAbilityFor(sim, player_, goal);
                 if (states[size_t(goal)].owned && !a.passive && a.autoEvery == Real{} && !a.cost.empty() && !affordable(a, true)) {
-                    savingFor_ = goal; savingUntil_ = sim.tick() + 20 * 25;
+                    memory.savingFor = goal; memory.savingUntil = sim.tick() + 20 * 25;
                 }
             }
         }
@@ -377,9 +377,9 @@ void ComputerPlayer::special(Simulation& sim, GameCore& m) {
         }
     }
     // research: something affordable every now and then
-    if (!R.techs.empty() && sim.tick() > lastTechTick_ + 300) {
+    if (!R.techs.empty() && sim.tick() > memory.lastTechTick + 300) {
         w.each<Production, Unit, Owner>([&](Entity e, Production& p, Unit& u, Owner& o) {
-            if (o.player != player_ || !p.queue.empty() || (u.flags & kUnitUnderConstruction) || sim.tick() <= lastTechTick_ + 300) return;
+            if (o.player != player_ || !p.queue.empty() || (u.flags & kUnitUnderConstruction) || sim.tick() <= memory.lastTechTick + 300) return;
             for (uint16_t k : R.types[u.type].researches) {
                 if (int(eco.researched[k]) >= R.techs[k].levels || eco.researching[k] || !m.requirementsMet(sim, player_, R.techs[k].requires_) ||
                     !m.canAfford(sim, player_, m.techCost(sim, player_, k))) continue;
@@ -389,14 +389,14 @@ void ComputerPlayer::special(Simulation& sim, GameCore& m) {
                     if (have < R.techs[k].requiresAnyCount) continue;
                 }
                 Command c; c.type = kCmdResearch; c.units = {e}; c.param = k; send(sim, c);
-                lastTechTick_ = sim.tick();
+                memory.lastTechTick = sim.tick();
                 break;
             }
         });
     }
 }
 
-void ComputerPlayer::economy(Simulation& sim, GameCore& m) {
+void ComputerPlayerSystem::economy(Simulation& sim, GameCore& m) {
     World& w = sim.world();
     const Rules& R = m.rules();
     auto& eco = sideEconomy(w, player_);
@@ -469,17 +469,17 @@ void ComputerPlayer::economy(Simulation& sim, GameCore& m) {
             std::vector<uint16_t> missingKinds;
             for (uint16_t c : candidates) if (count[c] == 0) missingKinds.push_back(c);
             if (!missingKinds.empty() && !firstOnly) { candidates = missingKinds; want = std::max(want, milProducers + 1); }
-            if (enemyOffBody_) {   // only orbit fleets reach the enemy: more yards
+            if (memory.enemyOffBody) {   // only orbit fleets reach the enemy: more yards
                 std::vector<uint16_t> orbit;
                 for (uint16_t c : candidates)
                     for (uint16_t u : R.types[c].produces) if ((R.types[u].layer & kLayerOrbit) && std::find(orbit.begin(), orbit.end(), c) == orbit.end()) orbit.push_back(c);
                 int yards = 0;
                 for (uint16_t c : orbit) yards += count[c];
-                if (!orbit.empty() && yards < 2 + std::min(escalation_, 2)) { candidates = orbit; want = std::max(want, milProducers + 1); }
+                if (!orbit.empty() && yards < 2 + std::min(memory.escalation, 2)) { candidates = orbit; want = std::max(want, milProducers + 1); }
             }
         }
         if (milProducers < want && !candidates.empty()) {
-            uint16_t pick = candidates[rng_.below(uint32_t(candidates.size()))];
+            uint16_t pick = candidates[memory.rng.below(uint32_t(candidates.size()))];
             if (!m.requirementsMet(sim, player_, R.types[pick].requires_)) {
                 for (auto& rq : R.types[pick].requires_)
                     if (!rq.tech && count[rq.index] == 0 && build(sim, m, rq.index)) return true;
@@ -499,7 +499,7 @@ void ComputerPlayer::economy(Simulation& sim, GameCore& m) {
             onNode.push_back({f.target.index, 1});
         });
     auto crowd = [&](Entity n) {
-        for (auto& [i, k] : onNode) if (i == n.index) return Real::fromInt(std::max(0, k - crowdFree_) * crowdCost_);
+        for (auto& [i, k] : onNode) if (i == n.index) return Real::fromInt(std::max(0, k - memory.crowdFree) * memory.crowdCost);
         return Real{};
     };
     // trips run between the node and a dropoff: a worker next to a dropoff (just trained, just delivered)
@@ -534,7 +534,7 @@ void ComputerPlayer::economy(Simulation& sim, GameCore& m) {
         for (auto& g : t.gathers) {
             Real have = eco.stock[g.res];
             // short of workers: what workers cost comes first (the workers' own cost resource, not the one we have least of)
-            if (workers < cfg_.workersPerBase)
+            if (workers < memory.cfg.workersPerBase)
                 for (auto& c : t.cost) if (c.res == g.res && c.value > Real{}) have -= Real::fromInt(400);
             if (R.resources[g.res].field) {
                 Vec3 cell;
@@ -565,8 +565,8 @@ void ComputerPlayer::economy(Simulation& sim, GameCore& m) {
 
     // 1b) rebalance: a resource piling up while another runs short -> move a worker over (workers keep
     //     their resource once assigned, so the first split would otherwise last the whole match)
-    if (sim.tick() >= rebalanceTick_) {
-        rebalanceTick_ = sim.tick() + 15 * sim.tickRate();
+    if (sim.tick() >= memory.rebalanceTick) {
+        memory.rebalanceTick = sim.tick() + 15 * sim.tickRate();
         int rich = -1, poor = -1;
         for (size_t r = 0; r < R.resources.size(); ++r) {
             if (R.resources[r].kind == ResourceKind::Flow || R.resources[r].field) continue;
@@ -611,10 +611,10 @@ void ComputerPlayer::economy(Simulation& sim, GameCore& m) {
         }
     }
     // (settlers economies: no other site while a building material has no producer - see settlers())
-    const bool canBuildNow = sim.tick() > lastBuildTick_ + 60 && (!R.settlers || materialProducer(sim, m, count, 0) < 0);
+    const bool canBuildNow = sim.tick() > memory.lastBuildTick + 60 && (!R.settlers || materialProducer(sim, m, count, 0) < 0);
     // abandoned construction sites (builder killed or re-tasked): send a worker back
-    if (sim.tick() >= lastSiteTick_ + 100) {   // (think ticks are jittered: a modulo test would rarely hit)
-        lastSiteTick_ = sim.tick();
+    if (sim.tick() >= memory.lastSiteTick + 100) {   // (think ticks are jittered: a modulo test would rarely hit)
+        memory.lastSiteTick = sim.tick();
         std::vector<Entity> sites, busy;
         w.each<Construction, Owner>([&](Entity e, Construction& c, Owner& o) { if (o.player == player_ && !c.selfBuild) sites.push_back(e); });
         w.each<Orders, Owner>([&](Entity, Orders& ord, Owner& o) {
@@ -722,7 +722,7 @@ void ComputerPlayer::economy(Simulation& sim, GameCore& m) {
     }
     // 3d) stalemate and our army barely scratches their buildings (rifles vs a construction yard): a producer of
     //     units that do, saving up for it (else every coin goes into more of the same units)
-    saveForSiege_ = false;
+    memory.saveForSiege = false;
     // saving pays only when the goal is within reach (half of each cost at hand) and the enemy still fights back
     // (an unarmed enemy falls to whatever we have: no point in starving the army)
     auto worthSaving = [&](const std::vector<Amount>& cost) {
@@ -738,11 +738,11 @@ void ComputerPlayer::economy(Simulation& sim, GameCore& m) {
         });
         return armed;
     };
-    if (escalation_ > 0 && buildOk && building == 0) {
+    if (memory.escalation > 0 && buildOk && building == 0) {
         const SiegeGoal sg = siegeGoal(sim, m, count);
         if (sg.kind == 1) {
             if (build(sim, m, uint16_t(sg.index))) return;
-            if (R.costModel == CostModel::Upfront && !m.canAfford(sim, player_, R.types[size_t(sg.index)].cost)) saveForSiege_ = worthSaving(R.types[size_t(sg.index)].cost);
+            if (R.costModel == CostModel::Upfront && !m.canAfford(sim, player_, R.types[size_t(sg.index)].cost)) memory.saveForSiege = worthSaving(R.types[size_t(sg.index)].cost);
         } else if (sg.kind == 2) {
             const uint16_t k = uint16_t(sg.index);
             if (m.canAfford(sim, player_, m.techCost(sim, player_, k))) {
@@ -753,8 +753,8 @@ void ComputerPlayer::economy(Simulation& sim, GameCore& m) {
                     const auto& rs = R.types[u.type].researches;
                     if (std::find(rs.begin(), rs.end(), k) != rs.end() && p.queue.size() < bestQ) { bestQ = p.queue.size(); at = e; }
                 });
-                if (at.valid()) { Command c; c.type = kCmdResearch; c.units = {at}; c.param = k; send(sim, c); lastTechTick_ = sim.tick(); return; }
-            } else saveForSiege_ = worthSaving(m.techCost(sim, player_, k));
+                if (at.valid()) { Command c; c.type = kCmdResearch; c.units = {at}; c.param = k; send(sim, c); memory.lastTechTick = sim.tick(); return; }
+            } else memory.saveForSiege = worthSaving(m.techCost(sim, player_, k));
         }
     }
     // 4) income structures (TA metal extractors / energy, refineries on geysers, farms)
@@ -796,8 +796,8 @@ void ComputerPlayer::economy(Simulation& sim, GameCore& m) {
     }
     // 4c) expansion: a gathered resource has no node left near any of our dropoffs -> a dropoff at the nearest
     //     node elsewhere (a town hall at the next mine, a lumber camp at the next forest)
-    if (buildOk && building == 0 && sim.tick() >= expandTick_ && workers >= 4) {
-        expandTick_ = sim.tick() + 20 * sim.tickRate();
+    if (buildOk && building == 0 && sim.tick() >= memory.expandTick && workers >= 4) {
+        memory.expandTick = sim.tick() + 20 * sim.tickRate();
         if (expand(sim, m, count)) return;
     }
     // 5) storage when capped
@@ -814,14 +814,14 @@ void ComputerPlayer::economy(Simulation& sim, GameCore& m) {
         }
     }
     // 6) workers
-    saveForWorkers_ = false;
+    memory.saveForWorkers = false;
     if (workers < 3)
         for (size_t ti = 0; ti < R.types.size(); ++ti) {
             if (!R.types[ti].worker || R.types[ti].structure || R.types[ti].deploysTo != kNoType || !m.canTrain(sim, player_, uint16_t(ti))) continue;
             for (size_t pi = 0; pi < R.types.size(); ++pi)
-                if (count[pi] && std::find(R.types[pi].produces.begin(), R.types[pi].produces.end(), uint16_t(ti)) != R.types[pi].produces.end()) saveForWorkers_ = true;
+                if (count[pi] && std::find(R.types[pi].produces.begin(), R.types[pi].produces.end(), uint16_t(ti)) != R.types[pi].produces.end()) memory.saveForWorkers = true;
         }
-    if (workers < cfg_.workersPerBase && (!saveForSiege_ || workers < 6)) {   // (saving for siege: workers wait too)
+    if (workers < memory.cfg.workersPerBase && (!memory.saveForSiege || workers < 6)) {   // (saving for siege: workers wait too)
         // the worker type we have fewest of; builders that gather nothing are capped at 2
         int bestType = -1, bestCount = 1 << 30;
         for (size_t ti = 0; ti < R.types.size(); ++ti) {
@@ -853,12 +853,12 @@ void ComputerPlayer::economy(Simulation& sim, GameCore& m) {
             for (uint16_t rq : missing) if (build(sim, m, rq)) return;
     }
     // 7) military production buildings (and the tech they require)
-    if (canBuildNow && sim.tick() > lastBuildTick_ + 100 && building == 0 && armyProducer(false)) return;
+    if (canBuildNow && sim.tick() > memory.lastBuildTick + 100 && building == 0 && armyProducer(false)) return;
     // 8) towers at the chokepoint toward the enemy (agent-ai-terrain), once the army is under way
-    if (canBuildNow && sim.tick() > lastBuildTick_ + 100 && building == 0 && sim.tick() > 240 * sim.tickRate() && wave_ > 0) buildTowers(sim, m);
+    if (canBuildNow && sim.tick() > memory.lastBuildTick + 100 && building == 0 && sim.tick() > 240 * sim.tickRate() && memory.wave > 0) buildTowers(sim, m);
 }
 
-void ComputerPlayer::military(Simulation& sim, GameCore& m) {
+void ComputerPlayerSystem::military(Simulation& sim, GameCore& m) {
     World& w = sim.world();
     const Rules& R = m.rules();
     GameState& gs = m.state(sim);
@@ -874,7 +874,7 @@ void ComputerPlayer::military(Simulation& sim, GameCore& m) {
             auto* ord = w.tryGet<Orders>(e);
             if (ord && idleOrders(*ord)) idleArmy.push_back(e);
         }
-        if (auto* prod = w.tryGet<Production>(e); prod && !saveForWorkers_ && !saveForSiege_ && prod->queue.size() < 2 && !(u.flags & kUnitUnderConstruction)) {
+        if (auto* prod = w.tryGet<Production>(e); prod && !memory.saveForWorkers && !memory.saveForSiege && prod->queue.size() < 2 && !(u.flags & kUnitUnderConstruction)) {
             std::vector<uint16_t> opts;
             for (uint16_t ut : t.produces) {
                 const UnitType& cand = R.types[ut];
@@ -888,7 +888,7 @@ void ComputerPlayer::military(Simulation& sim, GameCore& m) {
         }
     });
     // capture points / flags not ours: send a small squad to the nearest one (tickets, Z flags, resource points)
-    if (!idleArmy.empty() && (gs.victory.mode == VictoryMode::Tickets || sim.tick() % 60 < cfg_.thinkTicks + 1)) {
+    if (!idleArmy.empty() && (gs.victory.mode == VictoryMode::Tickets || sim.tick() % 60 < memory.cfg.thinkTicks + 1)) {
         Entity best; Real bestD{};
         Vec3 from = w.get<Transform>(idleArmy[0]).pos;
         w.each<Capture, Unit, Owner, Transform>([&](Entity e, Capture&, Unit&, Owner& o, Transform& t) {
@@ -907,13 +907,13 @@ void ComputerPlayer::military(Simulation& sim, GameCore& m) {
     tactics(sim, m, idleArmy, army, defend);
 }
 
-void ComputerPlayer::dungeon(Simulation& sim, GameCore& m) {
+void ComputerPlayerSystem::dungeon(Simulation& sim, GameCore& m) {
     World& w = sim.world();
     const Rules& R = m.rules();
     GameState& gs = m.state(sim);
     MapGrid& g = gs.grid;
-    if (sim.tick() < lastDungeonTick_ + 60) return;
-    lastDungeonTick_ = sim.tick();
+    if (sim.tick() < memory.lastDungeonTick + 60) return;
+    memory.lastDungeonTick = sim.tick();
     // anchor: own key structure (dungeon heart)
     Vec3 home{};
     bool hasHome = false, diggers = false;
@@ -1092,11 +1092,11 @@ void ComputerPlayer::dungeon(Simulation& sim, GameCore& m) {
     }
 }
 
-void ComputerPlayer::settlers(Simulation& sim, GameCore& m) {
+void ComputerPlayerSystem::settlers(Simulation& sim, GameCore& m) {
     World& w = sim.world();
     const Rules& R = m.rules();
-    if (sim.tick() < lastSettlersTick_ + 40) return;
-    lastSettlersTick_ = sim.tick();
+    if (sim.tick() < memory.lastSettlersTick + 40) return;
+    memory.lastSettlersTick = sim.tick();
     std::vector<int> count(R.types.size(), 0);
     Entity store;
     std::vector<Entity> structures;
@@ -1112,18 +1112,18 @@ void ComputerPlayer::settlers(Simulation& sim, GameCore& m) {
         std::vector<Entity> off;
         for (Entity e : structures) if (e != store && !m.roadConnected(sim, e, store)) off.push_back(e);
         // (a random one: the first may be walled in for good, and asking for it alone left every other one off the road)
-        if (!off.empty()) { Command c; c.type = kCmdConnectRoad; c.units = {off[rng_.below(uint32_t(off.size()))]}; send(sim, c); }
+        if (!off.empty()) { Command c; c.type = kCmdConnectRoad; c.units = {off[memory.rng.below(uint32_t(off.size()))]}; send(sim, c); }
     }
     // (all of it waits while the first army producer is being saved for, see economy())
     if (waitForArmyProducer(sim, m, count, 3)) return;
     // 2) production chain: building materials first (woodcutter -> sawmill: every site waits for planks, so the
     //    stock at hand must go into the chain that makes more of it), then raw producers, then workplaces whose
     //    inputs we produce
-    if (sim.tick() > lastBuildTick_ + 60) {
+    if (sim.tick() > memory.lastBuildTick + 60) {
         const int mp = materialProducer(sim, m, count, 2);
         if (mp >= 0 && build(sim, m, uint16_t(mp))) return;
     }
-    if (sim.tick() > lastBuildTick_ + 60) {
+    if (sim.tick() > memory.lastBuildTick + 60) {
         uint32_t produced = 0;
         for (size_t ti = 0; ti < R.types.size(); ++ti)
             if (count[ti] && R.types[ti].recipe.enabled) for (auto& a : R.types[ti].recipe.out) produced |= 1u << a.res;
@@ -1162,7 +1162,7 @@ void ComputerPlayer::settlers(Simulation& sim, GameCore& m) {
     }
 }
 
-void ComputerPlayer::garrisonPlay(Simulation& sim, GameCore& m) {
+void ComputerPlayerSystem::garrisonPlay(Simulation& sim, GameCore& m) {
     // Mushroom-Wars-style: send part of the strongest garrisons at the weakest reachable target.
     World& w = sim.world();
     const Rules& R = m.rules();
@@ -1210,7 +1210,7 @@ void ComputerPlayer::garrisonPlay(Simulation& sim, GameCore& m) {
         }
         if (sent < need || src.empty()) continue;   // (enough already on the way: not a target - it used to win the pick and freeze every other send)
         Real d = dist(all[mine.empty() ? ti : mine[0]].pos, t.pos);
-        Real value = Real::fromInt(R.types[w.get<Unit>(t.e).type].garrisonMax + 10) * (t.owner ? cfg_.aggression + Real::fromInt(mass ? 3 : 1) : Real::fromInt(1));
+        Real value = Real::fromInt(R.types[w.get<Unit>(t.e).type].garrisonMax + 10) * (t.owner ? memory.cfg.aggression + Real::fromInt(mass ? 3 : 1) : Real::fromInt(1));
         Real score = value * 100 / (Real::fromInt(sent) + d * 2 + Real::fromInt(1));
         if (bestT < 0 || score > bestScore) { bestScore = score; bestT = int(ti); bestSrc = src; }
     }
@@ -1246,12 +1246,12 @@ void ComputerPlayer::garrisonPlay(Simulation& sim, GameCore& m) {
     }
 }
 
-bool ComputerPlayer::expand(Simulation& sim, GameCore& m, const std::vector<int>& count) {
+bool ComputerPlayerSystem::expand(Simulation& sim, GameCore& m, const std::vector<int>& count) {
     World& w = sim.world();
     const Rules& R = m.rules();
     const Surface* S = m.surface(sim);
     const MapGrid& grid = m.state(sim).grid;
-    if (!hasHome_) return false;
+    if (!memory.hasHome) return false;
     uint32_t gathered = 0;
     for (size_t ti = 0; ti < R.types.size(); ++ti)
         if (count[ti] && R.types[ti].worker)
@@ -1293,14 +1293,14 @@ bool ComputerPlayer::expand(Simulation& sim, GameCore& m, const std::vector<int>
                         const Vec3 p = grid.cellCenter(x, y);
                         bool hostile = false;
                         for (Vec3 e : enemies) if (dist(e, p) < Real::fromInt(16)) hostile = true;
-                        if (!hostile) far.push_back({dist(p, home_), p});
+                        if (!hostile) far.push_back({dist(p, memory.home), p});
                     }
         } else
         w.each<ResourceStock, Unit, Owner, Transform>([&](Entity, ResourceStock& rs, Unit& nu, Owner& no, Transform& nt) {
             if (rs.res != r || (!rs.infinite && rs.amount <= Real{}) || (R.types[nu.type].ownerOnly && no.player != player_)) return;
             for (auto& [dp, mask] : drops) if ((mask & (1u << r)) && dist(dp, nt.pos) < Real::fromInt(12)) { nearAny = true; return; }
             for (Vec3 e : enemies) if (dist(e, nt.pos) < Real::fromInt(16)) return;   // not under their walls
-            far.push_back({dist(nt.pos, home_), nt.pos});
+            far.push_back({dist(nt.pos, memory.home), nt.pos});
         });
         if (nearAny || far.empty()) continue;
         std::sort(far.begin(), far.end(), [](auto& a, auto& b) { return a.first != b.first ? a.first < b.first : (a.second.x != b.second.x ? a.second.x < b.second.x : a.second.z < b.second.z); });
@@ -1328,7 +1328,7 @@ bool ComputerPlayer::expand(Simulation& sim, GameCore& m, const std::vector<int>
 
 // Damage per second of `u` against a structure of type `s` (damage table, tag bonuses, flat armor; rough: the AI
 // only compares unit kinds with it).
-Real ComputerPlayer::structureDps(const Rules& R, const UnitType& u, const UnitType& s) {
+Real ComputerPlayerSystem::structureDps(const Rules& R, const UnitType& u, const UnitType& s) {
     Real best{};
     for (auto& wd : u.weapons) {
         if (!weaponTargetMatches(wd, s.layer, s.tags)) continue;
@@ -1342,7 +1342,7 @@ Real ComputerPlayer::structureDps(const Rules& R, const UnitType& u, const UnitT
 
 // What unlocks units clearly better against the enemy's toughest building than anything we can train now: a
 // producer to build (kind 1) or a technology to research at one of our structures (kind 2); kind 0: nothing.
-ComputerPlayer::SiegeGoal ComputerPlayer::siegeGoal(Simulation& sim, GameCore& m, const std::vector<int>& count) {
+ComputerPlayerSystem::SiegeGoal ComputerPlayerSystem::siegeGoal(Simulation& sim, GameCore& m, const std::vector<int>& count) {
     World& w = sim.world();
     const Rules& R = m.rules();
     auto& eco = sideEconomy(w, player_);
@@ -1406,7 +1406,7 @@ ComputerPlayer::SiegeGoal ComputerPlayer::siegeGoal(Simulation& sim, GameCore& m
 // order: building materials (resources in structure costs that recipes make: planks), then what the army costs
 // (coins for recruits, axes for militia). mode 0: main materials only (most structures cost them: planks), 1: main
 // materials and the army, 2: every material and the army.
-int ComputerPlayer::materialProducer(Simulation& sim, GameCore& m, const std::vector<int>& count, int mode) {
+int ComputerPlayerSystem::materialProducer(Simulation& sim, GameCore& m, const std::vector<int>& count, int mode) {
     const Rules& R = m.rules();
     uint32_t produced = 0, made = 0;
     std::vector<uint8_t> buildable(R.types.size(), 0), trainable(R.types.size(), 0);
@@ -1469,7 +1469,7 @@ int ComputerPlayer::materialProducer(Simulation& sim, GameCore& m, const std::ve
 }
 
 // No army producer yet, one could be built but is not affordable: other buildings wait (90 s into the match).
-bool ComputerPlayer::waitForArmyProducer(Simulation& sim, GameCore& m, const std::vector<int>& count, int workers) {
+bool ComputerPlayerSystem::waitForArmyProducer(Simulation& sim, GameCore& m, const std::vector<int>& count, int workers) {
     const Rules& R = m.rules();
     if (sim.tick() <= 90 * sim.tickRate() || workers < 3 || R.costModel != CostModel::Upfront) return false;
     bool anyCandidate = false;

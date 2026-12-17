@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-16-ui-howto-menu",
+  "date": "2026-12-16",
+  "system": "ui",
+  "title": "Справка поверх главного меню",
+  "titleEn": "Help opens above the main menu",
+  "summary": "Кнопка «Как играть» открывает подсказки поверх меню, даже когда фокус остаётся на кнопке.",
+  "summaryEn": "How to play opens above the menu even when the button keeps focus.",
+  "body": [
+    "Раньше меню могло закрыть собой окно с правилами. Теперь подсказки остаются на переднем плане. Когда вы закрываете окно, кнопки меню снова принимают нажатия."
+  ],
+  "bodyEn": [
+    "The menu could cover the instructions it had just opened. The help window now stays in front. When you close it, the menu buttons respond to clicks again."
+  ],
+  "status": "in-progress",
+  "verified": "Снимок главного меню в шаблоне «Грибная битва» на Mac с Metal, 1280 × 800.",
+  "verifiedEn": "The screenshot shows the main menu in the Mushrooms template on Mac with Metal at 1280 × 800.",
+  "limits": "Меню паузы и работу на телефоне отдельно не проверяли.",
+  "limitsEn": "The pause menu and phone interaction have not been checked separately.",
+  "branch": "fix/howto-above-menu",
+  "commit": "4461d48082",
+  "author": "ui",
+  "media": [
+    {
+      "src": "docs/devlog/media/2026-12-16-ui-howto-menu/01.png",
+      "caption": "Окно «Как играть» над затемнённым меню",
+      "captionEn": "How to play above the dimmed main menu"
+    }
+  ],
+  "links": []
+}

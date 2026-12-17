@@ -1,0 +1,99 @@
+=== standalone-release-mesh-fracture ===
+mesh_fracture hashes: glass=14331296498155710334 wall3d=2788727662083777602
+mesh_fracture_bench: plane_cut_5120tri_median_ms=0.7908 voronoi16_1536tri_median_ms=12.1001
+mesh_fracture_tests: ALL PASSED
+=== standalone-release-anatomy ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests v2_golden_hash=993920601994720978
+anatomy_bench: bodies=256 ticks=100 median_ms_per_tick=0.894 checksum=2310924867478234056
+anatomy_tests: ALL PASSED
+=== standalone-release-example ===
+[SoF] crawling=1 hidden_zones=2 hash=6953300818127879270
+[FLESH] fractures=1 severed_children=3 fatal=1 hash=7863772845122544070
+[Mech] reattached_slot10=1000 hash=11870731563531158407
+=== standalone-portable-mul-mesh-fracture ===
+mesh_fracture hashes: glass=14331296498155710334 wall3d=2788727662083777602
+mesh_fracture_bench: plane_cut_5120tri_median_ms=9.8972 voronoi16_1536tri_median_ms=140.131
+mesh_fracture_tests: ALL PASSED
+=== standalone-portable-mul-anatomy ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests v2_golden_hash=993920601994720978
+anatomy_bench: bodies=256 ticks=100 median_ms_per_tick=15.5262 checksum=2310924867478234056
+anatomy_tests: ALL PASSED
+=== standalone-portable-mul-example ===
+[SoF] crawling=1 hidden_zones=2 hash=6953300818127879270
+[FLESH] fractures=1 severed_children=3 fatal=1 hash=7863772845122544070
+[Mech] reattached_slot10=1000 hash=11870731563531158407
+=== root-release-mesh-fracture ===
+mesh_fracture hashes: glass=14331296498155710334 wall3d=2788727662083777602
+mesh_fracture_bench: plane_cut_5120tri_median_ms=0.758 voronoi16_1536tri_median_ms=11.5146
+mesh_fracture_tests: ALL PASSED
+=== root-release-anatomy ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests v2_golden_hash=993920601994720978
+anatomy_bench: bodies=256 ticks=100 median_ms_per_tick=1.0812 checksum=2310924867478234056
+anatomy_tests: ALL PASSED
+=== root-release-example ===
+[SoF] crawling=1 hidden_zones=2 hash=6953300818127879270
+[FLESH] fractures=1 severed_children=3 fatal=1 hash=7863772845122544070
+[Mech] reattached_slot10=1000 hash=11870731563531158407
+=== root-release-ecs ===
+ecs_cross_genre_anatomy_test: ALL PASSED
+=== root-release-animation ===
+Climb room: body 0.000 2.000 -7.400 normal 0.000 -1.000 0.000 error 0.000
+Eight leg ceiling: 0.000 2.000 -6.408 normal -1.000 error 0.000 supports 6
+Animation graph checks: 2449 passed
+=== demo-stage14-armory-weapons ===
+[gfx] Vulkan ray tracing: VK_KHR_ray_query on NVIDIA GeForce RTX 4060 Ti (hardware), max instances 16777215, max triangles/BLAS 536870911
+[gfx] Vulkan experiments: gpuTiming=0 deps=wide depthStore=1
+[render] slow frame: 45728.8 ms CPU in render/resolve: scene.prepare 3452.4 | shadow.sun 23672.1 | vt.feedback 1.6 | main.opaque 3.9 | main.opaqueMeshes 642.5 | main.gbufferModels 12574.8 | main.transparentModels 5192.2 | post 188.6
+[render] slow frame: 6166.8 ms CPU in render/resolve: shadow.sun 1.2 | main.gbufferModels 3473.2 | main.transparentModels 2692.1
+[render] slow frame: 1307.7 ms CPU in render/resolve: main.gbufferModels 1307.3
+[render] slow frame: 684.0 ms CPU in render/resolve: main.gbufferModels 671.7 | main.transparentMeshes 11.9
+[anatomy-fps-spas] smoke PASS: scenario=armory-weapons targets=1 props=0 hits=10 wounds=10 severCount=0 propShards=0 persistentPieces=0 bloodPools=0 splatters=0 ragdoll=0 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1 warmupMs=45728.77 postWarmupMedianMs=0.65 postWarmupP95Ms=0.65 postWarmupSamples=0
+=== demo-stage14-humanoid-wounds-front-back ===
+[gfx] Vulkan ray tracing: VK_KHR_ray_query on NVIDIA GeForce RTX 4060 Ti (hardware), max instances 16777215, max triangles/BLAS 536870911
+[gfx] Vulkan pipeline cache: 8877.5 KB from vk-cache/pipelines-10de-2803.bin
+[gfx] Vulkan experiments: gpuTiming=0 deps=wide depthStore=1
+[render] slow frame: 103.7 ms CPU in render/resolve: scene.prepare 62.6 | shadow.sun 3.2 | main.opaque 2.9 | main.opaqueMeshes 1.7 | main.gbufferModels 21.8 | main.transparentModels 9.3 | post 1.8
+[render] slow frame: 905.0 ms CPU in render/resolve: main.gbufferModels 904.7
+[anatomy-fps-spas] smoke PASS: scenario=humanoid-wounds-front-back targets=1 props=0 hits=3 wounds=6 severCount=0 propShards=0 persistentPieces=0 bloodPools=0 splatters=1 ragdoll=0 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1 warmupMs=103.70 postWarmupMedianMs=0.43 postWarmupP95Ms=0.43 postWarmupSamples=0
+=== demo-stage14-cavity ===
+[gfx] Vulkan ray tracing: VK_KHR_ray_query on NVIDIA GeForce RTX 4060 Ti (hardware), max instances 16777215, max triangles/BLAS 536870911
+[gfx] Vulkan pipeline cache: 9196.6 KB from vk-cache/pipelines-10de-2803.bin
+[gfx] Vulkan experiments: gpuTiming=0 deps=wide depthStore=1
+[render] slow frame: 104.1 ms CPU in render/resolve: scene.prepare 64.8 | shadow.sun 2.9 | main.opaque 2.9 | main.opaqueMeshes 1.6 | main.gbufferModels 20.7 | main.transparentModels 8.8 | post 2.1
+[render] slow frame: 2701.2 ms CPU in render/resolve: main.gbufferModels 2693.8 | main.transparentModels 6.5
+[render] slow frame: 3290.9 ms CPU in render/resolve: main.gbufferModels 3290.5
+[anatomy-fps-spas] smoke PASS: scenario=cavity targets=1 props=0 hits=2 wounds=4 severCount=0 propShards=0 persistentPieces=0 bloodPools=1 splatters=0 ragdoll=1 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1 warmupMs=104.13 postWarmupMedianMs=0.50 postWarmupP95Ms=0.50 postWarmupSamples=0
+=== demo-stage14-humanoid-dismember-ragdoll ===
+[gfx] Vulkan ray tracing: VK_KHR_ray_query on NVIDIA GeForce RTX 4060 Ti (hardware), max instances 16777215, max triangles/BLAS 536870911
+[gfx] Vulkan pipeline cache: 10435.0 KB from vk-cache/pipelines-10de-2803.bin
+[gfx] Vulkan experiments: gpuTiming=0 deps=wide depthStore=1
+[render] slow frame: 105.0 ms CPU in render/resolve: scene.prepare 64.9 | shadow.sun 3.0 | main.opaque 2.8 | main.opaqueMeshes 1.7 | main.gbufferModels 21.4 | main.transparentModels 9.1 | post 1.7
+[render] slow frame: 1423.8 ms CPU in render/resolve: main.gbufferModels 1423.0
+[anatomy-fps-spas] smoke PASS: scenario=humanoid-dismember-ragdoll targets=1 props=0 hits=1 wounds=0 severCount=1 propShards=0 persistentPieces=1 bloodPools=2 splatters=0 ragdoll=1 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1 warmupMs=105.03 postWarmupMedianMs=0.51 postWarmupP95Ms=1.07 postWarmupSamples=15
+=== demo-stage14-mech-dismember ===
+[gfx] Vulkan ray tracing: VK_KHR_ray_query on NVIDIA GeForce RTX 4060 Ti (hardware), max instances 16777215, max triangles/BLAS 536870911
+[gfx] Vulkan pipeline cache: 10705.1 KB from vk-cache/pipelines-10de-2803.bin
+[gfx] Vulkan experiments: gpuTiming=0 deps=wide depthStore=1
+[anatomy-fps-spas] smoke PASS: scenario=mech-dismember targets=1 props=0 hits=5 wounds=0 severCount=2 propShards=0 persistentPieces=12 bloodPools=0 splatters=7 ragdoll=1 skyEncoded=1 realVivid=0 realWeapon=1 realMocap=0 externalPresets=1 warmupMs=83.42 postWarmupMedianMs=0.42 postWarmupP95Ms=0.59 postWarmupSamples=15
+=== demo-stage14-spider-locomotion ===
+[gfx] Vulkan ray tracing: VK_KHR_ray_query on NVIDIA GeForce RTX 4060 Ti (hardware), max instances 16777215, max triangles/BLAS 536870911
+[gfx] Vulkan pipeline cache: 10705.1 KB from vk-cache/pipelines-10de-2803.bin
+[gfx] Vulkan experiments: gpuTiming=0 deps=wide depthStore=1
+[render] slow frame: 918.2 ms CPU in render/resolve: main.gbufferModels 917.9
+[anatomy-fps-spas] smoke PASS: scenario=spider-locomotion targets=1 props=0 hits=5 wounds=0 severCount=5 propShards=0 persistentPieces=5 bloodPools=0 splatters=19 ragdoll=1 skyEncoded=1 realVivid=0 realWeapon=1 realMocap=0 externalPresets=1 warmupMs=79.26 postWarmupMedianMs=0.51 postWarmupP95Ms=0.62 postWarmupSamples=19
+=== demo-stage14-prop-mesh-split ===
+[gfx] Vulkan ray tracing: VK_KHR_ray_query on NVIDIA GeForce RTX 4060 Ti (hardware), max instances 16777215, max triangles/BLAS 536870911
+[gfx] Vulkan pipeline cache: 11014.3 KB from vk-cache/pipelines-10de-2803.bin
+[gfx] Vulkan experiments: gpuTiming=0 deps=wide depthStore=1
+[render] slow frame: 1689.4 ms CPU in render/resolve: scene.prepare 62.3 | shadow.sun 1.6 | main.opaque 2.5 | main.opaqueMeshes 1.6 | main.gbufferModels 6.9 | main.transparentModels 1611.6 | post 2.5
+[anatomy-fps-spas] smoke PASS: scenario=prop-mesh-split targets=0 props=2 hits=2 wounds=0 severCount=0 propShards=11 persistentPieces=10 bloodPools=0 splatters=0 ragdoll=0 skyEncoded=1 realVivid=0 realWeapon=1 realMocap=0 externalPresets=1 warmupMs=1689.45 postWarmupMedianMs=0.49 postWarmupP95Ms=0.57 postWarmupSamples=13
+=== demo-stage14-default-settle ===
+[gfx] Vulkan ray tracing: VK_KHR_ray_query on NVIDIA GeForce RTX 4060 Ti (hardware), max instances 16777215, max triangles/BLAS 536870911
+[gfx] Vulkan pipeline cache: 11592.3 KB from vk-cache/pipelines-10de-2803.bin
+[gfx] Vulkan experiments: gpuTiming=0 deps=wide depthStore=1
+[render] slow frame: 103.4 ms CPU in render/resolve: scene.prepare 64.5 | shadow.sun 3.4 | main.opaque 2.8 | main.opaqueMeshes 1.6 | main.gbufferModels 20.4 | main.transparentModels 8.7 | post 1.6
+[render] slow frame: 5682.5 ms CPU in render/resolve: shadow.sun 19.4 | main.gbufferModels 2919.3 | main.transparentModels 2743.4
+[anatomy-fps-spas] smoke PASS: scenario=default targets=2 props=0 hits=3 wounds=4 severCount=1 propShards=0 persistentPieces=1 bloodPools=2 splatters=0 ragdoll=1 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1 warmupMs=103.37 postWarmupMedianMs=0.57 postWarmupP95Ms=0.77 postWarmupSamples=17

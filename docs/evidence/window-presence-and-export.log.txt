@@ -1,0 +1,3 @@
+window_presence_no_focus_and_background checks=24 failures=0
+aiversebuild_windows_output_is_runtime_only checks=4 failures=0
+aiversebuild_windows_build_is_parallel checks=7 failures=0

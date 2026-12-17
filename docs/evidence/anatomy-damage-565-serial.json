@@ -1,0 +1,11 @@
+{
+  "sha": "7a0c97c274f033997f305ba25928dcf99c6f70c9",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -o pipefail\ncd \"$BUILD_ROOT/aiv565-review/check\"\ngrep \"^CMAKE_CXX_FLAGS:STRING=\" CMakeCache.txt | grep -F -- \"-fsanitize=address,undefined\"\nctest -C Debug --output-on-failure --no-tests=error -R \"^library_(mesh_fracture|anatomy_damage|anatomy_example)$\" | sed \"/^Test project /d\"\ncd ../perf-release\nctest -C Release --no-tests=error -j4 -V -R \"^library_anatomy_damage$\" | grep -E \"median_ms|tests passed|CHECK failed\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/anatomy-damage-565-serial.log.txt",
+  "sha256": "8dbdcba5899bbe9ee79dfe2dc24c4b709e13e8dd4722d78d05b36dec41a24efd"
+}

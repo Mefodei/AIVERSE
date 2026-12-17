@@ -1,0 +1,11 @@
+{
+  "sha": "df24472af8fd48c70553710abe49d27b5b025c6f",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport X=\"$S/markup-recheck-50/studio\"\nmkdir -p \"$X\"\ngit diff --quiet 4412f941cb HEAD -- apps/client/HostedClient.cpp apps/client/HostedClient.h apps/studio-native/StudioGameSurface.cpp apps/studio-native/StudioMarkupCapture.h tests/markup\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,json,subprocess\np=Path(os.environ['S']).parent\ni,=[j.parent for j in p.glob('*/*/check.js') if (j.parent/'run.py').exists()]\nos.environ['I']=str(i)\nargs=json.load(open('docs/evidence/markup5-studio-4412.json'))['argv']\nlines=args[-1].splitlines()\nassert lines[1].startswith('git diff') and lines[2].startswith('echo')\nargs[-1]='\\n'.join([lines[0]]+lines[3:])+'\\n'\nprint('Readback tests from current sources. Native interaction is an older private relink with matching capture sources.',flush=True)\nraise SystemExit(subprocess.run(args).returncode)\nPY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-studio-current-50.log.txt",
+  "sha256": "df664bdd7b73ef0addc3d05bcf1923c72e4514d2dc3283bf561e63428a989a17"
+}

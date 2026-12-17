@@ -1,0 +1,14 @@
+Linked session
+Linked webview
+session sha256 7a8ae399ab39158ee708a6d429d71315483afbbefdc6d7df156aecb5a3508371
+webview sha256 d350ef0722dc023f4fb8ac608856146428f9259d204f1debeb14b4714e7df3a0
+PASS studio session contract including terrain_ground_cover checks
+Bundled ToolPanel with current bridge and styles
+WK save
+WK history
+WK conflict
+WK clear
+WK done
+WKWebView inspector PASS
+PASS native disk readback after intervening edit, clear and undo
+PASS fresh WKWebView and StudioSession reopened the same project with both models, radius 21 and density 0.375, then repeated the edits

@@ -27,6 +27,7 @@
 #include "LiveEdit.h"
 #include "PersistentEcs.h"
 #include "SystemAccess.h"
+#include "SystemRegistration.h"
 
 namespace aiverse {
 
@@ -134,46 +135,6 @@ private:
 using PlayerList = BasicPlayerList<World, PlayerInfo>;
 using ConstPlayerList = BasicPlayerList<const World, const PlayerInfo>;
 
-class GameModule {
-public:
-    virtual ~GameModule() = default;
-    virtual std::string name() const = 0;
-    // Build the initial state from rules + map; register systems.
-    virtual void setup(Simulation& sim, const Json& rules, const Json& map) = 0;
-    // Validate and apply one command. Invalid commands must be ignored (never assert): they may
-    // come from a cheating or lagging client.
-    virtual void applyCommand(Simulation& sim, const Command& cmd) = 0;
-    // Feed every piece of gameplay state into the hasher in a fixed order.
-    virtual void hashState(Simulation& sim, Hasher& h) = 0;
-    virtual void hashArchivedState(Simulation& sim, Hasher& h, uint32_t) { hashState(sim, h); }
-    // 0 while the game is running; winning team id (>0) when finished; -1 for a draw.
-    virtual int result(Simulation& sim) = 0;
-    // Save states: write / read the module's dynamic state (World pools and resources). The reading side runs
-    // on a simulation set up from the same rules and map. Default: not supported.
-    virtual bool serializeState(Simulation&, Archive&) { return false; }
-    // Optional module layout extension; zero keeps the legacy save selection.
-    virtual uint32_t minimumSaveVersion(const Simulation&) const { return 0; }
-    // Called before the world is copied or hashed (rollback snapshots, checksums): a module that keeps
-    // state outside the World lazily (scripting VM) writes it in now.
-    virtual void prepareSnapshot(Simulation&) {}
-    // Host resource gate. False must not consume a tick, commands, RNG or gameplay state.
-    // Immutable content readiness may delay wall time, never the outcome of a completed tick.
-    virtual bool readyToStep(Simulation&) { return true; }
-    // Game speed derived from the simulation state (match modes speed the game up or slow it down). advance()
-    // runs that many ticks per real tick; the simulation itself is unchanged (presentation pacing only).
-    virtual double speedScale(Simulation&) { return 1.0; }
-    // Damage from shared engine systems that know no game (PHYSIS tornadoes, engine/physis/PhysisTornado.h):
-    // `target` is any entity with a Transform near the hazard, `amount` is in the module's health units,
-    // `source` the hazard entity. The module applies its own health / armour / invulnerability rules and
-    // ignores entities it does not damage. Called inside a simulation system, in stable entity order; it
-    // must be deterministic. Default: the game takes no environmental damage.
-    virtual void environmentDamage(Simulation&, Entity /*target*/, Real /*amount*/, Entity /*source*/) {}
-    // Open surface water (lakes, rivers, sea; metres of depth, 0 = dry land) at world point (x, z), for shared
-    // engine systems that know no game (PHYSIS tornadoes weaken over water, waterspouts form on it). Must be a
-    // deterministic function of simulation state. Default: no water known to the module.
-    virtual Real environmentWaterDepth(Simulation&, Real /*x*/, Real /*z*/) { return Real{}; }
-};
-
 // Everything that changes while the simulation runs (rollback netcode saves one per tick).
 // GameModule implementations keep all mutable state in the World; module members are read-only
 // after setup(), so they are not part of the snapshot.
@@ -205,7 +166,7 @@ class Simulation {
 public:
     using SystemFn = std::function<void(Simulation&)>;
 
-    Simulation(SimConfig cfg, std::unique_ptr<GameModule> module);
+    Simulation(SimConfig cfg, GameModule module);
 
     void setup(const Json& rules, const Json& map);
     // Long-lived storage selection is independent of rollback registration.
@@ -468,8 +429,8 @@ public:
     // Durable adapters must translate Entity handles in pending commands.
     const std::map<uint32_t,std::vector<Command>>& pendingCommands()const{return pending_;}
     const std::map<uint8_t,uint32_t>& commandSequences()const{return seqByPlayer_;}
-    GameModule& module() { return *module_; }
-    const GameModule& module() const { return *module_; }
+    GameModule& module() { return module_; }
+    const GameModule& module() const { return module_; }
     uint32_t tick() const { return tick_; }
     // Local presentation/cache discontinuity; excluded from snapshots and checksum.
     uint64_t stateRestoreSerial() const { return stateRestoreSerial_; }
@@ -486,7 +447,7 @@ public:
     bool allied(uint8_t a, uint8_t b);
     const std::vector<SimEvent>& events() const { return events_; }       // events of the last tick
     const std::vector<Command>& executedCommands() const { return executed_; } // all commands so far
-    int result() { return module_->result(*this); }
+    int result() { return module_.result(*this); }
 
 private:
     bool deserializeArchive(Archive& archive, uint32_t version, std::string* err);
@@ -500,7 +461,7 @@ private:
     System commandSystem_{"commands", {}, SystemAccess::named("commands"), false};
 
     SimConfig cfg_;
-    std::unique_ptr<GameModule> module_;
+    GameModule module_;
     World world_;
     PersistentEcsRegistry persistentEcs_;
     Random rng_;

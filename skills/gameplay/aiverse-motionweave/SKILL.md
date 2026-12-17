@@ -40,6 +40,15 @@ with `render::measureWalkLoop` (`engine/render/WalkLoopQuality.h`), which report
 heel/toe skating and floor penetration, before and after any change. Hosts that turn the path use
 `render::BvhWalkStanceLock` at run time. See `docs/motionweave.md`, section "Captured walk cycle".
 
+## Playback records in 5.0
+
+Each AnimationPlayerComponent owns its AnimationGraphPlayback by value.
+Use animationPresentationAccess() for serial updates, motionWeaveScheduleAccess()
+for the hybrid scheduler, animationRebindAccess() for graph replacement and
+animationCrowdAccess() for baked playback. Use playAnimationSlot for overlays.
+Register generators with MotionProviderRegistry::add(info, generate). For MIMIC,
+register kernels once at startup and keep a separate PoseEstimator per input.
+
 ## Multithreading and backend selection
 
 To enable persistent multithreading in a native host:
@@ -98,7 +107,7 @@ This compiles explicit importer-authored **mesh-local morph names** and
 optional existing native `render::AnimationRig` `rig` operators
 (`aim`, `angularLimit`, `twoBoneIK`, `fullBodyIK`,
 `transform`). Never infer a morph channel from its index on a different
-mesh. Bind per-actor `FacialControlState`; call `apply()` AFTER the
+mesh. Bind per-actor FacialControlState and call FacialControlRig::apply(program, ...) AFTER the
 single Graph/Animator pose evaluation and BEFORE final matrices.
 Failure leaves source pose and facial state unchanged. On asset reimport,
 recompile and reset state; the runtime rejects stale node/bind/morph

@@ -1,6 +1,7 @@
 // One ordered ECS impact-resolution barrier for unrelated game hosts.
 // Exercises queued direct/splash damage, delayed reentrant submission,
 // sequence IDs and deep/COW snapshot rollback without genre-module linkage.
+#include "tests/ecs_library_access_check.h"
 #include <aiverselib/mechanics/EcsImpactQueueSystems.h>
 #include <cstdint>
 #include <iostream>
@@ -21,13 +22,13 @@ struct TestTeam {uint8_t value=0;};
 struct HitTrace {std::vector<int> stages;};
 
 template<class Tag>
-class Host final:public GameModule {
+class Host final {
 public:
     Entity shooter=kNullEntity,projectile=kNullEntity;
     Entity primary=kNullEntity,ally=kNullEntity,secondary=kNullEntity;
-    std::string name()const override{return "shared-ecs-impact-queue";}
+    std::string name()const{return "shared-ecs-impact-queue";}
 
-    void setup(Simulation& sim,const Json&,const Json&)override {
+    void setup(Simulation& sim,const Json&,const Json&) {
         World& world=sim.world();
         shooter=world.create();
         projectile=world.create();
@@ -50,7 +51,8 @@ public:
             projectile,shooter,secondary,Vec3{},10_fx,Real{}
         })==2,"second impact sequence mismatch");
 
-        lg::addOrderedImpactResolutionSystem(sim,"shared-ordered-impacts",
+        lg::addOrderedImpactResolutionSystem(sim,SystemAccess::named("shared-ordered-impacts")
+            .read<TestTeam>().write<TestHealth>().writeResource<HitTrace>(),
             [](Simulation& current,const lg::QueuedProjectileImpact& request,
                Entity target) {
                 auto* hp=current.world().tryGet<TestHealth>(target);
@@ -97,8 +99,8 @@ public:
                 current.world().resource<HitTrace>()->stages.push_back(40);
             });
     }
-    void applyCommand(Simulation&,const Command&)override {}
-    void hashState(Simulation& sim,Hasher& hash)override {
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation& sim,Hasher& hash) {
         const World& world=sim.world();
         for(Entity entity:{primary,ally,secondary}) {
             const auto* health=world.tryGetConst<TestHealth>(entity);
@@ -112,7 +114,7 @@ public:
         hash.u32(uint32_t(trace->stages.size()));
         for(int stage:trace->stages)hash.i32(stage);
     }
-    int result(Simulation&)override{return 0;}
+    int result(Simulation&){return 0;}
 };
 
 template<class Tag>
@@ -125,7 +127,7 @@ uint64_t exercise(bool cow) {
     SimSnapshot before;
     sim.saveState(before);
     auto run=[&]() {
-        sim.step();
+        aiverse::test::auditedLibraryStep(sim);
         const World& first=sim.world();
         const auto* queue=first.resourceConst<lg::OrderedImpactQueue>();
         const auto* trace=first.resourceConst<HitTrace>();
@@ -158,7 +160,7 @@ uint64_t exercise(bool cow) {
         check(first.tryGetConst<TestHealth>(host->secondary)->current==85,
               "splash and second direct hit ordered incorrectly");
 
-        sim.step();
+        aiverse::test::auditedLibraryStep(sim);
         const World& second=sim.world();
         const auto* pending=second.resourceConst<lg::OrderedImpactQueue>();
         const auto* after=second.resourceConst<HitTrace>();

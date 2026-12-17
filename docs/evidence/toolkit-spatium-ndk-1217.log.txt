@@ -1,0 +1,39 @@
+Historical Android results only. Stage 47-49 fixtures and direct kernels unchanged. Vulkan backend has changed. No device run. 2a6189b5203e6234e02f8a9a416e73398c946109 b93f85d39626d9fdf7b2e34820a5833440a6c083c1611ffd4c5c4bb632724ed4
+Recorded physical Android arm64 results, NDK API 26, rechecking local binary hashes and exact case counts
+gles SHA-256 23f2a9e33cb43ef45e101df28d68dc96b8cb32e7db404220505e3105dd1f3fa7
+gles 47 SPATIUM GPU R-tree parity PASS (bit-identical to RTree::query)
+gles 47 SPATIUM GPU multi-level grid parity PASS (bit-identical to HierarchicalSpatial::query)
+gles 47 SPATIUM GPU CCD parity PASS (3614 contacts, exact times bit-identical to sweptContacts)
+gles 48 SPATIUM GPU cube-sphere cellFromDir parity PASS (34512 directions, bit-identical)
+gles 48 SPATIUM GPU sphere cap and kNN parity PASS (4587503 cap hits, bit-identical to SphereIndex)
+gles 49 SPATIUM GPU geodesic sphere cellFromDir parity PASS (57742 directions, bit-identical)
+gles 49 SPATIUM GPU sphere shader functions PASS (20000 directions on both grids, bit-identical)
+vulkan SHA-256 637afeb27b79a513cf369dff23b9dc501bb92b5e1073ac2b2ae6897ceb453eaa
+vulkan 47 SPATIUM GPU R-tree parity PASS (bit-identical to RTree::query)
+vulkan 47 SPATIUM GPU multi-level grid parity PASS (bit-identical to HierarchicalSpatial::query)
+vulkan 47 SPATIUM GPU CCD parity PASS (3614 contacts, exact times bit-identical to sweptContacts)
+vulkan 48 SPATIUM GPU cube-sphere cellFromDir parity PASS (34512 directions, bit-identical)
+vulkan 48 SPATIUM GPU sphere cap and kNN parity PASS (4587503 cap hits, bit-identical to SphereIndex)
+vulkan 49 SPATIUM GPU geodesic sphere cellFromDir parity PASS (57742 directions, bit-identical)
+vulkan 49 SPATIUM GPU sphere shader functions PASS (20000 directions on both grids, bit-identical)
+compiled engine/core/Fixed.cpp
+compiled engine/core/FixedMath.cpp
+compiled engine/spatial/CubeSphere.cpp
+compiled tests/render/spatium_gpu_gles.cpp
+compiled engine/gfx/gl/GfxGL.cpp
+  Machine:                           AArch64
+PASS Android arm64 API 26 GLES linked (no device)
+compiled tests/render/spatium_gpu_vulkan.cpp
+compiled engine/gfx/vulkan/GfxVulkan.cpp
+compiled engine/gfx/vulkan/VkApi.cpp
+compiled engine/gfx/vulkan/VkCompute.cpp
+compiled engine/gfx/vulkan/VkDraw.cpp
+compiled engine/gfx/vulkan/VkGlslText.cpp
+compiled engine/gfx/vulkan/VkRayTracing.cpp
+compiled engine/gfx/vulkan/VkResources.cpp
+compiled engine/gfx/vulkan/VkShaderCompiler.cpp
+compiled engine/gfx/vulkan/VkSurface.cpp
+compiled engine/gfx/vulkan/VkTextureTable.cpp
+PASS Android arm64 API 26 Vulkan backend and fixture compilation (no device)
+  Machine:                           AArch64
+PASS Android arm64 API 26 Vulkan linked with vendored glslang (no device)

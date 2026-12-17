@@ -75,7 +75,9 @@ See `docs/agent-handoffs/animation-universal.md` for commits and blockers.
 - `EcsRootMotionSystems.h` provides **fixed-point authoritative**
   `RootMotionIntentComponent`, `RootMotionStateComponent`, optional
   `RootMotionResultComponent`, `RootMotionTracksResource` and
-  `addRootMotionMotorSystem` with a collision-motor callback.
+  `addRootMotionMotorSystem(sim, motorAccess, motor)`. Supply a named
+  `SystemAccess` covering the collision callback. The installer adds
+  track and intent reads plus writes to the transform, state and result.
   Quantize clips OFFLINE using `RootMotionBaker.h` or
   `aiverse_root_motion_bake MODEL CLIP ROOT --id N --rate N --out FILE`.
   Register persistent components/resources from the owning game module.
@@ -120,3 +122,9 @@ See all stage checkpoints in
   See `docs/motionweave-facial-control-rig.md`.
 - Test executable `aiverse_animation_facial_control_rig_tests` /
   CTest `animation_facial_control_rig` was authored but **NOT RUN**.
+- Footsteps and other presentation cues: author `"notifies":[{"time":t,"name":n}]`
+  on graph clip nodes and read them in a view script with
+  `view.animation_notifies(entity)` → `{{node, name}, ...}` since the last
+  call (drained; at most 64 kept per entity). A synced blend fires the
+  notifies of every child whatever its weight: filter by `node`. Sound and
+  VFX only, never gameplay. See `docs/animation-graphs.md`.

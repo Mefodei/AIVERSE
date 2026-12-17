@@ -1,0 +1,11 @@
+{
+  "sha": "a4b36106bdda9cc52e3d8fe8e915d01a2e4b0591",
+  "argv": [
+    "python",
+    "-c",
+    "import subprocess, sys; cmds=[('libraries-catalog',['python','tools/libraries/catalog.py','check']),('skills-catalog',['python','tools/skills/catalog.py','check']),('skills-catalog-test',['python','tests/skills/catalog_test.py']),('skills-strict-audit',['python','tools/skills/audit.py','--strict','--skills','aiverse-anatomy-damage,aiverse-mesh-fracture']),('readme-check',['python','tools/readme/check.py']),('layers-check',['python','tools/layers/check_layers.py']),('engine-genre-free',['python','tools/genre/check_engine_genre_free.py']),('numeric-mode',['python','tools/numeric/check_numeric_mode.py']),('compute-twin-catalog',['python','tools/compute/check_twin_catalog.py']),('site-check',['python','tools/site/build.py','check'])]; [print('===',n,'===',flush=True) or subprocess.run(c,check=True) for n,c in cmds]; print('=== ecs-only-schism-files ===',flush=True); r=subprocess.run(['python','tools/ecs/check_ecs.py'],capture_output=True,text=True); hits=[l for l in (r.stdout+r.stderr).splitlines() if any(k in l for k in ('anatomy','fracture','Shatter','Schism'))]; print('schism_ecs_hits='+str(len(hits))); sys.exit(1 if hits else 0)"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/anatomy-damage-stage15-repo-audits.log.txt",
+  "sha256": "9a4bf33e82588f4a4164eec4282760761846eb97e7a6694ebe74c625e44b9df9"
+}

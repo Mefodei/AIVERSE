@@ -27,7 +27,7 @@ namespace aiverse { class Simulation; class Hasher; class Archive; }
 
 namespace aiverse::game {
 
-class GameHost;
+class GameCore;
 struct MapGrid;
 struct EffectDef;
 struct EffectCtx;
@@ -81,8 +81,8 @@ struct GridFieldsConfig { std::shared_ptr<GridFieldsData> data; std::shared_ptr<
 const GridFieldsData* gridFieldsData(const World& w);   // null: the game has no grid fields
 int gridFieldFind(const GridFieldsData& D, const std::string& id);
 // setup: after setupMap (grid, players) - defs from rules + map, initial values, emitters
-void setupGridFields(Simulation& sim, GameHost& m, const Json& map);
-void tickGridFields(Simulation& sim, GameHost& m);          // the "gridfields" system
+void setupGridFields(Simulation& sim, GameCore& m, const Json& map);
+void tickGridFields(Simulation& sim, GameCore& m);          // the "gridfields" system
 void hashGridFields(Simulation& sim, Hasher& h);
 void ioGridFields(Simulation& sim, Archive& a);             // save states (after Save.cpp's own data)
 int gridFieldAddHook(World& w, int field, int32_t value, bool fall);   // Lua registration (while scripts load)
@@ -97,18 +97,18 @@ bool gridFieldCellOf(const GridFieldsData& D, int field, Real x, Real z, int& cx
 Vec3 gridFieldCenterOf(const GridFieldsData& D, int field, int cx, int cz);
 int32_t gridFieldGet(Simulation& sim, int field, int cx, int cz, int layer = 0);
 // set / add / max one cell (clamped); returns true when the value changed
-bool gridFieldWrite(Simulation& sim, GameHost& m, int field, int cx, int cz, int layer, int32_t v, int mode);   // mode 0 set, 1 add, 2 max
+bool gridFieldWrite(Simulation& sim, GameCore& m, int field, int cx, int cz, int layer, int32_t v, int mode);   // mode 0 set, 1 add, 2 max
 // disc of world radius around (x, z) (radius 0: the one cell); returns cells changed
-int gridFieldFillCircle(Simulation& sim, GameHost& m, int field, Real x, Real z, Real radius, int layer, int32_t v, int mode);
-int gridFieldFillRect(Simulation& sim, GameHost& m, int field, int cx0, int cz0, int cx1, int cz1, int layer, int32_t v, int mode);
+int gridFieldFillCircle(Simulation& sim, GameCore& m, int field, Real x, Real z, Real radius, int layer, int32_t v, int mode);
+int gridFieldFillRect(Simulation& sim, GameCore& m, int field, int cx0, int cz0, int cx1, int cz1, int layer, int32_t v, int mode);
 int gridFieldLayerFor(const GridFieldsData& D, int field, uint8_t owner);   // -1: no layer for this owner
 int gridFieldLayers(const GridFieldsData& D, int field);
 
 // ---- hooks into other systems
-Real gridFieldSpeedMul(Simulation& sim, const GameHost& m, Vec3 pos, uint8_t owner);   // multiplier of speed effects at pos
+Real gridFieldSpeedMul(Simulation& sim, const GameCore& m, Vec3 pos, uint8_t owner);   // multiplier of speed effects at pos
 // vision: occluders over the map cells / reveal cells to players
 void gridFieldVisionBlockers(Simulation& sim, const std::function<void(int x, int y, int64_t h)>& raise);   // h: 1/64 units
 void gridFieldReveal(Simulation& sim, const std::function<void(uint8_t, size_t)>& see);
-void gridFieldApplyEffect(Simulation& sim, GameHost& m, const EffectDef& e, const EffectCtx& ctx);   // EffectKind::Field
+void gridFieldApplyEffect(Simulation& sim, GameCore& m, const EffectDef& e, const EffectCtx& ctx);   // EffectKind::Field
 
 } // namespace aiverse::game

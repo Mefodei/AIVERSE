@@ -1,0 +1,11 @@
+{
+  "sha": "2f622e51ddec5347d9d94bb96a8bf3c25fc18ad5",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\n./run-tests.sh --no-build --jobs 1 --build-dir \"$E/ctest\" --filter \"^library_aiverse_bots$\" > \"$E/ctest.log\" 2>&1\ngrep '100% tests passed' \"$E/ctest.log\"\nfor seed in 1 2 3; do\n  \"$E/headless\" --project \"$T/skirmish\" --map maps/valley.json --seed \"$seed\" --max-seconds 45 --save \"$E/new$seed.bin\" --save-at 20 --checksum-log \"$E/new$seed.hash\" --record \"$E/new$seed.rpl\" --quiet > \"$E/new$seed.log\" 2>&1\n  echo \"seed $seed\"\n  grep '^Checksum:' \"$E/new$seed.log\"\n  cmp -s \"$E/before$seed.hash\" \"$E/new$seed.hash\"\n  cmp -s \"$E/before$seed.bin\" \"$E/new$seed.bin\"\n  cmp -s \"$E/before$seed.bin.ai\" \"$E/new$seed.bin.ai\"\n  echo \"Checksum log, disk save and v4 sidecar match pre-migration bytes\"\n  \"$E/headless\" --project \"$T/skirmish\" --map maps/valley.json --seed \"$seed\" --max-seconds 45 --load \"$E/before$seed.bin\" --quiet > \"$E/load$seed.log\" 2>&1\n  grep -Fx \"$(grep '^Checksum:' \"$E/new$seed.log\")\" \"$E/load$seed.log\"\n  \"$E/headless\" --replay \"$E/new$seed.rpl\" --quiet > \"$E/replay$seed.log\" 2>&1\n  grep '^Replay OK' \"$E/replay$seed.log\"\ndone\n\"$E/headless\" --project \"$T/skirmish\" --map maps/valley.json --seed 3 --max-seconds 35 --verify-restore-at 20 --verify-restore-ticks 300 --quiet > \"$E/restore.log\" 2>&1\ngrep '^Restore OK' \"$E/restore.log\"\ntest \"$(grep -c '^Restore OK' \"$E/restore.log\")\" = 3\npython3 -B tools/libraries/catalog.py check\npython3 -B tools/skills/audit.py --strict\npython3 -B tools/ecs/check_ecs.py\npython3 -B tools/layers/check_layers.py\npython3 -B tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e8-input-history-mac.log.txt",
+  "sha256": "2426a30c793ec8d00a94a9d2ecbed2faf7d0bee2f713c9ba7230009b89d05446"
+}

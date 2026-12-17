@@ -1,13 +1,13 @@
 // Voxel packages tests (own CTest: library_voxel): voxel-world, voxel-light, voxel-mesh, voxel-gen, voxel-ticks,
 // voxel-nav, voxel-replication.
-#include <engine/systems/voxel/VoxelData.h>
-#include <engine/systems/voxel/VoxelQuery.h>
-#include <engine/systems/voxel/VoxelPersistence.h>
-#include <engine/systems/voxellight/VoxelLight.h>
-#include <engine/systems/voxelmesh/VoxelMesh.h>
-#include <engine/systems/voxelgen/VoxelGenData.h>
-#include <engine/systems/voxelticks/VoxelTicksData.h>
-#include <engine/systems/voxelticks/VoxelTicksPersistence.h>
+#include <engine/toolkit/voxel/VoxelData.h>
+#include <engine/toolkit/voxel/VoxelQuery.h>
+#include <engine/toolkit/voxel/VoxelPersistence.h>
+#include <engine/toolkit/voxellight/VoxelLight.h>
+#include <engine/toolkit/voxelmesh/VoxelMesh.h>
+#include <engine/toolkit/voxelgen/VoxelGenData.h>
+#include <engine/toolkit/voxelticks/VoxelTicksData.h>
+#include <engine/toolkit/voxelticks/VoxelTicksPersistence.h>
 #include <engine/bots/voxelnav/VoxelNav.h>
 #include <engine/net/voxel/VoxelReplication.h>
 #include <iostream>

@@ -1,0 +1,54 @@
+Metal
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=0 pipelines=0 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+instances=256 visible=256 route=plain n=15 cpu_us=9.38 gpu_us=20.96
+instances=256 visible=256 route=rebuild n=15 cpu_us=92.00 gpu_us=436.62
+instances=256 visible=256 route=reuse n=15 cpu_us=86.17 gpu_us=394.04
+instances=256 visible=128 route=plain n=15 cpu_us=8.62 gpu_us=21.50
+instances=256 visible=128 route=rebuild n=15 cpu_us=96.04 gpu_us=268.29
+instances=256 visible=128 route=reuse n=15 cpu_us=78.83 gpu_us=228.21
+instances=256 visible=32 route=plain n=15 cpu_us=9.17 gpu_us=78.88
+instances=256 visible=32 route=rebuild n=15 cpu_us=92.42 gpu_us=144.38
+instances=256 visible=32 route=reuse n=15 cpu_us=89.33 gpu_us=128.79
+instances=256 visible=0 route=plain n=15 cpu_us=9.46 gpu_us=23.75
+instances=256 visible=0 route=rebuild n=15 cpu_us=91.33 gpu_us=88.21
+instances=256 visible=0 route=reuse n=15 cpu_us=83.54 gpu_us=113.92
+instances=1024 visible=1024 route=plain n=15 cpu_us=14.04 gpu_us=62.83
+instances=1024 visible=1024 route=rebuild n=15 cpu_us=279.88 gpu_us=860.25
+instances=1024 visible=1024 route=reuse n=15 cpu_us=286.25 gpu_us=788.21
+instances=1024 visible=512 route=plain n=15 cpu_us=13.67 gpu_us=67.42
+instances=1024 visible=512 route=rebuild n=15 cpu_us=279.67 gpu_us=782.17
+instances=1024 visible=512 route=reuse n=15 cpu_us=268.46 gpu_us=744.83
+instances=1024 visible=128 route=plain n=15 cpu_us=11.62 gpu_us=38.71
+instances=1024 visible=128 route=rebuild n=15 cpu_us=274.46 gpu_us=296.58
+instances=1024 visible=128 route=reuse n=15 cpu_us=284.17 gpu_us=219.21
+instances=1024 visible=0 route=plain n=15 cpu_us=14.88 gpu_us=21.33
+instances=1024 visible=0 route=rebuild n=15 cpu_us=287.29 gpu_us=135.46
+instances=1024 visible=0 route=reuse n=15 cpu_us=276.25 gpu_us=101.00
+Vulkan
+[gfx] Vulkan: R8G8B8A8_USCALED vertex attributes unsupported, UByte4 inputs are read as UNORM and rescaled in the vertex shader
+[gfx] Vulkan gpuTiming=0
+instances=256 visible=256 route=plain n=15 cpu_us=504.11 gpu_us=125.26
+instances=256 visible=256 route=rebuild n=15 cpu_us=2446.25 gpu_us=2469.11
+instances=256 visible=256 route=reuse n=15 cpu_us=1695.31 gpu_us=2259.74
+instances=256 visible=128 route=plain n=15 cpu_us=486.09 gpu_us=119.84
+instances=256 visible=128 route=rebuild n=15 cpu_us=1719.17 gpu_us=1485.47
+instances=256 visible=128 route=reuse n=15 cpu_us=1012.50 gpu_us=1234.27
+instances=256 visible=32 route=plain n=15 cpu_us=132.29 gpu_us=105.05
+instances=256 visible=32 route=rebuild n=15 cpu_us=1030.88 gpu_us=678.07
+instances=256 visible=32 route=reuse n=15 cpu_us=603.44 gpu_us=470.00
+instances=256 visible=0 route=plain n=15 cpu_us=132.45 gpu_us=100.99
+instances=256 visible=0 route=rebuild n=15 cpu_us=1030.78 gpu_us=364.22
+instances=256 visible=0 route=reuse n=15 cpu_us=603.75 gpu_us=141.04
+instances=1024 visible=1024 route=plain n=15 cpu_us=480.73 gpu_us=360.42
+instances=1024 visible=1024 route=rebuild n=15 cpu_us=6778.96 gpu_us=5263.28
+instances=1024 visible=1024 route=reuse n=15 cpu_us=3815.94 gpu_us=4720.68
+instances=1024 visible=512 route=plain n=15 cpu_us=337.34 gpu_us=339.48
+instances=1024 visible=512 route=rebuild n=15 cpu_us=5953.85 gpu_us=5011.46
+instances=1024 visible=512 route=reuse n=15 cpu_us=3427.60 gpu_us=4528.23
+instances=1024 visible=128 route=plain n=15 cpu_us=190.26 gpu_us=300.83
+instances=1024 visible=128 route=rebuild n=15 cpu_us=2373.91 gpu_us=1904.53
+instances=1024 visible=128 route=reuse n=15 cpu_us=1849.69 gpu_us=1432.55
+instances=1024 visible=0 route=plain n=15 cpu_us=158.75 gpu_us=261.77
+instances=1024 visible=0 route=rebuild n=15 cpu_us=2103.23 gpu_us=701.98
+instances=1024 visible=0 route=reuse n=15 cpu_us=1655.47 gpu_us=251.25

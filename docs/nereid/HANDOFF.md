@@ -4679,3 +4679,29 @@ versions). Full CTest result: see the SPATIUM stage 42 handoff.
 `Device::deferredShaderBuild()` is true; `Renderer3D::resolveNereidMobilePrograms` settles them before the first
 water draw and falls back (no LOD defines → ordinary blend; lite dropped) on a failed build. Details and test
 status: `docs/agent-handoffs/nereid-mobile-deferred-build-initial.md`. Device timing NOT re-measured.
+
+## 2026-12-17 · E5.4 planet drift access
+
+Implementation 0c6444c723ef406c3bd8dd05eb97dcd2e7b6f65e.
+GameCore in engine/game/Planets.cpp now registers nereid.sphere.drift
+with SystemAccess. Read GameState, RulesConfig, Mobile, Unit, WaterDrifterComponent,
+WaterSphereComponent and WaterSphereWavesComponent. Only Transform is
+writable. Keep the two original passes before probes and the existing
+NEREID sampling and advection API. No solver or archive changes.
+Deterministic Mac ecs_derived passed on authored shell water and a
+heightfield conserved sea, including a boat with a drifter tag, debris,
+access discovery, snapshot rollback and disk continuation. See
+docs/evidence/ecs-e54-derived-mac.json. Float and full gates remain
+with integration. Recheck the combined planet-current suite there.
+
+## 2026-12-17 · NEREID system access
+
+Branch codex/50-ecs-world-physis, code a35b8354d8b80dbe827da2fc9265706bfd2bbfd0.
+engine/world/nereid and TerraWeave water consumers share waterQueryAccess.
+Direct pool outputs notify the World. The optional planet terrain sampler
+in engine/game/Planets.cpp includes GameState and the sphere components.
+No solver, sampling order or save schema changes. Mac standalone
+ecs_nereid_native_pipeline_test, ecs_nereid_sphere_water_test and
+ecs_world_access_test passed. See docs/evidence/ecs-world-physis-50-mac.json
+and docs/agent-handoffs/ecs-world-physis-50.md. Check the linked GameCore
+terrain path on the combined tree.

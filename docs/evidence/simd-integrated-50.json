@@ -1,0 +1,11 @@
+{
+  "sha": "e3d218f4c790d18967b55e516586eb7714dc8e01",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport EMSDK=\"$(dirname \"$(dirname \"$S\")\")/emsdk\"\nsource \"$EMSDK/emsdk_env.sh\" >/dev/null 2>&1\ngit diff --exit-code 8c8501ec51 HEAD -- engine/spatial engine/game/ScriptEngine.cpp tests/simd tools/simd >/dev/null\npython3 -B - <<'PY'\nimport os,json,subprocess\nfor name in ['simd-sphere-645','simd-avx2-masks-645']:\n a=json.load(open('docs/evidence/'+name+'.json'))['argv']\n old='test \"$(git rev-parse HEAD)\" = \"8c8501ec51d3ec22a960dc60dbb82c9e8ff29676\"'\n assert a[-1].count(old)==1\n a[-1]=a[-1].replace(old,'git diff --quiet 8c8501ec51 HEAD -- engine/spatial engine/game/ScriptEngine.cpp tests/simd tools/simd')\n print('Repeat',name,'on',subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),flush=True)\n p=subprocess.run(a,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)\n for line in p.stdout.splitlines():\n  if line.startswith(\"cache:INFO:\"): continue\n  print(line)\n if p.returncode: raise SystemExit(p.returncode)\nPY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/simd-integrated-50.log.txt",
+  "sha256": "8737b0802d0f28d7bebbc656b46c3e254777f922434d8e1a098c9e4866a8c6f4"
+}

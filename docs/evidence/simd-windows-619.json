@@ -1,0 +1,11 @@
+{
+  "sha": "3a0a5878ab5d80de2adf988e52d29a23eb094138",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport tempfile,subprocess,re\nbuild=Path(\"tests/tests_services_build.inc\").read_text()\neditor=Path(\"tests/tests_editor.cpp\").read_text()\nunit=Path(\"tests/UnitTests.h\").read_text()\ndef extract(s,start,end):\n a=s.index(start)\n return s[a:s.index(end,a)+len(end)]\nsrc=\"\"\"\n#include \"engine/platform/WindowPresence.h\"\n#include <cstdio>\n#include <filesystem>\n#include <fstream>\n#include <functional>\n#include <sstream>\n#include <vector>\n#define AIVERSE_TEST_PART 6\n#define AIVERSE_SOURCE_DIR \".\"\n\"\"\"\nsrc+=extract(unit,'using namespace aiverse;', 'static void name()\\n\\n#ifndef AIVERSE_SOURCE_DIR').split('#ifndef')[0]\nsrc+=\"\"\"\nint g_failed=0, g_checks=0;\nTestList& testRegistry(int){static TestList cases;return cases;}\n\"\"\"\nsrc+=extract(build,'namespace {\\nstd::string readText','} // namespace')+'\\n'\nfor code,name in [(editor,\"window_presence_no_focus_and_background\"),(build,\"aiversebuild_windows_output_is_runtime_only\"),(build,\"aiversebuild_windows_build_is_parallel\")]:\n src+=extract(code,'TEST('+name+')','\\n}')+'\\n'\nsrc+=\"\"\"\nint main(){\n auto& cases=testRegistry(6);\n for(auto& [name,fn]:cases){\n   int before=g_checks;\n   fn();\n   std::printf(\"%s checks=%d failures=%d\\\\n\",name,g_checks-before,g_failed);\n }\n return g_failed || cases.size()!=3 || g_checks<30;\n}\n\"\"\"\nwith tempfile.TemporaryDirectory() as d:\n exe=str(Path(d)/'tests')\n subprocess.run(['clang++','-std=c++20','-I.','-x','c++','-','-o',exe],input=src,text=True,check=True)\n subprocess.run([exe],check=True)"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/simd-windows-619.log.txt",
+  "sha256": "d23aa0bec4865448ef085db927f399fd014784630f17e877d3a0d759652f9678"
+}

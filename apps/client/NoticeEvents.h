@@ -11,7 +11,7 @@ inline std::shared_ptr<PresentationEventQueue<SimEvent>> collectNoticeEvents(Sim
     using namespace game;
     auto events = std::make_shared<PresentationEventQueue<SimEvent>>(confirmedOnly);
     std::weak_ptr<PresentationEventQueue<SimEvent>> weak = events;
-    sim.addSystem("client.notices.collect", [weak, extraEvents = std::move(extraEvents)](Simulation& s) {
+    sim.addSystem(SystemAccess::named("client.notices.collect").hasOrderedEffects().stage("presentation.collect"), [weak, extraEvents = std::move(extraEvents)](Simulation& s) {
         if (auto queue = weak.lock()) {
             for (const auto& ev : s.events()) {
                 switch (ev.type) {

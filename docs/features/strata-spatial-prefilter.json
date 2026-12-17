@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "id": "strata-spatial-prefilter",
+  "owner": "strata",
+  "changed_paths": [
+    "CMakeLists.txt",
+    "docs/agents/feature-policy.json",
+    "tests/render/strata_spatial_benchmark.cpp",
+    "tests/render/strata_spatial_benchmark_metal.mm",
+    "docs/evidence/strata-gpus-50-618.json",
+    "docs/evidence/strata-gpus-50-618.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Isolated opt-in Release comparison of three selection paths.",
+      "evidence": [
+        "tests/render/strata_spatial_benchmark.cpp",
+        "CMakeLists.txt"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Uses existing GPU owners and CPU reference. No draw or simulation changes.",
+      "evidence": [
+        "tests/render/strata_spatial_benchmark.cpp"
+      ]
+    },
+    "native_api": {
+      "status": "not_applicable",
+      "note": "No public engine API changes.",
+      "evidence": []
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "Standalone diagnostic with no new authoring capability.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "No editor operations.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "No Studio controls.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "No editable component.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Only synthetic in-memory inputs.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph assets.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "48 CPU and GPU median pairs from 15 measured rounds after six warmups. The new run on 0426f2e809 again favoured plain selection on CPU in 16 of 16 conditions and GPU in 15 of 16. With all 1024 instances outside the Vulkan view, reuse saved 12.91 microseconds of GPU time but added 1495.05 microseconds of CPU encoding. On e73b49d6a9 plain won 16/16 CPU comparisons and 15/16 GPU comparisons again. For 1024 offscreen on Vulkan, reuse saved 13.54 microseconds of GPU time but added 1499.17 microseconds of CPU encoding.",
+      "evidence": [
+        "docs/evidence/strata-spatial-gpus-545.json",
+        "docs/agent-handoffs/strata-spatial-prefilter-initial.md",
+        "docs/evidence/strata-gpus-main-618.json",
+        "docs/evidence/strata-gpus-50-618.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Release arm64 runs on M3 Ultra Metal and Galaxy A05s Vulkan.",
+      "evidence": [
+        "docs/evidence/strata-spatial-gpus-545.json",
+        "docs/evidence/strata-gpus-main-618.json",
+        "docs/evidence/strata-gpus-50-618.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing engine sources and platform graphics libraries only.",
+      "evidence": [
+        "CMakeLists.txt"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Runs offscreen and checks readbacks without a game scene.",
+      "evidence": [
+        "tests/render/strata_spatial_benchmark.cpp",
+        "docs/evidence/strata-spatial-gpus-545.json",
+        "docs/evidence/strata-gpus-main-618.json",
+        "docs/evidence/strata-gpus-50-618.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Build and execution instructions for both backends.",
+      "evidence": [
+        "docs/agents/strata.md"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "All 1,008 selections matched the reference and expected count.",
+      "evidence": [
+        "docs/evidence/strata-spatial-gpus-545.json",
+        "docs/evidence/strata-gpus-main-618.json",
+        "docs/evidence/strata-gpus-50-618.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Records tested commit, methodology, limitations and next step.",
+      "evidence": [
+        "docs/agent-handoffs/strata-spatial-prefilter-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Updated migration stages 20 and 21 and STRATA owner notes.",
+      "evidence": [
+        "docs/spatium-migration.md",
+        "docs/agents/strata.md"
+      ]
+    },
+    "publishing": {
+      "note": "Internal diagnostic with no user-visible output.",
+      "status": "not_applicable",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/strata-final-50.json"
+  ]
+}

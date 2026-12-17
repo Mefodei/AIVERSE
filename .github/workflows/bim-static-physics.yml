@@ -6,7 +6,7 @@ on:
     paths:
       - 'engine/physics/StaticBox*.h'
       - 'tests/physics/static_box_*.cpp'
-      - 'engine/systems/BuildingCirculationRuntime.h'
+      - 'engine/toolkit/BuildingCirculationRuntime.h'
       - 'engine/buildings/BuildingLiftAuthoredPose.h'
       - 'engine/buildings/BuildingLiftPresentation.h'
       - 'tests/building_lift_authored.cpp'

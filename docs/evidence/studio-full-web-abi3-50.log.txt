@@ -1,0 +1,20 @@
+315 entries, 0 errors
+.........................................................................s......
+----------------------------------------------------------------------
+Ran 80 tests in 0.169s
+
+OK (skipped=1)
+legacy_window_cpp_files: 51
+legacy_imgui_source_files: 77
+legacy_imgui_calls: 5148
+new_react_component_count: 43
+new_native_imgui_violations: none
+Counts are static source metrics, not an indication of rendering or feature parity.
+tests 552
+fail 0
+skipped 0
+pass 552
+PASS 1440 900
+PASS 960 620
+PASS 600 400
+PASS 1440 900

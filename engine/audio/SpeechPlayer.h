@@ -36,7 +36,7 @@
 
 #include <array>
 #include <functional>
-#include <list>
+#include "engine/core/ECS.h"
 #include <map>
 #include <set>
 #include <memory>
@@ -171,7 +171,7 @@ public:
     void silence(uint64_t speaker, float fade = 0.1f);     // stops the line and drops the queue
     std::vector<SpeechCaption> captions() const;           // playing speaker lines, oldest first
 
-    size_t cached() const { return lru_.size(); }
+    size_t cached() const { return cache_.size(); }
     size_t cacheHits() const { return hits_; }
     size_t cacheMisses() const { return misses_; }
     const std::vector<std::string>& warnings() const { return warnings_; }
@@ -202,17 +202,31 @@ private:
     std::map<std::string, SpeechVoiceDef, std::less<>> voices_;
     std::string sound_ = "speech";
     size_t cacheMax_ = 64, hits_ = 0, misses_ = 0;
-    std::list<std::pair<uint64_t, std::shared_ptr<const SpeechLine>>> lru_;
-    std::unordered_map<uint64_t, decltype(lru_)::iterator> byKey_;
+    // Ordered by synthesis hash, independent of speaker identity. Each
+    // asset has one entry and hits only advance its recency stamp.
+    struct CachedLine {
+        LineHash hash;
+        uint64_t used;
+        std::shared_ptr<const SpeechLine> line;
+    };
+    std::vector<CachedLine> cache_;
+    uint64_t cacheClock_ = 0;
+    CachedLine* lookup(LineHash key);
     std::unordered_map<VoiceId, std::shared_ptr<const SpeechLine>> playing_;
     struct Speaker {
+        uint64_t id = 0;
         VoiceId current = kNoVoice;
         std::string label;
         uint64_t started = 0;
         std::vector<SpeakOrder> queue;
         std::vector<SpeakOrder> rendering;   // the next line, waiting for its neural audio (0 or 1 entries)
     };
-    std::map<uint64_t, Speaker> speakers_;
+    // Stable external IDs can use all 64 bits, including different
+    // generations sharing an index. Only handles live in the sorted join.
+    World speechWorld_;
+    std::vector<Entity> speakerOrder_;
+    size_t speakerSlot(uint64_t id) const;
+    Entity speakerEntity(uint64_t id) const;
     uint64_t starts_ = 0;
     VoiceId start(Speaker& s, SpeakOrder& o);
     std::vector<std::string> warnings_;

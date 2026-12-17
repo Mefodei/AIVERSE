@@ -132,6 +132,19 @@ int main() {
     check(fx.stats().died == 1 && fx.stats().despawned == 1, "one death, one despawn");
     // Distinct asset routes: one id per (asset, seconds).
     check(rec.routes.size() == 4, "routes registered once per effect");
+    // A previous generation can still be fading when its slot is reused.
+    constexpr uint64_t fresh=(uint64_t{1}<<32)|7;
+    fx.beginFrame(dt);
+    fx.entity(7,tank,pose,true,1);
+    auto other=pose;other.position.x+=4;
+    fx.entity(fresh,tank,other,true,1);
+    fx.endFrame();
+    SpectraFxEntityEffects::Pose read;
+    check(fx.tracked(7)&&fx.pose(fresh,read)&&read.position.x==other.position.x,"separate generations");
+    fx.beginFrame(dt);fx.entity(fresh,tank,other,true,1);fx.endFrame();
+    check(!fx.tracked(7)&&fx.pose(fresh,read)&&read.position.x==other.position.x,"swap removal keeps surviving pose");
+    fx.reset(true);
+    check(!fx.tracked(fresh),"reset releases presentation rows");
     std::printf("[spectrafx-entities] cues=%zu routes=%zu gpuPlays=%llu errors=%d\n",
                 rec.cues.size(), rec.routes.size(),
                 static_cast<unsigned long long>(fx.stats().gpuPlays), failures);

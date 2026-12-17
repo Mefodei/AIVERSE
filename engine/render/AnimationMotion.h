@@ -30,17 +30,21 @@ public:
     // Search layout: features * sqrt(weight), one contiguous row per frame.
     std::vector<float> scaled, scale;
 };
-class MotionPlayer {
-public:
-    void reset(std::shared_ptr<const MotionDatabase>);
-    void update(float dt,const AnimationParameters&);
-    void evaluate(Pose&) const;
+struct MotionPlayback {
     int clip() const {return clip_;} float time()const{return time_;} float cost()const{return cost_;}
 private:
+    friend class MotionPlayer;
     std::shared_ptr<const MotionDatabase> db_;
     int clip_=-1;
     float time_=0,untilSearch_=0,fade_=0,cost_=0;
     Pose source_;
     std::vector<float> query_;
+};
+
+class MotionPlayer {
+public:
+    static void reset(MotionPlayback&, std::shared_ptr<const MotionDatabase>);
+    static void update(MotionPlayback&, float dt,const AnimationParameters&);
+    static void evaluate(const MotionPlayback&, Pose&);
 };
 }

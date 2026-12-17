@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "id": "site-feed-row-lines",
+  "owner": "build",
+  "changed_paths": [
+    "tools/site/build.py",
+    "tests/site_web_demos.py",
+    "docs/devlog/live/site.json",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/systems.json",
+    "docs/features/site-feed-row-lines.json",
+    "docs/agent-handoffs/site-feed-row-lines-initial.md",
+    "docs/evidence/site-feed-634-mac.json",
+    "docs/evidence/site-feed-634-mac.log.txt",
+    "docs/evidence/site-feed-634-50.json",
+    "docs/evidence/site-feed-634-50.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "tools/site/build.py: _systems_lines writes one line per system and per roadmap row.",
+      "evidence": [
+        "docs/agent-handoffs/site-feed-row-lines-initial.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "The fix changes the existing platform owner in place.",
+      "evidence": [
+        "docs/agent-handoffs/site-feed-row-lines-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "No API change.",
+      "evidence": [
+        "docs/agent-handoffs/site-feed-row-lines-initial.md"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "No Studio surface changes.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "No on-disk contract changes.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_applicable",
+      "note": "Generated file only: 1040 bytes of line breaks in a 700 KB feed.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "not_applicable",
+      "note": "Site tooling; no engine build is affected. On b6ed88ddd9 the site check passed 310 entries, 11 Python cases passed and one optional mobile sky case was skipped. Chromium passed in nine languages. A three-way merge preserved both independent changes across 64 systems.",
+      "evidence": [
+        "docs/evidence/site-feed-634-50.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency.",
+      "evidence": [
+        "docs/agent-handoffs/site-feed-row-lines-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "The correction runs outside the headless simulation runner.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Focused feed checks on Mac at 06bd31f150. All 11 Python tests and 42 browser checks passed. The two independent roadmap changes merged cleanly and both parsed rows survived. Full Mac quick is a separate pending integration requirement. On b6ed88ddd9 the site check passed 310 entries, 11 Python cases passed and one optional mobile sky case was skipped. Chromium passed in nine languages. A three-way merge preserved both independent changes across 64 systems.",
+      "evidence": [
+        "docs/evidence/site-feed-634-mac.json",
+        "docs/evidence/site-feed-634-50.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source revision, changed paths and verification limits are recorded.",
+      "evidence": [
+        "docs/agent-handoffs/site-feed-row-lines-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The code comment at the change states the rule.",
+      "evidence": [
+        "docs/agent-handoffs/site-feed-row-lines-initial.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Internal JSON serialization change with no new user-facing capability or visual change. Chromium compared the live and generated views in nine languages. No deployment claimed.",
+      "evidence": [
+        "docs/evidence/site-feed-634-mac.json"
+      ]
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/site-tooling-rc-toolkit.json"
+  ]
+}

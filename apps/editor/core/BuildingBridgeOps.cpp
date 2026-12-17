@@ -1,7 +1,7 @@
 #include "BuildingBridgeOps.h"
 #include "engine/buildings/BuildingGlbWriter.h"
-#include "engine/systems/BridgeGenerator.h"
-#include "engine/systems/BuildingFeatureGenerator.h"
+#include "engine/toolkit/BridgeGenerator.h"
+#include "engine/toolkit/BuildingFeatureGenerator.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>

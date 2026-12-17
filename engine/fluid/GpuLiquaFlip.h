@@ -31,6 +31,9 @@ inline std::string source(bool metal, bool exact, uint32_t pass) {
         {{"uint","src"},{"uint","grid",false},{"uint","pressure",false}},params,decl,R"S(
 if (i>=p.dims.w) return;
 uint width = p.c[5].w;
+// Fixed division runs two 64-step loops. Compute this invariant once outside
+// the particle and axis loops to avoid exhausting software GPU loop budgets.
+RT halfCell = rDiv(rOne(),rInt(2));
 RT fluid = rZero();
 RT sum[3], weight[3];
 for (uint a=0u; a<3u; ++a) { sum[a]=rZero(); weight[a]=rZero(); }
@@ -51,7 +54,7 @@ for (uint j=0u; j<p.stride.w; ++j) {
             RT w = rOne();
             for (uint t=0u; t<3u; ++t) {
                 RT x = LDR(src,j*width+t);
-                RT shift = a==t ? rOne() : rDiv(rOne(),rInt(2));
+                RT shift = a==t ? rOne() : halfCell;
                 RT pos = rSub(x,shift);
                 RT last = rInt(int(p.dims[t]-1u));
                 if (a!=t) {
@@ -114,6 +117,9 @@ STR(nextP,i,value);
         {{"uint","src"},{"uint","grid"},{"uint","pressure"},{"uint","dst",false}},params,decl,R"S(
 if (i>=p.stride.w) return;
 uint width = p.c[5].w;
+// Fixed division runs two 64-step loops. Compute this invariant once outside
+// the particle and axis loops to avoid exhausting software GPU loop budgets.
+RT halfCell = rDiv(rOne(),rInt(2));
 uint cell = 0u;
 RT f[3];
 for (uint a=0u; a<3u; ++a) {
@@ -129,7 +135,7 @@ for (uint a=0u; a<3u; ++a) {
         int base[3];
         RT frac[3], slope[3], gradient[3];
         for (uint t=0u; t<3u; ++t) {
-            RT shift = a==t ? rOne() : rDiv(rOne(),rInt(2));
+            RT shift = a==t ? rOne() : halfCell;
             RT pos = rSub(LDR(src,i*width+t),shift);
             RT last = rInt(int(p.dims[t]-1u));
             slope[t] = a==t || (rLt(rZero(),pos) && rLt(pos,last)) ? rOne() : rZero();

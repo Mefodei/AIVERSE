@@ -701,10 +701,10 @@ inline std::vector<GenContour> genContours(const GenField& f) {
 }
 
 // nav::Source over the walkable open spans of a field (heights in world units, symmetric link test).
-class GenSource final : public Source {
+class GenSource final {
 public:
     explicit GenSource(const GenField& f) : f_(f) {}
-    void spans(int32_t x, int32_t z, std::vector<Span>& out) const override {
+    void spans(int32_t x, int32_t z, std::vector<Span>& out) const {
         const uint32_t c = f_.col(x, z);
         for (uint32_t k = 0; k < f_.openCount(c); ++k) {
             const uint32_t s = f_.slot(c, k);
@@ -712,7 +712,7 @@ public:
             out.push_back({f_.cfg.originY + f_.cfg.cellHeight * int64_t(f_.oy(s)), uint16_t(f_.area(s))});
         }
     }
-    bool link(int32_t x0, int32_t z0, uint32_t i, int32_t x1, int32_t z1, uint32_t j) const override {
+    bool link(int32_t x0, int32_t z0, uint32_t i, int32_t x1, int32_t z1, uint32_t j) const {
         const uint32_t a = walkable(f_.col(x0, z0), i), b = walkable(f_.col(x1, z1), j);
         if (a == kGenNone || b == kGenNone) return false;
         const int32_t ya = int32_t(f_.oy(a)), yb = int32_t(f_.oy(b));

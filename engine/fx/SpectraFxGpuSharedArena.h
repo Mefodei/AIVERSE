@@ -7,6 +7,7 @@
 // inhabit an arena; heterogeneous effects remain in HybridPlayback.
 // No authoritative ECS or network/save state is read or modified.
 #pragma once
+#include "engine/core/SceneRows.h"
 
 #include <algorithm>
 #include <cmath>
@@ -115,11 +116,11 @@ public:
            !config.lod.validate() || !finite(position) || !finite(direction))
             return false;
         Emitter e;
-        if(!e.scheduler.configure(config.spawn)) return false;
+        if(!SpectraFxGpuSpawnScheduler::configureState(e.scheduler,config.spawn)) return false;
         e.config=std::move(config);
         e.position=position;
         e.direction=direction;
-        if(config_.appearance.shape==SpectraFxGpuBillboardRenderer::Shape::Billboard)e.appearance.activate();
+        if(config_.appearance.shape==SpectraFxGpuBillboardRenderer::Shape::Billboard)LiveGpuFxAppearanceState::activate(e.appearance);
         emitters_.emplace(generationSafeKey,std::move(e));
         ++stats_.created;
         return true;
@@ -147,7 +148,7 @@ public:
                 if(slots_.alive(handle) && !slots_.kill(handle)) return false;
             }
         }
-        if(it->second.appearance.value()!=LiveFxAppearance{})appearanceReady_=false;
+        if(it->second.appearance.value_!=LiveFxAppearance{})appearanceReady_=false;
         emitters_.erase(it);
         ++stats_.removed;
         return true;
@@ -167,7 +168,7 @@ public:
     bool update(float dt,render::float3 cameraEye) {
         if(!ready() || !finite(cameraEye) || !std::isfinite(dt) ||
            dt<0 || dt>0.1f || !device_->canUpdateSharedBuffers()) return false;
-        for(auto& pair:emitters_) {
+        for(auto pair:emitters_) {
             auto& emitter=pair.second;
             // Bound retained handles by actively pruning dead/reused slots.
             auto& tracked=emitter.particles;
@@ -180,7 +181,7 @@ public:
                                    std::min(emitter.config.quality,globalQuality_)) *
                                    emitter.config.lod.spawnScale(distance) *
                                    externalSpawnScale_;
-            const bool ok=emitter.scheduler.tick(
+            const bool ok=SpectraFxGpuSpawnScheduler::tickState(emitter.scheduler,
                 dt,emitter.position,emitter.direction,spawnScale,
                 [this,&emitter](render::float3 pos,render::float3 vel,float life) {
                     auto h=slots_.emit({pos,vel,0,life});
@@ -209,19 +210,19 @@ public:
         std::vector<LiveSpawnEmissionTarget> result;
         if(!ready()||!device_->gpuHealthy())return result;
         for(const auto& [key,source]:emitters_)
-            if(auto t=source.scheduler.liveEmissionTarget("Shared GPU scheduler source"))result.push_back(std::move(*t));
+            if(auto t=SpectraFxGpuSpawnScheduler::emissionTarget(source.scheduler,"Shared GPU scheduler source"))result.push_back(std::move(*t));
         return result;
     }
     std::optional<LiveSpawnEmissionTarget> liveSpawnEmissionTarget(uint64_t publication)const{
         if(!publication||!ready()||!device_->gpuHealthy())return {};
         for(const auto& [key,source]:emitters_)
-            if(auto t=source.scheduler.liveEmissionTarget("Shared GPU scheduler source");t&&t->publication==publication)return t;
+            if(auto t=SpectraFxGpuSpawnScheduler::emissionTarget(source.scheduler,"Shared GPU scheduler source");t&&t->publication==publication)return t;
         return {};
     }
     bool publishLiveSpawnEmission(uint64_t publication,uint64_t version,const LiveSpawnEmission& value)noexcept{
         if(!publication||!ready()||!device_->gpuHealthy())return false;
-        for(auto& [key,source]:emitters_)
-            if(source.scheduler.publishLiveEmission(publication,version,value))return true;
+        for(auto [key,source]:emitters_)
+            if(SpectraFxGpuSpawnScheduler::publishEmission(source.scheduler,publication,version,value))return true;
         return false;
     }
     std::vector<LiveFxTarget> liveAppearanceTargets() const {
@@ -232,15 +233,15 @@ public:
     }
     std::optional<LiveFxTarget> liveAppearanceTarget(uint64_t publication) const {
         if(!ready()||!publication)return {};
-        for(const auto& [key,source]:emitters_)if(source.appearance.publication()==publication)return target(source);
+        for(const auto& [key,source]:emitters_)if(source.appearance.publication_==publication)return target(source);
         return {};
     }
     bool publishLiveAppearance(uint64_t publication,uint64_t version,const LiveFxAppearance& value) {
         if(!ready()||!publication)return false;
         SpectraFxGpuBillboardRenderer::Appearance composed;
         if(!SpectraFxGpuBillboardRenderer::composeLiveBillboard(config_.appearance,value,composed))return false;
-        for(auto& [key,source]:emitters_)if(source.appearance.publication()==publication){
-            if(!liveCount(source)||!source.appearance.publish(publication,version,value))return false;
+        for(auto [key,source]:emitters_)if(source.appearance.publication_==publication){
+            if(!liveCount(source)||!LiveGpuFxAppearanceState::publish(source.appearance,publication,version,value))return false;
             appearanceReady_=false;return true;
         }
         return false;
@@ -251,7 +252,7 @@ public:
     bool prepareLiveAppearanceFrame() {
         appearanceEnabled_=false;
         bool edited=false;
-        for(const auto& [key,source]:emitters_)if(source.appearance.value()!=LiveFxAppearance{}&&liveCount(source)){edited=true;break;}
+        for(const auto& [key,source]:emitters_)if(source.appearance.value_!=LiveFxAppearance{}&&liveCount(source)){edited=true;break;}
         if(!edited){appearanceReady_=true;return true;}
         auto fail=[this]{
             ++stats_.appearanceUploadFailures;appearanceReady_=false;
@@ -273,8 +274,8 @@ public:
             appearanceCharge_=charge;
         }
         appearanceTexels_.assign(count,{1,1,1,1});
-        for(const auto& [key,source]:emitters_)if(source.appearance.value()!=LiveFxAppearance{})
-            writeSharedLiveSlotAppearance(appearanceTexels_,source.particles,source.appearance.value(),
+        for(const auto& [key,source]:emitters_)if(source.appearance.value_!=LiveFxAppearance{})
+            writeSharedLiveSlotAppearance(appearanceTexels_,source.particles,source.appearance.value_,
                                           [this](auto h){return slots_.alive(h);});
         gfx::TextureUploadDesc upload{};
         upload.width=width;upload.height=height;upload.rowPitchBytes=width*int(sizeof(render::float4));
@@ -334,19 +335,19 @@ public:
 private:
     struct Emitter {
         EmitterConfig config{};
-        SpectraFxGpuSpawnScheduler scheduler{};
+        SpectraFxGpuSpawnState scheduler{};
         render::float3 position{},direction{0,1,0};
         std::vector<SpectraFxGpuParticleHandle> particles;
-        LiveGpuFxAppearanceState appearance;
+        LiveGpuFxAppearanceData appearance;
     };
     uint32_t liveCount(const Emitter& source) const {
         return uint32_t(std::count_if(source.particles.begin(),source.particles.end(),[this](auto h){return slots_.alive(h);}));
     }
     std::optional<LiveFxTarget> target(const Emitter& source) const {
         const auto count=liveCount(source);
-        if(!source.appearance.publication()||!count)return {};
-        return LiveFxTarget{-1,source.appearance.publication(),source.appearance.version(),
-                            source.appearance.value(),count,"Shared GPU billboard source"};
+        if(!source.appearance.publication_||!count)return {};
+        return LiveFxTarget{-1,source.appearance.publication_,source.appearance.version_,
+                            source.appearance.value_,count,"Shared GPU billboard source"};
     }
     static bool finite(render::float3 v) {
         return std::isfinite(v.x)&&std::isfinite(v.y)&&std::isfinite(v.z);
@@ -362,7 +363,7 @@ private:
     size_t appearanceCharge_=0;
     uint64_t appearanceFence_=0;
     bool appearanceReady_=true,appearanceEnabled_=false;
-    std::map<uint64_t,Emitter> emitters_;
+    view::OrderedSceneRows<Emitter> emitters_;
     Stats stats_{};
     float externalSpawnScale_=1.0f;
     FxQuality globalQuality_=FxQuality::High;

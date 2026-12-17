@@ -30,7 +30,9 @@
     "tools/flags/runtime_flags.json",
     "tools/importers/unity_ui/test_import.py",
     "tools/mcp/main.cpp",
-    "tools/renderbench/run.py"
+    "tools/renderbench/run.py",
+    "docs/evidence/release50-window-checks.json",
+    "docs/evidence/release50-window-checks.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -131,18 +133,22 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "window_presence_no_focus_and_background unit test in aiverse_tests; see handoff for the run.",
+      "status": "pass",
+      "note": "All 24 window presence checks passed in a standalone AppleClang driver. Repeated on the 5.0 tree at 46751b97cd with the same successful result.",
       "evidence": [
         "tests/tests_editor.cpp",
-        "docs/agent-handoffs/agent-windows-no-focus-2026-12-12.md"
+        "docs/agent-handoffs/agent-windows-no-focus-2026-12-12.md",
+        "docs/evidence/window-main-619.json",
+        "docs/evidence/simd-windows-619.json",
+        "docs/evidence/release50-window-checks.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Stage handoff with commands and next steps.",
       "evidence": [
-        "docs/agent-handoffs/agent-windows-no-focus-2026-12-12.md"
+        "docs/agent-handoffs/agent-windows-no-focus-2026-12-12.md",
+        "docs/agent-handoffs/verification-records-2026-12-16.md"
       ]
     },
     "documentation": {
@@ -168,5 +174,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/site-tooling-rc-toolkit.json"
+  ]
 }

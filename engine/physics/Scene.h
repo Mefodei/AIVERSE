@@ -2,7 +2,7 @@
 // Runtime physics scene for authoritative hosts: bodies come and go at run time behind stable
 // handles. Independent of World (fixed JSON manifest + save/restore). Float state, one owner thread.
 #include "engine/data/Json.h"
-#include <box3d/box3d.h>
+#include "engine/physics/PhysicsComponents.h"
 #include <deque>
 #include <map>
 #include <memory>
@@ -71,6 +71,13 @@ struct QueryFilter {
     bool sensors = false;              // sensors are skipped unless asked for
 };
 
+struct SceneBody {
+    b3BodyId id{};
+    uint32_t user = 0;
+    Motion motion = Motion::Static;
+    std::string name;
+};
+
 class Scene {
 public:
     enum class Load { All, StaticOnly };
@@ -93,8 +100,8 @@ public:
     BodyHandle create(const BodyDesc& desc);
     bool destroy(BodyHandle h);
     bool valid(BodyHandle h) const;
-    size_t bodyCount() const { return live_; }
-    uint32_t maxBodies() const { return config_.maxBodies; }
+    size_t bodyCount() const { return ecs_.countExisting<SceneBody>(); }
+    uint32_t maxBodies() const { return maxBodies_; }
     b3BodyId native(BodyHandle h) const;          // b3_nullBodyId if dead
     static BodyHandle handleOf(b3BodyId body);    // Scene handle stored in the Box3D body user data
 
@@ -117,6 +124,11 @@ public:
     bool setAwake(BodyHandle h, bool awake);
 
     // One fixed tick (1 / tickRate, substeps). Events below are copied and stay valid until the next step.
+    void setAccessAudit(WorldAccessAudit* audit){ecs_.setAccessAudit(audit);}
+    static SystemAccess stepAccess(){
+        return SystemAccess::named("physics.scene.step").read<SceneBody>()
+            .writeResource<Box3DBackend>().hasOrderedEffects().stage("physics");
+    }
     void step();
     const std::vector<ContactEvent>& contactBegins() const { return contactBegins_; }
     // Sensor begin / end per (sensor, visitor). Destroying either body ends its overlaps: the end events come
@@ -144,35 +156,33 @@ public:
     // to the character's speed at that point, clamped to the push's maxImpulse.
     void applyPushes(const std::vector<Push>& pushes);
 
-    b3WorldId world() const { return world_; }
-    uint64_t tick() const { return tick_; }
-    int tickRate() const { return config_.tickRate; }
-    float dt() const { return 1.0f / float(config_.tickRate); }
+    b3WorldId world() const { return ecs_.resourceConst<Box3DBackend>()->world; }
+    uint64_t tick() const { return ecs_.resourceConst<Box3DBackend>()->tick; }
+    int tickRate() const { return ecs_.resourceConst<Box3DBackend>()->tickRate; }
+    float dt() const { return 1.0f / float(tickRate()); }
+
+    const aiverse::World& ecs() const { return ecs_; }
+    Entity entity(BodyHandle h) const;
 
 private:
+    // Wire handle generations and native mesh lifetime only.
     struct Slot {
-        b3BodyId id = b3_nullBodyId;
+        Entity entity{};
         b3MeshData* mesh = nullptr;
-        uint32_t user = 0;
         uint16_t generation = 1;
-        Motion motion = Motion::Static;
-        bool live = false;
-        std::string name;
     };
-    const Slot* slot(BodyHandle h) const;
-    Slot* slot(BodyHandle h) { return const_cast<Slot*>(static_cast<const Scene*>(this)->slot(h)); }
+    const SceneBody* slot(BodyHandle h) const { return ecs_.tryGetConst<SceneBody>(entity(h)); }
+    SceneBody* slot(BodyHandle h) { return ecs_.tryGet<SceneBody>(entity(h)); }
     BodyHandle bodyOfShape(b3ShapeId shape) const;
     bool acceptShape(b3ShapeId shape, const QueryFilter& filter) const;
     std::vector<BodyHandle> overlap(b3Vec3 origin, const b3Vec3* points, int count, float radius, const QueryFilter& filter) const;
     void release(Slot& s);
 
-    SceneConfig config_;
-    b3WorldId world_ = b3_nullWorldId;
+    uint32_t maxBodies_;
+    aiverse::World ecs_;
     std::vector<Slot> slots_;
     std::deque<uint32_t> free_;
     std::map<std::string, BodyHandle> names_;
-    size_t live_ = 0;
-    uint64_t tick_ = 0;
     std::vector<ContactEvent> contactBegins_;
     std::vector<SensorEvent> sensorEvents_;
     std::vector<MoveEvent> moved_;

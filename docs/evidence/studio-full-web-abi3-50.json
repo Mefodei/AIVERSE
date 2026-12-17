@@ -1,0 +1,11 @@
+{
+  "sha": "9d30d5363fd2d93ec08ec1ce372c3604d1ffc125",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport W=\"$S/web-rebuild-abi3/apps/studio-web\" PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=\"$PW\" AIVERSE_COLLAB_WEB_HOST=\"$C/aiverse_collab_web_host\" AIVERSE_NO_FOCUS=1\ngit diff --quiet 336ef9d4c2 HEAD -- engine/collab tests/collab\ndiff -qr apps/studio-web/src \"$W/src\" >\"$S/active-web-src.diff\"\ndiff -qr apps/studio-web/tests \"$W/tests\" >\"$S/active-web-tests.diff\"\ncmp apps/studio-web/package.json \"$W/package.json\"\ntest -x \"$AIVERSE_COLLAB_WEB_HOST\"\npython3.12 -B tools/site/build.py check\npython3.12 -B -m unittest discover -s tools/studio -p 'test_*.py'\npython3.12 -B tools/studio/migration_audit.py --strict\ncd \"$W\"\nnpm run typecheck >\"$S/all-type.log\" 2>&1\nnpm run test:web >\"$S/all-web.log\" 2>&1\nawk '/^# (pass|tests|fail|skipped) /{s[$2]+=$3}END{for(k in s)print k,s[k];if(s[\"tests\"]<552 || s[\"tests\"]!=s[\"pass\"] || s[\"skipped\"] || s[\"fail\"])exit 1}' \"$S/all-web.log\"\nnpm run build >\"$S/all-build.log\" 2>&1\nnode tests/windowScroll.mjs"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-full-web-abi3-50.log.txt",
+  "sha256": "ca244bd3f2a13644f071525c4aaba8fc02e69145432067fe2370258ff8a6a9f8"
+}

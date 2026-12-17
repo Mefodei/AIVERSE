@@ -7,13 +7,13 @@
 
 using namespace aiverse;
 using namespace aiverse::lib;
-struct RuntimeHost final:GameModule {
+struct RuntimeHost final {
     explicit RuntimeHost(AiAuthoredPlanning authored,bool altered=false):authored_(std::move(authored)) {
         if (altered) ++authored_.definitions.at(0).actions.at(0).cost;
     }
     std::array<Entity,3> agents{};
-    std::string name() const override {return "shared-ai-mixed-runtime";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const {return "shared-ai-mixed-runtime";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         registerAiPlanningComponents(sim);
         auto& world=sim.world();
         for (std::uint32_t i=0;i<agents.size();++i) {
@@ -44,10 +44,10 @@ struct RuntimeHost final:GameModule {
             AIVERSE_TEST_CHECK(calls==1);
         });
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    bool serializeState(Simulation&,Archive& a) override {return a.ok();}
-    int result(Simulation&) override {return 0;}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
+    int result(Simulation&) {return 0;}
 private:
     AiAuthoredPlanning authored_;
 };
@@ -56,7 +56,7 @@ static std::unique_ptr<Simulation> make(const AiAuthoredPlanning& authored,bool 
     s->setup(Json::object(),Json::object());return s;
 }
 static std::uint64_t exercise(const AiAuthoredPlanning& authored,bool cow) {
-    auto s=make(authored);auto& host=static_cast<RuntimeHost&>(s->module());
+    auto s=make(authored);auto& host=s->module().as<RuntimeHost>();
     auto& w=s->world();const World& read=w;
     if (cow) w.enableCowSnapshots(true);
     auto step=[&](std::uint32_t index){

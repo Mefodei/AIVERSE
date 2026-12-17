@@ -1,0 +1,11 @@
+{
+  "sha": "0f969878c3a0ce7976f8f0761e2c91af93b9c94d",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport HOST=\"$P/final.app\"\ncmp \"$HOST/Contents/MacOS/AiverseStudioHTML5\" \"$A/Contents/MacOS/AiverseStudioHTML5\"\nfor f in \"$HOST\"/Contents/Resources/studio-web/assets/*.css; do shasum -a 256 \"$f\"|cut -d' ' -f1; done\nfor name in fps_survival perk_arena boss_arena harbor topdown_arena;do\n set -- --studio \"$HOST/Contents/MacOS/AiverseStudioHTML5\" --mcp \"$M\" --log \"$P/$name.log\"\n if test \"$name\" != harbor;then set -- \"$@\" --template \"$R/$name\";fi\n if test \"$name\" = topdown_arena; then set -- \"$@\" --fx --play;fi\n echo \"Mac linked $name\"\n for trial in 1 2;do\n   if python3.12 -B -u tests/studio_plugins/project_compatibility.py \"$@\" >\"$P/$name.$trial.out\" 2>&1;then break;fi\n   grep -E '^PASS|^RuntimeError: Timed out waiting for [a-zA-Z ]+$' \"$P/$name.$trial.out\" || true\n   echo \"FAILED attempt $trial on $name\"\n   if test \"$trial\" = 2; then exit 1;fi\n done\n grep '^PASS' \"$P/$name.$trial.out\"\ndone"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-native-linked-645.log.txt",
+  "sha256": "2a3ce198c3f2252963bef1e2c2824baa7cc5e938204808ff68a6c700a55129d2"
+}

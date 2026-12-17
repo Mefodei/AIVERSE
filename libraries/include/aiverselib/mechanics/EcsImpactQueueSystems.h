@@ -129,13 +129,15 @@ inline uint64_t enqueueOrderedImpact(World& world,
 // batching all hits at end-of-tick can change shield, kill and trigger order.
 template<class DirectHit,class AfterDirect,class QueryArea,
          class CanSplash,class SplashHit>
-void addOrderedImpactResolutionSystem(Simulation& sim,std::string name,
+void addOrderedImpactResolutionSystem(Simulation& sim,SystemAccess callbackAccess,
                                       DirectHit directHit,
                                       AfterDirect afterDirect,
                                       QueryArea queryArea,
                                       CanSplash canSplash,
                                       SplashHit splashHit) {
-    sim.addSystem(std::move(name),
+    sim.addSystem(SystemAccess::named(callbackAccess.name)
+        .writeResource<OrderedImpactQueue>()
+        .include(callbackAccess).hasOrderedEffects().stage("combat"),
         [directHit=std::move(directHit),
          afterDirect=std::move(afterDirect),
          queryArea=std::move(queryArea),

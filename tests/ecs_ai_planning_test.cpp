@@ -12,11 +12,11 @@ struct WorkerTag {std::uint32_t marker{1};};
 inline void io(Archive& a,ExplorerTag& tag){a(tag.marker);}
 inline void io(Archive& a,WorkerTag& tag){a(tag.marker);}
 template<class Tag>
-class Host final: public GameModule {
+class Host final {
 public:
     Entity agent=kNullEntity;
-    std::string name() const override { return "shared-ai-planning-test"; }
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const { return "shared-ai-planning-test"; }
+    void setup(Simulation& sim,const Json&,const Json&) {
         registerAiPlanningComponents(sim);
         sim.registerPersistentComponent<Tag>("test.role",1);
         auto& world=sim.world();
@@ -61,10 +61,10 @@ public:
             }
         });
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    bool serializeState(Simulation&,Archive&) override { return true; }
-    int result(Simulation&) override { return 0; }
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    bool serializeState(Simulation&,Archive&) { return true; }
+    int result(Simulation&) { return 0; }
 };
 template<class Tag>
 std::uint64_t exercise(bool cow) {

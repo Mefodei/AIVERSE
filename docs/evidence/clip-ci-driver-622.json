@@ -1,0 +1,11 @@
+{
+  "sha": "0af93d7976b9339642ceddbbf28e8ca7166ae347",
+  "argv": [
+    "bash",
+    "-c",
+    "set -eo pipefail\npython3 -B - <<'PY'\nimport os,hashlib,ast,shutil,tempfile,types\nfrom pathlib import Path\nsrc=Path(\"tests/video/video_clip_ops.py\").read_text()\ntree=ast.parse(src)\nblock,=[x for x in ast.walk(tree) if isinstance(x,ast.If) and \"AIVERSE_CLIP_TEST_MESA\" in ast.unparse(x.test)]\nmesa=Path(os.environ[\"MESA_CHECK_DIR\"])\nassert hashlib.sha256((mesa/\"driver.7z\").read_bytes()).hexdigest()==\"64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1\"\nwith tempfile.TemporaryDirectory() as tmp:\n original=Path(tmp)/\"original\"\n original.mkdir()\n for n in (\"aiversemcp.exe\",\"AiverseGame.exe\"):(original/n).write_bytes(n.encode())\n dlls=mesa/\"deps\"/\"x64\"\n os.environ[\"AIVERSE_CLIP_TEST_MESA\"]=str(dlls)\n ns=dict(mcp=str(original/\"aiversemcp.exe\"),sys=types.SimpleNamespace(platform=\"win32\"),os=os,tmp=tmp,Path=Path,shutil=shutil)\n exec(compile(ast.Module(body=[block],type_ignores=[]),\"clip-fixture\",\"exec\"),ns)\n tools=Path(ns[\"mcp\"]).parent\n assert tools!=original and os.environ[\"GALLIUM_DRIVER\"]==\"llvmpipe\"\n assert sorted(p.name for p in tools.iterdir())==[\"AiverseGame.exe\",\"aiversemcp.exe\",\"libgallium_wgl.dll\",\"opengl32.dll\"]\n assert len(list(original.iterdir()))==2\n assert all(p.read_bytes()==((dlls if p.suffix==\".dll\" else original)/p.name).read_bytes() for p in tools.iterdir())\nprint(\"Mesa SHA-256 and scoped copy verified on Mac using stand-in executables. No driver execution.\")\nPY\npython3 -B tests/video/video_clip_ops.py \"$MCP_TEST_BIN\" .\nPYTHONIOENCODING=cp1252 python3 -B tests/speech/speech_mcp.py \"$MCP_TEST_BIN\" .\npython3 -B tests/online_mcp.py \"$MCP_TEST_BIN\" ."
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/clip-ci-driver-622.log.txt",
+  "sha256": "6e637a0d385fdbc63b364027219a9edbe7a6dab972ceaae9d5ea5edc7f976a9c"
+}

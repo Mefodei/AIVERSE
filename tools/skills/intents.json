@@ -3,6 +3,30 @@
   "about": "Intent glossary for tools/skills/catalog.py: the words people use for a feature, in Russian and English, mapped to the owning skills and the supported way to use it. Each phrase is a list of word stems; a query matches when every stem starts some word of the query. Source of the answers: the linked docs; keep them short and update them with the owner doc. Issues #443, #482, #483.",
   "intents": [
     {
+      "id": "weather-simulation",
+      "phrases": [
+        "rain snow wind world",
+        "simulate rain snow",
+        "weather affect world",
+        "weather chang world",
+        "дожд снег ветер мир",
+        "дожд снег ветр мир",
+        "симуляц дожд снег",
+        "погод влия мир",
+        "погод меня мир"
+      ],
+      "skills": [
+        "aiverse-physis"
+      ],
+      "owner": "PHYSIS (engine/physis/PhysisEnvironment.h)",
+      "use": "Configure the map's physis block with a grid and climate. Read wind, rain, snow and surface wetness from the simulation cells.",
+      "webgl2": "Weather state runs in the simulation independently of the renderer.",
+      "fallback": "For presentation-only showers and gusts, see aiverse-weather-timeline.",
+      "docs": [
+        "docs/physis.md"
+      ]
+    },
+    {
       "id": "contact-shadows",
       "phrases": [
         "contact shadow",

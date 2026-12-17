@@ -112,6 +112,28 @@ static float worstError(const EstimateResult& e, const std::vector<float3>& trut
 }
 
 int main(int argc, char** argv) {
+    registerNeuralPoseEstimator();
+    // Optional real-weight regression with the two 18-frame, silent Mixkit test excerpts.
+    // Reuse a single network and verify that captureFromVideo resets tracking at each cut.
+    if (argc == 5 && std::string(argv[1]) == "--halpe26-pair") {
+        std::string error;
+        auto state = createPoseEstimator("neural", {{"model", argv[2]}, {"preset", "rtmpose-halpe26"}}, &error);
+        if (!state || state->set.pointCount != 26) return 1;
+        for (int i = 3; i < 5; ++i) {
+            video::VideoFrameReader reader;
+            if (!reader.open(argv[i], &error)) return 1;
+            const auto result = captureFromVideo(reader, *state);
+            std::printf("Halpe26 test %d: %d / %d detections\n", i - 2, result.people, result.pictures);
+            if (!result.ok || result.pictures != 18 || result.people != 18 ||
+                result.videoPtsUs.size() != 18 || result.keypoints.size() != 18 ||
+                result.track.imageWidth != 768 || result.track.imageHeight != 432) return 1;
+            for (std::size_t k = 0; k < result.keypoints.size(); ++k) {
+                if (result.keypoints[k].points.size() != 26 ||
+                    (k && result.videoPtsUs[k] <= result.videoPtsUs[k-1])) return 1;
+            }
+        }
+        return 0;
+    }
     // --write-model <path>: the 17-keypoint SimCC test graph (options: preset rtmpose-coco17, simcc_ratio 1, mean 0,0,0,
     // std 255,255,255) for tests/animation/video_mocap_ops.py, which drives mocap_record_camera with it.
     if (argc == 3 && std::string(argv[1]) == "--write-model") {
@@ -142,23 +164,23 @@ int main(int argc, char** argv) {
     float simccFull = 0, simccTracked = 0, heatFull = 0, heatTracked = 0, rotated = 0;
     // SimCC (RTMPose layout): whole picture, then the tracked crop.
     {
-        NeuralPoseEstimator est;
+        PoseEstimator est;
         std::string err;
-        check(est.open(simccModel(3), unitSettings(PoseDecoder::SimCC), &err), "open SimCC model");
+        check(openNeuralPose(est, simccModel(3), unitSettings(PoseDecoder::SimCC), &err), "open SimCC model");
         if (!err.empty()) std::fprintf(stderr, "  %s\n", err.c_str());
         EstimateResult e;
-        check(est.estimate(view, e, &err) && e.person, "SimCC estimate finds the person");
+        check(estimatePose(est, view, e, &err) && e.person, "SimCC estimate finds the person");
         simccFull = worstError(e, truth);
         check(simccFull < 2.5f, "SimCC whole picture within 2.5 px");
         const CropBox first = e.box;
-        check(est.estimate(view, e, &err) && e.person, "SimCC tracked estimate");
+        check(estimatePose(est, view, e, &err) && e.person, "SimCC tracked estimate");
         check(e.box.w < first.w * 0.6f, "second frame uses the tracked (smaller) crop");
         simccTracked = worstError(e, truth);
         check(simccTracked < 1.f, "SimCC tracked crop within 1 px");
         // Nobody in the picture: no person, tracking falls back to the whole picture.
         const std::vector<uint32_t> empty(size_t(W) * size_t(H), 0xff000000u);
-        check(est.estimate({empty.data(), W, H, 0, 0}, e, &err) && !e.person && e.body.points.empty(), "empty picture: no person");
-        check(est.estimate(view, e, &err) && e.person && std::abs(e.box.w - first.w) < 1e-3f, "lost person: back to the whole picture");
+        check(estimatePose(est, {empty.data(), W, H, 0, 0}, e, &err) && !e.person && e.body.points.empty(), "empty picture: no person");
+        check(estimatePose(est, view, e, &err) && e.person && std::abs(e.box.w - first.w) < 1e-3f, "lost person: back to the whole picture");
 
         // The stored picture is rotated (phone video with a display matrix): same display keypoints.
         std::vector<uint32_t> stored(size_t(W) * size_t(H));
@@ -169,25 +191,25 @@ int main(int argc, char** argv) {
                 displayToStored(rot, float(xd), float(yd), xs, ys);
                 stored[size_t(ys) * size_t(H) + size_t(xs)] = pic[size_t(yd) * size_t(W) + size_t(xd)];
             }
-        est.reset();
+        est.next = {};
         check(rot.displayWidth() == W && rot.displayHeight() == H, "rotated display size");
-        check(est.estimate(rot, e, &err) && e.person, "rotated picture estimate");
+        check(estimatePose(est, rot, e, &err) && e.person, "rotated picture estimate");
         rotated = worstError(e, truth);
         check(rotated < 2.5f, "rotated picture: display keypoints within 2.5 px");
     }
     // Heatmaps (ViTPose layout, stride 4).
     {
-        NeuralPoseEstimator est;
+        PoseEstimator est;
         std::string err;
         NeuralPoseSettings hs = unitSettings(PoseDecoder::Heatmap);
         hs.minScore = 0.05f;   // a 4x4 average of a small blob peaks low; real heatmap models peak near 1
-        check(est.open(heatmapModel(), hs, &err), "open heatmap model");
+        check(openNeuralPose(est, heatmapModel(), hs, &err), "open heatmap model");
         if (!err.empty()) std::fprintf(stderr, "  %s\n", err.c_str());
         EstimateResult e;
-        check(est.estimate(view, e, &err) && e.person, "heatmap estimate finds the person");
+        check(estimatePose(est, view, e, &err) && e.person, "heatmap estimate finds the person");
         heatFull = worstError(e, truth);
         check(heatFull < 5.f, "heatmap whole picture within 5 px (13 px heatmap cells)");
-        check(est.estimate(view, e, &err) && e.person, "heatmap tracked estimate");
+        check(estimatePose(est, view, e, &err) && e.person, "heatmap tracked estimate");
         heatTracked = worstError(e, truth);
         check(heatTracked < 1.5f, "heatmap tracked crop within 1.5 px");
     }
@@ -199,6 +221,10 @@ int main(int argc, char** argv) {
         const auto bytes = neural::saveOnnx(simccModel(17));
         std::ofstream(modelPath, std::ios::binary).write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
         registerNeuralPoseEstimator();
+        check(poseEstimatorRegistry().size() == 1, "idempotent neural registration");
+        check(!registerPoseEstimator("neural", "duplicate",
+            [](PoseEstimator&, const EstimatorOptions&, std::string*) { return false; }, estimateNeuralPose),
+            "reject conflicting startup registration");
         std::string err;
         check(!createPoseEstimator("nope", {}, &err) && err.find("neural") != std::string::npos, "unknown estimator lists the registered ones");
         check(!createPoseEstimator("neural", {{"preset", "rtmpose-coco17"}}, &err) && err.find("model") != std::string::npos, "missing model refused");
@@ -209,7 +235,7 @@ int main(int argc, char** argv) {
         if (!e) std::fprintf(stderr, "  %s\n", err.c_str());
         if (e) {
             EstimateResult r;
-            check(e->landmarkSet().id == "coco17" && e->estimate(view, r, &err) && r.body.points.size() == 17, "COCO 17 keypoints");
+            check(e->set.id == "coco17" && estimatePose(*e, view, r, &err) && r.body.points.size() == 17, "COCO 17 keypoints");
             // keypoint 5 (left shoulder) shares channel 2 → blob 2
             if (r.body.points.size() == 17) check(std::hypot(r.body.points[5].x - truth[2].x, r.body.points[5].y - truth[2].y) < 2.5f, "COCO keypoint from its channel");
         }
@@ -238,8 +264,8 @@ int main(int argc, char** argv) {
         check(mw.finish(), "MP4 finish");
         video::VideoFrameReader reader;
         check(reader.open(std::make_unique<video::MemorySource>(sink.bytes), &err), "REEL opens the clip");
-        NeuralPoseEstimator est;
-        check(est.open(simccModel(3), unitSettings(PoseDecoder::SimCC), &err), "open SimCC for video");
+        PoseEstimator est;
+        check(openNeuralPose(est, simccModel(3), unitSettings(PoseDecoder::SimCC), &err), "open SimCC for video");
         int calls = 0;
         VideoCaptureSettings vs;
         vs.progress = [&](int, int) { ++calls; return true; };
@@ -306,9 +332,9 @@ int main(int argc, char** argv) {
     // Live smoothing (deterministic: pictures pushed directly). A still subject with 3 px jitter: One Euro output
     // jitters less than the raw estimates; recording keeps the raw ones and starts where it was started.
     {
-        NeuralPoseEstimator est;
+        PoseEstimator est;
         std::string err;
-        check(est.open(simccModel(3), unitSettings(PoseDecoder::SimCC), &err), "open SimCC for live");
+        check(openNeuralPose(est, simccModel(3), unitSettings(PoseDecoder::SimCC), &err), "open SimCC for live");
         LiveMocap live(est);
         uint64_t seed = 7;
         auto noise = [&] { seed = seed * 6364136223846793005ull + 1442695040888963407ull; return (float((seed >> 40) & 0xFFFF) / 65535.f - 0.5f) * 6.f; };

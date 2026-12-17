@@ -1,0 +1,11 @@
+{
+  "sha": "c1596788252312112b9fd9d7e9811f99761a65fa",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\ntest ! -e tools/ecs/ecs_debt.json\npython3 -B tests/ecs/strict_gate.py\npython3 -B tools/ecs/check_ecs.py --report\npython3 -B tools/layers/check_layers.py\npython3 -B tools/genre/check_registry.py\npython3 -B tools/agents/check_feature.py docs/features/{ecs-appearance-history,engine-layers-5,ecs-only-migration}.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-strict-abi3-50.log.txt",
+  "sha256": "cdae6d14b9934caa98f95b20891b25eba811c09daf8ac77f438e07c56506fd2b"
+}

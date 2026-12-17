@@ -199,7 +199,7 @@ auto results = gpuNoiseDecode(readBack);            // GpuNoiseResult: ok, value
 `gpuNoiseReference<N>(req, point)` is the CPU result in the same layout. One thread per point; up to
 `spatial::kMaxGpuQueryEntries` points per dispatch.
 
-The map generator noise (`engine/game/gen/GenNoise`) and the voxel generator noise (`engine/systems/voxelgen`) are
+The map generator noise (`engine/game/gen/GenNoise`) and the voxel generator noise (`engine/toolkit/voxelgen`) are
 separate algorithms with different hashes. They are not merged into `Noise.h`, because that would change generated
 maps and worlds; each gets its own twin.
 

@@ -1,0 +1,11 @@
+{
+  "sha": "dfd59dc2b1da1e91fc708df6ec9212a6cd5af677",
+  "argv": [
+    "bash",
+    "-ec",
+    "git diff --exit-code 8929b3a192 d43151bdff -- engine games/voxel-sandbox libraries\n\"$OUT/e6final/voxel_game\" .\npython3 -B tools/ecs/check_ecs.py\npython3 -B tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e6-voxel.log.txt",
+  "sha256": "a425c827b7e6522bdf7c08898672c54c33d86de983ac05ac60da20b82db556ff"
+}

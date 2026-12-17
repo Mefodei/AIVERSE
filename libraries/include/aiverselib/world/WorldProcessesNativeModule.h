@@ -12,7 +12,7 @@
 #include "WorldProcessesPlanetBankPipeline.h"
 #include "WorldProcessesPlanetForestPipeline.h"
 #include "engine/game/GameCore.h"
-#include "engine/game/Native.h"
+#include "engine/game/NativeSystem.h"
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
@@ -34,14 +34,18 @@ namespace aiverse::lib::worldprocess {
 inline void installGameCoreSurfaceTrails(Simulation& sim){
     sim.registerPersistentComponent<imprint::Tracker>("imprint.tracker",1);
     sim.registerPersistentComponent<imprint::SurfaceTrailHistory>("imprint.surface_history",1);
-    sim.addSystem("imprint.surface_trails",[](Simulation& current){
-        const auto* host=dynamic_cast<const game::GameCore*>(&current.module());
-        if(host)if(const auto* surface=host->surface(current))
+    sim.addSystem(SystemAccess::named("imprint.surface_trails")
+        .read<imprint::Tracker, Transform, game::Unit, game::Transit>()
+        .write<imprint::Cell, imprint::SurfaceTrailHistory>()
+        .readResource<game::GameState>()
+        .changesStructure().stage("imprint.surface"), [](Simulation& current){
+        const auto* state=current.world().resourceConst<game::GameState>();
+        if(state)if(const auto* surface=state->surface.get())
             (void)imprint::stampSurfaceMotion(current.world(),*surface,current.tick());
     });
 }
 inline bool hydrateGameCoreSurfaceArea(Simulation& sim,Entity e,const Json& doc,std::string* error){
-    const auto* host=dynamic_cast<const game::GameCore*>(&sim.module());
+    const auto* host=sim.module().getIf<const game::GameCore>();
     const auto* surface=host?host->surface(sim):nullptr;
     const auto* tr=static_cast<const World&>(sim.world()).tryGetConst<Transform>(e);
     if(!surface||!tr||sim.world().has<evolve::SurfaceArea>(e)||!extended::validate("EvolveArea",doc,error))return false;
@@ -59,33 +63,48 @@ inline bool hydrateGameCoreSurfaceArea(Simulation& sim,Entity e,const Json& doc,
 }
 inline void installGameCoreSurfaceGranular(Simulation& sim){
     granular::registerPersistence(sim);
-    sim.addSystem("granular.settle",[](Simulation& current){
-        const auto* host=dynamic_cast<const game::GameCore*>(&current.module());
-        if(host)if(const auto* surface=host->surface(current))
+    sim.addSystem(SystemAccess::named("granular.settle")
+        .read<granular::Source, Transform, physis::GravityField>()
+        .write<granular::Field>()
+        .readResource<game::GameState, physis::GravitySettings>().stage("granular"), [](Simulation& current){
+        const auto* state=current.world().resourceConst<game::GameState>();
+        if(state)if(const auto* surface=state->surface.get())
             (void)granular::advanceSurfaceFields(current.world(),*surface,current.tick());
     });
 }
 inline void installGameCoreMorphGravity(Simulation& sim){
     morph::registerPersistence(sim);
     morph::registerGravityPersistence(sim);
-    sim.addSystem("morph.constraints",[](Simulation& current){
-        const auto* host=dynamic_cast<const game::GameCore*>(&current.module());
-        if(host)(void)morph::advanceWithPhysisGravity(current.world(),host->surface(current),current.tick());
+    sim.addSystem(SystemAccess::named("morph.constraints")
+        .read<morph::Spring, morph::Force, morph::GravityBinding, Transform, WorldTransform, physis::GravityField>()
+        .write<morph::Node, morph::Impact>()
+        .readResource<game::GameState, physis::GravitySettings>().stage("morph"), [](Simulation& current){
+        const auto* state=current.world().resourceConst<game::GameState>();
+        if(state)(void)morph::advanceWithPhysisGravity(current.world(),state->surface.get(),current.tick());
     });
 }
 inline void installGameCoreAetherStratification(Simulation& sim){
     aether::registerPersistence(sim);
-    sim.addSystem("aether.transport",[](Simulation& current){
-        const auto* host=dynamic_cast<const game::GameCore*>(&current.module());
-        if(host)(void)aether::advanceWithStratification(current.world(),host->surface(current),current.tick());
+    sim.addSystem(SystemAccess::named("aether.transport")
+        .read<aether::GasDuct, aether::GasFlux, Transform, physis::Atmosphere, physis::GravityField>()
+        .write<aether::GasCell>()
+        .readResource<game::GameState, physis::GravitySettings>().stage("aether"), [](Simulation& current){
+        const auto* state=current.world().resourceConst<game::GameState>();
+        if(state)(void)aether::advanceWithStratification(current.world(),state->surface.get(),current.tick());
     });
 }
-class WorldProcessesNativeModule final:public game::NativeModule {
-public:
+struct WorldProcessesNativeModule final {
     using PlanetPhysicsInstaller=void(*)(Simulation&,const PlanetForestPipelineConfig&);
-    explicit WorldProcessesNativeModule(PlanetPhysicsInstaller install=nullptr):installPhysics_(install){}
-    void setup(game::GameCore& host,Simulation& sim,
-               game::NativeState&,const Json& config) const override {
+    static game::GameCore& requireHost(Simulation& sim) {
+        auto* host=sim.module().getIf<game::GameCore>();
+        if(!host)throw std::invalid_argument("World Processes installer requires GameCore");
+        return *host;
+    }
+    static void setup(Simulation& sim,const Json& config) {
+        install(requireHost(sim),sim,config,nullptr);
+    }
+    static void install(game::GameCore& host,Simulation& sim,const Json& config,
+                        PlanetPhysicsInstaller installPhysics) {
         // Project may enable any of the seven new systems even before
         // adding its first authored component. Unknown/typed flags fail fast.
         auto suite=config;
@@ -97,7 +116,7 @@ public:
         const bool physics=config.getBool("planetForestPhysics",false);
         const auto& forestDocument=effectivePlanetForestDocument(config,host.matchMap());
         const bool forestEnabled=!forestDocument.isNull();
-        if(physics&&(!forestEnabled||!installPhysics_||!sim.config().singleAuthorityPhysics))
+        if(physics&&(!forestEnabled||!installPhysics||!sim.config().singleAuthorityPhysics))
             throw std::invalid_argument("planetForestPhysics requires a linked single-authority native host");
         const SuiteFlags flags=suiteFlags(suite);
         if(flags.crowdGravitySupport&&!host.surface(sim))
@@ -120,14 +139,12 @@ public:
         }
         if(forestEnabled){
             const auto forest=installPlanetForestPipeline(host,sim,forestDocument);
-            if(physics)installPhysics_(sim,forest);
+            if(physics)installPhysics(sim,forest);
         }
     }
-private:
-    PlanetPhysicsInstaller installPhysics_=nullptr;
 };
 inline std::unique_ptr<game::NativeModule> createWorldProcessesNativeModule(){
-    return std::make_unique<WorldProcessesNativeModule>();
+    return game::NativeSystem::installer<WorldProcessesNativeModule>();
 }
 inline game::NativeDefinition worldProcessesNativeDefinition(){
     return {"world_processes",1,&createWorldProcessesNativeModule};

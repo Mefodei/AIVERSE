@@ -1,0 +1,5 @@
+E7 flash lifetime and chronological submission PASS
+Syntax: engine/view/game/GameLights.cpp
+Syntax: engine/view/game/GameLightsData.cpp
+Syntax: tests/tests_view.cpp
+PASS ecs_only_engine: zero findings

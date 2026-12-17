@@ -1,0 +1,33 @@
+Before fix diagnostic 1 ca6ffcfc6374a89880831330e620891d9b0cb540723e365290d41913d59fe9e8 Step enabled False 13 / Stable paused 14 / Stepped 15
+Before fix diagnostic 2 e5a1b96a48695033389eb66fac75cbc01e0510ecd601bcd311fe2ecbf8f2622d Step enabled True 12 / Stable paused 12 / Stepped 13
+Before fix diagnostic 3 d6eeb87918616ced884a054d8fbcd58bf5a9ddc088fb7391d26eaa370be87a81 Step enabled False 15 / Stable paused 16 / Stepped 17
+Current test run 1
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS SpectraFX GPU capture Metal GPU 187 256 4119
+PASS paused Game tick 13 -> 14
+PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop
+Current test run 2
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS SpectraFX GPU capture Metal GPU 187 256 4119
+PASS paused Game tick 8 -> 9
+PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop
+Current test run 3
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS SpectraFX GPU capture Metal GPU 187 256 4119
+PASS paused Game tick 15 -> 16
+PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop

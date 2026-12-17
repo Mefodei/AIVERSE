@@ -81,7 +81,7 @@ private:
     // ---------------- road / planet body
     void road(Editor& ed) {
         auto& d = ed.doc().data;
-        const int i = ed.selection.index;
+        const int i = resolveMapObject(d, ed.selection);
         if (i < 0 || i >= int(d.roads.size())) { ed.select({}); return; }
         auto name = [&](int k) { const auto& e = d.entities[size_t(k)]; return e.id.empty() ? e.type + " #" + std::to_string(k) : e.id; };
         const auto [a, b] = d.roads[size_t(i)];
@@ -94,7 +94,7 @@ private:
 
     void body(Editor& ed) {
         auto& d = ed.doc().data;
-        const int i = ed.selection.index;
+        const int i = resolveMapObject(d, ed.selection);
         if (i < 0 || i >= int(d.bodies.size())) { ed.select({}); return; }
         const DocBody& b = d.bodies[size_t(i)];
         ui::headerCard(ICON_GLOBE, b.id, b.surface() ? "Тело с поверхностью · грань " + std::to_string(b.faceSize) + " клеток" : "Тело без поверхности");

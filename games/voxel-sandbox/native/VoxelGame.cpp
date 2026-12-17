@@ -2,12 +2,12 @@
 #include "engine/game/GameCore.h"
 #include "engine/core/FixedMath.h"
 #include "engine/core/Archive.h"
-#include <engine/systems/voxel/VoxelData.h>
-#include <engine/systems/voxel/VoxelPersistence.h>
-#include <engine/systems/voxellight/VoxelLight.h>
-#include <engine/systems/voxelgen/VoxelGenData.h>
-#include <engine/systems/voxelticks/VoxelTicksData.h>
-#include <engine/systems/voxelticks/VoxelTicksPersistence.h>
+#include <engine/toolkit/voxel/VoxelData.h>
+#include <engine/toolkit/voxel/VoxelPersistence.h>
+#include <engine/toolkit/voxellight/VoxelLight.h>
+#include <engine/toolkit/voxelgen/VoxelGenData.h>
+#include <engine/toolkit/voxelticks/VoxelTicksData.h>
+#include <engine/toolkit/voxelticks/VoxelTicksPersistence.h>
 #include <set>
 #include <stdexcept>
 #include <tuple>
@@ -115,7 +115,11 @@ void VoxelHost::setup(Simulation& sim,const Json& rules,const Json& map){
     for(size_t i=0;i<n;++i){Player p;p.slot=uint8_t(i+1);p.pos=s.spawn;p.health=int32_t(content_.config.playerHealth);
         for(size_t k=0;k<content_.config.startItems.size();++k)p.hotbar[k]=content_.config.startItems[k];s.players.push_back(p);}
     sim.world().setResource<State>(std::move(s));
-    sim.addSystem("voxel",[this](Simulation& sm){tick(sm);});
+    // Commands update player input in the same resource that the ordered tick
+    // consumes. The tick also advances the simulation RNG for blocks and mobs.
+    sim.setCommandAccess(SystemAccess::named("commands").writeResource<State>().hasOrderedEffects());
+    sim.addSystem(SystemAccess::named("voxel").writeResource<State>().hasOrderedEffects(),
+                  [this](Simulation& sm){tick(sm);});
 }
 void VoxelHost::ensureColumn(State& s,int cx,int cz){
     auto& w=s.world;std::vector<ChunkPos> added;
@@ -289,11 +293,11 @@ bool VoxelHost::serializeState(Simulation& sim,Archive& a){
 namespace aiverse::voxelgame {
 // The registration object (VoxelHostRegistration.cpp) names this; it pulls the module into every program
 // that links the game host.
-std::shared_ptr<game::HostSystems> makeVoxelHost() { return std::make_shared<VoxelHost>(); }
+std::shared_ptr<game::HostSystems> makeVoxelHost() { return game::HostSystems::bind<VoxelHost>(); }
 
 VoxelHost* tryHost(Simulation& sim) {
-    auto* core = dynamic_cast<game::GameCore*>(&sim.module());
-    return core ? dynamic_cast<VoxelHost*>(core->systems()) : nullptr;
+    auto* core = sim.module().getIf<game::GameCore>();
+    return core && core->systems() ? core->systems()->getIf<VoxelHost>() : nullptr;
 }
 VoxelHost& host(Simulation& sim) {
     if (auto* v = tryHost(sim)) return *v;

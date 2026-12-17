@@ -146,10 +146,16 @@ int aiverseMain(int argc,char** argv) {
         if(mapFile.empty())map=read(manifest["maps"][0].getStr("file","map.json"));
         else {std::string text;if(!platform::readContentFile(mapFile,text))throw JsonError("cannot read selected map");map=Json::parse(text);}
         if(!app.automatic&&!map["players"].items().empty())map.member("players").itemsMut()[0].set("bot",Json::fromBool(false));
-        std::unique_ptr<GameModule> module;
-        if(rules.has("board")){auto m=std::make_unique<genres::BoardModule>();app.board=m.get();module=std::move(m);}
-        else {auto m=std::make_unique<genres::MotionModule>();app.motion=m.get();module=std::move(m);}
-        app.sim=std::make_unique<Simulation>(SimConfig{17,60,0},std::move(module));app.sim->setup(rules,map);
+        if (rules.has("board")) {
+            auto m=std::make_unique<genres::BoardModule>();
+            app.board=m.get();
+            app.sim=std::make_unique<Simulation>(SimConfig{17,60,0},std::move(m));
+        } else {
+            auto m=std::make_unique<genres::MotionModule>();
+            app.motion=m.get();
+            app.sim=std::make_unique<Simulation>(SimConfig{17,60,0},std::move(m));
+        }
+        app.sim->setup(rules,map);
         app.init(d);};cb.frame=[&](auto& d,double dt){app.frame(d,dt);};cb.event=[&](const auto& e){app.event(e);};cb.shutdown=[&]{app.shutdown(*device);};
         return platform::run(cfg,cb);
     }catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());return 1;}

@@ -1,0 +1,11 @@
+{
+  "sha": "a905100422d6bd200dc67c6007eb02e26f724b90",
+  "argv": [
+    "bash",
+    "-ec",
+    "bash -c 'set -eo pipefail\npython3 tools/numeric/check_numeric_mode.py .\npython3 tools/layers/check_layers.py\npython3.12 -B tools/site/build.py check\nd=\"$TMPDIR/markup-values\"\nmkdir -p \"$d\"\ncommon=(-std=c++20 -Wall -Wextra -Werror -I. -Iengine -Ithird_party -Ithird_party/lua -Ithird_party/imgui -Ilibraries/include -Ithird_party/rmlui/Include -DNDEBUG \"-ffile-prefix-map=$PWD=.\" \"-ffile-prefix-map=$TMPDIR=.\")\nfor unit in imgui imgui_draw imgui_tables imgui_widgets;do\n clang++ \"${common[@]}\" -c \"third_party/imgui/$unit.cpp\" -o \"$d/$unit.o\"\ndone\nfor mode in 0 1;do\n echo \"AIVERSE_NUMERIC_FLOAT=$mode\"\n for f in engine/i18n/Localization.cpp engine/sim/Simulation.cpp engine/sim/Replay.cpp engine/data/Json.cpp engine/data/JsonCompose.cpp engine/core/Fixed.cpp;do\n  clang++ \"${common[@]}\" -DAIVERSE_NUMERIC_FLOAT=\"$mode\" -c \"$f\" -o \"$d/$(basename \"$f\").$mode.o\"\n done\n clang++ \"${common[@]}\" -DAIVERSE_NUMERIC_FLOAT=\"$mode\" -fsyntax-only tests/markup/markup_causes_game.cpp\n for name in markup_causes markup_repro; do\n  clang++ \"${common[@]}\" -DAIVERSE_NUMERIC_FLOAT=\"$mode\" \"tests/markup/$name.cpp\" \"$d/\"*.\"$mode\".o \"$d\"/imgui*.o -o \"$d/$name-$mode\"\n  \"$d/$name-$mode\"\n  echo \"$name passed\"\n done\ndone'"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-fixed-float-abi3-50.log.txt",
+  "sha256": "677ee150e500242b1a3290e71bcdabb29224aa2337acfeb1ca9958c266ce9644"
+}

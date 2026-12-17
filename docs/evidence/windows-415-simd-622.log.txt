@@ -1,0 +1,4 @@
+HTTP 415 and 413 body boundaries passed for POST and PUT
+100/100 HTTP 415 responses on loopback, no retries
+Validated 340 skills, 26 intents and isolated library mappings
+298 entries, 0 errors

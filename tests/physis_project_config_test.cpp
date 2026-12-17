@@ -86,16 +86,16 @@ void floodModeValidation() {
     map.set("physis", config);
     CHECK(optionsFromMap(map)->floodMode == FloodMode::LocalShallow);
 }
-class GenericNativeHost final : public GameModule {
+class GenericNativeHost final {
 public:
-    std::string name() const override { return "physis-config-test"; }
-    void setup(Simulation& sim,const Json&,const Json& map) override {
+    std::string name() const { return "physis-config-test"; }
+    void setup(Simulation& sim,const Json&,const Json& map) {
         if(!installFromMap(sim,map)) throw std::runtime_error("PHYSIS not configured");
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&,Archive& archive) override { return archive.ok(); }
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&,Archive& archive) { return archive.ok(); }
 };
 Json authoredFields() {
     Json map = authored();

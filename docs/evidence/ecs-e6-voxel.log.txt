@@ -1,0 +1,6 @@
+voxel World resource, declared access and rollback passed
+mobs at night: 8, player health 20
+session: chunks 1104, sent 317 KiB
+voxel game tests passed
+PASS ecs_only_engine: 310 known debt hit(s) in 140 files, none new
+310 entries, 0 errors

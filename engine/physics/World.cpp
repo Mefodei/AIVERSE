@@ -46,9 +46,10 @@ World::World(const Json& scene,int workers):scene_(scene),workers_(workers){
     check(scene.isObject(),"scene must be an object");
     auto rate=number(scene,"tickRate",60,10,240), steps=number(scene,"substeps",4,1,16);
     check(rate==std::floor(rate)&&steps==std::floor(steps),"tickRate and substeps must be integers");
-    tickRate_=int(rate);substeps_=int(steps);
+    auto& solver=ecs_.setResource<Box3DBackend>();
+    solver.tickRate=int(rate);solver.substeps=int(steps);
     auto def=b3DefaultWorldDef();def.workerCount=uint32_t(workers);def.gravity=vec(scene["gravity"],{0,-9.81f,0},1000);
-    world_=b3CreateWorld(&def);
+    solver.world=b3CreateWorld(&def);
     try{
         const auto& bodies=scene["bodies"];check(bodies.isArray()&&bodies.size()<=4096,"bodies must be an array of at most 4096 objects");std::set<std::string> ids;
         for(size_t i=0;i<bodies.size();++i){const auto& j=bodies[i];Object o;o.id=j.getStr("id");o.shape=j.getStr("shape","box");
@@ -62,7 +63,7 @@ World::World(const Json& scene,int workers):scene_(scene),workers_(workers){
             bd.rotation=b3MakeQuatFromAxisAngle({rot.x/len,rot.y/len,rot.z/len},angle);
             o.color=vec(j["color"],{0.45f,0.6f,0.8f},1);
             check(o.color.x>=0&&o.color.y>=0&&o.color.z>=0,"color must be in 0..1");
-            o.body=b3CreateBody(world_,&bd);check(b3Body_IsValid(o.body),"body creation failed");
+            o.body=b3CreateBody(nativeId(),&bd);check(b3Body_IsValid(o.body),"body creation failed");
             auto sd=b3DefaultShapeDef();sd.density=number(j,"density",1000,0.01f,100000);sd.baseMaterial.friction=number(j,"friction",0.5f,0,2);sd.baseMaterial.restitution=number(j,"restitution",0,0,1);
             sd.isSensor=j.getBool("sensor",false);sd.enableSensorEvents=true;sd.enableContactEvents=true;
             const auto collisionGroup=j.getInt("collisionGroup",0);
@@ -73,24 +74,42 @@ World::World(const Json& scene,int workers):scene_(scene),workers_(workers){
             else if(o.shape=="sphere"){float r=number(j,"radius",0.5f,0.01f,100);o.size={r,0,0};b3Sphere sphere{{0,0,0},r};shape=b3CreateSphereShape(o.body,&sd,&sphere);}
             else if(o.shape=="capsule"){float r=number(j,"radius",0.4f,0.01f,100),h=number(j,"halfHeight",0.6f,0.01f,100);o.size={r,h,0};b3Capsule c{{0,-h,0},{0,h,0},r};shape=b3CreateCapsuleShape(o.body,&sd,&c);}
             else check(false,"unsupported JSON shape "+o.shape);
-            check(b3Shape_IsValid(shape),"shape creation failed");objects_.push_back(o);
+            check(b3Shape_IsValid(shape),"shape creation failed");
+            const auto entity=ecs_.create();
+            ecs_.add<RigidBody>(entity,std::move(o));
+            ecs_.add<Collider>(entity,shape);
         }
         const auto& joints=scene["joints"];check(joints.isNull()||(joints.isArray()&&joints.size()<=4096),"invalid joints array");
         for(size_t i=0;i<joints.size();++i){auto& j=joints[i];auto* a=find(j.getStr("a"));auto* b=find(j.getStr("b"));check(a&&b&&a!=b,"invalid joint bodies");
-            JointInfo info;info.a=size_t(a-objects_.data());info.b=size_t(b-objects_.data());
-            createJsonJoint(world_,j,a->body,b->body,info,[](const std::string& m){check(false,m);});
-            joints_.push_back(info);
+            JointInfo info;info.a=size_t(a-objects().data());info.b=size_t(b-objects().data());
+            createJsonJoint(nativeId(),j,a->body,b->body,info,[](const std::string& m){check(false,m);});
+            const auto entity=ecs_.create();
+            ecs_.add<Joint>(entity,bodyEntity(info.a),bodyEntity(info.b));
+            ecs_.add<JointInfo>(entity,std::move(info));
         }
     }catch(...){release();throw;}
 }
 World::~World(){release();}
-void World::release(){if(restored_){b3DestroyPlayer(restored_);restored_=nullptr;}else if(b3World_IsValid(world_))b3DestroyWorld(world_);world_={};}
-void World::step(){b3World_Step(world_,1.0f/float(tickRate_),substeps_);++tick_;}
+void World::release(){
+    auto& solver=*ecs_.resource<Box3DBackend>();
+    if(restored_){b3DestroyPlayer(restored_);restored_=nullptr;}
+    else if(b3World_IsValid(solver.world))b3DestroyWorld(solver.world);
+    solver.world={};
+}
+void World::step(){
+    auto& solver=*ecs_.resource<Box3DBackend>();
+    b3World_Step(solver.world,1.0f/float(solver.tickRate),solver.substeps);
+    ++solver.tick;
+}
 float World::jointValue(size_t index)const{
     // From the bodies' current poses and the joint frames (valid after restore()): hinge angle about the frame Z (radians),
     // slider travel along the frame X (metres), distance length. Other kinds return 0.
-    if(index>=joints_.size())return 0;const auto& j=joints_[index];
-    const auto ta=b3Body_GetTransform(objects_[j.a].body),tb=b3Body_GetTransform(objects_[j.b].body);
+    const auto entity=jointEntity(index);
+    const auto* link=ecs_.tryGetConst<Joint>(entity);
+    if(!link)return 0;
+    const auto& j=*ecs_.tryGetConst<JointInfo>(entity);
+    const auto ta=b3Body_GetTransform(ecs_.tryGetConst<RigidBody>(link->a)->body);
+    const auto tb=b3Body_GetTransform(ecs_.tryGetConst<RigidBody>(link->b)->body);
     if(j.kind=="hinge"){const auto fa=b3MulQuat(ta.q,j.frameA.q),fb=b3MulQuat(tb.q,j.frameB.q);const auto r=b3MulQuat(b3Conjugate(fa),fb);
         float angle=2*std::atan2(r.v.z,r.s);if(angle>3.14159265f)angle-=6.2831853f;if(angle<-3.14159265f)angle+=6.2831853f;return angle;}
     const auto pa=b3TransformPoint(ta,j.frameA.p),pb=b3TransformPoint(tb,j.frameB.p);const b3Vec3 d{pb.x-pa.x,pb.y-pa.y,pb.z-pa.z};
@@ -98,13 +117,13 @@ float World::jointValue(size_t index)const{
     if(j.kind=="distance")return std::sqrt(d.x*d.x+d.y*d.y+d.z*d.z);
     return 0;
 }
-const Object* World::find(const std::string& id)const{for(const auto& o:objects_)if(o.id==id)return &o;return nullptr;}
+const Object* World::find(const std::string& id)const{for(const auto& o:objects())if(o.id==id)return &o;return nullptr;}
 bool World::impulse(const std::string& id,b3Vec3 impulse){auto* o=find(id);if(!o||!o->dynamic||!finite(impulse,1000000))return false;b3Body_ApplyLinearImpulseToCenter(o->body,impulse,true);return true;}
-uint64_t World::trajectoryHash()const{Hasher h;h.u64(tick_);auto f=[&](float x){h.u32(std::bit_cast<uint32_t>(x));};for(auto& o:objects_){h.str(o.id);auto p=b3Body_GetPosition(o.body);auto q=b3Body_GetRotation(o.body);auto v=b3Body_GetLinearVelocity(o.body);auto w=b3Body_GetAngularVelocity(o.body);f(p.x);f(p.y);f(p.z);f(q.v.x);f(q.v.y);f(q.v.z);f(q.s);f(v.x);f(v.y);f(v.z);f(w.x);f(w.y);f(w.z);h.u32(b3Body_IsAwake(o.body));}return h.value();}
+uint64_t World::trajectoryHash()const{Hasher h;h.u64(backend().tick);auto f=[&](float x){h.u32(std::bit_cast<uint32_t>(x));};for(auto& o:objects()){h.str(o.id);auto p=b3Body_GetPosition(o.body);auto q=b3Body_GetRotation(o.body);auto v=b3Body_GetLinearVelocity(o.body);auto w=b3Body_GetAngularVelocity(o.body);f(p.x);f(p.y);f(p.z);f(q.v.x);f(q.v.y);f(q.v.z);f(q.s);f(v.x);f(v.y);f(v.z);f(w.x);f(w.y);f(w.z);h.u32(b3Body_IsAwake(o.body));}return h.value();}
 std::string World::save()const{
-    auto* rec=b3CreateRecording(0);b3World_StartRecording(world_,rec);b3World_StopRecording(world_);
+    auto* rec=b3CreateRecording(0);b3World_StartRecording(nativeId(),rec);b3World_StopRecording(nativeId());
     std::string data(reinterpret_cast<const char*>(b3Recording_GetData(rec)),size_t(b3Recording_GetSize(rec)));b3DestroyRecording(rec);
-    std::string bytes;Archive a(&bytes);uint32_t magic=0x50425641,version=1;auto tag=abi(),definition=scene_.dump(-1);auto tick=tick_;Hasher h;h.str(tag);h.str(definition);h.u64(tick);h.str(data);auto hash=h.value();a(magic,version,tag,definition,tick,data,hash);return bytes;
+    std::string bytes;Archive a(&bytes);uint32_t magic=0x50425641,version=1;auto tag=abi(),definition=scene_.dump(-1);auto tick=backend().tick;Hasher h;h.str(tag);h.str(definition);h.u64(tick);h.str(data);auto hash=h.value();a(magic,version,tag,definition,tick,data,hash);return bytes;
 }
 bool World::restore(const std::string& bytes,std::string* error){
     auto fail=[&](const char* why){if(error)*error=why;return false;};
@@ -112,11 +131,30 @@ bool World::restore(const std::string& bytes,std::string* error){
     Archive a(bytes);uint32_t magic=0,version=0;std::string tag,definition,data;uint64_t tick=0,hash=0;a(magic,version,tag,definition,tick,data,hash);
     if(!a.ok()||a.remaining()||magic!=0x50425641||version!=1||tag!=abi()||definition!=scene_.dump(-1))return fail("incompatible physics snapshot");
     Hasher h;h.str(tag);h.str(definition);h.u64(tick);h.str(data);if(hash!=h.value()||data.empty())return fail("corrupt physics snapshot");
+    struct Binding { b3BodyId body; b3ShapeId shape; };
+    std::vector<Binding> bindings(objects().size());
     auto* player=b3CreatePlayer(data.data(),int(data.size()),workers_);if(!player)return fail("Box3D rejected physics snapshot");
-    if(b3RecPlayer_GetBodyCount(player)!=int(objects_.size())){b3DestroyPlayer(player);return fail("physics body manifest changed");}
-    std::vector<b3BodyId> ids;for(size_t i=0;i<objects_.size();++i){auto id=b3RecPlayer_GetBodyId(player,int(i));if(!b3Body_IsValid(id)){b3DestroyPlayer(player);return fail("invalid restored body");}ids.push_back(id);}
-    release();restored_=player;world_=b3RecPlayer_GetWorldId(player);tick_=tick;
-    for(size_t i=0;i<objects_.size();++i)objects_[i].body=ids[i];
+    if(b3RecPlayer_GetBodyCount(player)!=int(objects().size())){b3DestroyPlayer(player);return fail("physics body manifest changed");}
+    // Validate every replacement handle before releasing the live solver.
+    for(size_t i=0;i<objects().size();++i){
+        auto& binding=bindings[i];
+        binding.body=b3RecPlayer_GetBodyId(player,int(i));
+        if(!b3Body_IsValid(binding.body)||b3Body_GetShapeCount(binding.body)!=1||
+           b3Body_GetShapes(binding.body,&binding.shape,1)!=1||!b3Shape_IsValid(binding.shape)){
+            b3DestroyPlayer(player);
+            return fail("invalid restored body or shape count");
+        }
+    }
+    release();
+    restored_=player;
+    auto& solver=*ecs_.resource<Box3DBackend>();
+    solver.world=b3RecPlayer_GetWorldId(player);
+    solver.tick=tick;
+    for(size_t i=0;i<objects().size();++i){
+        const auto e=bodyEntity(i);
+        ecs_.get<RigidBody>(e).body=bindings[i].body;
+        ecs_.get<Collider>(e).shape=bindings[i].shape;
+    }
     if(error)error->clear();
     return true;
 }

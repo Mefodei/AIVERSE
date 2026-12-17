@@ -1,0 +1,11 @@
+{
+  "sha": "0c6444c723ef406c3bd8dd05eb97dcd2e7b6f65e",
+  "argv": [
+    "bash",
+    "-ec",
+    "export B=\"$D/e5\"; export F=\"$B/e54\"; ulimit -c 0\nAIVERSE_VISION=check \"$F/derived\"\n\"$F/region\"; \"$F/wave\"; \"$F/script\"; \"$F/editor\"\npython3 tests/game/map_wave_compat.py \"$B/headless\" \"$F/headless\" \"$B\"\nfor seed in 1 2 3; do\n  AIVERSE_VISION=check \"$F/headless\" --project tests/checksums/games/triggerlab --seed \"$seed\" --quiet --save \"$F/e54.$seed.save\" --save-at 2 --checksum-log \"$F/e54.$seed.log\" > \"$F/e54.$seed.out\" 2>&1\n  cmp -s \"$F/e54.$seed.log\" \"$B/v21.$seed.log\"\n  cmp -s \"$F/e54.$seed.log\" \"$B/normal$seed.log\"\n  echo \"triggerlab $seed matches E5.2 and E5.3 controls (historical golden mismatch)\"; tail -1 \"$F/e54.$seed.log\"\ndone\nfor seed in 1 2 3; do\n  \"$F/headless\" --project tests/checksums/games/triggerlab --seed \"$seed\" --quiet --load \"$F/e54.$seed.save\" --checksum-log \"$F/e54.disk$seed.log\" > \"$F/e54.disk$seed.out\" 2>&1\n  cmp -s \"$B/disk$seed.log\" \"$F/e54.disk$seed.log\"\n  cmp -s <(tail -n +4 \"$F/e54.$seed.log\") <(tail -n +2 \"$F/e54.disk$seed.log\") || { echo disk-desync;exit 1; }\n  cmp -s \"$B/normal$seed.log\" \"$B/current$seed.log\"\n  cmp -s \"$B/early$seed.log\" \"$B/prezone$seed.log\"\n  echo \"triggerlab $seed: disk continuation matches all $(($(wc -l < \"$F/e54.disk$seed.log\") - 1)) remaining rows, control matches pre-zone run\"; tail -1 \"$B/normal$seed.log\"\ndone\npython3 tests/game/script_queries.py\npython3 tools/ecs/check_ecs.py --report | grep -E \"^(entity_store|undeclared_system):\"\npython3 tools/ecs/check_ecs.py\npython3 tools/agents/check_feature.py docs/features/ecs-only-migration.json\ngit diff --check 08bcf4323d HEAD\npython3 tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e54-derived-mac.log.txt",
+  "sha256": "f9c1cd3e5e579156bd0344b47b23b8030e55ebe216785a4e455847661d03cd37"
+}

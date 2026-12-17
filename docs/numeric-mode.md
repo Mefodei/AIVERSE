@@ -50,7 +50,7 @@ CMake's own default stays `deterministic` so existing engine trees and goldens k
 |---|---|
 | engine/core (Fixed, FixedMath, FixedMatrix, FixedQuaternion, FixedLinear, FixedQR, FixedNumerical, FixedCurves, FixedInterpolation) | both modes |
 | every engine area, NAV and SPATIUM included (`Fixed` renamed to `Real` with `tools/numeric/migrate_to_real.py`; representation uses rewritten to the Q16 bridge) | both modes |
-| protocols: Replay v2 mode + build id, network handshake, Rollback refusal | done in lockstep-module (`docs/lockstep.md`) |
+| protocols: Replay v3 mode + build id, network handshake, Rollback refusal | done in lockstep-module (`docs/lockstep.md`) |
 | saves and hashes (Archive / Hasher codecs for FloatReal, save version 15 records the mode, deterministic builds refuse float saves) | done (4.0.0) |
 | aiversebuild `--numeric-mode`; MCP `lockstep_project_get` / `lockstep_project_set` show and set `simulation.numericMode` | done |
 

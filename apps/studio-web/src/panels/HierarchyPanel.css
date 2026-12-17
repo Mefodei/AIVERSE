@@ -75,3 +75,9 @@
 /* Collaborative session: dots for other participants who selected this object (their colour comes from the session). */
 .hier__peers { display:inline-flex; gap:2px; margin-inline-start:4px; flex:0 0 auto; }
 .hier__peer { width:7px; height:7px; border-radius:50%; box-shadow:0 0 0 1px var(--au-canvas); }
+
+.hier [data-reference-target="owner"][data-receiving="true"] {
+  outline: 1px solid var(--au-accent);
+  outline-offset: -1px;
+  background: var(--au-active);
+}

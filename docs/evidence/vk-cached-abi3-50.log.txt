@@ -1,0 +1,27 @@
+[gfx] Vulkan gpuTiming=0
+lavapipe physical memory count=1 flags=0xf
+driver-default bytes=1048576 cached-attempts=0 maps=0 frees=0 binds(cached,ordinary)=0,1 read=1 equal=1 healthy=1
+threshold bytes=65536 cached-attempts=0 maps=0 frees=0 binds(cached,ordinary)=0,1 read=1 equal=1 healthy=1
+none-cached bytes=1048576 cached-attempts=0 maps=0 frees=0 binds(cached,ordinary)=0,1 read=1 equal=1 healthy=1
+mask-excluded bytes=1048576 cached-attempts=0 maps=0 frees=0 binds(cached,ordinary)=0,1 read=1 equal=1 healthy=1
+noncoherent-cached bytes=1048576 cached-attempts=0 maps=0 frees=0 binds(cached,ordinary)=0,1 read=1 equal=1 healthy=1
+above-threshold bytes=65540 cached-attempts=1 maps=1 frees=1 binds(cached,ordinary)=1,0 read=1 equal=1 healthy=1
+dedicated bytes=1048576 cached-attempts=1 maps=1 frees=1 binds(cached,ordinary)=1,0 read=1 equal=1 healthy=1
+allocation-failure bytes=1048576 cached-attempts=1 maps=0 frees=0 binds(cached,ordinary)=0,1 read=1 equal=1 healthy=1
+map-failure bytes=1048576 cached-attempts=1 maps=1 frees=1 binds(cached,ordinary)=0,1 read=1 equal=1 healthy=1
+retry bytes=1048576 cached-attempts=1 maps=1 frees=1 binds(cached,ordinary)=1,0 read=1 equal=1 healthy=1
+[gfx] Vulkan gpuTiming=0
+twin bench on vulkan (Vulkan llvmpipe (LLVM 15.0.6, 128 bits) / 1.3.230, software GPU: times are not representative)
+twin                   variant                       elements     cpu ms     gpu ms    wait ms    read ms  speedup  parity
+noise.integer_noise    fractal 2D, 5 octaves             4096      8.313     27.386     27.772      0.271    0.30x  bit-identical (4096/4096)
+noise.integer_noise    fractal 2D, 5 octaves            65536    134.360    413.972    414.423      1.452    0.32x  bit-identical (65536/65536)
+noise.integer_noise    fractal 2D, 5 octaves           262144    589.135   1617.254   1617.519      6.464    0.36x  bit-identical (262144/262144)
+grid.fields            squared distance transform        4096      0.124      0.596      1.649      0.242    0.07x  bit-identical (4096/4096)
+grid.fields            squared distance transform       65536      3.130      6.397      6.663      0.292    0.45x  bit-identical (65536/65536)
+grid.fields            squared distance transform      262144     10.968     25.483     25.923      0.334    0.42x  bit-identical (262144/262144)
+spatial.jump_flood     2D, 1 seed per 1024 cells        16384      6.792     22.130     22.393      0.665    0.29x  bit-identical (16384/16384)
+spatial.jump_flood     2D, 1 seed per 1024 cells       262144    204.207    448.024    448.414      0.727    0.45x  bit-identical (262144/262144)
+spatial.jump_flood     2D, 1 seed per 1024 cells      1048576    970.372   2076.583   2076.987      1.168    0.47x  bit-identical (1048576/1048576)
+nav.orca               10 neighbours per agent            256      1.140      8.882      9.160      0.417    0.12x  bit-identical (256/256)
+nav.orca               10 neighbours per agent           4096      8.107     41.910     42.073      0.127    0.19x  bit-identical (4096/4096)
+nav.orca               10 neighbours per agent          32768     73.614    313.987    314.329      0.635    0.23x  bit-identical (32768/32768)

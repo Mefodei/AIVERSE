@@ -494,7 +494,9 @@ private:
 inline void addNereidFloodRoutingSystem(
         Simulation& sim,std::string name,
         uint32_t dtMs=16,WaterFloodSettings config={}){
-    sim.addSystem(std::move(name),
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<WaterBodyComponent, WaterFlowObstructionComponent>()
+        .writeResource<WaterFloodResource>(),
         [dtMs,config](Simulation& current){
             World& world=current.world();
             if(const auto* peek=world.resourceConst<WaterFloodResource>();

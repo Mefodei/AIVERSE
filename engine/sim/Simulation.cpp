@@ -1,4 +1,5 @@
 #include "Simulation.h"
+#include "../core/SaveFormat.h"
 #include "ExecutionTrace.h"
 #include "SimulationStepTiming.h"
 #include "engine/pulse/SourceScopes.h"
@@ -57,7 +58,7 @@ Command readCommand(ByteReader& r) {
     return c;
 }
 
-Simulation::Simulation(SimConfig cfg, std::unique_ptr<GameModule> module)
+Simulation::Simulation(SimConfig cfg, GameModule module)
     : cfg_(cfg), module_(std::move(module)), rng_(cfg.seed), tickRate_(cfg.tickRate ? cfg.tickRate : 20),
       dt_(Real::fromRatio(1, tickRate_)) {}
 
@@ -76,7 +77,7 @@ void Simulation::setup(const Json& rules, const Json& map) {
         seats.push_back(p);
     }
     setPlayerSeats(seats);
-    module_->setup(*this, rules, map);
+    module_.setup(*this, rules, map);
 #if AIVERSE_SIM_PHYSIS
     // Shared nature simulation from data (map "physis" block), for any module.
     physis::autoInstallFromMap(*this, map);
@@ -100,7 +101,7 @@ bool Simulation::addStepGate(StepGate gate){
     stepGates_.push_back(std::move(gate));return true;
 }
 bool Simulation::readyToStep(){
-    if(!module_->readyToStep(*this))return false;
+    if(!module_.readyToStep(*this))return false;
     for(auto& gate:stepGates_)if(!gate(*this))return false;
     return true;
 }
@@ -542,7 +543,7 @@ bool Simulation::stepWithInput(const std::function<void()>& prepareInput) {
                     if(!c.player&&agreedLiveEdits()){const auto n=events_.size();(void)runLiveEdit(c,nullptr);events_.resize(n);world_.flush();}
                 }
                 else if(shared!=sharedCommands_.end())shared->second(*this,c);
-                else module_->applyCommand(*this, c);
+                else module_.applyCommand(*this, c);
                 if(!isLiveDataCommand(c))liveDataAssembly_.reset();   // a reload's chunks are consecutive
                 if(executionTrace_)executionTrace_->end(*this);
                 if (cfg_.recordCommands) executed_.push_back(std::move(c));
@@ -583,7 +584,7 @@ bool Simulation::stepWithInput(const std::function<void()>& prepareInput) {
 
 int Simulation::advance(double realSeconds, int maxTicks,bool stopOnDiagnosticPause) {
     const double tickLen = 1.0 / tickRate_;
-    accumulator_ += realSeconds * module_->speedScale(*this);   // match modes speed (1 for every other game)
+    accumulator_ += realSeconds * module_.speedScale(*this);   // match modes speed (1 for every other game)
     int n = 0;
     if(stopOnDiagnosticPause&&diagnosticPauseRequested_){accumulator_=0;return 0;}
     while (accumulator_ >= tickLen && n < maxTicks) {
@@ -597,7 +598,7 @@ int Simulation::advance(double realSeconds, int maxTicks,bool stopOnDiagnosticPa
 }
 
 void Simulation::saveState(SimSnapshot& out) {
-    module_->prepareSnapshot(*this);
+    module_.prepareSnapshot(*this);
     out.world = world_;
     out.rng = rng_;
     out.tick = tick_;
@@ -632,17 +633,19 @@ void Simulation::loadState(const SimSnapshot& in) {
 
 // ---------------------------------------------------------------- save states
 namespace {
-constexpr uint32_t kSaveMagic = 0x56535452;   // "RTSV"
 // Version 5 adds projectile programs/weapon identity; version 4 remains readable.
 // Version 7: skill objects (Area goal / arrived / deaths, Pulled pool); 4..6 remain readable.
 // Version 8: effect budgets, transfers (Transfer pool), status groups, loadout slots.
 // Version 9: the unit module's frozen match outcome (a load after the match end restored no result: bots stopped).
-constexpr uint32_t kSaveVersion = 18; // v11: seat controllers; v12: edited terrain; v13: projectile origin and optional terrain; v14: async unit path requests;
+constexpr uint32_t kSaveVersion = 21; // v11: seat controllers; v12: edited terrain; v13: projectile origin and optional terrain; v14: async unit path requests;
                                       // v15: numeric mode byte after the tick rate, written by float-mode builds only (deterministic builds keep <= 14).
                                       // v16: fog memory (GameState::fogMemory, Order::remembered), written only while a match uses it.
                                       // v17: pipelined avoidance plan (Mobile::plan), only with rules movement.avoidanceTiming "pipelined".
                                       // v18: gameplay data pools (SpeedModifier, SendGate, DamageTaken, DefeatGuard, GarrisonGrowthMod,
                                       //      UpgradeModifier; ECS-only E4.2), only while game code uses them.
+                                      // v19: native command cooldowns without a user Lua stream.
+                                      // v20: painted regions and trigger zones (ECS-only E5), only on maps using them.
+                                      // v21: scripted wave entities and progress on maps with authored waves.
 void hashControllers(Hasher& h, const std::vector<PlayerInfo>& players) {
     for (const auto& p : players) if (p.controller != defaultController(p.slot)) {
         h.u32(0x53454154); h.u32(p.slot); h.u32(uint32_t(p.controller));
@@ -667,8 +670,8 @@ std::string Simulation::serialize() {
     const bool nondefaultSeats = std::any_of(seats.begin(), seats.end(), [](const auto& p) {
         return p.controller != defaultController(p.slot);
     });
-    uint32_t magic = kSaveMagic, version = nondefaultSeats ? 11u : (persistentEcs_.empty() ? 9 : 10), rate = tickRate_;
-    version = std::max(version,module_->minimumSaveVersion(*this));
+    uint32_t magic = kSimulationSaveMagic, version = nondefaultSeats ? 11u : (persistentEcs_.empty() ? 9 : 10), rate = tickRate_;
+    version = std::max(version,module_.minimumSaveVersion(*this));
     if (!kDeterministicSimulation) version = std::max(version, 15u);  // float saves record their numeric mode
     if(version>kSaveVersion)return {};
     a.formatVersion=version;
@@ -678,7 +681,7 @@ std::string Simulation::serialize() {
     a(tick_, st, inc, seats, pending_, executed_, seqByPlayer_);
     World::EntityState es = world_.entityState();
     a(es.gens, es.alive, es.free, es.pendingDestroy);
-    if (!module_->serializeState(*this, a)) return {};
+    if (!module_.serializeState(*this, a)) return {};
     if(version>=10 && !persistentEcs_.serialize(a,world_))return {};
     uint64_t cs = checksum();
     a(cs);
@@ -691,7 +694,9 @@ bool Simulation::deserialize(const std::string& bytes, std::string* err) {
     uint32_t magic=0,version=0,rate=0;
     uint64_t seed=0;
     a(magic,version,seed,rate);
-    if(!a.ok() || magic!=kSaveMagic)return fail("not a save state");
+    if (a.ok() && magic == kLegacySimulationSaveMagic)
+        return fail(kLegacySaveError);
+    if (!a.ok() || magic != kSimulationSaveMagic) return fail("not a save state");
     if(version<4 || version>kSaveVersion)
         return fail("save state version "+std::to_string(version)+", reads 4.."+std::to_string(kSaveVersion));
     if(rate!=tickRate_)return fail("tick rate differs");
@@ -704,10 +709,15 @@ bool Simulation::deserialize(const std::string& bytes, std::string* err) {
     // modes); a float build converts a deterministic save exactly.
     if (kDeterministicSimulation && a.numericMode == NumericMode::Float)
         return fail("save state was made by a float-mode build; this build is deterministic (fixed point)");
-    if (version == 11) {
+    if (version == 11 || version == 20 || version == 21) {
         Archive legacy = a;
         if (deserializeArchive(a, version, err)) return true;
-        legacy.legacyPlanetV11 = true;
+        // The first attempt has rolled back. Retry only a known divergent layout,
+        // with the same schema, end-of-stream and original checksum checks.
+        if (version == 11) legacy.legacyPlanetV11 = true;
+        else if (a.nativeTimers == Archive::NativeTimers::Encountered)
+            legacy.nativeTimers = Archive::NativeTimers::LegacyAbsent;
+        else return false;
         if (deserializeArchive(legacy, version, nullptr)) {
             if (err) err->clear();
             return true;
@@ -777,12 +787,12 @@ bool Simulation::deserializeArchive(Archive& a, uint32_t version, std::string* e
         if(!restorePlayerSeatsAfterLoad(players))return restore("player entities differ from the save state");
         events_.clear();
         accumulator_=0.0;
-        if(!module_->serializeState(*this,a) || !a.ok())
+        if(!module_.serializeState(*this,a) || !a.ok())
             return restore("corrupt module state");
         if(!reinstallLiveDataFromLog())
             return restore("live data reload in the save state does not apply to this game");
         PersistentEcsRegistry::LoadedHash sourceHash;
-        if (a.legacyPlanetV11 && module_->minimumSaveVersion(*this) != 12)
+        if (a.legacyPlanetV11 && module_.minimumSaveVersion(*this) != 12)
             return restore("missing legacy planetary terrain payload");
         if(version>=10 && !persistentEcs_.serialize(a,world_,err,&sourceHash))
             return restore(err && !err->empty()?*err:"invalid native ECS schema");
@@ -790,7 +800,7 @@ bool Simulation::deserializeArchive(Archive& a, uint32_t version, std::string* e
         if(!a.ok() || a.remaining()!=0)
             return restore("truncated save state or trailing bytes");
         Hasher original = checksumHeader();
-        module_->hashArchivedState(*this, original, a.moduleHashVersion);
+        module_.hashArchivedState(*this, original, a.moduleHashVersion);
         if (sourceHash.migrated) sourceHash.hash(original);
         else persistentEcs_.hash(world_, original);
         // A save converted from the other numeric mode hashes differently by construction (Q47.16 vs IEEE bits),
@@ -867,7 +877,7 @@ bool Simulation::reinstallLiveDataFromLog() {
 
 uint64_t Simulation::checksum() {
     Hasher h = checksumHeader();
-    module_->hashState(*this, h);
+    module_.hashState(*this, h);
     persistentEcs_.hash(world_,h);
     return h.value();
 }
@@ -879,7 +889,7 @@ HashSections Simulation::checksumSections(int detail, bool captureValues) {
     Hasher h(out);
     hashHeader(h, true);
     h.section("module");
-    module_->hashState(*this, h);
+    module_.hashState(*this, h);
     h.section("ecs.persistent");
     persistentEcs_.hash(world_, h);
     h.finishSections();
@@ -888,7 +898,7 @@ HashSections Simulation::checksumSections(int detail, bool captureValues) {
 
 uint64_t Simulation::stateChecksum() {
     Hasher h = checksumHeader(false);
-    module_->hashState(*this, h);
+    module_.hashState(*this, h);
     persistentEcs_.hash(world_,h);
     return h.value();
 }

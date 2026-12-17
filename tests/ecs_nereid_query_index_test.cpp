@@ -18,10 +18,10 @@ static bool same(const nw::WaterSample& a,const nw::WaterSample& b) {
 }
 struct RacingHostTag {};
 struct NavalHostTag {};
-template<class Tag> struct Host final:GameModule {
+template<class Tag> struct Host final {
     Entity probe=kNullEntity,river=kNullEntity;
-    std::string name()const override{return "nereid-index-host";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name()const{return "nereid-index-host";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         nw::registerNereidWaterPersistence(sim);
         nw::registerNereidGeometryPersistence(sim);
         auto& w=sim.world();
@@ -86,10 +86,10 @@ template<class Tag> struct Host final:GameModule {
         nw::addWaterProbeFromTransformSystem(sim,"nereid.probe");
         nw::addIndexedWaterSamplingSystem(sim,"nereid.indexed.sample");
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    int result(Simulation&) override {return 0;}
-    bool serializeState(Simulation&,Archive& a) override {return a.ok();}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) {return 0;}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
 };
 
 template<class Tag> uint64_t run(bool cow) {

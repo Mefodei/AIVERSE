@@ -653,9 +653,8 @@ void GameClient::buildTopBar(UiState& s) {
         s.top.push_back({tr("hud.time_left", Args().str("time", clockText(left))), "", "", left < 30});
     }
     if (uint32_t wt = mod().ticksUntilWave(*sim_)) s.top.push_back({tr("hud.wave_in", Args().num("count", wt / sim_->tickRate() + 1)), "", "", false});
-    if (gs.regionCount > 0 && !spectator_) {
-        int owned = 0;
-        for (auto o : gs.regionOwner) if (o == human_) ++owned;
+    if (!gs.regions.empty() && !spectator_) {
+        const int owned = game::regionsOwned(sim_->world(), human_);
         s.top.push_back({tr("hud.regions", Args().num("count", owned)), "", "", false});
         UiAction a;
         a.label = tr("hud.claim"); a.active = mode_ == Mode::Claim;

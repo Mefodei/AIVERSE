@@ -72,7 +72,9 @@ inline void commitAcceptedShot(int32_t& ammo,uint32_t& nextFireTick,
 // in source Entity dense order, but no Entity is created while iterating the
 // weapon pool. Config is read-only; ammo and fire intent are writable.
 inline void addWeaponLaunchSystem(Simulation& sim,std::string name) {
-    sim.addSystem(std::move(name),[](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<WeaponParametersComponent>().write<WeaponStateComponent, FireIntentComponent>()
+        .writeResource<ProjectileSpawnQueue>().hasOrderedEffects(), [](Simulation& current) {
         World& world=current.world();
         auto* weapons=world.prepareExistingWrite<WeaponStateComponent>();
         auto* intents=world.prepareExistingWrite<FireIntentComponent>();
@@ -126,7 +128,9 @@ inline void addWeaponLaunchSystem(Simulation& sim,std::string name) {
 // Register after launch and before flight. Structural ECS changes occur only
 // here, at their own system barrier, in the original source submission order.
 inline void addProjectileSpawnSystem(Simulation& sim,std::string name) {
-    sim.addSystem(std::move(name),[](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .write<ProjectileFlightComponent, ProjectileDamageComponent>()
+        .writeResource<ProjectileSpawnQueue>().changesStructure(),[](Simulation& current) {
         World& world=current.world();
         auto* pending=world.resource<ProjectileSpawnQueue>();
         if(!pending || pending->pending.empty())return;

@@ -37,11 +37,11 @@ static std::string readText(const std::string& path){
     return {std::istreambuf_iterator<char>(file),std::istreambuf_iterator<char>()};
 }
 
-class NativeBuildingModule final:public GameModule{
+class NativeBuildingModule final {
 public:
     explicit NativeBuildingModule(std::string root,bool lockstep=false):root_(std::move(root)),lockstep_(lockstep){}
-    std::string name()const override{return "native-building-example";}
-    void setup(Simulation& sim,const Json&,const Json&)override{
+    std::string name()const {return "native-building-example";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         std::string error;
         CHECK(namespaces.define("instances/buildings/a",1));
         CHECK(namespaces.define("instances/buildings/b",1));
@@ -181,15 +181,15 @@ public:
         CHECK(buildings->define(definition(2,"instances/buildings/b",{80_fx,0_fx,0_fx},navB),
                                  generator,"scifi",small,&error));
     }
-    void applyCommand(Simulation&,const Command&)override{++unexpectedModuleCommands;}
-    void hashState(Simulation& sim,Hasher& h)override{
+    void applyCommand(Simulation&,const Command&) {++unexpectedModuleCommands;}
+    void hashState(Simulation& sim,Hasher& h) {
         for(Entity actor:{rider,stranger}){
             const auto& t=sim.world().get<Transform>(actor);
             h.v3(t.pos);h.v3(t.prevPos);h.fx(t.yaw);
             h.u32(sim.world().get<Owner>(actor).player);
         }
     }
-    bool serializeState(Simulation& sim,Archive& a)override{
+    bool serializeState(Simulation& sim,Archive& a) {
         // This example's two native actors have fixed handles created by
         // setup. Their existing Transform/Owner belong to the game module;
         // passenger and extent persistence belongs to the building registry.
@@ -201,7 +201,7 @@ public:
         }
         return a.ok();
     }
-    int result(Simulation&)override{return 0;}
+    int result(Simulation&) {return 0;}
     void move(Simulation& sim,Entity actor,Vec3 position){
         auto& t=sim.world().get<Transform>(actor);t.prevPos=t.pos;t.pos=position;
     }

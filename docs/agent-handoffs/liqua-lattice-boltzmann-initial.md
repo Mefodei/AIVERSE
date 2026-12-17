@@ -78,3 +78,18 @@ Next validate non-Metal compute backends and platform budgets.
 Shared catalog, Studio and MCP changes for APIC were tested alongside the
 bounded lattice and passive smoke. See `docs/evidence/liqua-apic-f17-mac.json` for the latest joint report.
 The solver remains an opt-in simulation and probe without a renderer.
+
+### 2026-12-16 · F30 · cross-backend verification
+
+Metal and browser WebGPU both verified the 105-cell D3Q19 smoke
+case. The 24 Fixed steps were bit-exact and six float steps had maximum
+error 2.49e-7 or less. The focused liqua_lattice CTest passed. This is
+a bounded simulation check. Smoke rendering is outside the fixture.
+
+On `claude/project-thread-tf8bqe` the final test tree was
+0f6259213206b77ce80d189b7c8889188847e7ef. Evidence commit
+73b40971df7089cf144f71e598fedcb4d81e8b8e. See the commands and logs in
+`docs/evidence/liqua-{neighbors,optics,game,session}-f30.json` and
+the F30 entries in `docs/agent-handoffs/liqua-mesh-surface.md`.
+No format or API change in this verification. CI and full Mac quick
+NOT RUN here. The integrator owns the merged-tree checks.

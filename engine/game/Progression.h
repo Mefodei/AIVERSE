@@ -7,7 +7,7 @@
 //
 // The "progression" system runs right before "death": units at 0 hp are still there, so kills (killer = the last
 // attacker's owner) turn into orbs at the victim's position, and allies that died are reported to the summon policy.
-// Perk effects are never written into units: GameHost::stat / dealDamage / sysWeapons ask modStat, damage and the
+// Perk effects are never written into units: GameCore::stat / dealDamage / sysWeapons ask modStat, damage and the
 // shot hooks, which evaluate the library pipeline (Set -> Add -> Multiply, slot before player scope) on the fly.
 // Choices arrive as kCmdProgression commands (player UI, bot, Lua), validated against the offer revision.
 #pragma once
@@ -24,7 +24,7 @@ namespace aiverse { class Simulation; class Hasher; class Archive; struct Comman
 
 namespace aiverse::game {
 
-class GameHost;
+class GameCore;
 struct Projectile;
 
 // kCmdProgression param = op | index << 8 | revision << 16
@@ -57,7 +57,7 @@ struct ProgressionStore {
 
 // Progression as ECS (E3.5): the runtime configuration (rules + their configs converted to ticks + map circles) is
 // the ProgressionConfig resource, present only with rules "progression"; the state is ProgressionStore, ProgUnit and
-// SideProgression. Functions that touch other GameCore subsystems (spawn, damage, scripts, stats) take the GameHost.
+// SideProgression. Functions that touch other GameCore subsystems (spawn, damage, scripts, stats) take GameCore directly.
 struct ProgressionConfig {
     std::shared_ptr<const ProgressionRules> rules;                // the rules block (owned by the game's Rules too)
     lib::mechanics::PickupConfig pickup;                          // in ticks
@@ -66,23 +66,23 @@ struct ProgressionConfig {
     uint32_t allyLifetime = 0;                                    // ticks (0: forever)
 };
 
-void setupProgression(Simulation& sim, GameHost& m, const Json& map);   // after the map's units exist (decks, heroes)
+void setupProgression(Simulation& sim, GameCore& m, const Json& map);   // after the map's units exist (decks, heroes)
 const ProgressionConfig* progressionConfig(const World& w);               // null: the game has no progression
 const ProgressionRules* progressionRules(const World& w);
 ProgressionStore* progressionStore(Simulation& sim);
-void tickProgression(Simulation& sim, GameHost& m);                       // the "progression" system (before "death")
+void tickProgression(Simulation& sim, GameCore& m);                       // the "progression" system (before "death")
 void hashProgression(Simulation& sim, Hasher& h);
 void ioProgression(Simulation& sim, Archive& a);
-bool progressionCommand(Simulation& sim, GameHost& m, const Command& cmd);   // kCmdProgression
+bool progressionCommand(Simulation& sim, GameCore& m, const Command& cmd);   // kCmdProgression
 // Computer player: the offer choice a bot of `player` sends now (false: nothing to choose)
-bool progressionBotCommand(Simulation& sim, GameHost& m, uint8_t player, Command& out);
+bool progressionBotCommand(Simulation& sim, GameCore& m, uint8_t player, Command& out);
 // Computer player (steering a directly controlled hero): where progression wants the hero now. A banked level with
 // offers at circles: the nearest own-team summon circle (or stay while the offer is open there); else the nearest
 // collectable xp orb within `orbRange`. false: nothing (objectives / extraction decide).
-bool progressionBotGoal(Simulation& sim, GameHost& m, uint8_t player, Vec3& goal, Real& stand, Real orbRange = Real::fromInt(14));
+bool progressionBotGoal(Simulation& sim, GameCore& m, uint8_t player, Vec3& goal, Real& stand, Real orbRange = Real::fromInt(14));
 
-// ---- hooks of the unit pipelines (GameHost): no effect on units outside the table
-void progressionModStat(Simulation& sim, const GameHost& m, Entity e, Stat s, Real& value);        // GameHost::stat
+// ---- hooks of the unit pipelines (GameCore): no effect on units outside the table
+void progressionModStat(Simulation& sim, const GameCore& m, Entity e, Stat s, Real& value);        // GameCore::stat
 Real progressionDamage(Simulation& sim, Entity target, Entity source, Real amount, bool* critical = nullptr);   // incoming multiplier, crits
 int16_t progressionHitPayload(Simulation& sim, Entity source);                               // perk on-hit payload (rolls the chance)
 void progressionBeforeShot(Simulation& sim, Projectile& p);                                  // bullet variant, splash, on-hit
@@ -97,13 +97,13 @@ inline int progressionVariantIndex(int weapon) { return weapon <= -2 ? -2 - weap
 const lib::mechanics::PlayerProgress* progressionProgress(Simulation& sim, uint8_t player);
 Entity progressionHeroOf(Simulation& sim, uint8_t player);
 int64_t progressionStatOf(Simulation& sim, Entity e, int64_t stat, int64_t base);            // library pipeline for a unit
-bool progressionGrantXp(Simulation& sim, GameHost& m, uint8_t player, int64_t amount, bool pickup);
-bool progressionGrantPerk(Simulation& sim, GameHost& m, uint8_t player, int64_t perk, int slot);
-bool progressionChoose(Simulation& sim, GameHost& m, uint8_t player, uint32_t revision, int index);   // also the command path
-bool progressionReroll(Simulation& sim, GameHost& m, uint8_t player, uint32_t revision);
-bool progressionOpen(Simulation& sim, GameHost& m, uint8_t player);
+bool progressionGrantXp(Simulation& sim, GameCore& m, uint8_t player, int64_t amount, bool pickup);
+bool progressionGrantPerk(Simulation& sim, GameCore& m, uint8_t player, int64_t perk, int slot);
+bool progressionChoose(Simulation& sim, GameCore& m, uint8_t player, uint32_t revision, int index);   // also the command path
+bool progressionReroll(Simulation& sim, GameCore& m, uint8_t player, uint32_t revision);
+bool progressionOpen(Simulation& sim, GameCore& m, uint8_t player);
 bool progressionClose(Simulation& sim, uint8_t player);
-bool progressionAtCircle(Simulation& sim, GameHost& m, uint8_t player);   // the hero stands in a summon circle of its team
-Entity progressionSpawnSlot(Simulation& sim, GameHost& m, uint8_t player, int slot, Vec3 at, bool nearHero);   // a deck slot's unit as an ally
+bool progressionAtCircle(Simulation& sim, GameCore& m, uint8_t player);   // the hero stands in a summon circle of its team
+Entity progressionSpawnSlot(Simulation& sim, GameCore& m, uint8_t player, int slot, Vec3 at, bool nearHero);   // a deck slot's unit as an ally
 
 } // namespace aiverse::game

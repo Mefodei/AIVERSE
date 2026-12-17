@@ -71,10 +71,11 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Linux gcc on ubuntu-24.04 through the workflow itself, see the handoff. Windows and macOS not run: the workflow runs on Linux only.",
+      "status": "pass",
+      "note": "AppleClang 17 on Mac. The original Linux GCC workflow result is in the handoff.",
       "evidence": [
-        "docs/agent-handoffs/web-shader-warmup-settings-test-initial.md"
+        "docs/agent-handoffs/web-shader-warmup-settings-test-initial.md",
+        "docs/evidence/warmup-settings-mac-619.json"
       ]
     },
     "dependencies": {
@@ -95,10 +96,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "tests/build/web-shader-warmup/settings.cpp passes in the web-shader-warmup-contract workflow (g++ -Wall -Wextra -Werror), see the handoff. No test report file is recorded.",
+      "status": "pass",
+      "note": "The workflow source list compiled with C++20, -Wall -Wextra -Werror and the packaging settings executable passed.",
       "evidence": [
-        "docs/agent-handoffs/web-shader-warmup-settings-test-initial.md"
+        "docs/agent-handoffs/web-shader-warmup-settings-test-initial.md",
+        "docs/evidence/warmup-settings-mac-619.json"
       ]
     },
     "handoff": {
@@ -127,5 +129,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/warmup-settings-mac-619.json"
+  ]
 }

@@ -34,9 +34,9 @@ using AnimationOperations = std::map<std::string, std::shared_ptr<const Animatio
 // Immutable after compilation. Input references must precede their consumers (a bounded DAG).
 class AnimationRig;
 class MotionDatabase;
-class MotionPlayer;
+struct MotionPlayback;
 class AnimationController;
-class AnimationControllerPlayer;
+struct ControllerPlayback;
 // Trait implementations are shared and stateless. Callbacks return false to disable a failing instance.
 struct AnimationTrait {
     size_t stateFloats = 0;
@@ -54,8 +54,8 @@ struct AnimationGraphNotify {
     float framePhase=0.f; // 0..1 within last update
     int64_t cycle=0;
 };
-class AnimationGraph {
-public:
+// Immutable compiled asset. Only the compiler builds nodes and computes capabilities.
+struct AnimationGraph {
     enum class Kind { Bind, Clip, Blend, Additive, TwoBoneIK, Native, Stack, Subgraph, Rig, MotionMatching, Controller };
     struct Trait {
         std::shared_ptr<const AnimationTrait> implementation;
@@ -90,7 +90,7 @@ public:
     static std::shared_ptr<const AnimationGraph> compile(const Model& model, const Json& definition, const AnimationOperations& operations = {}, const AnimationTraits& traits = {}, const AnimationGraphs& graphs = {});
     const std::vector<Node>& nodes() const { return nodes_; }
     const std::vector<State>& states() const { return states_; }
-    bool hasContacts() const;
+    bool hasContacts() const { return contacts_; }
     const AnimationParameters& defaults() const { return defaults_; }
     int initial() const { return initial_; }
     const Model* model() const { return model_; }
@@ -100,13 +100,52 @@ public:
     bool morphFree() const { return morphFree_; }
 private:
     bool morphFree_ = false;
-    struct CompileContext;
-    static std::shared_ptr<const AnimationGraph> compileImpl(const Model&, const Json&, CompileContext&, int);
+    friend class AnimationGraphCompiler;
+    bool contacts_ = false;
     const Model* model_ = nullptr;
     std::vector<Node> nodes_;
     std::vector<State> states_;
     AnimationParameters defaults_;
     int initial_ = 0;
+};
+
+// Value-owned playback for both presentation ECS and standalone preview hosts.
+// Sparse child data is defined out of line so a World copy detaches all mutable nodes.
+struct GraphNodePlayback;
+struct AnimationGraphPlayback {
+    AnimationGraphPlayback();
+    ~AnimationGraphPlayback();
+    AnimationGraphPlayback(const AnimationGraphPlayback&);
+    AnimationGraphPlayback& operator=(const AnimationGraphPlayback&);
+    AnimationGraphPlayback(AnimationGraphPlayback&&) noexcept;
+    AnimationGraphPlayback& operator=(AnimationGraphPlayback&&) noexcept;
+    const AnimationGraph* graph() const { return graph_.get(); }
+    AnimationParameters& parameters() { return parameters_; }
+    const AnimationParameters& parameters() const { return parameters_; }
+    const std::vector<AnimationGraphNotify>& notifies() const { return notifies_; }
+    float stateTime() const { return time_; }
+    bool healthy() const { return healthy_; }
+    const std::string& error() const { return error_; }
+private:
+    friend class AnimationGraphInstance;
+    std::shared_ptr<const AnimationGraph> graph_;
+    std::optional<graph_profile::Profile> executionProfile_;
+    AnimationParameters parameters_;
+    int state_ = 0;
+    float time_ = 0, fadeTime_ = 0, fadeDuration_ = 0;
+    Pose source_, last_, bind_;
+    std::vector<Pose> poses_;
+    std::vector<mat4> world_;
+    std::vector<std::vector<float>> nativeState_;
+    std::vector<double> clocks_;
+    std::vector<double> unwrappedClocks_;
+    std::vector<uint8_t> clipStarted_;
+    std::vector<double> syncRate_; // per node: synced clip-seconds per second, <0 = free running
+    std::vector<int> syncLeader_;  // per node: phase leader of a synced follower clip, -1 = none
+    std::vector<AnimationGraphNotify> notifies_;
+    std::vector<GraphNodePlayback> nodes_;
+    bool healthy_=true;
+    std::string error_;
 };
 
 class AnimationGraphInstance {
@@ -119,23 +158,23 @@ public:
     AnimationGraphInstance& operator=(const AnimationGraphInstance&) = delete;
     AnimationGraphInstance(AnimationGraphInstance&&) = default;
     AnimationGraphInstance& operator=(AnimationGraphInstance&&) = default;
-    void reset(std::shared_ptr<const AnimationGraph> graph);
-    const AnimationGraph* graph() const { return graph_.get(); }
+    void reset(std::shared_ptr<const AnimationGraph> graph) { reset(playback_, std::move(graph)); }
+    const AnimationGraph* graph() const { return playback_.graph_.get(); }
     // Explicit owner-thread instrumentation, root program only. Never part of pose state.
-    void enableExecutionProfile(bool enabled);
+    void enableExecutionProfile(bool enabled) { enableExecutionProfile(playback_, enabled); }
     // Explicit selected-owner transfer only; default preparation cloning still disables profiling.
-    bool copyExecutionProfileFrom(const AnimationGraphInstance& published);
-    void beginExecutionTrace() noexcept {if(executionProfile_)executionProfile_->beginTrace();}
-    void resetExecutionProfile() noexcept {if(executionProfile_)executionProfile_->reset();}
-    Json executionProfileReport() const;
-    AnimationParameters& parameters() { return parameters_; }
-    const AnimationParameters& parameters() const { return parameters_; }
+    bool copyExecutionProfileFrom(const AnimationGraphInstance& published) { return copyExecutionProfileFrom(playback_, published.playback_); }
+    void beginExecutionTrace() noexcept {beginExecutionTrace(playback_);}
+    void resetExecutionProfile() noexcept {resetExecutionProfile(playback_);}
+    Json executionProfileReport() const { return executionProfileReport(playback_); }
+    AnimationParameters& parameters() { return playback_.parameters_; }
+    const AnimationParameters& parameters() const { return playback_.parameters_; }
     // One transition at most per update. Interrupted fades start from the last evaluated pose.
-    void update(float dt);
-    void evaluate(Pose& result);
-    const std::string& state() const;
-    const std::vector<AnimationGraphNotify>& notifies() const {return notifies_;}
-    float stateTime() const { return time_; }
+    void update(float dt) { update(playback_, dt); }
+    void evaluate(Pose& result) { evaluate(playback_, result); }
+    const std::string& state() const { return state(playback_); }
+    const std::vector<AnimationGraphNotify>& notifies() const {return playback_.notifies_;}
+    float stateTime() const { return playback_.time_; }
     // CPU-only preview clock checkpoint. Explicitly refuses nodes with stateful
     // native/rig/motion/controller/trait data or an unfinished transition fade.
     // The caller must additionally compare its authored graph program key.
@@ -152,8 +191,8 @@ public:
         std::vector<std::pair<std::string, AnimationGraph::Kind>> nodeKinds;
         std::vector<ClipClock> clips;
     };
-    std::optional<PreviewClockSnapshot> snapshotPreviewClocks() const;
-    bool restorePreviewClocks(const PreviewClockSnapshot& snapshot);
+    std::optional<PreviewClockSnapshot> snapshotPreviewClocks() const { return snapshotPreviewClocks(playback_); }
+    bool restorePreviewClocks(const PreviewClockSnapshot& snapshot) { return restorePreviewClocks(playback_, snapshot); }
     // A named, presentation-only playback position for compatible graph/model
     // hot reload. Does not transfer native operations, contacts, rig solver
     // caches, poses, event queues or authoritative root motion.
@@ -168,55 +207,56 @@ public:
         float stateTime=0.f;
         std::vector<Clip> clips;
     };
-    PlaybackSnapshot snapshotPlayback() const;
+    PlaybackSnapshot snapshotPlayback() const { return snapshotPlayback(playback_); }
     // Call after reset(newGraph). Return false without mutating clocks if
     // the old state/clip identities cannot be matched.
-    bool restorePlayback(const PlaybackSnapshot& snapshot);
+    bool restorePlayback(const PlaybackSnapshot& snapshot) { return restorePlayback(playback_, snapshot); }
     // Replace a presentation-only graph while preserving a compatible
     // named state and clip phases. No old rig/model/pose pointers survive.
     // Returns true only if the old clock could be restored. A renamed/
     // incompatible state or clip safely starts the new graph at defaults.
-    bool rebindPlayback(std::shared_ptr<const AnimationGraph> graph);
+    bool rebindPlayback(std::shared_ptr<const AnimationGraph> graph) { return rebindPlayback(playback_, std::move(graph)); }
     // Scoped, cosmetic-only clip clock seeding for CPU/GPU backend migration.
     // Does not synthesize notifies; only valid clip nodes may be queried.
-    std::optional<float> clipTime(const std::string& node) const;
-    bool seekClipNode(const std::string& node,float seconds);
-    AnimationGraphInstance* child(const std::string& node);
-    const MotionPlayer* motion(const std::string& node) const;
-    const AnimationControllerPlayer* controller(const std::string& node) const;
-    bool hasContacts() const;
-    AnimationContactReport contactReport() const;
-    SurfaceLocomotionReport locomotionReport() const;
-    bool healthy() const { return healthy_; }
-    const std::string& error() const { return error_; }
+    std::optional<float> clipTime(const std::string& node) const { return clipTime(playback_, node); }
+    bool seekClipNode(const std::string& node,float seconds) { return seekClipNode(playback_, node, seconds); }
+    AnimationGraphPlayback* child(const std::string& node) { return child(playback_, node); }
+    const MotionPlayback* motion(const std::string& node) const { return motion(playback_, node); }
+    const ControllerPlayback* controller(const std::string& node) const { return controller(playback_, node); }
+    bool hasContacts() const { return hasContacts(playback_); }
+    AnimationContactReport contactReport() const { return contactReport(playback_); }
+    SurfaceLocomotionReport locomotionReport() const { return locomotionReport(playback_); }
+    bool healthy() const { return playback_.healthy_; }
+    const std::string& error() const { return playback_.error_; }
+    const AnimationGraphPlayback& playback() const { return playback_; }
+    static void beginExecutionTrace(AnimationGraphPlayback& p) noexcept { if(p.executionProfile_)p.executionProfile_->beginTrace(); }
+    static void resetExecutionProfile(AnimationGraphPlayback& p) noexcept { if(p.executionProfile_)p.executionProfile_->reset(); }
+    static void reset(AnimationGraphPlayback&, std::shared_ptr<const AnimationGraph> graph);
+    static void enableExecutionProfile(AnimationGraphPlayback&, bool enabled);
+    static bool copyExecutionProfileFrom(AnimationGraphPlayback&, const AnimationGraphPlayback& published);
+    static Json executionProfileReport(const AnimationGraphPlayback&);
+    static void update(AnimationGraphPlayback&, float dt);
+    static void evaluate(AnimationGraphPlayback&, Pose& result);
+    static const std::string& state(const AnimationGraphPlayback&);
+    static std::optional<PreviewClockSnapshot> snapshotPreviewClocks(const AnimationGraphPlayback&);
+    static bool restorePreviewClocks(AnimationGraphPlayback&, const PreviewClockSnapshot& snapshot);
+    static PlaybackSnapshot snapshotPlayback(const AnimationGraphPlayback&);
+    static bool restorePlayback(AnimationGraphPlayback&, const PlaybackSnapshot& snapshot);
+    static bool rebindPlayback(AnimationGraphPlayback&, std::shared_ptr<const AnimationGraph> graph);
+    static std::optional<float> clipTime(const AnimationGraphPlayback&, const std::string& node);
+    static bool seekClipNode(AnimationGraphPlayback&, const std::string& node,float seconds);
+    static AnimationGraphPlayback* child(AnimationGraphPlayback&, const std::string& node);
+    static const MotionPlayback* motion(const AnimationGraphPlayback&, const std::string& node);
+    static const ControllerPlayback* controller(const AnimationGraphPlayback&, const std::string& node);
+    static bool hasContacts(const AnimationGraphPlayback&);
+    static AnimationContactReport contactReport(const AnimationGraphPlayback&);
+    static SurfaceLocomotionReport locomotionReport(const AnimationGraphPlayback&);
 private:
+    AnimationGraphPlayback playback_;
     AnimationGraphInstance(const AnimationGraphInstance&) = default;
-    void evaluateCurrent(Pose& result);
-    std::shared_ptr<const AnimationGraph> graph_;
-    std::optional<graph_profile::Profile> executionProfile_;
-    AnimationParameters parameters_;
-    int state_ = 0;
-    float time_ = 0, fadeTime_ = 0, fadeDuration_ = 0;
-    Pose source_, last_, bind_;
-    std::vector<Pose> poses_;
-    std::vector<mat4> world_;
-    std::vector<std::vector<float>> nativeState_;
-    std::vector<double> clocks_;
-    std::vector<double> unwrappedClocks_;
-    std::vector<uint8_t> clipStarted_;
-    std::vector<double> syncRate_; // per node: synced clip-seconds per second, <0 = free running
-    std::vector<int> syncLeader_;  // per node: phase leader of a synced follower clip, -1 = none
-    std::vector<AnimationGraphNotify> notifies_;
-    struct TraitState { std::vector<float> data; bool enabled=true; std::shared_ptr<AnimationRigState> rig; };
-    std::vector<std::vector<TraitState>> traitState_;
-    std::vector<std::shared_ptr<AnimationGraphInstance>> children_;
-    std::vector<std::shared_ptr<MotionPlayer>> motions_;
-    std::vector<std::shared_ptr<AnimationControllerPlayer>> controllers_;
-    std::vector<std::shared_ptr<AnimationRigState>> rigs_;
-    bool healthy_=true;
-    std::string error_;
-    void resetNodes();
-    void bindChild(size_t node);
-    void traitFailure(size_t node, size_t trait);
+    static void evaluateCurrent(AnimationGraphPlayback&, Pose& result);
+    static void resetNodes(AnimationGraphPlayback&);
+    static void bindChild(AnimationGraphPlayback&, size_t node);
+    static void traitFailure(AnimationGraphPlayback&, size_t node, size_t trait);
 };
 } // namespace aiverse::render

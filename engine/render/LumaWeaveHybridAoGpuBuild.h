@@ -261,6 +261,15 @@ inline gfx::ComputeHandle createHybridAoGpuBuild(gfx::Device& d,bool gather){
  desc.vulkanLayout=gfx::VulkanComputeLayout::StorageUniforms;desc.storageUniformSlots=9;
  desc.localSizeX=64;desc.localSizeY=1;return createHybridAoPortableCompute(d,desc,gather?7u:3u);
 }
+// Both gather shaders declare slots 0 and 1 readonly. Vulkan requires
+// explicit admission for dedicated draw geometry. Never retry a rejected
+// read through the ordinary writable storage path.
+inline bool bindHybridAoGpuGatherInputs(gfx::Device& d,const HybridAoGpuIndexedSource& src){
+ if(d.info().backend==gfx::Backend::Vulkan)
+  return d.bindComputeGeometryRead(0,src.vertices.handle)&&d.bindComputeGeometryRead(1,src.indices.handle);
+ d.setComputeBuffer(0,src.vertices.handle);d.setComputeBuffer(1,src.indices.handle);
+ return true;
+}
 inline bool encodeHybridAoGpuGather(gfx::Device& d,gfx::ComputeHandle p,
  const HybridAoGpuIndexedSource& src,const float (&origin)[3],
  HybridLightingBuffer triangles,uint32_t offset,uint32_t total){
@@ -272,7 +281,7 @@ inline bool encodeHybridAoGpuGather(gfx::Device& d,gfx::ComputeHandle p,
  for(unsigned row=0;row<3;++row)for(unsigned col=0;col<4;++col)u.rows[row][col]=src.world[col*4+row];
  if(!d.beginCompute(p))return false;
  struct End{gfx::Device& d;~End(){d.endCompute();}} end{d};
- d.setComputeBuffer(0,src.vertices.handle);d.setComputeBuffer(1,src.indices.handle);
+ if(!bindHybridAoGpuGatherInputs(d,src))return false;
  d.setComputeBuffer(2,triangles.handle);d.setComputeUniforms(&u,sizeof u);
  return d.dispatchChecked(src.indexCount/3);
 }

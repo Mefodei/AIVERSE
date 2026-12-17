@@ -1,0 +1,11 @@
+{
+  "sha": "98a9ad8cb9d18e17ca6d828a836b456a9c194990",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport json,os,re,subprocess\ndef verify(job,name,conclusion):\n    meta=json.loads(subprocess.check_output(['gh','api','repos/chromealex/AIVERSE/actions/jobs/'+str(job)]))\n    assert meta['head_sha']=='42516ebad42e9e6f5951d125b13c11a7bbfe4d2b' and meta['run_id']==49802371052\n    assert meta['name']==name and meta['conclusion']==conclusion\n    log=(Path(os.environ['CI_LOG_DIR'])/f'job-{job}.log').read_bytes()\n    assert log==subprocess.check_output(['gh','api','--allow-escape-sequences',meta['url']+'/logs'])\n    print(name,job,conclusion)\n    return log.decode(errors='replace'),[s['name'] for s in meta['steps'] if s['conclusion']=='success']\n\nsha='42516ebad42e9e6f5951d125b13c11a7bbfe4d2b'\ndiff=subprocess.check_output(['git','diff','--name-only',sha,'HEAD','--',':!docs'],text=True).splitlines()\nassert diff==['apps/client/ClientPulseRecovery.h','tests/pulse/recovery.cpp'],diff\nprint('CI on',sha,'differs outside docs only in the PULSE writer and standalone PULSE recovery test.')\nlog,steps=verify(153437631069,'Windows MinGW (cross, Wine)','success')\nfor marker in ('CMAKE_TOOLCHAIN_FILE=platform/cmake/mingw-w64.cmake','CMAKE_COMPILE_WARNING_AS_ERROR=ON','279964 checks, 0 failed'):\n    assert marker in log\n    print(marker)\nassert 'wine' in log.lower()\nprint('MinGW with Wine passed')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/mingw-wine-619.log.txt",
+  "sha256": "bd9c6e775af6a7e5e504368e7dcbadae5d0263e8156bf4689a5ad79ce352cb37"
+}

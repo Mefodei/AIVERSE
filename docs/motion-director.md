@@ -67,6 +67,13 @@ rig). The workflow and rules are in the `aiverse-motionweave` skill.
 ## Native API
 
 Headers in `engine/animation/director/`: `MotionSequence.h` (document, sampling, validation, JSON), `MotionPath.h`,
-`MotionProvider.h` (interface, registry, `generateMotion`), `StubMotionProvider.h`, `ExternalMotionProvider.h`,
+`MotionProvider.h` (operation registry, `generateMotion`), `StubMotionProvider.h`, `ExternalMotionProvider.h`,
 `NeuralLocomotionProvider.h`, `ClipBake.h`. Batch frame evaluation has a GPU twin, `GpuMotionEval.h` (Vulkan, GLES,
 Metal from one shader body), checked against the CPU within 1e-4 m and 0.02°.
+
+In 5.0 register a native generator with MotionProviderRegistry::add(info, generate).
+The function takes a const MotionRequest reference and an optional MotionProgress
+pointer. Registration rejects duplicate IDs and empty functions. Lookup copies
+the operation under the registry lock and generation runs after release.
+Use registerExternalMotionProvider(registry, manifest, runner) for a process.
+The external JSON protocol remains aiverse.motion/1.

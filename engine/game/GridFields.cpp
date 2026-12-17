@@ -62,19 +62,19 @@ void gridFieldSetSpreadScale(World& w, int field, Real scale) {
 static int32_t fieldClamp(const GridFieldDef& d, int64_t v);
 static void fieldInitStore(Simulation& sim);
 static int32_t fieldCellMax(const GridFieldStore::Field& f, size_t cell);
-static void fieldUpdateBlock(Simulation& sim, GameHost& m, int fi, GridFieldStore::Field& f, size_t cell);
-static void fieldPut(Simulation& sim, GameHost& m, int fi, GridFieldStore::Field& f, size_t i, int32_t nv);
+static void fieldUpdateBlock(Simulation& sim, GameCore& m, int fi, GridFieldStore::Field& f, size_t cell);
+static void fieldPut(Simulation& sim, GameCore& m, int fi, GridFieldStore::Field& f, size_t i, int32_t nv);
 static void fieldWorkChunks(GridFieldsScratch& S, const GridFieldStore::Field& f, bool ring);
-static void fieldDecay(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameHost& m);
-static void fieldDiffuse(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameHost& m);
+static void fieldDecay(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameCore& m);
+static void fieldDiffuse(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameCore& m);
 static bool fieldFuelOk(Simulation& sim, int fi, const FieldKernelDef& k, size_t kIndex, size_t cell, int32_t& fuelValue);
-static void fieldSpread(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameHost& m);
-static void fieldFlow(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameHost& m);
-static void fieldConsume(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameHost& m);
-static void fieldRunKernel(Simulation& sim, GameHost& m, int fi, const FieldKernelDef& k);
-static void fieldEmit(Simulation& sim, GameHost& m);
-static int32_t fieldValueFor(const GridFieldStore::Field& f, const GridFieldDef& d, const FieldEffectDef& e, size_t cell, uint8_t owner, Simulation& sim, const GameHost& m);
-static void fieldEffects(Simulation& sim, GameHost& m);
+static void fieldSpread(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameCore& m);
+static void fieldFlow(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameCore& m);
+static void fieldConsume(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameCore& m);
+static void fieldRunKernel(Simulation& sim, GameCore& m, int fi, const FieldKernelDef& k);
+static void fieldEmit(Simulation& sim, GameCore& m);
+static int32_t fieldValueFor(const GridFieldStore::Field& f, const GridFieldDef& d, const FieldEffectDef& e, size_t cell, uint8_t owner, Simulation& sim, const GameCore& m);
+static void fieldEffects(Simulation& sim, GameCore& m);
 
 int gridFieldFind(const GridFieldsData& D, const std::string& id) {
     for (size_t i = 0; i < D.defs.size(); ++i) if (D.defs[i].id == id) return int(i);
@@ -97,7 +97,7 @@ static int32_t fieldClamp(const GridFieldDef& d, int64_t v) { return int32_t(std
 
 // ================================================================= setup
 
-void setupGridFields(Simulation& sim, GameHost& m, const Json& map) {
+void setupGridFields(Simulation& sim, GameCore& m, const Json& map) {
     sim.world().eraseResource<GridFieldsConfig>();
     auto data = std::make_shared<GridFieldsData>();
     GridFieldsData& D = *data;
@@ -209,7 +209,7 @@ static int32_t fieldCellMax(const GridFieldStore::Field& f, size_t cell) {
     return best;
 }
 
-static void fieldUpdateBlock(Simulation& sim, GameHost& m, int fi, GridFieldStore::Field& f, size_t cell) {
+static void fieldUpdateBlock(Simulation& sim, GameCore& m, int fi, GridFieldStore::Field& f, size_t cell) {
     GridFieldsData& D = dataOf(sim.world());
     const int32_t above = D.defs[size_t(fi)].effects[size_t(D.blockEffect[size_t(fi)])].above;
     const uint8_t on = fieldCellMax(f, cell) >= above;
@@ -219,7 +219,7 @@ static void fieldUpdateBlock(Simulation& sim, GameHost& m, int fi, GridFieldStor
     m.state(sim).grid.block(x, y, std::min(res, D.mapW - x), std::min(res, D.mapH - y), on ? 1 : -1);
 }
 
-static void fieldPut(Simulation& sim, GameHost& m, int fi, GridFieldStore::Field& f, size_t i, int32_t nv) {
+static void fieldPut(Simulation& sim, GameCore& m, int fi, GridFieldStore::Field& f, size_t i, int32_t nv) {
     GridFieldsData& D = dataOf(sim.world());
     const int32_t old = f.v[i];
     if (old == nv) return;
@@ -264,7 +264,7 @@ int32_t gridFieldGet(Simulation& sim, int field, int cx, int cz, int layer) {
     return f.v[size_t(layer) * f.cells() + size_t(cz * f.w + cx)];
 }
 
-bool gridFieldWrite(Simulation& sim, GameHost& m, int field, int cx, int cz, int layer, int32_t v, int mode) {
+bool gridFieldWrite(Simulation& sim, GameCore& m, int field, int cx, int cz, int layer, int32_t v, int mode) {
     GridFieldsData& D = dataOf(sim.world());
     GridFieldStore* st = gridFieldStore(sim);
     if (!st || field < 0 || size_t(field) >= st->fields.size()) return false;
@@ -277,7 +277,7 @@ bool gridFieldWrite(Simulation& sim, GameHost& m, int field, int cx, int cz, int
     return f.v[i] != old;
 }
 
-int gridFieldFillRect(Simulation& sim, GameHost& m, int field, int cx0, int cz0, int cx1, int cz1, int layer, int32_t v, int mode) {
+int gridFieldFillRect(Simulation& sim, GameCore& m, int field, int cx0, int cz0, int cx1, int cz1, int layer, int32_t v, int mode) {
     GridFieldStore* st = gridFieldStore(sim);
     if (!st || field < 0 || size_t(field) >= st->fields.size()) return 0;
     const auto& f = st->fields[size_t(field)];
@@ -290,7 +290,7 @@ int gridFieldFillRect(Simulation& sim, GameHost& m, int field, int cx0, int cz0,
     return n;
 }
 
-int gridFieldFillCircle(Simulation& sim, GameHost& m, int field, Real x, Real z, Real radius, int layer, int32_t v, int mode) {
+int gridFieldFillCircle(Simulation& sim, GameCore& m, int field, Real x, Real z, Real radius, int layer, int32_t v, int mode) {
     GridFieldsData& D = dataOf(sim.world());
     int cx, cz;
     if (field < 0 || size_t(field) >= D.defs.size()) return 0;
@@ -341,7 +341,7 @@ template <class Fn> static void forWork(const GridFieldStore::Field& f, const st
     }
 }
 
-static void fieldDecay(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameHost& m) {
+static void fieldDecay(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameCore& m) {
     GridFieldsScratch& S = scratchOf(sim.world());
     fieldWorkChunks(S, f, false);
     for (int l = 0; l < f.layers; ++l) {
@@ -358,7 +358,7 @@ static void fieldDecay(GridFieldStore::Field& f, const GridFieldDef& d, const Fi
     }
 }
 
-static void fieldDiffuse(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameHost& m) {
+static void fieldDiffuse(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameCore& m) {
     GridFieldsScratch& S = scratchOf(sim.world());
     fieldWorkChunks(S, f, true);
     if (S.work.empty()) return;
@@ -399,7 +399,7 @@ static bool fieldFuelOk(Simulation& sim, int fi, const FieldKernelDef& k, size_t
     return ok;
 }
 
-static void fieldSpread(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameHost& m) {
+static void fieldSpread(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameCore& m) {
     GridFieldsData& D = dataOf(sim.world());
     GridFieldsScratch& S = scratchOf(sim.world());
     fieldWorkChunks(S, f, false);
@@ -444,7 +444,7 @@ static void fieldSpread(GridFieldStore::Field& f, const GridFieldDef& d, const F
     }
 }
 
-static void fieldFlow(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameHost& m) {
+static void fieldFlow(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameCore& m) {
     GridFieldsData& D = dataOf(sim.world());
     GridFieldsScratch& S = scratchOf(sim.world());
     fieldWorkChunks(S, f, true);
@@ -484,7 +484,7 @@ static void fieldFlow(GridFieldStore::Field& f, const GridFieldDef& d, const Fie
     S.cellsVisited += uint64_t(S.work.size()) * kFieldChunk * kFieldChunk;
 }
 
-static void fieldConsume(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameHost& m) {
+static void fieldConsume(GridFieldStore::Field& f, const GridFieldDef& d, const FieldKernelDef& k, int fi, Simulation& sim, GameCore& m) {
     GridFieldsData& D = dataOf(sim.world());
     GridFieldsScratch& S = scratchOf(sim.world());
     (void)d;
@@ -501,7 +501,7 @@ static void fieldConsume(GridFieldStore::Field& f, const GridFieldDef& d, const 
     S.cellsVisited += uint64_t(S.work.size()) * kFieldChunk * kFieldChunk;
 }
 
-static void fieldRunKernel(Simulation& sim, GameHost& m, int fi, const FieldKernelDef& k) {
+static void fieldRunKernel(Simulation& sim, GameCore& m, int fi, const FieldKernelDef& k) {
     GridFieldsData& D = dataOf(sim.world());
     GridFieldStore::Field& f = gridFieldStore(sim)->fields[size_t(fi)];
     const GridFieldDef& d = D.defs[size_t(fi)];
@@ -516,7 +516,7 @@ static void fieldRunKernel(Simulation& sim, GameHost& m, int fi, const FieldKern
 
 // ================================================================= emitters and effects
 
-static void fieldEmit(Simulation& sim, GameHost& m) {
+static void fieldEmit(Simulation& sim, GameCore& m) {
     GridFieldsData& D = dataOf(sim.world());
     const uint32_t tick = sim.tick();
     for (uint32_t p : D.emitPeriods) {
@@ -534,7 +534,7 @@ static void fieldEmit(Simulation& sim, GameHost& m) {
     }
 }
 
-static int32_t fieldValueFor(const GridFieldStore::Field& f, const GridFieldDef& d, const FieldEffectDef& e, size_t cell, uint8_t owner, Simulation& sim, const GameHost& m) {
+static int32_t fieldValueFor(const GridFieldStore::Field& f, const GridFieldDef& d, const FieldEffectDef& e, size_t cell, uint8_t owner, Simulation& sim, const GameCore& m) {
     if (!d.perPlayer) return f.v[cell];
     if (e.who == FieldWho::Own) return owner >= 1 && int(owner) < f.layers ? f.v[size_t(owner) * f.cells() + cell] : d.def;
     int32_t best = INT32_MIN;
@@ -554,7 +554,7 @@ bool unitMatches(const FieldEffectDef& e, const UnitType& t) {
 }
 } // namespace
 
-static void fieldEffects(Simulation& sim, GameHost& m) {
+static void fieldEffects(Simulation& sim, GameCore& m) {
     GridFieldsData& D = dataOf(sim.world());
     const uint32_t tick = sim.tick();
     GridFieldStore& st = *gridFieldStore(sim);
@@ -615,7 +615,7 @@ static void fieldEffects(Simulation& sim, GameHost& m) {
     }
 }
 
-void tickGridFields(Simulation& sim, GameHost& m) {
+void tickGridFields(Simulation& sim, GameCore& m) {
     GridFieldsData& D = dataOf(sim.world());
     if (D.defs.empty()) return;
     fieldEmit(sim, m);
@@ -626,7 +626,7 @@ void tickGridFields(Simulation& sim, GameHost& m) {
     fieldEffects(sim, m);
 }
 
-Real gridFieldSpeedMul(Simulation& sim, const GameHost& m, Vec3 pos, uint8_t owner) {
+Real gridFieldSpeedMul(Simulation& sim, const GameCore& m, Vec3 pos, uint8_t owner) {
     GridFieldsData& D = dataOf(sim.world());
     Real mul = Real::fromInt(1);
     const GridFieldStore* st = gridFieldStore(sim);
@@ -698,7 +698,7 @@ void gridFieldReveal(Simulation& sim, const std::function<void(uint8_t, size_t)>
         }
 }
 
-void gridFieldApplyEffect(Simulation& sim, GameHost& m, const EffectDef& e, const EffectCtx& ctx) {
+void gridFieldApplyEffect(Simulation& sim, GameCore& m, const EffectDef& e, const EffectCtx& ctx) {
     GridFieldsData& D = dataOf(sim.world());
     if (e.field < 0 || size_t(e.field) >= D.defs.size()) return;
     World& w = sim.world();

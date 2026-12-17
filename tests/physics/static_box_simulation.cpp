@@ -1,5 +1,6 @@
 // Real Simulation + PersistentEcsRegistry + Box3D; static geometry only.
 // Dynamic physics state and contacts are not serialized by this adapter.
+#include "tests/RuntimeAccess.h"
 #include "engine/physics/StaticBoxSimulation.h"
 #include "engine/physics/StaticBoxScene.h"
 #include <iostream>
@@ -10,7 +11,7 @@ using namespace aiverse;
 using namespace aiverse::physics;
 namespace {
 void check(bool ok,const char* why){if(!ok)throw std::runtime_error(why);}
-struct Host final:GameModule {
+struct Host final {
     Scene scene{SceneConfig{.tickRate=60,.maxBodies=32}};
     using Bindings=StaticBoxSimulationBindings<StaticBoxSceneBackend>;
     std::shared_ptr<Bindings> bindings; // destroyed before Scene
@@ -20,8 +21,8 @@ struct Host final:GameModule {
     Entity entity=kNullEntity;
     bool available=true,removeNext=false,admitted=false,duplicateRefused=false,ready=false;
     unsigned physicsCalls=0,failures=0,consumerCalls=0;
-    std::string name()const override{return "static-box-fixture";}
-    void setup(Simulation& s,const Json&,const Json&) override {
+    std::string name()const {return "static-box-fixture";}
+    void setup(Simulation& s,const Json&,const Json&) {
         registerStaticBoxAssetRefs(s);
         entity=s.world().create();
         s.world().add<StaticBoxAssetRef>(entity,StaticBoxAssetRef{7,1,{}});
@@ -47,11 +48,11 @@ struct Host final:GameModule {
             if(ready)++consumerCalls;
         });
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
-    bool readyToStep(Simulation&)override{return available;} // immutable-content gate
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) {return 0;}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
+    bool readyToStep(Simulation&) {return available;} // immutable-content gate
 };
 }
 int main(){
@@ -62,7 +63,9 @@ int main(){
     check(host->admitted&&host->duplicateRefused,"single installation");
     const Entity e=host->entity;
     check(sim.systemCount()>=3,"scheduler fixture systems");
+    aiverse::runtime_test::traceAccess(sim);
     sim.step();
+    aiverse::runtime_test::checkAccess(sim, {"physics.static-box-host"});
     check(host->physicsCalls==1&&host->scene.tick()==1&&host->scene.bodyCount()==4,"one native physics step");
     auto hit=[&](){return host->scene.raycast({-1.5f,2,0},{0,-4,0}).body;};
     auto old=hit();

@@ -2,7 +2,7 @@
 // that loses a fight (it joins the captor's player). Project C++ module (docs/native-modules.md), ported
 // from the former scripts/encounter.lua (2026-12-05).
 #include "engine/game/GameCore.h"
-#include "engine/game/Native.h"
+#include "engine/game/NativeSystem.h"
 #include <memory>
 #include <string>
 #include <vector>
@@ -16,14 +16,15 @@ bool livingUnit(Simulation& sim, Entity e) {
     return e.valid() && w.alive(e) && w.has<Unit>(e) && w.has<Transform>(e) && w.get<Unit>(e).hp > Real{};
 }
 
-class OutpostRules final : public NativeModule {
-public:
-    // tick: events, postMessage, setUnitOwner of a captured scout
-    OutpostRules() { tickAccess_ = nativeOpsAccess(NativeOps::Match | NativeOps::Units | NativeOps::World); }
-    void setup(GameCore&, Simulation&, NativeState& state, const Json&) const override { state.values["started"] = 0; }
-    void tick(GameCore& game, Simulation& sim, NativeState& state) const override {
-        if (!state.values.at("started")) {   // first tick (the Lua on_start)
-            state.values["started"] = 1;
+struct OutpostRules {
+    struct State { int64_t started = 0; };
+    static void fields(auto& v, auto emit) { emit("started", v.started, 0, 1); }
+    static SystemAccess tickAccess() { return nativeOpsAccess(NativeOps::Match | NativeOps::Units | NativeOps::World); }
+    static void setup(Simulation&, State&, const Json&) {}
+    static void tick(Simulation& sim, State& v) {
+        auto& game = sim.module().as<GameCore>();
+        if (!v.started) {   // first tick (the Lua on_start)
+            v.started = 1;
             game.postMessage(sim, 1, "Select a scout to see its portrait. Use Possess to enter the outpost in first person.");
         }
         static const char* const parts[] = {"head", "torso", "leg"};   // kEvCampaignWound value 1..3
@@ -52,4 +53,4 @@ public:
 };
 } // namespace
 
-std::unique_ptr<aiverse::game::NativeModule> createEncounterRules() { return std::make_unique<OutpostRules>(); }
+std::unique_ptr<aiverse::game::NativeModule> createEncounterRules() { return NativeSystem::ported<OutpostRules>(); }

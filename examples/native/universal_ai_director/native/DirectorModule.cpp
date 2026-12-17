@@ -1,3 +1,4 @@
+#include "engine/game/NativeSystem.h"
 #include "DirectorModule.h"
 #include <aiverselib/BehaviorGameDirector.h>
 #include <aiverselib/BehaviorGameAlliance.h>
@@ -23,9 +24,9 @@ bool owns(const World& w,Entity e,std::uint8_t player){
     return w.alive(e)&&o&&o->player==player&&u&&u->hp > Real{}&&
         !(u->flags&(g::kUnitOffMap|g::kUnitPossessed|g::kUnitUnderConstruction));
 }
-class DirectorLab final:public g::NativeModule{
-public:
-    void setup(g::GameCore& game,Simulation& sim,g::NativeState&,const Json& config)const override{
+struct DirectorLab {
+    static void setup(Simulation& sim, const Json& config) {
+        auto& game = sim.module().as<g::GameCore>();
         using namespace ai_data;
         keys(config,"directorLab",{"director","negotiators","challengeType","spawnCell"});
         auto directorConfig=readAiDirectorConfig(required(config,"directorLab","director"));
@@ -112,7 +113,7 @@ public:
             world.add<AiNegotiationIntentComponent>(e);world.add<AiDispatchComponent>(e);
         }
         addAiDirectorSystem(sim,"ai.director");
-        addAiNegotiationSystem(sim,"ai.negotiation",[parties,offers](const World&,Entity,
+        addAiNegotiationSystem(sim,SystemAccess::named("ai.negotiation"),[parties,offers](const World&,Entity,
             const AiNegotiationQueryComponent&,std::uint32_t)->std::optional<AiNegotiationSample>{
             return AiNegotiationSample{parties,offers};
         });
@@ -185,4 +186,4 @@ public:
     }
 };
 }
-std::unique_ptr<aiverse::game::NativeModule> createAiDirectorLab(){return std::make_unique<DirectorLab>();}
+std::unique_ptr<aiverse::game::NativeModule> createAiDirectorLab(){return g::NativeSystem::installer<DirectorLab>();}

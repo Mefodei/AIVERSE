@@ -1,5 +1,7 @@
+#include "tests/RuntimeAccess.h"
 #include "engine/buildings/BuildingAgentNavigation.h"
 #include "engine/core/FixedMath.h"
+#include "engine/core/SaveFormat.h"
 #include <iostream>
 #include <fstream>
 #include <iterator>
@@ -8,10 +10,10 @@ using namespace aiverse;
 using namespace aiverse::building;
 #define CHECK(x) do{if(!(x))throw std::runtime_error(std::string(__FILE__)+":"+std::to_string(__LINE__)+": " #x);}while(false)
 
-class AuthoredModule final:public GameModule{
+class AuthoredModule final {
 public:
     explicit AuthoredModule(Json resource):doc(std::move(resource)){}
-    std::string name()const override{return "authored-bim-world-test";}
+    std::string name()const {return "authored-bim-world-test";}
     static world::Bounds bodyBounds(const Transform& t){
         const auto r=Real::fromRatio(1,10);
         // Existing motor's transform represents standing surface; keep a
@@ -20,7 +22,7 @@ public:
         return {{t.pos.x-r,t.pos.y+skin,t.pos.z-r},
                 {t.pos.x+r,t.pos.y+skin+Real::fromRatio(3,10),t.pos.z+r}};
     }
-    void setup(Simulation& sim,const Json&,const Json&)override{
+    void setup(Simulation& sim,const Json&,const Json&) {
         CHECK(namespaces.define("instances/buildings/imported",1)&&namespaces.seal());
         runtime=BuildingWorldRuntime::install(sim,spatial,namespaces,0x6b4d,
             BuildingWorldRuntime::commonOwnerPolicy());
@@ -83,10 +85,10 @@ public:
             [](Entity,const Transform& t)->std::optional<world::Bounds>{return bodyBounds(t);},
             admit,admit,stage,refresh));
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation& sim,Hasher& h)override{h.v3(sim.world().get<Transform>(actor).pos);}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation& sim,Archive& ar)override{
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation& sim,Hasher& h) {h.v3(sim.world().get<Transform>(actor).pos);}
+    int result(Simulation&) {return 0;}
+    bool serializeState(Simulation& sim,Archive& ar) {
         auto& t=sim.world().get<Transform>(actor);ar(t.pos,t.prevPos,t.yaw);return ar.ok();
     }
     void rebuildActor(Simulation& sim,uint32_t id){
@@ -104,7 +106,7 @@ public:
 };
 int main(int argc,char** argv){
     try{
-        CHECK(argc==3);
+        CHECK(argc>=3&&argc<=5);
         std::ifstream reference(argv[2],std::ios::binary);
         CHECK(reference);
         const std::string glb{std::istreambuf_iterator<char>(reference),std::istreambuf_iterator<char>()};
@@ -199,7 +201,9 @@ int main(int argc,char** argv){
         CHECK(!rt.unload(1)&&!rt.retireActor(game->actor));
         CHECK(rt.authoredTripPhase(1,game->actor)==Phase::Ride);
         // Dispatch requests destination on its own fixed-tick barrier.
+        aiverse::runtime_test::traceAccess(sim);
         for(int i=0;i<21;++i)sim.step();
+        aiverse::runtime_test::checkAccess(sim, {"building.world"});
         CHECK(rt.ready());
         const auto refresh=game->navigation.lastRefreshTelemetry();
         CHECK(refresh&&refresh->rebuiltTiles<game->navigation.tileCount());
@@ -214,7 +218,36 @@ int main(int argc,char** argv){
         const auto movingDiagnostic=diagnostics(1)["authoredLift"];
         CHECK(movingDiagnostic.getBool("available")&&movingDiagnostic.getStr("phase")=="traveling");
         CHECK(movingDiagnostic.getInt("passengerCount")==1&&movingDiagnostic.getInt("queuedTrips")==1);
-        const auto moving=sim.serialize();CHECK(!moving.empty());
+        const auto moving=sim.serialize();
+        CHECK(moving.starts_with("AVS5")&&moving.find("building.lift.cabin")!=std::string::npos);
+        CHECK(sim.world().countExisting<BuildingLiftCabin>()==1);
+        const auto cabinEntity=sim.world().readPool<BuildingLiftCabin>()->entityAt(0);
+        const auto inTransit=game->checkpoint(sim);
+        const auto tick=sim.tick();
+        const auto generation=game->actorGeneration;
+        const auto rejectOldMatch=[&](const std::string& bytes){
+            CHECK(bytes.starts_with("RTSV"));
+            std::string error;
+            CHECK(!sim.deserialize(bytes,&error)&&error==kLegacySaveError);
+            CHECK(error.find("4.x")!=std::string::npos&&error.find("original game version")!=std::string::npos);
+            CHECK(rt.ready()&&sim.tick()==tick&&game->actorGeneration==generation);
+            CHECK(rt.authoredTripCount(1)==1&&rt.authoredActorRiding(1,game->actor));
+            CHECK(sim.world().has<BuildingLiftCabin>(cabinEntity)&&game->checkpoint(sim)==inTransit);
+            CHECK(sim.serialize()==moving);
+        };
+        // Same layout as the live save. Generation alone must stop the load.
+        auto oldHeader=moving;
+        oldHeader.replace(0,4,"RTSV");
+        rejectOldMatch(oldHeader);
+        if(argc>=4){
+            std::ifstream previous(argv[3],std::ios::binary);
+            CHECK(previous);
+            const std::string bytes{std::istreambuf_iterator<char>(previous),std::istreambuf_iterator<char>()};
+            CHECK(bytes.find("building.lift.passenger")!=std::string::npos);
+            CHECK(bytes.find("building.lift.cabin")==std::string::npos);
+            rejectOldMatch(bytes);
+            std::cout<<"PASS occupied pre-cabin RTSV rejected without changing the live trip\n";
+        }
         for(int i=0;i<7;++i)sim.step();
         CHECK(rt.ready());const auto expected=game->checkpoint(sim);
         CHECK(sim.deserialize(moving));CHECK(!rt.ready());
@@ -223,10 +256,27 @@ int main(int argc,char** argv){
               !recoveringDiagnostic.has("nodes"));
         game->rebuildActor(sim,42);
         CHECK(rt.reconcile()&&rt.ready());
+        CHECK(sim.world().countExisting<BuildingLiftCabin>()==1&&sim.world().has<BuildingLiftCabin>(cabinEntity));
+        CHECK(rt.authoredActorRiding(1,game->actor)&&game->checkpoint(sim)==inTransit);
         CHECK(rt.authoredTripCount(1)==0); // transient requests are intentionally discarded
         CHECK(game->navigation.built()&&!game->navigation.dirty());
         for(int i=0;i<7;++i)sim.step();
         CHECK(rt.ready()&&game->checkpoint(sim)==expected);
+        if(argc==5){
+            // A development build can share AVS5 yet lack the cabin schema.
+            // The archive reader must roll back before the next valid load.
+            std::ifstream previous(argv[4],std::ios::binary);
+            CHECK(previous);
+            const std::string bytes{std::istreambuf_iterator<char>(previous),std::istreambuf_iterator<char>()};
+            CHECK(bytes.starts_with("AVS5")&&bytes.find("building.lift.cabin")==std::string::npos);
+            CHECK(bytes.find("building.lift.passenger")!=std::string::npos);
+            const auto before=sim.serialize();
+            std::string error;
+            CHECK(!sim.deserialize(bytes,&error)&&error.find("schema count differs")!=std::string::npos);
+            CHECK(sim.serialize()==before&&sim.world().has<BuildingLiftCabin>(cabinEntity));
+            CHECK(game->checkpoint(sim)==expected);
+            std::cout<<"PASS incomplete AVS5 schema rejected with transactional rollback\n";
+        }
         CHECK(sim.deserialize(vacant));game->rebuildActor(sim,43);
         CHECK(rt.reconcile()&&rt.ready());
         CHECK(!sim.world().has<BuildingLiftPassenger>(game->actor)||
@@ -300,6 +350,7 @@ int main(int argc,char** argv){
         sim.world().get<Transform>(game->actor).pos={-50_fx,0_fx,-50_fx};
         game->rebuildActor(sim,44);
         CHECK(rt.unload(1)&&game->namespaces.activeCount()==0&&!game->navigation.built());
+        CHECK(!sim.world().alive(cabinEntity)&&!sim.world().countExisting<BuildingLiftCabin>());
         CHECK(rt.shutdown());CHECK(diagnostics(1).isNull());game->spatial.remove(44);
         CHECK(game->spatial.colliders().empty());
         std::cout<<"PASS authored world occupied save, restore, deterministic resume, unload\n";return 0;

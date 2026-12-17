@@ -70,10 +70,11 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Test code only. The TSan run on Linux clang shows the error before the fix; the ASan run on Linux x64 clang after the fix passes and is clean. TSan on this branch, Windows and macOS were not run. See the handoff.",
+      "status": "pass",
+      "note": "Windows MSVC and Linux x64 GCC at cce5bab9e3. Only the listed targets are claimed. Four other Windows tests failed. These two new runs used regular builds.",
       "evidence": [
-        "docs/agent-handoffs/livepatch-test-dangling-schema-initial.md"
+        "docs/agent-handoffs/livepatch-test-dangling-schema-initial.md",
+        "docs/evidence/host-builds-619.json"
       ]
     },
     "dependencies": {
@@ -94,10 +95,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "TSan before the fix: livepatch_object fails with heap-use-after-free at object_patch.cpp:295. ASan on this branch in fork CI on Linux x64 clang: passes, no ASan report; see the handoff. No test report file is recorded.",
+      "status": "pass",
+      "note": "livepatch_object passed on both hosts. The initial handoff records the TSan failure before the correction and the clean ASan result after it.",
       "evidence": [
-        "docs/agent-handoffs/livepatch-test-dangling-schema-initial.md"
+        "docs/agent-handoffs/livepatch-test-dangling-schema-initial.md",
+        "docs/evidence/host-builds-619.json"
       ]
     },
     "handoff": {
@@ -126,5 +128,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/host-builds-619.json"
+  ]
 }

@@ -1,0 +1,20 @@
+PASS demo 0 caverns.navigation.capture ActorPosition=0 ticks=2 (restore)
+PASS demo 0 caverns.navigation.repath ActorPosition=1 ticks=2 (restore)
+PASS demo 0 caverns.navigation.intent ActorPosition=1 ticks=2 (restore)
+PASS demo 2 caverns.navigation.capture ActorPosition=0 ticks=2 (restore)
+PASS demo 2 caverns.navigation.repath ActorPosition=1 ticks=2 (restore)
+PASS demo 2 caverns.navigation.intent ActorPosition=1 ticks=2 (restore)
+PASS demo-access
+PASS native installer, custom component and resource, two readers, rollback
+PASS position-access
+PASS planetary cave region set, edit isolation, save and rollback
+PASS planet-authority
+PASS ancestor cbae2f8399
+PASS ancestor 30d4cdd6bd
+KiB 13156
+PASS ecs_only_engine: 227 known debt hit(s) in 92 files, none new
+compute_twin_catalog: OK, 243 algorithms (62 bit-exact, 59 tolerance/conservative, 122 exempt), 40 support headers
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}

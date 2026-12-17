@@ -192,13 +192,12 @@ TEST(env_fog_ellipse_start_reveal_and_no_memory) {
 
 // ---- gameplay data written by a native module (ECS-only E4.2: what the gameplay hooks did) and the scene hook
 namespace {
-class HookProbe final : public game::NativeModule {
-public:
-    HookProbe() { tickAccess_ = game::nativeOpsAccess(game::NativeOps::None); }   // tick reads events only
-    void setup(game::GameCore& m, Simulation& sim, game::NativeState& s, const Json& cfg) const override {
+struct HookProbe {
+    using Body = game::NativeModule::Body;
+    static aiverse::SystemAccess tickAccess() { return game::nativeOpsAccess(game::NativeOps::None); }   // tick reads events only
+    static void setup(game::GameCore& m, Simulation& sim, game::NativeState& s, const Json& cfg) {
         s.values["on"] = cfg.getInt("on", 0);
         s.values["entities"] = int64_t(m.mapData()["entities"].size());   // the setup map is readable
-        const_cast<HookProbe*>(this)->scene_ = cfg.getInt("on", 0) != 0;
         if (!cfg.getInt("on", 0)) return;
         World& w = sim.world();
         std::vector<std::pair<Entity, uint8_t>> units, structures;
@@ -213,21 +212,19 @@ public:
             if (owner == 0) w.add<game::SendGate>(e, game::SendGate{1, 0});          // neutral buildings take nobody
         w.add<game::DefeatGuard>(w.resourceConst<SideRoster>()->bySlot[1]);
     }
-    uint32_t hooks() const override { return scene_ ? game::kHookScene : 0u; }
-    void tick(game::GameCore&, Simulation& sim, game::NativeState& s) const override {
+    static void tick(game::GameCore&, Simulation& sim, game::NativeState& s) {
         for (const auto& ev : sim.events()) {
             if (ev.type == game::kEvDied) ++s.values["died"];
             else if (ev.type == game::kEvRemoved) ++s.values["entered"];
             else if (ev.type == game::kEvAssault) { s.values["lostA"] += 1; s.values["lostD"] += ev.value; }
         }
     }
-    void sceneBodies(game::GameCore& m, Simulation&, const game::NativeState&, std::vector<Body>& out) const override {
+    static void sceneBodies(game::GameCore& m, Simulation&, const game::NativeState& state, std::vector<Body>& out) {
+        if (!state.values.at("on")) return;
         out.push_back({uint16_t(m.rules().findType("marker")), Vec3{Real::fromInt(3), Real{}, Real::fromInt(3)}, Vec3{Real::fromInt(1), Real{}, Real{}}, true});
     }
-private:
-    bool scene_ = false;
 };
-std::unique_ptr<game::NativeModule> hookProbe() { return std::make_unique<HookProbe>(); }
+std::unique_ptr<game::NativeModule> hookProbe() { return game::NativeModule::bind<HookProbe>(); }
 std::unique_ptr<Simulation> hookSim(bool on) {
     Json rules = Json::parse(kEnvRules);
     rules.set("nativeModules", Json::parse(R"([{"id":"hooks","config":{"on":)" + std::string(on ? "1" : "0") + "}}]"));
@@ -289,6 +286,6 @@ TEST(native_gameplay_data_replaces_hooks) {
     CHECK(again->checksum() == on->checksum());
     // a twin that still defines a retired hook is refused with what to write instead
     std::string why;
-    CHECK(!makeLuaTwin(std::make_shared<HookProbe>(), "hooks", "function unit_speed(s, e, add, mul) return add, mul end", &why) &&
+    CHECK(!makeLuaTwin(hookProbe(), "hooks", "function unit_speed(s, e, add, mul) return add, mul end", &why) &&
           why.find("SpeedModifier") != std::string::npos);
 }

@@ -184,7 +184,7 @@ inline size_t prepareCaveSteering(
 inline void installCaveSteeringSystem(
     Simulation& sim,CavePublishedNavSource published,
     CaveWorldPositionSource position,uint32_t maxEntities=65536,
-    std::optional<size_t> beforeSystem=std::nullopt) {
+    std::optional<size_t> beforeSystem=std::nullopt, SystemAccess providerAccess={}) {
     if(!published||!position||!maxEntities||maxEntities>65536)
         throw std::invalid_argument("Caverns steering install");
     sim.registerPersistentComponent<CaveSteeringRequest>(
@@ -196,8 +196,11 @@ inline void installCaveSteeringSystem(
             uint64_t(state.tick())*maxEntities);
         else clearCaveSteering(state.world());
     };
-    if(beforeSystem)sim.insertSystem(*beforeSystem,"caverns.navigation.intent",std::move(tick));
-    else sim.addSystem("caverns.navigation.intent",std::move(tick));
+    auto intentAccess = SystemAccess::named("caverns.navigation.intent")
+        .read<CaveRouteIntent, CaveRouteScope>().write<CaveRouteFollower, CaveSteeringRequest>()
+        .include(providerAccess);
+    if (beforeSystem) sim.insertSystem(*beforeSystem, std::move(intentAccess), std::move(tick));
+    else sim.addSystem(std::move(intentAccess), std::move(tick));
 }
 inline void installCaveSteeringSystem(
     Simulation& sim,CavePublishedNavSource published,
@@ -206,10 +209,12 @@ inline void installCaveSteeringSystem(
         adaptCavePositionSource(std::move(position)),maxEntities);
 }
 inline void installScopedCaveSteeringSystem(Simulation& sim,CaveScopedNavSource source,
-    CaveWorldPositionSource position,uint32_t maxEntities,size_t beforeSystem){
+    CaveWorldPositionSource position,uint32_t maxEntities,size_t beforeSystem, SystemAccess providerAccess={}){
     if(!source||!position||!maxEntities||maxEntities>65536)throw std::invalid_argument("Caverns scoped steering install");
     sim.registerPersistentComponent<CaveSteeringRequest>("caverns.steering.request",1);
-    sim.insertSystem(beforeSystem,"caverns.navigation.intent",[source,position,maxEntities](Simulation& state){
+    sim.insertSystem(beforeSystem, SystemAccess::named("caverns.navigation.intent")
+        .read<CaveRouteIntent, CaveRouteScope>().write<CaveRouteFollower, CaveSteeringRequest>()
+        .include(providerAccess),[source,position,maxEntities](Simulation& state){
         (void)prepareScopedCaveSteering(state.world(),source,position,maxEntities,uint64_t(state.tick())*maxEntities);
     });
 }
@@ -240,8 +245,9 @@ inline void installCaveMotorNavigationBefore(
     hooks.position=position;
     const auto source=hooks.publishedSource;
     const auto scoped=hooks.scopedSource;
+    const auto providerAccess=hooks.providerAccess;
     installCaveRepathSimulation(sim,std::move(hooks),*index);
-    if(scoped)installScopedCaveSteeringSystem(sim,scoped,std::move(position),maxEntities,*index+1);
-    else installCaveSteeringSystem(sim,source,std::move(position),maxEntities,*index+1);
+    if(scoped)installScopedCaveSteeringSystem(sim,scoped,std::move(position),maxEntities,*index+1,providerAccess);
+    else installCaveSteeringSystem(sim,source,std::move(position),maxEntities,*index+1,providerAccess);
 }
 } // namespace aiverse::nav

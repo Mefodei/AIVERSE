@@ -39,8 +39,8 @@ struct SideFrustum {
     bool visibleAABB(render::float3 mn,render::float3 mx) const {
         const std::array<float,3> lo{mn.x,mn.y,mn.z},hi{mx.x,mx.y,mx.z};
         for(const auto& plane:planes) {
-            if(spatial::planeRejectsAabb<spatial::PlaneBoundary::Exact>(
-                   std::array<float,4>{plane.x,plane.y,plane.z,plane.w},lo,hi))
+            const std::array<float,4> p{plane.x,plane.y,plane.z,plane.w};
+            if(spatial::viewPlaneRejects(p,spatial::planeSupportPoint(p,lo,hi),0.f))
                 return false;
         }
         return true;
@@ -49,8 +49,8 @@ struct SideFrustum {
         if(!std::isfinite(radius)||radius<0.f)return false;
         for(std::size_t i=0;i<planes.size();++i) {
             const auto& plane=planes[i];
-            if(spatial::planeRejectsSphere(
-                   {plane.x,plane.y,plane.z,plane.w},{c.x,c.y,c.z},radius,normalLengths[i]))
+            if(spatial::viewPlaneRejects({plane.x,plane.y,plane.z,plane.w},
+                                         {c.x,c.y,c.z},-radius*normalLengths[i]))
                 return false;
         }
         return true;

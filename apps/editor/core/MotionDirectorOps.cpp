@@ -244,7 +244,7 @@ void loadExternalProviders() {
         try {
             if (fs::file_size(f) > 65536) throw std::runtime_error("manifest is larger than 64 KB");
             if (!md::parseExternalProviderManifest(Json::parseFile(f.string()), manifest, error)) throw std::runtime_error(error);
-            if (!registry.add(std::make_shared<md::ExternalMotionProvider>(manifest, runExternalProvider)))
+            if (!md::registerExternalMotionProvider(registry, manifest, runExternalProvider))
                 throw std::runtime_error("provider id '" + manifest.info.id + "' is already registered");
             externalIds.insert(manifest.info.id);
         } catch (const std::exception& e) {

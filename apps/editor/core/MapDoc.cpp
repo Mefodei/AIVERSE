@@ -715,19 +715,16 @@ void MapDoc::removeEntity(int i) {
     if (i < 0 || i >= int(data.entities.size())) return;
     beginEdit();
     data.entities.erase(data.entities.begin() + i);
-    std::vector<std::pair<int, int>> roads;
-    for (auto [a, b] : data.roads) if (a != i && b != i) roads.emplace_back(a > i ? a - 1 : a, b > i ? b - 1 : b);
-    data.roads = std::move(roads);
+    data.removeRoadEndpoint(i);
 }
 
 bool MapDoc::toggleRoad(int a, int b) {
     if (a == b || a < 0 || b < 0 || a >= int(data.entities.size()) || b >= int(data.entities.size())) return false;
     beginEdit();
     auto key = std::make_pair(std::min(a, b), std::max(a, b));
-    auto end = std::remove_if(data.roads.begin(), data.roads.end(), [&](const auto& road) {
+    if (data.roads.eraseIf([&](const auto& road) {
         return road == key || (road.first == key.second && road.second == key.first);
-    });
-    if (end != data.roads.end()) { data.roads.erase(end, data.roads.end()); return false; }
+    })) return false;
     data.roads.push_back(key);
     for (int i : {a, b}) if (data.entities[size_t(i)].id.empty()) data.entities[size_t(i)].id = uniqueId(data.entities[size_t(i)].type);
     return true;
@@ -736,7 +733,7 @@ bool MapDoc::toggleRoad(int a, int b) {
 void MapDoc::removeRoad(size_t i) {
     if (i >= data.roads.size()) return;
     beginEdit();
-    data.roads.erase(data.roads.begin() + long(i));
+    data.roads.eraseAt(i);
 }
 
 void MapDoc::resize(int w, int h) {
@@ -855,8 +852,13 @@ void MapDoc::mirror(bool point) {
     std::vector<DocEntity> left;
     std::vector<int> map(d.entities.size(), -1);
     for (size_t i = 0; i < d.entities.size(); ++i) if (d.entities[i].x < W * 0.5f) { map[i] = int(left.size()); left.push_back(d.entities[i]); }
-    std::vector<std::pair<int, int>> roads;
-    for (auto [a, b] : d.roads) if (map[size_t(a)] >= 0 && map[size_t(b)] >= 0) roads.push_back({map[size_t(a)], map[size_t(b)]});
+    auto& roads = d.roads;
+    roads.eraseIf([&](auto& road) {
+        auto& [a, b] = road;
+        a = map[size_t(a)];
+        b = map[size_t(b)];
+        return a < 0 || b < 0;
+    });
     const size_t n = left.size();
     std::vector<int> twin(n);
     for (size_t i = 0; i < n; ++i) {
@@ -871,7 +873,6 @@ void MapDoc::mirror(bool point) {
     size_t nr = roads.size();
     for (size_t i = 0; i < nr; ++i) roads.push_back({twin[size_t(roads[i].first)], twin[size_t(roads[i].second)]});
     d.entities = std::move(left);
-    d.roads = std::move(roads);
     if (d.players.size() >= 2 && d.players[0].hasStart) {
         d.players[1].hasStart = true;
         d.players[1].startX = float(W) - d.players[0].startX;
@@ -1014,7 +1015,7 @@ std::vector<Issue> MapDoc::validate(const game::Rules& rules, const Json& rulesJ
             sim.setup(rulesJson, toJson());
             for (int k = 0; k < 3; ++k) sim.step();
             if (d.planet()) {   // starts reachable: every pair of player key/first structures on one body by ground
-                auto* m = dynamic_cast<game::GameCore*>(&sim.module());
+                auto* m = sim.module().getIf<game::GameCore>();
                 auto& gs = m->state(sim);
                 std::vector<std::pair<int, Vec3>> homes;   // player, position
                 sim.world().each<game::Unit, Owner, Transform>([&](Entity, game::Unit& u, Owner& o, Transform& tr) {

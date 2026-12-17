@@ -1,0 +1,47 @@
+compute_twin_catalog: OK, 249 algorithms (62 bit-exact, 59 tolerance/conservative, 128 exempt), 40 support headers
+Extended pack: 276 programs, 251 modules, 3063903 bytes
+static/shaders.wgslpack d6562c7a7c54434a211d9495b871b94f509801a8bde2d34c7455852219224e43
+fix-shaders.wgslpack 523781d314dea2bf786e1d63a4aa1ad678c52c73290cfc4ff518ab45d8bae029
+final/compute-gpu-web.wasm d5a8901dcacab16b9a0e80f8146484f96855b540bc4f6f967946e36afab7bf22
+Preserved all 270 mappings and added six translated compute keys
+COMPUTE GPU twins PASS
+COMPUTE GPU SDF bake PASS (tolerance 2e-6 x extent; worst 0.148649 of it)
+audio note render: worst max err 0.000271, worst PSNR 108.6 dB (bound 2e-3, 70 dB)
+SHATTER GPU destruction twins parity PASS (area damage, load paths, debris tick with rotation, contacts and toppling, runtime split: bit-exact)
+FLIP 12 steps, 288 particles, bit-exact, max error 0
+APIC 12 steps, 288 particles, bit-exact, max error 0
+FLIP 4 steps, 288 particles, float, max error 3.79945e-07
+APIC 4 steps, 288 particles, float, max error 5.66253e-07
+[gfx] WebGPU: WGSL pack 104 programs, 172 compute, 251 modules
+misses this run: 0, new pairs written: 0
+    [gfx] WebGPU: WGSL pack 104 programs, 172 compute, 251 modules
+TWINS device: WebGPU apple metal-3
+TWIN noise PASS 694 ms
+TWIN grid-fields PASS 1102 ms
+TWIN bc PASS 661 ms
+TWIN gen PASS 266 ms
+TWIN bake-sdf PASS 1777 ms
+TWIN bake-sdf   COMPUTE GPU SDF bake PASS (tolerance 2e-6 x extent; worst 0.148649 of it)
+TWIN vision PASS 81 ms
+TWIN caves PASS 6955 ms
+TWIN modeling-sdf PASS 4784 ms
+TWIN modeling-bake PASS 689 ms
+TWIN terrain-brush PASS 321 ms
+TWIN modeling-image PASS 100 ms
+TWIN fx-evolution PASS 477 ms
+TWIN video-color PASS 1083 ms
+TWIN speech PASS 328 ms
+TWIN audio-notes PASS 2417 ms
+TWIN neural PASS 364 ms
+TWIN destruction PASS 935 ms
+TWIN destruction   SHATTER GPU destruction twins parity PASS (area damage, load paths, debris tick with rotation, contacts and toppling, runtime split: bit-exact)
+TWIN voice-denoise PASS 129 ms
+TWIN liqua PASS 4249 ms
+TWIN liqua   FLIP 12 steps, 288 particles, bit-exact, max error 0
+TWIN liqua   APIC 12 steps, 288 particles, bit-exact, max error 0
+TWIN liqua   FLIP 4 steps, 288 particles, float, max error 4.74656e-07
+TWIN liqua   APIC 4 steps, 288 particles, float, max error 6.50114e-07
+TWIN gi PASS 52 ms
+TWIN orca PASS 45 ms
+TWINS 21/21 passed, 0 skipped
+No publication, mobile device run or new game link. This is the new compute test page with the extended project pack.

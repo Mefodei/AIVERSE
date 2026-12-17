@@ -14,12 +14,12 @@ void io(Archive& a,Funds& v){a(v.value);}
 }
 using namespace custom;
 static void check(bool ok,const std::string& why){if(!ok)throw std::runtime_error(why);}
-struct Host final:GameModule {
+struct Host final {
     bool native=true,reverse=false,migrate=false;uint32_t version=1;Entity entity;
     Host(bool enabled=true,bool reversed=false,uint32_t v=1,bool m=false):
         native(enabled),reverse(reversed),migrate(m),version(v){}
-    std::string name()const override{return "native-persistence";}
-    void setup(Simulation& s,const Json&,const Json&)override{
+    std::string name()const{return "native-persistence";}
+    void setup(Simulation& s,const Json&,const Json&){
         if(native){
             if(reverse){
                 s.registerPersistentResource<Funds>("project.funds",1);
@@ -36,10 +36,10 @@ struct Host final:GameModule {
         entity=s.world().create();
         if(native){s.world().add<Ammo>(entity,Ammo{30,90});s.world().setResource<Funds>(Funds{100});}
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation&,Hasher&){}
+    int result(Simulation&){return 0;}
+    bool serializeState(Simulation&,Archive& a){return a.ok();}
 };
 static std::unique_ptr<Simulation> make(bool native=true,bool reverse=false,
                                          uint32_t v=1,bool migrate=false){
@@ -54,12 +54,23 @@ int main(){
     const std::string legacyBytes=legacy->serialize();
     check(uint8_t(legacyBytes[4])==(aiverse::kDeterministicSimulation?9:15),"legacy format changed");
     check(uint8_t(s->serialize()[4])==(aiverse::kDeterministicSimulation?10:15),"native save not version 10");
-    Entity e=static_cast<Host&>(s->module()).entity;
+    Entity e=s->module().as<Host>().entity;
     s->world().get<Ammo>(e).current=7;
     s->world().resource<Funds>()->value=555;
     std::string save=s->serialize();const uint64_t digest=s->checksum();
     std::string error;
     auto loaded=make(true,true);
+    check(save.substr(0,4)=="AVS5","unexpected save generation");
+    const auto beforeOldSave=loaded->serialize();
+    for (int layout : {9, 10, 15, 17}) {
+        auto old=save;
+        old.replace(0,4,"RTSV");
+        old[4]=char(layout);
+        error.clear();
+        check(!loaded->deserialize(old,&error) && error.find("4.x")!=std::string::npos,"missing upgrade guidance");
+        check(loaded->serialize()==beforeOldSave,"old save changed live state");
+    }
+    error.clear();
     check(loaded->deserialize(save,&error),"native load: "+error);
     check(loaded->checksum()==digest,"native checksum mismatch");
     check(loaded->world().get<Ammo>(e).current==7,"component value lost");
@@ -86,7 +97,7 @@ int main(){
     // Two independent simulated peers: identical inputs/ticks must produce the
     // same hashes, and rollback restores parity after an intentional desync.
     auto peerA=make(true,false,2),peerB=make(true,true,2);
-    Entity p=static_cast<Host&>(peerA->module()).entity;
+    Entity p=peerA->module().as<Host>().entity;
     for(int n=0;n<8;++n) {
         peerA->world().get<Ammo>(p).current-=1;
         peerB->world().get<Ammo>(p).current-=1;

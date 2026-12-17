@@ -4,7 +4,7 @@
 // for floating pontoons), TerraWeave terrain probes, and RoadNetwork drawbridges.
 // Pure engine-layer ECS adapter (no GPU, Studio, or game module dependencies).
 #include "engine/roads/RoadNet.h"
-#include "engine/systems/BridgeGenerator.h"
+#include "engine/toolkit/BridgeGenerator.h"
 #include "engine/world/nereid/NereidBuoyancySystems.h"
 #include "engine/world/nereid/NereidFlowObstacles.h"
 #include "engine/world/nereid/NereidWaterSystems.h"

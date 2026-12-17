@@ -86,6 +86,7 @@ public:
     std::string errorText() const;
     bool canControl() const;
     bool canDebug() const;
+    bool uiReadsScreen() const; // keep linear UI compositing readable after a temporary capture
 #if !defined(NDEBUG) || defined(AIVERSE_MARKUP_RELEASE)
     // Debug-only redraw through the existing serialized-state checked presentation path.
     bool canRefreshMarkupPresentation();

@@ -16,3 +16,11 @@ export function menuShortcut(key: string, shift = false, platform = globalThis.n
     ? (shift ? '⇧⌘' : '⌘') + key
     : (shift ? 'Ctrl+Shift+' : 'Ctrl+') + key;
 }
+
+/** Interface text written with Mac key symbols ("Pause (⇧⌘P)"); elsewhere the same keys by name ("Pause (Ctrl+Shift+P)"). */
+export function keyLabels(text: string, platform = globalThis.navigator?.platform ?? ''): string {
+  if (/Mac|iPhone|iPad|iPod/i.test(platform)) return text;
+  return text.replace(/([⌘⌥⇧]+)(-?)/g, (_, keys: string, dash: string) =>
+    [['⌘', 'Ctrl'], ['⌥', 'Alt'], ['⇧', 'Shift']].filter(([symbol]) => keys.includes(symbol)).map(([, name]) => name).join('+') + (dash || '+'))
+    .replaceAll('↩', 'Enter');
+}

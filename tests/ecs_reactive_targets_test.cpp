@@ -1,6 +1,7 @@
 // Shared ECS reactive targets: hit zones (knock down / spin / wobble), ring scoring, reset after
 // the delay, station pickup / put back / auto-return, no fire outside the zone or without the
 // tool, dry fire, reload, cadence, host obstruction and a deterministic replay.
+#include "tests/RuntimeAccess.h"
 #include "engine/mechanics/EcsReactiveTargets.h"
 #include <cstdio>
 #include <functional>
@@ -16,10 +17,10 @@ static int failures = 0;
 
 struct RangeIds { Entity shooter = kNullEntity, target = kNullEntity, second = kNullEntity; };
 
-class RangeHost final : public GameModule {
+class RangeHost final {
 public:
-    std::string name() const override { return "reactive-range-test"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "reactive-range-test"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         auto& w = sim.world();
         lg::addReactiveRangeSystems(sim, "range");
         RangeIds ids;
@@ -45,8 +46,8 @@ public:
         w.add<lg::WeaponParametersComponent>(ids.shooter, params);
         w.setResource<RangeIds>(ids);
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation& sim, Hasher& h) override {
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation& sim, Hasher& h) {
         const World& w = sim.world();
         w.eachExistingConst<lg::ReactiveTargetComponent>([&](Entity e, const lg::ReactiveTargetComponent& t) {
             h.u64(e.packed()); h.fx(t.pitch); h.fx(t.yaw); h.u32(uint32_t(t.phase)); h.u32(t.hits);
@@ -54,13 +55,13 @@ public:
         const auto* s = w.resourceConst<lg::ReactiveRangeSession>();
         h.u32(s->shots); h.u32(s->hits); h.i32(s->score);
     }
-    int result(Simulation&) override { return 0; }
+    int result(Simulation&) { return 0; }
 };
 
 struct Rig {
     Simulation sim{SimConfig{11, 60, 0, false}, std::make_unique<RangeHost>()};
     RangeIds ids;
-    Rig() { sim.setup(Json::object(), Json::object()); ids = *sim.world().resource<RangeIds>(); }
+    Rig() { sim.setup(Json::object(), Json::object()); aiverse::runtime_test::traceAccess(sim); ids = *sim.world().resource<RangeIds>(); }
     lg::RangeStationInputComponent& input() { return *sim.world().tryGet<lg::RangeStationInputComponent>(ids.shooter); }
     lg::ReactiveTargetComponent& plate(Entity e) { return *sim.world().tryGet<lg::ReactiveTargetComponent>(e); }
     lg::ReactiveRangeSession& session() { return *sim.world().resource<lg::ReactiveRangeSession>(); }
@@ -71,7 +72,9 @@ struct Rig {
         auto& in = input();
         in.origin = {x, y, 0_fx}; in.delta = {0_fx, 0_fx, 40_fx}; in.maximumFraction = maxFraction;
     }
-    void step(int n = 1) { for (int i = 0; i < n; ++i) sim.step(); }
+    void step(int n = 1) { for (int i = 0; i < n; ++i) sim.step();
+        aiverse::runtime_test::checkAccess(sim, {"range.gate", "range.candidates", "range.hitscan", "range.targets"});
+    }
     void stand(Real x, Real z) { input().holder = {x, 0_fx, z}; }
     const lg::ReactiveShotEvent* fire(Real x, Real y, Real maxFraction = 1_fx) {
         aim(x, y, maxFraction); input().trigger = true; step();

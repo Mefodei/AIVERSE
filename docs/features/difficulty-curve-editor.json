@@ -54,7 +54,7 @@
   "checks": {
     "implementation": {
       "status": "pass",
-      "note": "Interactive curve and interval editor over the existing measured preset fitter.",
+      "note": "Interactive curve and interval editor over the existing measured preset fitter. The trial preview reads the opponent wave through the shared mapWave accessor. The mirrored MCP fixture passed on macOS with asymmetric timings, counts and unmodified control trials.",
       "evidence": [
         "apps/studio-web/src/panels/DifficultyPanel.tsx"
       ]
@@ -152,7 +152,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac focused checks of the current balance and PULSE changes. Historical release checks remain in their original handoffs. Rechecked on the local squash candidate. CMake targets rebuilt from the combined tree. Workspace probes reused the arm64 source branch executable.",
+      "note": "The integrated Mac run exercised Workspace in normal and full mode, native Meta snapshots for 400 synthetic players, 1024 levels, PULSE, Studio and 18 focused CTest cases. Workspace and nine CTest binaries used a matching native Debug cache. Four cloth tests used focused Release builds and three Metal tests linked fresh Release objects with cache libraries.",
       "evidence": [
         "docs/agent-handoffs/detail-curve-mac.md",
         "docs/handoff/studio-html5/difficulty-pulse-5.md",
@@ -167,7 +167,10 @@
         "docs/evidence/tuning-compute-merged-mac.log.txt",
         "docs/agent-handoffs/tuning-compute-merged-mac.md",
         "docs/evidence/roadmap-acceptance-mac.json",
-        "docs/evidence/tuning-main-mac.json"
+        "docs/evidence/tuning-main-mac.json",
+        "docs/evidence/tuning-main-mac-645.json",
+        "docs/evidence/tuning-pulse-mac-645.json",
+        "docs/evidence/tuning-ctest-mac-645.json"
       ]
     },
     "handoff": {
@@ -211,6 +214,8 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/tuning-main-mac.json"
+    "docs/evidence/tuning-main-mac-645.json",
+    "docs/evidence/tuning-pulse-mac-645.json",
+    "docs/evidence/tuning-ctest-mac-645.json"
   ]
 }

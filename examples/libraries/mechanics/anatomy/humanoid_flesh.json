@@ -1,0 +1,222 @@
+{
+  "id": 1002,
+  "version": 1,
+  "maxActiveFragments": 32,
+  "maxGibsPerSever": 6,
+  "rules": {
+    "crawlSlotId": 1,
+    "crawlThresholdMilli": 500,
+    "knockdownSlotId": 1,
+    "knockdownDropMilli": 300,
+    "disarmSlotIds": [2, 3],
+    "disarmThresholdMilli": 400,
+    "staggerTraumaThresholdMilli": 400
+  },
+  "zones": [
+    {
+      "id": 1, "parentId": 0, "name": "pelvis", "visualBoneId": 1, "stumpCapId": 201, "massMilli": 14000,
+      "vital": false, "severable": false, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 950, "fractureBoneRatioMilli": 350, "gibOverkillMultiplierMilli": 450,
+      "localBoneAxisMilli": [0, 1000, 0],
+      "shape": {"kind": "box", "aMilli": [0, 970, 0], "halfMilli": [170, 110, 120]},
+      "layers": [
+        {"id": 1, "kind": "skin", "maxIntegrity": 260, "surfaceCueTag": 2, "damageMultMilli": {"slash": 1400, "blunt": 250, "acid": 1600}, "passThroughMilli": {"blunt": 800, "ballistic": 650}},
+        {"id": 2, "kind": "flesh", "maxIntegrity": 520, "surfaceCueTag": 3, "damageMultMilli": {"slash": 1300, "blunt": 450, "thermal": 1350}, "passThroughMilli": {"blunt": 750, "ballistic": 500}},
+        {"id": 3, "kind": "bone", "maxIntegrity": 700, "surfaceCueTag": 4, "damageMultMilli": {"blunt": 1600, "slash": 1100, "explosive": 1500}}
+      ],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 2, "parentId": 1, "name": "spine_01", "visualBoneId": 2, "stumpCapId": 202, "massMilli": 12000,
+      "vital": true, "severable": false, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 1050, "fractureBoneRatioMilli": 350, "gibOverkillMultiplierMilli": 450,
+      "localBoneAxisMilli": [0, 1000, 0],
+      "shape": {"kind": "box", "aMilli": [0, 1160, 0], "halfMilli": [165, 110, 115]},
+      "layers": [
+        {"id": 1, "kind": "skin", "maxIntegrity": 220, "surfaceCueTag": 2, "damageMultMilli": {"slash": 1400, "blunt": 250, "acid": 1600}, "passThroughMilli": {"blunt": 800, "ballistic": 650}},
+        {"id": 2, "kind": "flesh", "maxIntegrity": 480, "surfaceCueTag": 3, "damageMultMilli": {"slash": 1350, "blunt": 450, "ballistic": 1200}, "passThroughMilli": {"blunt": 750, "ballistic": 550}},
+        {"id": 3, "kind": "bone", "maxIntegrity": 560, "surfaceCueTag": 4, "damageMultMilli": {"blunt": 1600, "explosive": 1500, "ballistic": 1150}}
+      ],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 3, "parentId": 2, "name": "spine_03", "visualBoneId": 3, "stumpCapId": 203, "massMilli": 16000,
+      "vital": true, "severable": false, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 1200, "fractureBoneRatioMilli": 350, "gibOverkillMultiplierMilli": 450,
+      "localBoneAxisMilli": [0, 1000, 0],
+      "shape": {"kind": "box", "aMilli": [0, 1360, 0], "halfMilli": [190, 125, 125]},
+      "layers": [
+        {"id": 1, "kind": "armor", "maxIntegrity": 400, "surfaceCueTag": 1, "damageMultMilli": {"slash": 300, "blunt": 700, "ballistic": 950, "acid": 1400}, "passThroughMilli": {"blunt": 300, "ballistic": 200}},
+        {"id": 2, "kind": "skin", "maxIntegrity": 260, "surfaceCueTag": 2, "damageMultMilli": {"slash": 1400, "blunt": 250, "acid": 1600}, "passThroughMilli": {"blunt": 800, "ballistic": 650}},
+        {"id": 3, "kind": "flesh", "maxIntegrity": 550, "surfaceCueTag": 3, "damageMultMilli": {"slash": 1350, "blunt": 450, "ballistic": 1200}, "passThroughMilli": {"blunt": 750, "ballistic": 550}},
+        {"id": 4, "kind": "bone", "maxIntegrity": 680, "surfaceCueTag": 4, "damageMultMilli": {"blunt": 1600, "explosive": 1500, "ballistic": 1150}}
+      ],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 4, "parentId": 3, "name": "head", "visualBoneId": 4, "stumpCapId": 204, "massMilli": 4800,
+      "vital": true, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 2400, "fractureBoneRatioMilli": 400, "severIntegrityThresholdMilli": 100,
+      "gibOverkillMultiplierMilli": 1200,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 450, "severAngleBonusMilli": 600,
+      "shape": {"kind": "sphere", "aMilli": [0, 1650, 0], "radiusMilli": 145},
+      "layers": [
+        {"id": 1, "kind": "skin", "maxIntegrity": 120, "surfaceCueTag": 2, "damageMultMilli": {"slash": 1400, "blunt": 250, "thermal": 1500, "acid": 1600}, "passThroughMilli": {"blunt": 850, "ballistic": 750}},
+        {"id": 2, "kind": "flesh", "maxIntegrity": 180, "surfaceCueTag": 3, "damageMultMilli": {"slash": 1350, "blunt": 450, "ballistic": 1300}, "passThroughMilli": {"blunt": 800, "ballistic": 650}},
+        {"id": 3, "kind": "bone", "maxIntegrity": 280, "surfaceCueTag": 4, "damageMultMilli": {"blunt": 1650, "ballistic": 1300, "explosive": 1600, "slash": 1200}}
+      ],
+      "capabilities": [{"slotId": 4, "intactMilli": 1000, "fracturedMilli": 350, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 5, "parentId": 3, "name": "upperarm_l", "visualBoneId": 5, "stumpCapId": 205, "massMilli": 2400,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 650, "fractureBoneRatioMilli": 400, "severIntegrityThresholdMilli": 80,
+      "gibOverkillMultiplierMilli": 1800,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 450, "severAngleBonusMilli": 600,
+      "shape": {"kind": "capsule", "aMilli": [250, 1430, 0], "bMilli": [260, 1130, 0], "radiusMilli": 80},
+      "layers": [
+        {"id": 1, "kind": "skin", "maxIntegrity": 140, "surfaceCueTag": 2, "damageMultMilli": {"slash": 1450, "blunt": 250, "acid": 1600}, "passThroughMilli": {"blunt": 800, "ballistic": 700}},
+        {"id": 2, "kind": "flesh", "maxIntegrity": 240, "surfaceCueTag": 3, "damageMultMilli": {"slash": 1400, "blunt": 450, "ballistic": 1250}, "passThroughMilli": {"blunt": 750, "ballistic": 550}},
+        {"id": 3, "kind": "bone", "maxIntegrity": 300, "surfaceCueTag": 4, "damageMultMilli": {"blunt": 1650, "slash": 1200, "ballistic": 1200}}
+      ],
+      "capabilities": [{"slotId": 2, "intactMilli": 150, "fracturedMilli": 60, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 6, "parentId": 5, "name": "lowerarm_l", "visualBoneId": 6, "stumpCapId": 206, "massMilli": 1600,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 500, "fractureBoneRatioMilli": 400, "severIntegrityThresholdMilli": 100,
+      "gibOverkillMultiplierMilli": 1600,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 450, "severAngleBonusMilli": 650,
+      "shape": {"kind": "capsule", "aMilli": [260, 1110, 0], "bMilli": [265, 870, 0], "radiusMilli": 68},
+      "layers": [
+        {"id": 1, "kind": "skin", "maxIntegrity": 100, "surfaceCueTag": 2, "damageMultMilli": {"slash": 1450, "blunt": 250, "acid": 1600}, "passThroughMilli": {"blunt": 800, "ballistic": 700}},
+        {"id": 2, "kind": "flesh", "maxIntegrity": 180, "surfaceCueTag": 3, "damageMultMilli": {"slash": 1400, "blunt": 450, "ballistic": 1250}, "passThroughMilli": {"blunt": 750, "ballistic": 550}},
+        {"id": 3, "kind": "bone", "maxIntegrity": 230, "surfaceCueTag": 4, "damageMultMilli": {"blunt": 1650, "slash": 1250, "ballistic": 1200}}
+      ],
+      "capabilities": [{"slotId": 2, "intactMilli": 200, "fracturedMilli": 80, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 7, "parentId": 6, "name": "hand_l", "visualBoneId": 7, "stumpCapId": 207, "massMilli": 600,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 400, "fractureBoneRatioMilli": 400, "severIntegrityThresholdMilli": 150,
+      "gibOverkillMultiplierMilli": 1500,
+      "localBoneAxisMilli": [0, 1000, 0],
+      "shape": {"kind": "sphere", "aMilli": [265, 790, 10], "radiusMilli": 70},
+      "layers": [
+        {"id": 1, "kind": "skin", "maxIntegrity": 75, "surfaceCueTag": 2, "damageMultMilli": {"slash": 1450, "blunt": 250, "acid": 1600}, "passThroughMilli": {"blunt": 800, "ballistic": 700}},
+        {"id": 2, "kind": "flesh", "maxIntegrity": 120, "surfaceCueTag": 3, "damageMultMilli": {"slash": 1400, "blunt": 450, "ballistic": 1250}, "passThroughMilli": {"blunt": 750, "ballistic": 550}},
+        {"id": 3, "kind": "bone", "maxIntegrity": 150, "surfaceCueTag": 4, "damageMultMilli": {"blunt": 1650, "slash": 1250, "ballistic": 1200}}
+      ],
+      "capabilities": [{"slotId": 2, "intactMilli": 650, "fracturedMilli": 100, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 8, "parentId": 3, "name": "upperarm_r", "visualBoneId": 8, "stumpCapId": 208, "massMilli": 2400,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 650, "fractureBoneRatioMilli": 400, "severIntegrityThresholdMilli": 80,
+      "gibOverkillMultiplierMilli": 1800,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 450, "severAngleBonusMilli": 600,
+      "shape": {"kind": "capsule", "aMilli": [-250, 1430, 0], "bMilli": [-260, 1130, 0], "radiusMilli": 80},
+      "layers": [
+        {"id": 1, "kind": "skin", "maxIntegrity": 140, "surfaceCueTag": 2, "damageMultMilli": {"slash": 1450, "blunt": 250, "acid": 1600}, "passThroughMilli": {"blunt": 800, "ballistic": 700}},
+        {"id": 2, "kind": "flesh", "maxIntegrity": 240, "surfaceCueTag": 3, "damageMultMilli": {"slash": 1400, "blunt": 450, "ballistic": 1250}, "passThroughMilli": {"blunt": 750, "ballistic": 550}},
+        {"id": 3, "kind": "bone", "maxIntegrity": 300, "surfaceCueTag": 4, "damageMultMilli": {"blunt": 1650, "slash": 1200, "ballistic": 1200}}
+      ],
+      "capabilities": [{"slotId": 3, "intactMilli": 150, "fracturedMilli": 60, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 9, "parentId": 8, "name": "lowerarm_r", "visualBoneId": 9, "stumpCapId": 209, "massMilli": 1600,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 500, "fractureBoneRatioMilli": 400, "severIntegrityThresholdMilli": 100,
+      "gibOverkillMultiplierMilli": 1600,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 450, "severAngleBonusMilli": 650,
+      "shape": {"kind": "capsule", "aMilli": [-260, 1110, 0], "bMilli": [-265, 870, 0], "radiusMilli": 68},
+      "layers": [
+        {"id": 1, "kind": "skin", "maxIntegrity": 100, "surfaceCueTag": 2, "damageMultMilli": {"slash": 1450, "blunt": 250, "acid": 1600}, "passThroughMilli": {"blunt": 800, "ballistic": 700}},
+        {"id": 2, "kind": "flesh", "maxIntegrity": 180, "surfaceCueTag": 3, "damageMultMilli": {"slash": 1400, "blunt": 450, "ballistic": 1250}, "passThroughMilli": {"blunt": 750, "ballistic": 550}},
+        {"id": 3, "kind": "bone", "maxIntegrity": 230, "surfaceCueTag": 4, "damageMultMilli": {"blunt": 1650, "slash": 1250, "ballistic": 1200}}
+      ],
+      "capabilities": [{"slotId": 3, "intactMilli": 200, "fracturedMilli": 80, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 10, "parentId": 9, "name": "hand_r", "visualBoneId": 10, "stumpCapId": 210, "massMilli": 600,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 400, "fractureBoneRatioMilli": 400, "severIntegrityThresholdMilli": 150,
+      "gibOverkillMultiplierMilli": 1500,
+      "localBoneAxisMilli": [0, 1000, 0],
+      "shape": {"kind": "sphere", "aMilli": [-265, 790, 10], "radiusMilli": 70},
+      "layers": [
+        {"id": 1, "kind": "skin", "maxIntegrity": 75, "surfaceCueTag": 2, "damageMultMilli": {"slash": 1450, "blunt": 250, "acid": 1600}, "passThroughMilli": {"blunt": 800, "ballistic": 700}},
+        {"id": 2, "kind": "flesh", "maxIntegrity": 120, "surfaceCueTag": 3, "damageMultMilli": {"slash": 1400, "blunt": 450, "ballistic": 1250}, "passThroughMilli": {"blunt": 750, "ballistic": 550}},
+        {"id": 3, "kind": "bone", "maxIntegrity": 150, "surfaceCueTag": 4, "damageMultMilli": {"blunt": 1650, "slash": 1250, "ballistic": 1200}}
+      ],
+      "capabilities": [{"slotId": 3, "intactMilli": 650, "fracturedMilli": 100, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 11, "parentId": 1, "name": "thigh_l", "visualBoneId": 11, "stumpCapId": 211, "massMilli": 7500,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 750, "fractureBoneRatioMilli": 400, "severIntegrityThresholdMilli": 80,
+      "gibOverkillMultiplierMilli": 1900,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 450, "severAngleBonusMilli": 600,
+      "shape": {"kind": "capsule", "aMilli": [105, 920, 0], "bMilli": [105, 520, 0], "radiusMilli": 105},
+      "layers": [
+        {"id": 1, "kind": "skin", "maxIntegrity": 160, "surfaceCueTag": 2, "damageMultMilli": {"slash": 1450, "blunt": 250, "acid": 1600}, "passThroughMilli": {"blunt": 800, "ballistic": 700}},
+        {"id": 2, "kind": "flesh", "maxIntegrity": 300, "surfaceCueTag": 3, "damageMultMilli": {"slash": 1400, "blunt": 450, "ballistic": 1250}, "passThroughMilli": {"blunt": 750, "ballistic": 550}},
+        {"id": 3, "kind": "bone", "maxIntegrity": 380, "surfaceCueTag": 4, "damageMultMilli": {"blunt": 1650, "slash": 1200, "ballistic": 1200}}
+      ],
+      "capabilities": [{"slotId": 1, "intactMilli": 250, "fracturedMilli": 100, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 12, "parentId": 11, "name": "calf_l", "visualBoneId": 12, "stumpCapId": 212, "massMilli": 3800,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 600, "fractureBoneRatioMilli": 400, "severIntegrityThresholdMilli": 100,
+      "gibOverkillMultiplierMilli": 1700,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 450, "severAngleBonusMilli": 650,
+      "shape": {"kind": "capsule", "aMilli": [105, 490, 0], "bMilli": [105, 90, 0], "radiusMilli": 82},
+      "layers": [
+        {"id": 1, "kind": "skin", "maxIntegrity": 120, "surfaceCueTag": 2, "damageMultMilli": {"slash": 1450, "blunt": 250, "acid": 1600}, "passThroughMilli": {"blunt": 800, "ballistic": 700}},
+        {"id": 2, "kind": "flesh", "maxIntegrity": 220, "surfaceCueTag": 3, "damageMultMilli": {"slash": 1400, "blunt": 450, "ballistic": 1250}, "passThroughMilli": {"blunt": 750, "ballistic": 550}},
+        {"id": 3, "kind": "bone", "maxIntegrity": 280, "surfaceCueTag": 4, "damageMultMilli": {"blunt": 1650, "slash": 1250, "ballistic": 1200}}
+      ],
+      "capabilities": [{"slotId": 1, "intactMilli": 250, "fracturedMilli": 80, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 13, "parentId": 1, "name": "thigh_r", "visualBoneId": 13, "stumpCapId": 213, "massMilli": 7500,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 750, "fractureBoneRatioMilli": 400, "severIntegrityThresholdMilli": 80,
+      "gibOverkillMultiplierMilli": 1900,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 450, "severAngleBonusMilli": 600,
+      "shape": {"kind": "capsule", "aMilli": [-105, 920, 0], "bMilli": [-105, 520, 0], "radiusMilli": 105},
+      "layers": [
+        {"id": 1, "kind": "skin", "maxIntegrity": 160, "surfaceCueTag": 2, "damageMultMilli": {"slash": 1450, "blunt": 250, "acid": 1600}, "passThroughMilli": {"blunt": 800, "ballistic": 700}},
+        {"id": 2, "kind": "flesh", "maxIntegrity": 300, "surfaceCueTag": 3, "damageMultMilli": {"slash": 1400, "blunt": 450, "ballistic": 1250}, "passThroughMilli": {"blunt": 750, "ballistic": 550}},
+        {"id": 3, "kind": "bone", "maxIntegrity": 380, "surfaceCueTag": 4, "damageMultMilli": {"blunt": 1650, "slash": 1200, "ballistic": 1200}}
+      ],
+      "capabilities": [{"slotId": 1, "intactMilli": 250, "fracturedMilli": 100, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 14, "parentId": 13, "name": "calf_r", "visualBoneId": 14, "stumpCapId": 214, "massMilli": 3800,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 600, "fractureBoneRatioMilli": 400, "severIntegrityThresholdMilli": 100,
+      "gibOverkillMultiplierMilli": 1700,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 450, "severAngleBonusMilli": 650,
+      "shape": {"kind": "capsule", "aMilli": [-105, 490, 0], "bMilli": [-105, 90, 0], "radiusMilli": 82},
+      "layers": [
+        {"id": 1, "kind": "skin", "maxIntegrity": 120, "surfaceCueTag": 2, "damageMultMilli": {"slash": 1450, "blunt": 250, "acid": 1600}, "passThroughMilli": {"blunt": 800, "ballistic": 700}},
+        {"id": 2, "kind": "flesh", "maxIntegrity": 220, "surfaceCueTag": 3, "damageMultMilli": {"slash": 1400, "blunt": 450, "ballistic": 1250}, "passThroughMilli": {"blunt": 750, "ballistic": 550}},
+        {"id": 3, "kind": "bone", "maxIntegrity": 280, "surfaceCueTag": 4, "damageMultMilli": {"blunt": 1650, "slash": 1250, "ballistic": 1200}}
+      ],
+      "capabilities": [{"slotId": 1, "intactMilli": 250, "fracturedMilli": 80, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    }
+  ]
+}

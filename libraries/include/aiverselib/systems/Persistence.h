@@ -1,6 +1,6 @@
 #pragma once
 #include "engine/game/Native.h"
-#include "engine/systems/Reservations.h"
+#include "engine/toolkit/Reservations.h"
 #include "Sequence.h"
 #include "engine/core/progression/Loot.h"
 #include "Perception.h"

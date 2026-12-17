@@ -1,0 +1,74 @@
+Verified 11191 source files, mismatches 0 []
+Final incremental build and packaged assets: PASS
+c++ (GCC) 13.5.0
+aarch64
+2.50.6
+AiverseStudio 718e281cd842adfeb9784cd172572ea0879b8c4345681af7a97ac04636bf4bb9
+aiversemcp 268339657a2643e1554aaf6fbe07354fa46f9b0f4f8ec7871462698c9974669c
+index-CipREnQx.js 227376a4a40b74323e58c789917bdbb72073f07957334442d1d46b7bf1cb216d
+index-gLcD6JSv.css 705a393e9d37676844f1a398fa6b819cd476130fcac569fb3cd62563221c1f6b
+mark-D12d3ouS.png 52f4965682fd643b572759e8b082fdc2d54bde651cbfc3b9f7e048ad9bcd762c
+sky-dawn-CPkS8XPJ.jpg 62251130a1640794740756b0fb325f45a8b84e455ccf1761120f48c218e00d19
+sky-day-CwNvmNJ_.jpg 36764929e45325d9ef569f28802ff80ecdd4e80939a5ca51f17cea352f3e69ad
+sky-dusk-Dp3AnNGr.jpg bcd72fde9f4edacd27bc2887260561640119511524fd50d516fe3d915737abcd
+sky-golden-S5uHUIjB.jpg 60ac12ab4b996d7749dffcb1d9569363d95f39f1ad79579b506ce26328d308de
+sky-storm-BQB4hRNS.jpg 59c3d1a2d7877cf2bea75aaf070931f22bd018834aca3b1787f2b46fc45211ac
+PASS offline Plugin Manager catalog and signing over MCP
+Studio activation legacy=awaiting-page reviewer=awaiting-page sandbox=awaiting-page
+Studio activation legacy=running reviewer=running sandbox=running
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS agent -> agent
+PASS animation_assets -> anim_assets
+PASS animation_graph -> anim_graph
+PASS animation_rig -> anim_rig
+PASS assets -> assets
+PASS animation_attachments -> attachments
+PASS branding -> branding
+PASS build -> build
+PASS console -> console
+PASS fields -> fields
+PASS fog -> fog
+PASS actor -> actor
+PASS effects -> effects
+PASS game -> game
+PASS generate -> generate
+PASS hierarchy -> hierarchy
+PASS project_import -> project_import
+PASS input -> input
+PASS inspector -> inspector
+PASS lightbake -> lightbake
+PASS lighting -> lighting
+PASS materials -> materials
+PASS animation_authoring -> animation
+PASS models -> models
+PASS modeling -> modeling
+PASS overlays -> overlays
+PASS physis -> physis
+PASS postfx -> postfx
+PASS studio_asset_audit -> asset_audit
+PASS project -> project
+PASS raid -> raid
+PASS roads -> roads
+PASS rules -> rules
+PASS scene -> scene
+PASS scripts -> scripts
+PASS shader_graph -> shader_graph
+PASS spectrafx_gpu_assets -> fx_functions
+PASS spectrafx_vfx_graph -> fx_graph
+PASS spectrafx_graph -> fx_graph
+PASS stats -> stats
+PASS studio_camera_bookmarks -> scene
+PASS studio_extensions -> extensions
+PASS studio_frame_capture -> frame_capture
+PASS studio_snapshot_diff -> snapshot_diff
+PASS terrain -> terrain
+PASS texture_resources -> texture_resources
+PASS tiles -> tiles
+PASS tools -> scene
+PASS water -> water
+PASS static-geometry -> static_geometry
+PASS lens_cameras -> actor
+PASS FpsWindow -> actor
+PASS Studio panel activation, authored project files unchanged
+Activated windows 52

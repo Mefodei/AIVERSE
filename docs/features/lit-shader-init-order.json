@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "id": "lit-shader-init-order",
+  "owner": "render",
+  "changed_paths": [
+    "engine/render/Shaders.h",
+    "docs/agents/feature-policy.json",
+    "docs/evidence/lit-shader-mac-629-50.json",
+    "docs/evidence/lit-shader-mac-629-50.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "engine/render/Shaders.h: kLitFS and kLitMSL own their text in a static local of one initializer.",
+      "evidence": [
+        "docs/agent-handoffs/lit-shader-init-order-initial.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "The fix changes the existing platform owner in place.",
+      "evidence": [
+        "docs/agent-handoffs/lit-shader-init-order-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "No API change.",
+      "evidence": [
+        "docs/agent-handoffs/lit-shader-init-order-initial.md"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "No Studio surface changes.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "No on-disk contract changes.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Storage tests including process start and file writes took 248.551 ms before and 171.982 ms after in one Mac run. No speedup is inferred. The same 94,255 GLSL bytes and 74,086 MSL bytes are assembled once. No new per-frame allocation or GPU work.",
+      "evidence": [
+        "docs/evidence/lit-shader-mac-629.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Mac AppleClang on the actual C++ sources. The initial handoff records MSVC, MinGW and Linux results. No physical Metal, Android or iOS draw was tested here.",
+      "evidence": [
+        "docs/evidence/lit-shader-mac-629.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency.",
+      "evidence": [
+        "docs/agent-handoffs/lit-shader-init-order-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "The correction runs outside the headless simulation runner.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "The storage test dumped GLSL and MSL from the pre-change header at cec3f65ba5 and this branch. Both pairs matched byte for byte. sun_vsm_sampling and the depth atlas mock also passed. At 35aac1beb6 the shader storage test produced identical GLSL (94255 bytes) and MSL (74086 bytes) before and after the change. Sun VSM sampling and mock atlas tests also passed.",
+      "evidence": [
+        "docs/evidence/lit-shader-mac-629.json",
+        "docs/evidence/lit-shader-mac-629-50.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source revision, changed paths and verification limits are recorded.",
+      "evidence": [
+        "docs/agent-handoffs/lit-shader-init-order-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The code comment at the change states the rule.",
+      "evidence": [
+        "docs/agent-handoffs/lit-shader-init-order-initial.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "No capture or web demo was made for this fix.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/lit-shader-mac-629-50.json"
+  ]
+}

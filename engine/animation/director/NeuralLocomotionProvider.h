@@ -43,21 +43,8 @@ struct LocomotionClip {
 bool locomotionDataset(const render::Model& skeleton, const std::vector<LocomotionClip>& clips, const LocomotionSpec& spec,
                        uint32_t samples, NeuralDataset& out, std::string& error);
 
-class NeuralLocomotionProvider final : public animation::director::MotionProvider {
-public:
-    // resolve: model path from providerParams.model -> file path (identity when empty).
-    explicit NeuralLocomotionProvider(std::function<std::string(const std::string&)> resolve = {}) : resolve_(std::move(resolve)) {}
-    animation::director::ProviderInfo info() const override;
-    animation::director::MotionResult generate(const animation::director::MotionRequest& request,
-                                               animation::director::MotionProgress* progress = nullptr) const override;
-
-private:
-    std::function<std::string(const std::string&)> resolve_;
-};
-
-inline void registerNeuralMotionProviders(animation::director::MotionProviderRegistry& registry,
-                                          std::function<std::string(const std::string&)> resolve = {}) {
-    registry.add(std::make_shared<NeuralLocomotionProvider>(std::move(resolve)));
-}
+// Resolve providerParams.model to a project path. Empty means identity.
+void registerNeuralMotionProviders(animation::director::MotionProviderRegistry& registry,
+                                   std::function<std::string(const std::string&)> resolve = {});
 
 } // namespace aiverse::neural

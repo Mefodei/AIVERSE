@@ -1,0 +1,7 @@
+Mesa SHA-256 and scoped copy verified on Mac using stand-in executables. No driver execution.
+  ffprobe: h264,45 | aac,73
+  captures/clips/replay.mp4: replay of the last 1.033 s, 31 pictures
+  captures/clips/match.mp4: 45 pictures 480x270, 821593 bytes
+REEL clip ops: PASS
+speech MCP: ok
+online_mcp: ok (project block, https rule, lockstep refusal, parties and voice, config written and accepted by server.py)

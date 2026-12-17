@@ -19,6 +19,12 @@ inline gfx::BufferHandle destructionBuffer(gfx::Device& d, std::size_t size, con
     gfx::BufferDesc bd{};
     bd.type = gfx::BufferType::Storage;
     bd.size = std::max<std::size_t>(size, 64);
+    // createBuffer reads bd.size bytes even for a single counter or a one-node graph.
+    std::array<std::uint8_t, 64> padded{};
+    if (data && size < bd.size) {
+        std::memcpy(padded.data(), data, size);
+        data = padded.data();
+    }
     bd.data = data;
     auto h = d.createBuffer(bd);
     destructionRequire(h.valid(), "allocate destruction buffer", d);

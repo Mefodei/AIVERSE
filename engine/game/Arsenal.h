@@ -29,7 +29,7 @@ namespace aiverse { class Simulation; class Hasher; class Archive; struct Comman
 
 namespace aiverse::game {
 
-class GameHost;
+class GameCore;
 
 // kCmdDirectControlWeapon param: kWeaponNext / kWeaponPrev cycle through the slots that have ammo, kWeaponSlot + i selects
 // slot i (ignored when it is empty).
@@ -96,19 +96,19 @@ struct ArsenalStore {
 
 // Arsenal as ECS (E3.4): the rules are the ArsenalRules resource (present only with rules "arsenal"), the state the
 // ArsenalStore resource and ArsenalCrate components; everything else is a free function. Functions that damage,
-// pay or ask the hero / vehicle take the GameHost (until those subsystems leave GameCore too).
+// pay or ask the hero / vehicle take GameCore directly.
 ArsenalRules parseArsenal(const Json& j, const std::vector<std::string>& typeIds, const std::vector<std::string>& resourceIds);   // throws
-void setupArsenal(Simulation& sim, GameHost& m, const Json& rulesJson);
+void setupArsenal(Simulation& sim, GameCore& m, const Json& rulesJson);
 const ArsenalRules* arsenalRules(const World& w);              // null: the game has no arsenal
 ArsenalStore* arsenalStore(Simulation& sim);
 const ArsenalStore* arsenalStore(const World& w);
 bool arsenalCommand(Simulation& sim, const Command& cmd);      // true: kCmdDirectControlWeapon handled
-void tickArsenal(Simulation& sim, GameHost& m);               // after the vehicles: crates, loadouts, firing
+void tickArsenal(Simulation& sim, GameCore& m);               // after the vehicles: crates, loadouts, firing
 void hashArsenal(Simulation& sim, Hasher& h, bool includeCadence = true);
 void ioArsenal(Simulation& sim, Archive& a);
 const ArsenalHand* arsenalHand(Simulation& sim, uint8_t player);
 bool arsenalIsCrate(Simulation& sim, Entity e);
 // kill rewards for passive neutral victims ("payNeutral"): the bounty of the type, paid to `killer`
-void arsenalNeutralKill(Simulation& sim, GameHost& m, Entity victim, uint8_t killer);
+void arsenalNeutralKill(Simulation& sim, GameCore& m, Entity victim, uint8_t killer);
 
 } // namespace aiverse::game

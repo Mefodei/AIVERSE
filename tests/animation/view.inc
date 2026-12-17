@@ -121,3 +121,22 @@ end)
     render::Model m;m.nodes.resize(13);m.order.push_back(0);m.nodes[0].name="body";m.nodes[0].t={0,.5f,0};for(int i=0;i<4;++i){int h=1+i*3;float x=i%2?1.f:-1.f,z=i<2?-1.f:1.f;m.nodes[0].children.push_back(h);for(int j=0;j<3;++j){m.order.push_back(h+j);m.nodes[h+j].name=std::string(j==0?"hip":j==1?"knee":"foot")+std::to_string(i);m.nodes[h+j].parent=j==0?0:h+j-1;if(j<2)m.nodes[h+j].children={h+j+1};}m.nodes[h].t={x*.25f,0,z*.25f};m.nodes[h+1].t={x*.35f,-.1f,z*.1f};m.nodes[h+2].t={x*.2f,-.4f,0};}
     auto store=view.entityFx();render::AnimationGraphInstance graph;graph.reset(render::AnimationGraph::compile(m,store->animationDefinitions.at("crawl")->definition));render::Pose pose;for(int i=0;i<30;++i){graph.update(1.f/60);graph.evaluate(pose);}store->animations.begin()->second.locomotion=graph.locomotionReport();view.uiEvent(sim,"climb_status",Json::array());CHECK(view.log().empty());CHECK(store->animations.begin()->second.parameters.values.at("adhesion")==0);CHECK(sim.checksum()==hash);
 }
+
+TEST(animation_notifies_lua_drain) {
+    Json rules=Json::parseFile(kSkirmish+"/rules.json");rules.set("viewScripts",Json::parse(R"(["scripts/view/notes.lua"])"));Json sources=Json::object();
+    sources.set("scripts/view/notes.lua",Json::string(R"LUA(
+local actor=game.units{player=1}[1]
+view.animation_define("notes",{nodes={{id="bind",kind="bind"}},output="bind"})
+view.animation_use(actor,"notes")
+ui.on("notes",function()
+ local n=view.animation_notifies(actor)
+ assert(#n==2 and n[1].node=="walk" and n[1].name=="paw_r" and n[2].name=="paw_l")
+ assert(#view.animation_notifies(actor)==0)
+end)
+)LUA"));rules.set("$scriptSources",sources);
+    Json map=Json::parseFile(kSkirmish+"/maps/valley.json");Simulation sim(SimConfig{},std::make_unique<game::GameCore>());sim.setup(rules,map);auto hash=sim.checksum();game::ViewScripts view;CHECK(view.load(sim,rules,map,1));CHECK(view.log().empty());
+    auto store=view.entityFx();CHECK(store->animations.size()==1);auto& entry=store->animations.begin()->second;
+    // as GameView leaves them after a graph update (GameAnimate.cpp)
+    entry.notifies={{"walk","paw_r"},{"walk","paw_l"}};
+    view.uiEvent(sim,"notes",Json::array());CHECK(view.log().empty());CHECK(entry.notifies.empty());CHECK(sim.checksum()==hash);
+}

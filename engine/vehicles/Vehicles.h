@@ -4,7 +4,7 @@
 // door timer, level (deck) and its seat list. Whoever drives carries VehicleOccupant (the car it sits in and the
 // car's last pose, so the driver can be put out when the car disappears).
 //
-// The host (a grid map with units in cells, a metre map with a triangle world, ...) implements VehicleHost: the
+// The host (a grid map with units in cells, a metre map with a triangle world, ...) supplies static ECS systems for the
 // controls of whoever is at the wheel (through the shared mappings of mechanics/VehicleDrive.h), the ground under a
 // vehicle, the body sweep against its static world and other bodies, damage, and syncing its own pose / occupants.
 // stepVehicles() is the one per-tick system: pedals (race > driver > traffic bot > autopilot > parked), sleep of
@@ -20,6 +20,7 @@
 #include "engine/mechanics/VehicleSeats.h"
 #include "engine/mechanics/VehicleSurfaces.h"
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -117,40 +118,26 @@ struct VehicleSweep {
     Real impact{};                                        // hardest impact against the world (m/s): crash damage to itself
     std::vector<VehicleHit> hits;                          // bodies it hurt, in the order met
 };
-// stepVehicles hands this to VehicleHost::sweep: apply() turns one collision pass into damage at once (a pedestrian
-// run over in an early sub-step is not hit again by a later one).
-class VehicleImpacts {
-public:
-    virtual ~VehicleImpacts() = default;
-    virtual void apply(const VehicleSweep& s) = 0;
+// Transient component column for one tick. Race selection, control mapping
+// and ground sampling write this row before the controller consumes it.
+// Unlike stored drive state, it is detached from snapshots and keyed by full handles.
+struct VehicleFrame {
+    lm::VehicleInput input{};
+    lm::VehicleContacts contacts{};
 };
-class VehicleHost {
-public:
-    virtual ~VehicleHost() = default;
-    virtual bool active(Entity, const VehicleDrive&) { return true; }   // steps this tick (alive, not carried)
-    // Someone at the wheel: true + their pedals (shared mappings). false: the vehicle is parked this tick.
-    virtual bool driverPedals(Entity, const VehicleDrive&, lm::VehicleInput&) = 0;
-    // Nobody at the wheel: a host bot (traffic) drives. Called once more for a resting vehicle (does it wake up?).
-    virtual bool botPedals(Entity, const VehicleDrive&, lm::VehicleInput&) { return false; }
-    virtual lm::VehicleInput parked(Entity, const VehicleDrive&) { lm::VehicleInput in; in.handbrake = true; return in; }
-    // The race's pedals reach this vehicle (default: always).
-    virtual bool controllable(Entity, const VehicleDrive&) { return true; }
-    virtual lm::VehicleContacts ground(Entity, const VehicleDrive&) { return {}; }
-    // Moves the body from `step.from` to the stepped controller position against the host's static world and other
-    // bodies, resolving contacts on the controller (vehicleResolveCollision); every collision pass goes to `impacts`.
-    virtual void sweep(Entity, VehicleDrive&, const lm::VehicleStepResult& step, VehicleImpacts& impacts) = 0;
-    // After the sweep of a stepped vehicle: the controller's per-step result (events, VehicleTelemetry: wheel loads,
-    // brakes, skids, suspension). Presentation / tools only; never feed it back into the simulation.
-    virtual void stepped(Entity, const VehicleDrive&, const lm::VehicleStepResult&) {}
-    virtual void placed(Entity, VehicleDrive&) = 0;                      // after the step: host pose, occupants
-    virtual void damage(Entity victim, Real amount, Entity by, uint8_t player) = 0;
-};
-// The vehicle's own pedals (driver, bot, autopilot, parked) without the race.
-lm::VehicleInput ownPedals(VehicleHost& host, Entity e, const VehicleDrive& d);
-struct RacePedals { uint32_t index = 0; lm::VehicleInput input; };   // by entity index (VehicleRace::pedals)
-// The vehicle system: one step of every vehicle, ascending entity index. race: the race adapter (crash damage rule).
-void stepVehicles(World& w, VehicleHost& host, const DriveRules& rules, uint32_t tick, Real dt,
-                  std::span<const RacePedals> race = {}, const VehicleRace* raceAdapter = nullptr);
+using VehicleFrames = Pool<VehicleFrame>;
+
+struct VehicleDamage { Entity victim; Real amount; Entity by; uint8_t owner; };
+
+// The typed orchestration in VehicleSystems.h shares these non-template steps.
+namespace detail {
+bool bodySettled(const VehicleType&, const lm::VehicleState&);
+void pose(VehicleOccupant&, Entity, const VehicleDrive&);
+std::vector<VehicleDamage> collisionDamage(const World&, const DriveRules&, const VehicleRace*,
+                                           Entity, const VehicleSweep&);
+std::optional<lm::VehicleStepResult> advance(const VehicleType&, VehicleDrive&, uint32_t, Real,
+                                             const VehicleFrame&);
+}
 
 // ---------------------------------------------------------------- hash and save
 // Hash layout (count, then per vehicle: entity, driver, player, door, [deck], controller, flags, pilot, [seats]).

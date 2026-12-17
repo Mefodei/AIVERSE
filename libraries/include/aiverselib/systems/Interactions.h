@@ -1,5 +1,5 @@
 #pragma once
-#include "engine/systems/Tags.h"
+#include "engine/toolkit/Tags.h"
 #include "engine/gameplay/Diagnostics.h"
 #include <algorithm>
 #include <span>

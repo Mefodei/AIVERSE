@@ -40,9 +40,8 @@ struct DrawList {
     void clear() { vertices.clear(); indices.clear(); batches.clear(); baseVertex.clear(); }
 };
 
-class Skeleton {
-public:
-    explicit Skeleton(std::shared_ptr<const SkeletonData> data);
+// Copyable presentation data. The runtime can temporarily take its buffers without copying them.
+struct SkeletonPose {
     const SkeletonData& data() const { return *data_; }
     std::shared_ptr<const SkeletonData> dataPtr() const { return data_; }
 
@@ -58,6 +57,19 @@ public:
     std::vector<uint8_t> ikCompress, ikStretch;
     std::vector<float> tcMix;         // 6 per transform constraint
     std::vector<float> pathPosition, pathSpacing, pathMix;   // per path constraint (mix: rotate, x, y)
+
+private:
+    friend class Skeleton;
+    std::shared_ptr<const SkeletonData> data_;
+    int skin_ = 0;
+    std::vector<std::pair<int, int>> constraints_;   // (kind 0 ik / 1 transform / 2 path, index) in update order
+    std::vector<std::vector<int>> children_;
+};
+
+class Skeleton : public SkeletonPose {
+public:
+    explicit Skeleton(std::shared_ptr<const SkeletonData> data);
+    explicit Skeleton(SkeletonPose&& pose) noexcept : SkeletonPose(std::move(pose)) {}
 
     bool setSkin(const std::string& name);   // false: no such skin (keeps the current one)
     const std::string& skinName() const;
@@ -91,11 +103,6 @@ private:
     void ik1(int bone, float tx, float ty, bool compress, bool stretch, bool uniform, float alpha);
     void ik2(int parent, int child, float tx, float ty, int bend, bool stretch, bool uniform, float softness, float alpha);
     void updateActive();
-
-    std::shared_ptr<const SkeletonData> data_;
-    int skin_ = 0;
-    std::vector<std::pair<int, int>> constraints_;   // (kind 0 ik / 1 transform / 2 path, index) in update order
-    std::vector<std::vector<int>> children_;
 };
 
 struct TrackEvent {
@@ -106,11 +113,29 @@ struct TrackEvent {
     const EventKey* key = nullptr;     // Event
 };
 
-class AnimationState {
-public:
-    explicit AnimationState(std::shared_ptr<const SkeletonData> data);
+// Track data survives frame boundaries. Listeners belong to the runtime only.
+struct AnimationTracks {
     float defaultMix = 0.2f;
     float timeScale = 1;
+
+private:
+    friend class AnimationState;
+    struct Entry { int anim = -1; bool loop = false; float time = 0, last = -1, delay = 0; bool started = false, completed = false; };
+    struct Track {
+        std::optional<Entry> cur, from;
+        float mixTime = 0, mixDuration = 0;
+        std::deque<Entry> queue;
+        bool fadingOut = false;
+    };
+    std::shared_ptr<const SkeletonData> data_;
+    std::vector<Track> tracks_;
+    std::map<std::pair<int, int>, float> mixes_;
+};
+
+class AnimationState : public AnimationTracks {
+public:
+    explicit AnimationState(std::shared_ptr<const SkeletonData> data);
+    explicit AnimationState(AnimationTracks&& tracks) noexcept : AnimationTracks(std::move(tracks)) {}
     void setMix(const std::string& from, const std::string& to, float seconds);
 
     // false: unknown animation (nothing changes)
@@ -131,21 +156,10 @@ public:
     std::function<void(const TrackEvent&)> listener;
 
 private:
-    struct Entry { int anim = -1; bool loop = false; float time = 0, last = -1, delay = 0; bool started = false, completed = false; };
-    struct Track {
-        std::optional<Entry> cur, from;
-        float mixTime = 0, mixDuration = 0;
-        std::deque<Entry> queue;
-        bool fadingOut = false;
-    };
     float mixFor(int from, int to) const;
     void start(int ti, Track& t, Entry e);
     void applyAnim(Skeleton& sk, const Animation& a, float time, float alpha, bool attachments) const;
     void fireEvents(int ti, const Entry& e, float from, float to);
-
-    std::shared_ptr<const SkeletonData> data_;
-    std::vector<Track> tracks_;
-    std::map<std::pair<int, int>, float> mixes_;
 };
 
 // Time inside an animation (looping wraps, otherwise clamps).

@@ -107,7 +107,16 @@
     "docs/evidence/studio-mimic-real-1216/mixkit-4855.json",
     "docs/evidence/studio-mimic-real-1216/mixkit-32743.json",
     "docs/evidence/studio-mimic-real-1216.json",
-    "docs/evidence/studio-mimic-real-1216.log.txt"
+    "docs/evidence/studio-mimic-real-1216.log.txt",
+    "docs/evidence/studio-parity-mac-1217.json",
+    "docs/evidence/studio-parity-mac-1217.log.txt",
+    "docs/agent-handoffs/studio-parity-mac-1217.md",
+    "docs/evidence/studio-gtk-1217.json",
+    "docs/evidence/studio-gtk-1217.log.txt",
+    "docs/agent-handoffs/studio-gtk-1217.md",
+    "docs/evidence/studio-gtk-mimic-1217.json",
+    "docs/evidence/studio-gtk-mimic-1217.log.txt",
+    "docs/agent-handoffs/studio-gtk-mimic-1217.md"
   ],
   "traits": {
     "editable": true,
@@ -118,10 +127,12 @@
   "checks": {
     "implementation": {
       "status": "not_run",
-      "note": "C12 video range, stride, sampled timestamps, final picture and overlay verified in Mac Studio on two saved RTMPose takes. Device coverage remains outside this file-only run.",
+      "note": "Linux GTK repeated Mac file recognition and overlay checks with real weights. Device input remains outside the requested scope. C12 video range, stride, sampled timestamps, final picture and overlay verified in Mac Studio on two saved RTMPose takes. Device coverage remains outside this file-only run.",
       "evidence": [
         "docs/evidence/studio-mimic-real-1216.json",
-        "docs/agent-handoffs/studio-mimic-real-1216.md"
+        "docs/agent-handoffs/studio-mimic-real-1216.md",
+        "docs/evidence/studio-gtk-mimic-1217.json",
+        "docs/agent-handoffs/studio-gtk-mimic-1217.md"
       ]
     },
     "architecture": {
@@ -196,23 +207,30 @@
       ]
     },
     "performance": {
-      "status": "not_run",
-      "note": "Real model sampled twice in Mac Studio. Host contention prevents a controlled performance comparison. No throughput acceptance.",
+      "status": "pass",
+      "note": "File inference, Mac ARM64 CPU. Native REEL and SYNAPSE Halpe26 processed both 768×432 clips with fixed inputs and alternating repeats. Median C12 three-picture selections took 3383.412 and 3385.196 ms. Full takes ran at 0.864 and 0.861 pictures/s. Peak sampled process RSS 280.3 MiB. Three-picture takes issued 115 scalar new calls each, returning to the initial tracked byte count after closure. The measured CPU path is offline. No real-time, device, GPU or end-to-end Studio throughput claim. Historical MCP timings include different work and host overhead.",
       "evidence": [
         "docs/evidence/studio-mimic-real-1216.json",
-        "docs/agent-handoffs/studio-mimic-real-1216.md"
+        "docs/agent-handoffs/studio-mimic-real-1216.md",
+        "docs/evidence/studio-gtk-mimic-1217.json",
+        "docs/agent-handoffs/studio-gtk-mimic-1217.md",
+        "docs/evidence/mimic-performance-645.json",
+        "docs/evidence/mimic-allocations-645.json",
+        "docs/agent-handoffs/mimic-motion-xr-645.md"
       ]
     },
     "platforms": {
       "status": "not_run",
-      "note": "Mac Studio sampled two real ONNX takes and reopened both. Linux GCC and MSVC passed eight file-based animation_video_mocap tests each. Mac Studio checked sample scrubbing through the last frame on generated MOVs. The CI run predates this WebView change. Live capture has not been tested. Earlier results follow. Linux x64 (container): all mocap tests, Vulkan lavapipe + GLES twins. macOS (Mac session): Metal twins PASS, RTMPose halpe26/coco17 real weights on two Mixkit clips (PCK@0.2 0.989-0.999 vs MediaPipe, ~4 s/picture on CPU). Not run: Android, iOS, Windows, web, a real webcam.",
+      "note": "The native Linux GTK WebView and Mac runs both passed file inference, image checks and playback. Native Windows WebView remains open. Mac Studio sampled two real ONNX takes and reopened both. Linux GCC and MSVC passed eight file-based animation_video_mocap tests each. Mac Studio checked sample scrubbing through the last frame on generated MOVs. The CI run predates this WebView change. Live capture has not been tested. Earlier results follow. Linux x64 (container): all mocap tests, Vulkan lavapipe + GLES twins. macOS (Mac session): Metal twins PASS, RTMPose halpe26/coco17 real weights on two Mixkit clips (PCK@0.2 0.989-0.999 vs MediaPipe, ~4 s/picture on CPU). Not run: Android, iOS, Windows, web, a real webcam.",
       "evidence": [
         "docs/evidence/video-mocap-c12-file-mac.json",
         "docs/evidence/video-mocap-rtmpose-mac/rtmpose-man-rtmpose-halpe26.json",
         "docs/evidence/video-mocap-c11-merged-linux.json",
         "docs/evidence/combined-5-ci-windows-linux.json",
         "docs/evidence/studio-mimic-real-1216.json",
-        "docs/agent-handoffs/studio-mimic-real-1216.md"
+        "docs/agent-handoffs/studio-mimic-real-1216.md",
+        "docs/evidence/studio-gtk-mimic-1217.json",
+        "docs/agent-handoffs/studio-gtk-mimic-1217.md"
       ]
     },
     "dependencies": {
@@ -240,7 +258,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac 5f00abda06 Reopened two real RTMPose takes, read both references back from Motion Director, verified both 18-frame reports, 90 generated frames and 20 web tests. Mac 6131a61588 passed file-only native ops, 20 web tests, 12 exact sample comparisons and three playback stops in the isolated ARM64 WebView. Focused Mac retest after the network clock change passed eight animation_video_mocap file tests. Previous evidence follows with its original scope. C12 timeline follow-up on a8a15d26b1 passed 12 MIMIC and 8 Motion Director tests, TSX range callbacks and TypeScript. Mac C12 file-only tests passed. Rotated MOV, REEL demo, timestamp persistence and range refusals, synthetic solver tests, Metal twins, nine Studio tests, CLI and declared registry. Device workflow not run. Earlier evidence is historical. Mac a161f04800 passed animation_video_mocap_ops, animation_video_mocap_estimate. See the combined handoff for scope and historical reports. The integrated build passed 536 Web tests, TypeScript, native file-only checks and paused overlay comparison.",
+      "note": "Current Mac quick passed all eight animation_video_mocap tests. A separate native ARM64 CPU run verified 144 timed samples with real weights plus six warmup samples and measured allocations separately. Linux 0bdc697abf real RTMPose-m on both file excerpts in WebKit, 12 image matches, 3 final stops. Linux 4770a736b9 six projects each in Linux standalone, packaged and linked WebKit modes, software Vulkan Game and FX, Mac Studio tool and take readback. Mac c556eb3bf2 six standalone and six linked projects with API negotiation, Game and Metal FX, 94 web tests, 77 tools, file-only take readback. Mac 5f00abda06 Reopened two real RTMPose takes, read both references back from Motion Director, verified both 18-frame reports, 90 generated frames and 20 web tests. Mac 6131a61588 passed file-only native ops, 20 web tests, 12 exact sample comparisons and three playback stops in the isolated ARM64 WebView. Focused Mac retest after the network clock change passed eight animation_video_mocap file tests. Previous evidence follows with its original scope. C12 timeline follow-up on a8a15d26b1 passed 12 MIMIC and 8 Motion Director tests, TSX range callbacks and TypeScript. Mac C12 file-only tests passed. Rotated MOV, REEL demo, timestamp persistence and range refusals, synthetic solver tests, Metal twins, nine Studio tests, CLI and declared registry. Device workflow not run. Earlier evidence is historical. Mac a161f04800 passed animation_video_mocap_ops, animation_video_mocap_estimate. See the combined handoff for scope and historical reports. The integrated build passed 536 Web tests, TypeScript, native file-only checks and paused overlay comparison.",
       "evidence": [
         "docs/evidence/video-mocap-c12-scrub-mac.json",
         "docs/evidence/video-mocap-c12-file-mac.json",
@@ -262,12 +280,21 @@
         "docs/evidence/studio-mimic-files-1216.json",
         "docs/agent-handoffs/studio-mimic-files-1216.md",
         "docs/evidence/studio-mimic-real-1216.json",
-        "docs/agent-handoffs/studio-mimic-real-1216.md"
+        "docs/agent-handoffs/studio-mimic-real-1216.md",
+        "docs/evidence/studio-parity-mac-1217.json",
+        "docs/agent-handoffs/studio-parity-mac-1217.md",
+        "docs/evidence/studio-gtk-1217.json",
+        "docs/agent-handoffs/studio-gtk-1217.md",
+        "docs/evidence/studio-gtk-mimic-1217.json",
+        "docs/agent-handoffs/studio-gtk-mimic-1217.md",
+        "docs/evidence/release50-mac-quick-4412.json",
+        "docs/evidence/mimic-performance-645.json",
+        "docs/evidence/mimic-allocations-645.json"
       ]
     },
     "handoff": {
       "status": "pass",
-      "note": "Through C12, including the file-only Mac report, native API, editor and Studio changes and open acceptance checks.",
+      "note": "Through C12, including the file-only Mac report, native API, editor and Studio changes and open acceptance checks. Native performance and allocation measurements for two silent file inputs are recorded separately.",
       "evidence": [
         "docs/agent-handoffs/video-mocap-c12-scrub.md",
         "docs/handoff/studio-html5/video-mocap-c12-scrub-2026-12-16.md",
@@ -276,7 +303,11 @@
         "docs/evidence/video-mocap-c10-merged-linux.json",
         "docs/agent-handoffs/studio-mimic-files-1216.md",
         "docs/agent-handoffs/studio-finish-5.md",
-        "docs/agent-handoffs/studio-mimic-real-1216.md"
+        "docs/agent-handoffs/studio-mimic-real-1216.md",
+        "docs/agent-handoffs/studio-parity-mac-1217.md",
+        "docs/agent-handoffs/studio-gtk-1217.md",
+        "docs/agent-handoffs/studio-gtk-mimic-1217.md",
+        "docs/agent-handoffs/mimic-motion-xr-645.md"
       ]
     },
     "documentation": {
@@ -319,6 +350,7 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/studio-mimic-real-1216.json"
+    "docs/evidence/release50-mac-quick-4412.json",
+    "docs/evidence/mimic-files-50-final.json"
   ]
 }

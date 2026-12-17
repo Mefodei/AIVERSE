@@ -1,0 +1,40 @@
+Native base eeff66fedca2fd179990a94db143e2b19449a345 current docs, Studio web and Python Studio compatibility test only delta 0bfb27d20cd931bee04a86ad276c9c687d88a78b
+Validated link inputs aiversemcp
+Validated link inputs aiverse_meta_tests
+Validated link inputs aiverse_pulse_recorder_test
+PASS Meta tests
+PASS Studio collaboration 1
+PASS Studio collaboration 2
+PASS Studio collaboration 3
+PASS Studio collaboration 4
+PASS Studio collaboration 5
+behavior adaptive and social policies passed
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.054s
+
+OK
+Ran 76 tests in 2.194s
+OK
+PASS native recorder
+Ran 3 tests in 4.048s
+OK
+PASS MCP registry
+PASS Studio difficulty
+# tests 8
+# pass 8
+# fail 0
+PASS Studio pulse
+# tests 9
+# pass 9
+# fail 0
+runtime flags: 387 listed, 0 problems
+compute_twin_catalog: OK, 248 algorithms (62 bit-exact, 59 tolerance/conservative, 127 exempt), 40 support headers
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+Validated 342 skills, 27 intents and isolated library mappings
+PASS native Meta to Workspace snapshot, 400 players, repeated reads, scope and freshness
+PASS campaign forecast, aggregate validation, A/B, ranked exclusion, promotion and both rollbacks
+PASS curve and rules, 1024 levels, validation, save, undo/redo, stale and external conflicts
+PASS mirrored opponent timing, wave count, bounty and isolated control

@@ -85,7 +85,7 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "ViewScripts::queueLocalOrder and OverlayContext::orders pass a presentation-only event. Compatibility review for issues #210–224: GameViewScript.h adds a separate takeSelectionRequest API without changing queueLocalOrder. Current order_upgrade_mcp, studio_session and complete aiverse_tests passed; existing local-order feedback ownership is retained.",
+      "note": "ViewScripts::queueLocalOrder and OverlayContext::orders pass a presentation-only event. Compatibility review for issues #210–224: GameViewScript.h adds a separate takeSelectionRequest API without changing queueLocalOrder. Current order_upgrade_mcp, studio_session and complete aiverse_tests passed; existing local-order feedback ownership is retained. The #630 match lifecycle adds ViewScripts::clear() to the same header. It detaches the old order collector without changing queueLocalOrder.",
       "evidence": [
         "engine/view/game/GameViewScript.h",
         "apps/client/GameClient.cpp",
@@ -238,6 +238,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/issues-mac-quick-final-retained-20261127.json"
+    "docs/evidence/release50-mac-quick-68be.json"
   ]
 }

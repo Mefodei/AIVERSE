@@ -174,12 +174,12 @@ inline void evaluateStubFrame(const StubPlan& plan, size_t f, render::Pose& pose
     }
 }
 
-class StubMotionProvider final : public MotionProvider {
+class StubMotionProvider final {
 public:
     static constexpr float kEffectorTolerance = 0.01f;   // metres
     static constexpr float kKeyPoseTolerance = 0.02f;    // radians
 
-    ProviderInfo info() const override {
+    static ProviderInfo info() {
         ProviderInfo i;
         i.id = "director.stub"; i.name = "Interpolation + IK (built-in)"; i.version = "1";
         i.capabilities.rootPath = i.capabilities.keyPoses = i.capabilities.effectors = true;
@@ -187,7 +187,7 @@ public:
         return i;
     }
 
-    MotionResult generate(const MotionRequest& request, MotionProgress* progress = nullptr) const override {
+    static MotionResult generate(const MotionRequest& request, MotionProgress* progress = nullptr) {
         MotionResult r;
         StubPlan plan;
         std::vector<stub_detail::ResolvedKeyPose> keyPoses;
@@ -428,7 +428,7 @@ private:
 };
 
 inline void registerBuiltinMotionProviders(MotionProviderRegistry& registry = MotionProviderRegistry::global()) {
-    registry.add(std::make_shared<StubMotionProvider>());
+    registry.add(StubMotionProvider::info(), StubMotionProvider::generate);
 }
 
 } // namespace aiverse::animation::director

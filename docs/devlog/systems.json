@@ -437,6 +437,16 @@
           "textEn": "Snow settles on land and ice forms on water. Map fields supply amounts or thresholds evaluated against PHYSIS snow and ice. NEREID controls the rise within terrain.water.floodMax. Metal checks cover an elevated lake freezing, thawing and flooding the low bank. Set fields and thresholds in Studio or through MCP. A WebGL2 demo shows the seasonal cycle."
         },
         {
+          "id": "terrain-ground-cover",
+          "status": "in-progress",
+          "date": "2026-12-16",
+          "target": "5.0.0",
+          "title": "Подлесок в игровом виде: папоротники, трава, мох и кусты по слоям рельефа",
+          "titleEn": "Game-view ground cover: ferns, grass, moss and shrubs per terrain layer",
+          "text": "terrain.groundCover раскладывает авторские модели подлеска по слоям рельефа вокруг камеры: детерминированно по клеткам, чанками, без теней; радиус сжимается вместе с уровнем материалов на слабых устройствах.",
+          "textEn": "terrain.groundCover scatters authored undergrowth models per terrain layer around the camera: deterministic per cell, in chunks, without shadows; the radius shrinks with the material tier on weak devices."
+        },
+        {
           "id": "living-ecosystem-traits",
           "status": "planned",
           "target": "5.1.0",
@@ -947,6 +957,15 @@
         "Проверить, подойдёт ли ассет, ещё до импорта — через MCP."
       ],
       "roadmap": [
+        {
+          "id": "strata-spatial-prefilter",
+          "status": "in-progress",
+          "target": "5.0.0",
+          "title": "Измерение предварительного отбора STRATA на GPU",
+          "titleEn": "Measure STRATA spatial filtering on GPUs",
+          "text": "Сравнить отбор кластеров с пространственным фильтром SPATIUM и без него на Metal и Vulkan при разной доле видимых объектов.",
+          "textEn": "Compare cluster selection with and without the SPATIUM prefilter on Metal and Vulkan across different visible fractions."
+        },
         {
           "id": "strata-metal-mesh",
           "status": "done",
@@ -1822,6 +1841,16 @@
         "Двигать источники и геометрию и сразу видеть непрямой свет."
       ],
       "roadmap": [
+        {
+          "id": "sun-vsm-zero-weight-tap",
+          "status": "in-progress",
+          "date": "2026-12-16",
+          "target": "5.0.0",
+          "title": "Тень солнца не пропадает на границе страницы из-за округления на NVIDIA",
+          "titleEn": "Sun shadows no longer drop out at a page edge because of NVIDIA rounding",
+          "text": "Тень солнца не пропадает на границе страницы из-за округления на NVIDIA.",
+          "textEn": "GLSL division is not correctly rounded, so a shadow filter tap with zero weight could get a tiny positive one and ask for a shadow page that is not resident. The filter now skips taps with a negligible weight."
+        },
         {
           "id": "lightbake-extensions",
           "status": "done",
@@ -3087,6 +3116,24 @@
           "textEn": "apps/server/Dockerfile copied the templates/ folder, which left the repository when the sample games moved to the package catalog, so docker build stopped with \"/templates\": not found. The build stage now installs skirmish and mushrooms with tools/pkg/fetch_templates.py and the image takes them from there, readable by the server user."
         },
         {
+          "id": "network-pong-rtt",
+          "status": "in-progress",
+          "target": "5.0.0",
+          "title": "Задержка сетевого соединения в браузере",
+          "titleEn": "Round-trip time in browser matches",
+          "text": "Использовать ответы сервера на Ping для оценки задержки, когда транспорт не сообщает её. Сбрасывать измерения при переподключении.",
+          "textEn": "Use echoed pings for clock pacing when the transport reports no round-trip time. Reset measurements on reconnect."
+        },
+        {
+          "id": "network-match-view",
+          "status": "in-progress",
+          "target": "5.0.0",
+          "title": "Сценарии отображения и освещение сетевого матча",
+          "titleEn": "View scripts and lighting in network matches",
+          "text": "Загружать сценарии отображения и освещение карты для игроков и наблюдателей. Очищать состояние интерфейса и скриптов при выходе.",
+          "textEn": "Load view scripts and map lighting for players and spectators. Release match UI and script state on exit."
+        },
+        {
           "id": "lockstep-module",
           "status": "done",
           "date": "2026-12-12",
@@ -3181,7 +3228,7 @@
         {
           "id": "accept-lockstep-module",
           "acceptanceOf": "lockstep-module",
-          "status": "planned",
+          "status": "in-progress",
           "target": null,
           "title": "Приёмка — Lockstep-мультиплеер как готовый модуль",
           "titleEn": "Verification — Lockstep multiplayer as a ready module",
@@ -3751,6 +3798,26 @@
       ],
       "roadmap": [
         {
+          "id": "native-module-abi-bump",
+          "status": "in-progress",
+          "date": "2026-12-16",
+          "target": "5.0.0",
+          "title": "Переход нативных модулей на ABI 3",
+          "titleEn": "Native module migration to ABI 3",
+          "text": "Для 5.0 переводим нативные модули на типизированную регистрацию систем. Библиотеки ABI 1 и 2 потребуется пересобрать.",
+          "textEn": "Studio 5.0 moves native modules to typed system registration. Libraries built for ABI 1 and 2 require a rebuild."
+        },
+        {
+          "id": "editor-test-script-pools",
+          "status": "in-progress",
+          "date": "2026-12-17",
+          "target": "5.0.0",
+          "title": "Подсчёт компонентов в дереве мира",
+          "titleEn": "Component counts in the world tree",
+          "text": "Тест инспектора использует тот же список компонентов, что и сохранение игры. В него входят таймеры, зоны и время восстановления скриптов.",
+          "textEn": "The inspector test uses the same component inventory as the save system, including script timers, zone membership and cooldowns."
+        },
+        {
           "id": "fixed-parse-range",
           "status": "done",
           "date": "2026-12-09",
@@ -3900,8 +3967,17 @@
           "target": "5.0.0",
           "title": "Строгий ECS во всём движке: только компоненты и системы",
           "titleEn": "Strict ECS across the engine: only components and systems",
-          "text": "Состояние Lua записывается в компоненты каждый тик. Таймеры и сведения о нахождении в зонах перенесены в мир ECS. Перенос жизненного цикла нативных модулей и данных отображения продолжается.",
-          "textEn": "Lua state is committed to components every tick. Timers and area membership now live in the ECS world. Migration of the native module lifecycle and presentation data continues."
+          "text": "Общие генераторы и библиотеки перенесли в engine/toolkit. Состояние транспорта, фоновых звуков и анимации перенесли в компоненты. Сборка отклоняет новые нарушения правил ECS. Расчёт ресурсных полей, захвата точек и распространения покрова вынесли в отдельные системы. Статистика матчей, перелёты и движение по полям направлений используют отдельные системы. Строительство, приказы, эффекты и маршруты теперь работают без захвата объекта GameCore. Экономика, производство и гарнизоны читают правила из мира. Переносим движение, режимы матча и боевые системы. Проверяем доступ к данным, загрузку сохранений и повторы матчей.",
+          "textEn": "Shared generators and libraries now live in engine/toolkit. Vehicle, ambient sound and animation state now live in components. The build rejects new ECS violations. Resource fields, point capture and creep now run as independent systems. Match statistics, planetary transit and flow field refresh now run in separate functions. Construction, orders, effects and routes no longer capture a GameCore instance. Economy, production and garrisons read rules from the World. Movement, match modes and combat are next. We are checking data access, saves and replays."
+        },
+        {
+          "id": "ecs-appearance-history",
+          "status": "in-progress",
+          "target": "5.0.0",
+          "title": "История отображения в компонентах ECS",
+          "titleEn": "Presentation history in ECS components",
+          "text": "Вид хранит выбранный вариант модели, фазу анимации при перезагрузке и последнее положение на планете в отдельных компонентах. Когда индекс сущности используется повторно, новый объект получает собственную историю. Компоненты вида хранят позу, материалы и настройки экрана. Отдельно отслеживаются положение дочерних объектов, исчезновение спрайтов и количество собранных ресурсов. Переносим в компоненты историю анимации, визуальные эффекты, данные для вспышек света и наград.",
+          "textEn": "The view keeps the selected model variant, animation phase at reload and last position on a planet in separate components. When an entity index is reused, the new object gets its own history. View components hold poses, materials and screen settings. They also track attached objects, disappearing sprites and gathered resource amounts. We are moving animation history, visual effects, light flash data and reward popups into components."
         },
         {
           "id": "native-lua-api-v2",
@@ -3909,8 +3985,8 @@
           "target": "5.0.0",
           "title": "Нативный API и Lua v2 на компонентах",
           "titleEn": "Native API and Lua v2 on components",
-          "text": "Часть запросов Lua к данным игроков уже переведена на компоненты. Проверяем, что после загрузки и отката игра возвращается в то же состояние. Остальные запросы ещё предстоит перенести.",
-          "textEn": "Some Lua queries now read player data from components in the development build. We are checking that loading and rollback restore the same game state. Other queries still need to migrate."
+          "text": "Версию API в Lua можно узнать через game.api_version(). Нативные системы и Lua читают одно состояние матча. Восемь игровых примеров и четыре демо используют типизированное состояние и сохраняют порядок полей в файлах. Примеры стратегии и мастерской сохраняют данные в совместимых форматах v4 и v8.",
+          "textEn": "Lua reports the public API version through game.api_version(). Native systems and Lua read the same match state. Eight sample games and four demos use typed state and preserve the order of saved fields. The strategy and workshop examples keep the v4 and v8 save formats."
         },
         {
           "id": "system-access-stage-default",
@@ -4021,8 +4097,8 @@
           "target": null,
           "title": "Приёмка — SPATIUM: новые пространственные алгоритмы",
           "titleEn": "Verification — SPATIUM: new spatial algorithms",
-          "text": "Проверить реализацию, архитектуру, нативный API, навык агента, операции MCP, работу в Studio, инспектор, сохранение и загрузку, графы, быстродействие, работу на целевых платформах, зависимости, работу без графического интерфейса, примеры, результаты тестов, отчёт об изменениях, документацию и материалы для публикации.",
-          "textEn": "Verify implementation, architecture, native API, agent skill, MCP tools, Studio workflows, inspector, save and load, graphs, performance, target platforms, dependencies, headless execution, examples, test results, change report, documentation and publication materials.",
+          "text": "Проверить на ARM64 отсечение сфер и прямоугольных объёмов на границе кадра. Проверить реализацию, архитектуру, нативный API, навык агента, операции MCP, работу в Studio, инспектор, сохранение и загрузку, графы, быстродействие, работу на целевых платформах, зависимости, работу без графического интерфейса, примеры, результаты тестов, отчёт об изменениях, документацию и материалы для публикации.",
+          "textEn": "Check sphere and box visibility at the view boundary on ARM64. Verify implementation, architecture, native API, agent skill, MCP tools, Studio workflows, inspector, save and load, graphs, performance, target platforms, dependencies, headless execution, examples, test results, change report, documentation and publication materials.",
           "displaySystem": "spatium"
         }
       ],
@@ -5338,6 +5414,26 @@
       },
       "roadmap": [
         {
+          "id": "howto-above-focused-menu",
+          "status": "in-progress",
+          "date": "2026-12-16",
+          "target": "5.0.0",
+          "title": "Окно «Как играть» открывается поверх меню и паузы",
+          "titleEn": "How to play opens above the main menu and the pause modal",
+          "text": "Окно «Как играть» открывается поверх меню и паузы.",
+          "textEn": "RmlUi pulls the document of a focused element to the front, so pressing the How to play button in the menu raised the menu above the window it opened. The window now has its own z-index and stays on top."
+        },
+        {
+          "id": "ui-debugger-on-demand",
+          "status": "in-progress",
+          "date": "2026-12-16",
+          "target": "5.0.0",
+          "title": "Отладчик интерфейса больше не занимает время кадра, пока его не открыли",
+          "titleEn": "The UI debugger no longer costs frame time until it is opened",
+          "text": "Отладчик интерфейса создаётся при первом открытии. Клавишу F8 можно переназначить через InputFlow. Дополнительные окна не переключают отладчик главного окна.",
+          "textEn": "The RmlUi debugger was created at every start, and its hidden windows were updated every frame. After the update to RmlUi 6.3 this took about 1 ms of CPU time per frame on a weak Android tablet. The debugger is created on first use. InputFlow handles the rebindable F8 shortcut. Only the main UI layer can toggle the debugger."
+        },
+        {
           "id": "ui-touch-scroll",
           "status": "done",
           "date": "2026-12-13",
@@ -5659,6 +5755,46 @@
         "Проверить вёрстку на экранах разных телефонов."
       ],
       "roadmap": [
+        {
+          "id": "studio-hierarchy-groups-50",
+          "status": "in-progress",
+          "date": "2026-12-17",
+          "target": "5.0.0",
+          "title": "Групповые действия в иерархии Studio",
+          "titleEn": "Group actions in Studio Hierarchy",
+          "text": "Перетащите выделенные объекты на игрока или смените их тип в меню группы. Одно действие отменяет всю правку.",
+          "textEn": "Drag selected objects onto a player or change their type from the group menu. Undo reverts the entire edit."
+        },
+        {
+          "id": "studio-window-scroll",
+          "status": "in-progress",
+          "date": "2026-12-17",
+          "target": "5.0.0",
+          "title": "Прокрутка внутри панелей Studio",
+          "titleEn": "Scrolling inside Studio panels",
+          "text": "В сборке 5.0 исправили лишнюю прокрутку всего окна. На карте Road Circuit в macOS и Linux длинный список прокручивается внутри Project, а сцена и строка состояния остаются на месте.",
+          "textEn": "The 5.0 build fixes scrolling of the entire Studio window. In Road Circuit on macOS and Linux, long lists scroll inside Project while the scene and status bar stay in place."
+        },
+        {
+          "id": "studio-web-tests-windows-path",
+          "status": "in-progress",
+          "date": "2026-12-17",
+          "target": "5.0.0",
+          "title": "Тесты интерфейса Studio снова проходят на Windows целиком",
+          "titleEn": "The Studio interface tests run to the end on Windows",
+          "text": "Тесты интерфейса Studio снова проходят на Windows целиком.",
+          "textEn": "One test built the source folder path from a URL and got a path with two drive letters on Windows. It failed, and the combined test command stopped before most of the other groups. It now uses a real file path."
+        },
+        {
+          "id": "studio-key-hints-platform",
+          "status": "in-progress",
+          "date": "2026-12-17",
+          "target": "5.0.0",
+          "title": "Подсказки клавиш в Studio на Windows и Linux называют Ctrl, Alt и Shift",
+          "titleEn": "Studio key hints name Ctrl, Alt and Shift on Windows and Linux",
+          "text": "Подсказки клавиш в Studio на Windows и Linux называют Ctrl, Alt и Shift.",
+          "textEn": "The welcome tour, the project splash tips, the play buttons, the scene toolbar and the agent panel showed Mac key symbols on every system. On Windows and Linux they now name the keys that work there."
+        },
         {
           "id": "studio-graphite",
           "status": "done",
@@ -6563,14 +6699,24 @@
           "textEn": "buildAssetPack iterated the warnings of a describeModel result that was already destroyed, a heap use-after-free that AddressSanitizer reports in the modeling_asset_pack test. The result is now kept in a local variable, and the test checks that a model warning reaches the pack report as \"<name>: <warning>\"."
         },
         {
+          "id": "studio-effects-modules-50",
+          "status": "in-progress",
+          "target": "5.0.0",
+          "date": "2026-12-17",
+          "title": "Семь групп настроек частиц в Effects",
+          "titleEn": "Seven particle modules in Effects",
+          "text": "В панели Effects настраиваются шум, столкновения, триггеры, дочерние эмиттеры, анимация по кадрам, свет и шлейф. При внешней правке файла Studio сохраняет черновик.",
+          "textEn": "Tune noise, collisions, triggers, sub-emitters, flipbook animation, light and trails in Effects. Studio preserves the draft if another editor changes the file."
+        },
+        {
           "id": "imgui-editor-removal",
           "status": "in-progress",
           "target": "5.0.0",
           "date": "2026-12-16",
           "title": "Только HTML5 Studio: старый редактор уходит",
           "titleEn": "HTML5 Studio only: the old editor goes",
-          "text": "Сверяем инструменты старого редактора с HTML5 Studio. До проверки всех рабочих сценариев редактор ImGui остаётся доступен.",
-          "textEn": "We are checking each editor workflow in HTML5 Studio. The ImGui editor stays available until every workflow has been verified."
+          "text": "На macOS и Linux в HTML5 Studio открываются все 51 окно старого редактора. Ещё переносим операции с группами и записями карты в Hierarchy. Впереди проверка на Windows. Релиз 5.0.0 выйдет после полного переноса инструментов и удаления редактора ImGui.",
+          "textEn": "All 51 legacy windows open in HTML5 Studio on macOS and Linux. We are still porting group and map record actions in Hierarchy. Windows verification is pending. Version 5.0.0 will ship once the tools are fully migrated and the ImGui editor is removed."
         },
         {
           "id": "modeling-fur",
@@ -7107,6 +7253,15 @@
           "textEn": "docs/agents/using-aiverse.md and a project rules template, consumer_check.py; an intent glossary (contact shadows, darken corners, wet floor, golden hour, HDR in browser...) in skill search, catalog.py intent and MCP skill_intent / skill_search / skill_read; sun shadows vs contact shadows vs AO with a WebGL2 table in the PRISMA skill; a close-up wall guide (#443, #479, #482, #483)."
         },
         {
+          "id": "skill-weather-search",
+          "status": "in-progress",
+          "target": "5.0.0",
+          "title": "Поиск симуляции погоды по описанию",
+          "titleEn": "Find weather simulation by describing its effects",
+          "text": "Связать запросы о влиянии дождя, снега и ветра на мир с навыком PHYSIS в поиске и планировщике.",
+          "textEn": "Route requests about rain, snow and wind affecting the world to PHYSIS in skill search and planning."
+        },
+        {
           "id": "skill-search-gameplay",
           "status": "done",
           "date": "2026-12-12",
@@ -7432,6 +7587,46 @@
       ],
       "roadmap": [
         {
+          "id": "agent-link-test-accept-race",
+          "status": "in-progress",
+          "date": "2026-12-16",
+          "target": "5.0.0",
+          "title": "Тест editor_agent_link больше не падает случайно на медленной машине",
+          "titleEn": "The editor_agent_link test no longer fails at random on a slow machine",
+          "text": "Тест editor_agent_link больше не падает случайно на медленной машине.",
+          "textEn": "The test waited until the server drops a client that sends too much, but the wait ended at once, because the server had not accepted that client yet. The test now waits for the connection first."
+        },
+        {
+          "id": "release-tools-test-home-temp",
+          "status": "in-progress",
+          "date": "2026-12-16",
+          "target": "5.0.0",
+          "title": "Тест release_tools проходит, когда временная папка лежит внутри домашней (Windows)",
+          "titleEn": "The release_tools test passes when the temporary folder is inside the home folder (Windows)",
+          "text": "Тест release_tools проходит, когда временная папка лежит внутри домашней (Windows).",
+          "textEn": "The path scan reports every kind of local path it finds. With the temporary folder inside the home folder the message says \"build, home path\", and the test expected exactly \"build path\". The test now accepts both; the scan itself is unchanged."
+        },
+        {
+          "id": "site-feed-row-lines",
+          "status": "in-progress",
+          "date": "2026-12-16",
+          "target": "5.0.0",
+          "title": "Параллельные ветки больше не конфликтуют в site.json из-за roadmap",
+          "titleEn": "Parallel branches no longer conflict in site.json because of the roadmap",
+          "text": "Параллельные ветки больше не конфликтуют в site.json из-за roadmap.",
+          "textEn": "The whole roadmap was the first line of the generated site feed, so any two branches that added a roadmap row conflicted there. Every system and every roadmap row now has its own line. The data is the same."
+        },
+        {
+          "id": "math3d-alignment-test-msvc",
+          "status": "in-progress",
+          "date": "2026-12-17",
+          "target": "5.0.0",
+          "title": "Тест выравнивания Math3D собирается на Windows",
+          "titleEn": "The Math3D alignment test builds on Windows",
+          "text": "Тест выравнивания Math3D собирается на Windows.",
+          "textEn": "The test used a GCC attribute and std::aligned_alloc, which MSVC does not have, so the full Windows build ended with an error. It now uses the MSVC form of the attribute and the aligned operator new. It still catches the GCC -O2 crash it was written for."
+        },
+        {
           "id": "content-pack-skip-wgslpack",
           "status": "done",
           "date": "2026-12-14",
@@ -7490,6 +7685,16 @@
           "titleEn": "Game exports configure again on every platform",
           "text": "Сборка игры копирует только часть движка, а корневой CMakeLists.txt ссылался на инструменты и тесты вне неё, и экспорт не конфигурировался. Такие цели теперь подключаются, только если их файлы есть, клиент actor-проектов входит в экспорт, а тест export_configure проверяет конфигурацию экспорта в CI.",
           "textEn": "A game build copies only part of the engine, and the root CMakeLists.txt referenced tools and tests outside it, so exports failed to configure. Such targets are now added only when their files exist, the actor client is part of the export, and the export_configure test checks the export configure in CI."
+        },
+        {
+          "id": "windows-ctest-fixtures",
+          "status": "in-progress",
+          "date": "2026-12-16",
+          "target": "5.0.0",
+          "title": "Доставка ответа HTTP 415 на Windows",
+          "titleEn": "HTTP 415 responses on Windows",
+          "text": "При неподдерживаемом типе данных сервер отправляет ответ и дочитывает тело запроса с ограничением по размеру и времени. Это предотвращает сброс соединения до получения ответа клиентом.",
+          "textEn": "On an unsupported content type the server sends the response and drains the request body within size and time limits so the client can receive the status before the connection closes."
         },
         {
           "id": "ci-main-stable",
@@ -8585,9 +8790,9 @@
           "target": "5.0.0",
           "title": "Одна версия API и правила устаревания",
           "titleEn": "One API version and deprecation rules",
-          "text": "Нативный API, Lua, операции MCP и плагины Studio получают общий номер версии. Плагины смогут указать минимальную версию API в манифесте. После 5.0 API меняется несовместимо только в мажорных версиях, а устаревшее сначала помечается предупреждением.",
-          "textEn": "The native API, Lua, MCP operations and Studio plugins share one version number. Plugins can declare a minimum API in their manifest. After 5.0 the API breaks only in major versions, and anything deprecated first shows a warning.",
-          "date": "2026-12-16"
+          "text": "Нативный API, Lua, операции MCP и плагины Studio получают общий номер версии. Плагины указывают минимальную версию API в манифесте. Studio проверяет её при запуске. После 5.0 API меняется несовместимо только в мажорных версиях, а устаревшее сначала помечается предупреждением.",
+          "textEn": "The native API, Lua, MCP operations and Studio plugins share one version number. Studio checks each plugin’s declared minimum API at startup. After 5.0 the API breaks only in major versions, and anything deprecated first shows a warning.",
+          "date": "2026-12-17"
         },
         {
           "id": "project-migrate-5",
@@ -8595,9 +8800,9 @@
           "target": "5.0.0",
           "title": "Перевод проектов 4.x на формат 5",
           "titleEn": "Migrating 4.x projects to format 5",
-          "text": "На копии проекта 4.x проверили предпросмотр и перенос в формат 5. Повторный запуск оставил файлы без изменений. Остаётся проверить этот сценарий на Windows и Linux.",
-          "textEn": "We checked preview and conversion to format 5 on a copy of a 4.x project. A second run left all files unchanged. Windows and Linux checks remain.",
-          "date": "2026-12-15"
+          "text": "Команда aiversebuild --migrate переводит проект 4.x в формат 5. В Studio можно проверить каждое изменение и отложить переход. Перед записью Studio на Mac и Linux запрашивает подтверждение. Шаблоны, примеры и пакеты каталога переводятся тем же инструментом. Сохранения 4.x в 5.0 не загружаются.",
+          "textEn": "The aiversebuild --migrate command upgrades a 4.x project to format 5. Studio lists the changes and lets you defer the upgrade. On Mac and Linux, Studio asks for confirmation before writing. Templates, examples and catalog packages are converted by the same tool. 4.x saves do not load in 5.0.",
+          "date": "2026-12-17"
         },
         {
           "id": "legacy-removal-5",
@@ -9337,8 +9542,8 @@
           "target": "5.0.0",
           "title": "Проверка записи клипов, речи и сетевой игры в Windows",
           "titleEn": "Clip recording, speech and online tests on Windows",
-          "text": "На машине без видеокарты тест записывает клип и повтор через программный OpenGL. Проверяем русские реплики, чтение проекта и закрытие баз после сетевой игры.",
-          "textEn": "On a runner without a GPU, record a clip and replay with software OpenGL. Verify Russian speech lines, project decoding and database cleanup after online play."
+          "text": "На машине без видеокарты тест записывает клип и повтор через программный OpenGL. Проверяем русские реплики, чтение проекта и закрытие баз после сетевой игры. В Studio проверяем открытие проекта, размер панели сцены и запуск игры в отдельном окне.",
+          "textEn": "On a runner without a GPU, record a clip and replay with software OpenGL. Verify Russian speech lines, project decoding and database cleanup after online play. In Studio, check project loading, Scene resizing and standalone player launch."
         },
         {
           "id": "docs-only-main-gate",
@@ -9414,6 +9619,26 @@
       "nameEn": "Rendering and materials",
       "doc": "docs/models.md",
       "roadmap": [
+        {
+          "id": "lit-shader-init-order",
+          "status": "in-progress",
+          "date": "2026-12-16",
+          "target": "5.0.0",
+          "title": "Рендерер на Windows больше не остаётся без основного шейдера в части сборок",
+          "titleEn": "Windows: some builds no longer start without the main lit shader",
+          "text": "Рендерер на Windows больше не остаётся без основного шейдера в части сборок.",
+          "textEn": "The text of the lit shader and the pointer to it were two global variables, and MSVC could initialize them in the wrong order. The renderer then got garbage instead of the shader and did not start. Both are now set up in one step."
+        },
+        {
+          "id": "vulkan-cached-readback",
+          "status": "in-progress",
+          "date": "2026-12-17",
+          "target": "5.0.0",
+          "title": "Vulkan: чтение больших буферов с видеокарты быстрее в несколько раз",
+          "titleEn": "Vulkan: large GPU readbacks are several times faster",
+          "text": "Vulkan: чтение больших буферов с видеокарты быстрее в несколько раз.",
+          "textEn": "Large readbacks on Vulkan used memory that the CPU reads without its cache, which is slow on desktop graphics cards. They now use cached memory when the device offers it as a separate type. On other devices nothing changes. The data read back is the same."
+        },
         {
           "id": "webgpu-tools-relative-dir",
           "status": "done",
@@ -9916,8 +10141,8 @@
           "target": "5.0.0",
           "title": "Разделение рендерера 3D на части",
           "titleEn": "Splitting the 3D renderer into parts",
-          "text": "Обводка выделения, тени и другие проходы вынесены из основного рендерера. На Metal контур следует за движением модели. Перенос данных вида в ECS продолжается.",
-          "textEn": "Selection outlines, shadows and other passes now live outside the main renderer. On Metal the outline follows the moving model. Migration of view data to ECS continues."
+          "text": "Обводка выделения, тени и другие проходы вынесены из основного рендерера. На Metal контур следует за движением модели. История движения моделей и положения поверхностей для анимации хранятся в компонентах кадра.",
+          "textEn": "Selection outlines, shadows and other passes now live outside the main renderer. On Metal the outline follows the moving model. Frame components hold model motion history and the surface transforms used by animation."
         },
         {
           "id": "gpu-twins-webgpu",
@@ -10748,8 +10973,8 @@
           "target": "5.0.0",
           "title": "Визуальный редактор кривой сложности в Studio",
           "titleEn": "Visual difficulty curve editor in Studio",
-          "text": "Рисуйте кривую сложности по уровням или задавайте допустимые диапазоны. Сравнивайте цель с результатами матчей ботов и проверяйте предложенные настройки перед применением.",
-          "textEn": "Draw a difficulty curve across levels or set acceptable ranges. Compare targets with bot match outcomes and review suggested presets before applying them.",
+          "text": "Рисуйте кривую сложности по уровням или задавайте допустимые диапазоны. Сравнивайте цель с результатами матчей ботов и проверяйте предложенные настройки перед применением. Предпросмотр показывает размер и время первой волны соперника.",
+          "textEn": "Draw a difficulty curve across levels or set acceptable ranges. Compare targets with bot match outcomes and review suggested presets before applying them. The preview shows the size and timing of the opponent’s first wave.",
           "date": "2026-12-16"
         },
         {
@@ -10894,6 +11119,15 @@
           "titleEn": "Verification — core.ratio with a zero denominator raises a Lua error instead of crashing the process",
           "text": "Проверить работу на целевых платформах, работу без графического интерфейса и результаты тестов.",
           "textEn": "Verify target platforms, headless execution and test results."
+        },
+        {
+          "id": "anatomy-damage",
+          "status": "in-progress",
+          "target": "5.0.0",
+          "title": "Анатомические повреждения, переломы и расчленение",
+          "titleEn": "Anatomical damage, fractures and dismemberment",
+          "text": "Детерминированная библиотека и ECS-система послойного разрушения зон тела (броня, кожа, мышцы, кость), переломов, отсечения конечностей с каскадом дочерних узлов, размозжения при сильном уроне и потери функций. Поддерживает произвольные деревья существ и техники, геометрические запросы пробития и взрывов, мост к системе ран и интерактивное 3D-демо. Бюджет проверки для 256 объектов за 100 тиков — медиана до 2 мс на тик в Release.",
+          "textEn": "Deterministic library and ECS system for layered body-zone damage (armour, skin, flesh, bone), fractures, cascading limb severing, overkill gibbing and limb capability loss. Supports custom creature and vehicle hierarchies, ray penetration and blast queries, a wounds-disease bridge and an interactive 3D demo. The Release benchmark covers 256 bodies over 100 ticks with a median budget of 2 ms per tick."
         }
       ],
       "group": "simulation"
@@ -12007,13 +12241,23 @@
       },
       "roadmap": [
         {
+          "id": "trace-value-field-name",
+          "status": "in-progress",
+          "date": "2026-12-17",
+          "target": "5.0.0",
+          "title": "Проверка числовых режимов в MARKUP",
+          "titleEn": "Numeric mode checks in MARKUP",
+          "text": "В трассировке MARKUP поле значений переименовано в components. Проверка числовых режимов больше не принимает его за доступ к внутреннему представлению чисел.",
+          "textEn": "MARKUP stores trace values in the components field. The numeric mode check now distinguishes those values from fixed-point storage."
+        },
+        {
           "id": "markup-causal-chains",
           "status": "in-progress",
           "target": "5.0.0",
           "title": "Причинно-следственные цепочки в MARKUP",
           "titleEn": "Causal chains in MARKUP",
-          "text": "В упакованном клиенте проверили, как от выбранного объекта перейти к изменению компонента и вызвавшей его команде. Продолжаем проверку базовых инструментов MARKUP.",
-          "textEn": "In a packaged client we checked how to trace a component change on a selected object back to the command that caused it. Verification of the underlying MARKUP tools continues."
+          "text": "В упакованном клиенте проверили, как от выбранного объекта перейти к изменению компонента и вызвавшей его команде. Проверяем чтение значений полей в обоих числовых режимах. Продолжаем проверку базовых инструментов MARKUP.",
+          "textEn": "In a packaged client we checked how to trace a component change on a selected object back to the command that caused it. Field values are being checked in both numeric modes. Verification of the underlying MARKUP tools continues."
         }
       ]
     },
@@ -12311,13 +12555,23 @@
       },
       "roadmap": [
         {
+          "id": "simd-avx2-msvc-transition",
+          "status": "in-progress",
+          "date": "2026-12-17",
+          "target": "5.0.0",
+          "title": "Пространственный запрос AVX2 в сборке MSVC быстрее в 6-13 раз",
+          "titleEn": "The AVX2 spatial query is 6 to 13 times faster in MSVC builds",
+          "text": "Пространственный запрос AVX2 в сборке MSVC быстрее в 6-13 раз.",
+          "textEn": "In Windows builds made with MSVC the AVX2 version of the flat SPATIUM query paid a processor penalty on every step and was slower than the scalar code for box queries. The masks are now read where they are computed, so the penalty is gone. The results are the same bit for bit."
+        },
+        {
           "id": "simd-hot-loops",
           "status": "in-progress",
           "target": "5.1.0",
           "title": "SIMD в горячих циклах CPU",
           "titleEn": "SIMD in hot CPU loops",
-          "text": "Векторные пути SSE2/AVX2/NEON/WebAssembly SIMD для пространственных запросов, сеток и полей с тем же результатом бит-в-бит, что и скалярный код.",
-          "textEn": "SSE2, AVX2, NEON and WebAssembly SIMD paths for spatial queries, grids and fields that return the same bits as the scalar code."
+          "text": "Векторные пути SSE2/AVX2/NEON/WebAssembly SIMD для пространственных запросов, сеток и полей с тем же результатом бит-в-бит, что и скалярный код. Для сравнения можно выбрать скалярный режим через AIVERSE_SIMD=scalar. Сборки WebAssembly без SIMD используют ту же скалярную проверку шагов по сетке.",
+          "textEn": "SSE2, AVX2, NEON and WebAssembly SIMD paths for spatial queries, grids and fields that return the same bits as the scalar code. Set AIVERSE_SIMD=scalar to compare against the reference. WebAssembly builds without SIMD use the same scalar grid step checks."
         }
       ]
     },

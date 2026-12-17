@@ -85,6 +85,7 @@
 #include "ClientGamepad.h"
 #include "ClientInputRouting.h"
 #include "ScreenReaderInput.h"
+#include "UiDebuggerInput.h"
 #include "ClientClip.h"
 #include "ClientCutscene.h"
 #include "ClientVoice.h"
@@ -440,6 +441,8 @@ private:
     void framePostLoadWarm(gfx::Device& dev);
     size_t loadingCursor_ = 0;
     std::chrono::steady_clock::time_point loadingStarted_;
+    void clearMatchView();
+    void startMatchView(const Json& rules, const Json& map, uint8_t slot);
     void fitCamera();
     float startCamera_[5] = {};
     bool hasStartCamera_ = false;
@@ -451,7 +454,7 @@ private:
                            const std::vector<std::string>& actions);
     bool objectScreen(const SceneObject& o, float lift, float2& sp) const;   // flat maps: worldToScreen({x, lift, z})
     static Vec3 simPoint(float3 g);   // planets: picked sim-space point -> command point (1/256 units)
-    GameCore& mod() { return *static_cast<GameCore*>(&sim_->module()); }
+    GameCore& mod() { return sim_->module().as<GameCore>(); }
     bool groundAt(float sx, float sy, float3& out) const;
     // targets: also remembered objects (fog memory ghosts), for order targets; never for selection
     Entity pick(float sx, float sy, bool targets = false) const;
@@ -825,6 +828,7 @@ private:
     bool messageLogOpen_ = false;
 
     // input
+    UiDebuggerInput debuggerInput_;
     ScreenReaderInput readerInput_;      // Ctrl+Alt+R / Ctrl+Alt+Space: screen reader on/off, read again (any screen)
     void setupScreenReader();            // narrator -> VOCE, saved setting, UI language
     void setScreenReader(bool on, bool save);

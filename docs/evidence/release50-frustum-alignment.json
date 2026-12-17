@@ -1,0 +1,11 @@
+{
+  "sha": "d5fb1d70f3b61e59d437d01853b8eab214126b87",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nulimit -c 0\nfor mode in on off;do\nfor file in tests/view/frustum.cpp tests/libraries/spatium_migration.cpp tests/simd/spatial_query_simd_tests.cpp tests/render/math3d_alignment_test.cpp;do\nclang++ -std=c++20 -O3 -DNDEBUG -ffp-contract=\"$mode\" -Wall -Wextra -Werror -I. -Ilibraries/include \"$file\" -o \"$TMPDIR/release50-regression\"\n\"$TMPDIR/release50-regression\"\necho \"$file fp-contract=$mode passed\"\ndone\ndone\npython3 tools/layers/check_layers.py\npython3 tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-frustum-alignment.log.txt",
+  "sha256": "06832cbe37b52954325da40dd37aed4ff8b8add90aed7acee7f364d60b1c7bd4"
+}

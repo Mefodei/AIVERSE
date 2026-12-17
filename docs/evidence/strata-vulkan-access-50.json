@@ -1,0 +1,11 @@
+{
+  "sha": "7100f3cc249f1ccedbe5097b439f54954b42bf75",
+  "argv": [
+    "bash",
+    "-ec",
+    "echo \"Metal\"; \"$BENCH_DIR/aiverse_strata_spatial_benchmark\"; echo \"Vulkan\"; \"$ADB\" shell -n \"$PROBE\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/strata-vulkan-access-50.log.txt",
+  "sha256": "e47d555225257cb2a11d2448775f13c8549cb2499ab465a3b9545d432bd10c16"
+}

@@ -25,7 +25,7 @@ public:
     ArProbe(std::unique_ptr<ArBackend> backend, Sink sink, std::string why = {}, double interval = 2.0)
         : sink_(std::move(sink)), interval_(interval) {
         if (!backend) { report("AR probe: no backend: " + (why.empty() ? std::string("unknown") : why)); return; }
-        name_ = backend->name();
+        name_ = backend->label;
         session_ = std::make_unique<ArSession>(std::move(backend));
         tryStart();
     }
@@ -78,7 +78,7 @@ private:
         ArSessionConfig config;
         config.depth = true;   // only reported in the summary; the client draws occlusion only when a game asks
         started_ = session_->start(config);
-        const std::string err = started_ ? std::string() : session_->backend()->lastError();
+        const std::string err = started_ ? std::string() : session_->backend()->startError;
         if (started_ || err != lastError_)
             report(std::string("AR probe: backend=") + name_ + (started_ ? " started" : " failed to start") +
                    (err.empty() ? std::string() : ": " + err));

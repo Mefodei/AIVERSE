@@ -5,6 +5,7 @@
 // recomputed after an edit equals a fresh planner; string pulling across regions keeps link ends.
 // Standalone (headers + Fixed.cpp, FixedMath.cpp).
 #include "engine/nav/CompositeRegions.h"
+#include <type_traits>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -21,11 +22,11 @@ Real fx(int a, int b = 1) { return Real::fromRatio(a, b); }
 struct Rng { uint64_t s; explicit Rng(uint64_t v) : s(v * 0x9e3779b97f4a7c15ull + 7) {} uint32_t next() { s ^= s << 13; s ^= s >> 7; s ^= s << 17; return uint32_t(s >> 11); } };
 double D(Real f) { return f.toDouble(); }
 
-struct GridSource final : Source {
+struct GridSource final {
     const NavGrid& g;
     explicit GridSource(const NavGrid& grid) : g(grid) {}
-    void spans(int32_t x, int32_t z, std::vector<Span>& out) const override { if (g.passable(x, z)) out.push_back({}); }
-    bool link(int32_t, int32_t, uint32_t, int32_t x1, int32_t z1, uint32_t) const override { return g.passable(x1, z1); }
+    void spans(int32_t x, int32_t z, std::vector<Span>& out) const { if (g.passable(x, z)) out.push_back({}); }
+    bool link(int32_t, int32_t, uint32_t, int32_t x1, int32_t z1, uint32_t) const { return g.passable(x1, z1); }
 };
 bool walkable(const NavGrid& g, Vec2 a, Vec2 b) {
     for (int s = 0; s <= 64; ++s) {
@@ -46,8 +47,6 @@ struct Quad {
     NavGrid g{64, 48};
     CompositeGridFrame f;
     Mesh mesh;
-    std::unique_ptr<CompositeGridRegion> r0, r1, r2;
-    std::unique_ptr<CompositeMeshRegion> r3;
     CompositePlanner p;
     static uint32_t regionOfCell(uint32_t c) { const uint32_t x = c % 64, y = c / 64; return (x >= 32 ? 1u : 0u) + (y >= 24 ? 2u : 0u); }
     std::vector<CompositeTransition> transitions() const {
@@ -60,12 +59,12 @@ struct Quad {
         Config c; c.width = 64; c.depth = 48; c.tile = 16;
         GridSource src(g);
         mesh.build(src, c);
-        r0 = std::make_unique<CompositeGridRegion>(g, f, CompositeGridRegion::AStar, 0, 0, 32, 24);
-        r1 = std::make_unique<CompositeGridRegion>(g, f, CompositeGridRegion::JumpPoint, 32, 0, 64, 24);
-        r2 = std::make_unique<CompositeGridRegion>(g, f, CompositeGridRegion::ThetaStar, 0, 24, 32, 48);
+        CompositeGridRegion r0{g, f, CompositeGridRegion::AStar, 0, 0, 32, 24};
+        CompositeGridRegion r1{g, f, CompositeGridRegion::JumpPoint, 32, 0, 64, 24};
+        CompositeGridRegion r2{g, f, CompositeGridRegion::ThetaStar, 0, 24, 32, 48};
         Query q; q.margin = Real::fromRatio(1, 4);
-        r3 = std::make_unique<CompositeMeshRegion>(mesh, q);
-        p.build({r0.get(), r1.get(), r2.get(), r3.get()}, [&](Vec2 v) { uint32_t c2 = 0; return f.cellOf(g, v, c2) ? regionOfCell(c2) : kCompositeNone; }, transitions());
+        CompositeMeshRegion r3{mesh, q};
+        buildComposite(p, {r0, r1, r2, r3}, [&](Vec2 v) { uint32_t c2 = 0; return f.cellOf(g, v, c2) ? regionOfCell(c2) : kCompositeNone; }, transitions());
     }
 };
 
@@ -187,7 +186,7 @@ void circlesField() {
         ts.push_back({0, 1, in, out, 0});
     }
     CompositePlanner p;
-    p.build({&west, &east}, [](Vec2 v) { return v.x < fx(0) || v.y < fx(0) || v.y >= fx(32) || v.x >= fx(60) ? kCompositeNone : v.x < fx(24) ? 0u : 1u; }, ts);
+    buildComposite(p, {west, east}, [](Vec2 v) { return v.x < fx(0) || v.y < fx(0) || v.y >= fx(32) || v.x >= fx(60) ? kCompositeNone : v.x < fx(24) ? 0u : 1u; }, ts);
     uint32_t routes = 0, arcsSeen = 0;
     for (int t = 0; t < 60; ++t) {
         const uint32_t a = r.next() % g.cells();
@@ -218,6 +217,22 @@ void circlesField() {
 } // namespace
 
 int main() {
+    static_assert(Source<GridSource> && !std::is_polymorphic_v<GridSource>);
+    static_assert(std::is_aggregate_v<CompositeGridRegion> && std::is_aggregate_v<CompositeMeshRegion> &&
+                  std::is_aggregate_v<CompositeCircleRegion>);
+    // Changing a selector invalidates both successful and failed cached legs.
+    CompositePlanner plan;
+    plan.build({0}, [](Vec2) { return 0u; },
+        [](uint32_t selector, Vec2 a, Vec2 b, uint32_t, CompositeLeg& out) {
+            out.points = {a,b};
+            return selector == 0;
+        });
+    const Vec2 start{fx(1),fx(2)}, end{fx(3),fx(2)};
+    CHECK(plan.findPath(start, end).reached);
+    plan.setRegion(0, 1);
+    CHECK(!plan.findPath(start, end).reached);
+    plan.setRegion(0, 0);
+    CHECK(plan.findPath(start, end).reached);
     quadrants();
     links();
     dirtyRegion();

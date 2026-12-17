@@ -100,6 +100,86 @@ Branch: claude/project-thread-wyewek restarted from main 67f600ec after the stag
 - Stage 2 evidence on Linux: docs/evidence/simd-hot-loops-stage2.json (parity, all backends) and
   docs/evidence/simd-hot-loops-stage2-ctest.json (80/80 SIMD|SPATIUM|NAV + 2/2 library). Stage 2 Mac/Android run pending.
 
+## CI follow-up on 67f600ec70bdb2fa0ddcb474bcec596bf4272d1b
+
+AppleClang reproduced both missing initializer_list errors in
+engine/core/simd/Simd.h by including GridSimd.h alone, as in
+[Linux Clang](https://github.com/chromealex/AIVERSE/actions/runs/49882479905/job/153721729228).
+The runtime flag audit reported 385 entries and one error, the missing
+AIVERSE_SIMD environment variable. Add the direct standard include,
+register the existing cap, regenerate the flags reference, rerun
+header isolation and check native parity. No kernel changes planned.
+
+Plan 8041721a0687b84dcf677426cba546bc69aa3670 records both failures
+and the existing runtime cap in the roadmap. At
+0e3bd509429ad71b61630875303e09f97b0187d5 the shared header directly
+includes initializer_list. tools/flags/runtime_flags.json registers
+AIVERSE_SIMD and docs/runtime-flags.md is regenerated. No change to
+kernel code, dispatch, feature flags or compiler options.
+
+AppleClang compiled Simd.h, GridSimd.h, GridFields.h and SpatialSimd.h
+individually as C++20 with warnings as errors. Auto selected NEON and
+the scalar override selected scalar. The runtime flag check found
+386 flags and zero problems. Layer, site and catalog checks passed.
+Native NEON and WASM SIMD128 each passed 40,104 spatial checks and
+1,200 grid runs. The WASM scalar build passed 26,736 spatial checks
+and 600 grid runs. The first run had no em++ on PATH. The second used
+Emscripten 3.1.74. No new timings or claims about x86 or Android.
+
+3a5274fc201115f00e3cecd209d8d335ac59d47e includes the manifest and
+docs/evidence/simd-direct-include-mac.json and simd-headers-mac-wasm.json
+with logs. Feature readiness and strict audit against 67f600ec70 passed.
+Next check hosted CI, including the complete library suite, and run
+the full merged-tree Mac quick gate before squash.
+
+### Integration with main 482ab96959, 2026-12-16
+
+Main added the same initializer_list include during stage 2.
+d3d79418939f3e463ee2713b5ac27ad0323855b4 preserves the upstream
+implementation, test files and build settings byte for byte. The
+remaining change registers AIVERSE_SIMD in tools/flags/runtime_flags.json
+and updates the generated documentation and delivery records.
+
+15a8a2d99659269bf64bc292df04a464e4177217 records the test run at
+d3d7941893 in docs/evidence/simd-flag-stage2.json and its companion log.
+On native NEON and WASM SIMD128, each run passed 40104 spatial checks,
+1200 grid cases and 1200 navigation mask cases. The WASM scalar build
+passed 26736 spatial checks, 600 grid cases and 800 mask cases.
+Four isolated headers compiled and all 386 runtime flags validated.
+Feature readiness and strict audit passed. The separate ARM64 View
+assertion in the earlier CI run remains under investigation. Recheck
+the current hosted jobs and combined Mac quick before squash.
+
+### Integration with main d43151bdff, 2026-12-16
+
+Synchronized d43151bdffd221e29178d9a7059c2a99e1f1d7a2 at 2a9c281d65c9071b217d8415508d1e5b169db430. Preserved main's registry and added the four absent entries for SIMD, LIQUA and the two MARKUP fixtures in tools/flags/runtime_flags.json. Regenerated docs/runtime-flags.md. No net change to engine, apps, CMake or tests.
+
+9db05186408993885a3d0fc0ef32472afc18131e records docs/evidence/simd-flag-50.json and docs/features/simd-hot-loops.json. Verified 387 flags, all four independent headers, scalar override and NEON auto-selection. Native NEON and WASM SIMD128 each passed 40,104 spatial checks and 1,200 runs each for grid and navigation masks. WASM scalar passed 26,736 spatial checks, 600 grid runs and 800 mask runs. Neighbor parity passed on all three. Layers, skills, site check, feature readiness and strict audit passed. Combined Mac quick and CI remain pending.
+
+### Integration with main 08bcf4323d, 2026-12-16
+
+6e8c33b2b702c929877807287498fe95c104ea5b regenerated the feed after 08bcf4323df35bcc79960bf6eb946b77d1edd8e0. The previous report covered an older AGENTS.md and site.json. Repeated the full focused matrix and recorded docs/evidence/simd-flag-50b.json at c0094a44728ddc63ed7a4940d49c332a35abd6d9. All 387 flags, standalone headers, scalar override, layers, skills, site and all three parity configurations passed with the same counts as at 2a9c281d65. Feature readiness and strict audit passed. Combined Mac quick and CI remain pending.
+
+### Scalar-only header build, 2026-12-17
+
+At d7470df03b6c9d81e95a88258c6b8e2eb699ffce the scalar Emscripten 6.0.13 syntax check of tests/simd/nav_step_mask_tests.cpp failed with -O3 -std=c++20 -Wall -Wextra -Wpedantic -Werror. The end variable at engine/nav/GridStepMasks.h line 145 only has readers inside backend-specific cases. This also blocked the #619 ScriptEngine check at 46751b97cd0de8af2f4b4497f375716d8c248b36. Verify the fix with strict scalar and vector compiles, optional scripting configurations and the full SIMD parity script. Keep the existing algorithms, warning policy and tests.
+
+Plan 9274689d9ea4cae953c2aff8d44e0dbf21417573 updates the existing SIMD roadmap and delivery record. The unmodified navigation test failed in default WASM and passed with -msimd128. Use the same warning flags for both after the change.
+
+### Integration with main 08bcf4323d, 2026-12-17
+
+0a54db9c42c128635879bc77e4801d0975f0f0ea marks only the backend-specific row limit in engine/nav/GridStepMasks.h as potentially unused. The step mask calculation is unchanged. No warning flags were altered. dd1343a4b756b497a69d46c98334d45096c5b021 records docs/evidence/simd-scalar-header-50.json. Five navigation syntax checks and four ScriptEngine configurations passed with strict AppleClang and Emscripten 6.0.13 warnings. The parity matrix, runtime flags, standalone headers, layers, catalog, site, feature readiness and strict audit passed. Combined Mac quick and CI pending.
+
+### MinGW Windows header order, 2026-12-17
+
+MinGW jobs 153804563360 and 153789568957 both failed in engine/nav/GridStepMasks.h at lines 99 and 101 when compiling engine/net/authority/Session.cpp. At f1ae3be08da08ea7f5895e7cb6c4ccba4d85e486 GCC 16.2.0 preprocessing windows.h defined near as an empty macro. Compiling tests/simd/nav_step_mask_tests.cpp with -include windows.h reproduced both errors. Rename only the local mask and repeat the Windows include-order regression plus the strict matrix. The existing roadmap covers this grid kernel.
+
+At b3406d5253dcfca34046bf3fc68e8f9462a9d2c5 the isolated Windows header order failure is recorded. Keep the platform macros intact.
+
+### Integration with main 08bcf4323d, 2026-12-17
+
+c14e9c89e99fdf514640496a9232ec9249c17d19 renames the local mask in engine/nav/GridStepMasks.h to adjacentLevels. MinGW GCC 16.2.0 accepted the unchanged nav_step_mask_tests.cpp with -include windows.h and produced a Windows object for engine/net/authority/Session.cpp. 9bad6cbe45ef45cf766f44f6e7c2711b93e2a3ae records the commands in docs/evidence/simd-mingw-50.json. The nine strict Mac and Emscripten 6.0.13 syntax checks, standalone headers, parity matrix, runtime flags, layers, catalog, site, feature readiness and strict audit all passed. This is cross-compilation evidence. Hosted Windows execution, CI and combined Mac quick pending.
+
 ## Stage 3: sphere A* step masks (2026-12-16)
 
 - What: `engine/nav/GridStepMasks.h` gains `SphereStepPlanes`, `sphereStepRef`, `sphereStepMaskRef` (exactly
@@ -120,6 +200,18 @@ Branch: claude/project-thread-wyewek restarted from main 67f600ec after the stag
 - Guards: check_layers OK, check_ecs PASS (none new). check_numeric_mode FAILS on main d43151bd already
   (engine/markup/MarkupCauses.h, engine/sim/ExecutionTrace.h from the 5.0 integration), not touched by this stage.
 
+### 5.0 stage 3 follow-up, 2026-12-17
+
+The stage 3 sphere grid header in e281cf2f4e3e3b281e896bc5e2e91577bd3e31bd repeats the near macro collision in stepLanes at lines 204 and 205. Confirmed with MinGW GCC 16.2.0, -include windows.h and the stage 3 test translation unit. Rename the sphere local as for the flat path and repeat all compiles and parity checks. Keep upstream stage 3 measurements as historical evidence.
+
+Sync a5a1429e211c75e7d6ca0f8b6a0b0169f1129786 retains the upstream sphere kernel, its tests and benchmark records.
+
+a6dd468d42e10a1258eb31acf494a90c610bddd8 fixed the sphere near collision. GCC 16.2.0 accepted both the Windows-first test and Session.cpp. The following AppleClang scalar-only check failed on the unused block parameter at line 249. The block lambda always receives the current cell index. Use its existing capture by reference for that index and rerun both scalar and vector checks, preserving all warning flags.
+
+### Integration with main e281cf2f4e, 2026-12-17
+
+The stage 3 update at e281cf2f4e3e3b281e896bc5e2e91577bd3e31bd is retained. 94e76c6c49776268b8c2c36a3218ed5dfeccdc8a reads the current cell through the existing reference capture in engine/nav/GridStepMasks.h. No dispatch condition, mask expression or warning settings changed. ef1b9072def83011ab483374f08b0b66dd8ba0f1 records docs/evidence/simd-sphere-50.json. MinGW GCC 16.2.0 accepted Windows headers first and compiled Session.cpp. All five strict navigation and four scripting compiles passed. Navigation parity passed 1800 NEON, 1800 WASM SIMD128 and 1200 scalar WASM runs. Spatial, grid, neighbor, catalog, layers, site, runtime flags, readiness and strict audit passed. The previous Mac quick at 050e5ae9a1 predates the new main and cannot cover this revision. Require fresh CI and Mac quick.
+
 ## Fix: arm64 FMA contraction in the spatium_migration reference (2026-12-16)
 
 - Found by the first native arm64 Mac gate (r462): `spatium_migration` failed ("SPATIUM migration parity failure").
@@ -133,3 +225,18 @@ Branch: claude/project-thread-wyewek restarted from main 67f600ec after the stag
   gpuQueryVisible) or are double-precision legacy formulas (spatium_migrations_render_legacy.h): not affected.
   Any other float-equality test written as an inline formula can still differ on arm64 clang; a project-wide
   `-ffp-contract=off` would close the class (not done: it changes float results on arm64 builds; owner decision).
+
+### Integration with main 5e9f500248, 2026-12-17
+
+90778319507648caf686ab0b8ef9a6c864716edb keeps both stage reports in
+docs/agent-handoffs/simd-hot-loops.md and all upstream changes from
+5e9f5002483bb34cf76d58152603e02855eda5d4.
+0303cf137ec0a52a7d95fe2ee075dcedd3c4c399 updates docs/features/simd-hot-loops.json
+with docs/evidence/simd-sphere-arm64-50.json and the matching log.
+MinGW accepted Windows-first navigation and Session.cpp. Native and WASM
+syntax checks passed. Navigation parity passed 1800 NEON, 1800 WASM
+SIMD128 and 1200 scalar WASM runs. SPATIUM migration passed 2025 integer
+and 51005 plane cases. The arm64 matrix alignment test passed. The full
+Mac quick on 050e5ae9a1 was for a previous revision. It had 1004 passes,
+seven skips and three failures (aiverse_tests world tree, compute catalog
+and numeric debt). Repeat CI and the Mac gate on the final combined tree.

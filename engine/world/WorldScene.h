@@ -376,7 +376,7 @@ private:
     void drawImpl(render::Renderer3D&,Cell,int,render::LumaMixedCasterRoster*,bool captureEmbeddedBuildings=false,
                   bool captureEmbeddedForest=false,bool captureEmbeddedHorizon=false);
     struct Instance { size_t model=0;render::mat4 transform; };
-    struct Prepared final:AsyncChunkStream::Resource {
+    struct Prepared final {
         std::vector<std::shared_ptr<render::Model>> models;
         std::vector<std::string> sharedKeys;                  // cache key per model, empty: owned by this chunk
         std::vector<Instance> instances;

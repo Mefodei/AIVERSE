@@ -66,7 +66,12 @@ public:
     Phase phase() const { return phase_; }
     uint32_t clientId() const { return clientId_; }
     uint64_t reconnectToken() const { return reconnectToken_; }   // keep it to resume after a drop
-    uint32_t rttMs() const { return conn_ ? conn_->rttMs() : 0; }
+    // Prefer transport timing. Browser WebSockets expose only application-level ping replies.
+    uint32_t rttMs() const {
+        if (!conn_) return 0;
+        const uint32_t transport = conn_->rttMs();
+        return transport ? transport : pongRttMs_;
+    }
     const std::string& serverName() const { return serverName_; }
 
     // ---- lobby
@@ -170,6 +175,8 @@ private:
     std::unique_ptr<RollbackSession> session_;
     bool resultSent_ = false;
     uint64_t now_ = 0, lastPing_ = 0;
+    uint32_t pongRttMs_ = 0;
+    bool pingPending_ = false;
     std::optional<MatchPayloadMsg> payload_;
     std::optional<MatchPauseMsg> pause_;            // the match is paused (Msg::MatchPause)
     uint32_t liveTick_ = UINT32_MAX;                // Stage 50: live commands of the stop tick, and how many ran here

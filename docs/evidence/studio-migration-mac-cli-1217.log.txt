@@ -1,0 +1,62 @@
+Verified 19 current Studio objects and matched game feature flags
+aiversebuild x86_64 sha256 b84d2611a41efbe2067d939194ae75f3b24d564bbc2af19e42b7a6b8f17303a2
+aiversemcp x86_64 sha256 41b5ae2d356adbcae6e514a29762a40decd3c04b3c74fb798cbfc9a46df08c47
+aiverse_studio_plugin_loader_tests x86_64 sha256 9ce31e3b33bef93336bdcce835f6c5ff4f96d2880653e1fed304e0ec8f3dd1af
+aiverse_project_migrate_tests x86_64 sha256 f198e99c7779133c78926be30fc7e41552c76887da42082045b60b649addfd20
+linked aiverse_studio_session_tests CMake dependency inputs 68 status 0
+Studio project migration PASS
+PASS packaged Studio Plugin Manager: offline catalog and signing enabled
+project migrate: 0 failures
+PASS studio plugin loader: legacy and studio-plugin-1 packages, dependencies, ranges, state, digests, ops, windows, progress, UI runtime, sandbox permissions, JS operations
+PASS studio plugin op calls: tickets, single claim, replies, expiry, dropped clients
+PASS studio frame policy: child frames load only about:srcdoc/about:blank
+registered=729, required_families=36
+PASS difficulty: balance_curve_catalog, balance_curve_evaluate, balance_curve_trial, balance_curve_get, balance_curve_preview, balance_curve_set, balance_curve_study, balance_curve_experiment
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+{"engine": "4.2.0", "apiVersion": "5.0", "projectFormat": 5}
+PASS fps_survival copy, 108 files, 3 reviewed changes, byte-stable second run
+PASS perk_arena copy, 7 files, 3 reviewed changes, byte-stable second run
+PASS road_race copy, 11 files, 3 reviewed changes, byte-stable second run
+PASS topdown_arena copy, 5 files, 3 reviewed changes, byte-stable second run
+PASS boss_arena copy, 6 files, 3 reviewed changes, byte-stable second run
+Mac standalone harbor
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone topdown_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone fps_survival
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS catalog copy, 108 files, two rule edits and one new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone perk_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS perk_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone road_race
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone boss_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS boss_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only

@@ -91,7 +91,9 @@ int main(int argc, char** argv) {
         ad::MotionProviderRegistry registry;
         registerNeuralMotionProviders(registry, [&](const std::string& p) { return dir + "/" + p; });
         auto provider = registry.find("neural.locomotion");
-        check(provider && provider->info().capabilities.rootPath, "provider registered");
+        const auto providers = registry.list();
+        check(provider && providers.size() == 1 && providers[0].id == "neural.locomotion" &&
+              providers[0].capabilities.rootPath, "provider registered");
 
         // Reference gait at 2.0 m/s (not in the training set) from the same procedural generator.
         render::humanoid::HumanoidBones rb;
@@ -109,7 +111,7 @@ int main(int argc, char** argv) {
         s.providerParams.set("model", Json::string("humanoid_locomotion.onnx"));
         s.providerParams.set("speed", Json::number(2.0, 3));
         ad::MotionRequest req; req.sequence = &s; req.skeleton = &train;
-        ad::MotionResult r = provider->generate(req);
+        ad::MotionResult r = provider(req, nullptr);
         check(r.ok, "generate: " + r.error);
         const float netErr = alignedError(train, joints, r.clip, s.duration, ref);
         const float nearErr = alignedError(train, joints, inPlace[3], 3.f, ref);   // nearest training gait (2.2 m/s)
@@ -128,7 +130,7 @@ int main(int argc, char** argv) {
         p.root.path.build();
         p.root.timing = {{0, 0}, {3, 6}};
         req.sequence = &p;
-        ad::MotionResult rp = provider->generate(req);
+        ad::MotionResult rp = provider(req, nullptr);
         check(rp.ok, "generate with root path: " + rp.error);
         render::Pose pose;
         render::bindPose(train, pose);
@@ -144,7 +146,7 @@ int main(int argc, char** argv) {
         ad::MotionSequence bad = s;
         bad.providerParams.set("model", Json::string("missing.onnx"));
         req.sequence = &bad;
-        check(!provider->generate(req).ok, "missing model accepted");
+        check(!provider(req, nullptr).ok, "missing model accepted");
         std::cout << "SYNAPSE neural motion test PASS\n";
         return 0;
     } catch (const std::exception& e) {

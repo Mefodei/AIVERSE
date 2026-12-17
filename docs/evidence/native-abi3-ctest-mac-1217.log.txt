@@ -1,0 +1,8 @@
+1/7 Test  #50: native_system ......................   Passed    3.46 sec
+2/7 Test #279: ecs_ai_director_encounters_test ....   Passed    3.03 sec
+3/7 Test #378: ecs_native_unit_integration_test ...   Passed    3.01 sec
+4/7 Test #874: region_gamecore_integration_test ...   Passed    3.15 sec
+5/7 Test #956: livepatch_native ...................   Passed    0.29 sec
+6/7 Test #959: livepatch_lua_twin .................   Passed    0.51 sec
+7/7 Test #961: livepatch_hot ......................   Passed    0.38 sec
+100% tests passed, 0 tests failed out of 7

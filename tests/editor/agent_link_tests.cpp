@@ -104,6 +104,13 @@ int main() {
         CHECK(server.clients() == 1);
         LineClient big;
         CHECK(big.connect(port));
+        // poll() accepts: until then clients() is still 1 and the wait below would end at once.
+        const auto bigAccepted = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+        while (server.clients() != 2 && std::chrono::steady_clock::now() < bigAccepted) {
+            server.poll();
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        CHECK(server.clients() == 2);
         // The send may fail once the server drops the connection; only the
         // server side matters here.
         std::thread bigWriter([&] { big.send(std::string(kMaxLineBytes + 1024, 'z')); });

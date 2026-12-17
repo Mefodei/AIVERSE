@@ -1,0 +1,44 @@
+ABI v1 rejected: native module ABI version differs
+livepatch_hot: ok
+native_system: v1 goal checksums, byte equality, bidirectional load and mismatched settings passed
+native_system: mutable scalar v1 cross-load, identical bytes and five malformed payloads passed
+native_system: array compatibility, canonical projection and failed decoder isolation passed
+native_system: typed and mixed modules, direct and rules commands, v19, v20 and Lua saves, validator, deep/COW rewind passed
+PASS real unit NativeModule, ECS v9/v10, COW, replay, rogue pool, corruption
+queries: shared public API version, simulation and view VM without a module pointer, equal archives passed
+scripts.flush: global and entity writes during gameplay pause passed
+players: const seat lookup, defeated player, invalid slots and recycled handles passed
+same-tick rollback: cached, dirty and rejected-load callbacks passed
+schedule: equal-tick FIFO, nested timer, area transitions, seatless, rollback and archive checks passed
+script_data: native/Lua key parity, recycled handles, tick visibility, access audit, deep/COW rollback and save continuation passed
+External native strategy module: ten simulation libraries and host admission, routed commands, pending reactions and 200-tick restore OK
+PASS v4 COW=0 320 ticks, cross-load/rewind/rejection. step us 154327/121039 hash us 15700/37163
+PASS v4 COW=1 320 ticks, cross-load/rewind/rejection. step us 148260/120814 hash us 16484/36673
+PASS v8 COW=0 320 ticks, cross-load/rewind/rejection. step us 149415/104617 hash us 55105/61179
+PASS v8 COW=1 320 ticks, cross-load/rewind/rejection. step us 148585/105926 hash us 54253/62442
+PASS v4 COW=0 320 ticks, cross-load/rewind/rejection. step us 143246/119563 hash us 14967/36680
+PASS v4 COW=1 320 ticks, cross-load/rewind/rejection. step us 148776/120677 hash us 16318/38312
+PASS v8 COW=0 320 ticks, cross-load/rewind/rejection. step us 147927/102535 hash us 53813/61322
+PASS v8 COW=1 320 ticks, cross-load/rewind/rejection. step us 148822/105733 hash us 53636/61587
+PASS v4 COW=0 320 ticks, cross-load/rewind/rejection. step us 145044/120170 hash us 15405/37648
+PASS v4 COW=1 320 ticks, cross-load/rewind/rejection. step us 150014/120615 hash us 16365/36514
+PASS v8 COW=0 320 ticks, cross-load/rewind/rejection. step us 148628/104456 hash us 55369/61542
+PASS v8 COW=1 320 ticks, cross-load/rewind/rejection. step us 148365/105499 hash us 54491/61729
+Seat memory, archive v1-4, deep/COW snapshots and registered controller: OK
+Late network corrections, takeover and release: OK
+RTS bot presets, command production and 300-tick fresh restore: OK
+[ OK ] bwai_typed_seat_rewind
+16 checks, 0 failed
+PASS actual GameCore waypoint orders, three planners and learned policy, deterministic peers, save and COW replay
+PASS Gather Lab contention, actual deposits, save/load and COW
+PASS actual encounter director gate, events, save/load and COW
+PASS lua_port_parity: 33 outcome(s) compared with the Lua baseline
+v1 cross-load: 8 old and typed module pairs, 420 ticks, three bidirectional saves each, 0 errors\n
+113 bindQ registrations without direct GameCore access
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+0 error(s), 0 warning(s)
+313 entries, 0 errors

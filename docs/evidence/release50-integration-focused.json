@@ -1,0 +1,11 @@
+{
+  "sha": "43e6246ae4acd6c3b8b5cc650c1b16347b899b54",
+  "argv": [
+    "python3",
+    "-c",
+    "import os,subprocess,re\nselection=\"^(ecs_derived|simd_nav_step_mask|native_system|map_regions|map_waves|physics_scene|animation_ragdoll_asset|building_lift_authored_ecs|cloth_runtime|aiverse_ui_viewport_tests|aiverse_net_tests|view_ground_cover)$\"\np=subprocess.run([\"ctest\",\"-R\",selection,\"--no-tests=error\",\"--output-on-failure\"],cwd=os.environ[\"FOCUS\"],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)\nfor line in p.stdout.splitlines():\n if re.match(r\"^\\s*\\d+/\\d+ Test|^\\d+% tests passed|^Total Test time\",line):print(line)\nassert p.returncode==0 and \"100% tests passed, 0 tests failed out of 13\" in p.stdout"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-integration-focused.log.txt",
+  "sha256": "03cf2482cdcae43e2f66a40518b14d2ff81ab7d9b354c04afb5a0dd3d9d8547b"
+}

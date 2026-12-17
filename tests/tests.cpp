@@ -798,16 +798,16 @@ TEST(mech_regions_claim) {
     for (int y = 0; y < 8; ++y) regions += std::string(y ? "," : "") + "\"AAAAAAAABBBBBBBBCCCCCCCC\"";
     auto sim = makeSimJson(rules, flatMap(24, 8, ",\"regions\":{\"rows\":[" + regions + "]},\"entities\":[{\"type\":\"hall\",\"owner\":1,\"pos\":[3,3]},{\"type\":\"hall\",\"owner\":2,\"pos\":[21,3]}]"));
     auto& gs = mod(*sim).state(*sim);
-    CHECK(gs.regionCount == 3 && gs.regionOwner[0] == 1 && gs.regionOwner[2] == 2);
+    CHECK(gs.regions.size() == 3 && game::mapRegion(sim->world(), gs, 0).owner == 1 && game::mapRegion(sim->world(), gs, 2).owner == 2);
     Command c; c.player = 1; c.type = game::kCmdClaim; c.point = {Real::fromInt(12), Real{}, Real::fromInt(4)};
     sim->submit(c);
     run(*sim, 1);
-    CHECK(gs.regionOwner[1] == 1);
+    CHECK(game::mapRegion(sim->world(), gs, 1).owner == 1);
     CHECK(stockOf(*sim, 1, "food") == Real::fromInt(200));
     Command c2 = c; c2.player = 2; // no longer free
     sim->submit(c2);
     run(*sim, 1);
-    CHECK(gs.regionOwner[1] == 1);
+    CHECK(game::mapRegion(sim->world(), gs, 1).owner == 1);
 }
 
 TEST(mech_survive_waves) {

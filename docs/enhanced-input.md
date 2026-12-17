@@ -704,3 +704,14 @@ values:
 have a `max-height` and `overflow-y: auto`, so they scroll on landscape phones instead of running off the screen.
 Tests: `aiverse_ui_viewport_tests` (touch scroll section). There is no rubber-band overscroll yet: the content
 stops at its edges.
+
+## RmlUi debugger shortcut
+
+The game client owns the keyboard context `UI.Debugger`. Its action
+`UI.ToggleDebugger` uses a Pressed trigger with mapping ID 1, default F8.
+Use `UiDebuggerInput::system().rebind` to replace the key. It works in
+menus independently of gameplay bindings. Text entry, UI capture,
+the help modal, loading and full-screen video block the shortcut.
+Focus loss cancels a held press. Only the main layer can create and
+toggle the RmlUi debugger. Failed initialization leaves the active
+plugin untouched and allows retry on the next press.

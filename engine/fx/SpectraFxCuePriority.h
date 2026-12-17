@@ -2,6 +2,7 @@
 // A game-independent ordering policy. It never discards gameplay events,
 // mutates ECS, or issues RHI commands. Existing FIFO drain remains the default.
 #pragma once
+#include "engine/core/SceneRows.h"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -29,7 +30,7 @@ std::vector<size_t> rankPresentationCues(const std::deque<Cue>& queued,
     };
     std::vector<Group> groups;
     groups.reserve(queued.size());
-    std::unordered_map<uint64_t,size_t> keyed;
+    view::SceneRows<size_t> keyed;
     keyed.reserve(queued.size());
     for(size_t index=0;index<queued.size();++index) {
         const auto& cue=queued[index];

@@ -438,7 +438,7 @@ TEST(rts_outcome_freezes_at_the_result_tick) {
     auto g = battle::unitBattleGame(o);
     SimConfig sc; sc.seed = 3;
     auto sim = g->create(sc, nullptr, g->mapJson(2, 0));
-    auto& m = *static_cast<game::GameCore*>(&sim->module());
+    auto& m = sim->module().as<game::GameCore>();
     CHECK(g->resultBlob(*sim).empty() && !m.outcome(*sim));
     battle::BotThumbs t1, t2;
     uint32_t decided = 0;

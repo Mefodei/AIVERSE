@@ -1,4 +1,5 @@
 #include "engine/render/ModelTextureCache.h"
+#include "engine/render/MotionFrame.h"
 #include "engine/render/StrataFrameStats.h"
 #include "engine/render/RenderDeviceLifetime.h"
 #include "engine/render/FramePublicationEpoch.h"
@@ -41,7 +42,10 @@
 #endif
 #include <string>
 #include <stdexcept>
+#include <type_traits>
 #include <unordered_map>
+#include <iterator>
+#include <utility>
 #include <vector>
 #include "../../render/Animation.h"
 #include "../../render/Renderer3D.h"
@@ -86,7 +90,7 @@ namespace aiverse::game {
 struct Lane;
 
 struct SceneObject {
-    Entity entity;               // invalid for editor placements
+    Entity entity;               // simulation source only, invalid for native bodies and previews
     uint16_t type = 0;
     uint8_t owner = 0;
     int16_t teamOwner = -1;       // presentation-only override; -1 follows entity owner
@@ -149,6 +153,27 @@ struct SceneObject {
     uint16_t modelType() const { return upgradeType == kNoType ? type : upgradeType; }
 };
 
+// Only borrow objects while the source scene is immutable. Animation follows
+// the first occurrence of an ID. Light events historically use the last.
+class EventObjects {
+public:
+    enum class Duplicate { First, Last };
+    EventObjects(const std::vector<SceneObject>& objects, Duplicate duplicate) {
+        rows_.reserve(objects.size());
+        for (const auto& o : objects) {
+            if (o.isProjectile) continue;
+            auto [it, fresh] = rows_.emplace(o.entity.packed(), &o);
+            if (!fresh && duplicate == Duplicate::Last) it->second = &o;
+        }
+    }
+    const SceneObject* find(uint64_t key) const {
+        const auto* object = rows_.get(key);
+        return object ? *object : nullptr;
+    }
+private:
+    view::SceneRows<const SceneObject*> rows_;
+};
+
 // Fog memory: fill `so` from the viewer's record (type, owner, health, build; no live state). Position, facing and body
 // are the caller's (flat maps and planets place it differently).
 struct FogMemoryRecord;
@@ -185,7 +210,7 @@ struct GameScene {
     std::shared_ptr<render::PaintLayers> paintLayers;
     // view.entity_fx overrides (scale, opacity, colour) by entity; null = none (EntityFx.h)
     std::shared_ptr<EntityFxStore> entityFx;
-    std::vector<SceneObject> objects;
+    view::SceneComponents<SceneObject> objects;
     // GPU-TWIN: exempt — single follow-target lookup in the host's current presentation frame.
     const SceneObject* visibleObject(Entity target) const {
         if (!target.valid()) return nullptr;
@@ -196,7 +221,7 @@ struct GameScene {
     std::vector<lib::nereid::SwellFrame> planetSwells;
     PlanetForestVisualSnapshot planetForest;
     PlanetForestMotionHistory planetForestMotion;
-    std::map<uint64_t, render::mat4> entityFrames; // optional final frames supplied by a native presentation host
+    view::SceneRows<render::mat4, true> entityFrames; // optional final frames supplied by a native presentation host
     std::vector<std::pair<render::float3, render::float3>> roads;
     std::vector<render::float3> moveMarkers;
     // View-only facing history per unit (sceneFromSim): the facing of the last two simulation ticks, so a
@@ -257,6 +282,198 @@ struct ViewEffect {
 namespace aiverse::roads { class RoadView; }
 namespace aiverse::game {
 class GameShoreView;
+class GameGroundCover;
+
+// Draw packets borrow vector objects inside these values until submission.
+// The World may grow or swap-remove a pool entry during the same frame. Give
+// each value a stable address. The World is private and never copied. Only
+// explicit animation preparation may clone a graph and its mutable state.
+// SIMD: exempt — sparse identity and lifetime control.
+// GPU-TWIN: exempt — host-side ownership of sources borrowed by draw packets.
+template<class First, class... Other>
+class PublishedRows {
+    using Sources = view::SceneSources;
+    Sources sources_;
+
+    template<class T>
+    static constexpr bool supported = std::is_same_v<T, First> || (std::is_same_v<T, Other> || ...);
+
+public:
+    PublishedRows() = default;
+    PublishedRows(const PublishedRows&) = delete;
+    PublishedRows& operator=(const PublishedRows&) = delete;
+    PublishedRows(PublishedRows&&) = default;
+    PublishedRows& operator=(PublishedRows&&) = default;
+
+    template<class T = First> const T* find(uint64_t key) const {
+        static_assert(supported<T>);
+        auto it = sources_.find(key);
+        if (it == sources_.end()) return nullptr;
+        auto* row = sources_.rows.tryGetConst<std::shared_ptr<T>>(it->second);
+        return row ? row->get() : nullptr;
+    }
+    template<class T = First> T* find(uint64_t key) {
+        return const_cast<T*>(std::as_const(*this).template find<T>(key));
+    }
+
+    template<class T = First, class... Args> T& ensure(uint64_t key, Args&&... args) {
+        static_assert(supported<T>);
+        auto [it, fresh] = sources_.acquire(key);
+        if (!fresh) {
+            if (auto* row = sources_.rows.tryGet<std::shared_ptr<T>>(it->second)) return **row;
+        }
+        try {
+            return *sources_.rows.add<std::shared_ptr<T>>(it->second, std::make_shared<T>(std::forward<Args>(args)...));
+        } catch (...) {
+            if (fresh) sources_.erase(it);
+            throw;
+        }
+    }
+
+    template<class T> size_t count() const {
+        static_assert(supported<T>);
+        return sources_.rows.countExisting<std::shared_ptr<T>>();
+    }
+    template<class T> void erase(uint64_t key) {
+        auto it = sources_.find(key);
+        if (it != sources_.end()) erase<T>(it);
+    }
+    template<class T> void clear() {
+        if (!count<T>()) return;
+        for (auto it = begin(); it != end();) it = erase<T>(it);
+    }
+    void clear() { sources_.clear(); }
+    void reserve(size_t n) { sources_.reserve(n); }
+    size_t size() const { return sources_.size(); }
+    bool empty() const { return sources_.empty(); }
+
+    // Only the single-component animation store iterates in source order.
+    auto begin() const { return sources_.begin(); }
+    auto end() const { return sources_.end(); }
+    const First& at(Entity e) const requires (sizeof...(Other) == 0) {
+        return **sources_.rows.tryGetConst<std::shared_ptr<First>>(e);
+    }
+    First& at(Entity e) requires (sizeof...(Other) == 0) {
+        return *sources_.rows.get<std::shared_ptr<First>>(e);
+    }
+
+    template<class T = First> Sources::const_iterator erase(Sources::const_iterator it) {
+        static_assert(supported<T>);
+        const auto e = it->second;
+        if constexpr (sizeof...(Other) != 0) {
+            sources_.rows.remove<std::shared_ptr<T>>(e);
+            if (sources_.rows.has<std::shared_ptr<First>>(e) || (sources_.rows.has<std::shared_ptr<Other>>(e) || ...))
+                return std::next(it);
+        }
+        return sources_.erase(it);
+    }
+};
+
+// View-local ECS data that survives model replacement. A fading object and a
+// new generation of its simulation slot may coexist. Anonymous preview keys are
+// also full 64-bit identities. Source identity is a component too.
+class AppearanceHistory {
+public:
+    struct StreamingChoice { uint16_t type; int choice; };
+    struct PlanetPlace { int body = -1; render::float3 ground; float lift = 0; };
+    // Short-lived, Model-pointer-free presentation clock handoff while a
+    // source/graph/visual LOD reimport destroys and rebuilds a TypeLook.
+    // Indexed by full entity generation ID, not game-specific Model paths.
+    // The old Graph/Animator/pose/native solver state never escapes.
+    struct ReloadPlayback {
+        uint16_t type=0;
+        int choice=0;
+        uint64_t capturedFrame=0;
+        render::AnimationGraphInstance::PlaybackSnapshot graph;
+        // Legacy clip-only actors can preserve one unblended base-layer
+        // phase by stable clip NAME, never by the previous Model's index.
+        std::string baseClip;
+        float basePhase=0.f;
+        bool baseLoop=true;
+        int baseKind=-1;
+        float eventAge[render::kProcEvCount] = {};
+        float castAge=1e9f,deathAge=0.f,phase=0.f,yaw=0.f,speed=0.f;
+        render::float3 lastPos{};
+        bool dead=false;
+    };
+
+    static constexpr uint64_t maxAge = 120;
+    static constexpr size_t maxPending = 8192;
+
+    template<class T> const T* find(uint64_t key) const {
+        auto it = sources_.find(key);
+        return it == sources_.end() ? nullptr : sources_.rows.tryGetConst<T>(it->second);
+    }
+
+    static bool compatible(const ReloadPlayback& row, uint16_t type, uint64_t frame) {
+        return row.type == type && frame >= row.capturedFrame && frame - row.capturedFrame <= maxAge;
+    }
+
+    template<class T> void put(uint64_t key, T value) {
+        static_assert(std::is_same_v<T, StreamingChoice> || std::is_same_v<T, PlanetPlace> ||
+                      std::is_same_v<T, ReloadPlayback>);
+        if constexpr (std::is_same_v<T, ReloadPlayback>)
+            if (!acceptsReload(key, value.capturedFrame)) return;
+        auto [it, fresh] = sources_.acquire(key);
+        try {
+            sources_.rows.add<T>(it->second, std::move(value));
+        } catch (...) {
+            if (fresh) sources_.erase(it);
+            throw;
+        }
+    }
+
+    // Consume a seed only after model setup succeeds, even on a type mismatch.
+    std::optional<ReloadPlayback> takeReload(uint64_t key) {
+        auto it = sources_.find(key);
+        if (it == sources_.end() || !sources_.rows.has<ReloadPlayback>(it->second)) return std::nullopt;
+        auto result = std::move(sources_.rows.get<ReloadPlayback>(it->second));
+        remove<ReloadPlayback>(it);
+        return result;
+    }
+
+    bool acceptsReload(uint64_t key, uint64_t frame) {
+        if (sources_.rows.countExisting<ReloadPlayback>() < maxPending || find<ReloadPlayback>(key)) return true;
+        eraseIf<ReloadPlayback>([frame](const auto& row) {
+            return frame >= row.capturedFrame && frame - row.capturedFrame > maxAge;
+        });
+        return sources_.rows.countExisting<ReloadPlayback>() < maxPending;
+    }
+
+    template<class Predicate> void forgetChoices(Predicate affected) {
+        eraseIf<StreamingChoice>([&](const auto& row) { return affected(row.type); });
+    }
+
+    void forgetPlace(uint64_t key) {
+        auto it = sources_.find(key);
+        if (it != sources_.end()) remove<PlanetPlace>(it);
+    }
+
+    void clear() { sources_.clear(); }
+    size_t size() const { return sources_.size(); }
+
+private:
+    using Sources = view::SceneSources;
+    Sources sources_;
+
+    template<class T> void remove(Sources::iterator it) {
+        const Entity e = it->second;
+        sources_.rows.remove<T>(e);
+        if (sources_.rows.has<ReloadPlayback>(e) || sources_.rows.has<StreamingChoice>(e) || sources_.rows.has<PlanetPlace>(e)) return;
+        sources_.erase(it);
+    }
+
+    // SIMD: exempt — sparse source lookups with structural swap removal.
+    // GPU-TWIN: exempt — host-only lifetime control during asset invalidation.
+    template<class T, class Predicate> void eraseIf(Predicate discard) {
+        if (!sources_.rows.countExisting<T>()) return;
+        for (auto it = sources_.begin(); it != sources_.end();) {
+            auto current = it++;
+            const auto* row = sources_.rows.tryGetConst<T>(current->second);
+            if (row && discard(*row)) remove<T>(current);
+        }
+    }
+};
 
 class GameView : public view_adapter::ModelResourceProvider {
 public:
@@ -280,23 +497,23 @@ public:
         out.set("entity",Json::string(std::to_string(entityKey)));
         out.set("viewFrame",Json::string(std::to_string(frame_)));
         const auto it=anims_.find(entityKey);
-        if(it==anims_.end()||!it->second.initialized||it->second.dead||
-           it->second.genericViewPose||it->second.seen!=frame_||
-           !it->second.last.entity.valid()||it->second.last.entity.packed()!=entityKey||
-           !it->second.graph.graph()){
+        if(!it||!it->initialized||it->dead||
+           it->genericViewPose||it->seen!=frame_||
+           !it->last.entity.valid()||it->last.entity.packed()!=entityKey||
+           !it->graph.graph()){
             out.set("available",Json::fromBool(false));
             out.set("reason",Json::string("No current legacy view graph instance for this entity; culled/generic/uninitialized instances are not reported."));
             return out;
         }
-        const auto& instance=it->second.graph;
+        const auto& instance=it->graph;
         const auto* graph=instance.graph();
         out.set("available",Json::fromBool(true));
         out.set("state",Json::string(instance.state()));
         out.set("stateTime",Json::number(double(instance.stateTime()),6));
         out.set("healthy",Json::fromBool(instance.healthy()));
         out.set("errorMessage",Json::string(instance.error()));
-        out.set("poseValid",Json::fromBool(it->second.poseValid));
-        out.set("typeIndex",Json::number(int64_t(it->second.type)));
+        out.set("poseValid",Json::fromBool(it->poseValid));
+        out.set("typeIndex",Json::number(int64_t(it->type)));
         Json active=Json::array();
         for(const auto& state:graph->states())if(state.id==instance.state()){
             for(int index:state.program)active.push(Json::string(graph->nodes()[size_t(index)].id));
@@ -478,8 +695,8 @@ public:
     // Validates (type loaded, variant within the shown type's choices); false leaves the table unchanged.
     bool setEntityLook(uint64_t entity, uint16_t entityType, const std::optional<EntityLook>& look);
     std::optional<EntityLook> entityLook(uint64_t entity) const {
-        auto it = entityLooks_.find(entity);
-        return it == entityLooks_.end() ? std::nullopt : std::optional<EntityLook>(it->second);
+        auto it = bindings_.find<EntityLook>(entity);
+        return !it ? std::nullopt : std::optional<EntityLook>(*it);
     }
     void applyEntityLooks(GameScene& scene) const;   // after sceneFromSim: model type and scale per entity
     // Names of the project's materials.json library (LivePatch look edits, MARKUP task text).
@@ -725,6 +942,7 @@ public:
     const roads::RoadView& roads() const { return *roads_; }
     GameShoreView& shores() { return *shores_; }
     const GameShoreView& shores() const { return *shores_; }
+    const GameGroundCover& groundCover() const { return *groundCover_; }
     // ImGui: bars, counts. ox/oy: top-left of the view on screen; drawList: ImDrawList* (default: background list)
     void drawOverlays(const render::Camera& cam, const GameScene& s, float viewW, float viewH, float ox = 0, float oy = 0, void* drawList = nullptr);
     // view.draw triangles of the view scripts (ViewCanvas.h), after drawOverlays
@@ -825,9 +1043,9 @@ public:
     // entity's drawn model, as base colour and emission, without touching other entities that share the model.
     // The texture must outlive the binding: clear it before the owner releases the texture.
     void setEntityScreen(uint64_t entity, int material, gfx::TextureHandle tex, int width, int height, float glow = 1.0f);
-    void clearEntityScreen(uint64_t entity) { entityScreens_.erase(entity); }
-    void clearEntityScreens() { entityScreens_.clear(); }
-    size_t entityScreenCount() const { return entityScreens_.size(); }
+    void clearEntityScreen(uint64_t entity) { bindings_.erase<EntityScreen>(entity); }
+    void clearEntityScreens() { bindings_.clear<EntityScreen>(); }
+    size_t entityScreenCount() const { return bindings_.count<EntityScreen>(); }
     void setSelectionOutline(bool on) { outline_ = on; }
     bool selectionOutline() const { return outline_; }
     void setRetainPickingGeometry(bool on){resources_.setRetainPickingGeometry(on);}
@@ -1121,26 +1339,7 @@ private:
     };
     class PreparedAnimationLease;
 
-    // Short-lived, Model-pointer-free presentation clock handoff while a
-    // source/graph/visual LOD reimport destroys and rebuilds a TypeLook.
-    // Indexed by full entity generation ID, not game-specific Model paths.
-    // The old Graph/Animator/pose/native solver state never escapes.
-    struct ReloadPlayback {
-        uint16_t type=0;
-        int choice=0;
-        uint64_t capturedFrame=0;
-        render::AnimationGraphInstance::PlaybackSnapshot graph;
-        // Legacy clip-only actors can preserve one unblended base-layer
-        // phase by stable clip NAME, never by the previous Model's index.
-        std::string baseClip;
-        float basePhase=0.f;
-        bool baseLoop=true;
-        int baseKind=-1;
-        float eventAge[render::kProcEvCount] = {};
-        float castAge=1e9f,deathAge=0.f,phase=0.f,yaw=0.f,speed=0.f;
-        render::float3 lastPos{};
-        bool dead=false;
-    };
+    using ReloadPlayback = AppearanceHistory::ReloadPlayback;
     void rememberReloadPlayback(uint64_t key,const EntityAnim& state) noexcept;
 
     struct Tracer { SceneObject from, to; float age = 0; };
@@ -1191,16 +1390,14 @@ private:
     uint32_t stateBits(const EntityAnim& st, const SceneObject& o, bool moving) const;
 
     const Rules* rules_ = nullptr;
-    std::unordered_map<uint64_t, EntityLook> entityLooks_;
     // Stage 43: per-object material vectors built for the drawn choice (rebuilt when the shown model changes).
     struct EntityMaterials { const render::Model* model = nullptr; const void* source = nullptr; std::vector<render::Material> materials; };
-    std::unordered_map<uint64_t, EntityMaterials> entityMaterials_;
     struct EntityScreen {
         int material = -1; gfx::TextureHandle tex{}; int width = 0, height = 0; float glow = 1.0f;
         const render::Model* model = nullptr; const void* source = nullptr; gfx::TextureHandle built{}; int image = -1;
         std::vector<render::Material> materials;
     };
-    std::unordered_map<uint64_t, EntityScreen> entityScreens_;
+    PublishedRows<EntityLook, EntityMaterials, EntityScreen> bindings_;
     const std::vector<render::Material>* entityScreenMaterials(const SceneObject& o, const render::Model* model,
                                                                const std::vector<render::Material>& base);
     const std::vector<render::Material>* entityMaterialsFor(const SceneObject& o, const UnitType& t, const render::Model* model,
@@ -1284,10 +1481,8 @@ private:
     // Model resources (including async worker lifetime) are owned by
     // resources_; GameView only supplies appearance rules and GPU publication.
     std::vector<std::string> warnings_;
-    // Only entities first seen while variants stream need a stable choice override.
-    std::unordered_map<uint64_t, std::pair<uint16_t, int>> streamingChoices_;
-    std::unordered_map<uint64_t, EntityAnim> anims_;   // presentation only: iteration order never matters
-    std::unordered_map<uint64_t, ReloadPlayback> reloadPlayback_;
+    AppearanceHistory appearanceHistory_;
+    PublishedRows<EntityAnim> anims_;
     EntityAnim ghostAnim_; // transient placement preview state; never shared across Views
     // Reused on the device-owning presentation thread. No global/static
     // scratch shared between Editor Scene, GameClient or native hosts.
@@ -1335,7 +1530,8 @@ private:
     std::function<void(Entity,render::AnimationEnvironment&)> animationEnvironmentQuery_;
     struct AnimationObstacle { const SceneObject* object=nullptr; Entity entity; render::float3 lo,hi,localMin,localMax; uint64_t surface; render::mat4 transform; };
     std::vector<AnimationObstacle> animationObstacles_;
-    std::shared_ptr<std::map<uint64_t,render::mat4>> animationSurfaceFrames_;
+    using SurfaceFrames = render::detail::MotionFrame<uint64_t, render::mat4>;
+    std::shared_ptr<SurfaceFrames> animationSurfaceFrames_;
     std::shared_ptr<const render::AnimationEnvironment> animationEnvironment(const SceneObject&,const EntityAnim&,const ModelChoice&,const MapGrid&);
     EntityFxStore* fx_ = nullptr;   // this frame's view.entity_fx store (GameScene::entityFx)
     bool fxFor(const SceneObject& o, EntityFxValues& out) const { return fx_ && !fx_->entries.empty() && o.entity.valid() && fx_->lookup(o.entity.packed(), out); }
@@ -1387,6 +1583,7 @@ private:
     SurfacePrewarmStats surfacePrewarmStats_;
     std::unique_ptr<roads::RoadView> roads_;   // spline roads: map roadNetwork (engine/roads/RoadView.cpp)
     std::unique_ptr<GameShoreView> shores_; // water shores: map waterNetwork (GameShoreView.cpp, docs/water.md)
+    std::unique_ptr<GameGroundCover> groundCover_; // terrain.groundCover plants around the camera (GameGroundCover.h)
     std::unique_ptr<GameLiquidsView> liquids_; // LIQUA particle liquids (GameLiquids.cpp, docs/liqua.md)
     // LIQUA "zone": {"follow": "camera"} volumes, view-only around the camera (GameLiquids.h); built lazily once the
     // map's water and ground are known (liquidZoneMap_ from setTerrainDetail, rebuilt when the water changes)
@@ -1431,8 +1628,6 @@ private:
     double planetSeconds_ = 0;
     std::vector<uint8_t> barOk_;
     std::vector<std::vector<uint8_t>> planetVision_;   // per body
-    struct PlanetPlace { int body = -1; render::float3 ground; float lift = 0; };
-    std::unordered_map<uint64_t, PlanetPlace> planetLast_;   // corpses: where an object was last drawn
     bool planetNoShadow_ = false;
 };
 

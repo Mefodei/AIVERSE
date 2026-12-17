@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "id": "sun-vsm-zero-weight-tap",
+  "owner": "lighting",
+  "changed_paths": [
+    "engine/render/SunShadowSamplingShaders.h",
+    "docs/agents/feature-policy.json",
+    "docs/evidence/sun-vsm-mac-626-50.json",
+    "docs/evidence/sun-vsm-mac-626-50.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "engine/render/SunShadowSamplingShaders.h: vsmFilterLevel skips taps with a weight of 1e-4 or less.",
+      "evidence": [
+        "docs/agent-handoffs/sun-vsm-zero-weight-tap-initial.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "The fix changes the existing platform owner in place.",
+      "evidence": [
+        "docs/agent-handoffs/sun-vsm-zero-weight-tap-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "No API change.",
+      "evidence": [
+        "docs/agent-handoffs/sun-vsm-zero-weight-tap-initial.md"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "No Studio surface changes.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "No on-disk contract changes.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Including startup, Mac sampling took 261.076 ms and the depth atlas mock took 240.851 ms. These are CPU test times. The shader changes the comparison constant and adds no allocations, taps, draws or texture reads. Frame time was not measured.",
+      "evidence": [
+        "docs/evidence/sun-vsm-mac-626.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Mac AppleClang for the CPU contract. The original Windows NVIDIA and Linux lavapipe checks cover Vulkan. No new physical GPU or Metal claim.",
+      "evidence": [
+        "docs/evidence/sun-vsm-mac-626.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency.",
+      "evidence": [
+        "docs/agent-handoffs/sun-vsm-zero-weight-tap-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "The correction runs outside the headless simulation runner.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "The Mac sun_vsm_sampling and depth atlas mock passed. The initial handoff records the before and after results for sun_vsm_depth_atlas_vulkan on NVIDIA and an additional lavapipe pass. At a38f62ad29 sun_vsm_sampling and sun_vsm_depth_atlas passed on Mac. This covers the sampling logic and mock atlas, not NVIDIA hardware.",
+      "evidence": [
+        "docs/evidence/sun-vsm-mac-626.json",
+        "docs/evidence/sun-vsm-mac-626-50.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source revision, changed paths and verification limits are recorded.",
+      "evidence": [
+        "docs/agent-handoffs/sun-vsm-zero-weight-tap-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The code comment at the change states the rule.",
+      "evidence": [
+        "docs/agent-handoffs/sun-vsm-zero-weight-tap-initial.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "No capture or web demo was made for this fix.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/sun-vsm-mac-626-50.json"
+  ]
+}

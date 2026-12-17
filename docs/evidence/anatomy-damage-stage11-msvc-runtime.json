@@ -1,0 +1,11 @@
+{
+  "sha": "a6e006e5547e925ad9db2025f4519db3937369c5",
+  "argv": [
+    "python",
+    "-c",
+    "import os, subprocess; r=os.environ['BUILD_ROOT']; cmds=[('root-release-tests',[r+'/root-msvc/Release/aiverse_anatomy_damage_tests.exe','examples/libraries/mechanics/anatomy'],None),('root-release-example',[r+'/root-msvc/Release/aiverse_anatomy_example.exe','examples/libraries/mechanics/anatomy'],None),('root-release-ecs',[r+'/root-msvc/Release/aiverse_ecs_cross_genre_anatomy_test.exe','examples/libraries/mechanics/anatomy'],None),('standalone-release-tests',[r+'/standalone/Release/aiverse_anatomy_damage_tests.exe','examples/libraries/mechanics/anatomy'],None),('standalone-portable-mul-tests',[r+'/standalone-portable-mul/Debug/aiverse_anatomy_damage_tests.exe','examples/libraries/mechanics/anatomy'],None),('root-release-demo-stage11-smoke',[r+'/root-msvc/Release/aiverse_demo_anatomy_fps_spas.exe','--smoke-settle'],r+'/root-msvc/Release')]; [print('===',n,'===',flush=True) or subprocess.run(c,cwd=w,check=True) for n,c,w in cmds]"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/anatomy-damage-stage11-msvc-runtime.log.txt",
+  "sha256": "3bf7c9f864d0a64aa15677c502283278d728bce9b4516633e1f9881f7d89b2ba"
+}

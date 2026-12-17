@@ -47,7 +47,8 @@ private:
 template<class Backend,class Token,class Asset,class Step,class Failure>
 void insertStaticBoxPhysicsSystem(aiverse::Simulation& sim,std::size_t at,
         const std::shared_ptr<StaticBoxSimulationBindings<Backend>>& binding,
-        Token token,Asset asset,Step step,Failure onFailure) {
+        Token token,Asset asset,Step step,Failure onFailure,
+        aiverse::SystemAccess callbackAccess = {}) {
     if(sim.setupComplete()||!binding||!binding->belongsTo(sim)||at>sim.systemCount()||
        !sim.config().singleAuthorityPhysics||sim.hasCommandSink())
         throw std::invalid_argument("static box system requires setup of its single-authority physics host");
@@ -58,7 +59,8 @@ void insertStaticBoxPhysicsSystem(aiverse::Simulation& sim,std::size_t at,
     sim.addStateRestoredHook([weak](aiverse::Simulation&){
         if(auto b=weak.lock())b->invalidate();
     });
-    sim.insertSystem(at,"physics.static-box-host",
+    sim.insertSystem(at, aiverse::SystemAccess::named("physics.static-box-host")
+        .read<StaticBoxAssetRef>().hasOrderedEffects().include(callbackAccess),
         [weak,token=std::move(token),asset=std::move(asset),step=std::move(step),onFailure=std::move(onFailure)](aiverse::Simulation& s) mutable {
             auto b=weak.lock();
             if(!b||!b->syncBeforePhysics(s,token,asset)){onFailure(s);return;}

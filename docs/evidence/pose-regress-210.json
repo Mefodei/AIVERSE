@@ -1,0 +1,10 @@
+{
+  "sha": "affc2c4b13399ef2a48d1397e686e646b932b2d8",
+  "argv": [
+    "python3",
+    "tests/perf/pose_regress_test.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/pose-regress-210.log.txt",
+  "sha256": "cb87b6d2581b4de139dd6fb0ccebf93185670453ecf46dfc744fc81d95847b4f"
+}

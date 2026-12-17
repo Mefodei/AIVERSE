@@ -92,7 +92,7 @@ void registerCampaignOps(Workspace& ws) {
                     out = missionOutcome(sim, *mission, 1);
                     if (out.finished) break;
                 }
-                auto* mod = dynamic_cast<GameCore*>(&sim.module());
+                auto* mod = sim.module().getIf<GameCore>();
                 Json mj = Json::object();
                 mj.set("mission", str(id));
                 mj.set("finished", Json::fromBool(out.finished));

@@ -5,7 +5,7 @@ description: Generate infinite AIVERSE voxel worlds chunk by chunk with the `vox
 
 # voxel-gen
 
-API: `engine/systems/voxelgen/VoxelGen.h` and `VoxelGenData.h`; example config
+API: `engine/toolkit/voxelgen/VoxelGen.h` and `VoxelGenData.h`; example config
 `examples/libraries/voxel/worldgen.json`; reference `docs/voxel.md`.
 
 1. Configure `voxelGen` by block names (stone, water, bedrock, biomes with surface / filler / shore / trees /

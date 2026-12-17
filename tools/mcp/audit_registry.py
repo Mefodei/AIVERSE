@@ -3,6 +3,8 @@
 
 Usage: python3 tools/mcp/audit_registry.py /path/to/aiversemcp [--engine /path/to/AIVERSE]
 This checks registration and the mcp_registry tool; it is not a GPU/runtime parity test.
+Manifests declaring scoped Agent Bridge operations also require its pinned SDK in
+this Python environment. The audit uses temporary sessions, never a project token.
 """
 import argparse
 import json
@@ -62,6 +64,37 @@ REQUIRED = {
                       "studio_owner_history", "studio_owner_history_step",
                       "studio_save_documents", "studio_asset_history_reset_review"),
 }
+
+# Exact server ownership, independent of both manifests and observed results.
+# New names default to Workspace. An identically named tool on the wrong
+# server must never satisfy a registration check.
+BRIDGE_TOOLS = frozenset({
+    "bridge_session", "bridge_create_pairing",
+    "markup_list_feedback", "markup_wait_feedback", "markup_get_feedback",
+    "markup_get_screenshot", "markup_history",
+    "livepatch_propose", "livepatch_upload_module", "livepatch_list_results",
+    "livepatch_record_project_patch", "livepatch_mark_project_patch",
+    "livepatch_patch_state", "livepatch_get_relaunch", "livepatch_mark_relaunch",
+    "livepatch_get_project_patch", "device_submit_feedback", "device_get_patch",
+    "device_report_patch",
+})
+
+
+def bridge_registry():
+    # The helper starts the actual SDK server with synthetic credentials and
+    # verifies roles and session isolation before returning its tools/list.
+    audit = Path(__file__).resolve().parents[1] / "agent_bridge" / "audit_markup.py"
+    done = subprocess.run([sys.executable, "-B", str(audit), "--registry-json"],
+                          capture_output=True, text=True, timeout=120, check=False)
+    if done.returncode:
+        raise ValueError("Bridge audit failed")
+    names = json.loads(done.stdout)
+    if (not isinstance(names, list) or not names or
+            not all(isinstance(name, str) and name in BRIDGE_TOOLS for name in names) or
+            len(names) != len(set(names))):
+        raise ValueError("Bad Bridge registry")
+    return set(names)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -199,8 +232,23 @@ def main():
             return 2
     print("PASS Studio linked-only metadata and standalone refusal")
     print("PASS tools/list == mcp_registry (count, names, guiOnly metadata)")
+    bridge = set()
+    if any(names & BRIDGE_TOOLS for _, names in features.values()):
+        if listed & BRIDGE_TOOLS:
+            print("ERROR: Agent Bridge operation exposed by Workspace", file=sys.stderr)
+            return 2
+        try:
+            bridge = bridge_registry()
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            # Avoid disclosing any private paths, protocol bodies or tokens.
+            print("ERROR: Agent Bridge registry failed; check the pinned SDK and run "
+                  "tools/agent_bridge/audit_markup.py", file=sys.stderr)
+            return 2
+        print(f"PASS Agent Bridge scoped registry ({len(bridge)} tools)")
     for ident, (status, names) in sorted(features.items()):
-        absent = sorted(names - listed)
+        scoped = names & BRIDGE_TOOLS
+        workspace = names - scoped
+        absent = sorted((workspace - listed) | (scoped - bridge))
         if absent:
             missing["feature:" + ident] = absent
         registration = ("missing" if absent else "registered") if names else (
@@ -208,6 +256,7 @@ def main():
         print("FEATURE", json.dumps({"id": ident, "declared_status": status,
                                      "registration": registration,
                                      "tools": sorted(names), "missing": absent,
+                                     "workspace": sorted(workspace), "agent_bridge": sorted(scoped),
                                      "runtime_verification": "not_run"}, sort_keys=True))
     if missing:
         print("MISSING:", json.dumps(missing, sort_keys=True))

@@ -27,6 +27,10 @@ read the relevant declaration/comments before coding. This reference adds no run
 | `impulse(id, b3Vec3)` | centre impulse, wakes dynamic body; false for missing/static/kinematic body or invalid vector |
 | `find(id)` | `const Object*`, null when missing; reacquire body IDs after restore |
 | `objects()` | immutable manifest; each Object has id, shape, body, size, color, dynamic |
+| `ecs()` | borrowed const registry for the fixed scene, with Box3DBackend clock and solver handle. Use save/restore for solver state |
+| `bodyEntity(i)` | manifest-order entity with RigidBody and Collider, invalid outside the scene. Reacquire native handles after restore |
+| `jointEntity(i)` | entity with Joint endpoints and JointInfo frames, invalid for missing joints |
+| `joints()`, `jointValue(i)` | scene-order component records and current joint measurement |
 | `nativeId()` | borrowed C API world ID; wrapper retains ownership |
 | `tick()`, `tickRate()` | fixed physics clock; not a render clock |
 | `save()` | full Box3D seed recording plus revision/ABI/scene/hash envelope |
@@ -34,7 +38,7 @@ read the relevant declaration/comments before coding. This reference adds no run
 | `trajectoryHash()` | tick, IDs, poses, velocities and awake flags; diagnostic, not complete solver checksum |
 
 `Object::size` holds full box size, or radius/half-height for sphere/capsule. The wrapper
-has no public body removal/spawn, joint lookup, damage, vehicle, light or Lua methods.
+has no public body removal/spawn, damage, vehicle, light or Lua methods.
 
 ## JSON surface actually accepted
 

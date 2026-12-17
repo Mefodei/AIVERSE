@@ -1,0 +1,6 @@
+operable window graph + leaf geometry: PASS
+operable window presentation: PASS
+runtime modules open/close/toggle/speed + collision + nav + replay: PASS
+swept obstruction stalls closing until the body leaves: PASS
+command envelope, speed conversion, disk save/load mid-motion, v1 records: PASS
+building functional modules: PASS

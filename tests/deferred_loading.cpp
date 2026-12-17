@@ -1,4 +1,6 @@
 #include "engine/view/game/GameView.h"
+#include "engine/view/game/Game2DView.h"
+#include "engine/view/CollectEvents.h"
 #include <iostream>
 #include <map>
 #include <thread>
@@ -44,7 +46,291 @@ public:
     void drawIndexed(uint32_t, uint32_t, int32_t, uint32_t) override {}
 };
 void check(bool value, const char* message) { if (!value) throw std::runtime_error(message); }
+// Exercise the real Simulation scheduler and access discovery with only the
+// three production collectors. No game module systems enter this fixture.
+static void checkViewCollectors() {
+    struct Host final {
+        std::string name() const { return "view-audit"; }
+        void setup(Simulation&, const Json&, const Json&) {}
+        void applyCommand(Simulation&, const Command&) {}
+        void hashState(Simulation&, Hasher&) {}
+        int result(Simulation&) { return 0; }
+    };
+    Simulation sim({}, std::make_unique<Host>());
+    struct Sink { std::vector<SimEvent> events; bool enabled = true; };
+    auto audio = std::make_shared<Sink>(), fx = std::make_shared<Sink>(), script = std::make_shared<Sink>();
+    sim.setAccessAudit(true);
+    sim.setAccessDiscovery(true);
+    sim.addSystem(SystemAccess::named("view.audit.emit").hasOrderedEffects(), [](Simulation& s) {
+        SimEvent e;
+        for (auto v : {17, 4}) { e.value = v; s.emit(e); }
+    });
+    view::collectEvents(sim, "audio.collect", std::weak_ptr{audio});
+    view::collectEvents(sim, "fx.collect", std::weak_ptr{fx});
+    view::collectEvents(sim, "viewscripts.collect", std::weak_ptr{script}, 20000);
+    script->events.resize(19999);
+    sim.step();
+    check(script->events.size() == 20001 && script->events.back().value == 4, "retain full final script batch");
+    for (const auto& sink : {fx, audio})
+        check(sink->events.size() == 2 && sink->events[0].value == 17 && sink->events[1].value == 4, "collector order");
+    audio.reset();
+    fx->enabled = false;
+    sim.step();
+    check(fx->events.size() == 2 && script->events.size() == 20001, "disabled and over-limit collectors");
+    check(sim.accessViolations().empty() && sim.dependencyWaves().size() == 4, "ordered presentation barriers");
+    size_t i = 1;
+    for (auto name : {"audio.collect", "fx.collect", "viewscripts.collect"}) {
+        const auto& a = sim.systemAccess(i++);
+        const auto& d = sim.discoveredAccess().at(name);
+        check(a.name == name && a.stageName == "presentation.collect" && a.orderedSideEffects &&
+              d.declared && d.runs == 2 && !a.structural && !d.structural, "ordered collector declaration");
+        check(a.reads.empty() && a.writes.empty() && a.resourceReads.empty() && a.resourceWrites.empty() &&
+              d.reads.empty() && d.writes.empty() && d.resourceReads.empty() && d.resourceWrites.empty(),
+              "collector must not touch the World");
+    }
+    std::cout << "PASS 3 ordered collectors, 2 audited ticks, no component or resource access\n";
+}
+
+static void checkPresentationSources() {
+    // Force head, interior and tail deletion from one bucket, then rehash
+    // while holding a source iterator. Never keep a component reference.
+    view::SceneRows<int, true> ordered;
+    uint64_t collision[6]{};
+    for (uint64_t key = 0, n = 0; n < 6; ++key)
+        if (splitMix64(key) % 8 == 3) collision[n++] = key;
+    for (int i : {4, 0, 5, 1, 3, 2}) ordered[collision[i]] = i;
+    auto keepSource = ordered.find(collision[3]);
+    for (int i : {2, 5, 4}) check(ordered.erase(collision[i]) == 1, "collision removal");
+    ordered.reserve(512);
+    check(keepSource->second == 3 && ordered.get(collision[5]) == nullptr, "rehash and dense swap");
+    int expected = 0;
+    for (auto it = ordered.begin(); it != ordered.end();) {
+        check(it->second == (expected == 2 ? 3 : expected), "ascending source order");
+        ++expected;
+        it = ordered.erase(it);
+    }
+    check(ordered.empty() && expected == 3, "ordered erase while iterating");
+    struct Exclusive { std::unique_ptr<int> owner; };
+    static_assert(!std::is_copy_constructible_v<view::SceneRows<Exclusive>>);
+    view::SceneRows<Exclusive> pins;
+    auto* stable = &pins[UINT64_MAX];
+    stable->owner = std::make_unique<int>(21);
+    for (uint64_t i = 0; i < 128; ++i) pins[i];
+    pins.erase(0);
+    check(pins.get(UINT64_MAX) == stable && *stable->owner == 21, "pinned exclusive lifetime");
+    constexpr uint64_t old = Entity{4,1}.packed(), next = Entity{4,2}.packed();
+    constexpr uint64_t preview = (uint64_t(1) << 63) | 4;
+    game::EntityFxStore fx;
+    fx.animations[old].notifies.push_back({"walk", "step"});
+    fx.animations[next].state = "idle";
+    fx.animations[preview].error = "preview";
+    fx.animations[0].state = "anonymous";
+    auto keep = fx.animations.find(next);
+    fx.animations.erase(old);
+    check(keep->second.state == "idle" && keep->second.notifies.empty(), "independent notify lifetimes");
+    fx.animations[old].state = "reused";
+    check(fx.animations.at(old).notifies.empty(), "no stale notifies after reuse");
+    auto copy = fx.animations;
+    for (auto it = copy.begin(); it != copy.end();) {
+        if (it->first != preview) it = copy.erase(it);
+        else ++it;
+    }
+    check(copy.size() == 1 && copy.begin()->second.error == "preview", "erase during script iteration");
+    copy.begin()->second.error.clear();
+    check(fx.animations.at(preview).error == "preview" && fx.animations.size() == 4, "independent snapshots");
+
+    game::EntityFxEntry curve;
+    curve.to.v[game::EntityFxValues::kScale] = 3;
+    curve.time = 2;
+    fx.entries.emplace(old, curve);
+    fx.entries.emplace(old, game::EntityFxEntry{});
+    fx.entries[next].shadowScaleOwn = true;
+    fx.advance(1);
+    game::EntityFxValues values;
+    check(fx.lookup(old, values) && values.scale(0) == 2 &&
+          values.v[game::EntityFxValues::kShadowScale] == 2, "first FX curve and shadow easing");
+    fx.entries.erase(old);
+    check(!fx.lookup(old, values) && fx.entries.at(next).age == 1, "dense FX removal");
+
+    std::vector<game::SceneObject> objects(5);
+    for (auto& o : objects) o.entity = Entity{4,1};
+    objects[0].isProjectile = objects[4].isProjectile = true;
+    objects[2].entity = Entity{4,2};
+    objects[1].type = 11;
+    objects[3].type = 17;
+    using Events = game::EventObjects;
+    const Events animation(objects, Events::Duplicate::First), lights(objects, Events::Duplicate::Last);
+    check(animation.find(old) == &objects[1] && lights.find(old) == &objects[3], "event duplicate policy");
+    check(animation.find(next) == lights.find(next) && lights.find(next) == &objects[2] &&
+          !lights.find(preview) && !animation.find(0), "event identity and absence");
+
+    game::GameScene scene;
+    std::map<uint64_t, render::mat4> supplied{{next, render::mat4::translate({1,2,3})}};
+    scene.entityFrames = supplied;
+    auto frames = scene.entityFrames;
+    scene.entityFrames.clear();
+    check(frames.get(next) && frames.at(next).m[12] == 1 && scene.entityFrames.empty(), "native frame copy");
+    std::cout << "PASS animation, notify expiry, FX, event sources and native frames\n";
+}
+
+// Presentation identities may overlap across generations and anonymous previews.
+// Exercise the same component storage and prepared-frame copy used by GameView.
+static void checkAppearanceHistory() {
+    checkPresentationSources();
+    struct Pose { std::unique_ptr<int> clock; };
+    struct Overlay { std::vector<float> materials; };
+    using Rows = game::PublishedRows<Pose, Overlay>;
+    static_assert(!std::is_copy_constructible_v<Rows> && std::is_nothrow_swappable_v<Rows>);
+    Rows rows;
+    constexpr uint64_t oldKey = Entity{4,1}.packed(), nextKey = Entity{4,2}.packed();
+    rows.ensure(oldKey);
+    rows.ensure<Overlay>(oldKey);
+    auto& pose = rows.ensure(nextKey);
+    pose.clock = std::make_unique<int>(37);
+    auto* materials = &rows.ensure<Overlay>(nextKey).materials;
+    materials->push_back(4);
+    for (uint64_t i=0; i<4096; ++i) {
+        rows.ensure(i);
+        rows.ensure<Overlay>(i);
+    }
+    rows.erase<Pose>(oldKey);
+    check(rows.find<Overlay>(oldKey) && !rows.find(oldKey), "independent overlay lifetime");
+    rows.erase<Overlay>(oldKey);
+    for (uint64_t i=0; i<4096; ++i) {
+        rows.erase<Overlay>(i);
+        rows.erase<Pose>(i);
+    }
+    check(rows.size()==1 && rows.find(nextKey)==&pose && *pose.clock==37 &&
+          &rows.find<Overlay>(nextKey)->materials==materials && materials->front()==4,
+          "draw references survive growth and swap removal");
+    rows.clear<Overlay>();
+    check(rows.count<Overlay>()==0 && rows.find(nextKey)==&pose, "model invalidation retains pose");
+    Rows poseCandidate;
+    poseCandidate.ensure(nextKey).clock = std::make_unique<int>(*pose.clock);
+    std::swap(rows,poseCandidate);
+    *rows.find(nextKey)->clock = 91;
+    std::swap(rows,poseCandidate);
+    check(rows.find(nextKey)==&pose && *pose.clock==37, "published owner restored after rollback");
+    rows.erase<Pose>(nextKey);
+    check(rows.empty(), "last component releases local identity");
+
+    using Surfaces = render::detail::MotionFrame<uint64_t, render::mat4>;
+    auto surfaces = std::make_shared<Surfaces>();
+    constexpr auto surface = UINT64_MAX - 1;
+    surfaces->replace(surface, render::mat4::translate({1,2,3}));
+    surfaces->replace(surface, render::mat4::translate({5,6,7}));
+    auto retained = [surfaces, surface] { return surfaces->find(surface)->transformPoint({0,0,0}); };
+    surfaces.reset();
+    const auto point = retained();
+    check(point.x==5 && point.y==6 && point.z==7, "contact transform retained by previous frame callback");
+
+    game::SpriteHistory sprites;
+    static_assert(std::is_nothrow_swappable_v<game::SpriteHistory>);
+    sprites.put(nextKey, {4,0,{}, {},true,1});
+    sprites.put(oldKey, {3,0,{}, {},true,1});
+    sprites.put(0, {1,0,{}, {},false,1});
+    auto rollback = sprites;
+    sprites.put(nextKey, {5,0,{}, {},true,2});
+    std::vector<uint16_t> expired;
+    auto collect = [&](const auto& sample) { expired.push_back(sample.type); };
+    sprites.expire(2,collect);
+    check(expired==std::vector<uint16_t>({1,3}), "ordered sprite expiry across generations");
+    sprites.expire(3,collect);
+    check(expired.back()==5 && sprites.empty(), "latest sprite appearance survives");
+    std::swap(rollback,sprites);
+    expired.clear();
+    sprites.expire(2,collect);
+    check(expired==std::vector<uint16_t>({1,3,4}), "sprite rollback restores old payloads and order");
+
+    render::detail::MotionFrame<uint64_t,float> amounts;
+    amounts.replace(oldKey, 8.f);
+    amounts.replace(nextKey, 4.f);
+    auto previous = amounts;
+    amounts.clear();
+    check(!amounts.find(oldKey) && *previous.find(oldKey)==8 && *previous.find(nextKey)==4,
+          "gather popup uses previous frame and full source key");
+
+    game::EntityHierarchy links;
+    check(links.set(oldKey, {0,{1,2,3},.5f}) && links.set(nextKey, {oldKey,{2,0,1},.2f}),
+          "nested projected frame");
+    using Mat = render::mat4;
+    game::EntityHierarchy::Inputs inputs;
+    const auto effect = Mat::scale({1,2,3});
+    const auto identity = Mat::identity();
+    inputs.replace(oldKey, {identity,effect});
+    inputs.replace(nextKey, {identity,identity});
+    check(!links.resolveFrame(inputs).find(nextKey), "attachment hidden without parent");
+    for (int tick=0; tick<120; ++tick) {
+        const auto root = Mat::rotateY(.02f*tick)*Mat::translate({1,2,3});
+        inputs.replace(0, {root,identity});
+        auto projected = links.resolveFrame(inputs);
+        auto reference = links.resolve({{0,root},{oldKey,identity},{nextKey,identity}}, {{oldKey,effect}});
+        for (auto id : std::array<uint64_t,3>{0,oldKey,nextKey}) {
+            const auto* frame = projected.find(id);
+            check(frame && std::equal(frame->m,frame->m+16,reference.at(id).m),
+                  "attachment components preserve every matrix element");
+        }
+    }
+    std::cout << "PASS 120 hierarchy frames, sprite expiry, gather snapshot and rollback\n";
+    using History = game::AppearanceHistory;
+    using Reload = History::ReloadPlayback;
+    using Choice = History::StreamingChoice;
+    using Place = History::PlanetPlace;
+    History h;
+    const auto old = Entity{4, 0}.packed();
+    const auto live = Entity{4, 1}.packed();
+    const uint64_t preview = (uint64_t(1) << 63) | 4;
+    Reload seed;
+    seed.type = 7;
+    seed.capturedFrame = 20;
+    seed.baseClip = "walk";
+    seed.basePhase = .25f;
+    seed.choice = 2;
+    seed.eventAge[0] = .125f;
+    h.put(old, seed);
+    h.put(old, Choice{7, 2});
+    h.put(old, Place{2, {1, 2, 3}, .5f});
+    h.put(live, Choice{8, 3});
+    h.put(preview, Choice{7, 4});
+    check(h.size() == 3 && !h.find<Reload>(live) && !h.find<Reload>(preview), "isolated generations");
+    check(h.find<Choice>(preview)->choice == 4 && h.find<Choice>(live)->choice == 3, "preview identity");
+    check(History::compatible(seed, 7, 140) && !History::compatible(seed, 7, 141) &&
+          !History::compatible(seed, 7, 19) && !History::compatible(seed, 8, 20), "reload validity");
+    auto candidate = h;
+    std::swap(h, candidate);
+    const auto playback = h.takeReload(old);
+    check(playback && playback->baseClip == "walk" && playback->basePhase == .25f &&
+          playback->choice == 2 && playback->eventAge[0] == .125f, "reload snapshot");
+    check(!h.takeReload(old) && !h.takeReload(live), "consume once");
+    h.forgetChoices([](uint16_t type) { return type == 7; });
+    check(!h.find<Choice>(old) && !h.find<Choice>(preview) && h.find<Choice>(live) &&
+          h.find<Place>(old)->lift == .5f, "selective removal");
+    h.forgetPlace(old);
+    check(h.size() == 1 && h.find<Choice>(live)->choice == 3, "release final component");
+    std::swap(h, candidate);
+    check(h.size() == 3 && h.find<Reload>(old) && h.find<Place>(old)->body == 2 &&
+          h.find<Choice>(preview)->choice == 4, "failed frame restores published rows");
+    h.clear();
+    check(!h.size() && !h.takeReload(old), "session reset");
+
+    for (uint64_t i = 0; i < History::maxPending; ++i) h.put(i, seed);
+    seed.capturedFrame = 140;
+    h.put(preview, seed);
+    check(!h.find<Reload>(preview) && h.size() == 8192, "capacity at inclusive age boundary");
+    h.put(old, seed);
+    h.put(live, Choice{1, 1});
+    h.put(0, Choice{2, 2});
+    seed.capturedFrame = 141;
+    h.put(preview, seed);
+    check(h.size() == 4 && h.find<Reload>(old)->capturedFrame == 140 &&
+          h.find<Reload>(preview) && !h.find<Reload>(0) && h.find<Choice>(0) &&
+          h.find<Choice>(live), "evict only expired seeds and retain siblings");
+    std::cout << "PASS appearance history, generation, variants, placement, rollback, lifetime and capacity\n";
+}
+
 int aiverseMain(int, char**) {
+    checkViewCollectors();
+    checkAppearanceHistory();
     FakeDevice dev;
     game::Rules rules;
     for (const char* id : {"a", "b", "missing"}) {

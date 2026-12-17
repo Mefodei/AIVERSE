@@ -987,7 +987,7 @@ Rules loadRules(const Json& j) {
     r.armor.plainFloor = !r.originals && !r.mech.any && !j.has("armor") && !j.has("armorModel");   // old games: damage - armor, at least raw / 5
     loadGridFieldRules(r, j);   // GridFieldData.cpp: rules "fields", type "field" emitters, "field" effects
     loadRaidRules(r, j);        // RaidData.cpp: rules "raid" (extraction raids)
-    if (auto* k = findAIController(r.aiController); k && k->load) k->load(j["ai"], Json(), r);   // validate the controller settings now (map part at setup)
+    if (auto* k = findAIController(r.aiController); k && k->load) k->load(nullptr, j["ai"], Json(), r);   // validate the controller settings now (map part at setup)
     return r;
 }
 

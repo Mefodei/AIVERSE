@@ -28,7 +28,7 @@ Json timelinePreview(Workspace& ws, const Json& p) {
         return sim;
     };
     auto initial = factory();
-    auto ids = mapEntityIds(*initial, dynamic_cast<GameCore&>(initial->module()), map);
+    auto ids = mapEntityIds(*initial, initial->module().as<GameCore>(), map);
     initial.reset();
     std::vector<timeline::Branch> runs;
     Json out = Json::object(), rows = Json::array();
@@ -56,7 +56,7 @@ Json timelinePreview(Workspace& ws, const Json& p) {
             std::unique_ptr<Simulation> view;
             auto emit = [&](const lib::app::ScenarioStep& step) {
                 if (!view) view=run.at(t);
-                SimRefs refs{*view,dynamic_cast<GameCore&>(view->module()),ids};
+                SimRefs refs{*view,view->module().as<GameCore>(),ids};
                 auto cmd=commandFromJson(refs,Json::parse(step.payload),1);
                 cmd.tick=t;
                 inputs.push_back(std::move(cmd));

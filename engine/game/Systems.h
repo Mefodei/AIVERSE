@@ -1,6 +1,6 @@
-// Everything a game system implementation file needs: the host interface, the shared helpers and all systems.
+// Everything a game system implementation file needs: the concrete game core, the shared helpers and all systems.
 #pragma once
-#include "GameHost.h"
+#include "GameCore.h"
 #include "Helpers.h"
 #include "Arsenal.h"
 #include "Career.h"

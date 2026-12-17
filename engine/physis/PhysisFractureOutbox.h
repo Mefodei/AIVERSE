@@ -56,6 +56,7 @@ inline void advanceNatureFractureOutbox(World& world) {
     for (std::size_t i = 0; i < outboxes->size(); ++i) {
         const Entity entity = outboxes->entityAt(i);
         if (!read.alive(entity)) continue;
+        world.notifyComponentChange<NatureFractureOutboxComponent>(entity);
         auto& outbox = outboxes->dataAt(i);
         // Pending must not disappear if delivery is delayed by several ticks;
         // acknowledged entities never republish the same fracture.

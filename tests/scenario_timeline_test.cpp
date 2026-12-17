@@ -9,9 +9,9 @@ using namespace aiverse::timeline;
 namespace {
 struct Counter { int64_t value=0; };
 void io(Archive& a, Counter& c) { a(c.value); }
-struct Host final : GameModule {
-    std::string name() const override { return "scenario-counter"; }
-    void setup(Simulation& s,const Json&,const Json&) override {
+struct Host final {
+    std::string name() const { return "scenario-counter"; }
+    void setup(Simulation& s,const Json&,const Json&) {
         s.registerPersistentResource<Counter>("scenario.counter",1);
         s.world().setResource<Counter>(Counter{});
         Command pending; pending.tick=4; pending.param=12;
@@ -20,13 +20,13 @@ struct Host final : GameModule {
             sim.world().resource<Counter>()->value+=sim.rng().next()%10;
         });
     }
-    void applyCommand(Simulation& s,const Command& c) override {
+    void applyCommand(Simulation& s,const Command& c) {
         s.world().resource<Counter>()->value+=c.param;
         SimEvent e; e.type=19; s.emit(e);
     }
-    void hashState(Simulation&,Hasher&) override {}
-    int result(Simulation&) override {return 0;}
-    bool serializeState(Simulation&,Archive& a) override {return a.ok();}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) {return 0;}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
 };
 auto make() {
     auto sim=std::make_unique<Simulation>(SimConfig{},std::make_unique<Host>());

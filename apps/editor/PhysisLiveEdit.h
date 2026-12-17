@@ -16,6 +16,7 @@ namespace aiverse::editor::physis_live {
 // editor command route. This is NOT network authentication. Network ingress
 // must additionally authenticate permission from its trusted session identity.
 struct FieldEditHost {
+    using SimulationService = FieldEditHost;
     virtual ~FieldEditHost() = default;
     virtual bool allowLocalFieldEdits(const Simulation& simulation) const = 0;
     virtual std::uint16_t fieldEditCommandType() const = 0;
@@ -49,7 +50,7 @@ inline bool canSubmit(const Simulation* sim, std::string* reason = nullptr) {
         return fail("GameModule должен использовать installEditableFromMap.");
     if(sim->hasCommandSink())
         return fail("Сетевая Simulation: необходим авторизованный серверный канал.");
-    const auto* host=dynamic_cast<const FieldEditHost*>(&sim->module());
+    const auto* host=sim->module().getIf<const FieldEditHost>();
     if(!host || !host->allowLocalFieldEdits(*sim) ||
         host->fieldEditCommandType()==0)
         return fail("GameModule не разрешает PHYSIS Live Editing.");
@@ -169,7 +170,7 @@ struct FieldEditSession {
             // Take every intended fingerprint from the EXACT command payload.
             physis::FieldEditBatch batch{runtime->revision,fields};
             Command command;
-            const auto* host=dynamic_cast<const FieldEditHost*>(&sim.module());
+            const auto* host=sim.module().getIf<const FieldEditHost>();
             if(!host || !physis::encodeFieldEditCommand(batch,host->fieldEditCommandType(),
                                                          command,&why))
                 throw std::invalid_argument(why.empty()?"Некорректная команда PHYSIS":why);

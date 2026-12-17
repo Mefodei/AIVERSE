@@ -64,7 +64,6 @@ enum class TwinCheck : uint8_t { BitExact, Tolerance, Conservative, Exempt };
     X("spatial.temporal_visibility", "spatial", "engine/spatial/TemporalVisibilityTypes.h", "engine/spatial/GpuTemporalVisibility.h", BitExact) \
     X("spatial.wide_bvh_query", "spatial", "engine/spatial/CompressedWideBvh.h", "engine/spatial/GpuWideBvhQuery.h", Tolerance) \
     X("nav.static_mesh_scene", "nav", "engine/nav/StaticMeshScene.h", "", Exempt) \
-    X("nav.grid_step_masks", "nav", "engine/nav/GridStepMasks.h", "", Exempt) \
     X("nav.cell_search", "nav", "engine/nav/CellGridSearch.h", "engine/nav/GpuCellSearch.h", BitExact) \
     X("nav.circle_navigation", "nav", "engine/nav/CircleNavigation.h", "engine/nav/GpuCircleNavigation.h", BitExact) \
     X("nav.graph_search", "nav", "engine/nav/GraphSearch.h", "engine/nav/GpuGraphSearch.h", BitExact) \
@@ -98,6 +97,21 @@ enum class TwinCheck : uint8_t { BitExact, Tolerance, Conservative, Exempt };
     X("video.container", "video", "engine/video/Mp4.h", "", Exempt) \
     X("mods.signature", "mods", "engine/mods/Ed25519.h", "", Exempt) \
     X("mods.resolve", "mods", "engine/mods/Mods.h", "", Exempt) \
+    X("game.vehicle_dispatch", "game", "engine/vehicles/VehicleSystems.h", "", Exempt) \
+    X("audio.emitter_lifetime", "audio", "engine/audio/AudioEmitter.h", "", Exempt) \
+    X("audio.speech_queue", "audio", "engine/audio/SpeechPlayer.cpp", "", Exempt) \
+    X("game.seat_dispatch", "game", "engine/game/AIControllers.h", "", Exempt) \
+    X("game.cast_lifetime", "game", "engine/game/Encounters.h", "", Exempt) \
+    X("game.trigger_registration", "game", "engine/game/Triggers.h", "", Exempt) \
+    X("game.flash_lifetime", "game", "engine/view/game/GameFlashLights.h", "", Exempt) \
+    X("game.native_archive", "game", "engine/game/NativeSystem.h", "", Exempt) \
+    X("render.motion_frame", "render", "engine/render/MotionFrame.h", "", Exempt) \
+    X("render.model_submission", "render", "engine/render/Renderer3DSubmission.cpp", "", Exempt) \
+    X("game.attachment_order", "game", "engine/view/game/EntityHierarchy.h", "", Exempt) \
+    X("game.sprite_lifetime", "game", "engine/view/game/Game2DView.h", "", Exempt) \
+    X("game.script_archive_hash", "game", "engine/game/ScriptEngine.cpp", "", Exempt) \
+    X("game.archive_io", "game", "engine/game/Save.cpp", "", Exempt) \
+    X("game.map_decode", "game", "engine/game/GameCore.cpp", "", Exempt) \
     X("game.fog_memory", "game", "engine/game/FogMemory.cpp", "", Exempt) \
     X("game.view_follow_target", "game", "engine/view/game/GameView.h", "", Exempt) \
     X("game.collider_gap", "game", "engine/game/ColliderShape.h", "", Exempt) \
@@ -186,6 +200,8 @@ enum class TwinCheck : uint8_t { BitExact, Tolerance, Conservative, Exempt };
     X("modeling.joint_sweep", "modeling", "libraries/include/aiverselib/modeling/JointSweep.h", "libraries/include/aiverselib/modeling/GpuJointSweep.h", Tolerance) \
     X("modeling.joints", "modeling", "libraries/modeling/Joints.cpp", "", Exempt) \
     X("animation.motion_path", "animation", "engine/animation/director/MotionPath.h", "", Exempt) \
+    X("animation.motion_registry", "animation", "engine/animation/director/MotionProvider.h", "", Exempt) \
+    X("animation.pose_registry", "animation", "engine/animation/capture/PoseEstimator.h", "", Exempt) \
     X("animation.director_frame_eval", "animation", "engine/animation/director/StubMotionProvider.h", "engine/animation/director/GpuMotionEval.h", Tolerance) \
     X("net.desync_report", "net", "engine/net/lockstep/Desync.h", "", Exempt) \
     X("net.time_travel", "net", "engine/net/lockstep/TimeTravel.h", "", Exempt) \
@@ -204,6 +220,13 @@ enum class TwinCheck : uint8_t { BitExact, Tolerance, Conservative, Exempt };
     X("sim.replay_keyframes", "sim", "engine/sim/ReplayKeyframes.h", "", Exempt) \
     X("render.splat_project", "render", "engine/render/splat/SplatProject.h", "engine/render/splat/GpuSplatProject.h", Tolerance) \
     X("render.splat_chunk_order", "render", "engine/render/splat/SplatChunks.h", "", Exempt) \
+    X("render.ground_cover_chunks", "render", "engine/view/game/GameGroundCover.h", "", Exempt) \
+    X("render.scene_history", "render", "engine/view/SceneHistory.h", "", Exempt) \
+    X("game.lanes", "game", "engine/game/Lanes.cpp", "", Exempt) \
+    X("game.routes", "game", "engine/game/Routes.cpp", "", Exempt) \
+    X("game.script_api", "game", "engine/game/ScriptApi.cpp", "", Exempt) \
+    X("nav.grid_step_masks", "nav", "engine/nav/GridStepMasks.h", "", Exempt) \
+    X("render.mobile_glsl_policy", "render", "engine/render/MobileGlslPolicy.h", "", Exempt) \
     X("render.splat_convert", "render", "engine/render/splat/SplatConvert.h", "", Exempt) \
     X("render.splat_gltf", "render", "engine/render/splat/SplatGltf.cpp", "", Exempt) \
     X("render.splat_placement", "render", "engine/render/splat/SplatComponents.h", "", Exempt) \
@@ -250,7 +273,14 @@ enum class TwinCheck : uint8_t { BitExact, Tolerance, Conservative, Exempt };
     X("audio.speech_render", "audio", "engine/audio/speech/Speech.h", "engine/audio/speech/GpuSpeechRender.h", Tolerance) \
     X("audio.speech_text", "audio", "engine/audio/speech/SpeechText.cpp", "", Exempt) \
     X("audio.speech_controls", "audio", "engine/audio/speech/SpeechRender.cpp", "", Exempt) \
-    X("audio.speech_neural", "audio", "engine/audio/speech/NeuralVoice.h", "", Exempt)
+    X("audio.speech_neural", "audio", "engine/audio/speech/NeuralVoice.h", "", Exempt) \
+    X("fracture.plane_slicer", "fracture", "engine/geometry/fracture/MeshPlaneSlicer.h", "", Exempt) \
+    X("fracture.cap_triangulator", "fracture", "engine/geometry/fracture/MeshCapTriangulator.h", "", Exempt) \
+    X("fracture.connectivity", "fracture", "engine/geometry/fracture/MeshConnectivity.h", "", Exempt) \
+    X("fracture.shard_properties", "fracture", "engine/geometry/fracture/ShardProperties.h", "", Exempt) \
+    X("fracture.voronoi", "fracture", "engine/geometry/fracture/VoronoiFracture.h", "", Exempt) \
+    X("anatomy.damage_policy", "anatomy", "libraries/include/aiverselib/mechanics/anatomy/AnatomyDamagePolicy.h", "", Exempt) \
+    X("anatomy.spatial_index", "anatomy", "libraries/include/aiverselib/mechanics/anatomy/AnatomySpatialIndex.h", "", Exempt)
 
 struct TwinInfo {
     std::string_view id, area, cpu, gpu;

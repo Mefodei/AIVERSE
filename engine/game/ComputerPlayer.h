@@ -34,10 +34,74 @@ struct AIConfig {
 bool applyAIPreset(AIConfig& c, const std::string& name);
 struct AITerrain;
 
+// Host input memory. Only the seat entity owns mutable state. A normal
+// SimSnapshot includes it. Peers and replays share the resulting commands.
+struct ComputerPlayerState {
+    ComputerPlayerState(uint8_t slot, uint64_t seed, const AIConfig& config)
+        : rng(seed, slot), cfg(config) {}
+
+    Random rng;
+    AIConfig cfg;
+    uint32_t next = 0;
+    int wave = 0;
+    uint32_t lastBuildTick = 0;
+    uint32_t lastTechTick = 0;
+    bool saveForWorkers = false;
+    bool saveForSiege = false;   // recomputed by economy() every think before military() reads it (not saved)
+    uint32_t lastDungeonTick = 0;
+    uint32_t lastSkillTick = 0;
+    int savingFor = -1;          // player skill the bot saves resources for
+    uint32_t savingUntil = 0;
+    uint32_t lastSettlersTick = 0;
+    uint32_t lastMechTick = 0;
+    uint32_t turnActed = 0;   // last turn handled by the bot
+    // ---- agent-ai-terrain
+    bool configured = false;
+    int retreatPct = 25, holdSec = 30, crowdFree = 5, crowdCost = 6;
+    uint32_t rallyTick = 0, lastSiteTick = 0;
+    uint32_t allInTick = 0, spotRetryTick = 0, expandTick = 0, rebalanceTick = 0;
+    bool raided = false, enemyDefenceless = false, hadStructure = false;            // enemies came to our base at least once
+    std::shared_ptr<const AITerrain> terr;   // immutable once built, shared by snapshots
+    std::vector<uint8_t> savedPass;          // walkable mask from a loaded save state (rebuilds terr the same)
+    Vec3 home{}, enemyHome{};
+    bool hasHome = false, hasEnemy = false;
+    int homeCell = -1, enemyCell = -1;
+    std::vector<int> mainRoute, altRoute;   // terrain-aware routes home -> enemy (cells)
+    uint32_t routeTick = 0;
+    int routeEnemyCell = -1;
+    Vec3 rally{};
+    bool hasRally = false;
+    int chokeCell = -1;                      // narrowest route cell on our side
+    int watchCell = -1;                      // high-ground post for a scout
+    std::vector<Entity> wave_units, scouts;
+    std::vector<Vec3> waypoints;
+    size_t wp = 0;
+    uint32_t wpTick = 0, waveTick = 0, holdUntil = 0, waveMoveTick = 0;
+    Vec3 waveCentre{};
+    int waveStart = 0, waveEnemyStructs = 0;
+    Entity waveTarget;
+    int escalation = 0, failedWaves = 0;
+    uint32_t lastKillTick = 0, lastEscalateTick = 0, scoutTick = 0;
+    int enemyStructsSeen = -1;
+    struct StuckBuild { uint64_t entity = 0; uint32_t since = 0; Vec3 point{}; Real progress{}; };
+    std::vector<StuckBuild> buildWatch;
+    std::vector<std::pair<int, uint32_t>> badSpots;   // (cell, until tick)
+    std::vector<std::pair<int, uint32_t>> noSpot;     // (structure type, until tick): found no spot (save state v3)
+    // planets
+    std::vector<Entity> invaders;
+    int invadeBody = -1, invasions = 0;
+    uint32_t invadeTick = 0;
+    bool enemyOffBody = false;              // no enemy structure shares our body: invasion is the only way
+    std::any ctl;                            // rules ai.controller of a registered kind plays the slot (save state v4)
+    std::string ctlKind;                    // its kind name (saved with the controller state)
+};
+
+// Copying this descriptor copies the initial settings only. A descriptor can
+// address the same seat in independent simulations without retaining a World.
 class ComputerPlayer {
 public:
-    ComputerPlayer(uint8_t player, uint64_t seed, AIConfig cfg = {}) : player_(player), rng_(seed, player), cfg_(cfg) {}
-    void update(Simulation& sim);
+    ComputerPlayer(uint8_t player, uint64_t seed, AIConfig cfg = {}) : player_(player), seed_(seed), cfg_(cfg) {}
+    void update(Simulation& sim) const;
     static constexpr bool builtinAvailable() {
 #if defined(AIVERSE_GAME_NO_BUILTIN_COMPUTER_PLAYER)
         return false;
@@ -46,102 +110,15 @@ public:
 #endif
     }
     uint8_t player() const { return player_; }
-    // Bot state for save states (next to Simulation::serialize): a bot restored from it plays on exactly like
-    // the one that was saved; the terrain analysis is rebuilt from the map on the first think.
-    std::string saveState() const;
-    bool loadState(const std::string& bytes);
+    // Disk checkpoints pair the simulation bytes with this host-only v4 payload.
+    std::string saveState(const Simulation& sim) const;
+    bool loadState(Simulation& sim, const std::string& bytes) const;
+    void release(Simulation& sim) const;
 
 private:
-    void updateBuiltin(Simulation& sim, GameCore& module);
-    void economy(Simulation& sim, GameCore& m);
-    void military(Simulation& sim, GameCore& m);
-    void garrisonPlay(Simulation& sim, GameCore& m);
-    void special(Simulation& sim, GameCore& m);   // deploy, sidebar placement, claims, auto-build, upgrades, research
-    void dungeon(Simulation& sim, GameCore& m);   // mark digs toward objectives, paint rooms
-    void settlers(Simulation& sim, GameCore& m);  // roads to buildings, production chains
-    void mech(Simulation& sim, GameCore& m);      // agent-mech (MechAI.cpp): retreat the wounded, man bunkers, ...
-    void mechEconomy(Simulation& sim, GameCore& m);   // market, trade carts, hero items, merges
-    void originals(Simulation& sim, GameCore& m); // ComputerPlayerOriginals.cpp: hero skills, crews, garrison upgrades
-    void fidelity(Simulation& sim, GameCore& m);  // ComputerPlayerFidelity.cpp: concrete slabs, traps
-    // agent-ai-terrain (ComputerPlayerTactics.cpp): terrain-aware army control, build spots, stuck builders, planets
-    void tactics(Simulation& sim, GameCore& m, std::vector<Entity>& idleArmy, std::vector<Entity>& army, bool defend);
-    void applyRulesConfig(Simulation& sim, GameCore& m);
-    void ensureTerrain(Simulation& sim, GameCore& m);
-    bool findSpot(Simulation& sim, GameCore& m, uint16_t type, Vec3 near, int radius, Vec3& out, bool defensive);
-    void watchBuilders(Simulation& sim, GameCore& m);
-    bool buildTowers(Simulation& sim, GameCore& m);
-    int pickUnit(Simulation& sim, GameCore& m, const std::vector<uint16_t>& opts);
-    static Real structureDps(const Rules& R, const UnitType& u, const UnitType& s);
-    int materialProducer(Simulation& sim, GameCore& m, const std::vector<int>& count, int mode);
-    bool waitForArmyProducer(Simulation& sim, GameCore& m, const std::vector<int>& count, int workers);
-    struct SiegeGoal { int kind = 0, index = -1; };   // 1: build structure type, 2: research tech
-    SiegeGoal siegeGoal(Simulation& sim, GameCore& m, const std::vector<int>& count);
-    bool planetOps(Simulation& sim, GameCore& m, std::vector<Entity>& idleArmy);
-    void refreshBases(Simulation& sim, GameCore& m);
-    bool expand(Simulation& sim, GameCore& m, const std::vector<int>& count);   // a dropoff at the next resource when the near ones are gone
-    bool build(Simulation& sim, GameCore& m, uint16_t type, int depth = 0, const Vec3* at = nullptr);
-    bool train(Simulation& sim, GameCore& m, uint16_t type); // from any idle producer
-    void send(Simulation& sim, Command c);
-    void stateIo(class aiverse::Archive& a);
-
     uint8_t player_;
-    Random rng_;
+    uint64_t seed_;
     AIConfig cfg_;
-    uint32_t next_ = 0;
-    int wave_ = 0;
-    uint32_t lastBuildTick_ = 0;
-    uint32_t lastTechTick_ = 0;
-    bool saveForWorkers_ = false;
-    bool saveForSiege_ = false;   // recomputed by economy() every think before military() reads it (not saved)
-    uint32_t lastDungeonTick_ = 0;
-    uint32_t lastSkillTick_ = 0;
-    int savingFor_ = -1;          // player skill the bot saves resources for
-    uint32_t savingUntil_ = 0;
-    uint32_t lastSettlersTick_ = 0;
-    uint32_t lastMechTick_ = 0;
-    bool mechTurnAI(Simulation& sim, GameCore& m);
-    uint32_t turnActed_ = 0;   // turn-based mode: false when it is not our turn; ends our turns   // few workers left and one can be trained: don't spend on the army
-    // ---- agent-ai-terrain
-    bool configured_ = false;
-    int retreatPct_ = 25, holdSec_ = 30, crowdFree_ = 5, crowdCost_ = 6;
-    uint32_t rallyTick_ = 0, lastSiteTick_ = 0;
-    uint32_t allInTick_ = 0, spotRetryTick_ = 0, expandTick_ = 0, rebalanceTick_ = 0;
-    bool raided_ = false, enemyDefenceless_ = false, hadStructure_ = false;            // enemies came to our base at least once
-    std::shared_ptr<const AITerrain> terr_;   // immutable once built (copies of the bot share it)
-    std::vector<uint8_t> savedPass_;          // walkable mask from a loaded save state (rebuilds terr_ the same)
-    Vec3 home_{}, enemyHome_{};
-    bool hasHome_ = false, hasEnemy_ = false;
-    int homeCell_ = -1, enemyCell_ = -1;
-    std::vector<int> mainRoute_, altRoute_;   // terrain-aware routes home -> enemy (cells)
-    uint32_t routeTick_ = 0;
-    int routeEnemyCell_ = -1;
-    Vec3 rally_{};
-    bool hasRally_ = false;
-    int chokeCell_ = -1;                      // narrowest route cell on our side
-    int watchCell_ = -1;                      // high-ground post for a scout
-    std::vector<Entity> wave_units_, scouts_;
-    std::vector<Vec3> waypoints_;
-    size_t wp_ = 0;
-    uint32_t wpTick_ = 0, waveTick_ = 0, holdUntil_ = 0, waveMoveTick_ = 0;
-    Vec3 waveCentre_{};
-    int waveStart_ = 0, waveEnemyStructs_ = 0;
-    Entity waveTarget_;
-    int escalation_ = 0, failedWaves_ = 0;
-    uint32_t lastKillTick_ = 0, lastEscalateTick_ = 0, scoutTick_ = 0;
-    int enemyStructsSeen_ = -1;
-    struct StuckBuild { uint64_t entity = 0; uint32_t since = 0; Vec3 point{}; Real progress{}; };
-    std::vector<StuckBuild> buildWatch_;
-    std::vector<std::pair<int, uint32_t>> badSpots_;   // (cell, until tick)
-    std::vector<std::pair<int, uint32_t>> noSpot_;     // (structure type, until tick): found no spot (save state v3)
-    void markNoSpot(Simulation& sim, uint16_t type);
-    bool noSpot(Simulation& sim, uint16_t type) const;
-    // planets
-    std::vector<Entity> invaders_;
-    int invadeBody_ = -1, invasions_ = 0;
-    uint32_t invadeTick_ = 0;
-    bool enemyOffBody_ = false;              // no enemy structure shares our body: invasion is the only way
-    AIControllerHolder ctl_;                 // rules ai.controller of a registered kind plays the slot (save state v4)
-    std::string ctlKind_;                    // its kind name (saved with the controller state)
 };
 
 } // namespace aiverse::game

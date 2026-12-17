@@ -2,6 +2,8 @@
 // navigation mesh, circles; and the transitions between regions of a cell grid.
 #pragma once
 #include <functional>
+#include <numeric>
+#include <variant>
 #include "engine/nav/CircleNavigation.h"
 #include "engine/nav/CompositePlanner.h"
 #include "engine/nav/GridAnyAngle.h"
@@ -30,97 +32,101 @@ struct CompositeGridFrame {
 // Grid algorithms on the cells of a rectangle [x0, x1) x [y0, y1) of a NavGrid. A* stays inside the rectangle;
 // JPS and Theta* search the whole grid within the budget. Costs: grid cost (10 per straight step x cell cost)
 // scaled to world units.
-class CompositeGridRegion final : public CompositeRegion {
-public:
+struct CompositeGridRegion {
     enum Algorithm : uint8_t { AStar, JumpPoint, ThetaStar };
-    CompositeGridRegion(const NavGrid& g, CompositeGridFrame frame, Algorithm a, uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1)
-        : g_(g), f_(frame), a_(a), x0_(x0), y0_(y0), x1_(x1), y1_(y1) {}
-    const char* algorithm() const override { return a_ == AStar ? "grid A*" : a_ == JumpPoint ? "JPS" : "Theta*"; }
-    bool contains(uint32_t c) const { const uint32_t x = c % g_.width, y = c / g_.width; return x >= x0_ && x < x1_ && y >= y0_ && y < y1_; }
-    bool leg(Vec2 a, Vec2 b, uint32_t budget, CompositeLeg& out) const override {
-        uint32_t ca = 0, cb = 0;
-        if (!f_.cellOf(g_, a, ca) || !f_.cellOf(g_, b, cb) || !g_.cost[ca] || !g_.cost[cb]) return false;
-        std::vector<uint32_t> cells;
-        uint32_t cost = kGridInfinity;
-        if (a_ == AStar) {
-            const auto p = gridAStar(g_, ca, cb, [&](uint32_t c) { return contains(c); });
-            cells = p.cells; cost = p.cost;
-        } else if (a_ == JumpPoint) {
-            const auto p = gridJumpPointSearch(g_, ca, cb, budget);
-            cells = p.cells; cost = p.cost;
-        } else {
-            const auto p = gridThetaStar(g_, ca, cb, budget);
-            cells = p.vertices; cost = p.cost;
-        }
-        if (cost == kGridInfinity || cells.empty()) return false;
-        out.points.clear();
-        out.points.push_back(a);
-        for (size_t i = 1; i + 1 < cells.size(); ++i) out.points.push_back(f_.center(cells[i] % g_.width, cells[i] / g_.width));
-        out.points.push_back(b);
-        out.cost = uint32_t(std::min<int64_t>(0x7fffffff, (int64_t(cost) * q16(f_.cell) / 10) >> 8));
-        return true;
-    }
-private:
-    const NavGrid& g_;
-    CompositeGridFrame f_;
-    Algorithm a_;
-    uint32_t x0_, y0_, x1_, y1_;
+    const NavGrid& grid;
+    CompositeGridFrame frame;
+    Algorithm algorithm;
+    uint32_t x0, y0, x1, y1;
 };
+struct CompositeMeshRegion { const Mesh& mesh; Query query{}; };
+struct CompositeCircleRegion { const CircleNavigation& nav; uint32_t arcSegments = 16; };
+using CompositeRegion = std::variant<CompositeGridRegion, CompositeMeshRegion, CompositeCircleRegion>;
 
-// Navigation-mesh legs (Mesh::findPath with the region's query; budget caps maxVisits).
-class CompositeMeshRegion final : public CompositeRegion {
-public:
-    CompositeMeshRegion(const Mesh& m, Query q = {}) : m_(m), q_(q) {}
-    const char* algorithm() const override { return "navmesh"; }
-    bool leg(Vec2 a, Vec2 b, uint32_t budget, CompositeLeg& out) const override {
-        Query q = q_;
-        q.maxVisits = std::min<size_t>(q.maxVisits, budget);
-        std::vector<Vec3> pts;
-        if (!m_.findPath({a.x, Real{}, a.y}, {b.x, Real{}, b.y}, q, pts) || pts.empty()) return false;
-        out.points.clear();
-        out.points.push_back(a);
-        for (size_t i = 1; i + 1 < pts.size(); ++i) out.points.push_back(pts[i].xz());
-        out.points.push_back(b);
-        out.cost = 0;
-        return true;
+inline bool compositeLeg(const CompositeGridRegion& region, Vec2 a, Vec2 b, uint32_t budget, CompositeLeg& out) {
+    const auto& [grid, frame, algorithm, x0, y0, x1, y1] = region;
+    const auto contains = [&](uint32_t c) {
+        const uint32_t x = c % grid.width, y = c / grid.width;
+        return x >= x0 && x < x1 && y >= y0 && y < y1;
+    };
+    uint32_t ca = 0, cb = 0;
+    if (!frame.cellOf(grid, a, ca) || !frame.cellOf(grid, b, cb) || !grid.cost[ca] || !grid.cost[cb]) return false;
+    std::vector<uint32_t> cells;
+    uint32_t cost = kGridInfinity;
+    if (algorithm == CompositeGridRegion::AStar) {
+        const auto p = gridAStar(grid, ca, cb, [&](uint32_t c) { return contains(c); });
+        cells = p.cells; cost = p.cost;
+    } else if (algorithm == CompositeGridRegion::JumpPoint) {
+        const auto p = gridJumpPointSearch(grid, ca, cb, budget);
+        cells = p.cells; cost = p.cost;
+    } else {
+        const auto p = gridThetaStar(grid, ca, cb, budget);
+        cells = p.vertices; cost = p.cost;
     }
-private:
-    const Mesh& m_;
-    Query q_;
-};
+    if (cost == kGridInfinity || cells.empty()) return false;
+    out.points.clear();
+    out.points.push_back(a);
+    for (size_t i = 1; i + 1 < cells.size(); ++i) out.points.push_back(frame.center(cells[i] % grid.width, cells[i] / grid.width));
+    out.points.push_back(b);
+    out.cost = uint32_t(std::min<int64_t>(0x7fffffff, (int64_t(cost) * q16(frame.cell) / 10) >> 8));
+    return true;
+}
 
-// Circles legs (CircleNavigation::findPath); arcs become points every 1/arcSegments turn.
-class CompositeCircleRegion final : public CompositeRegion {
-public:
-    explicit CompositeCircleRegion(const CircleNavigation& nav, uint32_t arcSegments = 16) : nav_(nav), seg_(arcSegments ? arcSegments : 16) {}
-    const char* algorithm() const override { return "circles"; }
-    bool leg(Vec2 a, Vec2 b, uint32_t budget, CompositeLeg& out) const override {
-        const CircleRoute r = nav_.findPath(a, b, budget);
-        if (!r.reached) return false;
-        out.points.assign(1, a);
-        for (const auto& st : r.steps) {
-            if (st.circle != kCircleNone) {
-                const NavCircle& c = nav_.circles()[st.circle];
-                const Real a0 = fxAtan2Turns(st.from.y - c.c.y, st.from.x - c.c.x), a1 = fxAtan2Turns(st.to.y - c.c.y, st.to.x - c.c.x);
-                Real d = st.ccw ? a1 - a0 : a0 - a1;
-                if (d < Real{}) d = d + Real::fromInt(1);
-                const int64_t n = (d * int64_t(seg_)).floorInt();
-                for (int64_t k = 1; k <= n; ++k) {
-                    const Real t = Real::fromRatio(k, int64_t(seg_));
-                    if (t >= d) break;
-                    const Real ang = st.ccw ? a0 + t : a0 - t;
-                    out.points.push_back({c.c.x + c.r * fxCosTurns(ang), c.c.y + c.r * fxSinTurns(ang)});
-                }
+// Navigation-mesh legs use the region query with a per-leg visit cap.
+inline bool compositeLeg(const CompositeMeshRegion& region, Vec2 a, Vec2 b, uint32_t budget, CompositeLeg& out) {
+    const auto& [mesh, query] = region;
+    Query q = query;
+    q.maxVisits = std::min<size_t>(q.maxVisits, budget);
+    std::vector<Vec3> pts;
+    if (!mesh.findPath({a.x, Real{}, a.y}, {b.x, Real{}, b.y}, q, pts) || pts.empty()) return false;
+    out.points.clear();
+    out.points.push_back(a);
+    for (size_t i = 1; i + 1 < pts.size(); ++i) out.points.push_back(pts[i].xz());
+    out.points.push_back(b);
+    out.cost = 0;
+    return true;
+}
+
+// Arcs become points every 1/arcSegments turn.
+inline bool compositeLeg(const CompositeCircleRegion& region, Vec2 a, Vec2 b, uint32_t budget, CompositeLeg& out) {
+    const auto& nav = region.nav;
+    const uint32_t segments = region.arcSegments ? region.arcSegments : 16;
+    const CircleRoute r = nav.findPath(a, b, budget);
+    if (!r.reached) return false;
+    out.points.assign(1, a);
+    for (const auto& st : r.steps) {
+        if (st.circle != kCircleNone) {
+            const NavCircle& c = nav.circles()[st.circle];
+            const Real a0 = fxAtan2Turns(st.from.y - c.c.y, st.from.x - c.c.x), a1 = fxAtan2Turns(st.to.y - c.c.y, st.to.x - c.c.x);
+            Real d = st.ccw ? a1 - a0 : a0 - a1;
+            if (d < Real{}) d = d + Real::fromInt(1);
+            const int64_t n = (d * int64_t(segments)).floorInt();
+            for (int64_t k = 1; k <= n; ++k) {
+                const Real t = Real::fromRatio(k, int64_t(segments));
+                if (t >= d) break;
+                const Real ang = st.ccw ? a0 + t : a0 - t;
+                out.points.push_back({c.c.x + c.r * fxCosTurns(ang), c.c.y + c.r * fxSinTurns(ang)});
             }
-            out.points.push_back(st.to);
         }
-        out.cost = r.cost;
-        return true;
+        out.points.push_back(st.to);
     }
-private:
-    const CircleNavigation& nav_;
-    uint32_t seg_;
-};
+    out.cost = r.cost;
+    return true;
+}
+
+// The records borrow grid, mesh and circle data for the lifetime of the queries.
+inline void buildComposite(CompositePlanner& planner, std::vector<CompositeRegion> regions,
+                           CompositePlanner::RegionOf regionOf, std::vector<CompositeTransition> transitions = {},
+                           std::vector<CompositeLink> links = {}) {
+    std::vector<uint32_t> selectors(regions.size());
+    std::iota(selectors.begin(), selectors.end(), 0u);
+    planner.build(std::move(selectors), std::move(regionOf),
+        [data = std::move(regions)](uint32_t i, Vec2 a, Vec2 b, uint32_t budget, CompositeLeg& out) {
+            return i < data.size() && std::visit([&](const auto& region) {
+                return compositeLeg(region, a, b, budget, out);
+            }, data[i]);
+        }, std::move(transitions), std::move(links));
+}
 
 // Transitions between the regions of a cell grid (HPA* entrances): every maximal run of cell pairs that can step
 // across a border between two regions gets one crossing at its middle, or two at its ends when it is at least

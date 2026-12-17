@@ -14,7 +14,7 @@
 #include <vector>
 
 namespace aiverse::building {
-class BuildingAuthoredNavSource final:public nav::Source {
+class BuildingAuthoredNavSource final {
 public:
     static bool validConfig(const nav::Config& cfg,Real height){
         const auto limit=Real::fromInt(100000);
@@ -44,12 +44,12 @@ public:
         return true;
     }
     bool current()const noexcept{return spatial_&&spatial_->mutationVersion()==version_;}
-    void spans(int32_t x,int32_t z,std::vector<nav::Span>& out)const override{
+    void spans(int32_t x,int32_t z,std::vector<nav::Span>& out)const{
         if(!inside(x,z)||!current())return;
         const auto& c=column(x,z);
         out.insert(out.end(),c.begin(),c.end());
     }
-    bool link(int32_t x0,int32_t z0,uint32_t i,int32_t x1,int32_t z1,uint32_t j)const override{
+    bool link(int32_t x0,int32_t z0,uint32_t i,int32_t x1,int32_t z1,uint32_t j)const{
         if(!current()||!inside(x0,z0)||!inside(x1,z1)||
            std::abs(x0-x1)+std::abs(z0-z1)!=1)return false;
         const auto& a=column(x0,z0);

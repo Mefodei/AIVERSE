@@ -194,25 +194,28 @@ void debrisAndCarry() {
 }
 
 // Any genre: records environmental damage like a game would apply it.
-class HostModule final : public GameModule {
+struct DamagePolicy { Real scale = Real::fromInt(1); };
+class HostModule final {
 public:
-    std::string name() const override { return "host"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "host"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         World& w = sim.world();
+        w.setResource<DamagePolicy>();
+        w.setResource<TornadoHookAccess>(TornadoHookAccess{SystemAccess{}.readResource<DamagePolicy>()});
         for (int i = 0; i < 6; ++i) {
             const Entity e = w.create();
             w.add<Transform>(e, Transform{{Real::fromInt(10 + 9 * i), Real{}, Real::fromInt(24)}, {}, Real{}});
             ids.push_back(e);
         }
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher& h) override {
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher& h) {
         for (const auto& [k, v] : damage) { h.u64(k); h.u64(std::uint64_t(q16(v))); }
     }
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& a) override { a(damage); return a.ok(); }
-    void environmentDamage(Simulation&, Entity target, Real amount, Entity) override {
-        damage[target.packed()] += amount;
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& a) { a(damage); return a.ok(); }
+    void environmentDamage(Simulation& sim, Entity target, Real amount, Entity) {
+        damage[target.packed()] += amount * sim.world().resourceConst<DamagePolicy>()->scale;
     }
     std::map<std::uint64_t, Real> damage;
     std::vector<Entity> ids;
@@ -236,6 +239,8 @@ std::unique_ptr<Simulation> make(const Json& map) {
     SimConfig cfg; cfg.seed = 3;
     auto sim = std::make_unique<Simulation>(cfg, std::make_unique<HostModule>());
     sim->setup(Json::object(), map);
+    sim->setAccessAudit(true);
+    sim->setAccessDiscovery(true);
     return sim;
 }
 
@@ -256,8 +261,15 @@ void mapInstallDamageAndSaves() {
     for (int i = 0; i < 300; ++i) { a->step(); b->step(); c->step(); }
     CHECK(a->checksum() == b->checksum());
     CHECK(c->checksum() == a->checksum());
+    CHECK(a->accessViolations().empty() && b->accessViolations().empty() && c->accessViolations().empty());
+    const auto& measured = a->discoveredAccess().at("physis.tornadoes");
+    CHECK(measured.declared && measured.runs == 500);
+    CHECK(SystemAccess::contains(measured.resourceReads, accessId<DamagePolicy>()));
+    for (auto id : measured.reads) CHECK(a->systemAccess(1).mayRead(id));
+    for (auto id : measured.resourceReads)
+        CHECK(a->systemAccess(1).mayWriteResource(id) || SystemAccess::contains(a->systemAccess(1).resourceReads, id));
     // Every host on the straight path (z = 24) was hit, damage grows with time.
-    const auto& host = static_cast<const HostModule&>(a->module());
+    const auto& host = a->module().as<HostModule>();
     std::size_t hit = 0;
     for (const auto& [k, v] : host.damage) if (v > Real{}) ++hit;
     CHECK(hit >= 5);

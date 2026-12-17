@@ -1,8 +1,11 @@
 # AIVERSE MotionWeave — программируемые анимации
 
 **MotionWeave** — новое общее имя модульной системы анимации.
-Старые классы `AnimationGraph` и `Animator`, JSON-форматы и namespace
-`aiverse::lib::animation` остаются без изменений для совместимости.
+В 5.0 скомпилированный AnimationGraph можно разделять между сущностями.
+Состояние AnimationGraphPlayback принадлежит каждой сущности отдельно.
+Копия мира получает независимые часы и состояния вложенных графов.
+Для отдельного предпросмотра сохранён AnimationGraphInstance.
+Формат JSON и пространство имён aiverse::lib::animation сохранены.
 Публичная точка входа: `"engine/animation/MotionWeave.h"`,
 `AIVERSE::MotionWeave`. [Архитектура](motionweave.md).
 
@@ -118,7 +121,7 @@ Montage, extract-only Motion Warping, фиксированный ECS Root Motion
 `kind:"clip"` теперь поддерживает массив
 `"notifies":[{"time":0.35,"name":"step"}]`; экземпляр графа
 возвращает `notifies()` после update, но не дублирует legacy clip events
-`GameView`. Эти события предназначены для звука/VFX, не для авторитетного
+`GameView`; view-скрипты читают их через `view.animation_notifies(entity)`. Эти события предназначены для звука/VFX, не для авторитетного
 урона или hit detection. Старые `GameView` terrain foot IK/procedural
 модификаторы применяются после графа и должны учитывать порядок IK.
 LOD и construction stage используют старый mapping костей.
@@ -294,6 +297,10 @@ Backward solve, ретаргетинг и Unreal RigVM bytecode не реали�
 - `view.animation_use(entity, name)` — назначение; `nil` возвращает граф типа.
 - `view.animation(entity, params)` — scalar/vector controls, как выше.
 - `view.animation_status(entity)` — `{state,error}` последнего прохода отображения.
+- `view.animation_notifies(entity)` — clip notifies (`notifies` у `kind:"clip"`), которые граф сущности прошёл
+  с прошлого вызова: массив `{node, name}` от старых к новым (не больше 64 на сущность), после чего список
+  очищается; `nil`, если у сущности нет записи анимации. Для звука и эффектов (шаги по контактам лап), не для
+  геймплея. Ноды blend с `sync` шлют notifies всех детей независимо от веса: фильтруйте по `node`.
 
 ```lua
 view.animation_trait("lift", {

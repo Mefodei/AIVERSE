@@ -1,0 +1,22 @@
+PASS Simulation parent transforms, presentation matrix and snapshot restoration
+PASS ecs_scene_hierarchy_simulation_test
+PASS declared system access: declarations, waves, audit, checksum parity, rollback, discovery
+PASS ecs_system_access_test
+PASS ecs_player_entities
+PASS ecs_player_entities_test
+PASS native ECS v9/v10, migration with original hash, COW, simulated peer parity, failed-load rollback
+PASS ecs_native_persistence_test
+PASS prompt decisions, seat isolation, access audit, deep/COW rewind and save restore
+PASS prompt_ecs_test
+PASS RollbackSession deep-vs-incremental COW parity including late confirmations
+PASS ecs_cow_rollback_session_test
+PASS ['aiverse_deferred_loading_tests', 'livepatch_effect', 'scene_history', 'spectrafx_contract', 'spectrafx_cpu_gpu_parity', 'spectrafx_entity_effects', 'spectrafx_functional_volume', 'spectrafx_retirement', 'vfx_cue_scheduler', 'vfx_ecs_presentation', 'vfx_gpu_backend']
+604: [spectrafx-retirement] frames=1024 retired=2049 peak_slots=48 peak_rhi_handles=30 created_rhi_handles=8202 wall_ms=25.31
+604: [spectrafx-retirement] serial=1036 live=0 errors=0
+No FX or client ECS allowances
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+compute_twin_catalog: OK, 248 algorithms (62 bit-exact, 59 tolerance/conservative, 127 exempt), 40 support headers
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}

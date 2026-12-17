@@ -16,7 +16,7 @@ static bool operator==(const Step& a,const Step& b){
     return a.cell==b.cell&&a.before==b.before&&a.axis==b.axis&&a.dir==b.dir&&a.t==b.t;
 }
 
-// Legacy walk from engine/systems/voxel/VoxelQuery.h before stage 43.
+// Legacy walk from engine/toolkit/voxel/VoxelQuery.h before stage 43.
 template<class Solid>
 static bool legacyWalk(const std::array<Real,3>& start,const std::array<Real,3>& delta,int maxSteps,Solid solid,std::vector<Step>& steps){
     std::array<std::int32_t,3> cell{static_cast<std::int32_t>(start[0].floorInt()),static_cast<std::int32_t>(start[1].floorInt()),static_cast<std::int32_t>(start[2].floorInt())};

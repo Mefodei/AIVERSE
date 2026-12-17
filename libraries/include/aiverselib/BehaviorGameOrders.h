@@ -8,9 +8,9 @@
 namespace aiverse::lib {
 
 inline bool aiGameOrderActor(game::GameCore& owner,Simulation& sim,Entity actor,std::uint8_t player) {
-    if (&sim.module()!=&owner||owner.systems()||!owner.rules().scriptedAI||!player)return false;
-    const auto* seat=sim.player(player);
+    if (sim.module().getIf<game::GameCore>()!=&owner||owner.systems()||!owner.rules().scriptedAI||!player)return false;
     const World& w=sim.world();
+    const auto* seat=w.tryGetConst<PlayerInfo>(sim.playerEntity(player));
     if(!w.alive(actor)||!seat||!seat->alive||seat->controller!=SeatController::Computer)return false;
     const auto* u=w.tryGetConst<game::Unit>(actor);
     const auto* o=w.tryGetConst<Owner>(actor);

@@ -144,8 +144,10 @@ struct DirectHitDamagePolicy {
 // the NEXT resolution barrier. No implicit event sort or RNG consumption.
 template<class ApplySink,class DamagePolicy=DirectHitDamagePolicy>
 void addDamageResolutionSystem(Simulation& sim,std::string systemName,
-                               ApplySink onApplied,DamagePolicy policy={}) {
-    sim.addSystem(std::move(systemName),
+                               ApplySink onApplied,DamagePolicy policy={}, SystemAccess callbackAccess = {}) {
+    sim.addSystem(SystemAccess::named(std::move(systemName))
+        .write<HitPointsComponent>().writeResource<DamageQueue>().hasOrderedEffects()
+        .include(callbackAccess),
         [onApplied=std::move(onApplied),policy=std::move(policy)](Simulation& current) mutable {
             World& world=current.world();
             auto* queue=world.resource<DamageQueue>();

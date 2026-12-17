@@ -1,0 +1,18 @@
+engine/core/Fixed.cpp
+engine/core/FixedMath.cpp
+engine/data/Json.cpp
+engine/data/JsonCompose.cpp
+engine/sim/Simulation.cpp
+engine/game/HostSystems.cpp
+games/voxel-sandbox/native/VoxelHostDisabled.cpp
+PASS packaged host rejection, selection priority and independent typed registration lifetimes
+PASS real voxel registration, defaults, ECS resource identity, one audited command and tick, save and replay checksum
+PASS declared system access: declarations, waves, audit, checksum parity, rollback, discovery
+engine/game/HostSystems.cpp
+games/voxel-sandbox/native/VoxelGame.cpp
+games/voxel-sandbox/native/VoxelHostRegistration.cpp
+engine/actor/ActorModule.cpp
+engine/game/GameCore.cpp
+engine/game/Save.cpp
+engine/game/Planets.cpp
+PASS C++20 syntax

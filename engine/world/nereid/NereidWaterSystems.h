@@ -37,6 +37,16 @@ inline void considerWaterCandidate(WaterSample& sample,Entity entity,
     sample.found=true;
     sample.submerged=position.y<body.surfaceY && position.y>=body.bottomY;
 }
+// Shared by the direct, indexed and adaptive samplers and their terrain consumers.
+// The final flow/flood passes read connections beyond the selected water body.
+inline SystemAccess waterQueryAccess() {
+    return SystemAccess{}
+        .read<WaterBodyComponent, WaterGeometryComponent, WaterCurrentFieldComponent,
+              WaterVortexFieldComponent, WaterRiverGradeComponent, WaterConfluenceComponent,
+              WaterCascadeFlowPolicyComponent, WaterCascadeConnectionsComponent,
+              WaterCascadeComponent, WaterFlowObstructionComponent>()
+        .readResource<WaterFloodResource>();
+}
 inline WaterSample sampleWater(const World& world,Vec3 position) {
     WaterSample sample;
     world.eachExistingConst<WaterBodyComponent>(
@@ -60,7 +70,9 @@ inline WaterSample sampleWater(const World& world,Vec3 position) {
 // Optional adapter to the existing shared world Transform, after locomotion/
 // integration and before water sampling. Projects may supply probes otherwise.
 inline void addWaterProbeFromTransformSystem(Simulation& sim,std::string name) {
-    sim.addSystem(std::move(name),[](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<Transform>()
+        .write<WaterProbeComponent>(),[](Simulation& current) {
         World& world=current.world();
         if(!world.countExisting<WaterProbeComponent>())return;
         // Detach the shared COW pool before publishing probe positions.
@@ -69,8 +81,10 @@ inline void addWaterProbeFromTransformSystem(Simulation& sim,std::string name) {
         for(size_t i=0;i<probes->size();++i) {
             const Entity e=probes->entityAt(i);
             if(!world.alive(e))continue;
-            if(const auto* t=read.tryGetConst<Transform>(e))
+            if(const auto* t=read.tryGetConst<Transform>(e)) {
+                world.notifyComponentChange<WaterProbeComponent>(e);
                 probes->dataAt(i).position=t->pos;
+            }
         }
     });
 }
@@ -78,7 +92,10 @@ inline void addWaterProbeFromTransformSystem(Simulation& sim,std::string name) {
 // Read: WaterBody + WaterProbe. Write: WaterContact only. No structural changes.
 // Complexity O(bodies * probes); broadphase is a future NEREID stage.
 inline void addWaterSamplingSystem(Simulation& sim,std::string name) {
-    sim.addSystem(std::move(name),[](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<WaterProbeComponent>()
+        .write<WaterContactComponent>()
+        .include(waterQueryAccess()),[](Simulation& current) {
         World& world=current.world();
         if(!world.countExisting<WaterContactComponent>())return;
         // Detach the shared COW pool before modifying contact samples.
@@ -88,6 +105,7 @@ inline void addWaterSamplingSystem(Simulation& sim,std::string name) {
             const Entity e=contacts->entityAt(i);
             if(!world.alive(e))continue;
             const auto* probe=read.tryGetConst<WaterProbeComponent>(e);
+            world.notifyComponentChange<WaterContactComponent>(e);
             auto& contact=contacts->dataAt(i);
             contact.sample=probe?sampleWater(read,probe->position):WaterSample{};
             contact.sampledTick=current.tick();

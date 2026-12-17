@@ -1,0 +1,64 @@
+CI on 42516ebad42e9e6f5951d125b13c11a7bbfe4d2b differs outside docs only in the PULSE writer and standalone PULSE recovery test.
+Linux x64 gcc 153437631274 success
+CMAKE_COMPILE_WARNING_AS_ERROR=ON
+libaiverse_game.a
+libaiverse_game_view.a
+aiverse_client.dir/apps/client/main.cpp.o
+aiverse_tests passed 147.63 s
+ecs_cow_parallel_test passed 0.03 s
+ecs_experiments_test passed 0.02 s
+ecs_guarded_failure_test passed 0.01 s
+ecs_guarded_parallel_test passed 0.88 s
+ecs_guarded_world_test passed 0.00 s
+ecs_simulation_bridge_test passed 0.04 s
+ecs_wave_executor_test passed 0.00 s
+ecs_wave_replay_test passed 0.01 s
+ecs_system_access_test passed 0.01 s
+video_player passed 0.24 s
+video_demo_frames passed 26.72 s
+spectrafx_functional_volume passed 2.41 s
+terrain_control_map passed 0.03 s
+genre_free_engine passed 20.45 s
+library_building_features passed 0.07 s
+skill_catalog passed 0.22 s
+studio_template_kits passed 0.03 s
+aiverse_app_tests passed 0.01 s
+aiverse_app_meta_tests passed 0.01 s
+nav_corridor passed 0.02 s
+nav_links passed 1.63 s
+nav_search passed 0.82 s
+Linux x64 clang 153437631826 success
+CMAKE_COMPILE_WARNING_AS_ERROR=ON
+libaiverse_game.a
+libaiverse_game_view.a
+aiverse_client.dir/apps/client/main.cpp.o
+aiverse_tests passed 123.89 s
+ecs_cow_parallel_test passed 0.03 s
+ecs_experiments_test passed 0.02 s
+ecs_guarded_failure_test passed 0.01 s
+ecs_guarded_parallel_test passed 1.23 s
+ecs_guarded_world_test passed 0.00 s
+ecs_simulation_bridge_test passed 0.03 s
+ecs_wave_executor_test passed 0.00 s
+ecs_wave_replay_test passed 0.01 s
+ecs_system_access_test passed 0.00 s
+video_player passed 0.24 s
+video_demo_frames passed 26.73 s
+spectrafx_functional_volume passed 1.85 s
+terrain_control_map passed 0.01 s
+genre_free_engine passed 19.10 s
+library_building_features passed 0.06 s
+skill_catalog passed 0.19 s
+studio_template_kits passed 0.03 s
+aiverse_app_tests passed 0.01 s
+aiverse_app_meta_tests passed 0.01 s
+nav_corridor passed 0.02 s
+nav_links passed 1.19 s
+nav_search passed 0.70 s
+Web (Emscripten) + Chromium 153437631810 success
+6.0.13 Build passed
+6.0.13 Smoke test in headless Chromium passed
+6.0.13 Smoke without KHR_parallel_shader_compile passed
+CMAKE_COMPILE_WARNING_AS_ERROR=ON
+CMAKE_BUILD_TYPE=Release
+aiverse_client.dir/apps/client/main.cpp.o

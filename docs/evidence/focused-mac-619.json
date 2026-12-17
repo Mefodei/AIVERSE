@@ -1,0 +1,11 @@
+{
+  "sha": "cce5bab9e3e262cf063a54dc85184947b6b61c21",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport os,subprocess,re\nroot=Path(os.environ['FOCUSED_LOG_DIR'])\nsha='39652de4781b3f79080ad5b765e470ec949a43f1'\ndiff=subprocess.check_output(['git','diff','--name-only',sha,'HEAD','--',':!docs'],text=True).splitlines()\nassert diff==['apps/client/ClientPulseRecovery.h','tests/pulse/recovery.cpp'],diff\nprint('Prebuilt Mac tests at',sha,'differ outside docs only in the client PULSE writer and its standalone test.')\ncases=dict(zip('fixed_parse_range json_unicode_escape game_wizard_plan_picks_a_template_by_the_idea game_wizard_makes_a_playable_project ui_spare_buffers road_and_shore_kits_are_generated_only_for_a_network road_view_partial_gpu_kit_retains_ownership_until_idle_recovery shore_view_partial_gpu_kit_retains_ownership_until_idle_recovery road_kit_is_generated_for_a_ghost_without_a_network pack_file_source_over_2gib fx_unity_importer'.split(),[14,8,17,38,264,16,8,8,4,2,33],strict=True))\nfor name,count in cases.items():\n    text=(root/(name+'.log')).read_text()\n    assert re.search(r'^'+str(count)+r' checks, 0 failed$',text,re.M) and 'skipped' not in text.lower(),name\n    names=[name] if name!='fx_unity_importer' else ['fx_unity_importer_output_is_valid','fx_unity_importer_all_modules_play']\n    for case in names:\n        assert '[ OK ] '+case+'\\n' in text\n    print(*names,count,'checks passed')\ntext=(root/'remote.log').read_text()\nassert 'skipped' not in text.lower() and '[ OK ] chunk_download_resumes_a_partial_file_over_2gib\\n' in text\nassert '\\n112 checks, 0 failed' in text\nprint('aiverse_remote_tests passed 112 checks including resume beyond 2 GiB, no skips')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/focused-mac-619.log.txt",
+  "sha256": "ed1d7051cbb46fd966b22f2347a97c11c3c4023b74b405ec602bf23b381a4b20"
+}

@@ -1,0 +1,24 @@
+# anatomy-damage — Stage 3 handoff
+
+- **Branch:** `feature/anatomy-damage-dec05`
+- **Code Commit SHA:** `284ee53b8cd9f6d3aea6328c8a0e21cde16c6cd6`
+- **Changed paths:**
+  - `skills/gameplay/aiverse-anatomy-damage/SKILL.md`
+  - `skills/catalog.json`
+  - `tools/skills/catalog.py`
+  - `docs/mechanics-packages.md`
+  - `docs/capability-status.json`
+  - `docs/ecs-mechanic-composition.md`
+  - `README.md`, `README.ru.md`, `README.de.md`, `README.es.md`, `README.fr.md`, `README.ja.md`, `README.ko.md`, `README.pt-BR.md`, `README.zh-CN.md`
+- **Implemented:**
+  - English agent skill `aiverse-anatomy-damage` with EN+RU search aliases (`tools/skills/catalog.py`), regenerated `skills/catalog.json` (315 skills / 164 library entries).
+  - Reserved save record kinds `136..143` in `docs/mechanics-packages.md`, updated capability area `S1` in `docs/capability-status.json`, documented ECS adapter in `docs/ecs-mechanic-composition.md`, and updated all 9 READMEs.
+- **Checks actually run (Windows, Python 3.12):**
+  - `python tools/libraries/catalog.py check`: PASS (164 entries).
+  - `python tools/skills/catalog.py check`: PASS (315 skills).
+  - `python tests/skills/catalog_test.py`: PASS.
+  - `python tools/skills/audit.py --strict --skills aiverse-anatomy-damage`: PASS (0 errors, 0 warnings).
+  - `python tools/layers/check_layers.py`: PASS (`layers: OK`).
+  - `python tools/readme/check.py`: PASS (9 README files, 0 problems).
+  - `python tools/skills/catalog.py search "расчленение"` and `"dismemberment"`: rank #1 `aiverse-anatomy-damage`.
+- **Next step:** Stage 4 — build interactive 3D FPS SPAS-12 demo (`demos/anatomy-fps-spas/`) over native `vivid::generateHumanFigure` + `Renderer3D` + `InputFlow` + `AIVERSE::lib_anatomy_damage`.

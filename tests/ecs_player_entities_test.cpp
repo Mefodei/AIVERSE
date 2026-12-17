@@ -12,10 +12,10 @@ using namespace aiverse;
 namespace {
 struct Marker { int v = 0; };
 
-class Seats final : public GameModule {
+class Seats final {
 public:
-    std::string name() const override { return "player-entities-toy"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "player-entities-toy"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         // Modules see the seats during setup, as entities.
         AIVERSE_TEST_CHECK(sim.players().size() == 3);
         for (const auto& p : sim.players()) AIVERSE_TEST_CHECK(sim.world().has<PlayerInfo>(sim.playerEntity(p.slot)));
@@ -23,12 +23,12 @@ public:
         sim.world().add<Marker>(e, Marker{7});
         sim.registerLiveEditRemove([](Simulation& s, Entity target) { s.world().destroy(target); return true; });
     }
-    void applyCommand(Simulation& sim, const Command& c) override {
+    void applyCommand(Simulation& sim, const Command& c) {
         if (auto* p = sim.player(c.player)) p->alive = false;   // a seat write is a component write
     }
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive&) override { return true; }
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive&) { return true; }
 };
 
 std::unique_ptr<Simulation> make() {

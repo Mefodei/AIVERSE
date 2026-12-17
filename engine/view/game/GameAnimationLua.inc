@@ -141,6 +141,15 @@ int vAnimationUse(lua_State* L,Vm& vm){
     if(!store.animations.count(key)&&store.animations.size()>=65536)return fail(vm,"animation entity limit");
     store.animations[key].graph=it->second;store.animations[key].error.clear();return 0;
 }
+// view.animation_notifies(entity) -> {{node=, name=}, ...}: the clip notifies the entity's graph crossed since the last
+// call (oldest first, at most EntityAnimationEntry::kNotifyKeep), then forgets them; nil without a graph entry.
+int vAnimationNotifies(lua_State* L,Vm& vm){
+    Entity entity;if(!argEntity(L,1,entity))return fail(vm,"animation_notifies: entity expected");auto& entries=viewOf(vm).fx->animations;auto it=entries.find(entity.packed());
+    if(it==entries.end()){lua_pushnil(L);return 1;}
+    auto& list=it->second.notifies;lua_createtable(L,int(list.size()),0);
+    for(size_t i=0;i<list.size();++i){lua_createtable(L,0,2);lua_pushstring(L,list[i].node.c_str());lua_setfield(L,-2,"node");lua_pushstring(L,list[i].name.c_str());lua_setfield(L,-2,"name");lua_rawseti(L,-2,lua_Integer(i+1));}
+    list.clear();return 1;
+}
 int vAnimationStatus(lua_State* L,Vm& vm){
     Entity entity;if(!argEntity(L,1,entity))return fail(vm,"animation_status: entity expected");auto& entries=viewOf(vm).fx->animations;auto it=entries.find(entity.packed());
     if(it==entries.end()){lua_pushnil(L);return 1;}lua_newtable(L);lua_pushstring(L,it->second.state.c_str());lua_setfield(L,-2,"state");lua_pushstring(L,it->second.error.c_str());lua_setfield(L,-2,"error");

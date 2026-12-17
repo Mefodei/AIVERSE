@@ -76,7 +76,8 @@ inline bool encodeHybridAoGpuAlphaGather(gfx::Device& d,gfx::ComputeHandle p,
  u.alphaControl[0]=a.factor;u.alphaControl[1]=a.cutoff;u.alphaControl[2]=a.uvError;u.alphaControl[3]=a.alphaError;
  if(!d.beginCompute(p))return false;
  struct End{gfx::Device& d;~End(){d.endCompute();}} end{d};
- for(unsigned i=0;i<4;++i)d.setComputeBuffer(i,b[i].handle);
+ if(!bindHybridAoGpuGatherInputs(d,src))return false;
+ d.setComputeBuffer(2,triangles.handle);d.setComputeBuffer(3,metadata.handle);
  d.setComputeUniforms(&u,sizeof u);return d.dispatchChecked(src.indexCount/3);
 }
 }

@@ -10,9 +10,8 @@ using namespace aiverse::lib;
 namespace g=aiverse::game;
 namespace {
 constexpr std::int64_t restEvent=8101,challengeEvent=8102;
-class DirectorModule final:public g::NativeModule {
-public:
-    void setup(g::GameCore&,Simulation& sim,g::NativeState&,const Json&)const override {
+struct DirectorModule {
+    static void setup(g::GameCore&,Simulation& sim,g::NativeState&,const Json&) {
         registerAiAdaptiveComponents(sim);
         registerAiDispatchComponent(sim);
         auto& world=sim.world();
@@ -49,7 +48,7 @@ public:
         });
     }
 };
-std::unique_ptr<g::NativeModule> factory(){return std::make_unique<DirectorModule>();}
+std::unique_ptr<g::NativeModule> factory(){return g::NativeModule::bind<DirectorModule>();}
 std::unique_ptr<Simulation> make(bool cow,bool enabled=true){
     auto rules=Json::parse(R"({"victory":{"mode":"survive","seconds":300},
         "encounters":{"wavePacing":{"maxRestTicks":3}},

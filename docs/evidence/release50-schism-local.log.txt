@@ -1,0 +1,7 @@
+mesh_fracture hashes: glass=10650842620845712174 wall3d=7861625390588571179
+mesh_fracture_bench: plane_cut_5120tri_median_ms=0.203375 voronoi16_1536tri_median_ms=9.19842
+mesh_fracture_tests: ALL PASSED
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests v2_golden_hash=993920601994720978
+anatomy_bench: bodies=256 ticks=100 median_ms_per_tick=0.216875 checksum=2310924867478234056
+anatomy_tests: ALL PASSED

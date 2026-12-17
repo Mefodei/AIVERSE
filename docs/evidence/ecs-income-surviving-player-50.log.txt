@@ -1,0 +1,6 @@
+fixed 0
+native_system: v1 goal checksums, byte equality, bidirectional load and mismatched settings passed
+native_system: income adapters, AVS5 and typed swap refusals passed
+native_system: mutable scalar v1 cross-load, identical bytes and five malformed payloads passed
+native_system: array compatibility, canonical projection and failed decoder isolation passed
+native_system: typed and mixed modules, direct and rules commands, v19, v20 and Lua saves, validator, deep/COW rewind passed

@@ -1,0 +1,12 @@
+{
+  "sha": "074cd5ed66b642d37ee4c6243fe8b6106602c27c",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "from pathlib import Path\nimport os,hashlib,subprocess,xml.etree.ElementTree as ET\nsource='68be94836869597d844c9917d57c3733d5115c45'\ndef git(*args):return subprocess.check_output(['git',*args],text=True).strip()\nassert git('rev-parse',source)==source\nassert all(x.startswith('docs/') for x in git('diff','--name-only',source,'HEAD').splitlines())\nb=Path(os.environ['RC_BUILD'])\ns=max((b/'test-reports').glob('*/summary.txt'),key=lambda p:p.stat().st_mtime)\ntext=s.read_text()\nassert 'commit='+source[:10] in text and all('PASS '+x in text for x in ('configure','build','ctest'))\nassert 'PASS: all selected test stages' in text\np=s.parent/'ctest.xml'\nroot=ET.parse(p)\ncases=list(root.iter('testcase'))\nassert len(cases)==1031 and not list(root.iter('failure')) and not list(root.iter('error'))\nskipped=[x.get('name') for x in cases if x.find('skipped') is not None]\npassed={x.get('name') for x in cases if x.find('skipped') is None and x.get('status')=='run'}\nassert len(passed)==1025 and len(skipped)==6\nassert {'aiverse_tests','aiverse_net_tests','lockstep_mcp','world_processes_map_hydration_test','world_processes_linked_test','video_clip_ops','ecs_world_access_test'}<=passed\nprint('Verified Mac quick JUnit and summary for',source)\nprint('JUnit sha256',hashlib.sha256(p.read_bytes()).hexdigest())\nprint('Passed',len(passed),'failed 0 skipped',len(skipped))\nfor name in skipped:print('SKIP',name)\nfor x in cases:\n if x.get('name') in passed:print('PASS',x.get('name'),x.get('time'))"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-mac-quick-68be.log.txt",
+  "sha256": "f2a5e68c7abb041a6413da58e7d0b6d184a39ed4f79c6c6789d9dfc393add4c5"
+}

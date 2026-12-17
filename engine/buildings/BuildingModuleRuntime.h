@@ -19,7 +19,7 @@
 #include "engine/buildings/BuildingModuleTypes.h"
 #include "engine/sim/CommonComponents.h"
 #include "engine/sim/Simulation.h"
-#include "engine/systems/BuildingFeatureGenerator.h"
+#include "engine/toolkit/BuildingFeatureGenerator.h"
 #include <algorithm>
 #include <cstdint>
 #include <map>
@@ -118,11 +118,11 @@ namespace moduleSandboxDetail {
 // Marker on sandbox obstruction bodies; lives in the World so snapshot
 // restore and replay see exactly the same bodies.
 struct Blocker {uint32_t index=0;};
-class Module final:public GameModule{
+class Module final {
 public:
     explicit Module(const BuildingModuleSandboxOptions& o):options_(o){}
-    std::string name()const override{return "building-module-sandbox";}
-    void setup(Simulation& sim,const Json&,const Json&)override{
+    std::string name()const {return "building-module-sandbox";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         std::string error;
         if(!namespaces.define("instances/buildings/module-sandbox",1)||!namespaces.seal())
             throw std::runtime_error("Sandbox namespace setup failed");
@@ -155,8 +155,8 @@ public:
         if(!runtime->define(std::move(d),generator,styleId,options_.recipe,&error))
             throw std::runtime_error("Building definition rejected: "+error);
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation& sim,Hasher& h)override{
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation& sim,Hasher& h) {
         const auto& t=sim.world().get<Transform>(operatorEntity);
         h.v3(t.pos);
         sim.world().eachExistingConst<Blocker>([&](Entity e,const Blocker& b){
@@ -164,8 +164,8 @@ public:
             if(const auto* bt=sim.world().tryGetConst<Transform>(e))h.v3(bt->pos);
         });
     }
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation& sim,Archive& a)override{
+    int result(Simulation&) {return 0;}
+    bool serializeState(Simulation& sim,Archive& a) {
         // Operator identity only; building state is in the registered
         // persistent ECS resources. Blocker bodies are not saved.
         if(!sim.world().alive(operatorEntity))return false;

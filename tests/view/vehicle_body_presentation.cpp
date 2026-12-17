@@ -138,7 +138,7 @@ static void gridHostScene() {
     SimConfig cfg; cfg.seed = 3;
     Simulation sim(cfg, std::make_unique<g::GameCore>());
     sim.setup(Json::parse(rules), Json::parse(flatMap(24, 12, R"({"type":"guy","owner":1,"pos":[4.5,4.5]},{"type":"sedan","owner":0,"pos":[8.5,6.5]})")));
-    auto& core = static_cast<g::GameCore&>(sim.module());
+    auto& core = sim.module().as<g::GameCore>();
     const g::DrivingData* drive = g::drivingData(sim.world());
     check(drive != nullptr, "driving active");
     Entity car, guy;

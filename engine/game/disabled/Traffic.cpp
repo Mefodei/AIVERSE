@@ -24,12 +24,12 @@ TrafficRules parseTraffic(const Json& j, const std::vector<std::string>&, uint32
 void parseTrafficCity(const Json& j, TrafficRules&, const std::vector<std::string>&, uint32_t) { if (enabled(j)) missingModule(); }
 void parseTrafficGangs(const Json& j, TrafficRules&, const std::vector<std::string>&, uint32_t) { if (enabled(j)) missingModule(); }
 void parseTrafficPopulation(const Json& j, TrafficRules&, const std::vector<std::string>&, uint32_t) { if (enabled(j)) missingModule(); }
-void setupTraffic(Simulation&, GameHost&, const Json& rulesJson, const Json& map) {
+void setupTraffic(Simulation&, GameCore&, const Json& rulesJson, const Json& map) {
     const Json& mapBlock = map["traffic"];
     if (mapBlock.type() == Json::Type::Bool && !mapBlock.boolean(true)) return;   // this map has no traffic
     if (enabled(rulesJson["traffic"])) missingModule();
 }
-void tickTraffic(Simulation&, GameHost&) {}
+void tickTraffic(Simulation&, GameCore&) {}
 void tickTrafficCollect(Simulation&) {}
 bool trafficActive(const TrafficData&) { return false; }
 bool trafficAiInput(Simulation&, Entity, lib::mechanics::VehicleInput&) { return false; }
@@ -46,9 +46,9 @@ uint32_t trafficOffset(const TrafficData&, int) { return 0; }
 bool trafficOnRoad(const TrafficData&, Vec2) { return false; }
 const std::vector<TrafficPlace>& trafficPlaces(const TrafficData& T) { return T.places; }
 int trafficPresent(Simulation&, int) { return 0; }
-void trafficProjectHome(Simulation&, GameHost&, TrafficStore&, int) {}
+void trafficProjectHome(Simulation&, GameCore&, TrafficStore&, int) {}
 bool trafficProjectOnShift(const TrafficData&, const TrafficCitizen&, int) { return false; }
-bool trafficProjectReturnCar(Simulation&, GameHost&, TrafficStore&, int, Entity) { return false; }
+bool trafficProjectReturnCar(Simulation&, GameCore&, TrafficStore&, int, Entity) { return false; }
 bool trafficProjectRoute(Simulation&, TrafficCar&, Vec2, Vec2, Vec2) { return false; }
 bool trafficProjectSidewalk(const TrafficData&, Vec2) { return false; }
 uint32_t trafficReport(Simulation&, uint8_t, Vec2, Entity, Entity, bool) { return 0; }

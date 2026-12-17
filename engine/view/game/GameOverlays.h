@@ -16,7 +16,6 @@
 #include <functional>
 #include <memory>
 #include <string>
-#include <unordered_map>
 #include <vector>
 #include <utility>
 #include "../../render/Renderer3D.h"
@@ -231,7 +230,8 @@ private:
     std::vector<Base> bases_;
     uint32_t lastTick_ = ~0u;
     std::vector<Popup> popups_;
-    std::unordered_map<uint64_t, std::pair<float, int16_t>> carry_;   // entity -> last carried amount (resource popups)
+    // Resource identity comes from the gather event. Only its last visible amount survives.
+    render::detail::MotionFrame<uint64_t, float> carry_;
     std::vector<Inst> insts_;
     std::vector<render::float3> pathPts_, tmpPts_;
     std::string text_;

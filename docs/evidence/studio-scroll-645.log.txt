@@ -1,0 +1,14 @@
+Ran 77 tests in 0.256s
+
+OK (skipped=1)
+PASS typecheck
+PASS build
+PASS test:web
+540 passing web tests
+PASS 1440 900
+PASS 960 620
+PASS 600 400
+PASS 1440 900
+[1440, 900, 1440, 900, 0, 900, 900, 0]
+[960, 620, 960, 620, 0, 620, 620, 50]
+[600, 400, 600, 400, 0, 400, 400, 50]

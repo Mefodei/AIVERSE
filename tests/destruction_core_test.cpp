@@ -1,5 +1,6 @@
 // SHATTER D1: damage inbox, hierarchical chunks, pending bonds, FRACTURE cascade, events, dirty region,
 // save/load, rollback and checksums.
+#include "tests/RuntimeAccess.h"
 #include "engine/destruction/Asset.h"
 #include "tests/AlwaysCheck.h"
 #include <iostream>
@@ -15,10 +16,10 @@ static world::Bounds box(int x0, int y0, int x1, int y1) {
 }
 
 // A wall: anchor A (anchored) - B. B splits into B1, B2 when it breaks: A-B1, B1-B2 are pending bonds.
-struct WallHost final : GameModule {
+struct WallHost final {
     Entity wall = kNullEntity, a = kNullEntity, b = kNullEntity, b1 = kNullEntity, b2 = kNullEntity;
-    std::string name() const override { return "destruction-wall-host"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "destruction-wall-host"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         ds::install(sim);
         auto& w = sim.world();
         wall = ds::createDestructible(w, {7, 3, ds::DebrisMode::Gameplay});
@@ -30,10 +31,10 @@ struct WallHost final : GameModule {
         ds::addBond(w, a, b1, 100);
         ds::addBond(w, b1, b2, 100);
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& ar) override { return ar.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& ar) { return ar.ok(); }
 };
 static std::unique_ptr<Simulation> make(bool cow = false) {
     auto sim = std::make_unique<Simulation>(SimConfig{42, 20, 0, true}, std::make_unique<WallHost>());
@@ -41,7 +42,7 @@ static std::unique_ptr<Simulation> make(bool cow = false) {
     if (cow) sim->world().enableCowSnapshots();
     return sim;
 }
-static WallHost& host(Simulation& s) { return static_cast<WallHost&>(s.module()); }
+static WallHost& host(Simulation& s) { return s.module().as<WallHost>(); }
 
 int main() {
     auto sim = make();
@@ -57,7 +58,9 @@ int main() {
     const Entity lone = ds::addChunk(w, other, {kNullEntity, 10, 0, true, box(9, 0, 10, 1)});
     AIVERSE_TEST_CHECK(lone.valid() && !ds::addBond(w, lone, h.a, 10).valid());
 
+    aiverse::runtime_test::traceAccess(*sim);
     sim->step();
+    aiverse::runtime_test::checkAccess(*sim, {"destruction.apply", "destruction.load", "destruction.publish", "destruction.debris"});
     AIVERSE_TEST_CHECK(ds::pending(w).empty() && !ds::dirtyRegion(w));
 
     // Armor 10: a 40 hit takes 30. Keys must grow; a dormant target is ignored.

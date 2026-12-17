@@ -21,8 +21,9 @@ int main(int argc,char** argv) {
             if(project.isGenre()) {
                 auto expected=Json::parseFile(mapPath);
                 if(doc.toJson().dump()!=expected.dump())throw std::runtime_error("raw map did not round trip: "+t.id);
-                std::unique_ptr<GameModule> module;
-                if(project.manifest.getStr("module")=="board")module=std::make_unique<genres::BoardModule>();else module=std::make_unique<genres::MotionModule>();
+                GameModule module = project.manifest.getStr("module") == "board"
+                    ? GameModule(std::make_unique<genres::BoardModule>())
+                    : GameModule(std::make_unique<genres::MotionModule>());
                 Simulation sim({17,60,0},std::move(module));sim.setup(project.rulesJson,doc.toJson());
                 for(int i=0;i<120;++i)sim.step();
             }

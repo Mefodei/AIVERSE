@@ -35,7 +35,10 @@
     "tests/render/rt_gbuffer_shader_compile.cpp",
     "tests/render/rt_gbuffer_vulkan.cpp",
     "tests/render/rt_material_tables.cpp",
-    "tests/render/vulkan_texture_table.cpp"
+    "tests/render/vulkan_texture_table.cpp",
+    "docs/evidence/renderer3d-motion-material-tables.json",
+    "docs/evidence/renderer3d-motion-material-tables.log.txt",
+    "docs/agent-handoffs/renderer3d-motion-history.md"
   ],
   "traits": {
     "editable": false,
@@ -148,7 +151,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Shared RT scene contract and Metal runtime full/hybrid reflection traces completed.\n2026-12-04 Mac CPU recheck. Material and instance tables passed and the scene suite passed 144 checks. Earlier GPU reports retained as historical evidence.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA compatibility review. The arm64 CPU material table test passed against the current Model and device headers. The Vulkan G-buffer was not recaptured in this check.",
+      "note": "Shared RT scene contract and Metal runtime full/hybrid reflection traces completed.\n2026-12-04 Mac CPU recheck. Material and instance tables passed and the scene suite passed 144 checks. Earlier GPU reports retained as historical evidence.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA compatibility review. The arm64 CPU material table test passed against the current Model and device headers. The Vulkan G-buffer was not recaptured in this check.\nE7.4 dependency check on b4ccbdf6a5. Rebuilt and ran rt_material_tables with current sources, then ran 144 RT scene checks on Mac arm64. No new Vulkan or hardware trace claim.",
       "evidence": [
         "docs/evidence/museum-runtime-verified-20261202.json",
         "docs/evidence/museum-final-20261202/measurements.json",
@@ -156,7 +159,9 @@
         "docs/agent-handoffs/strata-mobile-owners-2026-12-04.md",
         "docs/evidence/planet-mobile-checks-20261204.json",
         "docs/agent-handoffs/planet-mobile-integration-2026-12-04.md",
-        "docs/evidence/strata-instanced-material-tables.json"
+        "docs/evidence/strata-instanced-material-tables.json",
+        "docs/evidence/renderer3d-motion-material-tables.json",
+        "docs/evidence/renderer3d-motion-material-tables.log.txt"
       ]
     },
     "handoff": {
@@ -200,6 +205,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/strata-instanced-material-tables.json"
+    "docs/evidence/rt-materials-after-643.json"
   ]
 }

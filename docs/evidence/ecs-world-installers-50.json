@@ -1,0 +1,11 @@
+{
+  "sha": "05f887170a3512b5a77cd3e87ee5bb8c5801e85a",
+  "argv": [
+    "bash",
+    "-ec",
+    "export B=\"$C\" W=\"$S/wp50current\"\nmkdir -p \"$W\"\npython3.12 - <<'PY'\nimport os,shlex,subprocess as sp\nfrom pathlib import Path\nb=Path(os.environ['B']);d=Path(os.environ['W']);here=Path.cwd()\nroot=Path(next(k.split('=',1)[1] for k in (b/'CMakeCache.txt').read_text().splitlines() if k.startswith('CMAKE_HOME_DIRECTORY:')))\nname='aiverse_world_processes_gamecore_native_test'\nfolder=b/'CMakeFiles'/(name+'.dir')\nflags={}\nfor k in (folder/'flags.make').read_text().splitlines():\n if k.startswith(('CXX_DEFINES ','CXX_INCLUDES ','CXX_FLAGS ','CXX_FLAGSx86_64 ')):\n  key,value=k.split('=',1)\n  flags[key.strip()]=shlex.split(value.replace(str(root),str(here)))\nlink=shlex.split((folder/'link.txt').read_text())\ncmd=[link[0],*flags['CXX_INCLUDES'],*flags['CXX_DEFINES'],*flags.get('CXX_FLAGSx86_64',flags.get('CXX_FLAGS',[])),'-O0','-g0','-c',str(here/'tests/world_processes_gamecore_native_test.cpp'),'-o',str(d/'wp.o')]\nlink[link.index('-o')+1]=str(d/'wp')\nlink[next(i for i,v in enumerate(link) if v.endswith('world_processes_gamecore_native_test.cpp.o'))]=str(d/'wp.o')\nfor action,argv in [('compile',cmd),('link',link),('test',[str(d/'wp')]),('physics',cmd[:-4]+['-I'+str(here/'third_party/box3d/include'),'-DAIVERSE_PLANET_FOREST_PHYSICS_HOST=1','-fsyntax-only',str(here/'examples/native/world_processes/planet-demo/native/WorldProcessesModule.cpp')])]:\n with (d/(action+'.log')).open('wb') as stream:\n  if sp.run(argv,cwd=b if action=='link' else d,stdout=stream,stderr=sp.STDOUT).returncode:raise SystemExit(action+' failed')\n print(action,'PASS',flush=True)\nprint((d/'test.log').read_text().strip())\nPY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-world-installers-50.log.txt",
+  "sha256": "400e7ba09d7103f6e3a2d5a374d2c3e743922e69febd2399892970c99da66631"
+}

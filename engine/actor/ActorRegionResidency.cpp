@@ -37,7 +37,8 @@ void ActorHost::setupResidency(Simulation& sim,const Json& block) {
     residencyBudget_=uint32_t(budget);
 
     world::RegionDormancyController controller;
-    controller.setPositionReader(regionPositionReader());
+    controller.setPositionReader(regionPositionReader(), SystemAccess{}
+        .read<CharacterBody, Vehicle, Loot, Projectile, world::RegionDormantAnchor>());
     controller.enableDormantAnchors();
     world::RegionLifecycleRuntime::GuardedPolicy guarded;
     // Loot and resting arcade vehicles have no clock: nothing changes them
@@ -47,6 +48,8 @@ void ActorHost::setupResidency(Simulation& sim,const Json& block) {
        !guarded.plan.addPaused<Loot>("aiverse.actor.loot") ||
        !guarded.plan.addPaused<Vehicle>("aiverse.actor.vehicle"))
         throw std::logic_error("regionOwnership.residency: codec registration failed");
+    guarded.admissionAccess.read<CharacterBody, Projectile, Loot, Vehicle, world::RegionDormant,
+                                 vehicles::VehicleDrive, vehicles::VehicleOccupant>();
     guarded.mayPark=[this](const Simulation& s,world::Cell,std::span<const Entity> members) {
         return residencyParkable(s.world(),members);
     };
@@ -57,7 +60,9 @@ void ActorHost::setupResidency(Simulation& sim,const Json& block) {
     residencyController_=std::make_shared<const world::RegionDormancyController>(controller);
     residencyPolicy_=std::make_shared<const world::RegionLifecycleRuntime::GuardedPolicy>(guarded);
     // Selector first, then the shared queue drain, then gameplay systems.
-    sim.addSystem("actor.regionResidency",[this](Simulation& s){stepResidency(s);});
+    sim.addSystem(SystemAccess::named("actor.regionResidency")
+        .include(controller.lifecycleAccess()).include(guarded.admissionAccess)
+        .writeResource<world::RegionActivationQueue>(),[this](Simulation& s){stepResidency(s);});
     world::RegionLifecycleRuntime::installGuarded(sim,std::move(controller),std::move(guarded),residencyBudget_);
 }
 

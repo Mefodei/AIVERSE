@@ -47,7 +47,7 @@ inline nav::Config caveNavMeshConfig(const CaveNavConfig& c) {
     n.maxSpans=uint32_t(c.width)*uint32_t(c.depth)*c.maxSpansPerColumn;
     return n;
 }
-class CaveNavSource final:public nav::Source {
+class CaveNavSource final {
 public:
     using Height=std::function<int64_t(int64_t,int64_t)>;
     using Density=std::function<int64_t(PointCm)>;
@@ -59,13 +59,13 @@ public:
         validate(caves_);validateCaveNav(cfg_);
         if(!height_)throw std::invalid_argument("Caverns nav height callback");
     }
-    void spans(int32_t x,int32_t z,std::vector<nav::Span>& out)const override {
+    void spans(int32_t x,int32_t z,std::vector<nav::Span>& out)const {
         if(x<0||z<0||x>=cfg_.width||z>=cfg_.depth)return;
         std::vector<int64_t> floors;
         sampleFloors(x,z,floors);
         for(auto floor:floors)out.push_back({Real::fromRatio(floor,100),uint16_t(0)});
     }
-    bool link(int32_t x0,int32_t z0,uint32_t i,int32_t x1,int32_t z1,uint32_t j)const override {
+    bool link(int32_t x0,int32_t z0,uint32_t i,int32_t x1,int32_t z1,uint32_t j)const {
         if(x0<0||x0>=cfg_.width||z0<0||z0>=cfg_.depth||
            x1<0||x1>=cfg_.width||z1<0||z1>=cfg_.depth||
            std::abs(int64_t(x0)-x1)+std::abs(int64_t(z0)-z1)!=1)return false;

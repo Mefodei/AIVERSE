@@ -7,7 +7,7 @@
 
 namespace aiverse::net::city {
 namespace {
-game::GameCore& mod(Simulation& sim) { return static_cast<game::GameCore&>(sim.module()); }
+game::GameCore& mod(Simulation& sim) { return sim.module().as<game::GameCore>(); }
 Real cell(uint16_t q) { return fromQ16(int64_t(q) << (kQ16FracBits - 6)); }
 }
 

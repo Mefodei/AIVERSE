@@ -1,0 +1,21 @@
+PASS C++ ground cover parse, placement, determinism and density
+PASS ground cover game.json warnings, read without edit, variants, undo/redo, clear, reopen, season preserved
+PASS ground cover rules.json warnings, read without edit, variants, undo/redo, clear, reopen, season preserved
+PASS seasonal bindings, seven rejected edits, history, paint, reopen and unbind
+MCP registry terrain-ground-cover
+registered=729, required_families=36
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+FEATURE {"declared_status": "pass", "id": "terrain-ground-cover", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["terrain_ground_cover"]}
+MCP registry terrain-season-cover
+registered=729, required_families=36
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+FEATURE {"declared_status": "pass", "id": "terrain-season-cover", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["terrain_season_get", "terrain_season_set"]}
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.004s
+
+OK
+PASS Terrain form validation, guarded submit, error handling and refresh
+PASS ground cover React form at 240 and 1440 px, locales, bounds, layers, variants, guards, clear and recreate
+PASS Studio Web TypeScript
+PASS StudioSession + session tests C++20 syntax

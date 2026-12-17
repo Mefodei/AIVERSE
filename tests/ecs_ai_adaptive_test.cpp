@@ -1,3 +1,4 @@
+#include "tests/ecs_library_access_check.h"
 #include <aiverselib/BehaviorAdaptiveEcs.h>
 #include <aiverselib/BehaviorSocialEcs.h>
 #include <aiverselib/mechanics/Diplomacy.h>
@@ -33,11 +34,11 @@ static AiNegotiationSample quotedOffers() {
     return sample;
 }
 template<class Tag>
-class Host final: public GameModule {
+class Host final {
 public:
     Entity agent=kNullEntity,source=kNullEntity,model=kNullEntity;
-    std::string name() const override {return "shared-ai-adaptive-test";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const {return "shared-ai-adaptive-test";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         registerAiAdaptiveComponents(sim);
         registerAiSocialComponents(sim);
         sim.registerPersistentComponent<Tag>("test.adaptive.role",1);
@@ -65,20 +66,20 @@ public:
         world.add<AiNegotiationIntentComponent>(agent);
         addAiDirectorSystem(sim,"ai.adaptive.director");
         addAiLearnedSystem(sim,"ai.adaptive.learned");
-        addAiSocialSystem(sim,"ai.adaptive.social",
+        addAiSocialSystem(sim,SystemAccess::named("ai.adaptive.social"),
             [](const World&,Entity,const AiSocialQueryComponent&,std::uint32_t)
                 ->std::optional<std::vector<AiSocialOption>> {
                 return std::vector<AiSocialOption>{{7,1,1000,500,10,true},
                     {8,2,1000,500,20,true}};
             });
-        addAiNegotiationSystem(sim,"ai.adaptive.negotiation",
+        addAiNegotiationSystem(sim,SystemAccess::named("ai.adaptive.negotiation"),
             [](const World&,Entity,const AiNegotiationQueryComponent&,std::uint32_t)
                 ->std::optional<AiNegotiationSample> {return quotedOffers();});
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    bool serializeState(Simulation&,Archive& a) override {return a.ok();}
-    int result(Simulation&) override {return 0;}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
+    int result(Simulation&) {return 0;}
 };
 template<class Tag>
 std::uint64_t exercise(bool cow) {
@@ -91,7 +92,7 @@ std::uint64_t exercise(bool cow) {
         w.get<AiDirectorInputComponent>(host->agent)={sim.tick(),{900,pressure},true};
         w.get<AiLearnedInputComponent>(host->agent)={host->model,{1000,0,0,0,0,0,0,0},sim.tick(),3,true};
     };
-    prime(900);sim.step();
+    prime(900);aiverse::test::auditedLibraryStep(sim);
     const auto* d=read.tryGetConst<AiDirectorIntentComponent>(host->agent);
     AIVERSE_TEST_CHECK(d && d->accepted && d->decision.difficulty==525 && d->decision.cue==AiDirectorCue::Rest);
     const auto* learned=read.tryGetConst<AiLearnedIntentComponent>(host->agent);
@@ -105,12 +106,12 @@ std::uint64_t exercise(bool cow) {
     const auto checksum=sim.checksum();
     AIVERSE_TEST_CHECK(!serialized.empty());
     const auto finish=[&]() {
-        sim.step(); // stale sample must not issue an action or another cue
+        aiverse::test::auditedLibraryStep(sim); // stale sample must not issue an action or another cue
         const auto* stale=read.tryGetConst<AiDirectorIntentComponent>(host->agent);
         AIVERSE_TEST_CHECK(stale && !stale->accepted && stale->decision.cue==AiDirectorCue::None);
         const auto* noAction=read.tryGetConst<AiLearnedIntentComponent>(host->agent);
         AIVERSE_TEST_CHECK(noAction && !noAction->accepted && noAction->action==0);
-        prime(0);sim.step();
+        prime(0);aiverse::test::auditedLibraryStep(sim);
         const auto* fresh=read.tryGetConst<AiDirectorIntentComponent>(host->agent);
         AIVERSE_TEST_CHECK(fresh && fresh->accepted && fresh->decision.difficulty==550 &&
             fresh->decision.cue==AiDirectorCue::Challenge);
@@ -126,7 +127,7 @@ std::uint64_t exercise(bool cow) {
     const auto recycled=w.create();
     AIVERSE_TEST_CHECK(recycled.index==host->model.index && recycled.gen!=host->model.gen);
     w.add<AiFrozenPolicyComponent>(recycled,AiFrozenPolicyComponent{{1,{{1,{}}}}});
-    prime(500);sim.step();
+    prime(500);aiverse::test::auditedLibraryStep(sim);
     const auto* refused=read.tryGetConst<AiLearnedIntentComponent>(host->agent);
     AIVERSE_TEST_CHECK(refused && !refused->accepted && refused->action==0);
     return expected;

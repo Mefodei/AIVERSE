@@ -262,7 +262,10 @@ Json toContent(const std::string& name,const Json& result) {
     Json content = Json::array();
     // These status documents include the preview's error string even on a successful read.
     const bool editorStatus=(name=="animation_editor_status" || name=="rig_editor_status") && result["ready"].type()==Json::Type::Bool;
-    const bool isError=result.has("error") && !editorStatus;
+    // SpectraFX commands also return this status. Keep nonempty command errors visible.
+    const bool previewStatus = name == "fx_graph_preview" && result["ready"].type() == Json::Type::Bool &&
+                               result["error"].isString() && result.getStr("error").empty();
+    const bool isError=result.has("error") && !editorStatus && !previewStatus;
     if (result.has("png_base64")) {
         Json img = Json::object();
         img.set("type", Json::string("image"));

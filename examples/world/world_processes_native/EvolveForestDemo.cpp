@@ -14,12 +14,12 @@
 using namespace aiverse;
 namespace wp=aiverse::lib::worldprocess::authoring;
 namespace demo=aiverse::examples::world_processes_native;
-struct ForestDemo final:GameModule {
+struct ForestDemo final {
     std::vector<Entity> entities;
     bool acceptance=false;   // --acceptance: PHYSIS wind / storm volumes for the SPATIUM index checks
     explicit ForestDemo(bool withVolumes):acceptance(withVolumes){}
-    std::string name()const override{return "evolve-forest-demo";}
-    void setup(Simulation& sim,const Json&,const Json& map)override{
+    std::string name()const {return "evolve-forest-demo";}
+    void setup(Simulation& sim,const Json&,const Json& map) {
         for(const auto& entry:map["entities"].items()){
             (void)entry;entities.push_back(sim.world().create());
         }
@@ -93,10 +93,10 @@ struct ForestDemo final:GameModule {
         demo::WorldProcessGameplayHost::addEcologyEcsSystem(sim,
             "terraweave.forest_ecology",cfg,{species});
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) {return 0;}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
 };
 // Read-only portable SVG report, independent of graphics backend.
 static void writeEcologySvg(const World& world,const std::string& path){

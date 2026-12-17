@@ -29,6 +29,10 @@ int main(int argc,char** argv){
     check(!owner.attachAuthored(ecs,spatial,nullptr,doc,17,ids,7,{}),"sensor required");
     check(owner.attachAuthored(ecs,spatial,nullptr,doc,17,ids,7,sensor),"authored ECS scene");
     check(owner.scene().authoredFrame()&&!owner.board(actor,17)&&!owner.scene().doorsOpenAt(17,0),"no unverified boarding");
+    const auto cabin=owner.scene().host().lifts().at(17).entity();
+    check(ecs.has<BuildingLiftCabin>(cabin)&&ecs.get<BuildingLiftCabin>(cabin).sceneId==7,"cabin entity");
+    auto preview=owner.scene().host().lifts().at(17);
+    check(preview.call(1)&&ecs.get<BuildingLiftCabin>(cabin).state.phase==BuildingLiftPhase::Open,"isolated preflight");
     check(!owner.attachLandingDoors(spatial,nullptr,{}),"no generated duplicate");
     check(owner.callAuthored(1)&&owner.advance(spatial,nullptr,100).complete&&checks==1,"obstruction interrupts");
     check(owner.scene().host().lifts().at(17).readyAt(0),"still at lower floor");
@@ -42,6 +46,7 @@ int main(int argc,char** argv){
     std::vector<uint8_t> frame;
     check(!owner.captureServerSnapshot(1,frame),"no incompatible replica");
     owner.detach(spatial,nullptr);
+    check(!ecs.alive(cabin),"cabin retired");
     check(spatial.colliders().size()==10000,"detach preserves unrelated");
     check(owner.attachAuthored(ecs,spatial,nullptr,doc,17,ids,7,sensor,nullptr,&saved),"restore vacant checkpoint");
     check(owner.scene().host().lifts().at(17).readyAt(1),"restore upper");
@@ -161,21 +166,29 @@ int main(int argc,char** argv){
     check(baseline.enableAuthoredPassengers(policy,policy)&&
           baseline.configureAuthoredCompoundPhysicsAdapter(lookup,refresh),"compound rider policy");
     check(baseline.boardAuthored(actor,17)&&baseline.requestAuthoredDestination(actor,17,1),"compound trip");
+    WorldAccessAudit audit;
+    ecs.setAccessAudit(&audit);
     check(baseline.advance(spatial,nullptr,1000).complete,"mid-trip checkpoint tick");
+    ecs.setAccessAudit(nullptr);
+    auto access=Owner::advanceAccess();
+    for(auto id:audit.components)check(access.mayWrite(id),"declared cabin writes");
+    for(auto id:audit.reads)check(access.mayRead(id),"declared cabin reads");
+    check(!audit.structural&&audit.resources.empty()&&!audit.components.empty(),"nonstructural lift step");
     Owner::BuildingAuthoredLiftCheckpoint mid,expected,actual;
     check(baseline.captureAuthoredCheckpoint(mid),"capture moving cabin");
     check(mid.circulation.lifts.at(17).state.phase==lib::systems::BuildingLiftPhase::Traveling,"saved in travel");
-    const auto midMarker=ecs.get<BuildingLiftPassenger>(actor);
-    const auto midPos=ecs.get<TestBody>(actor).pos;
+    const auto live=baseline.scene().host().lifts().at(17).entity();
+    check(ecs.get<BuildingLiftCabin>(live).state.passengerCount==1,"live passenger count");
+    World snapshot=ecs;
     first=spatial.colliders().at(51).bounds;
     second=spatial.colliders().at(52).bounds;
     check(baseline.advance(spatial,nullptr,137).complete&&baseline.captureAuthoredCheckpoint(expected),
           "uninterrupted next tick");
     const auto expectedFirst=spatial.colliders().at(51).bounds;
     const auto expectedSecond=spatial.colliders().at(52).bounds;
-    baseline.detach(spatial,nullptr,false);
-    ecs.get<BuildingLiftPassenger>(actor)=midMarker;
-    ecs.get<TestBody>(actor).pos=midPos;
+    ecs=std::move(snapshot);
+    baseline.detach(spatial,nullptr,false,true);
+    const auto midPos=ecs.get<TestBody>(actor).pos;
     spatial.remove(51);spatial.remove(52);
     check(spatial.add({53,first})&&spatial.add({54,second}),"recreated rider shapes");
     riderLeases={{53,spatial.colliderGeneration(53)},{54,spatial.colliderGeneration(54)}};
@@ -197,6 +210,8 @@ int main(int argc,char** argv){
           "moving checkpoint wire roundtrip");
     check(resumed.restoreAuthoredCheckpoint(ecs,spatial,nullptr,doc,17,ids,10,decoded,
           sensor,policy,policy,stage,committed),"restore occupied cabin");
+    check(resumed.scene().host().lifts().at(17).entity()==live&&ecs.countExisting<BuildingLiftCabin>()==1,
+          "restored identity without duplicate cabin");
     check(ecs.get<TestBody>(actor).pos.y==midPos.y,"no replay at restore");
     check(resumed.advance(spatial,nullptr,137).complete&&resumed.captureAuthoredCheckpoint(actual),
           "resume next tick");
@@ -207,5 +222,13 @@ int main(int argc,char** argv){
     resumed.detach(spatial,nullptr);
     spatial.remove(53);spatial.remove(54);
     check(spatial.colliders().size()==10000,"restore cleanup");
+    Owner stale;
+    check(stale.attachAuthored(ecs,spatial,nullptr,doc,17,ids,11,sensor),"stale fixture");
+    auto dead=stale.scene().host().lifts().at(17).entity();
+    ecs.destroy(dead);
+    auto replacement=ecs.create();
+    check(!stale.advance(spatial,nullptr,100).complete,"missing cabin blocks movement");
+    stale.detach(spatial,nullptr);
+    check(ecs.alive(replacement),"detach preserves unrelated generation");
     std::cout<<"PASS authored ECS lift, obstruction, reversal, passenger transport and fault\n";
 }

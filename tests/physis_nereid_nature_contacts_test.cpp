@@ -17,12 +17,12 @@ static void require(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message); // always active in Release
 }
 
-class NatureWaterHost final : public GameModule {
+class NatureWaterHost final {
 public:
     Entity observer = kNullEntity;
     Entity lake = kNullEntity;
-    std::string name() const override { return "physis-nereid-nature-contact"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "physis-nereid-nature-contact"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         pn::InstallOptions options;
         options.climate.originX = -1;
         options.climate.originZ = -1;
@@ -74,10 +74,10 @@ public:
         // NEREID gets its own later read-only sampling system in the same World.
         nw::addIndexedWaterSamplingSystem(sim, "nereid.water_indexed_contacts");
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& a) override { return a.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& a) { return a.ok(); }
 };
 
 static std::unique_ptr<Simulation> makeSim(NatureWaterHost** host = nullptr,

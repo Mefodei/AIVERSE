@@ -79,11 +79,11 @@ static world::Bounds box(int x0, int y0, int x1, int y1) {
 }
 // A wall on an anchored footing. The wall splits at runtime when it breaks; its pieces keep standing through the bonds
 // they inherit from the wall (bottom pieces to the footing) and the bonds between them.
-struct SplitHost final : GameModule {
+struct SplitHost final {
     Entity footing = kNullEntity, wall = kNullEntity, pebble = kNullEntity;
     std::uint16_t maxLevel = 2;
-    std::string name() const override { return "destruction-split-host"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "destruction-split-host"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         ds::install(sim);
         auto& w = sim.world();
         const Entity t = ds::createDestructible(w);
@@ -99,10 +99,10 @@ struct SplitHost final : GameModule {
         // Too small to split (largest extent below minSize 0.25 m).
         pebble = ds::addChunk(w, t, {kNullEntity, 10, 0, true, {{Real::fromInt(10), Real{}, Real{}}, {Real::fromInt(10) + Real::fromRatio(1, 8), Real::fromRatio(1, 8), Real::fromRatio(1, 8)}}, 1});
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& ar) override { return ar.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& ar) { return ar.ok(); }
 };
 static std::unique_ptr<Simulation> make(std::uint16_t maxLevel = 2) {
     auto host = std::make_unique<SplitHost>();
@@ -122,7 +122,7 @@ static std::vector<Entity> piecesOf(const World& w, Entity parent) {
 
 static void ticks() {
     auto sim = make();
-    auto& h = static_cast<SplitHost&>(sim->module());
+    auto& h = sim->module().as<SplitHost>();
     auto& w = sim->world();
     AIVERSE_TEST_CHECK(ds::applyDamage(w, {1, h.wall, 500}));
     AIVERSE_TEST_CHECK(ds::applyDamage(w, {2, h.pebble, 500}));
@@ -149,8 +149,8 @@ static void ticks() {
 
     // Same inputs, same pieces; a save after the split restores them and continues bit for bit.
     auto twin = make();
-    AIVERSE_TEST_CHECK(ds::applyDamage(twin->world(), {1, static_cast<SplitHost&>(twin->module()).wall, 500}));
-    AIVERSE_TEST_CHECK(ds::applyDamage(twin->world(), {2, static_cast<SplitHost&>(twin->module()).pebble, 500}));
+    AIVERSE_TEST_CHECK(ds::applyDamage(twin->world(), {1, twin->module().as<SplitHost>().wall, 500}));
+    AIVERSE_TEST_CHECK(ds::applyDamage(twin->world(), {2, twin->module().as<SplitHost>().pebble, 500}));
     twin->step();
     AIVERSE_TEST_CHECK(sim->checksum() == twin->checksum());
     const std::string saved = sim->serialize();
@@ -174,7 +174,7 @@ static void ticks() {
     // maxLevel 1: the wall still splits (level 0), its pieces do not.
     auto shallow = make(1);
     auto& sw = shallow->world();
-    const Entity wall = static_cast<SplitHost&>(shallow->module()).wall;
+    const Entity wall = shallow->module().as<SplitHost>().wall;
     AIVERSE_TEST_CHECK(ds::applyDamage(sw, {1, wall, 500}));
     shallow->step();
     const auto first = piecesOf(sw, wall);
@@ -186,7 +186,7 @@ static void ticks() {
     // Without RuntimeFracture nothing splits (the D1 behaviour).
     auto plain = make();
     auto& pw = plain->world();
-    const Entity pwall = static_cast<SplitHost&>(plain->module()).wall;
+    const Entity pwall = plain->module().as<SplitHost>().wall;
     pw.remove<ds::RuntimeFracture>(pw.tryGetConst<ds::Chunk>(pwall)->owner);
     AIVERSE_TEST_CHECK(ds::applyDamage(pw, {1, pwall, 500}));
     plain->step();
@@ -198,7 +198,7 @@ static void ticks() {
 static void focused() {
     auto sim = make();
     auto& w = sim->world();
-    const Entity wall = static_cast<SplitHost&>(sim->module()).wall;
+    const Entity wall = sim->module().as<SplitHost>().wall;
     const Vec3 at{Real::fromRatio(3, 10), Real::fromRatio(13, 10), Real::fromRatio(1, 4)};
     AIVERSE_TEST_CHECK(ds::applyAreaDamage(w, {1, at, Real::fromRatio(6, 10), 500}));
     sim->step();
@@ -222,7 +222,7 @@ static void focused() {
     AIVERSE_TEST_CHECK(rc && rc->focus == r->focus && rc->focusRadius == r->focusRadius);
     // A direct hit has no point: uniform sites.
     auto plain = make();
-    const Entity pw = static_cast<SplitHost&>(plain->module()).wall;
+    const Entity pw = plain->module().as<SplitHost>().wall;
     AIVERSE_TEST_CHECK(ds::applyDamage(plain->world(), {1, pw, 500}));
     plain->step();
     AIVERSE_TEST_CHECK(plain->world().tryGetConst<ds::SplitRecord>(pw)->focusRadius == 0);

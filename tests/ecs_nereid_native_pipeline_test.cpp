@@ -9,12 +9,12 @@ namespace nw=aiverse::lib::nereid;
 static void check(bool ok,const char* why){if(!ok)throw std::runtime_error(why);}
 struct ExplorerTag{};
 struct RacerTag{};
-template<class Tag> struct Host final:GameModule {
+template<class Tag> struct Host final {
     bool indexed=false;
     Entity probe=kNullEntity;
     explicit Host(bool indexedMode):indexed(indexedMode){}
-    std::string name()const override{return "nereid-native-host";}
-    void setup(Simulation& s,const Json&,const Json&)override {
+    std::string name()const{return "nereid-native-host";}
+    void setup(Simulation& s,const Json&,const Json&) {
         nw::NativeWaterPipelineConfig cfg;
         cfg.adaptive.minWaterBodies=indexed?1:1000;
         cfg.adaptive.minProbes=indexed?1:1000;
@@ -37,10 +37,10 @@ template<class Tag> struct Host final:GameModule {
         s.world().add<nw::WaterProbeComponent>(probe);
         s.world().add<nw::WaterContactComponent>(probe);
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation&,Hasher&){}
+    int result(Simulation&){return 0;}
+    bool serializeState(Simulation&,Archive& a){return a.ok();}
 };
 template<class Tag> std::unique_ptr<Simulation> make(bool indexed,bool cow) {
     auto s=std::make_unique<Simulation>(SimConfig{471,20,0,true},
@@ -56,8 +56,8 @@ template<class Tag> uint64_t exercise(bool cow) {
     check(!nw::chooseIndexedWaterSampling(0,1,{0,0}),"empty body branch");
     for(int i=0;i<3;++i) {
         linear->step();indexed->step();
-        const auto first=static_cast<Host<Tag>&>(linear->module()).probe;
-        const auto second=static_cast<Host<Tag>&>(indexed->module()).probe;
+        const auto first=linear->module().template as<Host<Tag>>().probe;
+        const auto second=indexed->module().template as<Host<Tag>>().probe;
         const auto& a=linear->world().template get<nw::WaterContactComponent>(first);
         const auto& b=indexed->world().template get<nw::WaterContactComponent>(second);
         check(a.sample.found && b.sample.found && a.sample.depth==2_fx &&
@@ -72,8 +72,8 @@ template<class Tag> uint64_t exercise(bool cow) {
     check(restored->deserialize(saved,&err),"native save/load");
     check(restored->checksum()==initial,"native checksum");
     SimSnapshot a,b;linear->saveState(a);indexed->saveState(b);
-    const Entity e=static_cast<Host<Tag>&>(linear->module()).probe;
-    const Entity f=static_cast<Host<Tag>&>(indexed->module()).probe;
+    const Entity e=linear->module().template as<Host<Tag>>().probe;
+    const Entity f=indexed->module().template as<Host<Tag>>().probe;
     linear->world().template get<Transform>(e).pos.y=12_fx;
     indexed->world().template get<Transform>(f).pos.y=12_fx;
     linear->step();indexed->step();

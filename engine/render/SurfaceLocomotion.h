@@ -21,7 +21,7 @@ struct SurfaceLocomotionState {
 class FullBodyIK;
 class SurfaceLocomotion {
 public:
-    struct Leg {int hip=-1,knee=-1,foot=-1;float3 home{},pole{};float reach=0;};
+    struct Leg {int hip=-1,knee=-1,foot=-1;float3 home{},pole{};float reach=0;std::string enabled;};
     static std::shared_ptr<const SurfaceLocomotion> compile(const Model&,const Json&,const AnimationParameters&);
     void solve(const Model&,const AnimationParameters&,Pose&,float dt,SurfaceLocomotionState&,float weight=1) const;
     const std::vector<Leg>& legs()const{return legs_;}
@@ -31,7 +31,7 @@ private:
     bool followSurface_=true;
     int root_=0,minSupport_=3,maxSwing_=1;
     float clearance_=.5f,probe_=.8f,stepDistance_=.3f,stepHeight_=.15f,stepDuration_=.25f,turnSpeed_=4,maxSpeed_=2,bodyRadius_=.2f;
-    std::string velocity_,adhesion_,reset_;
+    std::string velocity_,adhesion_,reset_,clearanceScale_,bodyTilt_;
     std::vector<Leg> legs_;
     std::shared_ptr<const AnimationContacts> surfaces_;
 };

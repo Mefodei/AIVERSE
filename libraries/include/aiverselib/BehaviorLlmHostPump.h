@@ -9,8 +9,9 @@ namespace aiverse::lib {
 struct AiLlmHostPumpReport {
     std::uint32_t exported{},queued{},completed{},submitted{},dropped{};
 };
+template<AiLlmHostTransport Transport>
 class AiLlmHostPump {
-    AiLlmHostTransport& transport_;
+    Transport& transport_;
     std::uint64_t session_{};
     std::uint32_t lastTick_{};
     bool sampled_{};
@@ -18,7 +19,7 @@ class AiLlmHostPump {
     std::vector<Entity> scope_;
     std::map<std::uint64_t,Seen> seen_;
 public:
-    explicit AiLlmHostPump(AiLlmHostTransport& transport):transport_(transport){}
+    explicit AiLlmHostPump(Transport& transport):transport_(transport){}
     AiLlmHostPump(const AiLlmHostPump&)=delete;
     AiLlmHostPump& operator=(const AiLlmHostPump&)=delete;
     ~AiLlmHostPump(){if(session_)transport_.cancelSession(session_);}

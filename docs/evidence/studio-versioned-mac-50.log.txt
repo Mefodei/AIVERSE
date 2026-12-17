@@ -1,0 +1,29 @@
+Studio 5.0.0, macOS WKWebView on a4db8ce38d before the toolkit header move. Integrated web resources verified against source.
+Bundle version verified as 5.0.0
+52
+PASS FpsWindow -> actor
+PASS Studio panel activation, authored project files unchanged
+versioned-hierarchy
+PASS Road Circuit owner group, hide and lock 2/5, assign both to neutral, release previous group flags
+PASS changed driver to truck_red, Inspector refresh, select all 2 matching rows
+versioned-fx
+PASS paused Game tick 6 -> 7
+PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop
+versioned-harbor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+versioned-fps_survival
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+versioned-perk_arena
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+versioned-road_race
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+versioned-topdown_arena
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+versioned-boss_arena
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only

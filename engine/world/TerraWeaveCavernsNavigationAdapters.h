@@ -11,7 +11,7 @@
 #include <vector>
 
 namespace aiverse::terraweave::caverns {
-class CaveSharedNavSource final:public nav::Source {
+class CaveSharedNavSource final {
 public:
     CaveSharedNavSource(
         std::shared_ptr<const CaveNavigationDataProvider> provider,
@@ -25,7 +25,7 @@ public:
             throw std::invalid_argument(
                 "Caverns 2.5D nav::Mesh requires supported ground/climb profile");
     }
-    void spans(int32_t x,int32_t z,std::vector<nav::Span>& output)const override{
+    void spans(int32_t x,int32_t z,std::vector<nav::Span>& output)const{
         if(x<0||z<0||x>=config_.width||z>=config_.depth)return;
         std::vector<PointCm> walk;
         sampleColumn(x,z,walk);
@@ -35,7 +35,7 @@ public:
         }
     }
     bool link(int32_t x0,int32_t z0,uint32_t a,
-              int32_t x1,int32_t z1,uint32_t b)const override{
+              int32_t x1,int32_t z1,uint32_t b)const{
         if(x0<0||z0<0||x1<0||z1<0||
            x0>=config_.width||x1>=config_.width||
            z0>=config_.depth||z1>=config_.depth||

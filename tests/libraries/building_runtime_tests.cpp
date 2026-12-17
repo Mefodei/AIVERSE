@@ -1,10 +1,10 @@
 // Portable runtime building generator smoke/regression. No Studio, GPU or GLB
 // exporter in the tested dependency graph. Packageable native game API.
-#include <engine/systems/RuntimeBuildingGenerator.h>
-#include <engine/systems/CachedRuntimeBuildingGenerator.h>
-#include <engine/systems/BuildingInstances.h>
-#include <engine/systems/BuildingStreamPolicy.h>
-#include <engine/systems/BuildingSurfaceCache.h>
+#include <engine/toolkit/RuntimeBuildingGenerator.h>
+#include <engine/toolkit/CachedRuntimeBuildingGenerator.h>
+#include <engine/toolkit/BuildingInstances.h>
+#include <engine/toolkit/BuildingStreamPolicy.h>
+#include <engine/toolkit/BuildingSurfaceCache.h>
 #include <engine/buildings/BuildingDestructionAdapter.h>
 #include <cstdio>
 #include <fstream>

@@ -9,7 +9,7 @@
 #include "engine/buildings/BuildingLiftDoorOwner.h"
 #include "engine/buildings/BuildingLiftAuthoredCollision.h"
 #include <memory>
-#include <engine/systems/RuntimeBuildingGenerator.h>
+#include <engine/toolkit/RuntimeBuildingGenerator.h>
 #include <functional>
 #include <map>
 #include <set>

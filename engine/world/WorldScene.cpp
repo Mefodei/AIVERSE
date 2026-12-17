@@ -629,7 +629,7 @@ void WorldScene::update(gfx::Device& device,std::span<const Vec3> observers,int 
     };
     std::vector<StreamObserver> interests;for(auto p:observers)interests.push_back({assets_.cell(p),radius});
     stream_->update(interests,{},4,2,[&](Cell cell,const AsyncChunkStream::Payload& payload){
-        auto prepared=std::static_pointer_cast<Prepared>(payload);
+        auto prepared=payload.get<Prepared>();
         try {
             for(auto& model:prepared->models){
                 if(model->vb.valid()&&model->ib.valid())continue;   // shared with a resident chunk: already on the GPU

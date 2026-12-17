@@ -19,7 +19,7 @@ namespace aiverse { class Simulation; class Json; }
 
 namespace aiverse::game {
 
-class GameHost;
+class GameCore;
 
 struct SensorTypeDef {
     Real radar{}, sonar{}, jammer{};      // radii (cells); 0 = none
@@ -39,17 +39,17 @@ struct SensorRules {
 struct SensorSource { Vec3 pos; Real radius; uint8_t owner; };
 struct SensorContacts { std::vector<SensorSource> radars, sonars, jammers; };
 
-void setupSensors(Simulation& sim, GameHost& m, const Json& rulesJson);   // throws on bad keys
+void setupSensors(Simulation& sim, GameCore& m, const Json& rulesJson);   // throws on bad keys
 const SensorRules* sensorRules(const World& w);    // null: the game has no sensors (checksums unchanged)
 // Radar / sonar contact: an enemy of `viewer` inside the viewer team's radar (sonar for underwater units),
 // not covered by a jammer of its own side and not stealthy. Says nothing about sight.
-bool onRadar(Simulation& sim, GameHost& m, Entity e, uint8_t viewer);
+bool onRadar(Simulation& sim, GameCore& m, Entity e, uint8_t viewer);
 // Contacts the viewer does not see (for the view and scripts): enemies on radar outside the viewer's sight.
-std::vector<Entity> radarBlips(Simulation& sim, GameHost& m, uint8_t viewer);
+std::vector<Entity> radarBlips(Simulation& sim, GameCore& m, uint8_t viewer);
 // targeting (Combat.cpp): refresh the contacts once per pass, then ask per candidate
 bool radarTargeting(const World& w);
 void beginRadarTargeting(Simulation& sim);
-bool radarTracked(Simulation& sim, GameHost& m, Entity e, uint8_t viewer);   // seen by the viewer's side or a contact
+bool radarTracked(Simulation& sim, GameCore& m, Entity e, uint8_t viewer);   // seen by the viewer's side or a contact
 bool weaponHitsTarget(const World& w, uint16_t firer, size_t weapon, uint16_t target);   // false: underwater target, weapon can't
 bool anyWeaponHitsTarget(const World& w, uint16_t firer, uint16_t target);
 

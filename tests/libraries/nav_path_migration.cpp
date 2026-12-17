@@ -95,14 +95,14 @@ uint64_t graphs(){
     return hh.h;
 }
 // Two-storey walkable raster with walls, a ramp and slow areas, for the navigation mesh.
-struct Board : nav::Source {
+struct Board {
     int32_t w=0,d=0;std::vector<uint8_t> floor0,floor1,area;
-    void spans(int32_t x,int32_t z,std::vector<nav::Span>& out)const override{
+    void spans(int32_t x,int32_t z,std::vector<nav::Span>& out)const{
         const size_t i=size_t(z)*size_t(w)+size_t(x);
         if(floor0[i])out.push_back({Real{},uint16_t(area[i])});
         if(floor1[i])out.push_back({Real::fromInt(4),0});
     }
-    bool link(int32_t x0,int32_t z0,uint32_t i,int32_t x1,int32_t z1,uint32_t j)const override{
+    bool link(int32_t x0,int32_t z0,uint32_t i,int32_t x1,int32_t z1,uint32_t j)const{
         std::vector<nav::Span> a,b;spans(x0,z0,a);spans(x1,z1,b);
         return i<a.size()&&j<b.size()&&a[i].y==b[j].y;
     }

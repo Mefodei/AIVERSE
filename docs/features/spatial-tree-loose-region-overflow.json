@@ -68,9 +68,11 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Windows MSVC and clang-cl UBSan test runs; Linux gcc ASan+UBSan fork verify found the overflow, see the handoff. macOS not run.",
-      "evidence": []
+      "status": "pass",
+      "note": "Windows MSVC and Linux x64 GCC at cce5bab9e3. Only the listed targets are claimed. Four other Windows tests failed. No new sanitizer run.",
+      "evidence": [
+        "docs/evidence/host-builds-619.json"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -90,10 +92,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "spatium_trees_lists: new check 'loose octree parity at the int64 limits'; under UBSan (clang-cl) the test fails at SpatialTree.h:32 on the old header and passes with the fix; MSVC passes. No test report file is recorded.",
+      "status": "pass",
+      "note": "spatium_trees_lists passed on both hosts. The original handoff records the clang-cl UBSan reproduction at the integer limits.",
       "evidence": [
-        "docs/agent-handoffs/spatial-tree-loose-region-overflow-initial.md"
+        "docs/agent-handoffs/spatial-tree-loose-region-overflow-initial.md",
+        "docs/evidence/host-builds-619.json"
       ]
     },
     "handoff": {
@@ -122,5 +125,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/host-builds-619.json"
+  ]
 }

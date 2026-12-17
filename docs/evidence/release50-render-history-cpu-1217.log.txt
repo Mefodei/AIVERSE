@@ -1,0 +1,18 @@
+rt_material_tables: PASS
+Verified source base e07795a57eee85dcbd1b1ee90e687f02a49705e6 docs-only delta b65f633f9d427d448c554719aad75806de8f88d0
+PASS aiverse_rt_scene_contract_tests
+packing/validation: 21 checks
+deforming: distance rate refits 9 over 8 changed frames (near 8 + far 1)
+rt_scene_contract: 144 checks, 0 failures
+PASS aiverse_cpu_device_tests
+PASS aiverse_lumaweave_hybrid_ao_gpu_layout_test
+PASS 20000 mixed history operations against 3 independent control maps, 320 full source identities
+PASS prediction and correction 7 checks
+PASS view_entity_parent_frames 128 checks
+PASS 64000 attachment lookups and 41753 bit-identical matrices against 7bb8b32fd5
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+313 entries, 0 errors

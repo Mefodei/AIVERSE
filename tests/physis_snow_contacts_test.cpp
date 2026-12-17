@@ -140,10 +140,10 @@ static void planetary(){
     AIVERSE_TEST_CHECK(w.resourceConst<SnowContactState>()->remainders.empty());
 }
 
-class ContactHost final:public GameModule {
+class ContactHost final {
 public:
-    std::string name()const override{return "physis-snow-contact-test";}
-    void setup(Simulation& sim,const Json&,const Json&) override{
+    std::string name()const{return "physis-snow-contact-test";}
+    void setup(Simulation& sim,const Json&,const Json&){
         InstallOptions options;options.climate.width=options.climate.height=1;
         options.climate.cellSizeMeters=16;options.climate.baseTemperature=Real::fromInt(-15);
         options.enableSnowpack=true;options.snowpack=snowConfig(sim.tickRate());
@@ -165,10 +165,10 @@ public:
         });
         installPlanarSnowContacts(sim);
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation&,Hasher&){}
+    int result(Simulation&){return 0;}
+    bool serializeState(Simulation&,Archive& a){return a.ok();}
 };
 static std::unique_ptr<Simulation> makeSim(){
     SimConfig cfg;cfg.tickRate=60;

@@ -50,7 +50,7 @@ std::unique_ptr<ei::XrInput> xrInput;
 std::unique_ptr<xr::XrRigDriver> rigDriver;
 std::unique_ptr<xr::XrGrabDriver> grabDriver;
 std::unique_ptr<xr::XrTeleportDriver> teleportDriver;
-xr::WebXrArBackend arBackend;
+xr::ArBackend arBackend;
 double clock = 0;
 int scriptFrame = 0;
 

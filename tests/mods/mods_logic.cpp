@@ -38,7 +38,7 @@ void writeLogicMod(const fs::path& dir, const std::string& id, const std::string
         << "{\"abi\":\"aiverse-game-mod-1\",\"id\":\"" << id << "\",\"version\":\"1.0.0\",\"game\":\"demo\","
         << "\"permissions\":[\"logic\"],\"files\":{\"logic/pulse.twin.lua\":\"" << sha(twin) << "\"}}";
 }
-const game::NativeModules& native(Simulation& sim) { return static_cast<game::GameCore&>(sim.module()).native(); }
+const game::NativeModules& native(Simulation& sim) { return sim.module().as<game::GameCore>().native(); }
 }
 
 int main() {

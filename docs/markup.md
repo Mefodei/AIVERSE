@@ -315,6 +315,13 @@ StudioGameSurface exposes beginMarkupCapture / pollMarkupCapture / markupFrame /
 
 ## Stage 12B: Studio Game HTML annotation and reviewed local export (source implementation)
 
+On Metal, the Game surface temporarily requests a copyable drawable before
+starting the capture frame. It restores the hosted UI's current linear blending
+requirement on exit, including a refused redraw. This covers initial capture
+and same-tick refresh. The screenshot and any independently available opaque
+metadata still have to match the exact serial. A successful screenshot alone
+does not authorize Inspect or an Object transaction.
+
 The Game panel opens MARKUP through the typed `studio.gameMarkup` host RPC. Start is bound to the current project and runtime epoch; later status, frame, preview, copy and close operations require the exact native lease token. The host checks a 15-second heartbeat lease on owner ticks, also when the Game viewport is hidden; abandoned panels expire and release only their acquired pause. The five-second frame acquisition watchdog is unchanged. Panel cleanup attempts close; late start replies are closed, and stale tokens cannot close a new lease. Resume refusal remains explicit and blocks control until retry or Stop.
 
 The web panel polls once per 600 ms, requests one genuine captured image on readiness and hides the native Game surface using its existing viewport rectangle/overlay mechanisms. It draws pen, rectangle, ellipse, arrow and redaction overlays in normalized actual image space, excluding letterboxing; pointer capture clamps dragging outside the frame. The image is a local PNG copy bounded to 1280 pixels on the longest side, not a second renderer or video stream. Browser mocks return unavailable. The native `StudioMarkupDraft` reconstructs and validates the shared Session, frame identity, stroke/point/comment caps and redaction terms. Preview rasterizes annotations, paints redactions over the image and scrubs text using the shared MARKUP utilities. Copy text and Copy image are separate explicit actions bound to the reviewed native preview ID; text write is requested rather than guaranteed, PNG clipboard uses the existing Debug platform API. Release Studio and unsupported platforms retain the visible preview but may refuse image clipboard. There is no automatic upload, agent dispatch, project write or resume on copy. Original image stays local to the Studio bridge; no saved history/issue export, native Game ECS picking, live edit UI or Scene integration yet.

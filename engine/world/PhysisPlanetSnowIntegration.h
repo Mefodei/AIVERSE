@@ -27,7 +27,7 @@ using PlanetSnowWeatherProvider=std::function<bool(const World&,const PlanetSnow
 // complete for every admitted cell and completed tick.
 inline void installPlanetSnowpack(Simulation& sim,std::vector<PlanetSnowSeed> seeds,
                                   SnowpackConfig config,PlanetSnowSurfaceProvider surfaceProvider,
-                                  PlanetSnowWeatherProvider weatherProvider) {
+                                  PlanetSnowWeatherProvider weatherProvider, SystemAccess providerAccess = {}) {
     if(sim.tick()!=0||!surfaceProvider||!weatherProvider)
         throw std::invalid_argument("PHYSIS planet snowpack requires setup and explicit surface/weather owners");
     config.tickRate=sim.tickRate();
@@ -50,7 +50,12 @@ inline void installPlanetSnowpack(Simulation& sim,std::vector<PlanetSnowSeed> se
             for(size_t i=0;i<keys.size();++i)if(work[i].cell.key!=keys[i])return fail();
             return true;
         });
-    sim.addSystem("physis.planet_snowpack",[surfaceProvider,weatherProvider](Simulation& running){
+    sim.addSystem(SystemAccess::named("physis.planet_snowpack")
+        .read<Surface>()
+        .write<PlanetSnowCell>()
+        .readResource<SnowpackState>()
+        .writeResource<PlanetSnowpackState>()
+        .include(providerAccess),[surfaceProvider,weatherProvider](Simulation& running){
         const auto s=surfaceProvider(running.world());
         // Simulation::step increments its tick AFTER registered systems.
         const uint64_t completed=uint64_t(running.tick())+1;

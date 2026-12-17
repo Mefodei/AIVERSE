@@ -9,7 +9,7 @@ This page joins them in two worked examples. Issue #479.
 
 | Layer | What it is | Owner | Rules |
 |---|---|---|---|
-| Structure | axis-aligned boxes: collision, navigation, the lighting bake proxy | `engine/systems/BuildingGen.h`, the owner's collision | never changes when the visible surface is detailed; openings keep their clearance |
+| Structure | axis-aligned boxes: collision, navigation, the lighting bake proxy | `engine/toolkit/BuildingGen.h`, the owner's collision | never changes when the visible surface is detailed; openings keep their clearance |
 | Visible shell | the mesh the camera sees: faces, reveals, sills, bevels, broken edges | a model (glTF) or in-engine modeling | sits **on** the structure faces, never overlapping them; one closed backing so no light passes through |
 | Material | base colour, normal, roughness/metallic, occlusion | `materials.json` (`material_set`) | metric UVs; colour maps sRGB, data maps linear |
 | Relief | mortar depth, chips and pits at millimetre to centimetre scale | MACRO surface graph on the material | metric tile; normal and height from one height field |

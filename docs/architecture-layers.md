@@ -21,7 +21,7 @@ The top-level folders of `engine/` are ordered too (`tools/layers/engine_tiers.j
 | formats | meta, pack, i18n, mods |
 | device | gfx, platform, services, compute, atlas, splash |
 | simulation-core | spatial, sim, physis, markup, experiments, neural, playtest |
-| simulation | nav, physics, mechanics, bots, systems, actor, vehicles, gameplay, scene |
+| simulation | nav, physics, mechanics, bots, toolkit, actor, vehicles, gameplay, scene |
 | presentation | render, bake, fx, animation, character, audio, roads, buildings, world, cables, cloth, spine, ui, video, xr, destruction, fluid |
 | host | game, net, voice, view, livepatch, grpc, agent_bridge, collab |
 

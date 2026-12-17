@@ -74,7 +74,10 @@ inline std::shared_ptr<FieldCommandHost> installFieldCommandHost(Simulation& sim
     sim.registerPersistentResource<FieldCommandCheckpoint>(
         "physis.field_command_checkpoint", 1);
     auto host = std::make_shared<FieldCommandHost>();
-    sim.insertSystem(0, "physis.field_commands",
+    sim.insertSystem(0, SystemAccess::named("physis.field_commands")
+        .write<WindZone, StormEvent, GravityField>()
+        .writeResource<RuntimeFieldRegistry, FieldCommandCheckpoint>()
+        .changesStructure().hasOrderedEffects(),
         [host](Simulation& current) { host->apply(current); });
     sim.addStateRestoredHook([host](Simulation& current) {
         host->restoreFromWorld(current.world());

@@ -36,8 +36,8 @@ bool GameView::lookModel(uint16_t type, size_t choice, LookModel& out) const {
 bool GameView::heldAttachmentWorld(Entity entity, std::string& weapon, mat4& world) const {
     if (!entity.valid()) return false;
     const auto it = anims_.find(entity.packed());
-    if (it == anims_.end() || !it->second.initialized) return false;
-    const auto& st = it->second;
+    if (!it || !it->initialized) return false;
+    const auto& st = *it;
     if (st.type >= looks_.size() || st.choice < 0 || size_t(st.choice) >= looks_[st.type].models.size()) return false;
     for (const auto& at : looks_[st.type].models[size_t(st.choice)].attach) {
         if (at.weapon.empty() || at.weapon != st.last.heldWeapon) continue;
@@ -51,8 +51,8 @@ bool GameView::heldAttachmentWorld(Entity entity, std::string& weapon, mat4& wor
 bool GameView::muzzleWorld(Entity entity, float3 offset, float3& position) const {
     if (!entity.valid()) return false;
     const auto it = anims_.find(entity.packed());
-    if (it == anims_.end() || !it->second.initialized) return false;
-    const auto& st = it->second;
+    if (!it || !it->initialized) return false;
+    const auto& st = *it;
     if (st.type >= looks_.size() || st.choice < 0 || size_t(st.choice) >= looks_[st.type].models.size()) return false;
     const auto& ch = looks_[st.type].models[size_t(st.choice)];
     if (ch.muzzle < 0) return false;
@@ -63,8 +63,8 @@ bool GameView::muzzleWorld(Entity entity, float3 offset, float3& position) const
 bool GameView::effectNodeOf(Entity e, const std::string& node, mat4& frame) const {
     if (!e.valid()) return false;
     const auto it=anims_.find(e.packed());
-    if(it==anims_.end())return false;
-    const auto& st=it->second;
+    if(!it)return false;
+    const auto& st=*it;
     if(!st.initialized || st.type>=looks_.size() || !st.last.visible ||
        st.seen+1<frame_ || st.choice<0 || size_t(st.choice)>=looks_[st.type].models.size())return false;
     const auto& choice=looks_[st.type].models[size_t(st.choice)];
@@ -93,8 +93,8 @@ bool GameView::effectNodeOf(Entity e, const std::string& node, mat4& frame) cons
 bool GameView::muzzleOf(Entity e, float3& pos, float3& dir) const {
     if (!e.valid()) return false;
     auto it = anims_.find(e.packed());
-    if (it == anims_.end() || !it->second.initialized || it->second.dead || it->second.type >= looks_.size()) return false;
-    const EntityAnim& s = it->second;
+    if (!it || !it->initialized || it->dead || it->type >= looks_.size()) return false;
+    const EntityAnim& s = *it;
     const TypeLook& L = looks_[s.type];
     if (s.choice < 0 || size_t(s.choice) >= L.models.size()) return false;
     const ModelChoice& ch = L.models[size_t(s.choice)];
@@ -221,9 +221,9 @@ void GameView::drawObject(Renderer3D& r, EntityAnim& st, const SceneObject& o, f
     d.world = reusePlacement ? cached.world : base * st.objXf * show->fix;
     d.materials = appearance ? &appearance->materials : &show->materials;
     // Stage 43: this object's own materials (MARKUP entity-look), same slots, so node assignments still hold.
-    if (!tintOverride && o.entity.valid() && !entityLooks_.empty())
+    if (!tintOverride && o.entity.valid() && bindings_.count<EntityLook>())
         if (const auto* own = entityMaterialsFor(o, t, d.model, *d.materials)) d.materials = own;
-    if (!tintOverride && o.entity.valid() && !entityScreens_.empty())
+    if (!tintOverride && o.entity.valid() && bindings_.count<EntityScreen>())
         if (const auto* screen = entityScreenMaterials(o, d.model, *d.materials)) d.materials = screen;
     const auto* assigned=appearance ? &appearance->nodeMaterial : &show->nodeMaterial;
     d.nodeMaterial = assigned->empty() ? nullptr : assigned;
@@ -528,19 +528,19 @@ void GameView::drawTracers(Renderer3D& r, float dt, const MapGrid* grid) {
 
 bool GameView::projectileDrawPoint(Entity projectile, float3& point) const {
     const auto it = anims_.find(projectile.packed());
-    if (it == anims_.end() || it->second.seen != frame_) return false;
-    point = it->second.last.pos;
+    if (!it || it->seen != frame_) return false;
+    point = it->last.pos;
     return true;
 }
 
 bool GameView::projectileImpactPathPoint(Entity projectile, float3& point) const {
     const auto it = anims_.find(projectile.packed());
-    return it != anims_.end() && it->second.straightImpact && projectileDrawPoint(projectile, point);
+    return it && it->straightImpact && projectileDrawPoint(projectile, point);
 }
 
 void GameView::drawProjectile(Renderer3D& r, uint64_t key, const SceneObject& o, float dt,
                               float3 up, bool useMuzzle, const MapGrid* grid) {
-    EntityAnim& ps = anims_[key];
+    EntityAnim& ps = anims_.ensure(key);
     ps.seen = frame_;
     if(o.firerType<looks_.size())ps.type=o.firerType;
     const float step=std::max(0.f,dt);
@@ -549,10 +549,10 @@ void GameView::drawProjectile(Renderer3D& r, uint64_t key, const SceneObject& o,
         ps.launched = true;
         ps.lastPos = o.pos;
         float3 launch = o.pos;
-        auto src = o.source.valid() ? anims_.find(o.source.packed()) : anims_.end();
-        if (useMuzzle && o.projectileOrigin == projectile::FlightOrigin::Emission && src != anims_.end() && src->second.initialized && src->second.type < looks_.size() &&
-            src->second.choice>=0 && size_t(src->second.choice)<looks_[src->second.type].models.size()) {
-            const EntityAnim& s = src->second;
+        auto src = o.source.valid() ? anims_.find(o.source.packed()) : nullptr;
+        if (useMuzzle && o.projectileOrigin == projectile::FlightOrigin::Emission && src && src->initialized && src->type < looks_.size() &&
+            src->choice>=0 && size_t(src->choice)<looks_[src->type].models.size()) {
+            const EntityAnim& s = *src;
             const ModelChoice& ch = looks_[s.type].models[size_t(s.choice)];
             if (ch.muzzle >= 0) {
                 const float3 muzzle = nodeWorldPos(s, ch, ch.muzzle, ch.muzzleOffset);
@@ -722,15 +722,15 @@ void GameView::drawPreview(Renderer3D& r, uint16_t type, uint8_t owner, double t
 
 const std::vector<render::Material>* GameView::entityMaterialsFor(const SceneObject& o, const UnitType& t,
         const render::Model* model, const std::vector<render::Material>& base) {
-    const auto look = entityLooks_.find(o.entity.packed());
-    if (look == entityLooks_.end() || look->second.materials.empty() || !model || !dev_) return nullptr;
-    auto& cache = entityMaterials_[o.entity.packed()];
+    const auto look = bindings_.find<EntityLook>(o.entity.packed());
+    if (!look || look->materials.empty() || !model || !dev_) return nullptr;
+    auto& cache = bindings_.ensure<EntityMaterials>(o.entity.packed());
     if (cache.model == model && cache.source == static_cast<const void*>(&base) && cache.materials.size() == base.size())
         return &cache.materials;
     cache.model = model;
     cache.source = &base;
     cache.materials = base;
-    const auto& wanted = look->second.materials;
+    const auto& wanted = look->materials;
     const auto all = wanted.find("*");
     // Textures of the library material attach to the shown model, like the type's own "materials" authoring.
     auto& owner = const_cast<render::Model&>(*model);
@@ -744,16 +744,16 @@ const std::vector<render::Material>* GameView::entityMaterialsFor(const SceneObj
 }
 
 void GameView::setEntityScreen(uint64_t entity, int material, gfx::TextureHandle tex, int width, int height, float glow) {
-    auto& s = entityScreens_[entity];
+    auto& s = bindings_.ensure<EntityScreen>(entity);
     if (s.material != material || s.glow != glow) s.model = nullptr;   // rebuild the per-entity materials
     s.material = material; s.tex = tex; s.width = width; s.height = height; s.glow = glow;
 }
 
 const std::vector<render::Material>* GameView::entityScreenMaterials(const SceneObject& o, const render::Model* model,
         const std::vector<render::Material>& base) {
-    const auto it = entityScreens_.find(o.entity.packed());
-    if (it == entityScreens_.end() || !model || !it->second.tex.valid()) return nullptr;
-    auto& s = it->second;
+    const auto it = bindings_.find<EntityScreen>(o.entity.packed());
+    if (!it || !model || !it->tex.valid()) return nullptr;
+    auto& s = *it;
     if (s.material < 0 || size_t(s.material) >= base.size()) return nullptr;
     // One borrowed runtime image per entity on the shared model; only this entity's material copy points at it.
     auto& owner = const_cast<render::Model&>(*model);

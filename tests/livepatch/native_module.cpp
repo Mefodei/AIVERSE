@@ -63,7 +63,7 @@ int main() {
           "config reload applies");
     check(pulse(*a).values.at("cfg.period") == 4 && pulse(*a).values.at("cfg.amount") == q16(Real::fromRatio(1, 2)) &&
           pulse(*a).values.at("pulse") == 3 * q16(Real::fromInt(2)), "migrated cfg values, logic state kept");
-    const auto& core = static_cast<game::GameCore&>(a->module());
+    const auto& core = a->module().as<game::GameCore>();
     const auto loaded = core.native().loadedConfiguration("pulse");
     check(loaded && (*loaded)["period"].integer() == 4, "loadedConfiguration returns the new config");
     check(a->checksum() != h0, "reload changes the checksum");

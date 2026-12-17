@@ -1,0 +1,19 @@
+# GPU twin portability follow-up
+
+Source commit `965387a577bc814c02204690fac1fa92d316b8b9` on `codex/a05s-scenes-50`.
+Evidence and manifest commit `d73cf2d03f15a952ca7bfc8b948fb7c9cdc06020`.
+The original failures at b1ea4dcc49 remain in `docs/evidence/webgpu-mesa-50-b1ea.json` and `docs/evidence/webgpu-mesa-additional-50-b1ea.json`.
+No tolerances, solver choices or logs changed.
+
+## First divergences
+
+- `engine/spatial/GpuMeshSdf.h`. In the unit cube case on the 7³ grid with origin −1.5 and spacing 0.5, Vulkan sample 23 gave 0.612372 instead of 0.5. Instrumented diagnostic copies showed repeated node visits (1-based 1→2→3→2→3→2→3) with immediate reuse of the popped stack slot. The near-first walk now keeps the closest child in a register and stacks only deferred siblings. Pruning and tie order are preserved. Across eight SDF cases the largest error reached 0.144738 of the existing 2e−6 × extent tolerance.
+- `engine/destruction/GpuDestructionLoad.h`. GLES shared load on the third seeded 64-node graph yielded root 1484720 vs CPU 2968851 despite matching levels, parents and counter 60. Nonshared mode matched. The bound 4096 × 2¹⁹ = 2³¹ fits unsigned 32-bit storage. Coherent atomic reads and an index guard alone did not repair the discrepancy. Reusing the two immutable adjacency offsets for counting and distribution did. The GL all-bits barrier and Vulkan compute barriers and arithmetic order are unchanged.
+- `tests/render/compute_gpu_destruction_fixture.h`. The harness passed a four-byte counter into a minimum 64-byte buffer upload. Zero-pad the source allocation to the upload size. The checked values and comparison remain unchanged.
+- `engine/fluid/GpuLiquaFlip.h`. The first APIC gather already differed at 61 faces. A first expected value of −0.0078125 became zero. The invariant 1/2 cost two 64-iteration unsigned division loops per repeated fixed-point tangential evaluation. Hoisting the same division out of nested gather and scatter loops preserves rounding. Driver loop limits are a possible explanation. The experiment establishes the effect of this change without proving a specific driver defect. Disabling Gallivm optimizations or changing native vector width to 256 did not resolve the failures.
+
+## Reproduction and scope
+
+- `docs/evidence/webgpu-fix-mesa-965387.json` records Linux ARM64 GCC 13.5.0 and Mesa 22.3.6 in an isolated offline container. Reused the verified glslang and SPIRV-Tools static archives and previous Linux build recipe above (C++20, -O1, -fno-fast-math, section GC). Recompiled the two native test translation units after the diagnostic runs. Compared sources against the committed tree, checked both full runs and repeated both with `--liqua-5`. Vulkan lavapipe and GLES llvmpipe passed. Only GI skips unsupported GLES. APIC and FLIP were bit-exact for 12 deterministic steps. The alternate softpipe attempt previously exited 139. No second Mesa version or physical mobile GPU was verified.
+- `docs/evidence/webgpu-fix-metal-chrome-965387.json` records the rebuilt Metal and browser compute targets, catalog and updated pack. Chrome passed 21/21 groups with zero misses. The local `fix-shaders.wgslpack` preserves all 270 staged mappings and adds six translated keys (276 programs, 251 modules, 3063903 bytes, SHA-256 `523781d314dea2bf786e1d63a4aa1ad678c52c73290cfc4ff518ab45d8bae029`). Earlier packaged Skirmish gameplay evidence applies to the earlier 270-program stage. This rerun used the rebuilt compute page. No game relink, publication or CI.
+- `python3 tools/agents/check_feature.py docs/features/gpu-twins-webgpu.json` passed. With `--ready` it reported six dependency errors. Refresh or reconcile the unreachable compute-gpu-twins report SHA and webgpu-web platform, publishing and stale host evidence on the integration tree. Recheck affected SPATIUM, SHATTER and LIQUA manifests. Stage the new pack when preparing the release and run the merged-tree Mac gate before integration.

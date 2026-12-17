@@ -1,0 +1,11 @@
+{
+  "sha": "eb76d63ef1ac284b9e0dc967fbbd3c892a18fa0b",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3 tests/perf/android_bench_python_test.py\npython3 tests/web/webgpu_record_pack_python_test.py\nnode tests/web/webgpu_chrome_flags_test.mjs\npython3 tests/build/content_pack_wgslpack_test.py \"$AIVERSEBUILD\"\npython3 tests/build/export_configure_test.py\npython3 tests/skills/catalog_test.py\nnode --check tests/build/web-exceptions/browser.mjs\ngit diff --exit-code --quiet f047f857d2 HEAD -- tests/build/web-exceptions/browser.mjs\ngit diff --exit-code --quiet 320d6b6c44 HEAD -- . \":!docs\" \":!.zenodo.json\" \":!CITATION.cff\"\nfor job in 153271944833 153271946596; do\n log=\"$CI_LOGS/job-$job.log\"\n grep -q \"HEAD is now at 9dbdaecc Merge 320d6b6c443830a510692c32d2251ed1e0e384c0 into affc2c4b13399ef2a48d1397e686e646b932b2d8\" \"$log\"\n for test in perf_android_bench_python webgpu_record_pack_python webgpu_chrome_flags aiversebuild_content_skips_wgslpack export_configure skill_catalog aiverse_tests; do\n grep -Eq \"Test +#[0-9]+: $test [ .]+Passed\" \"$log\"\n echo \"$job $test passed\"\n done\n grep -q \"100% tests passed, 0 tests failed out of 992\" \"$log\"\ndone\nbrowser=\"$CI_LOGS/job-149209994076.log\"\ngrep -q \"HEAD is now at cc635cbb Merge 05c95a3562410994c2e3d5084e97db81072a05e2\" \"$browser\"\nfor mode in off wasm;do\n grep -q \"node tests/build/web-exceptions/browser.mjs build/web browser-exceptions-$mode $mode\" \"$browser\"\n echo \"149209994076 browser command present for $mode\"\ndone"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/host-and-ci-619.log.txt",
+  "sha256": "d99bb68e755c996638cec99a227508425a6954f622d1ba391db4f067c212ad5a"
+}

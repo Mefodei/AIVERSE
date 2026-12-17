@@ -1,0 +1,11 @@
+tools/agents/check_contracts.py exit 0
+tools/skills/catalog.py check exit 0
+tools/skills/audit.py --strict exit 0
+tools/numeric/check_numeric_mode.py exit 0
+tools/genre/check_engine_genre_free.py exit 0
+tools/ecs/check_ecs.py exit 0 69 known debt hit(s) in 5 files
+tests/feature_gate_test.py exit 0 Ran 26 tests in 51.475s
+tests/native_project_build.py exit 0
+-m unittest discover -s tools/studio -p test_*.py exit 0 Ran 77 tests in 0.113s
+tests/site_web_demos.py exit 0 Ran 12 tests in 0.671s OK (skipped=1)
+tools/site/build.py check exit 0 313 entries, 0 errors

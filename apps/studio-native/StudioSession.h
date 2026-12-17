@@ -48,8 +48,8 @@ public:
     // Multi-selection (primary = selectedObjectId(), always last) and editor-only
     // Hierarchy flags: hidden entities are not drawn or picked, locked ones not picked.
     std::vector<std::string> selectedObjectIds() const;
-    const std::set<std::string>& hiddenIds() const { return hidden_; }
-    const std::set<std::string>& lockedIds() const { return locked_; }
+    const std::set<std::string>& hiddenIds() const { refreshHierarchyFlags(); return hidden_; }
+    const std::set<std::string>& lockedIds() const { refreshHierarchyFlags(); return locked_; }
     const std::string& previewMaterialName() const { return previewMaterialName_; }
     const std::string& previewGraphTitle() const { return previewGraphTitle_; }
     const Json& previewGraphFactors() const { return previewGraphFactors_; }
@@ -228,7 +228,21 @@ private:
     Json collabRequest(const std::string& method, const Json& params);
     std::string selected_;
     std::vector<std::string> selection_;          // extra selected ids (primary kept in selected_)
-    std::set<std::string> hidden_, locked_;
+    // Only the explicit flags and group predicates are authoritative. Re-project after every map edit.
+    struct HierarchyGroup {
+        int owner = -2; // any owner (the lowest actual owner is -1)
+        std::string type; // any type when empty
+        bool operator==(const HierarchyGroup&) const = default;
+        auto operator<=>(const HierarchyGroup&) const = default;
+    };
+    struct GroupFlags { bool hidden = false, locked = false; };
+    std::map<HierarchyGroup, GroupFlags> hierarchyGroupsFlags_;
+    std::set<std::string> individuallyHidden_, individuallyLocked_;
+    mutable std::set<std::string> hidden_, locked_;
+    mutable std::optional<uint64_t> flagsRevision_;
+    void refreshHierarchyFlags() const;
+    void resetHierarchyFlags();
+    void editHierarchy(const Json& params, bool assign);
     void selectOnly(const std::string& id) { selected_=id; selection_.clear(); }
     void clearSelection() { selected_.clear(); selection_.clear();selectedPreviewIds_=Json(); }
     bool documentHas(const std::string& id) const;

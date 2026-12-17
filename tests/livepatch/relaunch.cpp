@@ -132,7 +132,7 @@ int main() {
 
     // ---- a snapshot with a desktop code swap is not portable until it is swapped back to static.
     {
-        auto& core = dynamic_cast<game::GameCore&>(a->module());
+        auto& core = a->module().as<game::GameCore>();
         const std::string hash(64, 'e');
         check(core.native().offerCode("pulse", hash, std::shared_ptr<game::NativeModule>(createPulseModuleV2()), &why),
               "v2 offered as a code version");

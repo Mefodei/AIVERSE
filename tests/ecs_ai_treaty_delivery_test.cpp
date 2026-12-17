@@ -1,5 +1,6 @@
 // The fixture is the diplomacy turn owner. It uses the real shared policy
 // and registered state, not a second treaty/wallet representation.
+#include "tests/ecs_library_access_check.h"
 #include <aiverselib/BehaviorDecisionEcs.h>
 #include <aiverselib/BehaviorTreaty.h>
 #include "tests/AlwaysCheck.h"
@@ -18,10 +19,10 @@ const std::map<std::int64_t,dip::FactionFacts> facts{{1,{1,100,0,0,true}},{2,{2,
 bool authorized(const AiTreatyOffer& offer){
     return offer.from==1&&offer.to==2&&(offer.treaty==dip::Treaty::TradePact||offer.treaty==dip::Treaty::OpenBorders);
 }
-class Host final:public GameModule {
+class Host final {
 public:
-    std::string name()const override{return "ai-treaty-owner-fixture";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name()const{return "ai-treaty-owner-fixture";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         registerAiSocialComponents(sim);registerAiDispatchComponent(sim);
         sim.registerPersistentResource<dip::DiplomacyState>("test.diplomacy.owner",1);
         auto& world=sim.world();
@@ -43,7 +44,7 @@ public:
         world.add<AiDispatchComponent>(agent);
         world.add<AiNegotiationQueryComponent>(agent,AiNegotiationQueryComponent{1,4});
         world.add<AiNegotiationIntentComponent>(agent);
-        addAiNegotiationSystem(sim,"ai.negotiation",
+        addAiNegotiationSystem(sim,SystemAccess::named("ai.negotiation").readResource<dip::DiplomacyState>(),
             [](const World& w,Entity,const AiNegotiationQueryComponent& q,std::uint32_t)
                 ->std::optional<AiNegotiationSample>{
                 const auto* state=w.resourceConst<dip::DiplomacyState>();
@@ -85,10 +86,10 @@ public:
             AIVERSE_TEST_CHECK(state->turn==turn);
         });
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
-    int result(Simulation&)override{return 0;}
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation&,Hasher&){}
+    bool serializeState(Simulation&,Archive& a){return a.ok();}
+    int result(Simulation&){return 0;}
 };
 std::unique_ptr<Simulation> make(bool cow){
     auto sim=std::make_unique<Simulation>(SimConfig{29,20,0,true},std::make_unique<Host>());
@@ -103,7 +104,7 @@ void checkTreaties(const Simulation& sim,std::size_t count){
 }
 int main(){
     auto sim=make(true),peer=make(false);
-    sim->step();peer->step();checkTreaties(*sim,1);
+    aiverse::test::auditedLibraryStep(*sim);aiverse::test::auditedLibraryStep(*peer);checkTreaties(*sim,1);
     AIVERSE_TEST_CHECK(sim->checksum()==peer->checksum());
     SimSnapshot snap;sim->saveState(snap);
     const auto bytes=sim->serialize();const auto digest=sim->checksum();
@@ -111,8 +112,8 @@ int main(){
     auto loaded=make(false);std::string error;
     AIVERSE_TEST_CHECK(loaded->deserialize(bytes,&error)&&loaded->checksum()==digest);
     const auto finish=[](Simulation& s){
-        s.step();checkTreaties(s,2);
-        s.step();checkTreaties(s,2);
+        aiverse::test::auditedLibraryStep(s);checkTreaties(s,2);
+        aiverse::test::auditedLibraryStep(s);checkTreaties(s,2);
         return s.checksum();
     };
     const auto expected=finish(*sim);

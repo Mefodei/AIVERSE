@@ -431,22 +431,38 @@ void ActorHost::setup(Simulation& sim,const Json& rules,const Json& map) {
     // Destination admission has already completed in readyToStep. Commit
     // authorized region moves ahead of every movement/projectile system.
     if(sim.world().resourceConst<world::RegionMoveRequests>())
-        sim.addSystem("actor.regionMoves",[this](Simulation& s){
+        sim.addSystem(SystemAccess::named("actor.regionMoves")
+            .read<world::RegionStableIdentity, world::RegionDormant, vehicles::VehicleOccupant>()
+            .write<CharacterBody, Vehicle, vehicles::VehicleDrive>()
+            .readResource<CharacterIndex, world::RegionEntityLedger>()
+            .writeResource<world::RegionMoveRequests, world::RegionDirtyQueue>(),[this](Simulation& s){
             applyRegionMoves(s);
         });
     // Stage order: programmed projectiles, ordinary projectiles (bullets, grenades, smoke), then the
     // match / lastStanding / character tick. Immediate hits of the projectile stages precede everything else.
-    sim.addSystem("actor.projectilePrograms",[this](Simulation& s) {
+    // Both simulation stages may resolve a character event through the same mutable
+    // CharacterRef and create or retire entities. Keep their event order explicit.
+    SystemAccess actorAccess;
+    actorAccess.write<CharacterId, CharacterBody, CharacterHealth, CharacterWeapons,
+                      CharacterInventory, CharacterControl, CharacterAction, CharacterMelee>()
+        .write<Projectile, Vehicle, Loot, lib::systems::GearLoadout>()
+        .readResource<CharacterIndex>()
+        .writeResource<State, world::RegionDirtyQueue>().changesStructure().hasOrderedEffects();
+    sim.addSystem(SystemAccess::named("actor.projectilePrograms").include(actorAccess),[this](Simulation& s) {
         if(state(s).winner)return;
         tickProjectilePrograms(s);
     });
-    sim.addSystem("actor.ordinaryProjectiles",[this](Simulation& s) {
+    sim.addSystem(SystemAccess::named("actor.ordinaryProjectiles").include(actorAccess),[this](Simulation& s) {
         if(state(s).winner || !config_.systems.enabled)return;
         tickOrdinaryProjectiles(s);
     });
-    sim.addSystem("actor",[this](Simulation& s){tick(s);});
+    sim.addSystem(SystemAccess::named("actor").include(actorAccess)
+        .write<BotMemory, LocomotionBody, vehicles::VehicleDrive, vehicles::VehicleOccupant>()
+        .read<world::RegionStableIdentity, world::RegionDormantAnchor>()
+        .readResource<world::RegionEntityLedger>()
+        .writeResource<world::SimulationLodDiagnostics, vehicles::RaceState>(),[this](Simulation& s){tick(s);});
     if(sim.world().resourceConst<world::RegionEntityLedger>())
-        sim.addSystem("actor.regionOwnership",[this](Simulation& s){
+        sim.addSystem(regionOwnershipAccess(),[this](Simulation& s){
             synchronizeRegionOwnership(s);
         });
 }

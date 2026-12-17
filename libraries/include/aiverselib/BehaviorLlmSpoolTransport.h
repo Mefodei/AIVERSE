@@ -11,7 +11,7 @@
 #include <system_error>
 
 namespace aiverse::lib {
-class AiLlmSpoolTransport final:public AiLlmHostTransport {
+class AiLlmSpoolTransport final {
     using Clock=std::chrono::steady_clock;
     struct Pending {
         AiLlmHostJob job;
@@ -71,11 +71,11 @@ public:
     }
     AiLlmSpoolTransport(const AiLlmSpoolTransport&)=delete;
     AiLlmSpoolTransport& operator=(const AiLlmSpoolTransport&)=delete;
-    ~AiLlmSpoolTransport() override {erase(root_);}
+    ~AiLlmSpoolTransport() {erase(root_);}
     const std::filesystem::path& directory()const noexcept{return root_;}
     std::size_t pending()const noexcept{return pending_.size();}
     // All methods run on the same host owner thread between completed ticks.
-    bool enqueue(AiLlmHostJob job) override{
+    bool enqueue(AiLlmHostJob job){
         if(!job.session||!job.actor.valid()||!validAiLlmRequest(job.request)||
            job.payload.empty()||job.payload.size()>aiLlmMaxRequestBytes||
            pending_.size()>=capacity_||next_==UINT64_MAX||!plainDirectory(root_))return false;
@@ -90,7 +90,7 @@ public:
         if(!publish(dir,job.payload)){erase(dir);return false;}
         pending_.emplace(id,Pending{std::move(job),Clock::now()+timeout_,dir});return true;
     }
-    std::optional<AiLlmHostCompletion> poll() override{
+    std::optional<AiLlmHostCompletion> poll(){
         const auto now=Clock::now();
         for(auto it=pending_.begin();it!=pending_.end();){
             auto& p=it->second;
@@ -108,7 +108,7 @@ public:
         }
         return {};
     }
-    void cancelSession(std::uint64_t session) override{
+    void cancelSession(std::uint64_t session){
         for(auto it=pending_.begin();it!=pending_.end();){
             if(it->second.job.session==session){erase(it->second.dir);it=pending_.erase(it);}
             else ++it;

@@ -91,10 +91,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "No repository test added: the CI Windows MSVC build of the three process library test targets is the regression check. Local MSVC check (in the handoff): the old header fails /W4 /WX with C4146, the new one compiles, and 64000 Pcg32 outputs hash the same before and after.",
+      "status": "pass",
+      "note": "All three MSVC process test executables linked. CTest library_process_optimizer, library_process_simulation and library_process_validation passed on Windows and Linux x64 GCC. The original handoff records the before-and-after generator hash.",
       "evidence": [
-        "docs/agent-handoffs/msvc-pcg32-c4146-initial.md"
+        "docs/agent-handoffs/msvc-pcg32-c4146-initial.md",
+        "docs/evidence/host-builds-619.json"
       ]
     },
     "handoff": {
@@ -123,5 +124,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/host-builds-619.json"
+  ]
 }

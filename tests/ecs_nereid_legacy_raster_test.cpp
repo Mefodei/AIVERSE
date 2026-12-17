@@ -42,10 +42,10 @@ static void testRasterParity(const World& w) {
 }
 struct TacticalHostTag{};
 struct DrivingHostTag{};
-template<class Tag> struct Host final:GameModule {
+template<class Tag> struct Host final {
     Entity probe=kNullEntity;
-    std::string name()const override{return "nereid-legacy-raster-host";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name()const{return "nereid-legacy-raster-host";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         nw::registerNereidWaterPersistence(sim);
         auto& w=sim.world();
         for(const auto& body:imported()) {
@@ -61,10 +61,10 @@ template<class Tag> struct Host final:GameModule {
         nw::addWaterProbeFromTransformSystem(sim,"water.probe");
         nw::addIndexedWaterSamplingSystem(sim,"water.contact");
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    int result(Simulation&) override{return 0;}
-    bool serializeState(Simulation&,Archive& archive) override{return archive.ok();}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&){return 0;}
+    bool serializeState(Simulation&,Archive& archive) {return archive.ok();}
 };
 template<class Tag> uint64_t run(bool cow) {
     auto module=std::make_unique<Host<Tag>>();

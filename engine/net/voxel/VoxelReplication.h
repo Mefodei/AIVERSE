@@ -5,7 +5,7 @@
 // revisions (dropped edits, overflow) triggers a full resend, so the client mirror converges without acks of
 // individual edits. Messages are canonical bytes for any reliable ordered channel (engine/net Reliable, WebSocket).
 // Host-side: never call from simulation ticks; the server world is the authority, the mirror is presentation.
-#include "engine/systems/voxel/VoxelWorld.h"
+#include "engine/toolkit/voxel/VoxelWorld.h"
 namespace aiverse::lib::net {
 using systems::ChunkPos;using systems::BlockPos;using systems::BlockEdit;using systems::VoxelWorld;using systems::BlockRegistry;
 enum class VoxelMessageType:std::uint8_t{Chunk=1,Unload=2,Edits=3};

@@ -65,11 +65,11 @@ struct RangeSpec {
 };
 struct RangeIds { Entity shooter = kNullEntity; std::vector<Entity> targets; };
 
-class RangeModule final : public GameModule {
+class RangeModule final {
 public:
     explicit RangeModule(RangeSpec spec) : spec_(std::move(spec)) {}
-    std::string name() const override { return "museum-range"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "museum-range"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         World& w = sim.world();
         lg::addReactiveRangeSystems(sim, "range");
         RangeIds ids;
@@ -97,13 +97,13 @@ public:
         w.add<lg::WeaponParametersComponent>(ids.shooter, params);
         w.setResource<RangeIds>(ids);
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation& sim, Hasher& h) override {
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation& sim, Hasher& h) {
         sim.world().eachExistingConst<lg::ReactiveTargetComponent>([&](Entity e, const lg::ReactiveTargetComponent& t) {
             h.u64(e.packed()); h.fx(t.pitch); h.fx(t.yaw); h.u32(uint32_t(t.phase));
         });
     }
-    int result(Simulation&) override { return 0; }
+    int result(Simulation&) { return 0; }
 private:
     RangeSpec spec_;
 };

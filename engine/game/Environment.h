@@ -19,7 +19,7 @@ namespace aiverse { class Simulation; class Hasher; class Archive; class Json; }
 
 namespace aiverse::game {
 
-class GameHost;
+class GameCore;
 
 // ---------------------------------------------------------------- shared geometry
 // Catmull-Rom through the control points (10 nodes per segment), walked by distance.
@@ -127,17 +127,17 @@ const EnvDef* environmentDef(const World& w);
 inline bool envHasFog(const EnvDef& d) { return !d.fog.memory || d.fog.startTime > Real{}; }
 
 // setup after setupMap (map entities exist)
-void setupEnvironment(Simulation& sim, GameHost& m, const Json& rules, const Json& map);
-void tickEnvironment(Simulation& sim, GameHost& m);       // the "environment" system (before death)
-void tickEnvironmentFog(Simulation& sim, GameHost& m);    // after vision: fog without explored memory, start reveal
+void setupEnvironment(Simulation& sim, GameCore& m, const Json& rules, const Json& map);
+void tickEnvironment(Simulation& sim, GameCore& m);       // the "environment" system (before death)
+void tickEnvironmentFog(Simulation& sim, GameCore& m);    // after vision: fog without explored memory, start reveal
 void hashEnvironment(Simulation& sim, Hasher& h);
 void ioEnvironment(Simulation& sim, Archive& a);
 EnvState* envState(Simulation& sim);
 
-void envSpeed(Simulation& sim, const GameHost& m, Entity e, Real& add, Real& mul);   // wind, puddles, zones, blizzard, trample (GameHost::stat)
+void envSpeed(Simulation& sim, const GameCore& m, Entity e, Real& add, Real& mul);   // wind, puddles, zones, blizzard, trample (GameCore::stat)
 Real envWindMultiplier(Simulation& sim, Vec3 dir);                  // distance per second the wind adds along `dir`
 bool envKilledByWeather(Simulation& sim, Entity e);                   // this tick (death hooks: such units leave nothing)
 // casts a player ability at a point for `player` (0: neutral) without its cost; `areas` collects the areas it starts
-void envCast(Simulation& sim, GameHost& m, uint8_t player, int skill, Vec3 point, Entity target = kNullEntity, std::vector<Entity>* areas = nullptr);
+void envCast(Simulation& sim, GameCore& m, uint8_t player, int skill, Vec3 point, Entity target = kNullEntity, std::vector<Entity>* areas = nullptr);
 
 } // namespace aiverse::game

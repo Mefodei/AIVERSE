@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "id": "windows-ctest-fixtures",
+  "owner": "build",
+  "changed_paths": [
+    "tests/online/online_backend_test.py",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/systems.json",
+    "docs/devlog/live/site.json",
+    "docs/features/windows-ctest-fixtures.json",
+    "docs/agent-handoffs/windows-ctest-fixtures.md",
+    "tools/online/server.py",
+    "docs/evidence/windows-415-50.json",
+    "docs/evidence/windows-415-50.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "After sending HTTP 415 the server drains at most the declared body within one second. Oversized requests still return 413. Other Windows fixes shipped independently in 5.0.",
+      "evidence": [
+        "docs/agent-handoffs/windows-ctest-fixtures.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Python tooling, test fixtures and HTTP connection cleanup only. Native APIs, MCP operation schemas, stored JSON and game behavior are unchanged.",
+      "evidence": [
+        "docs/agent-handoffs/windows-ctest-fixtures.md"
+      ]
+    },
+    "native_api": {
+      "status": "not_applicable",
+      "note": "Python tools and test fixtures only. No change to the native api surface.",
+      "evidence": []
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "Python tools and test fixtures only. No change to the skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Python tools and test fixtures only. No change to the mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "Python tools and test fixtures only. No change to the studio surface.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Python tools and test fixtures only. No change to the inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Python tools and test fixtures only. No change to the persistence surface.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "Python tools and test fixtures only. No change to the graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_applicable",
+      "note": "Python tools and test fixtures only. No change to the performance surface.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Windows MSVC job 153693349171 at a533df0d9e completed successfully. Zero failed out of 986, including explicit passes for online_backend, online_mcp, speech_mcp and video_clip_ops. The earlier a3dfff6ca4 disconnect is documented in the handoff. The HTTP handler and rejected_body_checks are identical on 3514dc5aab. With the updated 5.0 database fixtures, Mac passed POST and PUT boundaries plus 100 loopback HTTP 415 responses without retries. Full CI on the synced tree and combined Mac quick are pending.",
+      "evidence": [
+        "docs/agent-handoffs/windows-ctest-fixtures.md",
+        "docs/evidence/windows-main-622.json",
+        "docs/evidence/windows-415-50.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Uses the existing Python HTTP handler, buffered reads and a monotonic deadline. No package or workflow changes relative to 5.0.",
+      "evidence": [
+        "tools/online/server.py"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "Python tools and test fixtures only. No change to the headless surface.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "Python tools and test fixtures only. No change to the examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Windows MSVC job 153693349171 at a533df0d9e completed successfully. Zero failed out of 986, including explicit passes for online_backend, online_mcp, speech_mcp and video_clip_ops. The earlier a3dfff6ca4 disconnect is documented in the handoff. The HTTP handler and rejected_body_checks are identical on 3514dc5aab. With the updated 5.0 database fixtures, Mac passed POST and PUT boundaries plus 100 loopback HTTP 415 responses without retries. Full CI on the synced tree and combined Mac quick are pending.",
+      "evidence": [
+        "docs/agent-handoffs/windows-ctest-fixtures.md",
+        "docs/evidence/windows-main-622.json",
+        "docs/evidence/windows-http-415-622.json",
+        "docs/evidence/windows-415-simd-622.json",
+        "docs/evidence/windows-415-50.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Recorded each source revision and the Mac test outcomes.",
+      "evidence": [
+        "docs/agent-handoffs/windows-ctest-fixtures.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The handoff describes reproduction, platform coverage and remaining limits.",
+      "evidence": [
+        "docs/agent-handoffs/windows-ctest-fixtures.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Python tools and test fixtures only. No change to the publishing surface.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/site-tooling-rc-toolkit.json"
+  ]
+}

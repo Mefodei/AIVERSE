@@ -381,7 +381,7 @@ RunResult runMap(Workspace& ws, const std::string& mapFile, uint32_t maxSeconds,
         cfg.seed = seed;
         Simulation sim(cfg, std::make_unique<game::GameCore>());
         sim.setup(ws.project.simRules(simMap), simMap);
-        auto& mod = *dynamic_cast<game::GameCore*>(&sim.module());
+        auto& mod = sim.module().as<game::GameCore>();
         game::AIConfig ai;
         ai.thinkTicks = 10;
         std::vector<game::ComputerPlayer> bots;

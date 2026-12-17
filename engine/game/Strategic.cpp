@@ -173,7 +173,7 @@ void simulate(const CampaignState& S, Army& a, Army& d, BattleReport& r, const s
     cfg.seed = S.seed ^ (uint64_t(S.turn) * 1000003ull) ^ (uint64_t(r.province) * 7919ull);
     Simulation sim(cfg, std::make_unique<game::GameCore>());
     sim.setup(rules, map);
-    auto& mod = static_cast<game::GameCore&>(sim.module());
+    auto& mod = sim.module().as<game::GameCore>();
     World& w = sim.world();
     auto alive = [&](uint8_t side) {
         int n = 0;

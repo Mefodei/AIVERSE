@@ -61,7 +61,9 @@ int eTelegraphs(lua_State* L, Vm& vm) {
     if (!en) return 1;
     int n = 0;
     const uint32_t tick = vm.sim->tick();
-    for (auto& c : encounterStore(*vm.sim)->casts) {
+    const auto& casts = *vm.sim->world().resourceConst<EncounterCasts>();
+    for (Entity id : casts.order) {
+        const auto& c = *casts.world.tryGetConst<EncCast>(id);
         const lg::TelegraphView v = encView(vm.sim->world(), c, tick);
         lua_newtable(L);
         lua_pushstring(L, en->rules.attacks[c.attack].id.c_str()); lua_setfield(L, -2, "attack");

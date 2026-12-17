@@ -9,7 +9,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include <unordered_map>
+#include <map>
+#include <string>
+#include <vector>
 #include "../../render/AnimationGraph.h"
 
 namespace aiverse::game {
@@ -50,6 +52,11 @@ struct EntityAnimationEntry {
     render::AnimationParameters parameters;
     render::AnimationContactReport contacts;
     render::SurfaceLocomotionReport locomotion;
+    // Clip notifies of the entity's graph since the view script last read them (view.animation_notifies):
+    // {node, name}, oldest first; the view keeps at most kNotifyKeep so an unread entity does not grow.
+    struct Notify { std::string node, name; };
+    std::vector<Notify> notifies;
+    static constexpr size_t kNotifyKeep = 64;
     float goneFor = -1;
 };
 
@@ -57,18 +64,18 @@ struct EntityFxStore {
     EntityHierarchy hierarchy;
     render::AnimationTraits animationTraits;
     std::map<std::string,std::shared_ptr<const AnimationDefinition>> animationDefinitions;
-    std::unordered_map<uint64_t, EntityAnimationEntry> animations;
-    std::unordered_map<uint64_t, EntityFxEntry> entries;   // packed entity id -> entry
+    view::SceneRows<EntityAnimationEntry> animations;
+    view::SceneRows<EntityFxEntry> entries;
     // The values to draw for an entity (with the shadow scale resolved); false = none (draw unchanged).
     bool lookup(uint64_t entity, EntityFxValues& out) const {
-        auto it = entries.find(entity);
-        if (it == entries.end()) return false;
-        out = it->second.current();
-        if (!it->second.shadowScaleOwn)
+        const auto* entry = entries.get(entity);
+        if (!entry) return false;
+        out = entry->current();
+        if (!entry->shadowScaleOwn)
             for (int a = 0; a < 3; ++a) out.v[EntityFxValues::kShadowScale + a] = out.v[EntityFxValues::kScale + a];
         return true;
     }
-    void advance(float dt) { for (auto& [k, e] : entries) e.age += dt; }
+    void advance(float dt) { entries.each([dt](EntityFxEntry& e) { e.age += dt; }); }
 };
 
 } // namespace aiverse::game

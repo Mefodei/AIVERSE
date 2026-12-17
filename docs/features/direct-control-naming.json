@@ -68,7 +68,6 @@
     "engine/game/Encounters.cpp",
     "engine/game/GameCore.cpp",
     "engine/game/GameCore.h",
-    "engine/game/GameHost.h",
     "engine/game/Native.cpp",
     "engine/game/Progression.cpp",
     "engine/game/Progression.h",
@@ -195,7 +194,7 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "Linux only; Mac quick gate not run.",
+      "note": "Historical Linux run and current focused Mac checks. Full merged-tree platform gate pending.",
       "evidence": [
         "docs/agent-handoffs/direct-control-naming-initial.md"
       ]
@@ -218,9 +217,10 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "aiverse_tests direct_control (28 tests, 256 checks), hero, raid and aiverse_battle_tests pass on Linux; Mac not run.",
+      "status": "pass",
+      "note": "Mac direct_control (272 checks), hero (86), raid (65) and aiverse_battle_tests passed. The original Linux run is recorded separately.",
       "evidence": [
+        "docs/evidence/layers-direct-control-rc5.json",
         "docs/agent-handoffs/direct-control-naming-initial.md"
       ]
     },
@@ -252,5 +252,5 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": ["docs/evidence/layers-direct-control-rc5.json"]
 }

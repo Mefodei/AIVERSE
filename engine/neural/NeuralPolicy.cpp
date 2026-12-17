@@ -119,8 +119,8 @@ void NeuralPolicyRuntime::step(World& world, uint32_t tick) {
 
 void NeuralPolicyRuntime::record(World& world, uint32_t tick) {
     if (!config_.recorder) return;
-    std::vector<std::pair<Entity, NeuralPolicy*>> rows;
-    world.each<NeuralPolicy>([&](Entity e, NeuralPolicy& p) {
+    std::vector<std::pair<Entity, const NeuralPolicy*>> rows;
+    world.eachExistingConst<NeuralPolicy>([&](Entity e, const NeuralPolicy& p) {
         if (p.record && p.mode != PolicyMode::Off && p.due(tick) && !p.observation.empty() && !p.action.empty())
             rows.push_back({e, &p});
     });
@@ -139,9 +139,9 @@ void NeuralPolicyRuntime::record(World& world, uint32_t tick) {
 std::shared_ptr<NeuralPolicyRuntime> installNeuralPolicy(Simulation& sim, NeuralPolicyConfig config) {
     auto runtime = std::make_shared<NeuralPolicyRuntime>(std::move(config));
     sim.registerPersistentComponent<NeuralPolicy>("neural.policy", 1);
-    sim.addSystem("neural.policy", [runtime](Simulation& s) { runtime->step(s.world(), s.tick()); });
+    sim.addSystem(SystemAccess::named("neural.policy").write<NeuralPolicy>().hasOrderedEffects(), [runtime](Simulation& s) { runtime->step(s.world(), s.tick()); });
     if (runtime->config().recorder)
-        sim.addSystem("neural.record", [runtime](Simulation& s) { runtime->record(s.world(), s.tick()); });
+        sim.addSystem(SystemAccess::named("neural.record").read<NeuralPolicy>().hasOrderedEffects(), [runtime](Simulation& s) { runtime->record(s.world(), s.tick()); });
     return runtime;
 }
 

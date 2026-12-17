@@ -5,15 +5,63 @@
 #include <stdexcept>
 using namespace aiverse;
 void require(bool b,const char* why){if(!b)throw std::runtime_error(why);}
+void verifyComponents(const physics::World& scene){
+    const auto& ecs=scene.ecs();
+    const auto* solver=ecs.resourceConst<physics::Box3DBackend>();
+    require(solver&&b3StoreWorldId(solver->world)==b3StoreWorldId(scene.nativeId()),"backend binding");
+    require(solver->tick==scene.tick()&&solver->tickRate==scene.tickRate(),"backend clock");
+    for(size_t i=0;i<scene.objects().size();++i){
+        const Entity e=scene.bodyEntity(i);
+        const auto* body=ecs.tryGetConst<physics::RigidBody>(e);
+        const auto* collider=ecs.tryGetConst<physics::Collider>(e);
+        require(body==&scene.objects()[i]&&scene.find(body->id)==body,"manifest must borrow body components");
+        require(collider&&b3Shape_IsValid(collider->shape),"invalid collider");
+        require(B3_ID_EQUALS(b3Shape_GetBody(collider->shape),body->body),"collider on wrong body");
+    }
+    for(size_t i=0;i<scene.joints().size();++i){
+        const Entity e=scene.jointEntity(i);
+        const auto* link=ecs.tryGetConst<physics::Joint>(e);
+        const auto& info=scene.joints()[i];
+        require(ecs.tryGetConst<physics::JointInfo>(e)==&info,"joint frames outside ECS");
+        require(link&&link->a==scene.bodyEntity(info.a)&&link->b==scene.bodyEntity(info.b),"joint endpoints");
+        require(ecs.alive(link->a)&&ecs.alive(link->b)&&!ecs.has<physics::RigidBody>(e),"joint identity");
+    }
+    require(!scene.bodyEntity(scene.objects().size()).valid()&&!scene.jointEntity(scene.joints().size()).valid(),
+            "out-of-range manifest lookup");
+}
 int main(int argc,char** argv){try{
+    {
+        World ecs;
+        require(!ecs.readPool<int>()&&ecs.poolCount()==0,"read created a pool");
+        const auto e=ecs.create();ecs.add<int>(e,42);
+        require(ecs.readPool<int>()->contiguousData()->at(0)==42,"flat read");
+        ecs.enableCowSnapshots();
+        require(!ecs.readPool<int>()->contiguousData(),"paged snapshot exposed a flat vector");
+        World copy=ecs;
+        copy.get<int>(e)=13;
+        require(*ecs.tryGetConst<int>(e)==42&&*copy.tryGetConst<int>(e)==13,"snapshot isolation");
+    }
+    {
+        physics::World empty(Json::parse(R"({"bodies":[]})"));
+        verifyComponents(empty);
+        require(empty.objects().empty()&&empty.joints().empty()&&empty.jointValue(0)==0,"empty manifest");
+    }
     require(argc==2,"scene path required");auto scene=Json::parseFile(argv[1]);
     physics::World w(scene), parallel(scene,4);
+    verifyComponents(w);
+    const auto first=w.bodyEntity(0),constraint=w.jointEntity(0);
+    require(first.valid()&&constraint.valid(),"missing test scene entities");
+    const auto oldShape=w.ecs().tryGetConst<physics::Collider>(first)->shape;
     for(int i=0;i<180;++i){w.step();parallel.step();require(w.trajectoryHash()==parallel.trajectoryHash(),"worker trajectories differ");}
     auto saved=w.save();auto atSave=w.trajectoryHash();
     for(int i=0;i<120;++i)w.step();auto expected=w.trajectoryHash();
     std::string error;auto restored=w.restore(saved,&error);require(restored,error.c_str());require(w.trajectoryHash()==atSave,"snapshot state differs");
+    verifyComponents(w);
+    require(first==w.bodyEntity(0)&&constraint==w.jointEntity(0),"entity changed across restore");
+    require(!B3_ID_EQUALS(oldShape,w.ecs().tryGetConst<physics::Collider>(first)->shape),"stale shape after restore");
     for(int i=0;i<120;++i)w.step();require(w.trajectoryHash()==expected,"snapshot continuation differs");
     auto bad=saved;bad.back()^=1;require(!w.restore(bad),"corruption accepted");require(w.trajectoryHash()==expected,"failed restore mutated world");
+    verifyComponents(w);
     require(!w.restore(saved.substr(0,40)),"truncation accepted");
     require(!w.impulse("ground",{1,0,0})&&!w.impulse("missing",{0,0,0}),"invalid impulse accepted");
     require(!w.impulse("ball",{std::numeric_limits<float>::quiet_NaN(),0,0}),"NaN impulse accepted");
@@ -56,6 +104,7 @@ int main(int argc,char** argv){try{
         auto saved=j.save();const float before=j.jointValue(0);
         for(int i=0;i<30;++i)j.step();
         std::string err;require(j.restore(saved,&err),err.c_str());require(std::abs(j.jointValue(0)-before)<1e-6f,"joint value after restore");
+        verifyComponents(j);
         const auto spin=b3Body_GetAngularVelocity(j.find("wheel")->body);require(std::abs(spin.z-3)<0.1f,"hinge motor speed");
         (void)wheel;
         for(auto text:{R"({"bodies":[{"id":"a"},{"id":"b"}],"joints":[{"kind":"hinge","a":"a","b":"b","axis":[0,0,0]}]})",

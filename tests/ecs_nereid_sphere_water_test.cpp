@@ -9,11 +9,11 @@ using namespace aiverse;
 namespace nw = aiverse::lib::nereid;
 static void check(bool v, const char* why) { if (!v) throw std::runtime_error(why); }
 
-class Host final : public GameModule {
+class Host final {
 public:
     Entity boat = kNullEntity;
-    std::string name() const override { return "nereid-sphere-host"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "nereid-sphere-host"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         auto& w = sim.world();
         const Entity sea = w.create();
         nw::WaterSphereComponent s;
@@ -34,10 +34,10 @@ public:
         nw::NativeWaterPipelineConfig cfg; cfg.enableBuoyancy = true; cfg.enableInteractions = true; cfg.enableSphereWater = true;
         nw::registerNativeWaterPipeline(sim, "nereid", cfg);
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& a) override { return a.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& a) { return a.ok(); }
 };
 
 int main() {

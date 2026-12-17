@@ -154,7 +154,7 @@ void Renderer3D::renderObjectMotionVectors(PostProcess& post) {
     // Stable (entity,node) pairs are the identity: repeated primitives and
     // instancing batches cannot accidentally advance history multiple times.
     using Key = std::pair<uint64_t, int>;
-    std::map<Key, MotionRigidPose> current;
+    decltype(history.previous) current;
     auto eligible = [](const ModelItem& it) {
         return it.motionPersistentId != 0 && it.motionNodeIndex >= 0 &&
             it.rigid && it.inView && it.tint.w >= 0.99f &&
@@ -171,11 +171,11 @@ void Renderer3D::renderObjectMotionVectors(PostProcess& post) {
     };
     for (const auto& it : modelItems_)
         if (eligible(it))
-            current.try_emplace(Key{it.motionPersistentId,it.motionNodeIndex},
+            current.insert(Key{it.motionPersistentId,it.motionNodeIndex},
                                 MotionRigidPose{it.model,it.world});
 
     using DeformKey = std::tuple<uint64_t,int,size_t>;
-    std::map<DeformKey, MotionDeformPose> currentDeformed;
+    decltype(history.previousDeformed) currentDeformed;
     auto deformEligible = [&](const ModelItem& it) {
         if (!it.motionPersistentId || it.motionNodeIndex < 0 ||
             !it.inView || !it.model || !it.prim || !it.mat ||
@@ -215,8 +215,8 @@ void Renderer3D::renderObjectMotionVectors(PostProcess& post) {
             size_t(it.morph) + pose.weights.size() <= morphData_.size())
             std::memcpy(pose.weights.data(),morphData_.data()+it.morph,
                         pose.weights.size()*sizeof(float));
-        currentDeformed[{it.motionPersistentId,it.motionNodeIndex,
-                         it.geometryPrimitive}] = std::move(pose);
+        currentDeformed.replace({it.motionPersistentId,it.motionNodeIndex,
+                                 it.geometryPrimitive}, std::move(pose));
     }
 
     // Velocity requires a previously admitted camera and transform epoch;
@@ -435,9 +435,9 @@ void Renderer3D::renderObjectMotionVectors(PostProcess& post) {
         const auto lastModel = [&](const ModelItem& it) {
             const Key key{it.motionPersistentId,it.motionNodeIndex};
             const auto previous = history.previous.find(key);
-            return previous == history.previous.end() ||
-                   previous->second.sourceModel != it.model
-                ? it.world : previous->second.world;
+            return !previous ||
+                   previous->sourceModel != it.model
+                ? it.world : previous->world;
         };
         for (const auto& [key, items] : batches) {
             for (size_t first = 0; first < items.size();) {
@@ -496,10 +496,10 @@ void Renderer3D::renderObjectMotionVectors(PostProcess& post) {
                     continue;
                 const Key key{it.motionPersistentId,it.motionNodeIndex};
                 const auto previous = history.previous.find(key);
-                if (previous == history.previous.end() ||
-                    previous->second.sourceModel != it.model) continue;
+                if (!previous ||
+                    previous->sourceModel != it.model) continue;
                 const mat4 currentMvp = viewProj_ * it.world;
-                const mat4 previousMvp = previousCamera * previous->second.world;
+                const mat4 previousMvp = previousCamera * previous->world;
                 MaskU u{};
                 std::memcpy(u.current,currentMvp.m,sizeof u.current);
                 std::memcpy(u.previous,previousMvp.m,sizeof u.previous);
@@ -547,14 +547,14 @@ void Renderer3D::renderObjectMotionVectors(PostProcess& post) {
                                     it.geometryPrimitive};
                 const auto prior = history.previousDeformed.find(key);
                 const auto now = currentDeformed.find(key);
-                if (prior == history.previousDeformed.end() ||
-                    now == currentDeformed.end() ||
-                    prior->second.hasSkin != now->second.hasSkin ||
-                    prior->second.baked != now->second.baked ||
-                    prior->second.sourceModel != now->second.sourceModel ||
+                if (!prior ||
+                    !now ||
+                    prior->hasSkin != now->hasSkin ||
+                    prior->baked != now->baked ||
+                    prior->sourceModel != now->sourceModel ||
                     it.baked) { ++objectMotionStats_.rejected; continue; }
-                const auto& cur = now->second;
-                const auto& prev = prior->second;
+                const auto& cur = *now;
+                const auto& prev = *prior;
                 const mat4 currentMvp = viewProj_ * cur.world;
                 const mat4 previousMvp = previousCamera * prev.world;
                 MotionU u{};
@@ -615,12 +615,12 @@ void Renderer3D::renderObjectMotionVectors(PostProcess& post) {
                                      it.geometryPrimitive};
                 const auto before = history.previousDeformed.find(key);
                 const auto now = currentDeformed.find(key);
-                if (before == history.previousDeformed.end() ||
-                    now == currentDeformed.end() ||
-                    before->second.sourceModel != now->second.sourceModel ||
-                    !before->second.baked) continue;
-                const mat4 currentMvp = viewProj_ * now->second.world;
-                const mat4 previousMvp = previousCamera * before->second.world;
+                if (!before ||
+                    !now ||
+                    before->sourceModel != now->sourceModel ||
+                    !before->baked) continue;
+                const mat4 currentMvp = viewProj_ * now->world;
+                const mat4 previousMvp = previousCamera * before->world;
                 BakedMotionU u{};
                 std::memcpy(u.current,currentMvp.m,sizeof u.current);
                 std::memcpy(u.previous,previousMvp.m,sizeof u.previous);
@@ -632,16 +632,16 @@ void Renderer3D::renderObjectMotionVectors(PostProcess& post) {
                 for (size_t i=0;i<it.prim->jointPalette.size() && i<80;++i)
                     palette[i] = float(it.prim->jointPalette[i]);
                 BakedAnimU anim{};
-                const auto& a = now->second.animation, b = before->second.animation;
+                const auto& a = now->animation, b = before->animation;
                 anim.current[0]=a.x; anim.current[1]=a.y;
                 anim.current[2]=a.z; anim.current[3]=a.w;
                 anim.previous[0]=b.x; anim.previous[1]=b.y;
                 anim.previous[2]=b.z; anim.previous[3]=b.w;
                 BakedMorphU morph{};
                 if (hasMorph) {
-                    std::memcpy(morph.current,now->second.weights.data(),
+                    std::memcpy(morph.current,now->weights.data(),
                                 sizeof morph.current);
-                    std::memcpy(morph.previous,before->second.weights.data(),
+                    std::memcpy(morph.previous,before->weights.data(),
                                 sizeof morph.previous);
                     morph.info[0] = float(it.prim->morphTexel);
                     morph.info[1] = float(it.prim->firstVertex);

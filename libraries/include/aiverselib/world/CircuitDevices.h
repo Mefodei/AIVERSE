@@ -116,12 +116,16 @@ inline void registerDevicePersistence(Simulation& sim){
     sim.registerPersistentComponent<Device>("circuit.device",1);
 }
 inline void installSwitches(Simulation& sim){
-    sim.addSystem("circuit.switch_inputs",[](Simulation& s){
+    sim.addSystem(SystemAccess::named("circuit.switch_inputs")
+        .read<Switch>()
+        .write<Node>().stage("circuit.input"), [](Simulation& s){
         (void)synchronizeSwitches(s.world());
     });
 }
 inline void installDevices(Simulation& sim){
-    sim.addSystem("circuit.device_outputs",[](Simulation& s){
+    sim.addSystem(SystemAccess::named("circuit.device_outputs")
+        .read<Node>()
+        .write<Device>().stage("circuit.output"), [](Simulation& s){
         (void)updateDevices(s.world(),s.tick());
     });
 }

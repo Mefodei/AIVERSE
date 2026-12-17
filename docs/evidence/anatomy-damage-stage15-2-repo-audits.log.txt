@@ -1,0 +1,29 @@
+=== libraries-catalog ===
+Validated 166 catalog entries
+=== skills-catalog ===
+Validated 342 skills, 26 intents and isolated library mappings
+=== skills-catalog-test ===
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+Skill intent glossary passed
+Skill plan threshold passed
+Skill short list passed
+Skill intent corpus v2 passed
+=== skills-strict-audit ===
+0 error(s), 0 warning(s)
+=== readme-check ===
+9 README files checked, 0 problem(s)
+=== layers-check ===
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+=== engine-genre-free ===
+genre-free engine: 1 files with debt, ident 0, game 0, word 5
+=== numeric-mode ===
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 293 files / 1476 Q16 bridge uses (q16/fromQ16/kQ16One))
+=== compute-twin-catalog ===
+compute_twin_catalog: OK, 212 algorithms (57 bit-exact, 58 tolerance/conservative, 97 exempt), 39 support headers
+=== site-check ===
+298 entries, 0 errors
+=== ecs-only-schism-files ===
+schism_ecs_hits=0

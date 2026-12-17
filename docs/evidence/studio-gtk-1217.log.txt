@@ -1,0 +1,181 @@
+Verified Linux source apps/studio-native/linux/Main.cpp
+Verified Linux source tools/mcp/main.cpp
+Verified Linux source tests/studio_plugins/project_compatibility.py
+c++ (GCC) 13.5.0
+2.50.6
+aarch64
+project migrate: 0 failures
+{"engine": "4.2.0", "apiVersion": "5.0", "projectFormat": 5}
+PASS Linux Studio plugin loader, dependency ordering and minimum API
+PASS fps_survival copy, 108 files, 3 reviewed changes, byte-stable second run
+PASS perk_arena copy, 7 files, 3 reviewed changes, byte-stable second run
+PASS road_race copy, 11 files, 3 reviewed changes, byte-stable second run
+PASS topdown_arena copy, 5 files, 3 reviewed changes, byte-stable second run
+PASS boss_arena copy, 6 files, 3 reviewed changes, byte-stable second run
+Linux standalone MCP harbor
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Linux standalone MCP fps_survival
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS catalog copy, 108 files, two rule edits and one new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Linux standalone MCP perk_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS perk_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Linux standalone MCP road_race
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Linux standalone MCP topdown_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Linux standalone MCP boss_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS boss_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+PASS packaged Studio Plugin Manager: offline catalog and signing enabled
+Linux packaged MCP harbor
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Linux packaged MCP topdown_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Linux packaged MCP fps_survival
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS catalog copy, 108 files, two rule edits and one new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Linux packaged MCP perk_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS perk_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Linux packaged MCP road_race
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Linux packaged MCP boss_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS boss_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+PASS packaged Studio Plugin Manager: offline catalog and signing enabled
+Linux linked MCP and Studio topdown_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop
+Linux linked MCP and Studio fps_survival
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS catalog copy, 108 files, two rule edits and one new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Linux linked MCP and Studio perk_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS perk_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Linux linked MCP and Studio road_race
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Linux linked MCP and Studio boss_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS boss_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Linux linked MCP and Studio harbor
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Linux linked MCP and Studio topdown_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS SpectraFX GPU capture Vulkan GPU 173 256 4003
+legacy_window_cpp_files: 51
+legacy_imgui_source_files: 77
+legacy_imgui_calls: 5148
+new_react_component_count: 43
+new_native_imgui_violations: none
+Counts are static source metrics, not an indication of rendering or feature parity.
+ℹ tests 94
+ℹ suites 0
+ℹ pass 94
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13115.878916
+Ran 77 tests in 2.547s
+OK
+RTMPose-m Halpe26 ONNX sha256 26f3a19e61304a600dfb82d1001d41d24343b89fc70a33ffc84657e0b0bf2ecf
+Verified footage report 4855 {'people': 18, 'pictures': 18} {'left': 0, 'right': 0} {'rejected': 1, 'filled': 2, 'missing': 0, 'jitterBefore': 3.598193, 'jitterAfter': 1.539504}
+Verified footage report 32743 {'people': 18, 'pictures': 18} {'left': 8, 'right': 8} {'rejected': 2, 'filled': 2, 'missing': 0, 'jitterBefore': 2.303915, 'jitterAfter': 0.651488}
+PASS Motion Director sequence and clip readback
+PASS saved Studio take review_cut solved keys 42 sequence revision 3
+PASS saved Studio take review_wide solved keys 42 sequence revision 4
+mocap file: rotated trim 3 samples, exact pictures, invalid ranges rejected, REEL demo [0.1, 0.25, 0.4, 0.55, 0.7]
+mocap ops: 90 frames; clean jitter 0.0158 -> 0.0048, filled 26; feet slide 0.4367 -> 0.0033 m/s, 6 contacts; lift depth 3.61 m; solve scale 0.999, missing ['Chest', 'LeftToes', 'RightToes']
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 300.942
+300 entries, 0 errors

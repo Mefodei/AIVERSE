@@ -1,4 +1,4 @@
-.plugin-window__frame { display: block; width: 100%; height: 100%; min-height: 240px; border: 0; background: var(--au-canvas); }
+.plugin-window__frame:not([hidden]) { display: block; width: 100%; height: 100%; min-height: 240px; border: 0; background: var(--au-canvas); }
 .plugin-window__loading { padding: 16px; color: var(--au-text-muted); }
 .plugin-window__extension { height: 100%; min-height: 0; display: grid; }
 .plugin-window__runtime { height: 100%; min-height: 0; overflow: auto; }
@@ -6,5 +6,5 @@
 
 /* P4: a sandboxed plugin's frame inside a built-in slot. Height comes from the plugin (bounded); width follows the slot. */
 .plugin-slot__sandbox { display: block; width: 100%; min-width: 0; flex: 0 0 auto; }
-.plugin-slot__sandbox > .plugin-window__frame { display: block; width: 100%; height: 100%; min-height: 0; border: 0; background: transparent; }
+.plugin-slot__sandbox > .plugin-window__frame:not([hidden]) { display: block; width: 100%; height: 100%; min-height: 0; border: 0; background: transparent; }
 .studio-statusbar .plugin-slot__sandbox { width: 160px; }

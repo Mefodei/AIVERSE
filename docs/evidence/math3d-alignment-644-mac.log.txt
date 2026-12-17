@@ -1,0 +1,10 @@
+math3d_alignment: failures=0
+PASS clang++ arm64 -O0
+math3d_alignment: failures=0
+PASS clang++ arm64 -O2
+math3d_alignment: failures=0
+PASS clang++ x86_64 -O0
+math3d_alignment: failures=0
+PASS clang++ x86_64 -O2
+313 entries, 0 errors
+Feature gate: 1 manifest(s), 0 error(s)

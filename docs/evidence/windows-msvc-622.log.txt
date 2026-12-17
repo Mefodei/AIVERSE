@@ -1,0 +1,17 @@
+Mesa SHA-256 and scoped copy verified on Mac using stand-in executables. No driver execution.
+  ffprobe: h264,45 | aac,73
+  captures/clips/replay.mp4: replay of the last 1.033 s, 31 pictures
+  captures/clips/match.mp4: 45 pictures 480x270, 821593 bytes
+REEL clip ops: PASS
+speech MCP: ok
+online_mcp: ok (project block, https rule, lockstep refusal, parties and voice, config written and accepted by server.py)
+Job 153417098042 at cd56e425300a2f8e7d2d814863e3a08dad747725 matches current workflow, scripts and fixtures
+Build passed
+Prepare Mesa for the Windows clip test passed
+Tests (all CTest cases) passed
+Bot matches passed
+speech_mcp 0.54 s
+online_backend 5.41 s
+online_mcp 0.69 s
+video_clip_ops 193.78 s
+CTest: 963 passed, 17 skipped, 0 failed. Packaging is outside this check.

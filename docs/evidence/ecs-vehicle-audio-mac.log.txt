@@ -1,0 +1,14 @@
+Vehicle system deterministic
+Vehicle input, contact order, race, access audit and deep/COW restore passed
+Vehicle system float
+Vehicle input, contact order, race, access audit and deep/COW restore passed
+PASS race respawn pre-tick grid/last/next checkpoint candidates
+Audio collector access, rewind and emitter lifetime passed offline
+speech 3D: near 0.0715, far 0.0122
+speech audio tests: 67 passed, 0 failed
+PASS ecs_only_engine: 263 known debt hit(s) in 126 files, none new
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+Validated 342 skills, 27 intents and isolated library mappings
+Feature gate: 1 manifest(s), 0 error(s)

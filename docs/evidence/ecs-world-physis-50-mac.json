@@ -1,0 +1,11 @@
+{
+  "sha": "a35b8354d8b80dbe827da2fc9265706bfd2bbfd0",
+  "argv": [
+    "bash",
+    "-ec",
+    "test -s \"$B/sim.o\" && test -s \"$B/PhysisAutoInstall.o\" || exit 1\nexport TMPDIR=\"$B\"\nexport CXXFLAGS_W=\"-std=c++20 -mmacosx-version-min=15.6 -O0 -g0 -DNDEBUG -fno-fast-math -fno-modules -I. -Ilibraries/include -DAIVERSE_SIM_PHYSIS=1\"\nwcc() { clang++ $CXXFLAGS_W \"$@\" >\"$B/cc.log\" 2>&1 || { grep -E 'error:|ld:|^Undefined|  \"[[:alnum:]]|  \"_|^fatal|^clang' \"$B/cc.log\"|sed -E 's#(/[^ ]+)#...#g' |head -13|cut -c1-170;return 1; }; }\nwsize() { du -sk \"$B\"|awk '{print $1\" KiB\"; if($1>=79000)exit 1}'; }\nwtest() { local t=\"$1\"; shift; echo \"build $t\"; wcc \"tests/$t.cpp\" \"$B/sim.o\" \"$B/PhysisAutoInstall.o\" \"$B/Json.o\" \"$B/Fixed.o\" \"$B/FixedMath.o\" \"$@\" -Wl,-dead_strip -o \"$B/check\" || return 1; wsize; \"$B/check\" > \"$B/$t.log\" 2>&1 || { echo \"test exit=$?\"; tail -7 \"$B/$t.log\"|sed -E 's#(/[^ ]+)#...#g' |cut -c1-150;return 1; };tail -2 \"$B/$t.log\"|sed -E 's#(/[^ ]+)#...#g' |cut -c1-140; }\npython3 tools/ecs/check_ecs.py\nwtest ecs_world_access_test\nwtest physis_tornado_test\nwtest physis_parallel_test\nwtest physis_project_config_test\nwtest physis_firestorm_test\nwtest physis_planet_snowpack_test \"$B/Surface.o\" \"$B/CubeSphere.o\"\nwtest terraweave_caverns_planet_authority_test \"$B/Surface.o\" \"$B/CubeSphere.o\" \"$B/TriangleCollision.o\"\nwtest ecs_nereid_native_pipeline_test\nwtest ecs_nereid_sphere_water_test\nwtest physis_snow_contacts_test \"$B/Surface.o\" \"$B/CubeSphere.o\"\nwtest ecs_system_access_test\nwcc -fsyntax-only -Ithird_party/box3d/include -x c++ engine/world/TerraWeaveCavernsRuntimeFrame.h\nfor src in GameCore GameCoreAccess Planets; do wcc -fsyntax-only engine/game/$src.cpp; done\necho \"Standalone syntax OK for CavernsRuntimeFrame, GameCore, GameCoreAccess and Planets\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-world-physis-50-mac.log.txt",
+  "sha256": "d8f26fc4c872d173b08d04c5010f45ebcd080a13bfbeafe746a5bfe5d38f0c9b"
+}

@@ -1,0 +1,11 @@
+{
+  "sha": "1114e3df7b8555423a02dc609151bc59d254cc44",
+  "argv": [
+    "bash",
+    "-ec",
+    "echo \"Galaxy A05s Vulkan arm64 Release\"; for run in 1 2 3; do \"$ADB\" shell -n \"$PROBE\" --require-device; done"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/vulkan-643-android.log.txt",
+  "sha256": "1418758821b39a686bf0b31a2bb91ac65a09793d9251377248f4bcb430a30bb9"
+}

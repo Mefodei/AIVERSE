@@ -1,0 +1,75 @@
+Windows MSVC 153364482479 failure
+built aiverse_pch
+built aiversebuild
+built aiverse_pack
+built aiverse_spatium_interest_tests
+built aiverse_nav_circles_tests
+built aiverse_library_process_optimizer_tests
+built aiverse_library_process_simulation_tests
+built aiverse_library_process_validation_tests
+Other tests failed: online_backend online_mcp speech_mcp video_clip_ops
+physical_units passed 0.01 s
+coordinate_frames passed 0.02 s
+time_series passed 0.02 s
+aiverse_tests passed 124.31 s
+aiverse_remote_tests passed 12.34 s
+spatium_interest passed 0.11 s
+library_process_optimizer passed 0.01 s
+library_process_simulation passed 0.01 s
+library_process_validation passed 0.01 s
+nav_circles passed 0.44 s
+nav_composite passed 0.54 s
+nav_corridor passed 0.03 s
+nav_generation passed 0.30 s
+nav_links passed 1.07 s
+nav_path_migration passed 0.22 s
+nav_search passed 0.79 s
+ecs_cow_parallel_test passed 0.05 s
+ecs_experiments_test passed 0.04 s
+ecs_guarded_failure_test passed 0.01 s
+ecs_guarded_parallel_test passed 0.89 s
+ecs_guarded_world_test passed 0.01 s
+ecs_simulation_bridge_test passed 0.02 s
+ecs_wave_executor_test passed 0.02 s
+ecs_wave_replay_test passed 0.01 s
+speech_neural passed 0.09 s
+strata_debug_view passed 0.01 s
+spatium_trees_lists passed 0.21 s
+aiverse_ui_viewport_tests passed 1.24 s
+livepatch_object passed 0.02 s
+modeling_asset_pack passed 0.68 s
+genre_free_engine passed 16.36 s
+library_building_features passed 0.13 s
+Linux x64 gcc 153364482489 success
+physical_units passed 0.00 s
+coordinate_frames passed 0.01 s
+time_series passed 0.02 s
+aiverse_tests passed 147.40 s
+aiverse_remote_tests passed 8.87 s
+spatium_interest passed 0.08 s
+library_process_optimizer passed 0.00 s
+library_process_simulation passed 0.00 s
+library_process_validation passed 0.00 s
+nav_circles passed 0.24 s
+nav_composite passed 0.53 s
+nav_corridor passed 0.02 s
+nav_generation passed 0.32 s
+nav_links passed 1.57 s
+nav_path_migration passed 0.20 s
+nav_search passed 0.87 s
+ecs_cow_parallel_test passed 0.02 s
+ecs_experiments_test passed 0.03 s
+ecs_guarded_failure_test passed 0.01 s
+ecs_guarded_parallel_test passed 0.85 s
+ecs_guarded_world_test passed 0.00 s
+ecs_simulation_bridge_test passed 0.07 s
+ecs_wave_executor_test passed 0.00 s
+ecs_wave_replay_test passed 0.01 s
+speech_neural passed 0.12 s
+strata_debug_view passed 0.00 s
+spatium_trees_lists passed 0.20 s
+aiverse_ui_viewport_tests passed 0.53 s
+livepatch_object passed 0.01 s
+modeling_asset_pack passed 1.27 s
+genre_free_engine passed 20.23 s
+library_building_features passed 0.06 s

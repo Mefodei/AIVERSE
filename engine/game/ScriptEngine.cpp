@@ -1,5 +1,6 @@
 // The simulation script engine: loading, handlers (on / every / on_area / after), per-tick dispatch,
 // calls from data (trigger conditions/actions, ability effects) and the persistent `state` table.
+#include "engine/game/MapZone.h"
 #include "ScriptInternal.h"
 #include <algorithm>
 #include <iterator>
@@ -177,8 +178,10 @@ struct ScriptEngine::Impl {
         if (st.serial != lastEpoch) resetFromWorld(sim);
         if (budgetTick != sim.tick()) {
             budgetTick = sim.tick(); vm.used = 0; vm.exceeded = false; cmdUsed.clear();
-            st.serial = lastEpoch = ++epochCounter;
         }
+        // A snapshot can split two callbacks in the same tick. The second callback
+        // must not share the snapshot's stamp, even though its budget is shared.
+        if (!stateDirty) st.serial = lastEpoch = ++epochCounter;
         stateDirty = true;
     }
     // game.data(h): the entity's table, created on first use; marked for the next flush
@@ -386,11 +389,11 @@ struct ScriptEngine::Impl {
         World& w = sim.world();
         ScriptStore& st = store(sim);
         auto& inside = scriptPart<ScriptAreaMembership>(w, st).inside;
-        const TriggerSet& ts = m.triggers();
         for (size_t hi = 0; hi < handlers.size(); ++hi) {
             const Handler& h = handlers[hi];
             if ((h.ev != EvEnterArea && h.ev != EvLeaveArea) || st.disabled[hi]) continue;
-            const TrigArea& ar = ts.areas[size_t(h.area)];
+            const auto& zone = mapZone(w, size_t(h.area));
+            const TrigArea& ar = zone.bounds;
             std::vector<uint64_t> now;
             w.each<Unit, Transform>([&](Entity e, Unit& u, Transform& t) { if (u.hp > Real{} && ar.contains(t.pos)) now.push_back(e.packed()); });
             std::sort(now.begin(), now.end());
@@ -407,7 +410,7 @@ struct ScriptEngine::Impl {
                 setStr(vm.L, "event", kEvNames[h.ev]);
                 setEnt(vm.L, "unit", e);
                 setInt(vm.L, "owner", w.get<Owner>(e).player);
-                setStr(vm.L, "area", ts.areaNames[size_t(h.area)]);
+                setStr(vm.L, "area", zone.name);
                 setFx(vm.L, "x", w.get<Transform>(e).pos.x);
                 setFx(vm.L, "z", w.get<Transform>(e).pos.z);
                 callHandler(sim, hi, 1);
@@ -853,7 +856,6 @@ void ScriptEngine::tick(Simulation& sim) {
         if (p.args) { pushJson(L, *p.args); lua_setfield(L, -2, "args"); }
         im.callGlobal(sim, p.fn, 0);
     }
-    im.flushData(sim);
 }
 
 void ScriptEngine::callStd(Simulation& sim, StdFn fn, std::initializer_list<int64_t> args) {
@@ -1005,12 +1007,12 @@ int ScriptEngine::findCommand(const std::string& id) const {
 }
 
 Real scriptCommandCooldown(const World& world, uint32_t tick, uint32_t rate, uint8_t player, int index) {
-    const auto* st = world.resourceConst<ScriptStore>();
-    const size_t count = scriptCommands(world).size();
-    if (!st || !rate || index < 0 || size_t(index) >= count) return Real{};
-    const size_t k = size_t(player) * count + size_t(index);
-    if (k >= st->cmdReady.size() || st->cmdReady[k] <= tick) return Real{};
-    return Real::fromRatio(int64_t(st->cmdReady[k] - tick), int64_t(rate));
+    const auto* roster = world.resourceConst<PlayerRoster>();
+    if (!roster || !player || player > roster->bySlot.size() || !rate || index < 0 ||
+        size_t(index) >= scriptCommands(world).size()) return Real{};
+    const auto* row = world.tryGetConst<ScriptCooldowns>(roster->bySlot[player - 1]);
+    if (!row || size_t(index) >= row->ready.size() || row->ready[index] <= tick) return Real{};
+    return Real::fromRatio(int64_t(row->ready[index] - tick), int64_t(rate));
 }
 
 Real ScriptEngine::commandCooldown(Simulation& sim, uint8_t player, int index) const {
@@ -1026,15 +1028,14 @@ void ScriptEngine::runCommand(Simulation& sim, const Command& in) {
     const ScriptCommandDef& d = commands()[size_t(in.param)];
     Command c = in;
     if (!validateScriptCommand(im.m, sim, d, c)) return;
-    ScriptStore& st = sim.world().resource<ScriptStore>() ? *sim.world().resource<ScriptStore>() : sim.world().setResource<ScriptStore>();
-    const size_t slot = size_t(c.player) * commands().size() + size_t(c.param);
-    if (slot < st.cmdReady.size() && st.cmdReady[slot] > sim.tick()) return;
+    const auto* row = sim.world().tryGetConst<ScriptCooldowns>(sim.playerEntity(c.player));
+    if (row && size_t(c.param) < row->ready.size() && row->ready[c.param] > sim.tick()) return;
     if (c.player >= sideEconomySlots(sim.world())) return;
     auto& stock = sideEconomy(sim.world(), c.player).stock;
     for (auto& [r, a] : d.cost) if (r >= stock.size() || stock[r] < a) return;
     if (!d.native.empty()) {   // handled by a project C++ module (rules nativeModules, NativeModule::scriptCommand)
         if (!im.m.native().scriptCommand(im.m, sim, d.native, d, c)) return;
-        payScriptCommand(sim, st, d, c, slot);
+        payScriptCommand(sim, d, c);
         return;
     }
     im.enter(sim);
@@ -1068,23 +1069,39 @@ void ScriptEngine::runCommand(Simulation& sim, const Command& in) {
     const bool accepted = !(lua_isboolean(L, -1) && !lua_toboolean(L, -1));
     lua_pop(L, 1);
     if (!accepted) return;
-    payScriptCommand(sim, st, d, c, slot);
+    payScriptCommand(sim, d, c);
 }
 
 // An accepted script command (Lua or native handler): its cost is paid and its cooldown starts.
-void ScriptEngine::payScriptCommand(Simulation& sim, ScriptStore& st, const ScriptCommandDef& d, const Command& c, size_t slot) {
+void ScriptEngine::payScriptCommand(Simulation& sim, const ScriptCommandDef& d, const Command& c) {
     auto& stock = sideEconomy(sim.world(), c.player).stock;
     for (auto& [r, a] : d.cost) stock[r] -= a;
     if (d.cooldown > Real{}) {
-        const size_t need = (sim.players().size() + 1) * commands().size();
-        if (st.cmdReady.size() < need) st.cmdReady.resize(need, 0);
+        // The legacy stream cannot distinguish absent seats from all-zero rows.
+        // Install all rows together so disk, replay and snapshots agree on membership.
+        if (!sim.world().countExisting<ScriptCooldowns>())
+            for (Entity seat : sim.world().resourceConst<PlayerRoster>()->bySlot)
+                sim.world().add<ScriptCooldowns>(seat).ready.resize(commands().size());
+        auto& row = sim.world().get<ScriptCooldowns>(sim.playerEntity(c.player));
         const int64_t ticks = (q16((d.cooldown * int64_t(sim.tickRate()))) + (q16(Real::fromInt(1)) - 1)) >> kQ16FracBits;
-        st.cmdReady[slot] = sim.tick() + uint32_t(std::max<int64_t>(1, ticks));
+        row.ready[c.param] = sim.tick() + uint32_t(std::max<int64_t>(1, ticks));
+    }
+}
+
+// GPU-TWIN: exempt — ordered archive hash. SIMD: exempt — each hash update depends on the previous one.
+static void hashCooldowns(const World& world, Hasher& h) {
+    if (!world.countExisting<ScriptCooldowns>()) return;
+    const auto& seats = world.resourceConst<PlayerRoster>()->bySlot;
+    const size_t count = scriptCommands(world).size();
+    for (size_t i = 0; i < count; ++i) h.u32(0); // legacy slot zero
+    for (Entity seat : seats) {
+        const auto* row = world.tryGetConst<ScriptCooldowns>(seat);
+        for (size_t i = 0; i < count; ++i) h.u32(row && i < row->ready.size() ? row->ready[i] : 0);
     }
 }
 
 void ScriptStore::hash(const World& world, Hasher& h) const {
-    if (!userScripts) return;   // only the standard library: its state lives in GameState (hashed there)
+    if (!userScripts) return hashCooldowns(world, h);
     h.str(state);
     h.u32(started);
     for (auto d : disabled) h.u32(d);
@@ -1096,7 +1113,7 @@ void ScriptStore::hash(const World& world, Hasher& h) const {
     h.u32(uint32_t(timers.size()));
     for (auto& t : timers) { h.u32(t.tick); h.u32(t.seq); h.str(t.fn); h.str(t.arg); }
     h.u32(queue.nextSeq);
-    if (!cmdReady.empty()) for (uint32_t t : cmdReady) h.u32(t);   // games with script commands only
+    hashCooldowns(world, h);
 }
 
 // The module owns the engine (unique_ptr of an incomplete type in GameCore.h).

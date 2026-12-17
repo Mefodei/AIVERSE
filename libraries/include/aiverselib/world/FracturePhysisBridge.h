@@ -30,7 +30,9 @@ inline std::size_t applyPhysisFractures(World& world){
 }
 inline void addPhysisFractureBridgeSystem(Simulation& sim,
                                          std::string name="fracture.physis_bridge"){
-    sim.addSystem(std::move(name),[](Simulation& s){
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<physis::NatureStressOutputComponent>()
+        .write<Member>().stage("fracture.stress"), [](Simulation& s){
         (void)applyPhysisFractures(s.world());
     });
 }

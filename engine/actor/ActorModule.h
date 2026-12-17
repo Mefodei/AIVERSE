@@ -15,8 +15,8 @@
 #include "engine/mechanics/world/RegionLifecycleRuntime.h"
 #include "engine/mechanics/Melee.h"
 #include "engine/mechanics/laststanding/LastStanding.h"
-#include "engine/systems/Gear.h"
-#include "engine/systems/BuildingGen.h"
+#include "engine/toolkit/Gear.h"
+#include "engine/toolkit/BuildingGen.h"
 #include "engine/mechanics/VehicleData.h"
 #include "engine/mechanics/RaceSessionData.h"
 #include "engine/vehicles/VehicleRace.h"
@@ -120,16 +120,16 @@ Vec3 direction(Real yaw,Real pitch);
 struct BotHost;   // ActorBots.cpp: bot settings and regional navmeshes (derived from collision, never saved)
 // Actor systems (characters, weapons, projectiles, vehicles, lastStanding, race, bots) on world-space maps.
 // game::GameCore owns one and runs it when the map is world-space (colliders + spawns).
-class ActorHost final : public game::HostSystems {
+class ActorHost final {
 public:
     // Limits of the dynamic object pools (spawns beyond them are dropped).
     static constexpr size_t kMaxProjectiles=256,kMaxLoot=256,kMaxVehicles=32;
-    void setup(Simulation&,const Json&,const Json&) override;
-    void applyCommand(Simulation&,const Command&) override;
-    void hashState(Simulation&,Hasher&) override;
-    bool serializeState(Simulation&,Archive&) override;
-    uint32_t minimumSaveVersion(const Simulation&) const override;
-    int result(Simulation& sim) override { return state(sim).winner; }
+    void setup(Simulation&,const Json&,const Json&);
+    void applyCommand(Simulation&,const Command&);
+    void hashState(Simulation&,Hasher&);
+    bool serializeState(Simulation&,Archive&);
+    uint32_t minimumSaveVersion(const Simulation&) const;
+    int result(Simulation& sim) { return state(sim).winner; }
     const Config& config() const { return config_; }
     // Runtime-only storage audit and content-specific portable validation.
     static std::vector<uint32_t> portableDerivedResourceTypes();
@@ -138,7 +138,7 @@ public:
     const world::SpatialWorld& collision() const { return collision_; }
     const std::shared_ptr<const world::LocomotionMap>& locomotionMap() const { return locomotionMap_; }
     void setContentReader(world::AssetReader);
-    bool readyToStep(Simulation&) override;
+    bool readyToStep(Simulation&);
     const world::AsyncChunkStream::Status* streamingStatus()const{return streamedCollision_?&streamedCollision_->status():nullptr;}
     // Derived navigation generation for diagnostic/acceptance tests only.
     // No mutable simulation state is affected by rebuilding a navmesh.
@@ -180,11 +180,11 @@ public:
     Entity vehicleEntity(const Simulation& sim,uint32_t id) const;   // kNullEntity when absent
     // Presentation reads (V1 visuals, engine/view/VehicleBodyPresentation.h): the shared vehicle type of a typed
     // vehicle, and the last step telemetry of a vehicle (wheel compressions over kerbs, surfaces, skids). The telemetry
-    // is a view cache filled by VehicleHost::stepped: never saved, hashed or read by the simulation; null before the
+    // is a view cache filled by ActorVehicleSystems::stepped: never saved, hashed or read by the simulation; null before the
     // vehicle's first step or for untyped vehicles.
     const vehicles::VehicleType* vehicleType(int64_t type) const { return drive_.type(type); }
     const lib::mechanics::VehicleTelemetry* vehicleTelemetry(Entity vehicle) const {
-        auto it=vehicleTelemetry_.find(vehicle.packed());return it==vehicleTelemetry_.end()?nullptr:&it->second;
+        return vehicleTelemetry_.hasEntity(vehicle) ? vehicleTelemetry_.tryGet(vehicle.index) : nullptr;
     }
     // Thin world-space host adapter: resolve integer seat slots to real
     // CharacterIndex ECS entities, then use shared vehicle group validation.
@@ -239,6 +239,7 @@ public:
     lib::mechanics::RaceView raceView(Simulation&,uint8_t slot) const;   // racer id = slot
     bool racing() const { return race_!=nullptr; }   // this map has a race (map "race": vehicles::RaceState resource)
 private:
+    static SystemAccess regionOwnershipAccess();
     // Commit one already pre-admitted typed vehicle pose and all real seats.
     bool placeTypedRegionMove(Simulation&,Entity,Vec3,std::string* error=nullptr);
     void applyRegionMoves(Simulation&);
@@ -282,15 +283,14 @@ private:
     std::vector<Loot> buildMapBuildings(const Json& map);
     void setupVehicles(Simulation&,const Json&);
     // race: the race session's pedals this tick (countdown, race bots: vehicles::VehicleRace::pedals).
-    void tickVehicles(Simulation&,std::span<const vehicles::RacePedals> race={});
+    void tickVehicles(Simulation&,vehicles::VehicleFrames frames={});
     lib::mechanics::VehicleInput driverInput(const ConstCharacterRef&,uint32_t now) const;
     void setupRace(Simulation&,const Json& rules,const Json& map);
     void tickRace(Simulation&);
     bool validRace(const vehicles::RaceState&,const std::vector<Entity>& typedVehicles) const;
     bool vehicleInteract(Simulation&,CharacterRef);
     vehicles::VehicleDrive* vehicleDrive(Simulation&,uint32_t vehicle) const;
-    friend class VehicleWorld;
-    friend class RaceSeats;
+    friend struct ActorVehicleSystems;
     bool canFireFromVehicle(Simulation&,const CharacterRef&) const;
     void setupBots(Simulation&,const Json&);
     bool rebuildBotNavigation(std::string* error=nullptr);
@@ -305,8 +305,9 @@ private:
     // "surface" (by collider id). Derived from the map, never saved. Empty: every wheel on the default surface.
     std::vector<lib::mechanics::VehicleSurfaceZone> vehicleSurfaceZones_;
     std::map<uint32_t,int64_t> colliderSurfaces_;
-    // Last step telemetry per vehicle entity (VehicleWorld::stepped): presentation cache only, see vehicleTelemetry.
-    std::map<uint64_t,lib::mechanics::VehicleTelemetry> vehicleTelemetry_;
+    // Last step telemetry per vehicle entity (ActorVehicleSystems::stepped): presentation cache only, see vehicleTelemetry.
+    Pool<lib::mechanics::VehicleTelemetry> vehicleTelemetry_;
+    uint64_t telemetryRevision_ = 0;
     struct BuildingRegion{world::Bounds bounds;Vec3 door{};std::vector<std::pair<Vec3,Vec3>> stairs,halls;};
     std::vector<BuildingRegion> buildingRegions_;   // generated buildings: footprint (+margin), door, stair flights
     std::vector<world::Bounds> ladders_,sites_;

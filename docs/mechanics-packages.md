@@ -30,6 +30,7 @@ mechanics; they do not silently replace existing FPS movement, RTS abilities/dam
 
 | settlement-production | Colonist needs/mood bands/breaks, hour-block schedules, work preferences 1..4 with deterministic job assignment (lib::claim + per-stockpile reservations), recipes/bills at powered workstations, hauling, build/gather orders, disaster alerts with response jobs and preemption, power/fluid graphs with priority shedding + hysteresis, colony planner bot (see [Settlement and production](#settlement-and-production-settlement-production-010)) | Owner supplies alerts, gather availability, mood modifiers and positions/navigation; buildings/rendering/pathfinding stay with their owners. Instant factory links: production-networks. |
 | survival-ecology | Body model (core temperature from environment, clothing, shelter, heat; wetness; hunger/thirst/stamina; condition), weather modifiers, population ecosystems (logistic growth, K, predation, starvation, migration), animal wander/graze/flee/hunt/sleep from PerceivedTarget records, renewable resource nodes (see [Survival and ecology](#survival-and-ecology-survival-ecology-010)) | Owner supplies weather, shelter, clothing, eaten food/drink and perception; health/damage, inventory, grid fields (fire/heat) and navigation stay with their owners. |
+| anatomy-damage | Data-driven anatomical zone hierarchy with layered tissue/armour mitigation (`Armor`/`Skin`/`Flesh`/`Bone`/`Mechanical`), damage-type multipliers and pass-through trauma, bone fractures, cross-cut severing with cascading subtree detachment, overkill gibbing, bounded active fragment budgets, limb capability loss (crawling, knockdown, disarming), `CombatShape` ray-penetration and radial blast resolution, `wounds-disease` bridge, zone repair/reattachment and optional ECS persistence (see [Anatomy damage](#anatomy-damage-anatomy-damage-010)) | Pure deterministic simulation (`Fixed`/integer). Does not own `HitPoints`, `WoundsDisease`, `StatusEffects`, ragdoll physics, mesh slicing or GPU rendering; emits read-only presentation cues (`hiddenZoneIds`, stump caps, severed fragments, surface cues). |
 
 
 ## Save record kinds (genre::save/load)
@@ -55,7 +56,8 @@ block of eight here before using it.
 | 112..119 | puzzle-solvers |
 | 120..127 | last-standing (own `lastStandingSave` / `lastStandingLoad`, engine/mechanics/laststanding/Persistence.h) |
 | 128..135 | vehicle-controllers race sessions (128 `RaceSessionState`) |
-| 136+ | free |
+| 136..143 | anatomy-damage (136 `AnatomyBodyState`, 137 `AnatomyBodyComponent`, 138 `AnatomyCommandQueue`) |
+| 144..199 | free |
 
 ## Native/host integration
 
@@ -1975,3 +1977,13 @@ Touch controls (fixed and floating sticks, hold/toggle buttons, tap, double tap,
 Limits: No on-screen widgets (draw them with the UI layer); colour compensation is per colour, not a post-process pass.
 
 <!-- policy-packages:end -->
+
+## Anatomy damage (anatomy-damage 0.1.0)
+
+Headers under `libraries/include/aiverselib/mechanics/anatomy/` (`Anatomy.h` umbrella, `AnatomyTypes.h`, `AnatomyBuilder.h`, `AnatomyGeometry.h`, `AnatomySpatialIndex.h`, `AnatomyContext.h`, `AnatomyPasses.h`, `AnatomyRepair.h`, `AnatomyPipeline.h`, `AnatomyWoundAndSupport.h`, `AnatomyData.h`, `AnatomyPersistence.h`, `AnatomyWoundsBridge.h`, optional `AnatomyEcs.h`). Target: `AIVERSE::lib_anatomy_damage` (depends on `combat-actions`, `wounds-disease`, `aiverse_engine`). Skill: `skills/gameplay/aiverse-anatomy-damage/SKILL.md`. Companion presentation/geometry-slicing package: `AIVERSE::lib_mesh_fracture` (`engine/geometry/fracture/MeshFracture.h`, skill `skills/core/aiverse-mesh-fracture/SKILL.md`, zero `engine/render` dependency, backed by SPATIUM).
+
+- **Model:** arbitrary rooted zone tree (`<= 64` zones, `<= 8` ordered layers per zone), damage-type multipliers and `passThroughMilli` across `Slash`/`Blunt`/`Pierce`/`Ballistic`/`Explosive`/`Thermal`/`Acid`/`Custom0..3`. Supports single-layer zonal presets (`examples/libraries/mechanics/anatomy/humanoid_sof.json`), multi-layer tissue presets (`humanoid_flesh.json`), repairable modular vehicles (`combat_mech.json`), and multi-legged creatures (`spider_arachnid.json`).
+- **Outcomes:** `AnatomyFractureEvent` (`result.fractures`) on structural threshold, clean zone severing (`AnatomyZoneState::detached`) with perpendicular `Slash` angle bonus and cascading child subtree detachment (`AnatomyStumpCapEvent` in `result.stumpCaps` + `AnatomySeveredFragmentEvent` in `result.severedFragments` carrying deterministic `cutOrigin`/`cutNormal`/`fractureSeed`/`fractureStyle`/`capSurfaceTag` cues for `AIVERSE::lib_mesh_fracture`), overkill gibbing (`AnatomyZoneState::gibbed` + `isGib = true` fragments) with PCG32 scatter impulses, FIFO fragment budget retirement (`AnatomyFragmentRetiredEvent` in `result.retiredFragments`), persistent local entry/exit wounds (`maxPersistentWounds`), and morphology-agnostic support/capability telemetry (`slotsMilli`, `crawling`, `knockedDown`, `disarmedSlots`, `staggered`, `fatal`, `AnatomySupportReport`).
+- **Geometry and bridges:** `AnatomyHitResolver` reuses `CombatShape` (`engine/mechanics/CombatActions.h`) with optional 6-DOF `AnatomyOrientedBoxBasis` for ray through-penetration (skipping detached zones) and radial blasts, accelerated optionally by `AnatomyZoneSpatialIndex` (per-tick derived SPATIUM `Bvh<3, uint64_t>`); `AnatomyWoundsBridge` maps events to `NewWound` for `engine/mechanics/WoundsDisease.h`; `AnatomyRepairService` supports `HealLayer`, `RepairArmor` and `ReattachZone` (gated by `regrowable`).
+- **Persistence and ECS:** `saveAnatomy`/`loadAnatomy`/`anatomyHash` reserve record kinds `136..143` (v1 preserved when `maxPersistentWounds == 0`, v2 for persistent wounds). `AnatomyEcsSystem` registers persistent v1 `"anatomy.body"` and `"anatomy.queue"` for save v10 and COW rollback.
+- **Verification:** `library_mesh_fracture`, `library_anatomy_damage`, `library_anatomy_example`, `ecs_cross_genre_anatomy_test`, and `aiverse_animation_tests` pass on Windows MSVC x64 (including `-DAIVERSE_FORCE_PORTABLE_MUL=1` golden hash parity). GCC/Clang/ASan/UBSan and Mac quick gate remain pending.

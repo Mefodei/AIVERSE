@@ -1,0 +1,11 @@
+{
+  "sha": "9ced891d50759fe9490c59546ea8ee4946ad3b8b",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_BACKGROUND=1\nD=$(mktemp -d \"$TMPDIR/strict50.XXXXXXXX\")\ncmake -S . -B \"$D/build\" -DAIVERSE_BUILD_TESTS=OFF -DAIVERSE_FETCH_TEMPLATES=OFF -DAIVERSE_BUILD_CLIENT=OFF -DAIVERSE_BUILD_SERVER=OFF -DAIVERSE_BUILD_HEADLESS=OFF -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_STUDIO_HTML5=OFF -DAIVERSE_BUILD_TOOLS=OFF > \"$D/active.log\" 2>&1\ngrep '^AIVERSE_BUILD_TESTS:BOOL=OFF' \"$D/build/CMakeCache.txt\"\ncmake --build \"$D/build\" --target aiverse_engine -j2 > \"$D/active.log\" 2>&1\ngrep 'PASS ecs_only_engine: zero findings' \"$D/active.log\"\ngrep 'Built target aiverse_engine' \"$D/active.log\"\npython3.12 tests/ecs/strict_gate.py\nmkdir -p \"$D/probe/engine/game\"\nmkdir -p \"$D/probe/tools/ecs\"\ncp tools/ecs/check_ecs.py \"$D/probe/tools/ecs/\"\npython3.12 - \"$D/probe\" <<'PY'\nfrom pathlib import Path\nimport sys\nprobe=Path(sys.argv[1])\ns=Path(\"CMakeLists.txt\").read_text()\na=s.index(\"add_custom_target(aiverse_ecs_check\")\nb=s.index(\"add_dependencies(aiverse_engine aiverse_ecs_check)\",a)\n(probe/\"CMakeLists.txt\").write_text(\"cmake_minimum_required(VERSION 3.20)\\nproject(strict NONE)\\nfind_package(Python3 COMPONENTS Interpreter REQUIRED)\\nadd_custom_target(aiverse_engine)\\n\"+s[a:b]+s[b:].splitlines()[0]+\"\\n\")\nPY\ncmake -S \"$D/probe\" -B \"$D/check\" > \"$D/active.log\" 2>&1\ncmake --build \"$D/check\" --target aiverse_engine > \"$D/active.log\" 2>&1\necho 'std::map<Entity, int> values;' > \"$D/probe/engine/game/Violation.cpp\"\nif cmake --build \"$D/check\" --target aiverse_engine > \"$D/active.log\" 2>&1;then echo 'Build accepted a new violation';exit 1;fi\ngrep '^engine/game/Violation.cpp: 1 entity_map' \"$D/active.log\"\necho 'PASS new finding rejected without reconfiguration'"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-build-strict-50.log.txt",
+  "sha256": "66c1c7bbc377b456bf982fff390cc434c28e8b784a7a25c056389d7b3ccc7631"
+}

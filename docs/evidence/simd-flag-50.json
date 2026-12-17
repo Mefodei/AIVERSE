@@ -1,0 +1,11 @@
+{
+  "sha": "2a9c281d65c9071b217d8415508d1e5b169db430",
+  "argv": [
+    "bash",
+    "-c",
+    "set -eo pipefail\npython3 tools/flags/runtime_flags.py\npython3 tools/layers/check_layers.py\npython3 tools/skills/catalog.py check\npython3.12 tools/site/build.py check\nfor header in engine/core/simd/Simd.h aiverselib/algorithms/GridSimd.h aiverselib/algorithms/GridFields.h engine/spatial/SpatialSimd.h; do\n printf '#include <%s>\\n' \"$header\"|clang++ -std=c++20 -Wall -Wextra -Werror -pedantic -I. -Ilibraries/include -Ithird_party/box3d/include -x c++ -fsyntax-only -\n echo \"Standalone header passed: $header\"\ndone\nclang++ -std=c++20 -I. -x c++ - -o \"$TMPDIR/simd-cap\" <<'CPP'\n#include \"engine/core/simd/Simd.h\"\n#include <cstdio>\nint main() {\n using namespace aiverse::simd;\n std::puts(simdBackendName(simdResolve(SimdBackend::Auto)));\n}\nCPP\ncap=$(AIVERSE_SIMD=scalar \"$TMPDIR/simd-cap\")\ntest \"$cap\" = scalar\necho \"Scalar cap: $cap\"\n\"$TMPDIR/simd-cap\"\nsh tools/simd/run_parity.sh"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/simd-flag-50.log.txt",
+  "sha256": "fc0a6540c6f3229242e4502368963e774d9865e2a4ac451d600dbc73a06c335e"
+}

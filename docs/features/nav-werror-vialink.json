@@ -71,10 +71,11 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Linux gcc, clang and arm64 in fork CI. Windows MSVC, MinGW and macOS not run for this change; see the handoff.",
+      "status": "pass",
+      "note": "Windows MSVC and Linux x64 GCC at cce5bab9e3. Only the listed targets are claimed. Four other Windows tests failed. Earlier Clang and arm64 results are in the initial handoff.",
       "evidence": [
-        "docs/agent-handoffs/nav-werror-vialink-initial.md"
+        "docs/agent-handoffs/nav-werror-vialink-initial.md",
+        "docs/evidence/host-builds-619.json"
       ]
     },
     "dependencies": {
@@ -95,10 +96,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "Fork CI (Linux x64 gcc, x64 clang, arm64 gcc): all seven NAV test targets build with -Werror; x64 gcc 7/7 pass; clang and arm64 6/7, nav_corridor fails on a scene chosen by unspecified argument order (see handoff), not from this change. No test report file is recorded.",
+      "status": "pass",
+      "note": "All seven original regression targets passed on both hosts, including nav_corridor, nav_search, nav_circles, nav_composite, nav_generation, nav_links and nav_path_migration.",
       "evidence": [
-        "docs/agent-handoffs/nav-werror-vialink-initial.md"
+        "docs/agent-handoffs/nav-werror-vialink-initial.md",
+        "docs/evidence/host-builds-619.json"
       ]
     },
     "handoff": {
@@ -127,5 +129,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/host-builds-619.json"
+  ]
 }

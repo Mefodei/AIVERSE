@@ -124,18 +124,20 @@ void GameCore::initProjectileProgram(Simulation& sim, Projectile& p, Vec3 start)
     }
 }
 
-void GameCore::sysProjectilePrograms(Simulation& sim, const std::vector<Entity>& projectiles) {
+void sysProjectilePrograms(Simulation& sim, const std::vector<Entity>& projectiles) {
+    GameCore& core = hostOf(sim);
     if (projectiles.empty()) return;
-    auto& w=sim.world(); auto& gs=state(sim);
+    auto& w=sim.world(); auto& gs=*w.resource<GameState>();
+    const Rules& rules = *gameRules(w);
     struct Spawn { Projectile p; Vec3 at; };
     std::vector<Spawn> spawns;
     const auto* surface=gs.surface.get();
     Real maxRadius=Real::fromRatio(6,10);
-    for (const auto& t:rules_->types) maxRadius=fxMax(maxRadius,t.radius);
+    for (const auto& t:rules.types) maxRadius=fxMax(maxRadius,t.radius);
     for (Entity entity:projectiles) {
         if (!w.alive(entity) || !w.has<Projectile>(entity)) continue;
         Projectile p=w.get<Projectile>(entity); // effects/spawns may reallocate every component pool
-        const auto* def=projectileFlight(p);
+        const auto* def=core.projectileFlight(p);
         if (!def || !def->enabled || p.program.remaining.size()!=def->modifiers.size()) { w.destroyLater(entity); continue; }
         const auto& f=*def; auto& s=p.program;
         Vec3 position=w.get<Transform>(entity).pos, previous=position;
@@ -145,7 +147,7 @@ void GameCore::sysProjectilePrograms(Simulation& sim, const std::vector<Entity>&
         auto up=[&](Vec3 at){return surface ? surface->up(at) : Vec3{Real{},1_fx,Real{}};};
         auto toward=[&](Vec3 at,Vec3 to){return surface ? fxNormalize(surface->tangent(at,to-at)) : direction(to-at);};
         auto distance=[&](Vec3 a,Vec3 b){return surface ? surface->groundDist(a,b) : dist2D(a,b);};
-        auto centreOf=[&](Entity e){return lift(sim,w.get<Transform>(e).pos,Real::fromRatio(6,10));};
+        auto centreOf=[&](Entity e){return core.lift(sim,w.get<Transform>(e).pos,Real::fromRatio(6,10));};
         auto endpoint=[&](Vec3 at,Real dt){
             if (fitted) {
                 if (dt>=arc.duration-s.age) return p.aim;
@@ -200,12 +202,12 @@ void GameCore::sysProjectilePrograms(Simulation& sim, const std::vector<Entity>&
             if(surface && surface->bodyAt(w.get<Transform>(target).pos)!=surface->bodyAt(position))return false;
             const auto& u=w.get<Unit>(target);
             if (u.hp<=Real{} || (f.arc && (u.flags & kUnitOffMap))) return false;
-            if (p.effList>=0) return filterOk(sim,rules_->payloads[size_t(p.effList)][size_t(p.effIndex)].filter,target,p.owner,p.source);
+            if (p.effList>=0) return core.filterOk(sim,rules.payloads[size_t(p.effList)][size_t(p.effIndex)].filter,target,p.owner,p.source);
             const uint8_t owner=w.get<Owner>(target).player;
             // kLayerHitsNeutral (arsenal free fire): passive neutral bodies (parked cars) stop the shot too
-            const bool foe=hostile(sim,p.owner,owner) || ((p.layers&kLayerHitsNeutral) && owner==0 && !rules_->types[u.type].invulnerable);
-            const auto& tt = rules_->types[u.type];
-            const auto* wd = projectileWeapon(p);
+            const bool foe=core.hostile(sim,p.owner,owner) || ((p.layers&kLayerHitsNeutral) && owner==0 && !rules.types[u.type].invulnerable);
+            const auto& tt = rules.types[u.type];
+            const auto* wd = core.projectileWeapon(p);
             return foe && layerHit(p.layers,tt.layer) && (!wd || targetTagsMatch(tt.tags, wd->targetTags, wd->ignoreTags));
         };
         // Split preserves the source prefix; only children activate the remaining suffix.
@@ -240,28 +242,28 @@ void GameCore::sysProjectilePrograms(Simulation& sim, const std::vector<Entity>&
         auto impact = [&](const Projectile& shot, Entity target, Vec3 at) {
             const auto& ps=shot.program;
             if (shot.effList>=0) {
-                const auto& e=rules_->payloads[size_t(shot.effList)][size_t(shot.effIndex)];
+                const auto& e=rules.payloads[size_t(shot.effList)][size_t(shot.effIndex)];
                 EffectCtx ctx; ctx.caster=shot.source; ctx.owner=shot.owner; ctx.sourceType=shot.sourceType;
                 ctx.target=target; ctx.point=flat(at); ctx.origin=shot.start; ctx.scale=shot.scale*ps.damageScale;
                 sim.emit({kEvImpact,shot.owner,target,shot.source,e.payload,at});
-                applyPayload(sim,e.payload,ctx);
+                core.applyPayload(sim,e.payload,ctx);
             } else {
                 // Programmed weapon impacts share the same ordered resolver as
                 // standard unit shots. Preserve the program's *immediate* on-hit
                 // payload and index-sorted splash (not the ordinary shot's
                 // deferred payload or spatial-query iteration order).
-                const WeaponDef* wd=projectileWeapon(shot);
+                const WeaponDef* wd=core.projectileWeapon(shot);
                 const Real damage=shot.damage*ps.damageScale;
                 lib::mechanics::resolveOrderedProjectileImpact(
                     {entity,shot.source,target,at,damage,shot.splash},
                     [&](Entity victim) {
-                        dealDamage(sim,victim,damage,shot.damageType,shot.source,shot.owner,wd);
+                        core.dealDamage(sim,victim,damage,shot.damageType,shot.source,shot.owner,wd);
                     },
                     [&](Entity victim) {
                         if (shot.onHit>=0 && w.alive(victim)) {
                             EffectCtx ctx; ctx.caster=shot.source; ctx.owner=shot.owner; ctx.sourceType=shot.sourceType;
                             ctx.target=victim; ctx.point=flat(at); ctx.origin=shot.start; ctx.scale=ps.damageScale;
-                            applyPayload(sim,shot.onHit,ctx);
+                            core.applyPayload(sim,shot.onHit,ctx);
                         }
                     },
                     [&](Vec3 centre,Real radius,auto&& visit) {
@@ -277,7 +279,7 @@ void GameCore::sysProjectilePrograms(Simulation& sim, const std::vector<Entity>&
                     },
                     [](Entity) {return true;}, // query already applied unit filters
                     [&](Entity victim) {
-                        dealDamage(sim,victim,damage,shot.damageType,shot.source,shot.owner,wd);
+                        core.dealDamage(sim,victim,damage,shot.damageType,shot.source,shot.owner,wd);
                     });
             }
         };
@@ -288,7 +290,7 @@ void GameCore::sysProjectilePrograms(Simulation& sim, const std::vector<Entity>&
             // A non-homing target that has moved away is not magically hit.
             Entity victim=kNullEntity;
             if (eligible(p.target) && projectile::magnitude(centreOf(p.target)-position)<=
-                s.radius+fxMax(Real::fromRatio(6,10),rules_->types[w.get<Unit>(p.target).type].radius))
+                s.radius+fxMax(Real::fromRatio(6,10),rules.types[w.get<Unit>(p.target).type].radius))
                 victim=p.target;
             if (victim.valid() && s.hit.size()<256) s.hit.push_back(victim);
             impact(p,victim,position);
@@ -336,8 +338,8 @@ void GameCore::sysProjectilePrograms(Simulation& sim, const std::vector<Entity>&
             }
             Vec3 heading=spatial?projectile::unit(delta):s.direction;
             auto wall=terrain(position,heading,length);
-            const auto* shotWeapon=projectileWeapon(p);
-            auto building=shotWeapon&&shotWeapon->hitsWalls?projectileWall(w,*rules_,position,heading,length,s.radius):WallContact{};
+            const auto* shotWeapon=core.projectileWeapon(p);
+            auto building=shotWeapon&&shotWeapon->hitsWalls?projectileWall(w,rules,position,heading,length,s.radius):WallContact{};
             if(building.distance&&(!wall||*building.distance<=*wall))wall=building.distance;
             else building={};
             struct Hit { Real distance; Entity target; };
@@ -345,7 +347,7 @@ void GameCore::sysProjectilePrograms(Simulation& sim, const std::vector<Entity>&
             Vec3 centre=position+heading*(length/2);
             gs.hash.query(centre,length/2+s.radius+maxRadius,[&](Entity t) {
                 if (!eligible(t)) return;
-                auto d=diskHit(position,heading,length,spatial?centreOf(t):w.get<Transform>(t).pos,s.radius+fxMax(spatial?Real::fromRatio(6,10):Real{},rules_->types[w.get<Unit>(t).type].radius),spatial);
+                auto d=diskHit(position,heading,length,spatial?centreOf(t):w.get<Transform>(t).pos,s.radius+fxMax(spatial?Real::fromRatio(6,10):Real{},rules.types[w.get<Unit>(t).type].radius),spatial);
                 if (d && (!wall || *d<*wall)) hits.push_back({*d,t}); // wall wins an exact tie
             });
             std::sort(hits.begin(),hits.end(),[](const Hit& a,const Hit& b){return a.distance!=b.distance ? a.distance<b.distance : a.target.index<b.target.index;});
@@ -363,7 +365,7 @@ void GameCore::sysProjectilePrograms(Simulation& sim, const std::vector<Entity>&
                 Projectile shot=p;
                 bool replaced=contact(position);
                 if(shotWeapon&&!shotWeapon->wrecksTag.empty()&&w.has<Unit>(hit.target)&&
-                   (rules_->types[w.get<Unit>(hit.target).type].tags&rules_->tagMask(shotWeapon->wrecksTag)))
+                   (rules.types[w.get<Unit>(hit.target).type].tags&rules.tagMask(shotWeapon->wrecksTag)))
                     shot.damage=fxMax(shot.damage,w.get<Unit>(hit.target).hp*100+Real::fromInt(1000));
                 impact(shot,hit.target,position);
                 if (replaced) { alive=false; break; }
@@ -392,14 +394,14 @@ void GameCore::sysProjectilePrograms(Simulation& sim, const std::vector<Entity>&
             }
         }
         // free fire (arsenal, kLayerFreeFire): a splash weapon goes off where its flight ends (a rocket into a wall)
-        if (!arcLanded && spent && p.effList<0 && p.splash>Real{} && (p.layers&kLayerFreeFire) && p.sourceType<rules_->types.size() && p.weapon>=0) {
-            const auto& wd=rules_->types[p.sourceType].weapons[size_t(p.weapon)];
+        if (!arcLanded && spent && p.effList<0 && p.splash>Real{} && (p.layers&kLayerFreeFire) && p.sourceType<rules.types.size() && p.weapon>=0) {
+            const auto& wd=rules.types[p.sourceType].weapons[size_t(p.weapon)];
             std::vector<Entity> splash;
             gs.hash.query(position,p.splash+maxRadius,[&](Entity t) {
                 if (eligible(t) && distance(position,w.get<Transform>(t).pos)<=p.splash) splash.push_back(t);
             });
             std::sort(splash.begin(),splash.end(),[](Entity a,Entity b){return a.index<b.index;});
-            for (Entity t:splash) dealDamage(sim,t,p.damage*s.damageScale,p.damageType,p.source,p.owner,&wd);
+            for (Entity t:splash) core.dealDamage(sim,t,p.damage*s.damageScale,p.damageType,p.source,p.owner,&wd);
         }
         if (!alive && (arcLanded || spent || p.splash>Real{}) && p.effList<0 && (p.layers&kLayerFreeFire) && p.weapon>=0)
             sim.emit({kEvShotEnd,p.owner,p.source,kNullEntity,int64_t(p.weapon),position});   // sparks at the wall, the rocket's blast (fx / audio "end")

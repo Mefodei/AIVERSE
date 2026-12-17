@@ -1,0 +1,20 @@
+6 current arm64 translation units including lights, overlays, animation, view, Lua bridge and test fixture
+PASS structure_upgrade_appearance_projects_only_active_production 6 checks
+PASS animation, notify expiry, FX, event sources and native frames
+PASS 120 hierarchy frames, sprite expiry, gather snapshot and rollback
+PASS appearance history, generation, variants, placement, rollback, lifetime and capacity
+PASS E7.1 combined view history
+PASS 20000 mixed history operations against 3 independent control maps, 320 full source identities
+PASS prediction and correction 7 checks
+PASS view_entity_parent_frames 128 checks
+PASS 64000 attachment lookups and 41753 bit-identical matrices against d53ed77c5b
+PASS original expiry loops and Lua notify body, ordered read, drain, 10s retention and generation reuse
+PASS 51200 popup event comparisons against d53ed77c5b including 8197 grouped rewards
+PASS ClientDirectControl current host consumer
+compute_twin_catalog: OK, 243 algorithms (62 bit-exact, 59 tolerance/conservative, 122 exempt), 40 support headers
+PASS ecs_only_engine: 291 known debt hit(s) in 134 files, none new
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+311 entries, 0 errors

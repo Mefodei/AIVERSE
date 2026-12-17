@@ -1,0 +1,11 @@
+{
+  "sha": "ca77cd283a42c86e034aa2d6dddad5055c3ad647",
+  "argv": [
+    "bash",
+    "-c",
+    "set -e\nexport TMPDIR=\"$B/strict\"\nS=\"$TMPDIR\"\ncompile() { clang++ -std=c++20 -O0 -g0 -I. -Ilibraries/include -Wl,-dead_strip \"$@\" >\"$S/log\" 2>&1 || exit 1; }\nobjs=(\"$S\"/{Fixed,FixedMath,Json,JsonCompose,Simulation}.cpp.o)\nfor n in ecs_scene_hierarchy_simulation_test ecs_system_access_test ecs_player_entities_test ecs_native_persistence_test; do\ncompile \"tests/$n.cpp\" \"${objs[@]}\" -o \"$S/check\"\n\"$S/check\"\ndone\ncompile tests/game/prompt_ecs.cpp engine/game/Prompts.cpp \"${objs[@]}\" -o \"$S/check\"\n\"$S/check\"\ncompile tests/ecs_cow_rollback_session_test.cpp engine/net/Rollback.cpp \"${objs[@]}\" -o \"$S/check\"\n\"$S/check\"\npython3 tools/ecs/check_ecs.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-host-systems-50-mac.log.txt",
+  "sha256": "691a42c3486b29574643a867a9f46ff3458f88b31da456d760b028263d23b7e7"
+}

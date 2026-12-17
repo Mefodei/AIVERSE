@@ -1,0 +1,44 @@
+{
+  "id": "2026-12-17-studio-terrain-lighting",
+  "date": "2026-12-17",
+  "system": "studio",
+  "status": "in-progress",
+  "branch": "codex/land-50-all-stages",
+  "commit": "6f68ffd7d4",
+  "author": "studio",
+  "title": "Наземный покров и тени в инспекторе карты",
+  "summary": "В Studio можно задать густоту наземного покрова и выбрать режим виртуальных теней для отдельной карты.",
+  "body": [
+    "В панели Terrain укажите модели растений и слой поверхности. Настройте число моделей на ячейку, масштаб и предельный уклон. Изменения можно отменить и применить повторно.",
+    "В Lighting выберите режим теней и число страниц, которые разрешено обновлять за кадр. Кнопка Use project lighting возвращает настройки проекта."
+  ],
+  "verified": "Обе панели открывали в WKWebView на Mac. После сохранения повторно открывали карту в новом процессе StudioSession.",
+  "limits": "Наземный покров влияет только на изображение. Настройка виртуальных теней задаёт предпочтение. Пока сцена не поддерживает выбранный режим, клиент использует обычные тени.",
+  "titleEn": "Ground cover and shadows in the map inspector",
+  "summaryEn": "Studio lets you set ground cover density and request virtual shadows for an individual map.",
+  "bodyEn": [
+    "In Terrain, select plant models and a surface layer. Set the number of models per cell, scale and maximum slope. You can undo and redo changes.",
+    "In Lighting, choose a shadow mode and the number of pages that may update per frame. Use project lighting restores the project defaults."
+  ],
+  "verifiedEn": "Both panels ran in WKWebView on Mac. Saved maps were reopened in fresh StudioSession processes.",
+  "limitsEn": "Ground cover is visual only. The virtual shadow setting is a request. The client keeps conventional shadows until the scene supports the requested mode.",
+  "media": [
+    {
+      "src": "docs/evidence/terrain-cover-wk-1217.png",
+      "caption": "Густота папоротника на слое суглинка.",
+      "captionEn": "Fern density on the loam layer."
+    },
+    {
+      "src": "docs/evidence/vsm-studio-wk-50-dec17.png",
+      "caption": "Раздельные тени с лимитом восемь страниц за кадр.",
+      "captionEn": "Split shadows with a limit of eight pages per frame."
+    }
+  ],
+  "links": [
+    {
+      "href": "docs/game-format.md",
+      "title": "Настройки карты",
+      "titleEn": "Map settings"
+    }
+  ]
+}

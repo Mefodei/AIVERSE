@@ -1,0 +1,165 @@
+{
+  "id": 1001,
+  "version": 1,
+  "maxActiveFragments": 32,
+  "maxGibsPerSever": 5,
+  "rules": {
+    "crawlSlotId": 1,
+    "crawlThresholdMilli": 500,
+    "knockdownSlotId": 1,
+    "knockdownDropMilli": 300,
+    "disarmSlotIds": [2, 3],
+    "disarmThresholdMilli": 400,
+    "staggerTraumaThresholdMilli": 350
+  },
+  "zones": [
+    {
+      "id": 1, "parentId": 0, "name": "pelvis", "visualBoneId": 1, "stumpCapId": 101, "massMilli": 14000,
+      "vital": false, "severable": false, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 1000, "fractureBoneRatioMilli": 300, "gibOverkillMultiplierMilli": 450,
+      "localBoneAxisMilli": [0, 1000, 0],
+      "shape": {"kind": "box", "aMilli": [0, 970, 0], "halfMilli": [170, 110, 120]},
+      "layers": [{"id": 1, "kind": "bone", "maxIntegrity": 1200, "surfaceCueTag": 3}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 2, "parentId": 1, "name": "spine_01", "visualBoneId": 2, "stumpCapId": 102, "massMilli": 12000,
+      "vital": true, "severable": false, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 1100, "fractureBoneRatioMilli": 250, "gibOverkillMultiplierMilli": 450,
+      "localBoneAxisMilli": [0, 1000, 0],
+      "shape": {"kind": "box", "aMilli": [0, 1160, 0], "halfMilli": [165, 110, 115]},
+      "layers": [{"id": 1, "kind": "flesh", "maxIntegrity": 1100, "surfaceCueTag": 3}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 3, "parentId": 2, "name": "spine_03", "visualBoneId": 3, "stumpCapId": 103, "massMilli": 16000,
+      "vital": true, "severable": false, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 1250, "fractureBoneRatioMilli": 250, "gibOverkillMultiplierMilli": 450,
+      "localBoneAxisMilli": [0, 1000, 0],
+      "shape": {"kind": "box", "aMilli": [0, 1360, 0], "halfMilli": [190, 125, 125]},
+      "layers": [{"id": 1, "kind": "bone", "maxIntegrity": 1300, "surfaceCueTag": 3}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 4, "parentId": 3, "name": "head", "visualBoneId": 4, "stumpCapId": 104, "massMilli": 4800,
+      "vital": true, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 2500, "fractureBoneRatioMilli": 350, "severIntegrityThresholdMilli": 100,
+      "gibOverkillMultiplierMilli": 1200,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 500, "severAngleBonusMilli": 600,
+      "shape": {"kind": "sphere", "aMilli": [0, 1650, 0], "radiusMilli": 145},
+      "layers": [{"id": 1, "kind": "bone", "maxIntegrity": 450, "surfaceCueTag": 4}],
+      "capabilities": [{"slotId": 4, "intactMilli": 1000, "fracturedMilli": 400, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 5, "parentId": 3, "name": "upperarm_l", "visualBoneId": 5, "stumpCapId": 105, "massMilli": 2400,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 700, "fractureBoneRatioMilli": 350, "severIntegrityThresholdMilli": 100,
+      "gibOverkillMultiplierMilli": 1800,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 500, "severAngleBonusMilli": 600,
+      "shape": {"kind": "capsule", "aMilli": [250, 1430, 0], "bMilli": [260, 1130, 0], "radiusMilli": 80},
+      "layers": [{"id": 1, "kind": "bone", "maxIntegrity": 500, "surfaceCueTag": 3}],
+      "capabilities": [{"slotId": 2, "intactMilli": 150, "fracturedMilli": 60, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 6, "parentId": 5, "name": "lowerarm_l", "visualBoneId": 6, "stumpCapId": 106, "massMilli": 1600,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 550, "fractureBoneRatioMilli": 350, "severIntegrityThresholdMilli": 100,
+      "gibOverkillMultiplierMilli": 1600,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 500, "severAngleBonusMilli": 600,
+      "shape": {"kind": "capsule", "aMilli": [260, 1110, 0], "bMilli": [265, 870, 0], "radiusMilli": 68},
+      "layers": [{"id": 1, "kind": "bone", "maxIntegrity": 380, "surfaceCueTag": 3}],
+      "capabilities": [{"slotId": 2, "intactMilli": 200, "fracturedMilli": 80, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 7, "parentId": 6, "name": "hand_l", "visualBoneId": 7, "stumpCapId": 107, "massMilli": 600,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 400, "fractureBoneRatioMilli": 350, "severIntegrityThresholdMilli": 150,
+      "gibOverkillMultiplierMilli": 1500,
+      "localBoneAxisMilli": [0, 1000, 0],
+      "shape": {"kind": "sphere", "aMilli": [265, 790, 10], "radiusMilli": 70},
+      "layers": [{"id": 1, "kind": "bone", "maxIntegrity": 260, "surfaceCueTag": 3}],
+      "capabilities": [{"slotId": 2, "intactMilli": 650, "fracturedMilli": 100, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 8, "parentId": 3, "name": "upperarm_r", "visualBoneId": 8, "stumpCapId": 108, "massMilli": 2400,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 700, "fractureBoneRatioMilli": 350, "severIntegrityThresholdMilli": 100,
+      "gibOverkillMultiplierMilli": 1800,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 500, "severAngleBonusMilli": 600,
+      "shape": {"kind": "capsule", "aMilli": [-250, 1430, 0], "bMilli": [-260, 1130, 0], "radiusMilli": 80},
+      "layers": [{"id": 1, "kind": "bone", "maxIntegrity": 500, "surfaceCueTag": 3}],
+      "capabilities": [{"slotId": 3, "intactMilli": 150, "fracturedMilli": 60, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 9, "parentId": 8, "name": "lowerarm_r", "visualBoneId": 9, "stumpCapId": 109, "massMilli": 1600,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 550, "fractureBoneRatioMilli": 350, "severIntegrityThresholdMilli": 100,
+      "gibOverkillMultiplierMilli": 1600,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 500, "severAngleBonusMilli": 600,
+      "shape": {"kind": "capsule", "aMilli": [-260, 1110, 0], "bMilli": [-265, 870, 0], "radiusMilli": 68},
+      "layers": [{"id": 1, "kind": "bone", "maxIntegrity": 380, "surfaceCueTag": 3}],
+      "capabilities": [{"slotId": 3, "intactMilli": 200, "fracturedMilli": 80, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 10, "parentId": 9, "name": "hand_r", "visualBoneId": 10, "stumpCapId": 110, "massMilli": 600,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 400, "fractureBoneRatioMilli": 350, "severIntegrityThresholdMilli": 150,
+      "gibOverkillMultiplierMilli": 1500,
+      "localBoneAxisMilli": [0, 1000, 0],
+      "shape": {"kind": "sphere", "aMilli": [-265, 790, 10], "radiusMilli": 70},
+      "layers": [{"id": 1, "kind": "bone", "maxIntegrity": 260, "surfaceCueTag": 3}],
+      "capabilities": [{"slotId": 3, "intactMilli": 650, "fracturedMilli": 100, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 11, "parentId": 1, "name": "thigh_l", "visualBoneId": 11, "stumpCapId": 111, "massMilli": 7500,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 800, "fractureBoneRatioMilli": 350, "severIntegrityThresholdMilli": 100,
+      "gibOverkillMultiplierMilli": 2000,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 500, "severAngleBonusMilli": 600,
+      "shape": {"kind": "capsule", "aMilli": [105, 920, 0], "bMilli": [105, 520, 0], "radiusMilli": 105},
+      "layers": [{"id": 1, "kind": "bone", "maxIntegrity": 650, "surfaceCueTag": 3}],
+      "capabilities": [{"slotId": 1, "intactMilli": 250, "fracturedMilli": 100, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 12, "parentId": 11, "name": "calf_l", "visualBoneId": 12, "stumpCapId": 112, "massMilli": 3800,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 650, "fractureBoneRatioMilli": 350, "severIntegrityThresholdMilli": 100,
+      "gibOverkillMultiplierMilli": 1700,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 500, "severAngleBonusMilli": 600,
+      "shape": {"kind": "capsule", "aMilli": [105, 490, 0], "bMilli": [105, 90, 0], "radiusMilli": 82},
+      "layers": [{"id": 1, "kind": "bone", "maxIntegrity": 480, "surfaceCueTag": 3}],
+      "capabilities": [{"slotId": 1, "intactMilli": 250, "fracturedMilli": 80, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 13, "parentId": 1, "name": "thigh_r", "visualBoneId": 13, "stumpCapId": 113, "massMilli": 7500,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 800, "fractureBoneRatioMilli": 350, "severIntegrityThresholdMilli": 100,
+      "gibOverkillMultiplierMilli": 2000,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 500, "severAngleBonusMilli": 600,
+      "shape": {"kind": "capsule", "aMilli": [-105, 920, 0], "bMilli": [-105, 520, 0], "radiusMilli": 105},
+      "layers": [{"id": 1, "kind": "bone", "maxIntegrity": 650, "surfaceCueTag": 3}],
+      "capabilities": [{"slotId": 1, "intactMilli": 250, "fracturedMilli": 100, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    },
+    {
+      "id": 14, "parentId": 13, "name": "calf_r", "visualBoneId": 14, "stumpCapId": 114, "massMilli": 3800,
+      "vital": false, "severable": true, "gibable": true, "regrowable": false,
+      "bodyDamageScaleMilli": 650, "fractureBoneRatioMilli": 350, "severIntegrityThresholdMilli": 100,
+      "gibOverkillMultiplierMilli": 1700,
+      "localBoneAxisMilli": [0, 1000, 0], "cutAngleCosMaxMilli": 500, "severAngleBonusMilli": 600,
+      "shape": {"kind": "capsule", "aMilli": [-105, 490, 0], "bMilli": [-105, 90, 0], "radiusMilli": 82},
+      "layers": [{"id": 1, "kind": "bone", "maxIntegrity": 480, "surfaceCueTag": 3}],
+      "capabilities": [{"slotId": 1, "intactMilli": 250, "fracturedMilli": 80, "severedMilli": 0}],
+      "cutWoundType": 1, "fractureWoundType": 2, "severWoundType": 3
+    }
+  ]
+}

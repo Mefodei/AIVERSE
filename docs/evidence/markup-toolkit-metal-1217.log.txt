@@ -1,0 +1,11 @@
+AIVERSE_NUMERIC_FLOAT=0
+PASS simulation profile and PULSE and Lua syntax
+AIVERSE_NUMERIC_FLOAT=1
+PASS simulation profile and PULSE and Lua syntax
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=1 pipelines=1 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+601 ticks, two systems, one field, watch off: 164 us
+601 ticks, two systems, one field, watch on: 1472 us
+node bytes 128, retained 512, report bytes 46661
+markup_causes: all checks passed
+PASS MARKUP causes Metal

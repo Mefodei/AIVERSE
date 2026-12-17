@@ -1,0 +1,156 @@
+ABI v1 rejected: native module ABI version differs
+livepatch_hot: ok
+native_system: v1 goal checksums, byte equality, bidirectional load and mismatched settings passed
+native_system: mutable scalar v1 cross-load, identical bytes and five malformed payloads passed
+native_system: array compatibility, canonical projection and failed decoder isolation passed
+native_system: typed and mixed modules, direct and rules commands, v19, v20 and Lua saves, validator, deep/COW rewind passed
+PASS real unit NativeModule, ECS v9/v10, COW, replay, rogue pool, corruption
+queries: shared public API version, simulation and view VM without a module pointer, equal archives passed
+scripts.flush: global and entity writes during gameplay pause passed
+players: const seat lookup, defeated player, invalid slots and recycled handles passed
+same-tick rollback: cached, dirty and rejected-load callbacks passed
+schedule: equal-tick FIFO, nested timer, area transitions, seatless, rollback and archive checks passed
+script_data: native/Lua key parity, recycled handles, tick visibility, access audit, deep/COW rollback and save continuation passed
+External native strategy module: ten simulation libraries and host admission, routed commands, pending reactions and 200-tick restore OK
+PASS v4 COW=0 320 ticks, cross-load/rewind/rejection. step us 136187/112079 hash us 13623/31215
+PASS v4 COW=1 320 ticks, cross-load/rewind/rejection. step us 135969/111311 hash us 13442/32300
+PASS v8 COW=0 320 ticks, cross-load/rewind/rejection. step us 135995/97149 hash us 50179/56869
+PASS v8 COW=1 320 ticks, cross-load/rewind/rejection. step us 145563/104522 hash us 53159/61556
+PASS v4 COW=0 320 ticks, cross-load/rewind/rejection. step us 154885/125599 hash us 16779/41057
+PASS v4 COW=1 320 ticks, cross-load/rewind/rejection. step us 159584/131452 hash us 18090/42283
+PASS v8 COW=0 320 ticks, cross-load/rewind/rejection. step us 147657/104991 hash us 54409/61494
+PASS v8 COW=1 320 ticks, cross-load/rewind/rejection. step us 156751/111175 hash us 58080/64762
+PASS v4 COW=0 320 ticks, cross-load/rewind/rejection. step us 137726/111563 hash us 13978/31163
+PASS v4 COW=1 320 ticks, cross-load/rewind/rejection. step us 141515/115583 hash us 14376/33908
+PASS v8 COW=0 320 ticks, cross-load/rewind/rejection. step us 141129/100596 hash us 53447/60000
+PASS v8 COW=1 320 ticks, cross-load/rewind/rejection. step us 136575/97969 hash us 50289/57170
+Seat memory, archive v1-4, deep/COW snapshots and registered controller: OK
+Late network corrections, takeover and release: OK
+RTS bot presets, command production and 300-tick fresh restore: OK
+[ OK ] bwai_typed_seat_rewind
+16 checks, 0 failed
+PASS actual GameCore waypoint orders, three planners and learned policy, deterministic peers, save and COW replay
+PASS Gather Lab contention, actual deposits, save/load and COW
+PASS actual encounter director gate, events, save/load and COW
+PASS lua_port_parity: 33 outcome(s) compared with the Lua baseline
+v1 cross-load: 8 old and typed module pairs, 420 ticks, three bidirectional saves each, 0 errors\n
+113 bindQ registrations without direct GameCore access
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+0 error(s), 0 warning(s)
+313 entries, 0 errors
+PASS two-second AVS5 Lua saves identical and cross-load through eight seconds
+Checksum: ac166e81058411d2
+scene_history 8192 entities x 64 ticks, 9 pairs, median us map=59527 pool=27887
+scene_history: generation, expiry, pose, deep/COW rollback and archive parity passed
+queries: shared public API version, simulation and view VM without a module pointer, equal archives passed
+scripts.flush: global and entity writes during gameplay pause passed
+players: const seat lookup, defeated player, invalid slots and recycled handles passed
+same-tick rollback: cached, dirty and rejected-load callbacks passed
+schedule: equal-tick FIFO, nested timer, area transitions, seatless, rollback and archive checks passed
+script_data: native/Lua key parity, recycled handles, tick visibility, access audit, deep/COW rollback and save continuation passed
+lua_lab 1 fb4eba5b78b09493
+PASS Lua control and golden 1, rows      463, SHA-256 919769fe0340b2fdf7f0921807d2fd3df69548a959d6d643634c2c50ca2fd079
+lua_lab 2 b137b821323ec7e4
+PASS Lua control and golden 2, rows     1528, SHA-256 70c7d018212516f08c4ce6bce05cd065cc8ffad9f9a26017728e0c2a36aa17f5
+lua_lab 3 9e268bd3d0da00af
+PASS Lua control and golden 3, rows      641, SHA-256 d5efc84440b4188c78ff1238cf1c4a9f228bfe8bc3596f1c0baaf5e2d2d9ad1c
+Restore OK (snapshot): 100 per-tick checks, from tick 40
+Restore OK (serialized): 100 per-tick checks, from tick 40
+Restore OK (fresh serialized): 100 per-tick checks, from tick 40
+Checksum: fb4eba5b78b09493
+Replay OK: 9221 ticks, 396 commands, 461 checkpoints
+113 bindQ registrations without direct GameCore access
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+0 error(s), 0 warning(s)
+0 error(s), 0 warning(s)
+0 error(s), 0 warning(s)
+0 error(s), 0 warning(s)
+0 error(s), 0 warning(s)
+313 entries, 0 errors
+PASS native ECS v9/v10, migration with original hash, COW, simulated peer parity, failed-load rollback
+online client unit checks: ok
+[ OK ] replay_v3_records_numeric_mode_and_build
+
+24 checks, 0 failed
+Match file checks passed
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 293 files / 1476 Q16 bridge uses (q16/fromQ16/kQ16One))
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+313 entries, 0 errors
+AIVERSE_NUMERIC_FLOAT=0
+601 ticks, two systems, one field, watch off: 163 us
+601 ticks, two systems, one field, watch on: 1464 us
+node bytes 128, retained 512, report bytes 46661
+markup_causes: all checks passed
+markup_causes passed
+markup_repro: all checks passed
+markup_repro passed
+AIVERSE_NUMERIC_FLOAT=1
+601 ticks, two systems, one field, watch off: 160 us
+601 ticks, two systems, one field, watch on: 1478 us
+node bytes 128, retained 512, report bytes 46661
+markup_causes: all checks passed
+markup_causes passed
+markup_repro: all checks passed
+markup_repro passed
+idle seed 1 tick=621 result=1 messages=0 digest=576a6e16b5eb4a09
+idle seed 2 tick=581 result=1 messages=0 digest=2ea136b161b1ea38
+idle seed 3 tick=601 result=1 messages=0 digest=7a5381f3334e7227
+city-builder seed 1 tick=1801 result=1 messages=0 digest=6f9127a3b1751c48
+city-builder seed 2 tick=1801 result=1 messages=0 digest=709afdf6e8b3ce7f
+city-builder seed 3 tick=1801 result=1 messages=0 digest=b013fedddceb09c2
+colony seed 1 tick=1801 result=1 messages=0 digest=b785edd6824a1d9a
+colony seed 2 tick=1801 result=1 messages=0 digest=d0ea00a9079c4334
+colony seed 3 tick=1801 result=1 messages=0 digest=c319ada36aede9cb
+survival seed 1 tick=541 result=1 messages=0 digest=678d366bd5668921
+survival seed 2 tick=541 result=1 messages=0 digest=2beb18ac59740957
+survival seed 3 tick=541 result=1 messages=0 digest=4a64f7522d12f3ec
+tower-defense seed 1 tick=1801 result=1 messages=0 digest=0616f806d48eb82b
+tower-defense seed 2 tick=1801 result=1 messages=0 digest=1f465dde13ea606e
+tower-defense seed 3 tick=1801 result=1 messages=0 digest=59383c95852e163f
+moba seed 1 tick=1051 result=1 messages=0 digest=a8426ccef38e2983
+moba seed 2 tick=821 result=2 messages=0 digest=1611627231ae72f9
+moba seed 3 tick=801 result=2 messages=0 digest=3475d5cd54f3df63
+action-rpg seed 1 tick=941 result=1 messages=0 digest=540f01f325523c8c
+action-rpg seed 2 tick=961 result=1 messages=0 digest=0b12a2b8bc8897bf
+action-rpg seed 3 tick=941 result=1 messages=0 digest=4e50753c8c11b8d9
+survivors seed 1 tick=941 result=1 messages=0 digest=410bbdbed678dcaa
+survivors seed 2 tick=961 result=1 messages=0 digest=7ab115d259a534a4
+survivors seed 3 tick=941 result=1 messages=0 digest=6e83df726d0c0888
+order-upgrade seed 1 tick=900 result=0 messages=1 digest=b70dcc17ea47e697
+order-upgrade seed 2 tick=900 result=0 messages=1 digest=b70dcc17ea47e697
+order-upgrade seed 3 tick=900 result=0 messages=1 digest=b70dcc17ea47e697
+selection-targeting seed 1 tick=400 result=0 messages=0 digest=ac0494b49bf727c4
+selection-targeting seed 2 tick=400 result=0 messages=0 digest=ac0494b49bf727c4
+selection-targeting seed 3 tick=400 result=0 messages=0 digest=ac0494b49bf727c4
+campaign-encounter seed 1 tick=600 result=0 messages=3 digest=cc47b8e2a62a0bb7
+campaign-encounter seed 2 tick=600 result=0 messages=3 digest=cc47b8e2a62a0bb7
+campaign-encounter seed 3 tick=600 result=0 messages=3 digest=cc47b8e2a62a0bb7
+PASS lua_port_parity: 33 outcome(s) compared with the Lua baseline
+Running release50-lockstep-verified
+lockstep 26 checks, 0 failed
+replay_v3 24 checks, 0 failed
+desync 24 checks, 0 failed
+net_room_match_with_rollback 18 checks, 0 failed
+net_matchmaking_lockstep_reconnect 8 checks, 0 failed
+net_server_verdict 2 checks, 0 failed
+snapshot 12 checks, 0 failed
+net_clock_rate_messages_are_optional 7 checks, 0 failed
+COW rollback passed
+PASS tools/numeric/check_numeric_mode.py
+PASS tools/genre/check_engine_genre_free.py
+PASS tools/skills/catalog.py check
+PASS tools/skills/audit.py --strict
+PASS tools/agents/check_contracts.py
+PASS tools/site/build.py check
+Empty replay rejected
+Lockstep MCP and workspace tool registry passed

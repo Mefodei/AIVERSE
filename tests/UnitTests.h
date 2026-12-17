@@ -60,7 +60,7 @@ static inline std::unique_ptr<Simulation> makeSim(const std::string& game, const
     sim->setup(readComposedJson(game + "/rules.json", fileReader()), Json::parseFile(game + "/" + map));   // rules may include files
     return sim;
 }
-static inline game::GameCore& mod(Simulation& s) { return *dynamic_cast<game::GameCore*>(&s.module()); }
+static inline game::GameCore& mod(Simulation& s) { return s.module().as<game::GameCore>(); }
 static inline Entity findType(Simulation& sim, const std::string& type, uint8_t owner) {
     int t = mod(sim).rules().findType(type);
     Entity found;

@@ -1,0 +1,268 @@
+{
+  "schema": 1,
+  "id": "ecs-appearance-history",
+  "owner": "render",
+  "changed_paths": [
+    "docs/agent-handoffs/ecs-appearance-history.md",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/live/site.json",
+    "docs/devlog/systems.json",
+    "docs/evidence/ecs-appearance-history-integrated.json",
+    "docs/evidence/ecs-appearance-history-integrated.log.txt",
+    "docs/evidence/ecs-appearance-history-mac.json",
+    "docs/evidence/ecs-appearance-history-mac.log.txt",
+    "docs/evidence/ecs-appearance-history-site.json",
+    "docs/evidence/ecs-appearance-history-site.log.txt",
+    "docs/features/ecs-appearance-history.json",
+    "docs/features/structure-upgrade-appearance.json",
+    "engine/view/game/GameAnimate.cpp",
+    "engine/view/game/GameLook.cpp",
+    "engine/view/game/GamePlanetView.cpp",
+    "engine/view/game/GameView.cpp",
+    "engine/view/game/GameView.h",
+    "engine/view/game/GameViewDraw.cpp",
+    "tests/deferred_loading.cpp",
+    "tools/ecs/check_ecs.py",
+    "docs/evidence/ecs-appearance-published.json",
+    "docs/evidence/ecs-appearance-published.log.txt",
+    "engine/render/MotionFrame.h",
+    "docs/agent-handoffs/renderer3d-motion-history.md",
+    "docs/evidence/renderer3d-motion-history.json",
+    "docs/evidence/renderer3d-motion-history.log.txt",
+    "engine/view/game/GameSprites.cpp",
+    "engine/view/game/Game2DView.h",
+    "engine/view/game/GameOverlays.cpp",
+    "engine/view/game/GameOverlays.h",
+    "engine/view/game/EntityHierarchy.h",
+    "docs/evidence/ecs-frame-projections.json",
+    "docs/evidence/ecs-frame-projections.log.txt",
+    "docs/agents/ecs.md",
+    "engine/view/SceneHistory.h",
+    "engine/view/game/DirectControlPrediction.h",
+    "engine/view/game/EntityFx.h",
+    "engine/view/game/GameLights.cpp",
+    "docs/evidence/ecs-presentation-six.json",
+    "docs/evidence/ecs-presentation-six.log.txt",
+    "docs/agents/ecs-only-audit.md",
+    "docs/agent-handoffs/ecs-view-strict.md",
+    "engine/view/MotionWeaveSceneOwnedHost.h",
+    "engine/view/MotionWeaveScenePublication.h",
+    "engine/view/View.h",
+    "engine/view/CollectEvents.h",
+    "engine/view/game/GameAudio.cpp",
+    "engine/view/game/GameFx.cpp",
+    "engine/view/game/GameViewScript.cpp",
+    "tests/view/camera_lod.cpp",
+    "docs/evidence/ecs-view-strict.json",
+    "docs/evidence/ecs-view-strict.log.txt",
+    "engine/view/game/caverns/TerraWeaveCavernsPlanetNativeHost.h",
+    "examples/world/terraweave_native/PlanetCavernsDemo.cpp",
+    "tests/terraweave_caverns_planet_collision_test.cpp",
+    "skills/world/aiverse-terraweave-caverns/SKILL.md",
+    "docs/evidence/ecs-view-position-access.json",
+    "docs/evidence/ecs-view-position-access.log.txt",
+    "docs/agent-handoffs/ecs-view-objects.md",
+    "docs/editor-unification-handoff.md",
+    "apps/client/ClientFx.cpp",
+    "apps/editor/Editor.cpp",
+    "tests/game/scene_history.cpp",
+    "engine/core/ECS.h",
+    "docs/evidence/ecs-view-objects-645.json",
+    "docs/evidence/ecs-view-objects-645.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": true,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "The three GameView histories are components on shared local presentation entities. An identity index preserves full source IDs across generations and previews. E7.3 moves live animation, look, screen and material rows to view-local pools. E7.4 shares the detached frame storage for contact transforms. E7.5 covers projection of attachment frames, sprite disappearance and gathered amounts. E7.6 tracks source components for scripted presentation, rollback snapshots, event lookups and reward aggregation. E7.7 covers view source identities, camera selection, staged scene ownership and ordered event collectors. E7.8 forwards the custom native Caverns position access to repath and intent. E7 places the internal GameScene adapter rows in the presentation pool, separate from simulation identity.",
+      "evidence": [
+        "engine/view/game/GameView.h",
+        "engine/view/game/GameAnimate.cpp",
+        "engine/view/game/GameLook.cpp",
+        "engine/view/game/GamePlanetView.cpp",
+        "engine/view/game/GameViewDraw.cpp",
+        "engine/render/MotionFrame.h",
+        "engine/view/game/EntityHierarchy.h",
+        "engine/view/game/GameSprites.cpp",
+        "engine/view/game/GameOverlays.cpp",
+        "engine/view/SceneHistory.h",
+        "engine/view/game/EntityFx.h",
+        "engine/view/game/GameLights.cpp",
+        "engine/view/game/DirectControlPrediction.h",
+        "engine/view/MotionWeaveScenePublication.h",
+        "engine/view/MotionWeaveSceneOwnedHost.h",
+        "engine/view/View.h",
+        "engine/view/game/caverns/TerraWeaveCavernsPlanetNativeHost.h",
+        "engine/core/ECS.h"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Source keys and links are components on private presentation entities. Bucket heads hold only local handles. Each source owns independent camera histories. Staged and live scene generations share a pinned slot. Tick collectors declare ordered output with no World access.",
+      "evidence": [
+        "engine/view/game/GameView.h",
+        "engine/view/game/GameView.cpp",
+        "tools/ecs/check_ecs.py",
+        "docs/evidence/ecs-appearance-history-mac.log.txt",
+        "engine/view/SceneHistory.h",
+        "engine/view/View.h",
+        "engine/view/CollectEvents.h"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Rebuild native consumers. EntityHierarchy::resolve accepts key/frame ranges via NativeFrames and returns a NativeFrames ECS snapshot. Callers explicitly requiring std::map output must use the new type. Reacquire borrowed row references after structural edits. No script API changes. E7.8 adds optional positionAccess to the native Caverns installer. Captured constants need no World reads. The internal GameScene adapter layout changes. Recompile all C++ consumers. Public NativeModule::Body, SceneObject and native module signatures are unchanged.",
+      "evidence": [
+        "engine/view/game/GameView.h",
+        "tests/deferred_loading.cpp",
+        "docs/evidence/ecs-appearance-published.log.txt",
+        "docs/evidence/renderer3d-motion-history.log.txt",
+        "engine/view/game/caverns/TerraWeaveCavernsPlanetNativeHost.h"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "The Caverns native setup now explains component and resource declarations for position callbacks.",
+      "evidence": [
+        "skills/world/aiverse-terraweave-caverns/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "No editor operation or option changes.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "No change to any Studio workflow or control.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "No editable properties added.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Access declarations change no schemas. The planet authority test verified save and rollback.",
+      "evidence": [
+        "tests/terraweave_caverns_planet_authority_test.cpp"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No authored or executable graph contract changed.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "At 8192 pending snapshots, replacement remains possible and expired rows are reclaimed. One identity per source across three types. Sparse structural removal is host-only. No bulk math, GPU allocation or timing claim. E7.3 checks address stability during 4096 insertions and removals. Each published row uses one stable allocation. No measured speedup. The arm64 -O3 comparison times 64 refills of 8192 objects and an ordered scan, alternating nine pairs. The detached pool adds dense handles and a sparse index. See the report for the actual vector and pool timings.",
+      "evidence": [
+        "tests/deferred_loading.cpp",
+        "engine/view/game/GameView.h",
+        "docs/evidence/ecs-appearance-history-mac.log.txt",
+        "docs/evidence/ecs-view-objects-645.json",
+        "docs/evidence/ecs-view-objects-645.log.txt"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Focused Apple Clang arm64 checks. Separate Renderer3D Metal images and velocity comparison apply to E7.5. Full GameView application and non-Mac targets outstanding.",
+      "evidence": [
+        "docs/evidence/ecs-appearance-history-mac.log.txt",
+        "docs/agent-handoffs/ecs-appearance-history.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Uses existing World and typed pools, independent of the scene sampling pools and existing animation graph bridge. No new package, script or gameplay dependency.",
+      "evidence": [
+        "engine/view/game/GameView.h",
+        "docs/agent-handoffs/ecs-appearance-history.md"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Simulation runs the native installer with component and resource discovery on a live route across restore, without a graphics device.",
+      "evidence": [
+        "tests/terraweave_caverns_planet_collision_test.cpp"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "checkAppearanceHistory demonstrates replacement, aging and consumption in the existing deferred loading test. PlanetCavernsDemo declares its ActorPosition read.",
+      "evidence": [
+        "tests/deferred_loading.cpp",
+        "examples/world/terraweave_native/PlanetCavernsDemo.cpp"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Focused native fixture for history and E7.1 slot recycling. Compared 20000 operations with three control maps. ECS, layers and genre registry passed. E7.3 on e51c36dc92 covers allocation growth, removal, independent invalidation and rollback, plus a rerun of E7.1 and E7.2 fixtures. Contact transforms preserve the last sample in a callback after release. Repeated E7.3 probes at 62c16eca72. E7.5 at 559a253a41 verified 64000 lookups and 41753 bit-identical matrices with the prior algorithm. Verified sprite order, rollback, gathering, and the 128 parent frame checks. E7.6 at b48f925bad covers notify ordering and drain in Lua, expiry, FX, light and animation duplicates, 51200 popup comparisons and 64000 hierarchy lookups against d53ed77c5b. The client translation unit passed a syntax check. The full view application was not run. E7.7 at e8efeab40b verifies 19 view findings removed, two audited collector ticks, camera preparation, 121 active empty scene generations, collision chains, ordered expiry and hierarchy parity. The focused report covers no full application or device runs. E7.8 at 84a7878272 verified both native readers across restore in Chamber and Swim using the demo module on CPU. The standalone component and resource fixture and the planet authority test passed. At f73c53c3db rebuilt nine GameScene consumers and the scene history fixture, including native bodies, duplicate source and generation tests. Repeated all six upgrade projection assertions on the rebuilt view. Mac x86_64 Debug, no platform or visual gate.",
+      "evidence": [
+        "docs/evidence/ecs-appearance-history-integrated.json",
+        "docs/evidence/ecs-appearance-history-integrated.log.txt",
+        "tests/deferred_loading.cpp",
+        "docs/evidence/ecs-appearance-published.json",
+        "docs/evidence/ecs-appearance-published.log.txt",
+        "docs/evidence/renderer3d-motion-history.json",
+        "docs/evidence/renderer3d-motion-history.log.txt",
+        "docs/evidence/ecs-frame-projections.json",
+        "docs/evidence/ecs-frame-projections.log.txt",
+        "docs/evidence/ecs-presentation-six.json",
+        "docs/evidence/ecs-presentation-six.log.txt",
+        "docs/evidence/ecs-view-strict.json",
+        "docs/evidence/ecs-view-strict.log.txt",
+        "tests/view/camera_lod.cpp",
+        "tests/terraweave_caverns_planet_collision_test.cpp",
+        "docs/evidence/ecs-view-position-access.json",
+        "docs/evidence/ecs-view-position-access.log.txt",
+        "docs/evidence/ecs-view-objects-645.json",
+        "docs/evidence/ecs-view-objects-645.log.txt"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Records implementation and synchronization commits, verification context, integration limits and next owner step.",
+      "evidence": [
+        "docs/agent-handoffs/ecs-appearance-history.md",
+        "docs/agent-handoffs/ecs-view-strict.md",
+        "docs/agent-handoffs/ecs-view-objects.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Storage ownership and rollback rules documented alongside the history handoff.",
+      "evidence": [
+        "docs/agent-handoffs/ecs-appearance-history.md",
+        "engine/view/game/GameView.h",
+        "docs/agent-handoffs/ecs-view-strict.md"
+      ]
+    },
+    "publishing": {
+      "status": "pass",
+      "note": "Local RU/EN roadmap entry for this internal step, kept in progress. No visual change or external publication.",
+      "evidence": [
+        "docs/devlog/systems.json",
+        "docs/devlog/live/site.json",
+        "docs/evidence/ecs-appearance-history-integrated.log.txt"
+      ]
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-terraweave-caverns"
+    ],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/ecs-view-objects-645.json"
+  ]
+}

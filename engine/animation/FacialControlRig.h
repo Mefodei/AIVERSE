@@ -32,8 +32,7 @@ struct FacialControlState {
     }
 };
 
-class FacialControlRig final {
-public:
+struct FacialControlProgram {
     enum class Blend : uint8_t { Override, Additive };
     struct Binding {
         std::string parameter;
@@ -47,6 +46,26 @@ public:
         Blend blend=Blend::Override;
     };
 
+    const std::vector<Binding>& bindings() const noexcept{return bindings_;}
+    bool hasIk() const noexcept{return bool(ik_);}
+
+private:
+    friend class FacialControlRig;
+    const render::Model* model_=nullptr; // borrowed until host releases GPU owner
+    view::ModelMorphChannelNames names_;
+    std::vector<std::string> nodeNames_;
+    std::vector<int> nodeParents_,nodeMeshes_,channelCounts_;
+    std::vector<render::float3> bindTranslations_,bindScales_;
+    std::vector<render::quat> bindRotations_;
+    std::vector<Binding> bindings_;
+    std::set<std::string> requiredVectors_,requiredFloats_;
+    std::shared_ptr<const render::AnimationRig> ik_;
+};
+
+class FacialControlRig final {
+public:
+    using Blend = FacialControlProgram::Blend;
+    using Binding = FacialControlProgram::Binding;
     // v1 document:
     // {"version":1,"morphs":[{"parameter":"jawOpen",
     // "node":"Face","target":"jawOpen","gain":1,
@@ -56,7 +75,7 @@ public:
     // The optional "rig" is the EXISTING AnimationRig program (Aim,
     // TwoBoneIK, FullBodyIK, AngularLimit, etc), not another solver.
     // Only exact importer-authored mesh-local morph names are accepted.
-    static FacialControlRig compile(
+    static FacialControlProgram compile(
         const render::Model& model,const Json& authored,
         const render::AnimationParameters& defaults) {
         if(!authored.isObject() || !authored["version"].isNumber() ||
@@ -68,7 +87,7 @@ public:
             throw std::invalid_argument("facial rig must be an array");
         if(authored["morphs"].isArray() && authored["morphs"].size()>256)
             throw std::invalid_argument("facial morph binding limit exceeded");
-        FacialControlRig out;
+        FacialControlProgram out;
         out.model_=&model;
         out.names_=view::importedModelMorphChannelNames(model);
         out.nodeNames_.reserve(model.nodes.size());
@@ -180,27 +199,27 @@ public:
         return out;
     }
 
-    bool matches(const render::Model& model) const {
-        if(&model!=model_ || model.nodes.size()!=nodeNames_.size())
+    static bool matches(const FacialControlProgram& program, const render::Model& model) {
+        if(&model!=program.model_ || model.nodes.size()!=program.nodeNames_.size())
             return false;
         // Reject source reimports that reuse the same Model pointer and
         // reorder bones/mesh assignments or rename/reorder morph channels.
         static const std::vector<std::string> noMorphs;
         for(std::size_t i=0;i<model.nodes.size();++i) {
             const auto& bone=model.nodes[i];
-            if(bone.name!=nodeNames_[i] ||
-               bone.parent!=nodeParents_[i] ||
-               bone.mesh!=nodeMeshes_[i] ||
-               bone.t.x!=bindTranslations_[i].x ||
-               bone.t.y!=bindTranslations_[i].y ||
-               bone.t.z!=bindTranslations_[i].z ||
-               bone.r.x!=bindRotations_[i].x ||
-               bone.r.y!=bindRotations_[i].y ||
-               bone.r.z!=bindRotations_[i].z ||
-               bone.r.w!=bindRotations_[i].w ||
-               bone.s.x!=bindScales_[i].x ||
-               bone.s.y!=bindScales_[i].y ||
-               bone.s.z!=bindScales_[i].z)
+            if(bone.name!=program.nodeNames_[i] ||
+               bone.parent!=program.nodeParents_[i] ||
+               bone.mesh!=program.nodeMeshes_[i] ||
+               bone.t.x!=program.bindTranslations_[i].x ||
+               bone.t.y!=program.bindTranslations_[i].y ||
+               bone.t.z!=program.bindTranslations_[i].z ||
+               bone.r.x!=program.bindRotations_[i].x ||
+               bone.r.y!=program.bindRotations_[i].y ||
+               bone.r.z!=program.bindRotations_[i].z ||
+               bone.r.w!=program.bindRotations_[i].w ||
+               bone.s.x!=program.bindScales_[i].x ||
+               bone.s.y!=program.bindScales_[i].y ||
+               bone.s.z!=program.bindScales_[i].z)
                 return false;
             int count=0;
             if(bone.mesh>=0) {
@@ -210,30 +229,30 @@ public:
                     model.meshes[std::size_t(bone.mesh)].primitives)
                     count=std::max(count,prim.morphTargets);
             }
-            if(count!=channelCounts_[i])return false;
+            if(count!=program.channelCounts_[i])return false;
             const auto& morphNames=bone.mesh<0
                 ?noMorphs:model.meshes[std::size_t(bone.mesh)].morphTargetNames;
-            if(morphNames!=names_[i])return false;
+            if(morphNames!=program.names_[i])return false;
         }
         return true;
     }
 
     // Transactional: a rejected frame leaves last-good pose and smoothing
     // state untouched. Caller supplies its independently evaluated pose.
-    bool apply(const render::Model& model,
+    static bool apply(const FacialControlProgram& program, const render::Model& model,
                const render::AnimationParameters& parameters,
                render::Pose& pose,FacialControlState& state,
                float dt,float globalWeight=1.f,
-               std::string* error=nullptr) const {
+               std::string* error=nullptr) {
         if(error)error->clear();
         try {
-            if(!matches(model) || pose.size()!=model.nodes.size())
+            if(!matches(program,model) || pose.size()!=model.nodes.size())
                 throw std::invalid_argument("stale facial rig/model or incompatible pose");
             if(!std::isfinite(dt) || dt<0.f ||
                !std::isfinite(globalWeight) ||
                globalWeight<0.f || globalWeight>1.f)
                 throw std::invalid_argument("invalid facial dt or weight");
-            if(state.initialized && state.smoothed.size()!=bindings_.size())
+            if(state.initialized && state.smoothed.size()!=program.bindings_.size())
                 throw std::invalid_argument("stale facial instance state");
             for(const auto& [name,value]:parameters.values) {
                 (void)name;
@@ -246,20 +265,20 @@ public:
                    !std::isfinite(value.z))
                     throw std::invalid_argument("nonfinite facial/IK vector parameter");
             }
-            for(const auto& name:requiredVectors_)
+            for(const auto& name:program.requiredVectors_)
                 if(!parameters.vectors.contains(name))
                     throw std::invalid_argument("missing facial IK vector: "+name);
-            for(const auto& name:requiredFloats_)
+            for(const auto& name:program.requiredFloats_)
                 if(!parameters.values.contains(name))
                     throw std::invalid_argument("missing facial IK float: "+name);
             render::Pose candidate=pose;
             FacialControlState next=state;
             if(!next.initialized) {
-                next.smoothed.resize(bindings_.size(),0.f);
+                next.smoothed.resize(program.bindings_.size(),0.f);
                 next.initialized=true;
             }
-            for(std::size_t i=0;i<bindings_.size();++i) {
-                const auto& b=bindings_[i];
+            for(std::size_t i=0;i<program.bindings_.size();++i) {
+                const auto& b=program.bindings_[i];
                 const auto input=parameters.values.find(b.parameter);
                 if(input==parameters.values.end() ||
                    !std::isfinite(input->second))
@@ -280,12 +299,12 @@ public:
                     ? value : std::clamp(channel+value,0.f,1.f);
                 channel=channel+(desired-channel)*globalWeight;
             }
-            if(ik_ && globalWeight>0.f) {
+            if(program.ik_ && globalWeight>0.f) {
                 // No second Animator/Graph evaluation: only the existing
                 // post-pose AnimationRig solve, reusing its Aim/IK/limits.
                 std::vector<render::mat4> scratch;
                 next.ik.pendingTime=dt;
-                ik_->execute(model,parameters,candidate,scratch,&next.ik);
+                program.ik_->execute(model,parameters,candidate,scratch,&next.ik);
                 if(globalWeight<1.f) {
                     for(std::size_t i=0;i<candidate.size();++i) {
                         candidate[i].t=render::lerp(pose[i].t,candidate[i].t,globalWeight);
@@ -305,20 +324,6 @@ public:
             return false;
         }
     }
-
-    const std::vector<Binding>& bindings() const noexcept{return bindings_;}
-    bool hasIk() const noexcept{return bool(ik_);}
-
-private:
-    const render::Model* model_=nullptr; // borrowed until host releases GPU owner
-    view::ModelMorphChannelNames names_;
-    std::vector<std::string> nodeNames_;
-    std::vector<int> nodeParents_,nodeMeshes_,channelCounts_;
-    std::vector<render::float3> bindTranslations_,bindScales_;
-    std::vector<render::quat> bindRotations_;
-    std::vector<Binding> bindings_;
-    std::set<std::string> requiredVectors_,requiredFloats_;
-    std::shared_ptr<const render::AnimationRig> ik_;
 };
 
 } // namespace aiverse::lib::animation

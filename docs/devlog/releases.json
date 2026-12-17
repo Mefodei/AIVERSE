@@ -7,8 +7,8 @@
   },
   "next": {
     "version": "5.0.0",
-    "summary": "Главное в 5.0.0: строгий ECS во всём движке и стабильный API игр, Lua и плагинов.",
-    "summaryEn": "Headlines of 5.0.0: strict ECS across the engine and a stable API for games, Lua and plugins.",
+    "summary": "В 5.0.0 переходим на строгий ECS и единый API для игр, Lua и плагинов. Нативные модули ABI 1 и 2 потребуется пересобрать. До выпуска завершим перенос инструментов в HTML5 Studio и удалим редактор ImGui.",
+    "summaryEn": "Version 5.0.0 introduces strict ECS checks and a shared API for games, Lua and plugins. Native modules built for ABI 1 or 2 will need a rebuild. Before release we will finish moving the tools to HTML5 Studio and remove the ImGui editor.",
     "note": "Planned number of the next tag: system cards say a feature in main 'will appear' in it. The integrator updates this when the release is tagged (then the entry moves into releases). Optional summary/summaryEn show on the release page; versions after it go into \"later\"."
   },
   "later": [

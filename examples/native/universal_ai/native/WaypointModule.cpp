@@ -1,3 +1,4 @@
+#include "engine/game/NativeSystem.h"
 #include "WaypointModule.h"
 #include "CollectiveRoute.h"
 #include "RouteAnalysis.h"
@@ -27,9 +28,9 @@ bool eligible(g::GameCore& game,Simulation& sim,const Binding& b) {
     return aiGameOrderActor(game,sim,b.actor,b.owner);
 }
 
-class Waypoints final:public g::NativeModule {
-public:
-    void setup(g::GameCore& game,Simulation& sim,g::NativeState&,const Json& config) const override {
+struct Waypoints {
+    static void setup(Simulation& sim, const Json& config) {
+        auto& game = sim.module().as<g::GameCore>();
         using namespace ai_data;
         keys(config,"waypoints",{"planning","actors","authorizeCapture","learnedModel","livingWorld","onlineLearning","decisionAnalysis"});
         if (game.systems() || !game.rules().scriptedAI)
@@ -244,7 +245,18 @@ public:
                 participant->revision=p.revision;participant->sampleTick=current.tick();
             }
         });
-        installAiAuthoredRuntime(sim,std::move(authored),capture,
+        SystemAccess observation;
+        if(collective.group!=kNullEntity||analysis){
+            observation.read<AiBudgetParticipant,AiPersonalityComponent,RouteProgress,Transform,Owner,
+                             g::Unit,g::Mobile,g::Needs,g::Orders>()
+                .read<PlayerInfo>().readResource<PlayerRoster>().writeResource<AiSharedBudget>();
+        }
+        if(collective.group!=kNullEntity)
+            observation.read<AiBlackboardComponent,AiBlackboardRefComponent,AiMemoryComponent,AiDispatchComponent>()
+                .write<AiGroupPlanComponent,AiPlanningInputComponent>().readResource<g::GameState>();
+        if(analysis)
+            observation.write<AiCounterfactualComponent,AiPredictionComponent>().readResource<g::GameState>();
+        installAiAuthoredRuntime(sim,std::move(authored),capture,std::move(observation),
             [collective,bindings,analysis,&game](Simulation& current){
                 prepareCollective(game,current,collective);
                 if(analysis)ai_waypoint_demo::prepareRouteAnalysis(game,current,collective,bindings);
@@ -375,5 +387,5 @@ public:
 };
 }
 std::unique_ptr<aiverse::game::NativeModule> createAiWaypoints() {
-    return std::make_unique<Waypoints>();
+    return g::NativeSystem::installer<Waypoints>();
 }

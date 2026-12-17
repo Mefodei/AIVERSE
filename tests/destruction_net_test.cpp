@@ -12,10 +12,10 @@ constexpr std::uint16_t kDamage = 900;
 static world::Bounds box(int x0, int y0, int x1, int y1) {
     return {{Real::fromInt(x0), Real::fromInt(y0), Real{}}, {Real::fromInt(x1), Real::fromInt(y1), Real::fromInt(1)}};
 }
-struct Host final : GameModule {
+struct Host final {
     Entity base = kNullEntity, top = kNullEntity;
-    std::string name() const override { return "destruction-net-host"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "destruction-net-host"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         ds::install(sim);
         AIVERSE_TEST_CHECK(ds::registerDamageCommands(sim, kDamage));
         auto& w = sim.world();
@@ -25,10 +25,10 @@ struct Host final : GameModule {
         top = ds::addChunk(w, t, {kNullEntity, 100, 0, false, box(0, 1, 1, 2), 1});
         ds::addBond(w, base, top, 1000);
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& ar) override { return ar.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& ar) { return ar.ok(); }
 };
 static std::unique_ptr<Simulation> make() {
     auto sim = std::make_unique<Simulation>(SimConfig{1, 20, 0, true}, std::make_unique<Host>());
@@ -39,7 +39,7 @@ static std::unique_ptr<Simulation> make() {
 int main() {
     // Two peers get the same commands and stay in lockstep.
     auto a = make(), b = make();
-    auto& h = static_cast<Host&>(a->module());
+    auto& h = a->module().as<Host>();
     for (auto* s : {a.get(), b.get()}) {
         s->step();
         auto hit = ds::damageCommand(kDamage, s->tick() + 1, h.base, 500);

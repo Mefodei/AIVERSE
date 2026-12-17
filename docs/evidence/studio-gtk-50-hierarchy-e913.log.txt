@@ -1,0 +1,5 @@
+GTK 0de4a67e52 with three Hierarchy files from e9131878dd: ['apps/studio-native/StudioSession.cpp', 'apps/studio-native/tests/StudioSessionTests.cpp', 'tests/studio_plugins/hierarchy_groups.py']
+Verified 11191 source files, mismatches 3 ['apps/studio-native/StudioSession.cpp', 'apps/studio-native/tests/StudioSessionTests.cpp', 'tests/studio_plugins/hierarchy_groups.py']
+Traceback (most recent call last):
+  File "<stdin>", line 20, in <module>
+AssertionError

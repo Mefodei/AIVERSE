@@ -222,16 +222,16 @@ static void checkLedger() {
     AIVERSE_TEST_CHECK(loaded.lastRevision()==roaming.lastRevision());
 }
 
-struct Host final:GameModule {
-    std::string name() const override {return "region-ledger-fixture";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+struct Host final {
+    std::string name() const {return "region-ledger-fixture";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         registerRegionEntityLedger(sim);
         sim.world().setResource<RegionEntityLedger>(RegionEntityLedger{});
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    bool serializeState(Simulation&,Archive&) override {return true;}
-    int result(Simulation&) override {return 0;}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    bool serializeState(Simulation&,Archive&) {return true;}
+    int result(Simulation&) {return 0;}
 };
 static std::unique_ptr<Simulation> makeSim() {
     auto sim=std::make_unique<Simulation>(SimConfig{},std::make_unique<Host>());

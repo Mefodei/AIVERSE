@@ -1,3 +1,4 @@
+import {useLocale} from '../locale';
 import {useState,type ReactNode} from 'react';
 import {StudioAlert,StudioButton,StudioInput,StudioSelect} from '../ui';
 
@@ -28,9 +29,10 @@ export function EffectNumber({label,value,min,max,change,step="any"}:{step?:numb
     }} onBlur={()=>setTyping(null)} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();}}/></label>;
 }
 
-function CurveKeys({label,curve,path,min,max,patch}:{label:string;curve:unknown;path:Path;min:number;max:number;patch:Patch}){
+export function CurveKeys({label,curve,path,min,max,patch}:{label:string;curve:unknown;path:Path;min:number;max:number;patch:Patch}){
+  const ru=useLocale()==='ru';
   const points=numeric(curve)?[[0,curve],[1,curve]]:curve;
-  if(!keys(points))return <StudioAlert tone="warning">Correct the curve keys in Effect source.</StudioAlert>;
+  if(!keys(points))return <StudioAlert tone="warning">{ru?'Исправьте ключи в исходном тексте эффекта.':'Correct the curve keys in Effect source.'}</StudioAlert>;
   const validPoints=points;
   const rows=points.map(([time,value],index)=>({time,value,index})).sort((a,b)=>a.time-b.time);
   const ordered=rows.map(row=>points[row.index]);
@@ -44,16 +46,16 @@ function CurveKeys({label,curve,path,min,max,patch}:{label:string;curve:unknown;
   }
 
   return <fieldset className="effects-key-list"><legend>{label}</legend>
-    <svg className="effects-key-plot" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label={label+' over normalized time'}>
+    <svg className="effects-key-plot" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label={label+(ru?' по нормированному времени':' over normalized time')}>
       <polyline points={'0,'+y(ordered[0][1])+' '+line+' 300,'+y(ordered[ordered.length-1][1])} fill="none" stroke="var(--au-accent)" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
       {rows.map(row=><circle key={row.index} cx={Math.max(0,Math.min(1,row.time))*300} cy={y(row.value)} r="2" fill="var(--au-text)"/>)}
     </svg>
     {rows.map(({time:t,value:v,index:i},order)=><div className="effects-key-row" key={i}>
-      <EffectNumber label={'Time '+(order+1)} value={t} min={0} max={1} change={n=>setPoint(i,0,n)}/>
-      <EffectNumber label={'Value '+(order+1)} value={v} min={min} max={max} change={n=>setPoint(i,1,n)}/>
-      <StudioButton disabled={points.length<2} aria-label={'Remove key '+(order+1)} onClick={()=>{
+      <EffectNumber label={(ru?'Время ':'Time ')+(order+1)} value={t} min={0} max={1} change={n=>setPoint(i,0,n)}/>
+      <EffectNumber label={(ru?'Значение ':'Value ')+(order+1)} value={v} min={min} max={max} change={n=>setPoint(i,1,n)}/>
+      <StudioButton disabled={points.length<2} aria-label={(ru?'Удалить ключ ':'Remove key ')+(order+1)} onClick={()=>{
         if(numeric(curve))patch(path,points.filter((_,j)=>j!==i));else patch([...path,i],undefined);
-      }}>Remove</StudioButton>
+      }}>{ru?'Удалить':'Remove'}</StudioButton>
     </div>)}
     <StudioButton onClick={()=>{
       const stops=[[0,ordered[0][1]],...ordered,[1,ordered[ordered.length-1][1]]];
@@ -63,7 +65,7 @@ function CurveKeys({label,curve,path,min,max,patch}:{label:string;curve:unknown;
       }
       const next=[(stops[gap][0]+stops[gap+1][0])/2,(stops[gap][1]+stops[gap+1][1])/2];
       if(numeric(curve))patch(path,[...points,next]);else patch([...path,points.length],next);
-    }}>Add key</StudioButton>
+    }}>{ru?'Добавить ключ':'Add key'}</StudioButton>
   </fieldset>;
 }
 
@@ -100,6 +102,7 @@ export default function EffectRangeEditor({emitter,patch,disableSizeAxes}:{emitt
 }
 
 export function EffectRangeValue({emitter,p,patch,selector,rangeLabel="Random range"}:{rangeLabel?:string;emitter:Record<string,unknown>;p:typeof properties[number];patch:Patch;selector?:ReactNode}){
+  const ru=useLocale()==='ru';
   const raw=emitter[p.key]??p.initial;
   const obj=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw as Record<string,unknown>:undefined;
   const mode=numeric(raw)?'constant':pair(raw)?'range':keys(raw)||obj?.curve!==undefined?'curve':'invalid';
@@ -120,25 +123,25 @@ export function EffectRangeValue({emitter,p,patch,selector,rangeLabel="Random ra
   return <>
     <div className="effects-emitter-fields">
       {selector}
-      <label>Value mode<StudioSelect value={mode} onChange={e=>changeMode(e.target.value)}>
-        {mode==='invalid'&&<option value="invalid">Invalid source</option>}
-        <option value="constant">Constant</option><option value="range">{rangeLabel}</option><option value="curve">Curve</option>
+      <label>{ru?'Тип значения':'Value mode'}<StudioSelect value={mode} onChange={e=>changeMode(e.target.value)}>
+        {mode==='invalid'&&<option value="invalid">{ru?'Ошибка в исходном тексте':'Invalid source'}</option>}
+        <option value="constant">{ru?'Константа':'Constant'}</option><option value="range">{ru&&rangeLabel==='Random range'?'Случайный диапазон':rangeLabel}</option><option value="curve">{ru?'Кривая':'Curve'}</option>
       </StudioSelect></label>
     </div>
     <div className="effects-emitter-fields" key={p.key+mode}>
-      {numeric(raw)&&<EffectNumber label="Value" value={raw} min={p.min} max={p.max} change={v=>patch([p.key],v)}/>}
+      {numeric(raw)&&<EffectNumber label={ru?'Значение':'Value'} value={raw} min={p.min} max={p.max} change={v=>patch([p.key],v)}/>}
       {pair(raw)&&<>
-        <EffectNumber label="Minimum" value={raw[lowIndex]} min={p.min} max={raw[highIndex]} change={v=>editBound(lowIndex,v)}/>
-        <EffectNumber label="Maximum" value={raw[highIndex]} min={raw[lowIndex]} max={p.max} change={v=>editBound(highIndex,v)}/>
+        <EffectNumber label={ru?'Минимум':'Minimum'} value={raw[lowIndex]} min={p.min} max={raw[highIndex]} change={v=>editBound(lowIndex,v)}/>
+        <EffectNumber label={ru?'Максимум':'Maximum'} value={raw[highIndex]} min={raw[lowIndex]} max={p.max} change={v=>editBound(highIndex,v)}/>
       </>}
     </div>
     {mode==='curve'&&<>
-      <CurveKeys label="Value curve" curve={obj?obj.curve:raw} path={obj?[p.key,'curve']:[p.key]} min={p.min} max={p.max} patch={patch}/>
+      <CurveKeys label={ru?'Кривая значения':'Value curve'} curve={obj?obj.curve:raw} path={obj?[p.key,'curve']:[p.key]} min={p.min} max={p.max} patch={patch}/>
       <label className="effects-emitter-loop"><input type="checkbox" checked={obj?.curveMin!==undefined} onChange={e=>{
         if(!obj)patch([p.key],{curve:raw,curveMin:raw});
         else patch([p.key,'curveMin'],e.target.checked?obj.curve:undefined);
-      }}/>Random between two curves</label>
-      {obj?.curveMin!==undefined&&<CurveKeys label="Minimum curve" curve={obj.curveMin} path={[p.key,'curveMin']} min={p.min} max={p.max} patch={patch}/>}
+      }}/>{ru?'Случайно между двумя кривыми':'Random between two curves'}</label>
+      {obj?.curveMin!==undefined&&<CurveKeys label={ru?'Нижняя кривая':'Minimum curve'} curve={obj.curveMin} path={[p.key,'curveMin']} min={p.min} max={p.max} patch={patch}/>}
     </>}
   </>;
 }

@@ -64,10 +64,10 @@ static void reference() {
                 exact ? "Fixed" : "FloatReal", initial.toDouble(), mass(g).toDouble());
 }
 
-struct Host final : GameModule {
+struct Host final {
     Entity id;
-    std::string name() const override { return "lattice"; }
-    void setup(Simulation& s, const Json&, const Json&) override {
+    std::string name() const { return "lattice"; }
+    void setup(Simulation& s, const Json&, const Json&) {
         installLattice(s, [](const LiquaLattice&, auto& out) {
             out.clear();
             return false; // no device available
@@ -81,10 +81,10 @@ struct Host final : GameModule {
         s.world().add<LiquaLattice>(id,std::move(g));
         s.world().create(); // missing component
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& a) override { return a.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& a) { return a.ok(); }
 };
 
 template<class S> static void largeSmokeBox() {
@@ -124,7 +124,7 @@ int main() {
         s->setup(Json::object(),Json::object());
         s->setAccessAudit(true);
     }
-    const auto id = static_cast<Host&>(a.module()).id;
+    const auto id = a.module().as<Host>().id;
     const auto old = a.world().get<LiquaLattice>(id).cells;
     a.step();
     AIVERSE_TEST_CHECK(a.world().get<LiquaLattice>(id).cells != old);

@@ -54,6 +54,7 @@
 #include <vector>
 #include "../../data/Json.h"
 #include "../../render/Renderer3D.h"
+#include "GameFlashLights.h"
 #include "../../game/GameData.h"
 #include "engine/nav/MapGrid.h"
 
@@ -120,14 +121,12 @@ public:
     struct Palette { render::float3 sun{1, 1, 1}, sky, ground, fog; float sunK = -1; };   // sunK < 0: unset
 
 private:
-    struct Active { render::float3 pos, color; float radius, intensity, born, life, halo; };
     void consumeEvents(const GameScene& s, double time, const std::vector<uint8_t>* vision, const MapGrid& grid, const GameView& view);
-    void emitActive(render::LightSystem& ls, double time);
     void addContactShadows(render::Renderer3D& r, const GameScene& s, const MapGrid& grid, const GameView& view);
 
     const Rules* rules_ = nullptr;
     std::vector<TypeLights> types_;
-    std::vector<Active> active_;
+    GameFlashLights active_;
     uint32_t lastTick_ = UINT32_MAX;
     // day/night
     bool cycle_ = false;                 // a lighting block or a test override is present

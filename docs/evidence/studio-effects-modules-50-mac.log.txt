@@ -1,0 +1,76 @@
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.004s
+
+OK
+41b5ae2d356adbcae6e514a29762a40decd3c04b3c74fb798cbfc9a46df08c47
+Isolated native aiversemcp, no-editor port 0. Existing helper from the Studio bundle, not relinked for this stage.
+QA bundle SHA256 (Chrome EffectsPanel with native MCP adapter)
+6d6f23f4e6d74defa27fa4d01e70e4b49f7c04c29737125e16feaf001c4a20d8
+6874ace5ea57aad5d598c19df4c40c13b0b1a2396071eb73c37dd64345d62ae7
+v22.23.5
+TAP version 13
+# Subtest: leaf changes preserve other modules, comments, line endings and the other emitter
+ok 1 - leaf changes preserve other modules, comments, line endings and the other emitter
+  ---
+  duration_ms: 3.424917
+  type: 'test'
+  ...
+# Subtest: remove only the requested object, list entry or trailing item
+ok 2 - remove only the requested object, list entry or trailing item
+  ---
+  duration_ms: 0.999833
+  type: 'test'
+  ...
+# Subtest: legacy color inheritance and duplicate flags switch off together
+ok 3 - legacy color inheritance and duplicate flags switch off together
+  ---
+  duration_ms: 0.468333
+  type: 'test'
+  ...
+# Subtest: boolean collision upgrades without touching the rest of the emitter
+ok 4 - boolean collision upgrades without touching the rest of the emitter
+  ---
+  duration_ms: 0.205042
+  type: 'test'
+  ...
+# Subtest: malformed drafts and missing selections cannot redirect edits
+ok 5 - malformed drafts and missing selections cannot redirect edits
+  ---
+  duration_ms: 0.086541
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136.358125
+
+> @aiverse/studio-web@0.1.0 typecheck
+> tsc --noEmit
+
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.02s
+test:web 540 passed 0 failed
+Browser UI test with temporary skirmish project, native fx_get and fx_set, no GPU viewport
+noise OK
+collision and trigger OK
+subEmitter and flipbook OK
+ok,warnings,summary Эффект изменён: fx/qa_modules.json
+light and trail OK, exact native save and reread
+ok,errors,warnings,summary fx/qa_modules.json.emitters[0].trail.ribbons: must be in 1..16
+error undefined
+Native: File changed on disk. Reload it before saving.
+invalid native save rejected; external edit preserved; draft retained
+overflow 320 [ 0, 0 ]
+overflow 440 [ 0, 0 ]
+overflow 900 [ 0, 0 ]
+Russian locale and bounds OK
+e2cce80c95e6356e04a8eca38cd1927c9ca085e6c7b8a70249c5cd8ad9aaa5c9
+4cd77b5c3d36307a74e4801c228ed5d2e3666ce9c16bc7b1319a66129490c863

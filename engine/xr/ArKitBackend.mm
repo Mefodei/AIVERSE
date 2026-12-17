@@ -61,12 +61,14 @@ ArTracking trackingOf(ARTrackingState s) {
     }
 }
 
-class ArKitBackend final : public ArBackend {
-public:
-    ~ArKitBackend() override { stop(); }
-    const char* name() const override { return "arkit"; }
+} // namespace
 
-    bool start(const ArSessionConfig& config) override {
+struct ArNativeState {
+public:
+    ~ArNativeState() { stop(); }
+    const char* name() const { return "arkit"; }
+
+    bool start(const ArSessionConfig& config) {
         stop();
         if (!ARWorldTrackingConfiguration.isSupported) { error_ = "ARKit world tracking is not supported"; return false; }
         error_.clear();
@@ -86,7 +88,7 @@ public:
         return true;
     }
 
-    void stop() override {
+    void stop() {
         if (!session_) return;
         [session_ pause];
         session_ = nil;
@@ -96,7 +98,7 @@ public:
         lastTimestamp_ = -1;
     }
 
-    bool poll(double time, ArFrame& out) override {
+    bool poll(double time, ArFrame& out) {
         if (!session_) return false;
         ARFrame* frame = session_.currentFrame;
         if (!frame || frame.timestamp == lastTimestamp_) return false;
@@ -142,7 +144,7 @@ public:
 
     // capturedImage (420f: full-range Y plane + interleaved CbCr plane) of the last polled frame; view -> image is the
     // inverse of displayTransformForOrientation:viewportSize: for the interface orientation and the view's aspect.
-    bool images(ArCameraImage* camera, ArDepthImage* depth) override {
+    bool images(ArCameraImage* camera, ArDepthImage* depth) {
         if (!camera && !depth) return false;
         return (!camera || cameraImage(*camera)) && (!depth || depthImage(*depth));
     }
@@ -199,13 +201,13 @@ public:
 
     void setDisplay(int width, int height) { viewWidth_ = width; viewHeight_ = height; }
 
-    std::string lastError() const override {
+    std::string lastError() const {
         if (!error_.empty()) return error_;
         if ([AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeVideo] == AVAuthorizationStatusDenied) return "camera permission denied";
         return {};
     }
 
-    std::uint64_t createAnchor(const XrPose& pose, std::uint64_t) override {
+    std::uint64_t createAnchor(const XrPose& pose, std::uint64_t) {
         if (!session_) return 0;
         ARAnchor* anchor = [[ARAnchor alloc] initWithTransform:transformOf(pose)];
         [session_ addAnchor:anchor];
@@ -214,7 +216,7 @@ public:
         return id;
     }
 
-    void destroyAnchor(std::uint64_t id) override {
+    void destroyAnchor(std::uint64_t id) {
         auto it = anchors_.find(id);
         if (it == anchors_.end()) return;
         if (session_) [session_ removeAnchor:it->second];
@@ -276,19 +278,33 @@ private:
     std::uint64_t nextPlaneId_ = 1, nextAnchorId_ = 1;
 };
 
-} // namespace
+bool startNativeAr(ArNativeState& sdk, const ArSessionConfig& config, std::string& error) {
+    const bool started = sdk.start(config);
+    error = started ? std::string{} : sdk.lastError();
+    return started;
+}
+void stopNativeAr(ArNativeState& sdk) { sdk.stop(); }
+bool pollNativeAr(ArNativeState& sdk, double time, ArFrame& frame) { return sdk.poll(time, frame); }
+bool nativeArImages(ArNativeState& sdk, ArCameraImage* camera, ArDepthImage* depth) { return sdk.images(camera, depth); }
+std::uint64_t createNativeAnchor(ArNativeState& sdk, const XrPose& pose, std::uint64_t plane) {
+    return sdk.createAnchor(pose, plane);
+}
+void destroyNativeAnchor(ArNativeState& sdk, std::uint64_t id) { sdk.destroyAnchor(id); }
 
 std::unique_ptr<ArBackend> makeNativeArBackend(std::string* why) {
     if (!ARWorldTrackingConfiguration.isSupported) {
         if (why) *why = "this device does not support ARKit world tracking";
         return nullptr;
     }
-    return std::make_unique<ArKitBackend>();
+    auto source = std::make_unique<ArBackend>();
+    source->native = std::make_shared<ArNativeState>();
+    source->label = source->native->name();
+    return source;
 }
 
 // ARKit reads the interface orientation every frame; the size gives the view's aspect for the camera background.
 void nativeArSetDisplay(ArBackend& backend, int, int width, int height) {
-    if (auto* b = dynamic_cast<ArKitBackend*>(&backend)) b->setDisplay(width, height);
+    if (backend.native) backend.native->setDisplay(width, height);
 }
 
 } // namespace aiverse::xr

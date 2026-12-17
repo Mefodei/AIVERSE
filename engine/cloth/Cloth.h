@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/render/Math3D.h"
+#include "engine/sim/SystemAccess.h"
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -36,42 +37,33 @@ struct SleepSettings {
     float speedThreshold=.01f, displacementThreshold=.0005f, quietSeconds=.5f;
     bool operator==(const SleepSettings&)const=default;
 };
-class Cloth {
-public:
-    explicit Cloth(std::shared_ptr<const Grid> grid, Vec origin={});
-    void reset();
-    void wake(); // explicit touch/impulse notification; also forces the next LOD update
+// Presentation-world component. The grid is immutable and shared. No
+// borrowed collider memory or native solver pointers survive a frame.
+struct ClothState {
+    explicit ClothState(std::shared_ptr<const Grid> grid,Vec origin={});
     bool sleeping()const{return sleeping_;} // GPU status arrives asynchronously
-    bool setSleepSettings(SleepSettings);
     const SleepSettings& sleepSettings()const{return sleep_;}
-    void step(float dt,const Environment& environment);
-    void movePins(Vec offset); // local offset of the pinned top edge
     const Grid& grid()const{return *grid_;}
     std::span<const Vec> positions()const{return externalState_?std::span<const Vec>{}:std::span<const Vec>(p_);}
     bool cpuStateAvailable()const{return !externalState_;}
     Vec origin()const{return origin_;}
-    float maxStretch()const;
-    bool healthy()const;
     float windScale=1; // finite host-supplied gust multiplier
     bool active=true; // host-controlled culling; inactive cloth freezes (no hidden catch-up)
 private:
+    friend class Cloth;
     friend class Renderer;
     friend class TemporalLod;
     friend class Batch;
     friend class GpuSolver;
-    void recordStep(float,const Environment&);
-    void prepareSleep(const Environment&);
-    void observeMotion(float dt,float speed2);
     SleepSettings sleep_;
     bool sleeping_=false, wakePending_=true, forceNext_=false, inputValid_=false, wasActive_=true;
     // CPU: quiet duration. GPU proxy: elapsed since wake, guarding shared sleep histories.
     float quietTime_=0, motionSpeed2_=0, lastWindScale_=1;
     uint64_t sleepRevision_=1;
     Environment lastEnvironment_;
+    size_t lastCapsuleCount_=0;
     std::array<Capsule,32> lastCapsules_{};
     bool externalState_=false;
-    uint64_t fingerprint();
-    bool sameState(const Cloth&) const;
     uint64_t fingerprint_=0;
     bool fingerprintValid_=false;
     std::shared_ptr<const uint8_t> proofOwner_;
@@ -80,6 +72,45 @@ private:
     Vec origin_,pinOffset_{};
     std::vector<Vec> p_,previous_,velocity_;
     std::vector<float> lambda_,weights_;
+};
+
+// Compatibility facade for the existing standalone batch and GPU APIs.
+class Cloth : public ClothState {
+public:
+    explicit Cloth(std::shared_ptr<const Grid> grid, Vec origin={});
+    void reset();
+    void wake(); // explicit touch/impulse notification; also forces the next LOD update
+    bool setSleepSettings(SleepSettings);
+    void step(float dt,const Environment& environment);
+    void movePins(Vec offset); // local offset of the pinned top edge
+    float maxStretch()const;
+    bool healthy()const;
+    static void stepState(ClothState&,float,const Environment&);
+private:
+    friend class Renderer;
+    friend class TemporalLod;
+    friend class Batch;
+    friend class GpuSolver;
+    void recordStep(float,const Environment&);
+    void prepareSleep(const Environment&);
+    void observeMotion(float dt,float speed2);
+    uint64_t fingerprint();
+    bool sameState(const Cloth&) const;
+    static void wakeState(ClothState&);
+    static void prepareState(ClothState&,const Environment&);
+    static void observeState(ClothState&,float,float);
+    static void recordState(ClothState&,float,const Environment&);
+    static uint64_t stateFingerprint(ClothState&);
+};
+struct ClothSystem {
+    static SystemAccess access(){
+        return SystemAccess::named("cloth.step").write<ClothState>().stage("presentation");
+    }
+    static void step(World& presentation,float dt,const Environment& env){
+        presentation.eachExisting<ClothState>([&](Entity,ClothState& state){
+            Cloth::stepState(state,dt,env);
+        });
+    }
 };
 // Persistent workers distribute whole cloths. Scratch capacity grows only with object count.
 // Owner thread calls step(); do not mutate cloths until it returns. Web always uses one worker.

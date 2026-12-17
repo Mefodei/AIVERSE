@@ -21,9 +21,15 @@ namespace aiverse::editor {
 
 // ---------------------------------------------------------------- selection
 void Editor::syncSelection() {
-    const int n = int(doc().data.entities.size());   // map entities removed elsewhere (undo, agents) leave the set
-    std::erase_if(selectionSet, [n](const Selection& s) { return s.kind == Selection::Entity && (s.index < 0 || s.index >= n); });
-    if (selection.kind == Selection::Entity && (selection.index < 0 || selection.index >= n)) selection = selectionSet.empty() ? Selection{} : selectionSet.back();
+    const auto& data = doc().data;
+    auto stale = [&](const Selection& s) {
+        if (s.mapObject()) return s.index < 0;
+        return s.kind == Selection::Entity && (s.index < 0 || size_t(s.index) >= data.entities.size());
+    };
+    for (auto& s : selectionSet) if (s.mapObject()) s.index = resolveMapObject(data, s);
+    std::erase_if(selectionSet, stale);
+    if (selection.mapObject()) selection.index = resolveMapObject(data, selection);
+    if (stale(selection)) selection = selectionSet.empty() ? Selection{} : selectionSet.back();
     if (selection.kind == Selection::None) { selectionSet.clear(); return; }
     if (std::find(selectionSet.begin(), selectionSet.end(), selection) == selectionSet.end()) selectionSet = {selection};
 }
@@ -78,9 +84,7 @@ void Editor::removeSelectedEntities() {
     for (auto it = idx.rbegin(); it != idx.rend(); ++it) {
         const int i = *it;
         // roads: drop the ones touching i, shift the indices above it (MapDoc::removeEntity semantics)
-        std::vector<std::pair<int, int>> roads;
-        for (auto [a, b] : d.roads) if (a != i && b != i) roads.push_back({a > i ? a - 1 : a, b > i ? b - 1 : b});
-        d.roads = std::move(roads);
+        d.removeRoadEndpoint(i);
         d.entities.erase(d.entities.begin() + i);
     }
     doc().touched();
@@ -168,11 +172,14 @@ bool Editor::selectionPos(const Selection& s, float& x, float& z) const {
         x = float(w["at"][0].toDouble()); z = float(w["at"][1].toDouble());
         return true;
     }
-    case Selection::Road:
-        if (s.index < 0 || s.index >= int(d.roads.size())) return false;
-        x = (d.entities[size_t(d.roads[size_t(s.index)].first)].x + d.entities[size_t(d.roads[size_t(s.index)].second)].x) * 0.5f;
-        z = (d.entities[size_t(d.roads[size_t(s.index)].first)].z + d.entities[size_t(d.roads[size_t(s.index)].second)].z) * 0.5f;
+    case Selection::Road: {
+        const int road = resolveMapObject(d, s);
+        if (road < 0) return false;
+        const auto [a, b] = d.roads[size_t(road)];
+        x = (d.entities[size_t(a)].x + d.entities[size_t(b)].x) * 0.5f;
+        z = (d.entities[size_t(a)].z + d.entities[size_t(b)].z) * 0.5f;
         return true;
+    }
     default: return false;
     }
 }
@@ -187,7 +194,7 @@ Simulation* Editor::worldSim() {
 
 game::GameCore* Editor::worldModule() {
     Simulation* s = worldSim();
-    return s ? dynamic_cast<game::GameCore*>(&s->module()) : nullptr;
+    return s ? s->module().getIf<game::GameCore>() : nullptr;
 }
 
 Selection Editor::pickObject(const Viewport& vp, const render::Camera& cam, float sx, float sy) const {
@@ -287,7 +294,7 @@ void Editor::updateWorld() {
     auto profScope = prof.scope(EditorProfile::WorldUpdate);
     Simulation* live = sim_ ? sim_.get() : clientHost_.active() ? clientHost_.simulation() : nullptr;
     if (live) {
-        auto* mod = dynamic_cast<game::GameCore*>(&live->module());
+        auto* mod = live->module().getIf<game::GameCore>();
         if (!mod) return;
         const bool fresh = live != liveSim_ || (worldLive_ && live->tick() < world_.tick);
         if (fresh) {

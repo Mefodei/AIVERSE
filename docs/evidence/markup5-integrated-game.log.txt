@@ -1,0 +1,4 @@
+918: markup_causes: all checks passed
+919: Owner.player 2 -> 1 via scripts, captured, command 28763 at tick 1. Both Lua stores flushed before checksum. Replay matched.
+100% tests passed, 0 tests failed out of 2
+Total Test time (real) =   1.62 sec

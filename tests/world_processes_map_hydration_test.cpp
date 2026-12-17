@@ -1,4 +1,5 @@
 // Shared map->ECS installer: two generic native hosts, save/rollback & v9 opt-out.
+#include "tests/ecs_library_access_check.h"
 #include "aiverselib/world/WorldProcessesMapHydration.h"
 #include "tests/AlwaysCheck.h"
 #include <cstdint>
@@ -8,11 +9,11 @@
 #include <string>
 using namespace aiverse;
 namespace wp=aiverse::lib::worldprocess::authoring;
-template<int HostId>struct MapHost final:GameModule {
+template<int HostId>struct MapHost final {
     Entity e0=kNullEntity,e1=kNullEntity;
     wp::MapHydration counts;
-    std::string name()const override{return "world-processes-map-host";}
-    void setup(Simulation& sim,const Json&,const Json& map)override {
+    std::string name()const{return "world-processes-map-host";}
+    void setup(Simulation& sim,const Json&,const Json& map) {
         std::vector<Entity> entities;
         for(const auto& x:map["entities"].items()) {
             (void)x;
@@ -22,10 +23,10 @@ template<int HostId>struct MapHost final:GameModule {
         if(entities.size()>1)e1=entities[1];
         counts=wp::hydrateMap(sim,map,entities);
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation&,Hasher&){}
+    int result(Simulation&){return 0;}
+    bool serializeState(Simulation&,Archive& a){return a.ok();}
 };
 template<int N>std::unique_ptr<Simulation> make(const Json& map,bool cow=false){
     auto s=std::make_unique<Simulation>(SimConfig{12,20,0,true},
@@ -45,12 +46,12 @@ static Json mapData(){
 int main(){
     const Json map=mapData();
     auto s=make<1>(map),peer=make<2>(map,true);
-    auto& host=static_cast<MapHost<1>&>(s->module());
+    auto& host=s->module().as<MapHost<1>>();
     AIVERSE_TEST_CHECK(host.counts.zones==1&&host.counts.members==1&&host.counts.gasCells==1);
     AIVERSE_TEST_CHECK(s->world().get<fracture::Member>(host.e0).anchored);
     AIVERSE_TEST_CHECK(s->world().get<aether::GasCell>(host.e1).smoke==120);
     AIVERSE_TEST_CHECK(s->serialize().size()>5 && uint8_t(s->serialize()[4])==(aiverse::kDeterministicSimulation?10:15));
-    for(int i=0;i<3;++i){s->step();peer->step();AIVERSE_TEST_CHECK(s->checksum()==peer->checksum());}
+    for(int i=0;i<3;++i){aiverse::test::auditedLibraryStep(*s);aiverse::test::auditedLibraryStep(*peer);AIVERSE_TEST_CHECK(s->checksum()==peer->checksum());}
     const std::string saved=s->serialize();
     auto loaded=make<1>(map);
     std::string error;

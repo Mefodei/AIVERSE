@@ -1381,7 +1381,7 @@ TEST(gen_planet_world_players) {
         SimConfig cfg; cfg.seed = seed;
         Simulation sim(cfg, std::make_unique<game::GameCore>());
         sim.setup(rj, mm);
-        auto* mod = dynamic_cast<game::GameCore*>(&sim.module());
+        auto* mod = sim.module().getIf<game::GameCore>();
         CHECK(mod->surface(sim) != nullptr && mod->generatedMap() != nullptr);
         for (int i = 0; i < 40; ++i) sim.step();
         return sim.checksum();
@@ -3095,7 +3095,7 @@ TEST(ai_map_player_presets) {   // map players[i].ai: per-slot preset + knobs (s
         std::vector<game::ComputerPlayer> ai;
         for (auto& p : sim->players()) ai.emplace_back(p.slot, 3);
         for (uint32_t i = 0; i < ticks; ++i) { for (auto& b : ai) b.update(*sim); sim->step(); }
-        if (save) { *save = sim->serialize(); for (auto& b : ai) bots->push_back(b.saveState()); }
+        if (save) { *save = sim->serialize(); for (auto& b : ai) bots->push_back(b.saveState(*sim)); }
         return std::make_pair(std::move(sim), std::move(ai));
     };
     auto [base, baseAi] = play(map, 2400);
@@ -3112,7 +3112,7 @@ TEST(ai_map_player_presets) {   // map players[i].ai: per-slot preset + knobs (s
     std::string err;
     CHECK(loaded.deserialize(bytes, &err));
     std::vector<game::ComputerPlayer> loadedAi;
-    for (size_t i = 0; i < contAi.size(); ++i) { loadedAi.emplace_back(contAi[i].player(), 3); CHECK(loadedAi.back().loadState(botStates[i])); }
+    for (size_t i = 0; i < contAi.size(); ++i) { loadedAi.emplace_back(contAi[i].player(), 3); CHECK(loadedAi.back().loadState(loaded,botStates[i])); }
     for (int i = 0; i < 1200; ++i) {
         for (auto& b : contAi) b.update(*cont); cont->step();
         for (auto& b : loadedAi) b.update(loaded); loaded.step();

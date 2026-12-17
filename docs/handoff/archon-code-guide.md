@@ -52,37 +52,37 @@ flowchart TD
     ISP --> Pol3["NullExteriorPolicy"]
 ```
 
-### Мосты (`engine/systems/archon/bridges/`)
+### Мосты (`engine/toolkit/archon/bridges/`)
 
 | Файл | Паттерн | Ответственность |
 |---|---|---|
-| `engine/systems/BridgeGenerator.h` | **Facade** | Публичная точка входа (`generateBridge`, `generateBridgeVisualLods`). Собирает `BridgeBuilder`, берёт стратегию из фабрики и вызывает `scheme->build(builder)`. |
-| `engine/systems/archon/bridges/BridgeTypes.h` | **DTO + Parser** | Enums (`BridgeScheme`, `BridgeMaterial`), `BridgeSpec`, дескрипторы опор/понтонов для NEREID, чтение JSON и валидация. |
-| `engine/systems/archon/bridges/BridgePrimitives.h` | **Geometry Helpers** | Базовые 3D-примитивы моста: опоры с ледорезами, устои, настил с тротуарами/перилами/фонарями, фермы, ванты, балки. |
-| `engine/systems/archon/bridges/BridgeBuilder.h` | **Builder** | Держит состояние сборки одного моста: расчёт пролётов и высоты балки (`BridgeMetrics`), подбор палитры материалов (`BridgeMaterialPalette`), пошаговую сборку геометрии и коллайдеров. |
-| `engine/systems/archon/bridges/IBridgeScheme.h` | **Strategy (Interface)** | Контракт `virtual void build(BridgeBuilder& builder) const = 0`. |
-| `engine/systems/archon/bridges/BridgeFixedSchemes.h` | **Concrete Strategies** | 4 стратегии для стационарных мостов: балочно-рамные, арочные, ферменные, вантовые/висячие/комбинированные. |
-| `engine/systems/archon/bridges/BridgeSpecialSchemes.h` | **Concrete Strategies + Factory** | `PontoonBridgeScheme`, `MovableBridgeScheme` (разводной раскрывающийся, вертикально-подъёмный, поворотный) и `BridgeSchemeFactory::create(scheme)`. |
+| `engine/toolkit/BridgeGenerator.h` | **Facade** | Публичная точка входа (`generateBridge`, `generateBridgeVisualLods`). Собирает `BridgeBuilder`, берёт стратегию из фабрики и вызывает `scheme->build(builder)`. |
+| `engine/toolkit/archon/bridges/BridgeTypes.h` | **DTO + Parser** | Enums (`BridgeScheme`, `BridgeMaterial`), `BridgeSpec`, дескрипторы опор/понтонов для NEREID, чтение JSON и валидация. |
+| `engine/toolkit/archon/bridges/BridgePrimitives.h` | **Geometry Helpers** | Базовые 3D-примитивы моста: опоры с ледорезами, устои, настил с тротуарами/перилами/фонарями, фермы, ванты, балки. |
+| `engine/toolkit/archon/bridges/BridgeBuilder.h` | **Builder** | Держит состояние сборки одного моста: расчёт пролётов и высоты балки (`BridgeMetrics`), подбор палитры материалов (`BridgeMaterialPalette`), пошаговую сборку геометрии и коллайдеров. |
+| `engine/toolkit/archon/bridges/IBridgeScheme.h` | **Strategy (Interface)** | Контракт `virtual void build(BridgeBuilder& builder) const = 0`. |
+| `engine/toolkit/archon/bridges/BridgeFixedSchemes.h` | **Concrete Strategies** | 4 стратегии для стационарных мостов: балочно-рамные, арочные, ферменные, вантовые/висячие/комбинированные. |
+| `engine/toolkit/archon/bridges/BridgeSpecialSchemes.h` | **Concrete Strategies + Factory** | `PontoonBridgeScheme`, `MovableBridgeScheme` (разводной раскрывающийся, вертикально-подъёмный, поворотный) и `BridgeSchemeFactory::create(scheme)`. |
 
-### Здания (`engine/systems/archon/buildings/`)
+### Здания (`engine/toolkit/archon/buildings/`)
 
 | Файл | Паттерн | Ответственность |
 |---|---|---|
-| `engine/systems/BuildingFeatureGenerator.h` | **Facade / Orchestrator** | Главная функция `generateFunctionalBuilding`: строит граф помещений, выпускает твёрдые тела + коллайдеры, прогоняет `BuildingExteriorPipeline`, применяет поворот `yaw` и собирает LOD0–LOD3. |
-| `engine/systems/archon/buildings/FunctionalRecipeReader.h` | **Parser** | Разбор и валидация JSON-рецепта здания (габариты, крыша, этажность, маски этажей, окна/двери/лестницы/лифты). |
-| `engine/systems/archon/buildings/BuildingSolidDresser.h` | **Service / Dresser** | Подбор материала по части здания, ажурные лестничные ограждения, наличники проёмов без Z-fighting, парапеты с отливом, рельеф стен и скатов. |
-| `engine/systems/archon/buildings/StructuralExteriorPolicy.h` | **Strategy / Policy + Factory** | `BuildingExteriorContext`, интерфейс `IStructuralExteriorPolicy`, `FrameExteriorPolicy` (двутавры/жб-колонны/ригели), `MasonryExteriorPolicy` (цоколь/карниз/руст), `StructuralExteriorPolicyFactory`. |
-| `engine/systems/archon/buildings/BuildingExteriorPipeline.h` | **Pipeline / Chain of Responsibility** | `IBuildingExteriorPass` + 5 независимых проходов: `InteriorStairsPass` (марши Блонделя, косоуры, поручни), `FacadeSignagePass` (вывески), `ExteriorAccessPass` (пожарные лестницы и стремянки с корзиной), `SubgradeFootingPass` (свайный/ленточный/восьмигранный фундамент), `StructuralShellPass` (политика фасада + машинные помещения лифтов + STRATA кровля). |
-| `engine/systems/archon/buildings/StructuralPrimitives.h` | **Primitives** | Шаг колонн (`pgsColumnGrid`), стальной двутавр с базовой плитой и анкерами, стропильная ферма, спайдер-крепления стекла, профлист, STRATA-черепица и каменная кладка. |
-| `engine/systems/archon/buildings/BuildingSignageBuilder.h` | **Builder** | Вывески на фасаде и 3D-ферменные билборды на кровле (кириллица/латиница). |
-| `engine/systems/archon/buildings/CurvedFacadeBuilder.h` | **Builder** | Криволинейные S-образные навесные фасады с диагрид-решёткой и спайдерным остеклением. |
+| `engine/toolkit/BuildingFeatureGenerator.h` | **Facade / Orchestrator** | Главная функция `generateFunctionalBuilding`: строит граф помещений, выпускает твёрдые тела + коллайдеры, прогоняет `BuildingExteriorPipeline`, применяет поворот `yaw` и собирает LOD0–LOD3. |
+| `engine/toolkit/archon/buildings/FunctionalRecipeReader.h` | **Parser** | Разбор и валидация JSON-рецепта здания (габариты, крыша, этажность, маски этажей, окна/двери/лестницы/лифты). |
+| `engine/toolkit/archon/buildings/BuildingSolidDresser.h` | **Service / Dresser** | Подбор материала по части здания, ажурные лестничные ограждения, наличники проёмов без Z-fighting, парапеты с отливом, рельеф стен и скатов. |
+| `engine/toolkit/archon/buildings/StructuralExteriorPolicy.h` | **Strategy / Policy + Factory** | `BuildingExteriorContext`, интерфейс `IStructuralExteriorPolicy`, `FrameExteriorPolicy` (двутавры/жб-колонны/ригели), `MasonryExteriorPolicy` (цоколь/карниз/руст), `StructuralExteriorPolicyFactory`. |
+| `engine/toolkit/archon/buildings/BuildingExteriorPipeline.h` | **Pipeline / Chain of Responsibility** | `IBuildingExteriorPass` + 5 независимых проходов: `InteriorStairsPass` (марши Блонделя, косоуры, поручни), `FacadeSignagePass` (вывески), `ExteriorAccessPass` (пожарные лестницы и стремянки с корзиной), `SubgradeFootingPass` (свайный/ленточный/восьмигранный фундамент), `StructuralShellPass` (политика фасада + машинные помещения лифтов + STRATA кровля). |
+| `engine/toolkit/archon/buildings/StructuralPrimitives.h` | **Primitives** | Шаг колонн (`pgsColumnGrid`), стальной двутавр с базовой плитой и анкерами, стропильная ферма, спайдер-крепления стекла, профлист, STRATA-черепица и каменная кладка. |
+| `engine/toolkit/archon/buildings/BuildingSignageBuilder.h` | **Builder** | Вывески на фасаде и 3D-ферменные билборды на кровле (кириллица/латиница). |
+| `engine/toolkit/archon/buildings/CurvedFacadeBuilder.h` | **Builder** | Криволинейные S-образные навесные фасады с диагрид-решёткой и спайдерным остеклением. |
 
 ### Адаптеры мира и Studio UI
 
 | Файл | Паттерн | Ответственность |
 |---|---|---|
 | `engine/roads/RoadBridgeAdapter.h` | **Adapter** | Подбирает и строит мост ARCHON по сегменту сплайновой дороги и уровню воды. |
-| `engine/systems/BridgeWorldIntegration.h` | **Adapter** | Экспорт опор и понтонов моста в NEREID (обтекание и плавучесть) и состояния разводного пролёта для навигации. |
+| `engine/toolkit/BridgeWorldIntegration.h` | **Adapter** | Экспорт опор и понтонов моста в NEREID (обтекание и плавучесть) и состояния разводного пролёта для навигации. |
 | `apps/studio-web/src/panels/generated/BuildingStarterTemplates.ts` | **Catalog + Pure Validation** | Стартовые шаблоны зданий (6 шт.), пресеты мостов (6 шт.), типизированный `BridgeDraft` и чистые функции `validateBridgeDraft` / `buildBridgeRequest`. |
 | `apps/studio-web/src/panels/generated/BuildingPreviewViewport.tsx` | **Reusable UI Component** | Единый интерактивный 3D-вьюпорт (orbit/pan/zoom) для вкладок зданий и мостов. |
 | `apps/studio-web/src/panels/generated/BridgeGeneratorTab.tsx` | **UI Module** | Вся вкладка Bridges в Studio (пресеты, 16 схем, 5 материалов, габариты, разводной пролёт, LOD/STRATA, размещение в сцене). |
@@ -94,9 +94,9 @@ flowchart TD
 
 Если хочется быстро просмотреть и понять, как всё работает сверху вниз:
 
-1. **`engine/systems/BridgeGenerator.h`** (68 строк) — за 1 минуту виден весь цикл генерации моста.
-2. **`engine/systems/archon/bridges/IBridgeScheme.h` → `BridgeSpecialSchemes.h`** — как устроен выбор схемы через фабрику и реализация разводного / понтонного моста.
-3. **`engine/systems/archon/bridges/BridgeBuilder.h`** — инженерный расчёт пролётов, строительной высоты балки `h = L / k` и сборка опор/настила.
-4. **`engine/systems/BuildingFeatureGenerator.h`** — 4 понятных шага генерации здания (граф → твёрдые тела → пайплайн отделки → поворот `yaw`).
-5. **`engine/systems/archon/buildings/BuildingExteriorPipeline.h` → `StructuralExteriorPolicy.h`** — как разделены 5 проходов отделки и политики каркасных/каменных фасадов.
+1. **`engine/toolkit/BridgeGenerator.h`** (68 строк) — за 1 минуту виден весь цикл генерации моста.
+2. **`engine/toolkit/archon/bridges/IBridgeScheme.h` → `BridgeSpecialSchemes.h`** — как устроен выбор схемы через фабрику и реализация разводного / понтонного моста.
+3. **`engine/toolkit/archon/bridges/BridgeBuilder.h`** — инженерный расчёт пролётов, строительной высоты балки `h = L / k` и сборка опор/настила.
+4. **`engine/toolkit/BuildingFeatureGenerator.h`** — 4 понятных шага генерации здания (граф → твёрдые тела → пайплайн отделки → поворот `yaw`).
+5. **`engine/toolkit/archon/buildings/BuildingExteriorPipeline.h` → `StructuralExteriorPolicy.h`** — как разделены 5 проходов отделки и политики каркасных/каменных фасадов.
 6. **`apps/studio-web/src/panels/generated/BridgeGeneratorTab.tsx` + `BuildingStarterTemplates.ts`** — React/TypeScript часть, читается сразу без поправки на C++.

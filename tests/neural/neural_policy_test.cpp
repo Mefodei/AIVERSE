@@ -12,6 +12,7 @@
 //   neural_policy_test tests/neural/fixtures --record seek.synds
 //   python3 tools/neural/train_policy.py seek.synds --out tests/neural/fixtures/seek_policy.onnx
 //       --quantize tests/neural/fixtures/seek_policy_q.onnx   (same command as the line above)
+#include "tests/RuntimeAccess.h"
 #include "engine/neural/NeuralPolicy.h"
 #include "engine/sim/Simulation.h"
 
@@ -42,19 +43,19 @@ static const Real kSpeed = Real::fromRatio(1, 4);
 static const Real kReach = Real::fromRatio(3, 10);
 static const Real kRange = Real::fromInt(4);
 
-struct SeekHost final : GameModule {
+struct SeekHost final {
     NeuralPolicyConfig config;
     std::string model;
     PolicyMode mode = PolicyMode::Infer;
     int agents = 16;
     std::shared_ptr<NeuralPolicyRuntime> runtime;
 
-    std::string name() const override { return "neural-seek"; }
+    std::string name() const { return "neural-seek"; }
     static void place(Simulation& s, Seeker& k) {
         k.tx = Real::fromInt(s.rng().range(-10, 10));
         k.ty = Real::fromInt(s.rng().range(-10, 10));
     }
-    void setup(Simulation& s, const Json&, const Json&) override {
+    void setup(Simulation& s, const Json&, const Json&) {
         s.registerPersistentComponent<Seeker>("test.seeker", 1);
         // Observation: offset to the target, clamped to +-kRange and scaled to [-1, 1].
         s.addSystem("seek.observe", [](Simulation& sim) {
@@ -96,10 +97,10 @@ struct SeekHost final : GameModule {
             s.world().add<NeuralPolicy>(e, p);
         }
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& a) override { return a.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& a) { return a.ok(); }
 };
 
 struct Run {
@@ -141,7 +142,9 @@ int main(int argc, char** argv) {
         NeuralPolicyConfig rec;
         rec.recorder = std::make_shared<NeuralDataset>();
         Run teacher = make("", PolicyMode::Teacher, rec, argc > 3 ? 11 : 7);
+        aiverse::runtime_test::traceAccess(*teacher.sim);
         for (int i = 0; i < ticks; ++i) teacher.sim->step();
+        aiverse::runtime_test::checkAccess(*teacher.sim, {"neural.policy", "neural.record"});
         const uint32_t teacherReached = teacher.reached();
         check(rec.recorder->rows() == size_t(ticks) * 16, "recorder rows " + std::to_string(rec.recorder->rows()));
         check(rec.recorder->observationSize() == 2 && rec.recorder->actionSize() == 2, "dataset sizes");

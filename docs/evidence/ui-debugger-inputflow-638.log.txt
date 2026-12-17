@@ -1,0 +1,14 @@
+client-check ok
+FAIL: initialisation failure leaves foreign debugger hidden
+FAIL: F8 creates debugger after failure
+FAIL: hidden debugger stays allocated
+FAIL: owner debugger visible
+FAIL: secondary layer cannot open owner debugger
+FAIL: secondary layer cannot hide owner debugger
+The previous UiLayer failed the owner checks and raised the render interface lifetime assertion
+[ui warning] Unable to initialise debugger plugin, already initialised!
+screen reader: 0 failures
+touch scroll: 0 failures
+embedded UI: 0 failures
+No RmlUi assertions on the corrected code
+311 entries, 0 errors

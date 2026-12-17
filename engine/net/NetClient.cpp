@@ -6,6 +6,8 @@
 
 namespace aiverse::net {
 
+static constexpr uint64_t kPingIntervalMs = 2000;
+
 MapInfo describeMap(const std::string& gameDir, const std::string& mapFile, const std::string& rulesFile, const std::string& title) {
     MapInfo m;
     m.file = mapFile;
@@ -61,6 +63,9 @@ void NetClient::update(uint64_t now) {
     }
     if (conn_) conn_->update(now);
     if (!conn_ || conn_->state() == ConnState::Closed) {
+        lastPing_ = 0;
+        pingPending_ = false;
+        pongRttMs_ = 0;
         // Lost (or a retry failed): keep the session and try again while the server keeps our slot.
         const bool canRetry = reconnect_ && reconnectToken_ && (phase_ != Phase::Connecting || droppedAt_);
         if (!canRetry || (droppedAt_ && now - droppedAt_ > reconnectWindowMs_)) {
@@ -85,9 +90,10 @@ void NetClient::update(uint64_t now) {
     }
     Bytes msg;
     while (conn_->recv(msg)) handle(msg);
-    if (phase_ == Phase::Online && now - lastPing_ > 2000) {
+    if (phase_ == Phase::Online && now - lastPing_ > kPingIntervalMs) {
         Writer w(Msg::Ping); w.u64(now); send(w.buf);
         lastPing_ = now;
+        pingPending_ = true;
     }
     conn_->update(now); // flush replies right away
 }
@@ -148,7 +154,7 @@ void NetClient::handle(const Bytes& b) {
         if (!decode(r, m) || !match_) return;
         if (session_) {
             session_->confirm(m.first, m.count, m.commands);
-            session_->serverTime(m.serverTick, conn_->rttMs(), now_);
+            session_->serverTime(m.serverTick, rttMs(), now_);
         } else {
             early_.push_back(std::move(m));
         }
@@ -195,7 +201,7 @@ void NetClient::handle(const Bytes& b) {
     case Msg::ClockRateSet: {   // the match clock changed speed (match modes): pace with it
         ClockRateMsg m;
         if (!decode(r, m)) break;
-        if (session_) session_->clockRate(m.tick, m.rate, conn_ ? conn_->rttMs() : 0, now_);
+        if (session_) session_->clockRate(m.tick, m.rate, rttMs(), now_);
         else { earlyRate_ = m; haveEarlyRate_ = true; }   // before the session exists (resume / late spectator)
         break;
     }
@@ -235,7 +241,17 @@ void NetClient::handle(const Bytes& b) {
         applyLivePatch();
         break;
     }
-    case Msg::Pong: break;
+    case Msg::Pong: {
+        const uint64_t sent = r.u64();
+        r.u32(); // The server also echoes its nominal tick. TickBatch owns clock samples.
+        if (!r.ok() || !pingPending_ || sent != lastPing_ || sent > now_) break;
+        pingPending_ = false;
+        const uint64_t elapsed = now_ - sent;
+        if (!elapsed || elapsed > kPingIntervalMs) break; // ignore replies outside the ping interval
+        // Smooth frame scheduling jitter. Seed directly from the first valid round trip.
+        pongRttMs_ = uint32_t(pongRttMs_ ? (7 * pongRttMs_ + elapsed + 4) / 8 : elapsed);
+        break;
+    }
     default: break;
     }
 }
@@ -355,10 +371,10 @@ void NetClient::attach(Simulation& sim) {
     session_->setClockRateSender([this](uint32_t tick, uint32_t rate) { ClockRateMsg c; c.tick = tick; c.rate = rate; send(encode(c, false)); });
     for (auto& m : early_) {
         session_->confirm(m.first, m.count, m.commands);
-        session_->serverTime(m.serverTick, conn_ ? conn_->rttMs() : 0, now_);
+        session_->serverTime(m.serverTick, rttMs(), now_);
     }
     early_.clear();
-    if (haveEarlyRate_) { session_->clockRate(earlyRate_.tick, earlyRate_.rate, conn_ ? conn_->rttMs() : 0, now_); haveEarlyRate_ = false; }
+    if (haveEarlyRate_) { session_->clockRate(earlyRate_.tick, earlyRate_.rate, rttMs(), now_); haveEarlyRate_ = false; }
     sim.setNetworkLiveEdits(true);   // agreed live commands (Stage 50) run in this session
     refreshStop();
     pendingMatch_ = false;

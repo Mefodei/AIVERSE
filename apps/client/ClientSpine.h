@@ -16,12 +16,13 @@
 #pragma once
 #include <functional>
 #include <map>
-#include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 #include "engine/data/Json.h"
 #include "engine/gfx/Gfx.h"
 #ifndef AIVERSE_CLIENT_NO_SPINE
+#include "engine/core/ECS.h"
 #include "engine/render/TextureCache.h"
 #include "engine/spine/SpineRender.h"
 #endif
@@ -34,6 +35,9 @@ namespace aiverse::client {
 
 class ClientSpine {
 public:
+    ClientSpine() = default;
+    ClientSpine(const ClientSpine&) = delete;
+    ClientSpine& operator=(const ClientSpine&) = delete;
     void init(gfx::Device& dev, ui::UiLayer& ui, const Json& manifest);
     void shutdown();
     bool create(const std::string& name, const Json& opts, std::string& error);
@@ -56,7 +60,7 @@ public:
 private:
 #ifndef AIVERSE_CLIENT_NO_SPINE
     struct View {
-        std::unique_ptr<spine::SpinePlayer> player;
+        spine::SpinePlayback playback;
         gfx::TextureHandle target;
         int width = 0, height = 0;
         float pad = 8;
@@ -71,7 +75,8 @@ private:
     render::TextureCache textures_;
     spine::SpineRenderer renderer_;
     bool ready_ = false;
-    std::map<std::string, View> views_;
+    World portraits_;
+    std::map<std::string, Entity> views_;  // stable lexical draw and event order
 #endif
 };
 

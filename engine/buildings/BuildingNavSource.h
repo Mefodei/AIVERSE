@@ -21,7 +21,7 @@ struct BuildingNavSourceOptions {
     uint16_t floorArea=1;
 };
 
-class BuildingNavSource final:public nav::Source {
+class BuildingNavSource final {
 public:
     bool initialize(const BuildingStructureGraph& graph,
                     float width,float depth,Vec3 origin,uint32_t yaw,
@@ -82,13 +82,13 @@ public:
 
     const nav::Config& config()const noexcept{return config_;}
     Real standingHeight()const noexcept{return options_.actorHeight;}
-    void spans(int32_t x,int32_t z,std::vector<nav::Span>& out)const override {
+    void spans(int32_t x,int32_t z,std::vector<nav::Span>& out)const {
         if(!inside(x,z))return;
         const auto& col=columns_[size_t(z)*size_t(config_.width)+size_t(x)];
         out.insert(out.end(),col.begin(),col.end());
     }
     bool link(int32_t x0,int32_t z0,uint32_t i,
-              int32_t x1,int32_t z1,uint32_t j)const override {
+              int32_t x1,int32_t z1,uint32_t j)const {
         if(!inside(x0,z0)||!inside(x1,z1)||
            (std::abs(x1-x0)+std::abs(z1-z0))!=1)return false;
         const auto& a=columns_[size_t(z0)*size_t(config_.width)+size_t(x0)];

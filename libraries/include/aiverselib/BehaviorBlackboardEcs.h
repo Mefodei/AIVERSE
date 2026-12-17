@@ -60,7 +60,8 @@ bool writeSharedBlackboard(World& world,Entity agent,std::uint64_t expectedRevis
 }
 // Expiry is an independent, deterministic tick stage; register before reads.
 inline void addAiBlackboardExpirySystem(Simulation& sim,std::string name) {
-    sim.addSystem(std::move(name),[](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .write<AiBlackboardComponent>().stage("ai.expiry"), [](Simulation& current) {
         auto& world=current.world();
         auto* pool=world.prepareExistingWrite<AiBlackboardComponent>();
         if (!pool) return;

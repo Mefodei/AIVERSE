@@ -79,13 +79,13 @@ const EnvDef& rulesOf(const World& w) {
 } // namespace
 
 static Real envRange(Simulation& sim, Real lo, Real hi);
-static std::vector<Entity> envUnits(Simulation& sim, GameHost& m);
-static void envKill(Simulation& sim, GameHost& m, EnvState& st, Entity e, bool weather);
-static void envWeatherStep(Simulation& sim, GameHost& m, EnvState& st);
+static std::vector<Entity> envUnits(Simulation& sim, GameCore& m);
+static void envKill(Simulation& sim, GameCore& m, EnvState& st, Entity e, bool weather);
+static void envWeatherStep(Simulation& sim, GameCore& m, EnvState& st);
 static void envWindStep(Simulation& sim, EnvState& st);
-static void envUnitsStep(Simulation& sim, GameHost& m, EnvState& st);
-static void envTrampleStep(Simulation& sim, GameHost& m, EnvState& st);
-static void envAutosStep(Simulation& sim, GameHost& m, EnvState& st);
+static void envUnitsStep(Simulation& sim, GameCore& m, EnvState& st);
+static void envTrampleStep(Simulation& sim, GameCore& m, EnvState& st);
+static void envAutosStep(Simulation& sim, GameCore& m, EnvState& st);
 
 const EnvironmentConfig* environmentConfig(const World& w) { return w.resourceConst<EnvironmentConfig>(); }
 const EnvDef* environmentDef(const World& w) {
@@ -95,7 +95,7 @@ const EnvDef* environmentDef(const World& w) {
 
 EnvState* envState(Simulation& sim) { return sim.world().resource<EnvState>(); }
 
-void setupEnvironment(Simulation& sim, GameHost& m, const Json& rules, const Json& map) {
+void setupEnvironment(Simulation& sim, GameCore& m, const Json& rules, const Json& map) {
     sim.world().eraseResource<EnvironmentConfig>();
     auto def = std::make_shared<EnvDef>();
     EnvDef& D = *def;
@@ -136,7 +136,7 @@ static Real envRange(Simulation& sim, Real lo, Real hi) {
     return lo + (hi - lo) * sim.rng().unit();
 }
 
-static std::vector<Entity> envUnits(Simulation& sim, GameHost& m) {
+static std::vector<Entity> envUnits(Simulation& sim, GameCore& m) {
     std::vector<Entity> out;
     World& w = sim.world();
     const Rules& R = m.rules();
@@ -148,7 +148,7 @@ static std::vector<Entity> envUnits(Simulation& sim, GameHost& m) {
     return out;
 }
 
-static void envKill(Simulation& sim, GameHost& m, EnvState& st, Entity e, bool weather) {
+static void envKill(Simulation& sim, GameCore& m, EnvState& st, Entity e, bool weather) {
     World& w = sim.world();
     if (!w.alive(e)) return;
     Unit& u = w.get<Unit>(e);
@@ -159,7 +159,7 @@ static void envKill(Simulation& sim, GameHost& m, EnvState& st, Entity e, bool w
     if (weather) st.weatherKilled.push_back(e.packed());
 }
 
-void envCast(Simulation& sim, GameHost& m, uint8_t player, int skill, Vec3 point, Entity target, std::vector<Entity>* areas) {
+void envCast(Simulation& sim, GameCore& m, uint8_t player, int skill, Vec3 point, Entity target, std::vector<Entity>* areas) {
     const Rules& R = m.rules();
     if (skill < 0 || size_t(skill) >= R.playerAbilities.size()) return;
     const size_t ev0 = sim.events().size();
@@ -179,7 +179,7 @@ bool envKilledByWeather(Simulation& sim, Entity e) {
 
 // ================================================================= tick
 
-void tickEnvironment(Simulation& sim, GameHost& m) {
+void tickEnvironment(Simulation& sim, GameCore& m) {
     EnvState* stp = envState(sim);
     if (!stp) return;
     EnvState& st = *stp;
@@ -193,7 +193,7 @@ void tickEnvironment(Simulation& sim, GameHost& m) {
 
 // ================================================================= weather
 
-static void envWeatherStep(Simulation& sim, GameHost& m, EnvState& st) {
+static void envWeatherStep(Simulation& sim, GameCore& m, EnvState& st) {
     const EnvDef& D = rulesOf(sim.world());
     const EnvWeatherDef& W = D.weather;
     const Real dt = sim.dt(), one = Real::fromInt(1);
@@ -323,7 +323,7 @@ Real envWindMultiplier(Simulation& sim, Vec3 dir) {
 
 // ================================================================= per-unit state (blizzard), trample
 
-static void envUnitsStep(Simulation& sim, GameHost& m, EnvState& st) {
+static void envUnitsStep(Simulation& sim, GameCore& m, EnvState& st) {
     const EnvDef& D = rulesOf(sim.world());
     const EnvWeatherDef& W = D.weather;
     if (!W.blizzard) return;
@@ -339,7 +339,7 @@ static void envUnitsStep(Simulation& sim, GameHost& m, EnvState& st) {
     }
 }
 
-static void envTrampleStep(Simulation& sim, GameHost& m, EnvState& st) {
+static void envTrampleStep(Simulation& sim, GameCore& m, EnvState& st) {
     const EnvDef& D = rulesOf(sim.world());
     if (D.trample.empty()) return;
     const GridFieldsData* gf = gridFieldsData(sim.world());
@@ -365,7 +365,7 @@ static void envTrampleStep(Simulation& sim, GameHost& m, EnvState& st) {
 
 // ================================================================= auto skills on splines
 
-static void envAutosStep(Simulation& sim, GameHost& m, EnvState& st) {
+static void envAutosStep(Simulation& sim, GameCore& m, EnvState& st) {
     const EnvDef& D = rulesOf(sim.world());
     World& w = sim.world();
     const Real dt = sim.dt();
@@ -406,7 +406,7 @@ static void envAutosStep(Simulation& sim, GameHost& m, EnvState& st) {
 
 // ================================================================= speed hook
 
-void envSpeed(Simulation& sim, const GameHost& m, Entity e, Real& add, Real& mul) {
+void envSpeed(Simulation& sim, const GameCore& m, Entity e, Real& add, Real& mul) {
     const EnvDef& D = rulesOf(sim.world());
     EnvState* st = envState(sim);
     if (!st) return;
@@ -487,7 +487,7 @@ void ioEnvironment(Simulation& sim, Archive& a) {
 // Runs after the vision system. Without explored memory, cells that went out of sight become unexplored again;
 // during the first startDuration seconds every player also sees a disc around its first building that shrinks
 // from startFowSize to nothing.
-void tickEnvironmentFog(Simulation& sim, GameHost& m) {
+void tickEnvironmentFog(Simulation& sim, GameCore& m) {
     const EnvDef& D = rulesOf(sim.world());
     EnvState* st = envState(sim);
     if (!st || sim.tick() % 5 != 0) return;   // the vision system runs every 5 ticks

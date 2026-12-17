@@ -274,27 +274,29 @@ bool GameCore::runHaul(Simulation& sim, Entity e, Order& o) {
 
 // ================================================================= per-tick system
 
-void GameCore::sysSettlers(Simulation& sim) {
+void sysSettlers(Simulation& sim) {
+    GameCore& core = hostOf(sim);
     World& w = sim.world();
-    GameState& gs = state(sim);
+    const Rules& rules = *gameRules(w);
+    GameState& gs = *w.resource<GameState>();
     MapGrid& g = gs.grid;
     const Real dt = sim.dt();
-    const size_t nr = rules_->resources.size();
-    if (gs.roadsDirty && rules_->roadNetwork.enabled) recomputeRoads(sim);
+    const size_t nr = rules.resources.size();
+    if (gs.roadsDirty && rules.roadNetwork.enabled) core.recomputeRoads(sim);
 
     // ---- workshops: consume inputs, produce outputs (raw producers deplete nearby nodes / fields)
     struct Deplete { Entity node; Real amount; int cell; };
     std::vector<Deplete> depletes;
     w.each<Workshop, Inventory, Unit, Owner, Transform>([&](Entity e, Workshop& ws, Inventory& inv, Unit& u, Owner& o, Transform& tr) {
         if ((u.flags & (kUnitUnderConstruction | kUnitDisabled)) || o.player == 0 || o.player >= sideEconomySlots(w)) return;
-        const RecipeDef& rc = rules_->types[u.type].recipe;
+        const RecipeDef& rc = rules.types[u.type].recipe;
         auto source = [&](Entity& node, int& cell) -> bool {
             node = kNullEntity; cell = -1;
             if (rc.fromRes < 0) return true;
-            node = findNearestResource(sim, o.player, tr.pos, rc.fromRes, rc.radius);
+            node = core.findNearestResource(sim, o.player, tr.pos, rc.fromRes, rc.radius);
             if (node.valid()) return true;
             Vec3 c;
-            if (findNearestFieldCell(sim, tr.pos, rc.fromRes, c, int(rc.radius.toInt())).valid() && dist2D(c, tr.pos) <= rc.radius) {
+            if (core.findNearestFieldCell(sim, tr.pos, rc.fromRes, c, int(rc.radius.toInt())).valid() && dist2D(c, tr.pos) <= rc.radius) {
                 cell = g.index(g.cellX(c.x), g.cellY(c.z));
                 return true;
             }
@@ -304,15 +306,15 @@ void GameCore::sysSettlers(Simulation& sim) {
         // straight into the stock) are taken from and credited to the player
         auto& eco = sideEconomy(w, o.player);
         if (!ws.running) {
-            for (auto& a : rc.in) if ((isGood(a.res) ? inv.have[a.res] : eco.stock[a.res]) < a.value) return;
-            for (auto& a : rc.out) if (isGood(a.res) && inv.have[a.res] >= a.value * rc.buffer) return;
+            for (auto& a : rc.in) if ((core.isGood(a.res) ? inv.have[a.res] : eco.stock[a.res]) < a.value) return;
+            for (auto& a : rc.out) if (core.isGood(a.res) && inv.have[a.res] >= a.value * rc.buffer) return;
             Entity node; int cell;
             if (!source(node, cell)) return;
-            for (auto& a : rc.in) { if (isGood(a.res)) inv.have[a.res] -= a.value; else eco.stock[a.res] -= a.value; }
+            for (auto& a : rc.in) { if (core.isGood(a.res)) inv.have[a.res] -= a.value; else eco.stock[a.res] -= a.value; }
             ws.running = true;
             ws.progress = Real{};
         }
-        ws.progress += dt * sideEconomy(w, o.player).productionMult * stat(sim, e, Stat::ProductionSpeed) / rc.time;
+        ws.progress += dt * sideEconomy(w, o.player).productionMult * core.stat(sim, e, Stat::ProductionSpeed) / rc.time;
         if (ws.progress < kOne) return;
         Entity node; int cell;
         if (!source(node, cell)) return; // resource ran out meanwhile: wait
@@ -320,8 +322,8 @@ void GameCore::sysSettlers(Simulation& sim) {
         ws.progress = Real{};
         Real taken{};
         for (auto& a : rc.out) {
-            if (isGood(a.res)) inv.have[a.res] += a.value;
-            else addResource(sim, o.player, a.res, a.value);
+            if (core.isGood(a.res)) inv.have[a.res] += a.value;
+            else core.addResource(sim, o.player, a.res, a.value);
             if (a.res == rc.fromRes || taken == Real{}) taken = a.value;
         }
         if (rc.fromRes >= 0) depletes.push_back({node, taken, cell});
@@ -357,7 +359,7 @@ void GameCore::sysSettlers(Simulation& sim) {
         std::vector<Entity> idle;
         w.each<Inventory, Unit, Owner, Transform>([&](Entity e, Inventory&, Unit& u, Owner& o, Transform& tr) {
             if (o.player != p) return;
-            const UnitType& t = rules_->types[u.type];
+            const UnitType& t = rules.types[u.type];
             const bool site = (u.flags & kUnitUnderConstruction) && w.has<Construction>(e);
             blds.push_back({e, tr.pos, t.storeCapacity > Real{} && !site, t.recipe.enabled && !site, site, t.storeCapacity});
         });
@@ -374,11 +376,11 @@ void GameCore::sysSettlers(Simulation& sim) {
                 if (k == 0 || d < bd) { bd = d; bi = k; }
             }
             Entity cr = idle[bi];
-            Real amount = fxMin(want, rules_->types[w.get<Unit>(cr).type].carrierCapacity);
+            Real amount = fxMin(want, rules.types[w.get<Unit>(cr).type].carrierCapacity);
             idle.erase(idle.begin() + long(bi));
             w.get<Carrier>(cr) = Carrier{from, to, int16_t(res), amount, Real{}};
             Order o; o.type = OrderType::Haul; o.target = to;
-            issue(sim, cr, o, false);
+            core.issue(sim, cr, o, false);
             w.get<Inventory>(from).reserved[res] += amount;
             w.get<Inventory>(to).incoming[res] += amount;
             return amount;
@@ -391,12 +393,12 @@ void GameCore::sysSettlers(Simulation& sim) {
                 if (s.e == dest.e || !(s.store || s.work)) continue;
                 if (s.work) {
                     bool outputs = false;
-                    for (auto& a : rules_->types[w.get<Unit>(s.e).type].recipe.out) if (a.res == res) outputs = true;
+                    for (auto& a : rules.types[w.get<Unit>(s.e).type].recipe.out) if (a.res == res) outputs = true;
                     if (!outputs) continue;
                 }
                 auto& inv = w.get<Inventory>(s.e);
                 if (inv.have[res] - inv.reserved[res] <= Real{}) continue;
-                if (!roadConnected(sim, s.e, dest.e)) continue;
+                if (!core.roadConnected(sim, s.e, dest.e)) continue;
                 int rank = s.work ? 0 : 1;   // fresh output before the storehouse buffer
                 Real d = dist2D(s.pos, dest.pos);
                 if (!best.valid() || rank < bestRank || (rank == bestRank && d < bestD)) { best = s.e; bestD = d; bestRank = rank; }
@@ -409,18 +411,18 @@ void GameCore::sysSettlers(Simulation& sim) {
             for (auto& s : blds) {
                 if (idle.empty()) break;
                 if (!s.work) continue;
-                const RecipeDef& rc = rules_->types[w.get<Unit>(s.e).type].recipe;
+                const RecipeDef& rc = rules.types[w.get<Unit>(s.e).type].recipe;
                 for (auto& a : rc.out) {
                     auto& inv = w.get<Inventory>(s.e);
                     Real avail = inv.have[a.res] - inv.reserved[a.res];
                     if (avail <= Real{} || idle.empty()) continue;
-                    if (blockedOnly && (!isGood(a.res) || inv.have[a.res] < a.value * rc.buffer)) continue;
+                    if (blockedOnly && (!core.isGood(a.res) || inv.have[a.res] < a.value * rc.buffer)) continue;
                     Entity best;
                     Real bestD{};
                     for (auto& st : blds) {
                         if (!st.store) continue;
                         auto& si = w.get<Inventory>(st.e);
-                        if (sum(si.have) + sum(si.incoming) >= st.cap || !roadConnected(sim, s.e, st.e)) continue;
+                        if (sum(si.have) + sum(si.incoming) >= st.cap || !core.roadConnected(sim, s.e, st.e)) continue;
                         Real d = dist2D(st.pos, s.pos);
                         if (!best.valid() || d < bestD) { best = st.e; bestD = d; }
                     }
@@ -432,9 +434,9 @@ void GameCore::sysSettlers(Simulation& sim) {
         for (auto& d : blds) {
             if (idle.empty()) break;
             if (!d.site && !d.work) continue;
-            const UnitType& t = rules_->types[w.get<Unit>(d.e).type];
+            const UnitType& t = rules.types[w.get<Unit>(d.e).type];
             std::vector<Amount> wants;
-            if (d.site) { for (auto& c : t.cost) if (isGood(c.res)) wants.push_back(c); }
+            if (d.site) { for (auto& c : t.cost) if (core.isGood(c.res)) wants.push_back(c); }
             else for (auto& a : t.recipe.in) wants.push_back({a.res, a.value * t.recipe.buffer});
             for (auto& a : wants) {
                 for (int guard = 0; guard < 8 && !idle.empty(); ++guard) {

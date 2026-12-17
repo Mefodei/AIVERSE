@@ -1,5 +1,6 @@
+#include "../PresentationAccess.h"
 // AIVERSE XR stage X7: phone AR core — record a synthetic session (floor grows, a wall appears, a plane is merged
-// away), play it back through ArRecordedBackend, check change reports, plane filtering, hit tests against
+// away), play it back through ArRecording, check change reports, plane filtering, hit tests against
 // outlines, anchors (create on a hit, refine, survive plane removal, destroy), light estimate, the ECS mirror
 // (plane/anchor entities, attached entities following their anchor) and the triangulation.
 #include "engine/xr/ArSession.h"
@@ -59,8 +60,8 @@ int main() {
     CHECK(json.find("aiverse-ar-recording") != std::string::npos);
 
     // ---- Play back ----
-    auto backend = std::make_unique<ax::ArRecordedBackend>(json);
-    CHECK(backend->frameCount() == 5 && near(backend->length(), 2.0));
+    auto backend = ax::recordedAr(json);
+    CHECK(backend->recording->frameCount() == 5 && near(backend->recording->length(), 2.0));
     ax::ArSession session(std::move(backend));
     CHECK(session.start());
     aiverse::World world;
@@ -91,7 +92,11 @@ int main() {
 
     ch = session.update(1.1);
     CHECK(has(ch.planesUpdated, 1) && has(ch.planesAdded, 2) && has(ch.planesAdded, 3) && ch.anchorsRemoved.empty());
+    aiverse::WorldAccessAudit audit;
+    world.setAccessAudit(&audit);
     sync.apply(world, session, ch);
+    world.setAccessAudit(nullptr);
+    CHECK(exactPresentationAccess(ax::arSceneSyncAccess(), audit));
     CHECK(world.get<ax::ArPlane>(floorE).extentX == 2.0f && world.alive(sync.planeEntity(2)) && world.alive(sync.anchorEntity(anchorId)));
     const auto& ct = world.get<aiverse::Transform>(cube);
     CHECK(near(ct.pos.y.toDouble(), -1.1, 1e-4) && near(ct.pos.z.toDouble(), -1.0, 1e-4) && ct.yaw == aiverse::Real::fromRatio(1, 4));
@@ -126,18 +131,18 @@ int main() {
     CHECK(!world.alive(anchorE) && sync.anchorEntity(anchorId) == aiverse::kNullEntity);
 
     // Plane filtering by config.
-    ax::ArSession horizontalOnly(std::make_unique<ax::ArRecordedBackend>(json));
+    ax::ArSession horizontalOnly(ax::recordedAr(json));
     ax::ArSessionConfig cfg; cfg.planesVertical = false;
     CHECK(horizontalOnly.start(cfg));
     horizontalOnly.update(1.2);
     CHECK(horizontalOnly.planes().size() == 2 && !horizontalOnly.plane(2));
 
     // Looping playback and foreign data.
-    ax::ArSession looping(std::make_unique<ax::ArRecordedBackend>(json, true));
+    ax::ArSession looping(ax::recordedAr(json, true));
     CHECK(looping.start());
     looping.update(2.6);  // 2.6 mod 2.0 = 0.6
     CHECK(looping.planes().size() == 1 && looping.plane(1));
-    ax::ArSession foreign(std::make_unique<ax::ArRecordedBackend>("{\"format\":\"other\"}"));
+    ax::ArSession foreign(ax::recordedAr("{\"format\":\"other\"}"));
     CHECK(!foreign.start());
 
     // Recording round trip keeps planes, outline and light.

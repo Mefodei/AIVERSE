@@ -1,0 +1,11 @@
+{
+  "sha": "bae708a3d5ee1c106089dfd8b37a4637469fdeb2",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_NO_FOCUS=1\nh=\"$b/host\"\nD=\"$m/numeric50\"\nmkdir -p \"$D\"\nulimit -c 0\nfor mode in 0 1;do\n(\nset -e\necho \"AIVERSE_NUMERIC_FLOAT=$mode\"\nfor f in engine/i18n/Localization.cpp engine/sim/Simulation.cpp engine/sim/Replay.cpp engine/data/Json.cpp engine/data/JsonCompose.cpp engine/core/Fixed.cpp;do\nclang++ -arch arm64 -std=c++20 -Wall -Wextra -Werror -I. -Iengine -Ithird_party -Ithird_party/lua -Ithird_party/imgui -Ilibraries/include -I\"$b\" -ffile-prefix-map=\"$PWD\"=. -fdebug-prefix-map=\"$b\"=. -Ithird_party/rmlui/Include -O1 -DNDEBUG -DAIVERSE_NUMERIC_FLOAT=\"$mode\" -c \"$f\" -o \"$D/$(basename \"$f\").$mode.o\"\ndone\nfor test in tests/markup/markup_causes.cpp tests/markup/markup_repro.cpp tests/simulation_profile_test.cpp;do\nexe=\"$h/$(basename \"$test\" .cpp)-$mode\"\nclang++ -arch arm64 -std=c++20 -Wall -Wextra -Werror -I. -Iengine -Ithird_party -Ithird_party/lua -Ithird_party/imgui -Ilibraries/include -I\"$b\" -ffile-prefix-map=\"$PWD\"=. -fdebug-prefix-map=\"$b\"=. -Ithird_party/rmlui/Include -O1 -DNDEBUG -DAIVERSE_NUMERIC_FLOAT=\"$mode\" \"$test\" \"$D\"/*.\"$mode\".o \"$b\"/imgui*.cpp.o -o \"$exe\"\n\"$exe\"\necho \"$(basename \"$test\") passed\"\ndone\nclang++ -arch arm64 -std=c++20 -Wall -Wextra -Werror -I. -Iengine -Ithird_party -Ithird_party/lua -Ithird_party/imgui -Ilibraries/include -I\"$b\" -ffile-prefix-map=\"$PWD\"=. -fdebug-prefix-map=\"$b\"=. -Ithird_party/rmlui/Include -O1 -DNDEBUG -DAIVERSE_NUMERIC_FLOAT=\"$mode\" -fsyntax-only tests/livepatch/generated/PulseModule.cpp tests/livepatch/generated/v2/PulseModule.cpp tests/markup/markup_causes_game.cpp\necho \"Pulse and Lua regression syntax passed\"\n) >\"$m/mode$mode.log\" 2>&1\ngrep -E 'AIVERSE_NUMERIC_FLOAT=|passed|^601 ticks|^node bytes' \"$m/mode$mode.log\"\ndone\nctest --test-dir \"$h/debug\" -V --no-tests=error -R '^markup_causes$' >\"$m/watch50.log\" 2>&1\ngrep -E 'all checks passed|100% tests passed' \"$m/watch50.log\"\ngrep -q 'all checks passed' \"$m/watch50.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup5-integrated-numeric.log.txt",
+  "sha256": "9e5b0684ea01920560c2a67f6daa88ef87178aab946a72844e044eaf133a5068"
+}

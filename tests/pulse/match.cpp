@@ -43,5 +43,15 @@ int main() {
     if (!ec) AIVERSE_TEST_CHECK(!MatchFiles::readLocalReplay(root / "alias.rpl", nullptr, loaded, error));
     std::ofstream(native, std::ios::binary | std::ios::app) << "extra";
     AIVERSE_TEST_CHECK(!MatchFiles::readLocalReplay(native, pin.c_str(), loaded, error));
+    match.simulation = "RTSV";
+    match.simulation.resize(32);
+    match.simulation[4] = 17;
+    AIVERSE_TEST_CHECK(MatchFiles::write(root, "legacy", false, match, error));
+    AIVERSE_TEST_CHECK(!MatchFiles::read(root, "legacy", false, loaded, error));
+    AIVERSE_TEST_CHECK(error.find("4.x") != std::string::npos && loaded.nativeReplay);
+    match.replay.version = 2;
+    AIVERSE_TEST_CHECK(MatchFiles::write(root, "legacy", true, match, error));
+    AIVERSE_TEST_CHECK(!MatchFiles::read(root, "legacy", true, loaded, error));
+    AIVERSE_TEST_CHECK(error.find("4.x") != std::string::npos && loaded.nativeReplay);
     return 0;
 }

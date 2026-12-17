@@ -19,13 +19,13 @@ struct PreviewShot {
 };
 
 namespace preview_detail {
-struct Host final : GameModule {
-    std::string name() const override { return "destruction-preview"; }
-    void setup(Simulation& sim, const Json&, const Json&) override { install(sim); }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& ar) override { return ar.ok(); }
+struct Host final {
+    std::string name() const { return "destruction-preview"; }
+    void setup(Simulation& sim, const Json&, const Json&) { install(sim); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& ar) { return ar.ok(); }
 };
 inline Json boxJson(const world::Bounds& b) {
     auto a = Json::array();

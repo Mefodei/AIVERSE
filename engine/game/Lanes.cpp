@@ -70,7 +70,7 @@ std::vector<int> connectingLanes(const World& w, Entity a, Entity b) {
     auto* gs = w.resourceConst<GameState>();
     std::vector<int> out;
     // SIMD: exempt — endpoint matching selects indices for a stable, offset-ordered list.
-    // No GPU twin (control code, out of the twin rule): existing sparse lookup for an individual route query.
+    // GPU-TWIN: exempt — existing sparse lookup for an individual route query.
     for (size_t i = 0; i < gs->lanes.size(); ++i) {
         const Lane& l = gs->lanes[i];
         if ((l.a == a && l.b == b) || (l.a == b && l.b == a)) out.push_back(int(i));
@@ -192,18 +192,19 @@ void GameCore::rebuildLanesSphere(Simulation& sim, const std::vector<Entity>& no
     sim.emit({kEvLanesChanged, 0, kNullEntity, kNullEntity, int64_t(gs.lanes.size()), {}});
 }
 
-void GameCore::sysLanes(Simulation& sim) {
+void sysLanes(Simulation& sim) {
+    GameCore& core = hostOf(sim);
     if (!routesData(sim.world()).defs.empty()) { sysRoutes(sim); return; }   // authored routes (Routes.cpp)
     if (sim.tick() % 20 != 0) return;
     World& w = sim.world();
-    GameState& gs = state(sim);
+    GameState& gs = *w.resource<GameState>();
     uint32_t h = kFnv32Offset;
     auto mix = [&](uint64_t v) { h = fnv1a32Le(h, v); };
     w.each<Garrison, Footprint>([&](Entity e, Garrison&, Footprint& f) { mix(e.packed()); mix(uint64_t(uint32_t(f.x)) | uint64_t(uint32_t(f.y)) << 32); });
     for (size_t i = 0; i < gs.grid.blocked.size(); ++i) if (gs.grid.blocked[i] || !(gs.grid.flags[i] & kCellGround)) mix(i);
     if (h == gs.laneSignature && !gs.lanes.empty()) return;
     gs.laneSignature = h;
-    rebuildLanes(sim);
+    core.rebuildLanes(sim);
 }
 
 // Follows the lane polyline at the unit's speed; true when the end is reached.

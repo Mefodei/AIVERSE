@@ -37,7 +37,9 @@
     "docs/ru/game-format.md",
     "skills/gameplay/aiverse-boss-encounters/SKILL.md",
     "tests/tests_encounters.inc",
-    "docs/agent-handoffs/skill-search-gameplay-stage2.md"
+    "docs/agent-handoffs/skill-search-gameplay-stage2.md",
+    "docs/evidence/integrated-v50-simd-wizard-619.json",
+    "docs/evidence/v50-simd-wizard-619.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -134,11 +136,14 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "catalog_test.py passes; encounters tests + event names pass in a driver against the Linux Release libs (110 checks). Full aiverse_tests not built here.",
+      "status": "pass",
+      "note": "On 3a0a5878ab all six catalog sections passed, 340 skills and 26 intents validated, and WizardAgent.cpp passed AppleClang syntax checking. The earlier Linux results remain historical. No interactive editor run. Repeated on the 5.0 tree at 46751b97cd with the same successful result.",
       "evidence": [
         "docs/agent-handoffs/skill-search-gameplay-initial.md",
-        "docs/agent-handoffs/skill-search-gameplay-stage2.md"
+        "docs/agent-handoffs/skill-search-gameplay-stage2.md",
+        "docs/evidence/host-and-ci-619.json",
+        "docs/evidence/simd-wizard-619.json",
+        "docs/evidence/integrated-v50-simd-wizard-619.json"
       ]
     },
     "handoff": {
@@ -172,5 +177,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/site-tooling-rc-toolkit.json"
+  ]
 }

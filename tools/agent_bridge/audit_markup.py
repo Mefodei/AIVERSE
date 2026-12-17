@@ -3,6 +3,7 @@
 No device, public HTTP endpoint, project mutation, or real credential is used.
 Run with the optional SDK pinned in requirements.txt already installed.
 """
+import argparse
 import base64
 import contextlib
 import importlib.metadata
@@ -108,6 +109,7 @@ class Client:
                 self.proc.wait()
             self.reader.join(timeout=5)
             self.proc.stdout.close()
+            require(self.proc.returncode == 0, "Bridge MCP exited unsuccessfully")
 
 
 @contextlib.contextmanager
@@ -148,8 +150,11 @@ def main():
             response = client.call("tools/list")
             result = response.get("result", {})
             tools = result.get("tools")
-            require(isinstance(tools, list) and not result.get("nextCursor"),
-                    "Incomplete Bridge tools/list")
+            require("error" not in response and isinstance(tools, list) and
+                    result.get("nextCursor") is None and
+                    all(isinstance(tool, dict) and isinstance(tool.get("name"), str)
+                        and tool["name"].strip() for tool in tools),
+                    "Incomplete or malformed Bridge tools/list")
             names = [tool["name"] for tool in tools]
             require(len(names) == len(set(names)) and REQUIRED <= set(names),
                     "Missing or duplicate MARKUP Bridge tools")
@@ -182,12 +187,21 @@ def main():
                 client.tool(name, {"feedback_id": feedback}, denied=True)
         with connected(db, one["device_token"]) as client:
             client.tool("markup_list_feedback", denied=True)
-        print("PASS Agent Bridge MCP: five MARKUP tools, synthetic roundtrip, session isolation and role refusal")
+        # Only the names observed on the wire, after all isolation checks pass.
+        return sorted(names)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--registry-json", action="store_true",
+                        help="Return the verified tools/list names as a JSON array")
+    args = parser.parse_args()
     try:
-        main()
+        names = main()
+        if args.registry_json:
+            print(json.dumps(names))
+        else:
+            print("PASS Agent Bridge MCP: five MARKUP tools, synthetic roundtrip, session isolation and role refusal")
     except Exception as exc:
         # Do not print SDK subprocess stderr, protocol bodies, credentials or paths.
         print("FAIL Agent Bridge MCP audit:", type(exc).__name__, file=sys.stderr)

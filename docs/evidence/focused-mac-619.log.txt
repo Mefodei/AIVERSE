@@ -1,0 +1,13 @@
+Prebuilt Mac tests at 39652de4781b3f79080ad5b765e470ec949a43f1 differ outside docs only in the client PULSE writer and its standalone test.
+fixed_parse_range 14 checks passed
+json_unicode_escape 8 checks passed
+game_wizard_plan_picks_a_template_by_the_idea 17 checks passed
+game_wizard_makes_a_playable_project 38 checks passed
+ui_spare_buffers 264 checks passed
+road_and_shore_kits_are_generated_only_for_a_network 16 checks passed
+road_view_partial_gpu_kit_retains_ownership_until_idle_recovery 8 checks passed
+shore_view_partial_gpu_kit_retains_ownership_until_idle_recovery 8 checks passed
+road_kit_is_generated_for_a_ghost_without_a_network 4 checks passed
+pack_file_source_over_2gib 2 checks passed
+fx_unity_importer_output_is_valid fx_unity_importer_all_modules_play 33 checks passed
+aiverse_remote_tests passed 112 checks including resume beyond 2 GiB, no skips

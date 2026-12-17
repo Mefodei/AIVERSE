@@ -25,13 +25,13 @@ struct Acc { Real value{}; };
 
 // Toy module: one owner "toy.gain" (state: decimal gain that a system multiplies in every tick) and one owner
 // "toy.blob" (state: any bytes; install keeps their length, used by the system) to exercise multi-chunk payloads.
-class ToyModule final : public GameModule {
+class ToyModule final {
 public:
     Real gain = Real::fromInt(1);
     std::size_t blob = 0;
     int liveInstalls = 0, restoreInstalls = 0, leaked = 0;
-    std::string name() const override { return "toy"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "toy"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         const Entity e = sim.world().create();
         sim.world().add<Acc>(e, Acc{});
         sim.addSystem("toy.acc", [this](Simulation& s) {
@@ -73,12 +73,12 @@ public:
         b.install = [this](Simulation&, const std::string& state, bool) { blob = state.size(); return true; };
         check(sim.registerLiveData(b), "register toy.blob");
     }
-    void applyCommand(Simulation&, const Command& c) override { if (c.type == kLiveEditCommand) ++leaked; }
-    int result(Simulation&) override { return 0; }
-    void hashState(Simulation& sim, Hasher& h) override {
+    void applyCommand(Simulation&, const Command& c) { if (c.type == kLiveEditCommand) ++leaked; }
+    int result(Simulation&) { return 0; }
+    void hashState(Simulation& sim, Hasher& h) {
         sim.world().each<Acc>([&](Entity e, Acc& a) { h.u32(e.index); h.fx(a.value); });
     }
-    bool serializeState(Simulation& sim, Archive& a) override {
+    bool serializeState(Simulation& sim, Archive& a) {
         std::vector<int64_t> values;
         if (a.writing()) sim.world().each<Acc>([&](Entity, Acc& x) { values.push_back(q16(x.value)); });
         a(values);
@@ -99,7 +99,7 @@ std::unique_ptr<Simulation> toy(bool record = true) {
     sim->setup(Json::object(), map);
     return sim;
 }
-ToyModule& mod(Simulation& s) { return static_cast<ToyModule&>(s.module()); }
+ToyModule& mod(Simulation& s) { return s.module().as<ToyModule>(); }
 std::vector<uint8_t> bytes(std::string_view s) { return {s.begin(), s.end()}; }
 struct Allow final : Verifier {
     bool verify(const Envelope&, std::span<const uint8_t>) noexcept override { return true; }
@@ -251,7 +251,7 @@ void gameCoreTests() {
     auto a = make();
     auto b = make();
     for (int i = 0; i < 10; ++i) { a->step(); b->step(); }
-    auto& core = static_cast<game::GameCore&>(a->module());
+    auto& core = a->module().as<game::GameCore>();
     check(a->liveDataOwner("rules") != nullptr, "GameCore registers the rules owner");
     const int unit = core.rules().findType("mushroom");
     int shooter = -1, structure = -1;
@@ -302,13 +302,13 @@ void gameCoreTests() {
     for (const auto& cmd : a->executedCommands()) if (cmd.type == kLiveEditCommand) b->inject(cmd);
     for (int i = 0; i < 15; ++i) b->step();
     check(a->checksum() == b->checksum() &&
-          static_cast<game::GameCore&>(b->module()).rules().types[size_t(unit)].speed == Real::fromRatio(7, 2),
+          b->module().as<game::GameCore>().rules().types[size_t(unit)].speed == Real::fromRatio(7, 2),
           "GameCore replay with a recorded rules reload matches");
     const std::string saved = a->serialize();
     auto loaded = make();
     std::string err;
     check(!saved.empty() && loaded->deserialize(saved, &err) && loaded->checksum() == a->checksum() &&
-          static_cast<game::GameCore&>(loaded->module()).rules().types[size_t(shooter)].weapons[0].damage ==
+          loaded->module().as<game::GameCore>().rules().types[size_t(shooter)].weapons[0].damage ==
               Real::fromInt(3),
           "save state with a rules reload loads with the tuned rules");
     if (!err.empty()) std::cerr << "  load: " << err << '\n';

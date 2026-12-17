@@ -19,11 +19,11 @@ namespace {
 int failures = 0;
 #define CHECK(c) do { if (!(c)) { std::printf("PHYSIS PARALLEL FAIL %s:%d %s\n", __FILE__, __LINE__, #c); ++failures; } } while (0)
 
-class Host final : public GameModule {
+class Host final {
 public:
     Host(int size, unsigned lanes, bool cow) : size_(size), lanes_(lanes), cow_(cow) {}
-    std::string name() const override { return "physis-parallel-host"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "physis-parallel-host"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         if (cow_) sim.world().enableCowSnapshots(true);
         InstallOptions o;
         o.climate.width = size_; o.climate.height = size_ * 3 / 4;
@@ -68,9 +68,9 @@ public:
             (void)ignite(w, -size_ / 2 + int(mix64(k) % std::uint64_t(size_)),
                          -7 + int(mix64(k + 99) % std::uint64_t(size_ * 3 / 4)), Real::fromInt(1));
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
 private:
     int size_; unsigned lanes_; bool cow_;
 };
@@ -128,22 +128,22 @@ void identical() {
 }
 
 void executorContract() {
-    ThreadPoolCellExecutor pool(4);
+    WorkerPool pool(cellWorkerCount(4));
     CHECK(pool.lanes() >= 1);
     std::vector<int> hits(100000, 0);
-    pool.run(hits.size(), 1000, [&](std::size_t b, std::size_t e) { for (auto i = b; i < e; ++i) ++hits[i]; });
+    pool.parallelForRanges(hits.size(), 1000, [&](std::size_t b, std::size_t e) { for (auto i = b; i < e; ++i) ++hits[i]; });
     bool once = true;
     for (int h : hits) once = once && h == 1;
     CHECK(once);
     bool threw = false;
     try {
         // Range end, not begin: a single-lane pool (WebAssembly without pthreads) runs [0, count) in one call.
-        pool.run(50000, 100, [](std::size_t, std::size_t e) { if (e > 20000) throw std::runtime_error("lane"); });
+        pool.parallelForRanges(50000, 100, [](std::size_t, std::size_t e) { if (e > 20000) throw std::runtime_error("lane"); });
     } catch (const std::runtime_error&) { threw = true; }
     CHECK(threw);
     // Usable again after an exception.
     int total = 0; std::mutex m;
-    pool.run(10000, 500, [&](std::size_t b, std::size_t e) { std::lock_guard<std::mutex> l(m); total += int(e - b); });
+    pool.parallelForRanges(10000, 500, [&](std::size_t b, std::size_t e) { std::lock_guard<std::mutex> l(m); total += int(e - b); });
     CHECK(total == 10000);
     // Small passes stay serial, no executor = serial.
     {

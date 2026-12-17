@@ -1,0 +1,5 @@
+1e55ef247f^ 1456205 bb327a6e903626f364d4a6e1c9421267542d54c9dfe927cbd16f6d9e59c411ab
+diagnostic strings 2
+HEAD 1456233 e9df5ec042a50440ddbb22d5a778f5ec4151c1d6e35d576fe054ae715d60fb1b
+diagnostic strings 2
+Trace regression assembly identical except two assertion strings at -O2 without debug data

@@ -29,10 +29,13 @@ size_t eachEcsMechanic(World& world,Policy&& policy) {
 
 // Installs a system into any GameModule's Simulation. The component and
 // policy types are chosen by the native game, not hardcoded to one game.
+// Supply callbackAccess for any additional World access made by the policy.
 // The policy signature is (Simulation&, Entity, Component&).
 template<class Component,class Policy>
-void addEcsMechanicSystem(Simulation& sim,std::string name,Policy policy) {
-    sim.addSystem(std::move(name),
+void addEcsMechanicSystem(Simulation& sim,std::string name,Policy policy, SystemAccess callbackAccess = {}) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .write<Component>()
+        .include(callbackAccess),
         [policy=std::move(policy)](Simulation& current) mutable {
             eachEcsMechanic<Component>(current.world(),
                 [&](Entity entity,Component& component) {

@@ -66,7 +66,7 @@ TEST(bwai_config) {
     CHECK(!bwaiThrows(bwaiRules(), m, "ai"));
     // the built-in profiles carry the BW asset values
     auto sim = bwaiSim(bwaiRules(), bwaiMap(), 1);
-    const auto& cfg = *std::dynamic_pointer_cast<const game::BwAIConfig>(mod(*sim).aiConfig());
+    const auto& cfg = *sim->world().resourceConst<game::BwAIConfig>();
     CHECK(cfg.profiles.at("easy").maxDelay == Real::fromInt(12) && cfg.profiles.at("expert").structuredAttacks);
     CHECK(cfg.profiles.at("hard").attackDistanceSafety == Real::fromRatio(3, 4) && cfg.profileFor(2).name == "normal");
 }
@@ -107,6 +107,39 @@ TEST(bwai_deterministic) {
 }
 
 // a bot restored from its save state (next to the simulation) plays on exactly like the saved one
+TEST(bwai_typed_seat_rewind) {
+    for (bool cow : {false, true}) {
+        auto sim = bwaiSim(bwaiRules(), bwaiMap("expert", "hard"), 9);
+        sim->world().enableCowSnapshots(cow);
+        const game::ComputerPlayer bot(1, 9);
+        const auto seat = sim->playerEntity(1);
+        bot.update(*sim);
+        sim->step();
+        SimSnapshot before;
+        sim->saveState(before);
+        const auto first = bot.saveState(*sim);
+        CHECK(!first.empty());
+        const auto* memory = sim->world().tryGetConst<game::ComputerPlayerState>(seat);
+        CHECK(memory && std::any_cast<game::BwAI>(&memory->ctl));
+        bot.update(*sim);
+        const auto second = bot.saveState(*sim);
+        CHECK(first != second);
+        sim->loadState(before);
+        CHECK(bot.saveState(*sim) == first);
+        bot.update(*sim);
+        CHECK(bot.saveState(*sim) == second);
+        // Keep the outer slot correct and corrupt only the embedded controller slot.
+        const auto tag = first.find(std::string("\x02\0\0\0bw", 6));
+        const auto offset = tag + 6 + 4 + 2 * sizeof(uint64_t);
+        CHECK(tag != std::string::npos && offset < first.size() && first[offset] == 1);
+        if (tag == std::string::npos || offset >= first.size()) return;
+        auto corrupt = first;
+        corrupt[offset] = 2;
+        CHECK(!bot.loadState(*sim, corrupt));
+        CHECK(bot.saveState(*sim) == second);
+    }
+}
+
 TEST(bwai_save_restore) {
     const Json rules = bwaiRules(), map = bwaiMap("expert", "hard");
     auto sim = bwaiSim(rules, map, 9);
@@ -120,13 +153,13 @@ TEST(bwai_save_restore) {
     play(*sim, bots, 1200);
     const std::string bytes = sim->serialize();
     std::vector<std::string> states;
-    for (auto& b : bots) states.push_back(b.saveState());
+    for (auto& b : bots) states.push_back(b.saveState(*sim));
     const auto expect = play(*sim, bots, 1200);
     auto sim2 = bwaiSim(rules, map, 9);
     std::string err;
     CHECK(sim2->deserialize(bytes, &err));
     std::vector<game::ComputerPlayer> bots2;
-    for (size_t i = 0; i < states.size(); ++i) { bots2.emplace_back(sim2->players()[i].slot, 1234); CHECK(bots2.back().loadState(states[i])); }
+    for (size_t i = 0; i < states.size(); ++i) { bots2.emplace_back(sim2->players()[i].slot, 1234); CHECK(bots2.back().loadState(*sim2,states[i])); }
     CHECK(play(*sim2, bots2, 1200) == expect);
 }
 

@@ -22,7 +22,7 @@ void check(bool ok, const char* what) {
     if (!ok) { std::cerr << "FAIL: " << what << '\n'; ++failures; }
 }
 int64_t pulse(Simulation& sim) { return sim.world().resource<game::NativeStore>()->modules.at(0).values.at("pulse"); }
-game::GameCore& core(Simulation& sim) { return static_cast<game::GameCore&>(sim.module()); }
+game::GameCore& core(Simulation& sim) { return sim.module().as<game::GameCore>(); }
 }
 
 int main() {
@@ -41,6 +41,14 @@ int main() {
     rules.set("nativeModules", std::move(modules));
     const std::vector<game::NativeDefinition> defs{{"pulse", 1, &createPulseModule}};
     std::string why;
+    const char* oldLibraries[] = {AIVERSE_OLD_ABI_1, AIVERSE_OLD_ABI_2};
+    for (unsigned abi = 1; abi <= 2; ++abi) {
+        why.clear();
+        check(!game::loadNativeCode(oldLibraries[abi - 1], "pulse", &why), "old ABI rejected before factory");
+        check(why.find("ABI " + std::to_string(abi)) != std::string::npos &&
+              why.find("rebuild") != std::string::npos && why.find("ABI 3") != std::string::npos,
+              "old ABI reports its version and how to rebuild");
+    }
     check(!game::loadNativeCode(AIVERSE_PULSE_V2_LIB, "other", &why) && !why.empty(), "module id checked");
     auto v2 = game::loadNativeCode(AIVERSE_PULSE_V2_LIB, "pulse", &why);
     check(v2.has_value(), "v2 library loads with a matching ABI");

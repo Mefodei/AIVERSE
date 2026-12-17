@@ -20,9 +20,9 @@ namespace {
 bool entityLess(const Entity& a, const Entity& b) { return a.index != b.index ? a.index < b.index : a.gen < b.gen; }
 } // namespace
 
-void GameCore::updateFogMemory(Simulation& sim) {
-    GameState& gs = state(sim);
-    const uint8_t want = rules_->fog.memory;
+void updateFogMemory(Simulation& sim, const Rules& rules, const GameCore& queries) {
+    const GameState& gs = *sim.world().resource<GameState>();
+    const uint8_t want = rules.fog.memory;
     World& w = sim.world();
     if (!want || gs.fogMode == uint8_t(FogMode::None)) { clearSides<SideFogMemory>(w); return; }
     const size_t np = game::sideCount<game::SideVision>(w);
@@ -31,8 +31,8 @@ void GameCore::updateFogMemory(Simulation& sim) {
     std::vector<FogMemoryRecord> objects;
     w.each<Unit, Owner, Transform>([&](Entity e, Unit& u, Owner& o, Transform& t) {
         if (u.flags & kUnitOffMap) return;
-        if (u.type >= rules_->types.size()) return;
-        const UnitType& ut = rules_->types[u.type];
+        if (u.type >= rules.types.size()) return;
+        const UnitType& ut = rules.types[u.type];
         if (!(want & (ut.structure ? FogRules::kMemoryStructures : FogRules::kMemoryUnits))) return;
         FogMemoryRecord r;
         r.entity = e; r.type = u.type; r.owner = o.player;
@@ -40,7 +40,7 @@ void GameCore::updateFogMemory(Simulation& sim) {
         if (r.cell < 0) return;
         r.pos = t.pos; r.facing = u.facing; r.hp = u.hp;
         r.build = Real::fromInt(1);
-        if (auto* c = w.tryGet<Construction>(e)) { r.build = c->progress; r.flags |= kFogMemUnderConstruction; }
+        if (const auto* c = w.tryGetConst<Construction>(e)) { r.build = c->progress; r.flags |= kFogMemUnderConstruction; }
         r.tick = sim.tick();
         objects.push_back(r);
     });
@@ -54,7 +54,7 @@ void GameCore::updateFogMemory(Simulation& sim) {
         size_t i = 0;   // merge: old records (sorted) with the objects seen now (sorted)
         for (const FogMemoryRecord& ob : objects) {
             if (ob.owner == p || (ob.owner != 0 && sim.allied(uint8_t(p), ob.owner))) continue;   // own / allied: always known
-            if (!inSight(ob.cell) || !canSee(sim, ob.entity, uint8_t(p))) continue;
+            if (!inSight(ob.cell) || !queries.canSee(sim, ob.entity, uint8_t(p))) continue;
             for (; i < mem.size() && entityLess(mem[i].entity, ob.entity); ++i)
                 if (!inSight(mem[i].cell)) next.push_back(mem[i]);   // not seen, ground out of sight: keep
             if (i < mem.size() && mem[i].entity == ob.entity) ++i;     // refreshed below

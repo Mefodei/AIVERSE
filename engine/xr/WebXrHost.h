@@ -5,7 +5,7 @@
 // the window loop pauses and the XR frame loop calls the game's ordinary frame callback once per XR frame; inside
 // it, views() gives the eye viewports, poses and frustum tangents (build CameraXrEye / makeXrCameraViews from them)
 // and present() copies one finished RGBA8 target per view into the XR layer. Controller and hand input goes to the
-// attached XrInput (so InputFlow bindings match OpenXR), AR frames to the attached WebXrArBackend.
+// attached XrInput (so InputFlow bindings match OpenXR), AR frames to the attached ArBackend.
 // Everywhere else (native platforms, web without AIVERSE_WEB_XR) the functions are inert stubs.
 #pragma once
 
@@ -27,7 +27,7 @@ void end();
 bool active();
 Mode mode();
 void attachInput(lib::gameplay::enhanced::XrInput* input);   // nullptr detaches
-void attachAr(xr::WebXrArBackend* backend);                  // nullptr detaches
+void attachAr(xr::ArBackend* backend);                  // nullptr detaches
 // Inside the frame callback of an XR frame only:
 bool inXrFrame();
 const std::vector<xr::WebXrView>& views();
@@ -41,7 +41,7 @@ inline void end() {}
 inline bool active() { return false; }
 inline Mode mode() { return Mode::Vr; }
 inline void attachInput(lib::gameplay::enhanced::XrInput*) {}
-inline void attachAr(xr::WebXrArBackend*) {}
+inline void attachAr(xr::ArBackend*) {}
 inline bool inXrFrame() { return false; }
 inline const std::vector<xr::WebXrView>& views() { static const std::vector<xr::WebXrView> none; return none; }
 inline const xr::WebXrDecoded& decoded() { static const xr::WebXrDecoded none; return none; }

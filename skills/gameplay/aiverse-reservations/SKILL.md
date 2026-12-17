@@ -5,7 +5,7 @@ description: Reuse AIVERSE C++ transactional reservation, release and consumptio
 
 # reservations
 
-Read `docs/gameplay-systems.md`, `engine/systems/Reservations.h` and this package's catalog entry.
+Read `docs/gameplay-systems.md`, `engine/toolkit/Reservations.h` and this package's catalog entry.
 
 1. Use ticket and owner IDs > 0. Repeating an identical live reservation is Duplicate; conflicting payload/owner fails. Commit validates aggregate capacity before changing stock; release does not consume. Keep built-in Inventory.reserved under its existing owner. Persist tickets with Persistence.h; handle cancellation and owner destruction.
 2. Prefer existing engine mechanics and data settings before custom state. Keep all new outcome-affecting data in NativeState; no mutable module members.

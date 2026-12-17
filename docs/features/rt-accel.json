@@ -40,7 +40,10 @@
     "tests/render/rt_shader_compile.cpp",
     "tests/render/rt_vulkan_accel.cpp",
     "tools/renderbench/rt_debug.command",
-    "docs/evidence/macro-consumer-review-dec02.json"
+    "docs/evidence/macro-consumer-review-dec02.json",
+    "docs/evidence/renderer3d-motion-history.json",
+    "docs/evidence/renderer3d-motion-history.log.txt",
+    "docs/agent-handoffs/renderer3d-motion-history.md"
   ],
   "traits": {
     "editable": false,
@@ -68,7 +71,7 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "Device::createBottomLevelAccel/createTopLevelAccel/buildTopLevelAccel/compactBottomLevelAccel/destroyAccel/accelInfo/rayTracingStats/bindComputeAccel; Renderer3D::setRayTracingScene/setRayTracingDebugView/rayTracingScene/addRayTracingSource. Exercised through the public API by rt_vulkan_accel (Vulkan) and rt_scene_contract (CPU). Stage 1.1: Renderer3D::setRayTracingDistance/setRayTracingWholeScene/registerRayTracingModel/registerRayTracingMesh/unregisterRayTracingObject, Device::refitBottomLevelAccel (rt_renderer_vulkan, rt_vulkan_accel).\n2026-12-02 integration: Checked deformation is opt-in. The native ray-tracing scene/resource contract passed using the unchanged default scene path.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. Optional raster meshlet ranges do not replace vertex/index buffers used for acceleration structure builds. Rebuild native consumers with the updated headers.\n2026-12-04 STRATA vertex fetch. No raw storage or acceleration structure inputs opt in. The RT scene contract is unchanged. Rebuild C++ consumers against the updated headers.",
+      "note": "Device::createBottomLevelAccel/createTopLevelAccel/buildTopLevelAccel/compactBottomLevelAccel/destroyAccel/accelInfo/rayTracingStats/bindComputeAccel; Renderer3D::setRayTracingScene/setRayTracingDebugView/rayTracingScene/addRayTracingSource. Exercised through the public API by rt_vulkan_accel (Vulkan) and rt_scene_contract (CPU). Stage 1.1: Renderer3D::setRayTracingDistance/setRayTracingWholeScene/registerRayTracingModel/registerRayTracingMesh/unregisterRayTracingObject, Device::refitBottomLevelAccel (rt_renderer_vulkan, rt_vulkan_accel).\n2026-12-02 integration: Checked deformation is opt-in. The native ray-tracing scene/resource contract passed using the unchanged default scene path.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. Optional raster meshlet ranges do not replace vertex/index buffers used for acceleration structure builds. Rebuild native consumers with the updated headers.\n2026-12-04 STRATA vertex fetch. No raw storage or acceleration structure inputs opt in. The RT scene contract is unchanged. Rebuild C++ consumers against the updated headers.\nE7.4 at 62c16eca72 preserves public declarations. Header comparison isolates the MotionFrame include and three private history fields. Rebuild Renderer3D consumers.",
       "evidence": [
         "tests/render/rt_vulkan_accel.cpp",
         "tests/render/rt_scene_contract.cpp",
@@ -77,7 +80,8 @@
         "docs/agent-handoffs/strata-mobile-owners-2026-12-04.md",
         "docs/agent-handoffs/strata-instanced-2026-12-04.md",
         "docs/agent-handoffs/strata-vertex-stream-2026-12-04.md",
-        "docs/evidence/strata-shared-render-20261204.json"
+        "docs/evidence/strata-shared-render-20261204.json",
+        "docs/evidence/renderer3d-motion-history.log.txt"
       ]
     },
     "skill": {
@@ -149,7 +153,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Linux x86_64 clang 18 Release, Mesa 25.2.8 lavapipe (software VK_KHR_ray_query), SHA 2f9797edb: rt_scene_contract 104/104, rt_shader_compile 0 failures, rt_vulkan_accel 73/73 (incl. BLAS refit), rt_renderer_vulkan 25/25 (Renderer3D: object behind the camera and out of frustum hit by a backward ray t=5, registered object, stable rows, BLAS reuse), vulkan_backend with and without RT, RT tests SKIP 77 with AIVERSE_VK_RAYTRACING=0, renderbench debug views. Metal, aiverse_tests and the Mac quick gate NOT RUN.\n2026-12-04 Mac CPU recheck. Material and instance tables passed and the scene suite passed 144 checks. Earlier GPU reports retained as historical evidence.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. Current reports cover common renderer fixtures, Metal fallback and indexed Vulkan. Prior feature-specific results above remain historical.\n2026-12-04 STRATA vertex fetch. Eight common Mac renderer tests passed on the STRATA change. Earlier feature-specific results remain historical.",
+      "note": "Linux x86_64 clang 18 Release, Mesa 25.2.8 lavapipe (software VK_KHR_ray_query), SHA 2f9797edb: rt_scene_contract 104/104, rt_shader_compile 0 failures, rt_vulkan_accel 73/73 (incl. BLAS refit), rt_renderer_vulkan 25/25 (Renderer3D: object behind the camera and out of frustum hit by a backward ray t=5, registered object, stable rows, BLAS reuse), vulkan_backend with and without RT, RT tests SKIP 77 with AIVERSE_VK_RAYTRACING=0, renderbench debug views. Metal, aiverse_tests and the Mac quick gate NOT RUN.\n2026-12-04 Mac CPU recheck. Material and instance tables passed and the scene suite passed 144 checks. Earlier GPU reports retained as historical evidence.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. Current reports cover common renderer fixtures, Metal fallback and indexed Vulkan. Prior feature-specific results above remain historical.\n2026-12-04 STRATA vertex fetch. Eight common Mac renderer tests passed on the STRATA change. Earlier feature-specific results remain historical.\nShared-header verification at 62c16eca72 on macOS arm64 Release. Five CTests passed including RT scene contracts, AO layout and additive blend pixels. Historical GPU ray tracing, full-suite and other platform runs above were not repeated.\n2026-12-17 Mac recheck on b65f633f9d code. The current RT scene suite passed all 144 checks, including validation, compaction, selection, refits and budget limits. A procedural 640x360 scene traced full and hybrid reflections on Metal with temporal accumulation. No current Vulkan result.",
       "evidence": [
         "docs/evidence/rt-accel-stage11-linux-vulkan-20261129.json",
         "docs/evidence/rt-accel-stage11-linux-vulkan-20261129.log.txt",
@@ -160,14 +164,19 @@
         "docs/agent-handoffs/planet-mobile-integration-2026-12-04.md",
         "docs/agent-handoffs/strata-instanced-2026-12-04.md",
         "docs/agent-handoffs/strata-vertex-stream-2026-12-04.md",
-        "docs/evidence/strata-shared-render-20261204.json"
+        "docs/evidence/strata-shared-render-20261204.json",
+        "docs/evidence/renderer3d-motion-history.json",
+        "docs/evidence/renderer3d-motion-history.log.txt",
+        "docs/evidence/release50-render-history-cpu-1217.json",
+        "docs/evidence/release50-render-history-metal-1217.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Stage 0-1 handoff: SHAs, real test commands/results, unverified Metal paths, Mac M3 steps, contract with rt/materials.",
       "evidence": [
-        "docs/handoffs/rt-accel-2026-11-29.md"
+        "docs/handoffs/rt-accel-2026-11-29.md",
+        "docs/agent-handoffs/release50-render-history-1217.md"
       ]
     },
     "documentation": {
@@ -198,6 +207,7 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/strata-shared-render-20261204.json"
+    "docs/evidence/release50-render-history-cpu-1217.json",
+    "docs/evidence/release50-render-history-metal-1217.json"
   ]
 }

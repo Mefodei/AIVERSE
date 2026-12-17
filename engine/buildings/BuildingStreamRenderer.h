@@ -1,5 +1,5 @@
 #pragma once
-#include "engine/systems/BuildingStreamPolicy.h"
+#include "engine/toolkit/BuildingStreamPolicy.h"
 #include "engine/buildings/BuildingInstanceRenderer.h"
 
 namespace aiverse::building {

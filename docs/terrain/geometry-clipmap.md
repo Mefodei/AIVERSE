@@ -1793,8 +1793,10 @@ enumeration, production activation or native parity claim. See docs/agent-handof
 Vulkan can explicitly bind immutable Vertex/Index/Storage sources through
 the readonly geometry descriptor path (trusted readonly shader declaration,
 not an arbitrary writable storage binding), with storage usage and actual
-maxStorageBufferRange checks. Existing setComputeBuffer still refuses
-dedicated geometry. The RtDeform GLSL specialization removes the hardware RT
+maxStorageBufferRange checks. Vulkan `setComputeBuffer` refuses both
+dedicated Vertex and Index buffers, even when backed by storage usage.
+Use `bindComputeGeometryRead` for these inputs, including the LumaWeave
+opaque and alpha gathers. See [Vulkan compute access to geometry](../vulkan.md). The RtDeform GLSL specialization removes the hardware RT
 buffer-address extension/lookup, uses existing four TextureResources
 buffers (pose, params, original source, status), and validates GPU joint
 slots before reads and final positions. The same indexed expansion GLSL

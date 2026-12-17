@@ -1,15 +1,15 @@
 // Computer player for the agent-mech mechanics: wounded units retreat, infantry mans bunkers and town
 // centres when enemies come close and leaves them when the danger is gone.
-#include "ComputerPlayer.h"
+#include "ComputerPlayerSystem.h"
 #include "Internal.h"
 #include <algorithm>
 
 namespace aiverse::game {
 using namespace detail;
 
-void ComputerPlayer::mech(Simulation& sim, GameCore& m) {
-    if (sim.tick() < lastMechTick_ + sim.tickRate()) return;
-    lastMechTick_ = sim.tick();
+void ComputerPlayerSystem::mech(Simulation& sim, GameCore& m) {
+    if (sim.tick() < memory.lastMechTick + sim.tickRate()) return;
+    memory.lastMechTick = sim.tick();
     World& w = sim.world();
     const Rules& R = m.rules();
     GameState& gs = m.state(sim);
@@ -104,7 +104,7 @@ void ComputerPlayer::mech(Simulation& sim, GameCore& m) {
 }
 
 // Stage 2: market balancing, trade carts, hero items, merging pairs.
-void ComputerPlayer::mechEconomy(Simulation& sim, GameCore& m) {
+void ComputerPlayerSystem::mechEconomy(Simulation& sim, GameCore& m) {
     World& w = sim.world();
     const Rules& R = m.rules();
     const MechRules& M = R.mech;
@@ -198,14 +198,14 @@ void ComputerPlayer::mechEconomy(Simulation& sim, GameCore& m) {
 }
 
 // Turn-based mode: think only on our turn; end it once our units have used their moves (or after a while).
-bool ComputerPlayer::mechTurnAI(Simulation& sim, GameCore& m) {
+bool ComputerPlayerSystem::mechTurnAI(Simulation& sim, GameCore& m) {
     const MechState& M = m.state(sim).mech;
     if (M.turnPlayer != player_) return false;
     World& w = sim.world();
     bool busy = false;
     w.each<Unit, Owner, Mobile>([&](Entity, Unit& u, Owner& o, Mobile& mb) { if (o.player == player_ && u.hp > Real{} && mb.moving) busy = true; });
-    if (turnActed_ != M.turnIndex) {   // once per turn: every fighter goes for the nearest enemy (fixed armies: no waiting for a wave)
-        turnActed_ = M.turnIndex;
+    if (memory.turnActed != M.turnIndex) {   // once per turn: every fighter goes for the nearest enemy (fixed armies: no waiting for a wave)
+        memory.turnActed = M.turnIndex;
         const Rules& R = m.rules();
         std::vector<std::pair<Entity, Vec3>> mine;
         std::vector<Vec3> foes;

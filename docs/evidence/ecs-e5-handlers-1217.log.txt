@@ -1,0 +1,20 @@
+AIVERSE_NUMERIC_FLOAT=0
+trigger_handlers_match_avs5_columns_and_checksum
+trigger_handlers_snapshots_isolate_flags_and_area_generations
+23 checks, 0 failed
+AIVERSE_NUMERIC_FLOAT=1
+trigger_handlers_match_avs5_columns_and_checksum
+trigger_handlers_snapshots_isolate_flags_and_area_generations
+23 checks, 0 failed
+Syntax engine/game/ScriptStd.cpp
+Syntax engine/game/ScriptApi.cpp
+Syntax engine/game/GameCore.cpp
+Syntax engine/game/Save.cpp
+Syntax engine/game/Triggers.cpp
+wasm32 syntax: engine/game/ScriptStd.cpp
+wasm32 syntax: engine/game/ScriptApi.cpp
+wasm32 syntax: engine/game/GameCore.cpp
+wasm32 syntax: engine/game/Save.cpp
+wasm32 syntax: engine/game/Triggers.cpp
+113 bindQ registrations without direct GameCore access
+PASS ecs_only_engine: zero findings

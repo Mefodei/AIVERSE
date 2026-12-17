@@ -1390,11 +1390,20 @@ inline void registerPersistence(Simulation& sim) {
 inline void install(Simulation& sim) {
     registerPersistence(sim);
     ensureRoot(sim.world());
-    sim.addSystem("destruction.apply", [](Simulation& s) { applyStage(s.world(), s.tick()); });
-    sim.addSystem("destruction.load", [](Simulation& s) { loadStage(s.world(), s.tick()); });
+    sim.addSystem(SystemAccess::named("destruction.apply")
+        .read<Root, RuntimeFracture>()
+        .write<DirtyRegion, DamageInbox, Chunk, fracture::Member, Breakage, PendingBond, fracture::Bond,
+               fracture::Collapse, SplitPiece, SplitRecord, Settings>().changesStructure(), [](Simulation& s) { applyStage(s.world(), s.tick()); });
+    sim.addSystem(SystemAccess::named("destruction.load")
+        .read<Root, DirtyRegion, Chunk, fracture::Member>().write<Settings, fracture::Bond>(), [](Simulation& s) { loadStage(s.world(), s.tick()); });
     fracture::install(sim);
-    sim.addSystem("destruction.publish", [](Simulation& s) { publishStage(s.world(), s.tick()); });
-    sim.addSystem("destruction.debris", [](Simulation& s) { debrisStage(s.world(), s.tick()); });
+    sim.addSystem(SystemAccess::named("destruction.publish")
+        .read<Root, fracture::Collapse, Chunk>().write<Settings, DirtyRegion>(), [](Simulation& s) { publishStage(s.world(), s.tick()); });
+    sim.addSystem(SystemAccess::named("destruction.debris")
+        .read<Root, Destructible>()
+        .write<DebrisSettings, DebrisBody, DebrisPiece, DirtyRegion, Chunk, Breakage, Settings,
+               fracture::Member, fracture::Collapse, fracture::Bond, SplitPiece, SplitRecord>()
+        .read<RuntimeFracture>().changesStructure(), [](Simulation& s) { debrisStage(s.world(), s.tick()); });
 }
 
 }  // namespace aiverse::destruction

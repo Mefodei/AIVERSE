@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "id": "studio-key-hints-platform",
+  "owner": "studio",
+  "changed_paths": [
+    "apps/studio-web/src/App.tsx",
+    "apps/studio-web/src/components/HeaderGameControls.tsx",
+    "apps/studio-web/src/components/ProjectSplash.tsx",
+    "apps/studio-web/src/components/SceneToolbar.tsx",
+    "apps/studio-web/src/components/WelcomeTour.tsx",
+    "apps/studio-web/src/keyboard.ts",
+    "apps/studio-web/src/panels/AgentPanel.tsx",
+    "apps/studio-web/src/panels/HierarchyPanel.tsx",
+    "apps/studio-web/tests/keyboard.test.mjs",
+    "docs/agents/feature-policy.json"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "apps/studio-web/src/keyboard.ts: keyLabels() turns the Mac symbols of a text into key names outside macOS; the visible hints use it.",
+      "evidence": [
+        "docs/agent-handoffs/studio-key-hints-platform-initial.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "The fix changes the existing platform owner in place.",
+      "evidence": [
+        "docs/agent-handoffs/studio-key-hints-platform-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "No API change.",
+      "evidence": [
+        "docs/agent-handoffs/studio-key-hints-platform-initial.md"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "Wording of existing key hints only: no panel, setting or bridge method changes.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "No on-disk contract changes.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_applicable",
+      "note": "A few short strings are converted.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "The PR handoff reports Windows coverage. The combined JavaScript tests passed on macOS, including Mac, Linux and Windows label inputs. A native Linux run and the combined Windows run remain open.",
+      "evidence": [
+        "docs/evidence/release50-studio-web-mac.json",
+        "docs/agent-handoffs/studio-key-hints-platform-initial.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency.",
+      "evidence": [
+        "docs/agent-handoffs/studio-key-hints-platform-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "The correction runs outside the headless simulation runner.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "On macOS, 10 keyboard and contribution cases and all 545 cases from npm run test:web passed. The two invocations overlap.",
+      "evidence": [
+        "docs/evidence/release50-studio-web-mac.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source revision, changed paths and verification limits are recorded.",
+      "evidence": [
+        "docs/agent-handoffs/studio-key-hints-platform-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The code comment at the change states the rule.",
+      "evidence": [
+        "docs/agent-handoffs/studio-key-hints-platform-initial.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "No capture or web demo was made for this fix.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/release50-studio-web-mac.json"
+  ]
+}

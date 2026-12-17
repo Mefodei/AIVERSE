@@ -9,7 +9,7 @@ Roadmap items carry `target: "5.0.0"` in `docs/devlog/systems.json`.
 | # | Theme | Roadmap items |
 |---|---|---|
 | 1 | Strict ECS, stages E1-E9 of the ECS audit; `tools/ecs/ecs_debt.json` removed at the end (hard ban) | `ecs/ecs-only-migration` |
-| 2 | Native and Lua API v2 on components (`kAbiVersion` 1 -> 2) | `ecs/native-lua-api-v2` |
+| 2 | Native and Lua API v2 on components (public API 5.0, native binary ABI 3, rebuild modules built for ABI 1 or 2) | `ecs/native-lua-api-v2` |
 | 3 | One API version for native ABI, Lua, MCP and Studio plugins; deprecation policy (breaks only in majors) | `build/api-version-policy` |
 | 4 | Project format 5, `aiversebuild migrate` + Studio wizard; 4.x saves (v17) and replays v2 are refused, not converted | `build/project-migrate-5` |
 | 5 | Remove legacy: A/B flags (not the `legacy-models` build module: `AIVERSE_LEGACY_MODELS` stays, it keeps old importers out of games that do not need them, user decision 2026-12-15), non-InputFlow fallbacks in `apps/client`, old aliases (`aiverse_fps`, royale, `topDown`, old input contexts), `engine/experiments` | `build/legacy-removal-5` |

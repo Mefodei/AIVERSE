@@ -59,7 +59,9 @@ public:
     // scratch and AS storage buffers can be addressed. Set before the first allocation.
     void setBufferDeviceAddress(bool on) { bufferDeviceAddress_ = on; }
     void shutdown();
-    bool allocate(const VkMemoryRequirements& req, VkMemoryPropertyFlags want, bool linear, Allocation& out);
+    bool allocate(const VkMemoryRequirements& req, VkMemoryPropertyFlags want, bool linear, Allocation& out, bool dedicated = false);
+    // Cached host memory for a readback. False when the device has none, or when the usual host type is cached anyway.
+    bool allocateCachedReadback(const VkMemoryRequirements& req, VkMemoryPropertyFlags want, Allocation& out);
     void release(Allocation& a);
 private:
     struct Range { VkDeviceSize offset, size; };

@@ -1,0 +1,18 @@
+Running release50-lockstep-verified
+lockstep 26 checks, 0 failed
+replay_v3 24 checks, 0 failed
+desync 24 checks, 0 failed
+net_room_match_with_rollback 18 checks, 0 failed
+net_matchmaking_lockstep_reconnect 8 checks, 0 failed
+net_server_verdict 2 checks, 0 failed
+snapshot 12 checks, 0 failed
+net_clock_rate_messages_are_optional 7 checks, 0 failed
+COW rollback passed
+PASS tools/numeric/check_numeric_mode.py
+PASS tools/genre/check_engine_genre_free.py
+PASS tools/skills/catalog.py check
+PASS tools/skills/audit.py --strict
+PASS tools/agents/check_contracts.py
+PASS tools/site/build.py check
+Empty replay rejected
+Lockstep MCP and workspace tool registry passed

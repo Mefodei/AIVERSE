@@ -10,6 +10,7 @@
 #include <cstring>
 #include <stdexcept>
 #include "TerrainOps.h"
+#include "engine/view/game/GameGroundCoverConfig.h"
 #include "FieldOps.h"
 #include "engine/view/game/GameTerrainDetail.h"
 #include "engine/view/game/GameTerrainSurface.h"
@@ -270,6 +271,44 @@ void registerTerrainDetailOps(Workspace& ws) {
             r.set("ok", Json::fromBool(true));
             r.set("source", str(inManifest ? "game.json" : "rules.json"));
             r.set("layers", list);
+            return r;
+        });
+
+    add("terrain_ground_cover",
+        "Ground cover of the visual terrain (game.json / rules.json terrain.groundCover, docs/game-format.md § Ground cover): small "
+        "models (undergrowth, moss, litter) scattered around the camera by terrain layer, presentation only. Omit cover to read the "
+        "block and its parse warnings; cover = the whole block ({radius, chunk, seed, kinds: [{id, model, perCell: {layerId: n}, scale, "
+        "maxSlope, sink, castShadow}]}) or null to remove. Saved immediately; undoable through project history.",
+        R"({"properties": {"cover": {"type": ["object", "null"]}}})",
+        [w, needMap](const Json& p) {
+            needMap();
+            const bool inManifest = w->project.manifest["terrain"].isObject() || !w->project.rulesJson["terrain"]["groundCover"].isObject();
+            if (p.has("cover")) {
+                Json q = Json::object();
+                q.set("path", str("terrain.groundCover"));
+                q.set("value", p["cover"]);
+                const Json applied = w->call(inManifest ? "set_manifest" : "rules_set", q);
+                if (!applied.getBool("ok", true)) return applied;
+            }
+            const Json cover = visualTerrain(*w)["groundCover"];
+            std::vector<std::string> warnings;
+            const game::GroundCoverConfig c = game::parseGroundCover(cover, &warnings);
+            Json r = Json::object(), kinds = Json::array(), warn = Json::array();
+            for (const auto& k : c.kinds) {
+                Json e = Json::object();
+                e.set("id", str(k.id));
+                e.set("models", Json::number(int64_t(k.models.size())));
+                Json per = Json::object();
+                for (size_t i = 0; i < k.layerIds.size(); ++i) per.set(k.layerIds[i], Json::number(double(k.perCell[i]), 3));
+                e.set("perCell", per);
+                kinds.push(e);
+            }
+            for (auto& m : warnings) warn.push(str(m));
+            r.set("ok", Json::fromBool(true));
+            r.set("source", str(inManifest ? "game.json" : "rules.json"));
+            r.set("cover", cover);
+            r.set("kinds", kinds);
+            r.set("warnings", warn);
             return r;
         });
 

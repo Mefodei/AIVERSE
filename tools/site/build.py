@@ -1014,7 +1014,7 @@ def cmd_build(args):
 # The site bakes every page at publish time and, in the browser, re-renders "Next release", the
 # roadmap and the devlog from docs/devlog/live/*.json read from main (raw.githubusercontent.com).
 # So these lists follow main without a publish. The files are generated: `build.py feed`.
-# One line per entry and per system, so parallel branches rarely conflict; on a conflict, regenerate.
+# One line per entry, per system and per roadmap row, so parallel branches rarely conflict; on a conflict, regenerate.
 
 _NAME_KEY = re.compile(r'^name(?:[A-Z][A-Za-z]*)?$')
 
@@ -1034,6 +1034,17 @@ def _lines(head, key, rows, tail=None):
     head_json = json.dumps(head, ensure_ascii=False, separators=(',', ':'))[:-1]
     sep = ',' if head else ''
     return f'{head_json}{sep}"{key}":[\n{body}\n]}}\n'
+
+
+def _systems_lines(systems):
+    """JSON array of the systems with every roadmap row on its own line: a row added in one branch
+    does not conflict with a row another branch adds to another place."""
+    rows = []
+    for system in systems:
+        head = {k: v for k, v in system.items() if k != 'roadmap'}
+        rows.append(_lines(head, 'roadmap', system['roadmap']).rstrip('\n') if system.get('roadmap')
+                    else json.dumps(system, ensure_ascii=False, separators=(',', ':')))
+    return '[\n' + ',\n'.join(rows) + '\n]'
 
 
 _SUMMARY_KEY = re.compile(r'^summary([A-Z][a-zA-Z]*)?$')
@@ -1071,7 +1082,8 @@ def live_feed(entries, shipped_fallback=None):
                       for name, text in chunks.items()}
     index = [{k: v for k, v in e.items() if k in DEVLOG_INDEX_KEYS or k == 'title' or
               (k.startswith('title') and k[5:6].isupper())} for e in public]
-    site = _lines(head, 'entries', index)
+    systems_json = _systems_lines(head.pop('systems'))
+    site = '{"systems":' + systems_json + ',' + _lines(head, 'entries', index)[1:]
     return {'site.json': site, **chunks}
 
 

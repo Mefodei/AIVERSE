@@ -1,0 +1,26 @@
+100% tests passed, 0 tests failed out of 1
+seed 1
+Checksum: 4da70ab80df17d24
+Checksum log, disk save and v4 sidecar match pre-migration bytes
+Checksum: 4da70ab80df17d24
+Replay OK: 900 ticks, 39 commands, 45 checkpoints
+seed 2
+Checksum: 1092fc263dc432c8
+Checksum log, disk save and v4 sidecar match pre-migration bytes
+Checksum: 1092fc263dc432c8
+Replay OK: 900 ticks, 38 commands, 45 checkpoints
+seed 3
+Checksum: c37f0070fb8ef53e
+Checksum log, disk save and v4 sidecar match pre-migration bytes
+Checksum: c37f0070fb8ef53e
+Replay OK: 900 ticks, 39 commands, 45 checkpoints
+Restore OK (snapshot): 300 per-tick checks, from tick 400
+Restore OK (serialized): 300 per-tick checks, from tick 400
+Restore OK (fresh serialized): 300 per-tick checks, from tick 400
+Validated 164 catalog entries
+0 error(s), 0 warning(s)
+PASS ecs_only_engine: 311 known debt hit(s) in 141 files, none new
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+310 entries, 0 errors

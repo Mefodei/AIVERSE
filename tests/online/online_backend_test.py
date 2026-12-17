@@ -13,6 +13,7 @@ Usage: online_backend_test.py --client aiverse_online_tests --battle aiverse_bat
 import argparse
 import base64
 import hashlib
+import io
 import json
 import os
 import socket
@@ -66,6 +67,22 @@ def wait_port(port, proc, what):
 def check(cond, what):
     if not cond:
         raise SystemExit('FAIL: ' + what)
+
+
+def rejected_body_checks():
+    # A reset on close depends on socket timing. Check the unread bytes directly.
+    handler = online.handler(None)
+    for method in ('POST', 'PUT'):
+        for size, status, unread in ((2, 415, b'next'), (online.MAX_BODY + 1, 413, b'{}next')):
+            req = handler.__new__(handler)
+            req.headers = {'Content-Length': str(size), 'Content-Type': 'text/plain'}
+            req.rfile = io.BytesIO(b'{}next')
+            replies = []
+            req.send = lambda code, body: replies.append(code)
+            with socket.socket() as req.connection:
+                req.handle_any(method)
+            check(replies == [status], 'one response for rejected body')
+            check(req.rfile.read() == unread, 'consume only the bounded body on 415')
 
 
 def config_checks():
@@ -205,6 +222,7 @@ def main():
     p.add_argument('--meta', required=True)
     p.add_argument('--voice', required=True)
     a = p.parse_args()
+    rejected_body_checks()
     config_checks()
     procs = []
     with tempfile.TemporaryDirectory() as tmp, ExitStack() as databases:

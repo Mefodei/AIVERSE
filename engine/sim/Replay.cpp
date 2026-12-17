@@ -38,7 +38,11 @@ bool Replay::decode(const std::string& bytes, std::string* err) {
     ByteReader r(reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size());
     if (r.u32() != kMagic) { if (err) *err = "not a replay file"; return false; }
     const uint32_t fileVersion = r.u32();
-    if (fileVersion < 1 || fileVersion > kVersion) { if (err) *err = "unsupported replay version"; return false; }
+    if (fileVersion == 1 || fileVersion == 2) {
+        if (err) *err = "AIVERSE 4.x or earlier replay. Play it in the original game version. AIVERSE 5 cannot convert replays.";
+        return false;
+    }
+    if (fileVersion != kVersion) { if (err) *err = "unsupported replay version"; return false; }
     module = r.str(); rulesPath = r.str(); mapPath = r.str();
     dataHash = r.u64(); seed = r.u64(); tickRate = r.u32(); inputDelay = r.u32();
     endTick = r.u32(); finalChecksum = r.u64(); checksumInterval = r.u32();
@@ -49,12 +53,9 @@ bool Replay::decode(const std::string& bytes, std::string* err) {
     checksums.clear();
     for (uint32_t i = 0; i < m && r.ok(); ++i) { uint32_t t = r.u32(); uint64_t h = r.u64(); checksums.emplace_back(t, h); }
     version = fileVersion;
-    numericMode = NumericMode::Deterministic; buildId.clear();   // version 1: recorded before numeric modes
-    if (version >= 2) {
-        const uint8_t mode = r.u8();
-        if (mode > uint8_t(NumericMode::Float)) { if (err) *err = "unknown numeric mode in replay"; return false; }
-        numericMode = NumericMode(mode); buildId = r.str();
-    }
+    const uint8_t mode = r.u8();
+    if (mode > uint8_t(NumericMode::Float)) { if (err) *err = "unknown numeric mode in replay"; return false; }
+    numericMode = NumericMode(mode); buildId = r.str();
     if (!r.ok()) { if (err) *err = "truncated replay"; return false; }
     return true;
 }
@@ -103,6 +104,7 @@ std::string Replay::currentBuildId() {
 
 bool Replay::playableHere(std::string* why) const {
     auto refuse = [&](std::string reason) { if (why) *why = std::move(reason); return false; };
+    if (version != kVersion) return refuse("unsupported replay version");
     if (numericMode != kNumericMode)
         return refuse(std::string("replay was recorded in the ") + numericModeName(numericMode) + " numeric mode, this build is " +
                       numericModeName(kNumericMode));

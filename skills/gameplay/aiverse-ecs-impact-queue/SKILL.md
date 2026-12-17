@@ -22,8 +22,11 @@ Target: `AIVERSE::lib_ecs_impact_queue` (depends on
 `AIVERSE::lib_ecs_ordered_impact`).
 
 In `GameModule::setup`, create `World::setResource<OrderedImpactQueue>()`
-and register `addOrderedImpactResolutionSystem(sim, name, directHit,
-afterDirect, queryArea, canSplash, splashHit)`.
+and register `addOrderedImpactResolutionSystem(sim, callbackAccess, directHit,
+afterDirect, queryArea, canSplash, splashHit)`. Build `callbackAccess` with
+`SystemAccess::named(name)` and declare the combined access of all five
+callbacks, including structural edits. The installer adds the queue write
+and ordered combat barrier. See `tests/ecs_cross_host_impact_queue_test.cpp`.
 
 Submit validated `OrderedProjectileImpact` with
 `enqueueOrderedImpact(world, impact)`. The returned nonzero

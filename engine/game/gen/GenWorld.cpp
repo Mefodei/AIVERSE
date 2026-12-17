@@ -759,7 +759,7 @@ bool generateWorld(Ctx& c, const GenRequest& req, Json& map, std::string* err) {
         Simulation sim(cfg, std::make_unique<game::GameCore>());
         try { sim.setup(c.rulesJson, probe); }
         catch (const std::exception& e) { if (err) *err = std::string("generated world does not load: ") + e.what(); return false; }
-        auto* mod = dynamic_cast<game::GameCore*>(&sim.module());
+        auto* mod = sim.module().getIf<game::GameCore>();
         game::MapGrid& grid = mod->state(sim).grid;
         std::vector<Vec3> pos;
         const game::Surface* surf = mod->surface(sim);

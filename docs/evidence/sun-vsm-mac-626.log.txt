@@ -1,0 +1,4 @@
+Sun VSM sampling: signed addressing, PCF boundary, slope, coarse and conventional fallback OK
+sun_vsm_sampling 261.076 ms including process start
+Sun VSM atlas mock contract: OK
+sun_vsm_depth_atlas 240.851 ms including process start

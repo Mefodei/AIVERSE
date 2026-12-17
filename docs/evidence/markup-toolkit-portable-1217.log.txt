@@ -1,0 +1,16 @@
+Current Debug portable readback
+Studio MARKUP capture: 80 checks passed
+Current Release portable readback
+Studio MARKUP capture: 80 checks passed
+studio panel input: select, drag, cancel, pan, zoom, hover, keys, focus, rebinding, host owners, MARKUP scope, pen pressure
+PASS studio_panel_input
+PASS studio_scene_capture_generation
+# tests 50
+# pass 50
+# fail 0
+# skipped 0
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.026s
+
+OK

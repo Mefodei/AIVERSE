@@ -39,7 +39,7 @@ void installSpectraFxCollector(aiverse::Simulation& sim,
                                SpectraFxCueBridge& bridge,
                                SpectraFxCommandQueue& queue,
                                Translator translator) {
-    sim.addSystem("spectrafx.collect",
+    sim.addSystem(SystemAccess::named("spectrafx.collect").hasOrderedEffects().stage("presentation.collect"),
         [&bridge, &queue, translator = std::move(translator)]
         (aiverse::Simulation& simulation) mutable {
             bridge.translate(simulation.events(), translator, queue);

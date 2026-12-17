@@ -64,7 +64,7 @@ struct Showcase {
     }
     void setup(gfx::Device& device){
         setupGame();
-        auto& module=static_cast<game::GameCore&>(sim->module());auto& grid=module.state(*sim).grid;
+        auto& module=sim->module().as<game::GameCore>();auto& grid=module.state(*sim).grid;
         renderer.init(device);rendererReady=true;renderer.setShadowQuality(render::ShadowQuality::Low);
         viewReady=view.init(device,module.rules(),platform::readContentFile);if(!viewReady)throw std::runtime_error("view init failed");view.buildTerrain(device,grid);
         camera.target={grid.w*0.5f,0,grid.h*0.5f};camera.distance=64;camera.pitch=0.95f;camera.yaw=0.4f;
@@ -94,12 +94,12 @@ button:hover { background-color: #347dac; }
         binding->show(std::move(screen),tr);
     }
     void saveRestore(){
-        saveBytes=sim->serialize();savedHash=sim->checksum();savedBots.clear();for(const auto& bot:bots)savedBots.push_back(bot.saveState());
+        saveBytes=sim->serialize();savedHash=sim->checksum();savedBots.clear();for(const auto& bot:bots)savedBots.push_back(bot.saveState(*sim));
         std::ofstream file(output/"match.save",std::ios::binary);file.write(saveBytes.data(),static_cast<std::streamsize>(saveBytes.size()));file.close();if(!file)throw std::runtime_error("save write failed");
         // Exercise the exact saved bytes after perturbing the running state.
         sim->step();std::ifstream input(output/"match.save",std::ios::binary);std::string bytes((std::istreambuf_iterator<char>(input)),{}),error;
         restored=sim->deserialize(bytes,&error)&&sim->checksum()==savedHash;
-        for(std::size_t i=0;i<bots.size();++i)restored=bots[i].loadState(savedBots[i])&&restored;
+        for(std::size_t i=0;i<bots.size();++i)restored=bots[i].loadState(*sim,savedBots[i])&&restored;
         saved=true;if(!restored)throw std::runtime_error("save round trip failed: "+error);
     }
     void advanceGame(){
@@ -131,7 +131,7 @@ button:hover { background-color: #347dac; }
         refresh();ui.update();
         device.beginFrame(platform::framebufferWidth(),platform::framebufferHeight());
         game::GameScene scene;game::sceneFromSim(*sim,scene,1.0f,0);
-        renderer.beginScene(camera,device.framebufferWidth(),device.framebufferHeight());auto& module=static_cast<game::GameCore&>(sim->module());
+        renderer.beginScene(camera,device.framebufferWidth(),device.framebufferHeight());auto& module=sim->module().as<game::GameCore>();
         view.draw(renderer,scene,sim->tick()/20.0,nullptr,module.state(*sim).grid);gfx::PassDesc pass;renderer.render(pass);ui.render();device.endPass();
         if(automatic&&finished&&!captured){captured=true;device.captureNextFrame([this](int w,int h,std::vector<std::uint8_t> rgba){
             if(w<=0||h<=0){++failures;}else{std::ofstream image(output/"showcase.ppm",std::ios::binary);image<<"P6\n"<<w<<' '<<h<<"\n255\n";for(std::size_t i=0;i<rgba.size();i+=4)image.write(reinterpret_cast<const char*>(rgba.data()+i),3);}

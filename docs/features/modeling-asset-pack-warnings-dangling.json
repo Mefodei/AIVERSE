@@ -68,10 +68,11 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Windows MSVC focused test run locally; Linux clang AddressSanitizer runs on fork CI; macOS not run (Mac quick gate asked of the project owner). Results are recorded in the handoff; no in-repo test report.",
+      "status": "pass",
+      "note": "Windows MSVC and Linux x64 GCC at cce5bab9e3. Only the listed targets are claimed. Four other Windows tests failed.",
       "evidence": [
-        "docs/agent-handoffs/modeling-asset-pack-warnings-dangling-initial.md"
+        "docs/agent-handoffs/modeling-asset-pack-warnings-dangling-initial.md",
+        "docs/evidence/host-builds-619.json"
       ]
     },
     "dependencies": {
@@ -92,10 +93,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "tests/modeling/asset_pack.cpp now checks that a describeModel warning reaches the pack report as \"<name>: <warning>\". Local and fork CI results are recorded in the handoff; no in-repo test report.",
+      "status": "pass",
+      "note": "modeling_asset_pack passed on both hosts with the warning propagation regression. See the initial handoff for the earlier sanitizer run.",
       "evidence": [
-        "docs/agent-handoffs/modeling-asset-pack-warnings-dangling-initial.md"
+        "docs/agent-handoffs/modeling-asset-pack-warnings-dangling-initial.md",
+        "docs/evidence/host-builds-619.json"
       ]
     },
     "handoff": {
@@ -124,5 +126,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/host-builds-619.json"
+  ]
 }

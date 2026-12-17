@@ -1,0 +1,11 @@
+{
+  "sha": "844ab62279481b3f70e9af86a40dee6ac89d8dd7",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport subprocess as sp, os\nobj=Path(os.environ['RC_BUILD'])/'CMakeFiles/aiverse_game.dir/engine/game/Save.cpp.o'\nsymbol='__ZN7aiverse4game21nonSceneSavePoolCountEv'\ndata=sp.check_output(['xcrun','llvm-objdump','--disassemble-symbols='+symbol,obj],text=True)\nbody=data.split('<'+symbol+'>:')[1].split('retq')[0].rsplit('\\n',1)[0]\nops=[s.split('\\t',1)[-1] for s in body.splitlines() if s.strip()]\nassert [s.split()[0] for s in ops]==['pushq','movq','movl','popq']\nassert '$0x26, %eax' in body and 'retq' in data\nprint(\"Mac x86_64 Debug: nonSceneSavePoolCount returns 38 in five instructions including return. No calls, loops, allocation or pool traversal.\")"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-pool-count.log.txt",
+  "sha256": "70c1213359294c706d2a3c87b999d1c93a5fe8fe24417e32e49337631f0dcd8f"
+}

@@ -1,3 +1,4 @@
+#include "tests/ecs_library_access_check.h"
 #include <aiverselib/BehaviorDecisionEcs.h>
 #include <aiverselib/BehaviorDiagnostics.h>
 #include <aiverselib/BehaviorAuthoredEcs.h>
@@ -17,13 +18,13 @@ struct TestReceipt {
 };
 inline void io(Archive& a,TestReceipt& r){a(r.id,r.tick,r.action);}
 
-struct SharedAiHost final:GameModule {
+struct SharedAiHost final {
     explicit SharedAiHost(AiAuthoredPlanning authored):authored_(std::move(authored)){}
     AiAuthoredPlanning authored_;
     std::array<Entity,2> actors{};
     Entity model{kNullEntity};
-    std::string name() const override{return "shared-ai-channel-fixture";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const{return "shared-ai-channel-fixture";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         registerAiEnvironmentComponents(sim);
         registerAiAdaptiveComponents(sim);
         registerAiSocialComponents(sim);
@@ -82,24 +83,24 @@ struct SharedAiHost final:GameModule {
             world.add<society::Contact>(contact,society::Contact{source,actor,1000,true});
             world.add<TestReceipt>(actor);
         }
-        addAiEnvironmentSystem(sim,"ai.environment",
+        addAiEnvironmentSystem(sim,SystemAccess::named("ai.environment"),
             [](const World&,Entity,const AiEnvironmentQueryComponent&,std::uint32_t)
                 ->std::optional<std::vector<AiQueryCandidate>> {
                 return std::vector<AiQueryCandidate>{{77,0,1,0,10,true}};
             });
-        addAiInfluenceSystem(sim,"ai.influence",
+        addAiInfluenceSystem(sim,SystemAccess::named("ai.influence"),
             [](const World&,Entity,const AiInfluenceQueryComponent&,std::uint32_t)
                 ->std::optional<AiInfluenceSample> {
                 return AiInfluenceSample{{{1,100,10}},{{1,11,0}}};
             });
         addAiDirectorSystem(sim,"ai.director");
         addAiLearnedSystem(sim,"ai.learned");
-        addAiSocialSystem(sim,"ai.social",
+        addAiSocialSystem(sim,SystemAccess::named("ai.social"),
             [](const World&,Entity,const AiSocialQueryComponent&,std::uint32_t)
                 ->std::optional<std::vector<AiSocialOption>> {
                 return std::vector<AiSocialOption>{{7,1,1000,0,10,true}};
             });
-        addAiNegotiationSystem(sim,"ai.negotiation",
+        addAiNegotiationSystem(sim,SystemAccess::named("ai.negotiation"),
             [](const World&,Entity,const AiNegotiationQueryComponent&,std::uint32_t)
                 ->std::optional<AiNegotiationSample> {
                 return AiNegotiationSample{{{1,0},{2,0}},{{UINT64_MAX,{{1,5},{2,5}}}}};
@@ -147,17 +148,17 @@ struct SharedAiHost final:GameModule {
             AIVERSE_TEST_CHECK(recordCommittedAiSample(current,actor,tick,sample,verify)==AiCaptureStatus::Duplicate);
         });
     }
-    void applyCommand(Simulation&,const Command&) override{}
-    void hashState(Simulation&,Hasher&) override{}
-    bool serializeState(Simulation&,Archive& a) override{return a.ok();}
-    int result(Simulation&) override{return 0;}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
+    int result(Simulation&) {return 0;}
 };
 static std::uint64_t exercise(const AiAuthoredPlanning& authored,bool cow) {
     Simulation sim(SimConfig{73,20,0,true},std::make_unique<SharedAiHost>(authored));
     sim.setup(Json::object(),Json::object());
     if (cow) sim.world().enableCowSnapshots(true);
-    sim.step();sim.step();
-    const auto& host=static_cast<const SharedAiHost&>(sim.module());
+    aiverse::test::auditedLibraryStep(sim);aiverse::test::auditedLibraryStep(sim);
+    const auto& host=sim.module().as<SharedAiHost>();
     const auto beforeInspect=sim.checksum();
     const auto latest=inspectAiRuntime(sim,host.actors[1]);
     AIVERSE_TEST_CHECK(latest.getBool("available") && latest.getInt("completedTick")==1);
@@ -177,7 +178,7 @@ static std::uint64_t exercise(const AiAuthoredPlanning& authored,bool cow) {
     const auto bytes=sim.serialize();const auto digest=sim.checksum();
     AIVERSE_TEST_CHECK(!bytes.empty());
     const auto finish=[&](){
-        sim.step();sim.step();
+        aiverse::test::auditedLibraryStep(sim);aiverse::test::auditedLibraryStep(sim);
         const auto* capture=sim.world().resourceConst<AiTrainingCapture>();
         AIVERSE_TEST_CHECK(capture && capture->samples.size()==4);
         const auto trained=trainAiImitation({1,{{1,{}},{2,{}}}},capture->samples,4,1);
@@ -193,10 +194,10 @@ static std::uint64_t exercise(const AiAuthoredPlanning& authored,bool cow) {
     return expected;
 }
 
-struct SharedLodHost final:GameModule {
+struct SharedLodHost final {
     std::array<Entity,2> actors{};
-    std::string name() const override{return "shared-ai-lod-fixture";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const{return "shared-ai-lod-fixture";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         registerAiDecisionLodComponent(sim);
         auto& world=sim.world();
         for (auto& actor:actors) actor=world.create();
@@ -225,17 +226,17 @@ struct SharedLodHost final:GameModule {
             if (tick==1 || tick==4) AIVERSE_TEST_CHECK(lod && lod->cadence.lastGrantTick==tick);
         });
     }
-    void applyCommand(Simulation&,const Command&) override{}
-    void hashState(Simulation&,Hasher&) override{}
-    bool serializeState(Simulation&,Archive& a) override{return a.ok();}
-    int result(Simulation&) override{return 0;}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
+    int result(Simulation&) {return 0;}
 };
 static std::uint64_t exerciseLod(bool cow) {
     Simulation sim(SimConfig{73,20,0,true},std::make_unique<SharedLodHost>());
     sim.setup(Json::object(),Json::object());
     if(cow) sim.world().enableCowSnapshots(true);
-    sim.step();sim.step();
-    const auto& host=static_cast<const SharedLodHost&>(sim.module());
+    aiverse::test::auditedLibraryStep(sim);aiverse::test::auditedLibraryStep(sim);
+    const auto& host=sim.module().as<SharedLodHost>();
     const auto digest=sim.checksum();
     const auto projection=inspectAiRuntime(sim,host.actors[1]);
     AIVERSE_TEST_CHECK(projection["decisionLod"].getInt("lastGrantTick")==1 &&
@@ -243,7 +244,7 @@ static std::uint64_t exerciseLod(bool cow) {
     SimSnapshot snap;sim.saveState(snap);
     const auto bytes=sim.serialize();
     AIVERSE_TEST_CHECK(!bytes.empty());
-    const auto finish=[&](){for(int i=0;i<4;++i)sim.step();return sim.checksum();};
+    const auto finish=[&](){for(int i=0;i<4;++i)aiverse::test::auditedLibraryStep(sim);return sim.checksum();};
     const auto expected=finish();
     sim.loadState(snap);AIVERSE_TEST_CHECK(sim.checksum()==digest && finish()==expected);
     std::string error;AIVERSE_TEST_CHECK(sim.deserialize(bytes,&error));
@@ -251,10 +252,10 @@ static std::uint64_t exerciseLod(bool cow) {
     return expected;
 }
 
-struct LivingBudgetHost final:GameModule {
+struct LivingBudgetHost final {
     Entity actor{},group{};
-    std::string name() const override{return "living-budget-fixture";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const{return "living-budget-fixture";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         registerAiMemoryComponent(sim);registerAiPersonalityComponent(sim);
         registerAiBlackboardComponents(sim);registerAiGroupComponent(sim);
         auto& w=sim.world();actor=w.create();group=w.create();
@@ -268,7 +269,10 @@ struct LivingBudgetHost final:GameModule {
             auto& input=w.get<AiPlanningInputComponent>(e);
             input.sampleTick=tick;input.revision=std::uint64_t(tick)+1;
         });
-        installAiAuthoredRuntime(sim,std::move(authored),false,[e=actor,g=group](Simulation& current){
+        installAiAuthoredRuntime(sim,std::move(authored),false,
+            SystemAccess{}.read<AiPersonalityComponent,AiMemoryComponent,AiBudgetParticipant,AiDispatchComponent,AiBlackboardRefComponent,AiBlackboardComponent>()
+                .write<AiPlanningInputComponent,AiGroupPlanComponent>().writeResource<AiSharedBudget>(),
+            [e=actor,g=group](Simulation& current){
             auto& w=current.world();
             AiMotivationGoal first;first.id=1;first.eligible=true;
             AiMotivationGoal second;second.id=2;second.eligible=true;second.baseUtility=10;
@@ -302,18 +306,18 @@ struct LivingBudgetHost final:GameModule {
             AIVERSE_TEST_CHECK(called==1);
         });
     }
-    void applyCommand(Simulation&,const Command&) override{}
-    void hashState(Simulation&,Hasher&) override{}
-    bool serializeState(Simulation&,Archive& a) override{return a.ok();}
-    int result(Simulation&) override{return 0;}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
+    int result(Simulation&) {return 0;}
 };
 static void exerciseLivingBudget(){
     Simulation sim(SimConfig{73,20,0,true},std::make_unique<LivingBudgetHost>());
     sim.setup(Json::object(),Json::object());sim.world().enableCowSnapshots(true);
-    sim.step();const auto bytes=sim.serialize();const auto digest=sim.checksum();
-    AIVERSE_TEST_CHECK(!bytes.empty());sim.step();const auto expected=sim.checksum();
+    aiverse::test::auditedLibraryStep(sim);const auto bytes=sim.serialize();const auto digest=sim.checksum();
+    AIVERSE_TEST_CHECK(!bytes.empty());aiverse::test::auditedLibraryStep(sim);const auto expected=sim.checksum();
     std::string error;AIVERSE_TEST_CHECK(sim.deserialize(bytes,&error)&&sim.checksum()==digest);
-    sim.step();AIVERSE_TEST_CHECK(sim.checksum()==expected);
+    aiverse::test::auditedLibraryStep(sim);AIVERSE_TEST_CHECK(sim.checksum()==expected);
 }
 int main(int argc,char** argv){
     AIVERSE_TEST_CHECK(argc==2);

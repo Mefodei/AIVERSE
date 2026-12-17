@@ -1,0 +1,11 @@
+{
+  "sha": "974b05f82430f1d90041251627b51cb3ad82eba7",
+  "argv": [
+    "python3",
+    "-c",
+    "import os,re,subprocess,sys,time\nfrom pathlib import Path\nbuild=Path(os.environ[\"RC_BUILD\"])\ndef run(args):\n    p=subprocess.run(args,capture_output=True,text=True)\n    if p.returncode:\n        print(Path(args[0]).name,\"failed\",p.returncode)\n        sys.exit(1)\n    return p.stdout\nregistry=run([\"python3\",\"tools/mcp/audit_registry.py\",build/\"aiversemcp\",\"--engine\",\".\"])\nif \"PASS tools/list == mcp_registry\" not in registry:sys.exit(4)\nprint(\"Standalone MCP registry passed\")\nfor case in (\"view_entity_fx_script_api\",\"animation_notifies_lua_drain\",\"world_tree_describes_every_component_pool\",\"world_tree_map_scene_rows\",\"view_match_script_lifetime\",\"view_visual_position_follows_presented_unit\"):\n    out=run([build/\"aiverse_tests\",case])\n    m=re.search(r\"(\\d+) checks, 0 failed\",out)\n    if not m or int(m[1])<1 or \"[ OK ] \"+case not in out:sys.exit(2)\n    print(case, m[0])\nnames=[\"difficulty_curve_mcp\",\"compute_twin_catalog\",\"numeric_mode_debt\",\"markup_causes\",\"markup_causes_game\"]\nout=run([\"ctest\",\"--test-dir\",build,\"-R\",\"^(\"+\"|\".join(names)+\")$\"])\nfor case in names:\n    m=re.search(r\"Test\\s+#\\d+: \"+case+r\"\\s+\\.+\\s+Passed\\s+[0-9.]+ sec\",out)\n    if not m:sys.exit(3)\n    print(m[0])\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/rc50-editor-trace-mac.log.txt",
+  "sha256": "e4a8840c85fd23cf06a7c12670131fb3318cc891a2fbef26f4390d4264ed8bc9"
+}

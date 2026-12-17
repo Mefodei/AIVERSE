@@ -26,8 +26,8 @@ inline std::optional<Sample> read(const World& presentation,
     const auto* pose=presentation.tryGetConst<AnimationPoseComponent>(entity);
     const auto* diagnostic=presentation.tryGetConst<AnimationDiagnosticsComponent>(entity);
     if(!link||link->sourceId!=sourceId||!asset||!player||!pose||!diagnostic||
-        !player->instance||player->restart||!player->active||
-        asset->graph!=player->active||player->instance->graph()!=player->active.get()||
+        !player->instance||player->restart||!asset->graph||
+        player->instance->graph()!=asset->graph.get()||
         !player->graphPublicationSerial||
         player->graphPublicationSerial==std::numeric_limits<uint64_t>::max())return std::nullopt;
     Sample out;
@@ -46,7 +46,7 @@ inline std::optional<Sample> read(const World& presentation,
     r.set("graphPublication",Json::string(std::to_string(player->graphPublicationSerial)));
     r.set("programIdentity",Json::string(out.identity.program));
     r.set("sequence",Json::string(std::to_string(sequence)));
-    r.set("state",Json::string(player->instance->state()));
+    r.set("state",Json::string(render::AnimationGraphInstance::state(*player->instance)));
     r.set("stateTime",Json::number(double(player->instance->stateTime()),6));
     r.set("healthy",Json::fromBool(diagnostic->healthy&&player->instance->healthy()));
     r.set("errorMessage",Json::string(diagnostic->error));
@@ -56,8 +56,8 @@ inline std::optional<Sample> read(const World& presentation,
     r.set("playbackRestoreAccepted",Json::string(std::to_string(player->playbackRestoreAccepted)));
     r.set("playbackRestoreDeclined",Json::string(std::to_string(player->playbackRestoreDeclined)));
     Json program=Json::array();
-    for(const auto& state:player->active->states())if(state.id==player->instance->state()){
-        for(int idx:state.program)program.push(Json::string(player->active->nodes()[size_t(idx)].id));
+    for(const auto& state:asset->graph->states())if(state.id==render::AnimationGraphInstance::state(*player->instance)){
+        for(int idx:state.program)program.push(Json::string(asset->graph->nodes()[size_t(idx)].id));
         break;
     }
     r.set("activeProgram",program);

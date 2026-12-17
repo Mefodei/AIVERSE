@@ -1,8 +1,8 @@
-#include "engine/systems/Tags.h"
-#include <engine/systems/Reservations.h>
+#include "engine/toolkit/Tags.h"
+#include <engine/toolkit/Reservations.h>
 #include <aiverselib/systems/Sequence.h>
 #include "engine/core/progression/Loot.h"
-#include "engine/systems/Curves.h"
+#include "engine/toolkit/Curves.h"
 #include <aiverselib/systems/Perception.h>
 #include <aiverselib/systems/Decisions.h>
 #include <aiverselib/systems/Interactions.h>

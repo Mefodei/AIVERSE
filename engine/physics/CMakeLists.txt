@@ -4,7 +4,7 @@ set(BOX3D_DOUBLE_PRECISION OFF CACHE BOOL "Pinned physics ABI" FORCE)
 add_subdirectory(${PROJECT_SOURCE_DIR}/third_party/box3d ${CMAKE_CURRENT_BINARY_DIR}/box3d EXCLUDE_FROM_ALL)
 # The optional SDK only consumes stateless manifold queries. Do not advertise
 # a world adapter to unrelated targets when engine physics is disabled.
-if(AIVERSE_BUILD_MEDICAL_SDK AND NOT AIVERSE_ENABLE_PHYSICS)
+if(AIVERSE_BUILD_MEDICAL_SDK AND NOT AIVERSE_ENABLE_PHYSICS AND NOT AIVERSE_BUILD_ANATOMY_FPS_DEMO)
     return()
 endif()
 add_library(aiverse_physics STATIC World.cpp Scene.cpp Character.cpp)

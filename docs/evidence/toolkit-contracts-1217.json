@@ -1,0 +1,10 @@
+{
+  "sha": "dcd2f1a775d6e9a5aea28707404e948f351fa342",
+  "argv": [
+    "python3.12",
+    "tools/agents/check_contracts.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/toolkit-contracts-1217.log.txt",
+  "sha256": "68918e04e24f15a110579f9bd816d07f84633c61068abf289a89f774e2afeb5a"
+}

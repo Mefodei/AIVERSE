@@ -36,20 +36,22 @@ mcp_spec.loader.exec_module(mcp_audit)
 
 
 class McpAuditTest(unittest.TestCase):
-    def run_audit(self, responses, flags=(), returncode=0):
+    def run_audit(self, responses, flags=(), returncode=0, bridge=None):
         stdout, stderr = io.StringIO(), io.StringIO()
         process = subprocess.CompletedProcess(
             ["fixture"], returncode,
             stdout="\n".join(json.dumps(r) for r in responses), stderr="")
+        sequence = [process] if bridge is None else [process, bridge]
         with patch.object(sys, "argv", ["audit_registry.py", "fixture", *flags]), \
-             patch.object(mcp_audit.subprocess, "run", return_value=process), \
+             patch.object(mcp_audit.subprocess, "run", side_effect=sequence), \
              redirect_stdout(stdout), redirect_stderr(stderr):
             result = mcp_audit.main()
         return result, stdout.getvalue(), stderr.getvalue()
 
-    def responses(self):
-        names = sorted({name for group in mcp_audit.REQUIRED.values() for name in group})
-        linked = mcp_audit.REQUIRED["studio_assets"] + mcp_audit.REQUIRED["studio_planet_view"]
+    def responses(self, extra=()):
+        names = sorted({name for group in mcp_audit.REQUIRED.values() for name in group} | set(extra))
+        linked = (mcp_audit.REQUIRED["studio_assets"] + mcp_audit.REQUIRED["studio_planet_view"]
+                  + mcp_audit.REQUIRED["studio_preview"])
         payload = {"count": len(names), "tools": [
             {"name": name, "guiOnly": False, "studioLinkOnly": name in linked}
             for name in names]}
@@ -82,6 +84,52 @@ class McpAuditTest(unittest.TestCase):
         responses = self.responses()
         responses[2]["result"]["isError"] = True
         self.assertEqual(self.run_audit(responses)[0], 2)
+
+    def test_split_registry_ownership(self):
+        def manifest(folder, ident, names):
+            (Path(folder) / (ident + ".json")).write_text(json.dumps({
+                "id": ident, "integrations": {"mcp_tools": names},
+                "checks": {"mcp": {"status": "not_run"}}
+            }))
+
+        with tempfile.TemporaryDirectory() as folder:
+            flags = ["--feature-dir", folder]
+            manifest(folder, "mixed", ["build_start", "markup_history"])
+            manifest(folder, "bridge", ["livepatch_patch_state"])
+            workspace = self.responses(["build_start"])
+            server = subprocess.CompletedProcess(["bridge"], 0,
+                stdout=json.dumps(["markup_history", "livepatch_patch_state"]), stderr="")
+            code, output, _ = self.run_audit(workspace, flags, bridge=server)
+            self.assertEqual(code, 0)
+            rows = {r["id"]: r for r in (json.loads(line[len("FEATURE "):])
+                    for line in output.splitlines() if line.startswith("FEATURE "))}
+            self.assertEqual(rows["mixed"]["workspace"], ["build_start"])
+            self.assertEqual(rows["mixed"]["agent_bridge"], ["markup_history"])
+            self.assertEqual(rows["bridge"]["agent_bridge"], ["livepatch_patch_state"])
+            self.assertEqual(rows["bridge"]["runtime_verification"], "not_run")
+            self.assertEqual(self.run_audit(self.responses(), flags, bridge=server)[0], 1)
+            server.stdout = json.dumps(["markup_history"])
+            self.assertEqual(self.run_audit(workspace, flags, bridge=server)[0], 1)
+            # Workspace cannot stand in for the scoped service.
+            self.assertEqual(self.run_audit(self.responses(["build_start", "livepatch_patch_state"]),
+                                            flags, bridge=server)[0], 2)
+
+    def test_bridge_fails_closed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "mixed.json"
+            path.write_text(json.dumps({"id": "mixed", "integrations": {"mcp_tools": ["markup_history"]},
+                                        "checks": {"mcp": {"status": "not_run"}}}))
+            flags = ["--feature-manifest", str(path)]
+            responses = [subprocess.TimeoutExpired("bridge", 120), OSError("private-error"),
+                         subprocess.CompletedProcess(["bridge"], 1, '["markup_history"]', "private-error")]
+            for raw in ("bad", "null", "[]", '[{}]', '["markup_history","markup_history"]',
+                        '["markup_history","build_start"]', '{"tools":[],"nextCursor":"more"}'):
+                responses.append(subprocess.CompletedProcess(["bridge"], 0, raw, "private-error"))
+            for response in responses:
+                with self.subTest(response=response):
+                    code, out, err = self.run_audit(self.responses(), flags, bridge=response)
+                    self.assertEqual(code, 2)
+                    self.assertNotIn("private-error", out + err)
 
     def test_feature_registration_gaps(self):
         with tempfile.TemporaryDirectory() as folder:

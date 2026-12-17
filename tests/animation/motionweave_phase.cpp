@@ -31,7 +31,7 @@ int main() {
     world.add<AnimationPhaseSeedComponent>(e,AnimationPhaseSeedComponent{.5f});
     MotionWeave::update(world,.01f);
     auto& player=world.get<AnimationPlayerComponent>(e);
-    AIVERSE_TEST_CHECK(player.instance && player.instance->clipTime("move"));
-    AIVERSE_TEST_CHECK(std::abs(*player.instance->clipTime("move")-1.01f)<.001f);
+    AIVERSE_TEST_CHECK(player.instance && render::AnimationGraphInstance::clipTime(*player.instance,"move"));
+    AIVERSE_TEST_CHECK(std::abs(*render::AnimationGraphInstance::clipTime(*player.instance,"move")-1.01f)<.001f);
     AIVERSE_TEST_CHECK(world.get<AnimationPhaseSeedComponent>(e).normalized<0);
 }

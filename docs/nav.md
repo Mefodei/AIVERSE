@@ -141,10 +141,13 @@ GPU graph twin (`GpuGraphSearch.h`).
 ## Composite planner: different algorithms for different parts of a map
 
 `engine/nav/CompositePlanner.h` splits a map into regions, each answered by its own algorithm, and stitches them.
-`CompositePlanner::build(regions, regionOf, transitions, links)`: a region is a `CompositeRegion` (ready-made in
-`CompositeRegions.h`: `CompositeGridRegion` with grid A* / JPS / Theta*, `CompositeMeshRegion`, `CompositeCircleRegion`;
-`CompositeFnRegion` takes any callback: flow fields, HPA*, a third-party solver). `regionOf(point)` picks the region of a
-point; `CompositeTransition` is a crossing between a point of one region and a point of the next
+Use `buildComposite(planner, regions, regionOf, transitions, links)` in `CompositeRegions.h` with
+`CompositeGridRegion` (grid A*, JPS or Theta*), `CompositeMeshRegion` or `CompositeCircleRegion` records.
+The planner stores their configuration by value. Keep the referenced navigation data alive during queries.
+For a custom policy use `planner.build(selectors, regionOf, solve, transitions, links)`. Each selector
+is an integer passed to the shared solver as `solve(selector, a, b, budget, out)`. The solver fills a
+`CompositeLeg` in 1/256 world units and returns success. Zero cost uses polyline length.
+`regionOf(point)` picks the region of a point. `CompositeTransition` is a crossing between a point of one region and a point of the next
 (`compositeGridTransitions` derives HPA*-style entrances from a cell grid); `CompositeLink` is an off-mesh link between
 any two regions (one-way / two-way, `setLinkEnabled`).
 
@@ -153,7 +156,7 @@ computed by the region's algorithm on demand and cached, crossings, links) with 
 the legs (`CompositePath::steps`: leg / cross / link with the region that answered). With `query.lineOfSight` the
 route is string-pulled across regions, never across a link. Costs are 1/256 world units; a leg costs at least its
 length, so the heuristic is admissible. `markDirty(region)` drops a region's cached legs after an edit;
-`setRegion(i, region)` swaps its algorithm; `useCache` lets an owner keep the leg cache. GPU: `prepare()` gives the
+`setRegion(i, selector)` switches the algorithm and clears the affected cache entries. `useCache` lets an owner keep the leg cache. GPU: `prepare()` gives the
 abstract graph and links for the GPU graph twin (`packGpuGraph(withLinks(...))`, `GpuGraphSearch.h`); each region's
 algorithm has its own twin.
 
@@ -295,7 +298,7 @@ default `"sync"` runs the searches when asked, bit for bit as before. Verify: `a
 
 ## Navigation mesh (`NavMesh.h`)
 
-One header, Fixed / integer math only. Walkability comes from a `nav::Source` (columns of walkable spans and the links
+One header, Fixed / integer math only. Walkability comes from a type satisfying the `nav::Source` C++20 concept (columns of walkable spans and the links
 between neighbouring spans): the game map grid feeds passable cells of a path layer, the bots library feeds supported
 floor spans from AABB collision, `NavMeshGeneration.h` builds the mesh from level triangles. Entry points:
 `nav::Mesh::build`, `refresh`, `findPath`, `findRoute` (with off-mesh links).

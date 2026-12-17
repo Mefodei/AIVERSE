@@ -54,7 +54,6 @@ struct VisionCache {
     int e2 = 1;   // fogOfWar.ellipse squared: sight discs are ellipses dx^2 + (e dz)^2 <= r^2
     std::vector<Table> tables;
     struct Entry {
-        uint32_t gen = UINT32_MAX;
         uint8_t state = 0;               // 0 none, 1 key known (planets: seen once), 2 cells valid
         uint16_t type = 0;
         int32_t cx = 0, cy = 0, r = 0;   // flat key
@@ -64,7 +63,7 @@ struct VisionCache {
         std::vector<int32_t> cells;      // cells seen, in the reference's order
         std::vector<int32_t> tiles;      // planets: tiles read (sorted, unique)
     };
-    std::vector<Entry> entries;          // by entity index
+    Pool<Entry> entries;                 // detached observer rows, invalidated with the cache token
 
     void reset(int w, int h, bool sph) {
         W = w; H = h; sphere = sph;
@@ -76,7 +75,22 @@ struct VisionCache {
     void clearDirty() { for (int32_t t : dirtyList) dirty[size_t(t)] = 0; dirtyList.clear(); }
     int tileOf(int c) const { return (c / W / kTile) * TW + (c % W) / kTile; }
     void markDirty(int c) { const int t = tileOf(c); if (!dirty[size_t(t)]) { dirty[size_t(t)] = 1; dirtyList.push_back(t); } }
-    Entry& entry(Entity e) { if (entries.size() <= e.index) entries.resize(size_t(e.index) + 1); return entries[e.index]; }
+    Entry& entry(Entity e) {
+        if (entries.hasEntity(e)) return entries.get(e.index);
+        entries.remove(e.index); // drop both the old handle and its cell/tile lists
+        return entries.emplace(e);
+    }
+    template<class Invalidate>
+    void invalidateDirty(const World& world, Invalidate invalidate) {
+        if (dirtyList.empty()) return;
+        // Walk backwards so swap removal only moves rows already checked.
+        for (size_t i = entries.size(); i-- > 0;) {
+            const Entity observer = entries.entityAt(i);
+            if (!world.alive(observer)) { entries.remove(observer.index); continue; }
+            auto& en = entries.dataAt(i);
+            if (en.state == 2) invalidate(en);
+        }
+    }
     const Table& table(int r) {
         if (tables.size() <= size_t(r)) tables.resize(size_t(r) + 1);
         Table& t = tables[size_t(r)];
@@ -158,14 +172,16 @@ inline void cellOfDir(const std::vector<int64_t>& wp, int n, Vec3 d, DirCell& io
 
 void GameCore::setVisionReference(bool on) { visionRef_ = on; }
 
-void GameCore::sysVision(Simulation& sim) {
-    if (sim.tick() % 5 != 0) return;
-    visionPass(sim);
-    updateFogMemory(sim);   // FogMemory.cpp (rules fogOfWar.memory)
-}
+// Keep the cached and reference implementations local. Both use the same
+// effective sight query (tech, effects, scripts and progression).
+namespace {
+void visionFlatFast(Simulation& sim, const Rules& rules, const GameCore& queries);
+void visionSphereFast(Simulation& sim, const Rules& rules, const GameCore& queries);
+void visionFlatRef(Simulation& sim, const Rules& rules, const GameCore& queries);
+void visionSphereRef(Simulation& sim, const Rules& rules, const GameCore& queries);
 
-void GameCore::visionPass(Simulation& sim) {
-    GameState& gs = state(sim);
+void visionPass(Simulation& sim, const Rules& rules, const GameCore& queries) {
+    GameState& gs = *sim.world().resource<GameState>();
     if (gs.fogMode == uint8_t(FogMode::None)) return;   // everything stays visible
     const size_t np = game::sideCount<game::SideVision>(sim.world());
     // visible -> explored: only the cells lit last time (a whole-map sweep is too slow on 1024x1024 maps)
@@ -176,19 +192,19 @@ void GameCore::visionPass(Simulation& sim) {
         for (int32_t i : game::sideOf<game::SideVisibleCells>(sim.world(), p).cells) game::sideOf<game::SideVision>(sim.world(), p).cells[size_t(i)] = 1;
         game::sideOf<game::SideVisibleCells>(sim.world(), p).cells.clear();
     }
-    const int dbg = visionRef_ ? 1 : visionDebugMode();
-    if (dbg == 1) { if (gs.surface) visionSphereRef(sim); else visionFlatRef(sim); return; }
+    const int dbg = queries.visionReference() ? 1 : visionDebugMode();
+    if (dbg == 1) { if (gs.surface) visionSphereRef(sim, rules, queries); else visionFlatRef(sim, rules, queries); return; }
     if (dbg == 2) {   // check: fast, then the reference from the same start; any difference aborts
         World& vw = sim.world();
         const auto vis0 = gatherSides(vw, &SideVision::cells); const auto cells0 = gatherSides(vw, &SideVisibleCells::cells);
         const auto base0 = gs.visionBase, occ0 = gs.visionOcc;
-        if (gs.surface) visionSphereFast(sim); else visionFlatFast(sim);
+        if (gs.surface) visionSphereFast(sim, rules, queries); else visionFlatFast(sim, rules, queries);
         const auto vis1 = gatherSides(vw, &SideVision::cells); const auto cells1 = gatherSides(vw, &SideVisibleCells::cells);
         const auto base1 = gs.visionBase, occ1 = gs.visionOcc;
         const uint64_t tok = gs.visionToken;
         { auto v = vis0; auto c = cells0; scatterSides(vw, std::move(v), &SideVision::cells); scatterSides(vw, std::move(c), &SideVisibleCells::cells); }
         gs.visionBase = base0; gs.visionOcc = occ0;
-        if (gs.surface) visionSphereRef(sim); else visionFlatRef(sim);
+        if (gs.surface) visionSphereRef(sim, rules, queries); else visionFlatRef(sim, rules, queries);
         gs.visionToken = tok;
         const auto visRef = gatherSides(vw, &SideVision::cells); const auto cellsRef = gatherSides(vw, &SideVisibleCells::cells);
         if (visRef != vis1 || cellsRef != cells1 || gs.visionBase != base1 || gs.visionOcc != occ1) {
@@ -198,24 +214,24 @@ void GameCore::visionPass(Simulation& sim) {
         }
         return;
     }
-    if (gs.surface) visionSphereFast(sim); else visionFlatFast(sim);
+    if (gs.surface) visionSphereFast(sim, rules, queries); else visionFlatFast(sim, rules, queries);
 }
 
 // ----------------------------------------------------------------- flat maps
 
-void GameCore::visionFlatFast(Simulation& sim) {
+void visionFlatFast(Simulation& sim, const Rules& rules, const GameCore& queries) {
     World& w = sim.world();
-    GameState& gs = state(sim);
+    GameState& gs = *sim.world().resource<GameState>();
     const MapGrid& g = gs.grid;
     const int W = g.w, H = g.h;
     const size_t n = size_t(W) * size_t(H);
     const size_t np = game::sideCount<game::SideVision>(w);
     std::vector<std::vector<uint8_t>> sharers(np);
-    for (size_t p = 1; p < np; ++p) for (size_t q = 1; q < np; ++q) if (q == p || (rules_->fog.shareAllies && sim.allied(uint8_t(p), uint8_t(q)))) sharers[p].push_back(uint8_t(q));
-    const bool cliffs = rules_->heights.blockVision;
+    for (size_t p = 1; p < np; ++p) for (size_t q = 1; q < np; ++q) if (q == p || (rules.fog.shareAllies && sim.allied(uint8_t(p), uint8_t(q)))) sharers[p].push_back(uint8_t(q));
+    const bool cliffs = rules.heights.blockVision;
     const bool los = g.hf && cliffs;
     auto sumUnits = [](Real v) { return (q16(v) * 64) >> kQ16FracBits; };
-    const int64_t eyeUp = sumUnits(rules_->terrain.eyeHeight), targetUp = sumUnits(rules_->terrain.targetHeight);
+    const int64_t eyeUp = sumUnits(rules.terrain.eyeHeight), targetUp = sumUnits(rules.terrain.targetHeight);
     auto cellSum = [&](int x, int y) {
         return int64_t(g.corner[size_t(g.cornerIndex(x, y))]) + g.corner[size_t(g.cornerIndex(x + 1, y))] +
                g.corner[size_t(g.cornerIndex(x, y + 1))] + g.corner[size_t(g.cornerIndex(x + 1, y + 1))];
@@ -226,16 +242,16 @@ void GameCore::visionFlatFast(Simulation& sim) {
             if (v != 2) { v = 2; game::sideOf<game::SideVisibleCells>(w, q).cells.push_back(int32_t(i)); }
         }
     };
-    const bool losAll = los || rules_->fog.lineOfSight || (gridFieldsData(sim.world()) && gridFieldsData(sim.world())->blocksVision);   // grid fields can block sight
+    const bool losAll = los || rules.fog.lineOfSight || (gridFieldsData(sim.world()) && gridFieldsData(sim.world())->blocksVision);   // grid fields can block sight
     VisionScratch* scratch = sim.world().resource<VisionScratch>();
     if (!scratch) scratch = &sim.world().setResource<VisionScratch>();
     if (!scratch->cache) scratch->cache = std::make_shared<VisionCache>();
     VisionCache& vc = *scratch->cache;
-    const int e2 = rules_->fog.ellipse * rules_->fog.ellipse;
+    const int e2 = rules.fog.ellipse * rules.fog.ellipse;
     vc.e2 = e2;
     std::vector<int64_t>& base = gs.visionBase;
     std::vector<int64_t>& occ = gs.visionOcc;
-    const int64_t rock = sumUnits(rules_->fog.rockHeight);
+    const int64_t rock = sumUnits(rules.fog.rockHeight);
     const bool useDig = losAll && rock > 0 && g.dig.size() == n;
     const bool fresh = gs.visionToken == 0 || gs.visionToken != vc.token || vc.sphere || vc.W != W || vc.H != H ||
                        vc.level.size() != g.level.size() || (losAll && (base.size() != n || occ.size() != n || vc.dig.size() != (useDig ? n : 0) ||
@@ -245,7 +261,7 @@ void GameCore::visionFlatFast(Simulation& sim) {
     if (losAll) {
         auto raise = [&](int x, int y, int64_t h) { if (x >= 0 && y >= 0 && x < W && y < H) vc.raisesNew.push_back({y * W + x, h}); };
         w.each<Unit, Transform>([&](Entity, Unit& u, Transform& tr) {
-            const UnitType& t = rules_->types[u.type];
+            const UnitType& t = rules.types[u.type];
             if (t.visionBlock <= Real{} || u.hp <= Real{}) return;
             const int64_t h = sumUnits(t.visionBlock);
             if (t.structure) {
@@ -256,10 +272,10 @@ void GameCore::visionFlatFast(Simulation& sim) {
                 raise(int(tr.pos.x.floorInt()), int(tr.pos.z.floorInt()), h);
             }
         });
-        if (rules_->advancedEffects)
+        if (rules.advancedEffects)
             w.each<Area, Transform>([&](Entity, Area& a, Transform& tr) {
                 if (a.effList < 0 || sim.tick() < a.fireAt) return;
-                const EffectDef& ef = rules_->payloads[size_t(a.effList)][size_t(a.effIndex)];
+                const EffectDef& ef = rules.payloads[size_t(a.effList)][size_t(a.effIndex)];
                 if (ef.delivery.blocksVision <= Real{}) return;
                 const int64_t h = sumUnits(ef.delivery.blocksVision);
                 const int rr = int(a.radius.floorInt()), cx = int(tr.pos.x.floorInt()), cy = int(tr.pos.z.floorInt());
@@ -284,7 +300,7 @@ void GameCore::visionFlatFast(Simulation& sim) {
             if (g.hf) vc.corner = g.corner;
             if (useDig) vc.dig = g.dig;
             base.assign(n, 0);
-            const int64_t lv = sumUnits(rules_->levelHeight);
+            const int64_t lv = sumUnits(rules.levelHeight);
             for (int y = 0; y < H; ++y)
                 for (int x = 0; x < W; ++x)
                     base[size_t(y * W + x)] = g.hf ? cellSum(x, y) : int64_t(g.level[size_t(y * W + x)]) * lv;
@@ -297,7 +313,7 @@ void GameCore::visionFlatFast(Simulation& sim) {
         vc.touch.clear();
         // cliff levels (the level branch reads them; LOS on cliff maps derives the ground from them)
         if (std::memcmp(vc.level.data(), g.level.data(), g.level.size()) != 0) {
-            const int64_t lv = sumUnits(rules_->levelHeight);
+            const int64_t lv = sumUnits(rules.levelHeight);
             for (size_t i = 0; i < g.level.size(); ++i)
                 if (vc.level[i] != g.level[i]) {
                     vc.level[i] = g.level[i];
@@ -332,26 +348,24 @@ void GameCore::visionFlatFast(Simulation& sim) {
                 if (o != occ[size_t(i)]) { occ[size_t(i)] = o; vc.markDirty(i); }
             }
         }
-        if (!vc.dirtyList.empty())
-            for (auto& en : vc.entries) {
-                if (en.state != 2) continue;
-                bool hit = false;
-                for (int ty = en.ty0; ty <= en.ty1 && !hit; ++ty)
-                    for (int tx = en.tx0; tx <= en.tx1 && !hit; ++tx) hit = vc.dirty[size_t(ty * vc.TW + tx)] != 0;
-                if (hit) en.state = 1;
-            }
+        vc.invalidateDirty(w, [&](VisionCache::Entry& en) {
+            bool hit = false;
+            for (int ty = en.ty0; ty <= en.ty1 && !hit; ++ty)
+                for (int tx = en.tx0; tx <= en.tx1 && !hit; ++tx) hit = vc.dirty[size_t(ty * vc.TW + tx)] != 0;
+            if (hit) en.state = 1;
+        });
     }
     std::swap(vc.raises, vc.raisesNew);
     vc.token = gs.visionToken = ++gVisionToken;
 
     w.each<Unit, Owner, Transform>([&](Entity e, Unit& u, Owner& o, Transform& tr) {
         if (o.player == 0 || o.player >= np || (u.flags & kUnitOffMap)) return;
-        const UnitType& t = rules_->types[u.type];
-        const int r = int(stat(sim, e, Stat::Sight).toInt());
+        const UnitType& t = rules.types[u.type];
+        const int r = int(queries.stat(sim, e, Stat::Sight).toInt());
         int cx, cy; g.cellXY(tr.pos, cx, cy);
         VisionCache::Entry& en = vc.entry(e);
-        if (!(en.state == 2 && en.gen == e.gen && en.cx == cx && en.cy == cy && en.r == r && en.type == u.type)) {
-            en.gen = e.gen; en.cx = cx; en.cy = cy; en.r = r; en.type = u.type; en.state = 2;
+        if (!(en.state == 2 && en.cx == cx && en.cy == cy && en.r == r && en.type == u.type)) {
+            en.cx = cx; en.cy = cy; en.r = r; en.type = u.type; en.state = 2;
             en.cells.clear();
             const int rr = std::max(r, 0) + 1;   // tiles of every cell read (eye, targets, samples)
             en.tx0 = std::clamp(cx - rr, 0, W - 1) / VisionCache::kTile; en.tx1 = std::clamp(cx + rr, 0, W - 1) / VisionCache::kTile;
@@ -397,10 +411,10 @@ void GameCore::visionFlatFast(Simulation& sim) {
         }
         for (int32_t i : en.cells) see(o.player, size_t(i));
     });
-    if (rules_->advancedEffects)  // reveal areas (spy, scouting flares)
+    if (rules.advancedEffects)  // reveal areas (spy, scouting flares)
         w.each<Area, Owner, Transform>([&](Entity, Area& a, Owner& o, Transform& tr) {
             if (o.player == 0 || o.player >= np || a.effList < 0) return;
-            const EffectDef& e = rules_->payloads[size_t(a.effList)][size_t(a.effIndex)];
+            const EffectDef& e = rules.payloads[size_t(a.effList)][size_t(a.effIndex)];
             Real sight = e.delivery.sight > Real{} ? e.delivery.sight : e.kind == EffectKind::Reveal ? a.radius : Real{};
             if (sight <= Real{} || sim.tick() < a.fireAt) return;
             int r = int(sight.floorInt());
@@ -416,27 +430,27 @@ void GameCore::visionFlatFast(Simulation& sim) {
 
 // ----------------------------------------------------------------- planets
 
-void GameCore::visionSphereFast(Simulation& sim) {
+void visionSphereFast(Simulation& sim, const Rules& rules, const GameCore& queries) {
     World& w = sim.world();
-    GameState& gs = state(sim);
+    GameState& gs = *sim.world().resource<GameState>();
     const MapGrid& g = gs.grid;
     const Surface& S = *gs.surface;
     const size_t np = game::sideCount<game::SideVision>(w);
     const size_t n = g.flags.size();
     std::vector<std::vector<uint8_t>> sharers(np);
-    for (size_t p = 1; p < np; ++p) for (size_t q = 1; q < np; ++q) if (q == p || (rules_->fog.shareAllies && sim.allied(uint8_t(p), uint8_t(q)))) sharers[p].push_back(uint8_t(q));
+    for (size_t p = 1; p < np; ++p) for (size_t q = 1; q < np; ++q) if (q == p || (rules.fog.shareAllies && sim.allied(uint8_t(p), uint8_t(q)))) sharers[p].push_back(uint8_t(q));
     auto see = [&](uint8_t owner, size_t i) {
         for (uint8_t q : sharers[owner]) {
             uint8_t& v = game::sideOf<game::SideVision>(w, q).cells[i];
             if (v != 2) { v = 2; game::sideOf<game::SideVisibleCells>(w, q).cells.push_back(int32_t(i)); }
         }
     };
-    const bool los = (g.hf && rules_->heights.blockVision) || rules_->fog.lineOfSight;
+    const bool los = (g.hf && rules.heights.blockVision) || rules.fog.lineOfSight;
     VisionScratch* scratch = sim.world().resource<VisionScratch>();
     if (!scratch) scratch = &sim.world().setResource<VisionScratch>();
     if (!scratch->cache) scratch->cache = std::make_shared<VisionCache>();
     VisionCache& vc = *scratch->cache;
-    const Real rock = rules_->fog.rockHeight;
+    const Real rock = rules.fog.rockHeight;
     const bool useDig = los && rock > Real{};
     const bool fresh = gs.visionToken == 0 || gs.visionToken != vc.token || !vc.sphere || vc.W != g.w || vc.H != g.h ||
                        vc.center.size() != n || (los && (vc.blockers.size() != n || vc.dig.size() != (useDig ? g.dig.size() : 0)));
@@ -444,7 +458,7 @@ void GameCore::visionSphereFast(Simulation& sim) {
     vc.sraisesNew.clear();
     if (los) {
         w.each<Unit, Transform>([&](Entity e, Unit& u, Transform& tr) {
-            const UnitType& t = rules_->types[u.type];
+            const UnitType& t = rules.types[u.type];
             if (t.visionBlock <= Real{} || u.hp <= Real{}) return;
             if (auto* f = w.tryGet<Footprint>(e); f && f->x >= 0) {
                 for (int y = 0; y < f->h; ++y) for (int x = 0; x < f->w; ++x) vc.sraisesNew.push_back({(f->y + y) * g.w + f->x + x, t.visionBlock});
@@ -486,11 +500,9 @@ void GameCore::visionSphereFast(Simulation& sim) {
             const Real b = blockOf(i);
             if (b != vc.blockers[size_t(i)]) { vc.blockers[size_t(i)] = b; vc.ground[size_t(i)] = Real{}; vc.markDirty(i); }   // ground refilled lazily
         }
-        if (!vc.dirtyList.empty())
-            for (auto& en : vc.entries) {
-                if (en.state != 2) continue;
-                for (int32_t t : en.tiles) if (vc.dirty[size_t(t)]) { en.state = 1; break; }
-            }
+        vc.invalidateDirty(w, [&](VisionCache::Entry& en) {
+            for (int32_t t : en.tiles) if (vc.dirty[size_t(t)]) { en.state = 1; break; }
+        });
     }
     std::swap(vc.sraises, vc.sraisesNew);
     vc.token = gs.visionToken = ++gVisionToken;
@@ -498,27 +510,27 @@ void GameCore::visionSphereFast(Simulation& sim) {
     std::vector<int32_t> cells;
     w.each<Unit, Owner, Transform>([&](Entity e, Unit& u, Owner& o, Transform& tr) {
         if (o.player == 0 || o.player >= np || (u.flags & kUnitInHand)) return;
-        const UnitType& t = rules_->types[u.type];
-        const Real sight = stat(sim, e, Stat::Sight);
+        const UnitType& t = rules.types[u.type];
+        const Real sight = queries.stat(sim, e, Stat::Sight);
         const int body = S.bodyAt(tr.pos);
         if (!S.bodies[size_t(body)].hasSurface()) return;
         const std::vector<uint8_t>& mine = game::sideOf<game::SideVision>(w, o.player).cells;
         VisionCache::Entry& en = vc.entry(e);
-        const bool same = en.state != 0 && en.gen == e.gen && en.type == u.type && en.sight == sight && en.pos.x == tr.pos.x && en.pos.y == tr.pos.y && en.pos.z == tr.pos.z;
+        const bool same = en.state != 0 && en.type == u.type && en.sight == sight && en.pos.x == tr.pos.x && en.pos.y == tr.pos.y && en.pos.z == tr.pos.z;
         if (same && en.state == 2) {   // replay (with the reference's skip of cells already lit for the owner)
             for (int32_t c : en.cells) if (mine[size_t(c)] != 2) see(o.player, size_t(c));
             return;
         }
         // full = build the list of every visible cell (second pass at the same position), else the reference's pass
         const bool full = same;
-        en.gen = e.gen; en.type = u.type; en.sight = sight; en.pos = tr.pos; en.state = full ? 2 : 1;
+        en.type = u.type; en.sight = sight; en.pos = tr.pos; en.state = full ? 2 : 1;
         en.cells.clear(); en.tiles.clear();
         const int c = S.cellAt(tr.pos);
         const Real cs = S.cellSize(body);
         const int k = int((sight / (cs * Real::fromRatio(8, 10))).floorInt()) + 1;
         const bool air = (t.layer & kLayerAir) != 0;
         const Vec3 o3 = Surface::anchor(body);
-        const Vec3 eye = air || t.seesOver ? tr.pos : S.project(tr.pos, rules_->terrain.eyeHeight + t.eyeHeight);
+        const Vec3 eye = air || t.seesOver ? tr.pos : S.project(tr.pos, rules.terrain.eyeHeight + t.eyeHeight);
         const Real R = S.bodies[size_t(body)].radius;
         const spatial::CubeSphere& cube = S.cubeOf(body);
         cells.clear();
@@ -551,7 +563,7 @@ void GameCore::visionSphereFast(Simulation& sim) {
             if (march) {
                 // march the 3D sight line in radial terms: at each sample the line's distance from the centre must
                 // stay above the ground radius of the cell under it (hills and the horizon)
-                const Vec3 tgt = cc + S.cellDir(nc) * rules_->terrain.targetHeight;
+                const Vec3 tgt = cc + S.cellDir(nc) * rules.terrain.targetHeight;
                 const int steps = int((fxSqrt(L) / cs).floorInt()) + 1;   // about one sample per cell
                 if (vc.stepFrac.size() <= size_t(steps)) vc.stepFrac.resize(size_t(steps) + 1);
                 std::vector<Real>& fr = vc.stepFrac[size_t(steps)];
@@ -589,20 +601,20 @@ void GameCore::visionSphereFast(Simulation& sim) {
 // ----------------------------------------------------------------- reference (brute force)
 
 // Reference (brute force, the pre-cache algorithm): every unit recomputes its whole disk every pass.
-void GameCore::visionFlatRef(Simulation& sim) {
-    const int e2 = rules_->fog.ellipse * rules_->fog.ellipse;   // fogOfWar.ellipse (1: circles)
+void visionFlatRef(Simulation& sim, const Rules& rules, const GameCore& queries) {
+    const int e2 = rules.fog.ellipse * rules.fog.ellipse;   // fogOfWar.ellipse (1: circles)
     World& w = sim.world();
-    GameState& gs = state(sim);
+    GameState& gs = *sim.world().resource<GameState>();
     const MapGrid& g = gs.grid;
     const int W = g.w, H = g.h;
     const size_t np = game::sideCount<game::SideVision>(w);
     std::vector<std::vector<uint8_t>> sharers(np);
-    for (size_t p = 1; p < np; ++p) for (size_t q = 1; q < np; ++q) if (q == p || (rules_->fog.shareAllies && sim.allied(uint8_t(p), uint8_t(q)))) sharers[p].push_back(uint8_t(q));
-    const bool cliffs = rules_->heights.blockVision;
+    for (size_t p = 1; p < np; ++p) for (size_t q = 1; q < np; ++q) if (q == p || (rules.fog.shareAllies && sim.allied(uint8_t(p), uint8_t(q)))) sharers[p].push_back(uint8_t(q));
+    const bool cliffs = rules.heights.blockVision;
     const bool los = g.hf && cliffs;   // heightfield: real line of sight over the surface
     // heights in corner-sum units (4 corners of 1/16 = 1/64 units) so the ray test stays integer
     auto sumUnits = [](Real v) { return (q16(v) * 64) >> kQ16FracBits; };
-    const int64_t eyeUp = sumUnits(rules_->terrain.eyeHeight), targetUp = sumUnits(rules_->terrain.targetHeight);
+    const int64_t eyeUp = sumUnits(rules.terrain.eyeHeight), targetUp = sumUnits(rules.terrain.targetHeight);
     auto cellSum = [&](int x, int y) {
         return int64_t(g.corner[size_t(g.cornerIndex(x, y))]) + g.corner[size_t(g.cornerIndex(x + 1, y))] +
                g.corner[size_t(g.cornerIndex(x, y + 1))] + g.corner[size_t(g.cornerIndex(x + 1, y + 1))];
@@ -616,14 +628,14 @@ void GameCore::visionFlatRef(Simulation& sim) {
     // 3D line of sight: ground height per cell (heightfield corners or cliff levels) and an occlusion
     // height that adds dynamic blockers (types with vision.blocks, smoke areas, undug rock).
     // Integer units of 1/64 so the ray test is exact and deterministic.
-    const bool losAll = los || rules_->fog.lineOfSight || (gridFieldsData(sim.world()) && gridFieldsData(sim.world())->blocksVision);   // grid fields can block sight
+    const bool losAll = los || rules.fog.lineOfSight || (gridFieldsData(sim.world()) && gridFieldsData(sim.world())->blocksVision);   // grid fields can block sight
     std::vector<int64_t>& base = gs.visionBase;
     std::vector<int64_t>& occ = gs.visionOcc;
     if (losAll) {
         const size_t n = size_t(W) * size_t(H);
         {   // terrain can change (digging, sculpt ops): rebuilt on every vision pass, W*H additions
             base.assign(n, 0);
-            const int64_t lv = sumUnits(rules_->levelHeight);
+            const int64_t lv = sumUnits(rules.levelHeight);
             for (int y = 0; y < H; ++y)
                 for (int x = 0; x < W; ++x)
                     base[size_t(y * W + x)] = g.hf ? cellSum(x, y) : int64_t(g.level[size_t(y * W + x)]) * lv;
@@ -634,11 +646,11 @@ void GameCore::visionFlatRef(Simulation& sim) {
             int64_t& o = occ[size_t(y * W + x)];
             o = std::max(o, base[size_t(y * W + x)] + h);
         };
-        const int64_t rock = sumUnits(rules_->fog.rockHeight);
+        const int64_t rock = sumUnits(rules.fog.rockHeight);
         if (rock > 0 && g.dig.size() == n)
             for (size_t i = 0; i < n; ++i) if (g.dig[i]) occ[i] = std::max(occ[i], base[i] + rock);
         w.each<Unit, Transform>([&](Entity, Unit& u, Transform& tr) {
-            const UnitType& t = rules_->types[u.type];
+            const UnitType& t = rules.types[u.type];
             if (t.visionBlock <= Real{} || u.hp <= Real{}) return;
             const int64_t h = sumUnits(t.visionBlock);
             if (t.structure) {
@@ -649,10 +661,10 @@ void GameCore::visionFlatRef(Simulation& sim) {
                 raise(int(tr.pos.x.floorInt()), int(tr.pos.z.floorInt()), h);
             }
         });
-        if (rules_->advancedEffects)
+        if (rules.advancedEffects)
             w.each<Area, Transform>([&](Entity, Area& a, Transform& tr) {
                 if (a.effList < 0 || sim.tick() < a.fireAt) return;
-                const EffectDef& ef = rules_->payloads[size_t(a.effList)][size_t(a.effIndex)];
+                const EffectDef& ef = rules.payloads[size_t(a.effList)][size_t(a.effIndex)];
                 if (ef.delivery.blocksVision <= Real{}) return;
                 const int64_t h = sumUnits(ef.delivery.blocksVision);
                 const int rr = int(a.radius.floorInt()), cx = int(tr.pos.x.floorInt()), cy = int(tr.pos.z.floorInt());
@@ -664,9 +676,9 @@ void GameCore::visionFlatRef(Simulation& sim) {
     }
     w.each<Unit, Owner, Transform>([&](Entity e, Unit& u, Owner& o, Transform& tr) {
         if (o.player == 0 || o.player >= np || (u.flags & kUnitOffMap)) return;
-        const UnitType& t = rules_->types[u.type];
-        int r = int(stat(sim, e, Stat::Sight).toInt());
-        int cx, cy; state(sim).grid.cellXY(tr.pos, cx, cy);
+        const UnitType& t = rules.types[u.type];
+        int r = int(queries.stat(sim, e, Stat::Sight).toInt());
+        int cx, cy; gs.grid.cellXY(tr.pos, cx, cy);
         const bool air = (t.layer & kLayerAir) != 0;
         if (losAll && !air && !t.seesOver && g.inside(cx, cy)) {
             const int64_t eye = base[size_t(cy * W + cx)] + eyeUp + sumUnits(t.eyeHeight);
@@ -691,14 +703,14 @@ void GameCore::visionFlatRef(Simulation& sim) {
                 see(o.player, i);
             }
     });
-    if (rules_->advancedEffects)  // reveal areas (spy, scouting flares)
+    if (rules.advancedEffects)  // reveal areas (spy, scouting flares)
         w.each<Area, Owner, Transform>([&](Entity, Area& a, Owner& o, Transform& tr) {
             if (o.player == 0 || o.player >= np || a.effList < 0) return;
-            const EffectDef& e = rules_->payloads[size_t(a.effList)][size_t(a.effIndex)];
+            const EffectDef& e = rules.payloads[size_t(a.effList)][size_t(a.effIndex)];
             Real sight = e.delivery.sight > Real{} ? e.delivery.sight : e.kind == EffectKind::Reveal ? a.radius : Real{};
             if (sight <= Real{} || sim.tick() < a.fireAt) return;
             int r = int(sight.floorInt());
-            int cx, cy; state(sim).grid.cellXY(tr.pos, cx, cy);
+            int cx, cy; gs.grid.cellXY(tr.pos, cx, cy);
             for (int y = std::max(0, cy - r); y <= std::min(H - 1, cy + r); ++y)
                 for (int x = std::max(0, cx - r); x <= std::min(W - 1, cx + r); ++x)
                     if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r)
@@ -709,31 +721,31 @@ void GameCore::visionFlatRef(Simulation& sim) {
 }
 
 // Reference on spheres (brute force, the pre-cache algorithm).
-void GameCore::visionSphereRef(Simulation& sim) {
+void visionSphereRef(Simulation& sim, const Rules& rules, const GameCore& queries) {
     World& w = sim.world();
-    GameState& gs = state(sim);
+    GameState& gs = *sim.world().resource<GameState>();
     const MapGrid& g = gs.grid;
     const Surface& S = *gs.surface;
     const size_t np = game::sideCount<game::SideVision>(w);
     std::vector<std::vector<uint8_t>> sharers(np);
-    for (size_t p = 1; p < np; ++p) for (size_t q = 1; q < np; ++q) if (q == p || (rules_->fog.shareAllies && sim.allied(uint8_t(p), uint8_t(q)))) sharers[p].push_back(uint8_t(q));
+    for (size_t p = 1; p < np; ++p) for (size_t q = 1; q < np; ++q) if (q == p || (rules.fog.shareAllies && sim.allied(uint8_t(p), uint8_t(q)))) sharers[p].push_back(uint8_t(q));
     auto see = [&](uint8_t owner, size_t i) {
         for (uint8_t q : sharers[owner]) {
             uint8_t& v = game::sideOf<game::SideVision>(w, q).cells[i];
             if (v != 2) { v = 2; game::sideOf<game::SideVisibleCells>(w, q).cells.push_back(int32_t(i)); }
         }
     };
-    const bool los = (g.hf && rules_->heights.blockVision) || rules_->fog.lineOfSight;
+    const bool los = (g.hf && rules.heights.blockVision) || rules.fog.lineOfSight;
     std::vector<int32_t> cells;
     // ground radius per cell (lazily filled; 0 = not yet): terrain + vision blockers (structures with
     // vision.blocks over their footprint, undug rock)
     std::vector<Real> ground(los ? g.flags.size() : 0);
     std::vector<Real> blockers(los ? g.flags.size() : 0);
     if (los) {
-        const Real rock = rules_->fog.rockHeight;
+        const Real rock = rules.fog.rockHeight;
         if (rock > Real{}) for (size_t i = 0; i < g.dig.size(); ++i) if (g.dig[i]) blockers[i] = rock;
         w.each<Unit, Transform>([&](Entity e, Unit& u, Transform& tr) {
-            const UnitType& t = rules_->types[u.type];
+            const UnitType& t = rules.types[u.type];
             if (t.visionBlock <= Real{} || u.hp <= Real{}) return;
             if (auto* f = w.tryGet<Footprint>(e); f && f->x >= 0) {
                 for (int y = 0; y < f->h; ++y) for (int x = 0; x < f->w; ++x) { Real& b = blockers[size_t((f->y + y) * g.w + f->x + x)]; b = fxMax(b, t.visionBlock); }
@@ -743,8 +755,8 @@ void GameCore::visionSphereRef(Simulation& sim) {
     auto occHeight = [&](int c) { return S.cellHeight(c) + blockers[size_t(c)]; };
     w.each<Unit, Owner, Transform>([&](Entity e, Unit& u, Owner& o, Transform& tr) {
         if (o.player == 0 || o.player >= np || (u.flags & kUnitInHand)) return;
-        const UnitType& t = rules_->types[u.type];
-        const Real sight = stat(sim, e, Stat::Sight);
+        const UnitType& t = rules.types[u.type];
+        const Real sight = queries.stat(sim, e, Stat::Sight);
         const int body = S.bodyAt(tr.pos);
         if (!S.bodies[size_t(body)].hasSurface()) return;
         const int c = S.cellAt(tr.pos);
@@ -753,7 +765,7 @@ void GameCore::visionSphereRef(Simulation& sim) {
         const int k = int((sight / (cs * Real::fromRatio(8, 10))).floorInt()) + 1;
         const bool air = (t.layer & kLayerAir) != 0;
         const Vec3 o3 = Surface::anchor(body);
-        const Vec3 eye = air || t.seesOver ? tr.pos : S.project(tr.pos, rules_->terrain.eyeHeight + t.eyeHeight);
+        const Vec3 eye = air || t.seesOver ? tr.pos : S.project(tr.pos, rules.terrain.eyeHeight + t.eyeHeight);
         const Real R = S.bodies[size_t(body)].radius;
         cells.clear();
         const int M = S.cubeOf(body).faceSize();
@@ -775,7 +787,7 @@ void GameCore::visionSphereRef(Simulation& sim) {
                 // must stay above the ground radius of the cell under it (hills and the horizon). The cell
                 // under a sample is found with cellFromDir (table lookup, no trigonometry); ground radii are
                 // cached per cell for this pass.
-                const Vec3 tgt = cc + S.cellDir(n) * rules_->terrain.targetHeight;
+                const Vec3 tgt = cc + S.cellDir(n) * rules.terrain.targetHeight;
                 const int steps = int((dist2D(cc, tr.pos) / cs).floorInt()) + 1;   // about one sample per cell
                 bool visible = true;
                 for (int st = 1; st < steps && visible; ++st) {
@@ -792,6 +804,16 @@ void GameCore::visionSphereRef(Simulation& sim) {
             see(o.player, size_t(n));
         }
     });
+}
+
+} // namespace
+
+void sysVision(Simulation& sim) {
+    if (sim.tick() % 5 != 0) return;
+    const Rules& rules = *gameRules(sim.world());
+    const GameCore& queries = hostOf(sim);
+    visionPass(sim, rules, queries);
+    updateFogMemory(sim, rules, queries);
 }
 
 } // namespace aiverse::game

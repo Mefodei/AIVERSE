@@ -1,0 +1,9 @@
+walk start parsing passed
+geometry inputs passed
+renderbench scene check passed (10 recipes, 16 errors in the broken one)
+Mac arm64 walk translation unit compiled
+first n=1 wall_us=45749.25 cpu_us=34240.00
+memo n=20 wall_us=117.33 cpu_us=79.90
+edit n=1 wall_us=38287.17 cpu_us=33253.00
+macOS process peak RSS 5308416 bytes
+293 entries, 0 errors

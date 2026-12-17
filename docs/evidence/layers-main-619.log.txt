@@ -1,0 +1,6 @@
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+Compute and forwarding headers compiled
+genre-free engine: 1 files with debt, ident 0, game 0, word 5
+Genre checker accepted the neutral fixture and rejected both new violations

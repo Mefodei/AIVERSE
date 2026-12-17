@@ -22,15 +22,15 @@ std::string exportFrame(const Frame& frame) {
     return stream.str();
 }
 
-struct Module final : GameModule {
-    std::string name() const override { return "source-fixture"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+struct Module final {
+    std::string name() const { return "source-fixture"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         sim.addSystem("economy", [](Simulation&) {});
         sim.addSystem("private.mod", [](Simulation&) {});
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
 };
 
 void systems() {

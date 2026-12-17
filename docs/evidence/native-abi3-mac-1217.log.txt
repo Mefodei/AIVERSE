@@ -1,0 +1,18 @@
+rejected: native module ABI 1 is incompatible, rebuild with the AIVERSE 5.0 SDK (ABI 3)
+rejected: native module ABI 2 is incompatible, rebuild with the AIVERSE 5.0 SDK (ABI 3)
+accepted ABI 3 with inferred command hook
+Ran 11 tests in 16.419s
+OK
+tests_script_commands.cpp 0
+tests_editor.cpp 0
+PASS engine/game/Native.cpp
+PASS engine/game/NativeLua.cpp
+PASS engine/game/NativeHotReload.cpp
+PASS examples/native/income/Income.cpp
+PASS tests/livepatch/generated/PulseModule.cpp
+PASS tests/livepatch/generated/v2/PulseModule.cpp
+PASS tests/game/native_system.cpp
+PASS tests/game/scene_history.cpp
+PASS tests/ecs_native_unit_integration_test.cpp
+PASS tests/ecs_ai_director_encounters_test.cpp
+PASS tests/world/region_gamecore_integration_test.cpp

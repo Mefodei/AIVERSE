@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "id": "studio-hierarchy-groups-50",
+  "owner": "studio",
+  "changed_paths": [
+    "apps/studio-native/StudioSession.cpp",
+    "apps/studio-native/StudioHost.cpp",
+    "apps/studio-native/tests/StudioSessionTests.cpp",
+    "apps/studio-web/src/types.ts",
+    "apps/studio-web/src/locale.ts",
+    "apps/studio-web/src/hierarchyFilter.ts",
+    "apps/studio-web/src/panels/HierarchyPanel.tsx",
+    "apps/studio-web/src/panels/HierarchyPanel.css",
+    "apps/studio-web/tests/hierarchyFilter.test.mjs",
+    "apps/studio-native/StudioSession.h",
+    "tests/studio_plugins/project_compatibility.py",
+    "tests/studio_plugins/hierarchy_groups.py"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Document groups, owner and type batch edits, menu and selection logic.",
+      "evidence": [
+        "docs/evidence/studio-hierarchy-groups-50-web.json",
+        "docs/evidence/studio-hierarchy-groups-50-native.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "MapDoc remains authoritative. Group flags are derived editor state and row selection uses InputFlow.",
+      "evidence": [
+        "docs/agent-handoffs/studio-hierarchy-groups-50.md",
+        "docs/evidence/studio-hierarchy-groups-50-native.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "StudioSession exercises scoped assignment and flags, duplicate IDs and stale document rejection.",
+      "evidence": [
+        "docs/evidence/studio-hierarchy-groups-50-native.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Existing Studio UI skill and hierarchy workflow apply to this editor operation.",
+      "evidence": [
+        "skills/editor/studio-ui/SKILL.md",
+        "docs/handoff/studio-html5/hierarchy-groups-50.md"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Existing editor_select and entity_update registration audited. Native multi-edit uses the Studio bridge.",
+      "evidence": [
+        "docs/evidence/studio-hierarchy-groups-50-native.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Native WKWebView Road Circuit owner groups, flags, menus, change type and same-type selection.",
+      "evidence": [
+        "docs/evidence/studio-hierarchy-groups-50-road.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Selected driver refreshed to truck_red, followed by two matching rows.",
+      "evidence": [
+        "docs/evidence/studio-hierarchy-groups-50-road.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Save, reopen, undo, redo, no-op and transient flags verified.",
+      "evidence": [
+        "docs/evidence/studio-hierarchy-groups-50-native.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No network or node graph behavior changes.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_run",
+      "note": "No large-scene measurements yet.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Mac native checks only. Linux and Windows interactions remain open.",
+      "evidence": [
+        "docs/evidence/studio-hierarchy-groups-50-native.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new packages or build targets.",
+      "evidence": [
+        "docs/agent-handoffs/studio-hierarchy-groups-50.md"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "StudioSession and InputFlow contracts without a graphical host.",
+      "evidence": [
+        "docs/evidence/studio-hierarchy-groups-50-native.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Road Circuit walkthrough and disposable test fixture.",
+      "evidence": [
+        "docs/handoff/studio-html5/hierarchy-groups-50.md",
+        "tests/studio_plugins/hierarchy_groups.py"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Focused native, web, tool and InputFlow checks. See reports for skips.",
+      "evidence": [
+        "docs/evidence/studio-hierarchy-groups-50-native.json",
+        "docs/evidence/studio-hierarchy-groups-50-web.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Stage history, failures and follow-up checks.",
+      "evidence": [
+        "docs/agent-handoffs/studio-hierarchy-groups-50.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Group membership, scope and history workflow.",
+      "evidence": [
+        "docs/handoff/studio-html5/hierarchy-groups-50.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Held for release integration. No site or CI run from this branch.",
+      "evidence": [
+        "docs/agent-handoffs/studio-hierarchy-groups-50.md"
+      ]
+    }
+  },
+  "integrations": {
+    "skills": [
+      "studio-ui"
+    ],
+    "mcp_tools": [
+      "entity_update",
+      "editor_select"
+    ],
+    "studio_panels": [
+      "hierarchy"
+    ],
+    "studio_methods": [
+      "studio.entitiesAssign",
+      "studio.entityFlags"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/studio-hierarchy-groups-50-web.json",
+    "docs/evidence/studio-hierarchy-groups-50-native.json",
+    "docs/evidence/studio-hierarchy-groups-50-road.json",
+    "docs/evidence/studio-versioned-mac-50.json"
+  ]
+}

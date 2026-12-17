@@ -1,0 +1,11 @@
+{
+  "sha": "cce5bab9e3e262cf063a54dc85184947b6b61c21",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport tempfile,subprocess\nsrc = r\"\"\"\n#include \"engine/gfx/MetalShaderSource.h\"\nextern \"C\" const char* probe() { return AIVERSE_MSL_SOURCE(\"aiverse619\" \"MetalOnly\"); }\nstatic_assert(AIVERSE_MSL_SOURCE_KEPT == EXPECTED);\nstatic_assert(sizeof(AIVERSE_MSL_SOURCE(\"aiverse619\" \"MetalOnly\")) == (EXPECTED ? sizeof(\"aiverse619MetalOnly\") : 1));\n\"\"\"\nwith tempfile.TemporaryDirectory() as folder:\n    obj = Path(folder)/'probe.o'\n    for tool,expected in [('clang++',1),('em++',0)]:\n        subprocess.run([tool,'-std=c++20','-Wall','-Wextra','-Werror','-I.','-DEXPECTED='+str(expected),'-x','c++','-','-c','-o',obj],input=src,text=True,check=True)\n        assert (b'aiverse619MetalOnly' in obj.read_bytes())==bool(expected)\n        print(tool, 'marker retained' if expected else 'marker excluded')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/metal-source-619.log.txt",
+  "sha256": "30c4ecbcc2b9a8efd7157bef69d66f5814562ce66b837b7549be6bf361cd1d49"
+}

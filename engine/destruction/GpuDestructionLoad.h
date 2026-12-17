@@ -119,14 +119,17 @@ inline constexpr char kAccumulateSharedBody[] = R"S(
     uint L=p.info.z;
     if(level[i]!=L)return;
     uint base=p.info.w,k=0u,hb=base+graph[p.info.x];
+    // Use the same immutable adjacency range for counting and atomic distribution.
+    // Re-reading the SSBO loop bounds loses contributions on llvmpipe GLES.
+    uint firstEdge=graph[i],endEdge=graph[i+1u];
     bool dir=p.info.y!=0u;
-    for(uint e=graph[i];e<graph[i+1u];++e){
+    for(uint e=firstEdge;e<endEdge;++e){
         uint j=graph[base+e];
         if(dir?(graph[hb+j]<graph[hb+i]&&level[j]!=0xffffffffu):level[j]+1u==L)++k;
     }
     uint v=LOAD_OF(i),share=v/k,rest=v-share*k;
     bool first=true;
-    for(uint e=graph[i];e<graph[i+1u];++e){
+    for(uint e=firstEdge;e<endEdge;++e){
         uint j=graph[base+e];
         if(dir?(graph[hb+j]<graph[hb+i]&&level[j]!=0xffffffffu):level[j]+1u==L){ADD_LOAD(j,share+(first?rest:0u));first=false;}
     }

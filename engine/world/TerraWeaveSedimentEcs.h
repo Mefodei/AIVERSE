@@ -143,6 +143,8 @@ inline EcsSedimentTransportResult transportNereidBankSediment(
         if(!soil || !fraction)
             throw std::logic_error(
                 "NEREID sediment bank ECS components disappeared");
+        ecs.notifyComponentChange<WaterBankSoilComponent>(id);
+        ecs.notifyComponentChange<WaterBankSedimentTransportComponent>(id);
         soil->soil.suspendedCm=cell.suspendedCm;
         fraction->carryMicroCm=cell.carryMicroCm;
         fraction->lastTransportTick=tick;
@@ -162,7 +164,9 @@ inline void addNereidSedimentTransportSystem(
        settings.maxTransferCmPerTick>1000u)
         throw std::invalid_argument(
             "NEREID sediment ECS transport settings");
-    sim.addSystem(std::move(name),
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<BankEarthVertexComponent, lib::nereid::WaterContactComponent, lib::nereid::WaterConfluenceComponent, lib::nereid::WaterBodyComponent, lib::nereid::WaterGeometryComponent, lib::nereid::WaterCascadeConnectionsComponent, lib::nereid::WaterCascadeComponent>()
+        .write<lib::nereid::WaterBankSoilComponent, lib::nereid::WaterBankSedimentTransportComponent>(),
         [spacingCm,dtMs,settings](Simulation& current){
             (void)transportNereidBankSediment(
                 current.world(),current.tick(),spacingCm,dtMs,settings);

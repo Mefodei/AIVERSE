@@ -87,12 +87,12 @@ static void reference() {
 
 // A tower: base (anchored) - mid - top, plus a loose pair and a lone chunk. Mid's bond carries 20 > 15 and breaks:
 // mid + top fall as one island (their bond holds).
-struct DebrisHost final : GameModule {
+struct DebrisHost final {
     Entity base = kNullEntity, mid = kNullEntity, top = kNullEntity, other = kNullEntity, cosmeticTop = kNullEntity;
     ds::DebrisMode mode = ds::DebrisMode::Gameplay;
     std::uint32_t maxBodies = 512;
-    std::string name() const override { return "destruction-debris-host"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "destruction-debris-host"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         ds::install(sim);
         auto& w = sim.world();
         auto& settings = w.get<ds::DebrisSettings>(ds::root(w));
@@ -109,10 +109,10 @@ struct DebrisHost final : GameModule {
         // A separate unsupported chunk high up: its own island.
         other = ds::addChunk(w, t, {kNullEntity, 100, 0, false, box(10, 5, 11, 6), 1});
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& ar) override { return ar.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& ar) { return ar.ok(); }
 };
 static std::unique_ptr<Simulation> make(ds::DebrisMode mode = ds::DebrisMode::Gameplay, std::uint32_t maxBodies = 512) {
     auto host = std::make_unique<DebrisHost>();
@@ -125,7 +125,7 @@ static std::unique_ptr<Simulation> make(ds::DebrisMode mode = ds::DebrisMode::Ga
 
 static void ticks() {
     auto sim = make();
-    auto& h = static_cast<DebrisHost&>(sim->module());
+    auto& h = sim->module().as<DebrisHost>();
     auto& w = sim->world();
     sim->step();
     AIVERSE_TEST_CHECK(w.tryGetConst<fr::Member>(h.mid)->detached && w.tryGetConst<fr::Member>(h.top)->detached);
@@ -191,7 +191,7 @@ static void ticks() {
         AIVERSE_TEST_CHECK(b->state.pos[1] == 1024 && (b->state.pos[3] & ds::kDebrisResting) && b->rotation[3] == 16384);
     } else {
         AIVERSE_TEST_CHECK(bodies.empty() && ds::stats(ew).externalBodies == 0);
-        const Entity body = ew.tryGetConst<ds::DebrisPiece>(static_cast<DebrisHost&>(ext->module()).top)->body;
+        const Entity body = ew.tryGetConst<ds::DebrisPiece>(ext->module().as<DebrisHost>().top)->body;
         AIVERSE_TEST_CHECK(!ds::setDebrisPose(ew, body, {}, {Real{}, Real{}, Real{}, Real::fromInt(1)}, false));
     }
 
@@ -297,7 +297,7 @@ static void contacts() {
 // Collapse settings: brittle islands (one body per chunk), scatter at spawn, toppling onto the broadest face.
 static void collapse() {
     auto sim = make();
-    auto& h = static_cast<DebrisHost&>(sim->module());
+    auto& h = sim->module().as<DebrisHost>();
     auto& w = sim->world();
     auto& settings = w.get<ds::DebrisSettings>(ds::root(w));
     settings.brittle = true;
@@ -352,7 +352,7 @@ static void collapse() {
 // splitOnDetach: chunks that lose support break into their runtime Voronoi pieces, which fall as their own bodies.
 static void splitOnDetach() {
     auto sim = make();
-    auto& h = static_cast<DebrisHost&>(sim->module());
+    auto& h = sim->module().as<DebrisHost>();
     auto& w = sim->world();
     auto& settings = w.get<ds::DebrisSettings>(ds::root(w));
     settings.brittle = true;
@@ -389,7 +389,7 @@ static void splitOnDetach() {
 // where it is now as its own body, the parent body retires, no bond outlives the split.
 static void splitOnImpact() {
     auto sim = make();
-    auto& h = static_cast<DebrisHost&>(sim->module());
+    auto& h = sim->module().as<DebrisHost>();
     auto& w = sim->world();
     auto& settings = w.get<ds::DebrisSettings>(ds::root(w));
     settings.brittle = true;

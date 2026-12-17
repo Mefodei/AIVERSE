@@ -1,7 +1,7 @@
 // AIVERSE XR · phone AR core (roadmap xr-ar, stage X7).
 //
 // One AR model for every platform, filled by a backend:
-//  * ArBackend — ARCore (Android), ARKit (iOS), WebXR immersive-ar (web) in X8/X9, and ArRecordedBackend here:
+//  * ArBackend — ARCore (Android), ARKit (iOS), WebXR immersive-ar (web) in X8/X9, and ArRecording here:
 //    a recorded session (JSON) played back by time, so AR games are developed and tested on a desktop or in CI
 //    without a phone. ArRecorder writes the same format from any live backend.
 //  * ArSession — keeps the tracked state (camera pose, planes, anchors, light estimate), reports what changed each
@@ -17,6 +17,7 @@
 #pragma once
 
 #include "engine/core/ECS.h"
+#include "engine/sim/SystemAccess.h"
 #include "engine/core/Fixed.h"
 #include "engine/data/Json.h"
 #include "engine/platform/input/InputFlowCore.h"
@@ -30,6 +31,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace aiverse::xr {
@@ -129,25 +131,82 @@ struct ArSessionConfig {
     bool depth = false;             // depth occlusion (render stage), when the device supports it
 };
 
-class ArBackend {
+inline ArFrame arFrameFromJson(const Json&);
+
+// Immutable timeline shared by the tools and the playback system.
+class ArRecording {
 public:
-    virtual ~ArBackend() = default;
-    virtual const char* name() const = 0;
-    virtual bool start(const ArSessionConfig& config) = 0;
-    virtual void stop() = 0;
-    // Advance to `time` (seconds since start) and fill the current state. False = no new frame.
-    virtual bool poll(double time, ArFrame& out) = 0;
-    // Create a backend anchor at a world pose; returns its id (0 = refused).
-    virtual std::uint64_t createAnchor(const XrPose& pose, std::uint64_t plane) = 0;
-    virtual void destroyAnchor(std::uint64_t id) = 0;
-    // Why the last start() failed ("" when unknown), for logs and the game's "AR unavailable" message.
-    virtual std::string lastError() const { return {}; }
-    // Images of the frame last polled, each only when its pointer is given: the camera picture (ARCore, ARKit; none
-    // for recorded and WebXR sessions, where the browser composites the camera itself) and the real-world depth
-    // (needs ArSessionConfig::depth and a device that has it: LiDAR iPhone/iPad, ARCore Depth API phones). True when
-    // every requested image was filled. One entry point for both (ECS-only rule: no per-image virtuals).
-    virtual bool images(ArCameraImage* camera, ArDepthImage* depth) { (void)camera; (void)depth; return false; }
+    // Throws JsonError on malformed text; returns an empty playback for a foreign format.
+    explicit ArRecording(const std::string& recordingJson, bool loop = false) : loop_(loop) {
+        const Json root = Json::parse(recordingJson);
+        if (root["format"].str() != "aiverse-ar-recording" || root.getInt("version") != 1) return;
+        for (const auto& fj : root["frames"].items()) frames_.push_back(arFrameFromJson(fj));
+        std::stable_sort(frames_.begin(), frames_.end(), [](const ArFrame& a, const ArFrame& b) { return a.time < b.time; });
+    }
+    const std::vector<ArFrame>& frames() const { return frames_; }
+    std::size_t frameCount() const { return frames_.size(); }
+    double length() const { return frames_.empty() ? 0.0 : frames_.back().time; }
+    bool loop() const { return loop_; }
+private:
+    std::vector<ArFrame> frames_;
+    bool loop_;
 };
+
+// Platform IO is statically linked. The SDK state never enters the World.
+// SIMD: exempt — frame selection, SDK IO and anchor bookkeeping.
+struct ArNativeState;
+#if defined(AIVERSE_ARKIT) || defined(AIVERSE_ARCORE)
+bool startNativeAr(ArNativeState&, const ArSessionConfig&, std::string&);
+void stopNativeAr(ArNativeState&);
+bool pollNativeAr(ArNativeState&, double, ArFrame&);
+bool nativeArImages(ArNativeState&, ArCameraImage*, ArDepthImage*);
+std::uint64_t createNativeAnchor(ArNativeState&, const XrPose&, std::uint64_t);
+void destroyNativeAnchor(ArNativeState&, std::uint64_t);
+#endif
+
+// Host input queue. A stream defaults to WebXR, or has a recording or a native SDK handle.
+struct ArBackend {
+    std::string label = "webxr";
+    std::string startError;
+    std::optional<ArRecording> recording;
+    std::shared_ptr<ArNativeState> native;
+    std::optional<ArFrame> pending;
+    std::optional<ArDepthImage> depth;
+    std::map<std::uint64_t, ArAnchorState> anchors;
+    std::vector<std::uint64_t> requests;
+    std::uint64_t next = 1;
+};
+
+inline std::unique_ptr<ArBackend> recordedAr(const std::string& text, bool loop = false) {
+    auto source = std::make_unique<ArBackend>();
+    source->label = "recorded";
+    source->recording.emplace(text, loop);
+    return source;
+}
+
+inline bool pollAr(ArBackend& source, double time, ArFrame& out) {
+#if defined(AIVERSE_ARKIT) || defined(AIVERSE_ARCORE)
+    if (source.native) return pollNativeAr(*source.native, time, out);
+#endif
+    if (source.recording) {
+        const auto& recording = *source.recording;
+        const double length = recording.length();
+        if (recording.loop() && length > 0 && time > length) time = std::fmod(time, length);
+        const ArFrame* frame = nullptr;
+        for (const auto& f : recording.frames()) {
+            if (!(f.time <= time + 1e-9)) break;
+            frame = &f;
+        }
+        if (!frame) return false;
+        out = *frame;
+    } else {
+        if (!source.pending) return false;
+        out = std::move(*source.pending);
+        source.pending.reset();
+    }
+    for (const auto& [id, anchor] : source.anchors) out.anchors.push_back(anchor);
+    return true;
+}
 
 // ---- Plane geometry ---------------------------------------------------------------------------------------
 namespace ar_detail {
@@ -204,11 +263,17 @@ public:
     bool start(const ArSessionConfig& config = {}) {
         if (!backend_ || running_) return running_;
         config_ = config;
-        running_ = backend_->start(config);
+#if defined(AIVERSE_ARKIT) || defined(AIVERSE_ARCORE)
+        if (backend_->native)
+            return running_ = startNativeAr(*backend_->native, config, backend_->startError);
+#endif
+        running_ = backend_->startError.empty() && (!backend_->recording || backend_->recording->frameCount());
         return running_;
     }
     void stop() {
-        if (backend_ && running_) backend_->stop();
+#if defined(AIVERSE_ARKIT) || defined(AIVERSE_ARCORE)
+        if (running_ && backend_->native) stopNativeAr(*backend_->native);
+#endif
         running_ = false;
     }
     bool running() const { return running_; }
@@ -220,7 +285,7 @@ public:
         ch.anchorsRemoved = std::move(destroyedAnchors_);
         destroyedAnchors_.clear();
         ArFrame f;
-        if (!backend_->poll(time, f)) return ch;
+        if (!pollAr(*backend_, time, f)) return ch;
         if (f.tracking != frame_.tracking) ch.trackingChanged = true;
         std::map<std::uint64_t, ArPlaneState> planes;
         for (auto& p : f.planes) {
@@ -274,13 +339,28 @@ public:
 
     std::uint64_t createAnchor(const XrPose& pose, std::uint64_t plane = 0) {
         if (!running_ || !pose.valid) return 0;
-        const auto id = backend_->createAnchor(pose, plane);
+        std::uint64_t id;
+#if defined(AIVERSE_ARKIT) || defined(AIVERSE_ARCORE)
+        if (backend_->native) id = createNativeAnchor(*backend_->native, pose, plane);
+        else
+#endif
+        {
+            id = backend_->next++;
+            backend_->anchors[id] = {id, pose, ArTracking::Tracking, plane};
+            if (!backend_->recording) backend_->requests.push_back(id);
+        }
         if (id) { anchors_[id] = {id, pose, ArTracking::Tracking, plane}; pendingAnchors_.insert(id); }
         return id;
     }
     std::uint64_t createAnchor(const ArHit& hit) { return createAnchor(hit.pose, hit.plane); }
     void destroyAnchor(std::uint64_t id) {
-        if (anchors_.erase(id) && backend_) { backend_->destroyAnchor(id); destroyedAnchors_.push_back(id); }
+        if (!anchors_.erase(id) || !backend_) return;
+#if defined(AIVERSE_ARKIT) || defined(AIVERSE_ARCORE)
+        if (backend_->native) destroyNativeAnchor(*backend_->native, id);
+#endif
+        backend_->anchors.erase(id);
+        std::erase(backend_->requests, id);
+        destroyedAnchors_.push_back(id);
     }
 
     ArTracking tracking() const { return frame_.tracking; }
@@ -293,9 +373,23 @@ public:
     const ArAnchorState* anchor(std::uint64_t id) const { auto it = anchors_.find(id); return it == anchors_.end() ? nullptr : &it->second; }
     ArBackend* backend() const { return backend_.get(); }
     // The camera picture of the last frame (see ArCameraImage); false without one.
-    bool cameraImage(ArCameraImage& out) { return running_ && backend_ && backend_->images(&out, nullptr); }
+    bool cameraImage(ArCameraImage& out) {
+#if defined(AIVERSE_ARKIT) || defined(AIVERSE_ARCORE)
+        if (running_ && backend_->native) return nativeArImages(*backend_->native, &out, nullptr);
+#endif
+        (void)out;
+        return false;
+    }
     // The real-world depth of the last frame (see ArDepthImage); false without one.
-    bool depthImage(ArDepthImage& out) { return running_ && backend_ && backend_->images(nullptr, &out); }
+    bool depthImage(ArDepthImage& out) {
+        if (!running_ || !config_.depth) return false;
+#if defined(AIVERSE_ARKIT) || defined(AIVERSE_ARCORE)
+        if (backend_->native) return nativeArImages(*backend_->native, nullptr, &out);
+#endif
+        if (!backend_->depth || !backend_->depth->valid()) return false;
+        out = *backend_->depth;
+        return true;
+    }
     // The camera's view frustum of the last frame (invalid until a backend reports it).
     const ArFov& fov() const { return frame_.fov; }
 
@@ -430,50 +524,6 @@ private:
     std::vector<Json> frames_;
 };
 
-// Plays a recording back by time; anchors created during playback stay where they were made.
-class ArRecordedBackend final : public ArBackend {
-public:
-    // Throws JsonError on malformed text; returns an empty playback for a foreign format.
-    explicit ArRecordedBackend(const std::string& recordingJson, bool loop = false) : loop_(loop) {
-        const Json root = Json::parse(recordingJson);
-        if (root["format"].str() != "aiverse-ar-recording" || root.getInt("version") != 1) return;
-        for (const auto& fj : root["frames"].items()) frames_.push_back(arFrameFromJson(fj));
-        std::stable_sort(frames_.begin(), frames_.end(), [](const ArFrame& a, const ArFrame& b) { return a.time < b.time; });
-    }
-    const char* name() const override { return "recorded"; }
-    bool start(const ArSessionConfig&) override { started_ = !frames_.empty(); cursor_ = -1; return started_; }
-    void stop() override { started_ = false; }
-    bool poll(double time, ArFrame& out) override {
-        if (!started_) return false;
-        const double length = frames_.back().time;
-        if (loop_ && length > 0 && time > length) time = std::fmod(time, length);
-        int idx = -1;
-        for (int i = 0; i < int(frames_.size()) && frames_[std::size_t(i)].time <= time + 1e-9; ++i) idx = i;
-        if (idx < 0) return false;
-        out = frames_[std::size_t(idx)];
-        for (const auto& [id, a] : anchors_) out.anchors.push_back(a);
-        cursor_ = idx;
-        return true;
-    }
-    std::uint64_t createAnchor(const XrPose& pose, std::uint64_t plane) override {
-        const auto id = next_++;
-        anchors_[id] = {id, pose, ArTracking::Tracking, plane};
-        return id;
-    }
-    void destroyAnchor(std::uint64_t id) override { anchors_.erase(id); }
-    // Tool summaries and playback share the same stable timestamp order.
-    const std::vector<ArFrame>& frames() const { return frames_; }
-    std::size_t frameCount() const { return frames_.size(); }
-    double length() const { return frames_.empty() ? 0.0 : frames_.back().time; }
-
-private:
-    std::vector<ArFrame> frames_;
-    std::map<std::uint64_t, ArAnchorState> anchors_;
-    std::uint64_t next_ = 1;
-    int cursor_ = -1;
-    bool started_ = false, loop_ = false;
-};
-
 // ---- ECS mirror -------------------------------------------------------------------------------------------
 // Client scene components (not simulation state; not persisted: AR tracking restarts every session).
 struct ArPlane {
@@ -493,6 +543,10 @@ struct ArAttached {
     XrVec3 offset{};
     float yawOffsetTurns = 0;
 };
+
+inline SystemAccess arSceneSyncAccess() {
+    return SystemAccess::named("xr.ar.scene").read<ArAttached>().write<Transform, ArPlane, ArAnchor>().changesStructure();
+}
 
 class ArSceneSync {
 public:
@@ -518,16 +572,21 @@ public:
             auto& c = world.has<ArAnchor>(it->second) ? world.get<ArAnchor>(it->second) : world.add<ArAnchor>(it->second);
             c = {id, a.pose.orientation, a.tracking};
         }
-        world.each<ArAttached>([&](Entity e, ArAttached& at) {
+        const auto* attachments = world.readPool<ArAttached>();
+        if (!attachments) return;
+        for (std::size_t i = 0; i < attachments->size(); ++i) {
+            const Entity e = attachments->entityAt(i);
+            if (!world.alive(e)) continue;
+            const auto& at = attachments->dataAt(i);
             const auto* a = session.anchor(at.anchor);
-            if (!a || !a->pose.valid) return;
+            if (!a || !a->pose.valid) continue;
             const XrVec3 o = lib::gameplay::enhanced::xrRotate(a->pose.orientation, at.offset);
             auto& t = world.has<Transform>(e) ? world.get<Transform>(e) : world.add<Transform>(e);
             const Vec3 pos = vec(a->pose.position.x + o.x, a->pose.position.y + o.y, a->pose.position.z + o.z);
             t.prevPos = t.pos;
             t.pos = pos;
             t.yaw = turns(yawOf(a->pose.orientation) + at.yawOffsetTurns);
-        });
+        }
     }
     Entity planeEntity(std::uint64_t id) const { auto it = planes_.find(id); return it == planes_.end() ? kNullEntity : it->second; }
     Entity anchorEntity(std::uint64_t id) const { auto it = anchors_.find(id); return it == anchors_.end() ? kNullEntity : it->second; }

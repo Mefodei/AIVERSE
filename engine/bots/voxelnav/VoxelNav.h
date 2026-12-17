@@ -3,7 +3,7 @@
 // `maxDrop`, swim through fluids, optional diagonals without corner cutting - and spawn spot search by light
 // level. Deterministic (integer costs, ties by position), bounded by a node budget; no prebuilt navmesh, so
 // edits to the world are seen by the next query. A path is a list of feet cells from start to goal.
-#include "engine/systems/voxel/VoxelWorld.h"
+#include "engine/toolkit/voxel/VoxelWorld.h"
 #include "engine/core/Random.h"
 #include "engine/nav/BestFirstSearch.h"
 #include <optional>

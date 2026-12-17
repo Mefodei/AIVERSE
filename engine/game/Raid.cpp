@@ -34,30 +34,30 @@ namespace {
 const RaidRules kNoRaid{};
 const RaidRules& rulesOf(const World& w) { const RaidRules* r = raidRules(w); return r ? *r : kNoRaid; }
 } // namespace
-static Vec3 raiderPos(Simulation& sim, GameHost& m, uint8_t player, bool& ok);
+static Vec3 raiderPos(Simulation& sim, GameCore& m, uint8_t player, bool& ok);
 static void setPointPhase(Simulation& sim, size_t i, RaidPointPhase ph, uint32_t until);
 static void start(Simulation& sim);
-static void tickDeaths(Simulation& sim, GameHost& m);
-static void tickPoints(Simulation& sim, GameHost& m);
-static void tickChannels(Simulation& sim, GameHost& m);
+static void tickDeaths(Simulation& sim, GameCore& m);
+static void tickPoints(Simulation& sim, GameCore& m);
+static void tickChannels(Simulation& sim, GameCore& m);
 static void secureCarried(Simulation& sim, RaidPlayer& p);
-static void tickInteract(Simulation& sim, GameHost& m);
-static void tickPickup(Simulation& sim, GameHost& m);
-static void tickObjectives(Simulation& sim, GameHost& m);
-static int defenders(Simulation& sim, GameHost& m, uint8_t player, uint16_t type);
-static void tickDefend(Simulation& sim, GameHost& m, size_t k);
-static void finish(Simulation& sim, GameHost& m);
+static void tickInteract(Simulation& sim, GameCore& m);
+static void tickPickup(Simulation& sim, GameCore& m);
+static void tickObjectives(Simulation& sim, GameCore& m);
+static int defenders(Simulation& sim, GameCore& m, uint8_t player, uint16_t type);
+static void tickDefend(Simulation& sim, GameCore& m, size_t k);
+static void finish(Simulation& sim, GameCore& m);
 static void addSorted(std::vector<std::pair<uint16_t, int>>& v, uint16_t item, int n);
 
 RaidStore* raidStore(Simulation& sim) { return sim.world().resource<RaidStore>(); }
 
-static Vec3 raiderPos(Simulation& sim, GameHost& m, uint8_t player, bool& ok) {
+static Vec3 raiderPos(Simulation& sim, GameCore& m, uint8_t player, bool& ok) {
     auto rs = raidersOf(sim, m, player);
     ok = !rs.empty();
     return ok ? sim.world().get<Transform>(rs[0]).pos : Vec3{};
 }
 
-void setupRaid(Simulation& sim, GameHost& m, const Json& map) {
+void setupRaid(Simulation& sim, GameCore& m, const Json& map) {
     const RaidRules& RD = sim.world().setResource<RaidRules>(raidRulesForMap(m.rules(), map));   // kept without the block too (isRaider)
     for (const auto& pi : sim.players())
         if (sim.world().tryGet<RaidPlayer>(sim.playerEntity(pi.slot))) sim.world().remove<RaidPlayer>(sim.playerEntity(pi.slot));
@@ -112,7 +112,7 @@ static void start(Simulation& sim) {
     sim.emit({kEvRaidPhase, 0, kNullEntity, kNullEntity, int64_t(RaidPhase::Running), {}});
 }
 
-void tickRaid(Simulation& sim, GameHost& m) {
+void tickRaid(Simulation& sim, GameCore& m) {
     const RaidRules& RD = rulesOf(sim.world());
     RaidStore* sp = raidStore(sim);
     if (!sp || sp->phase == uint8_t(RaidPhase::Over)) return;
@@ -140,7 +140,7 @@ void tickRaid(Simulation& sim, GameHost& m) {
 }
 
 // ---------------------------------------------------------------- deaths (before the "death" system)
-static void tickDeaths(Simulation& sim, GameHost& m) {
+static void tickDeaths(Simulation& sim, GameCore& m) {
     const RaidRules& RD = rulesOf(sim.world());
     World& w = sim.world();
     std::vector<Entity> dying;
@@ -172,7 +172,7 @@ static void tickDeaths(Simulation& sim, GameHost& m) {
 }
 
 // ---------------------------------------------------------------- extraction points
-static void tickPoints(Simulation& sim, GameHost& m) {
+static void tickPoints(Simulation& sim, GameCore& m) {
     const RaidRules& RD = rulesOf(sim.world());
     RaidStore& st = *raidStore(sim);
     const uint32_t now = sim.tick(), rate = sim.tickRate();
@@ -217,7 +217,7 @@ static void tickPoints(Simulation& sim, GameHost& m) {
     }
 }
 
-bool raidCanUsePoint(Simulation& sim, GameHost& m, uint8_t player, int point) {
+bool raidCanUsePoint(Simulation& sim, GameCore& m, uint8_t player, int point) {
     const RaidRules& RD = rulesOf(sim.world());
     RaidStore* st = raidStore(sim);
     if (!st || point < 0 || size_t(point) >= RD.points.size()) return false;
@@ -228,11 +228,11 @@ bool raidCanUsePoint(Simulation& sim, GameHost& m, uint8_t player, int point) {
     return true;
 }
 
-static void tickChannels(Simulation& sim, GameHost& m) {
+static void tickChannels(Simulation& sim, GameCore& m) {
     const RaidRules& RD = rulesOf(sim.world());
     RaidStore& st = *raidStore(sim);
     const Real dt = sim.dt();
-    ScriptHooks* se = m.scripts();
+    ScriptEngine* se = m.scripts();
     auto vetoed = [&](uint8_t player, size_t i) {
         if (!se) return false;
         const RaidPointDef& d = RD.points[i];
@@ -328,7 +328,7 @@ static void secureCarried(Simulation& sim, RaidPlayer& p) {
     for (size_t r = 0; r < p.carriedRes.size(); ++r) { p.securedRes[r] += p.carriedRes[r]; p.carriedRes[r] = Real{}; }
 }
 
-bool raidExtract(Simulation& sim, GameHost& m, uint8_t player, int point) {
+bool raidExtract(Simulation& sim, GameCore& m, uint8_t player, int point) {
     const RaidRules& RD = rulesOf(sim.world());
     RaidStore* st = raidStore(sim);
     RaidPlayer* p = st ? sideIf<RaidPlayer>(sim.world(), player) : nullptr;
@@ -351,7 +351,7 @@ bool raidExtract(Simulation& sim, GameHost& m, uint8_t player, int point) {
     return true;
 }
 
-bool raidResolve(Simulation& sim, GameHost& m, uint8_t player, RaidStatus s) {
+bool raidResolve(Simulation& sim, GameCore& m, uint8_t player, RaidStatus s) {
     const RaidRules& RD = rulesOf(sim.world());
     RaidStore* st = raidStore(sim);
     RaidPlayer* p = st ? sideIf<RaidPlayer>(sim.world(), player) : nullptr;
@@ -380,7 +380,7 @@ bool raidResolve(Simulation& sim, GameHost& m, uint8_t player, RaidStatus s) {
 }
 
 // ---------------------------------------------------------------- interactables (hold to use)
-static void tickInteract(Simulation& sim, GameHost& m) {
+static void tickInteract(Simulation& sim, GameCore& m) {
     const RaidRules& RD = rulesOf(sim.world());
     if (!RD.anyInteract) return;
     World& w = sim.world();
@@ -452,7 +452,7 @@ static void tickInteract(Simulation& sim, GameHost& m) {
     // objects that are gone took their RaidUse with them
 }
 
-int raidSpawnLoot(Simulation& sim, GameHost& m, int table, Vec3 at, uint8_t player) {
+int raidSpawnLoot(Simulation& sim, GameCore& m, int table, Vec3 at, uint8_t player) {
     const RaidRules& RD = rulesOf(sim.world());
     if (table < 0 || size_t(table) >= RD.loot.size()) return 0;
     const RaidLootTable& t = RD.loot[size_t(table)];
@@ -488,7 +488,7 @@ int raidSpawnLoot(Simulation& sim, GameHost& m, int table, Vec3 at, uint8_t play
     return placed;
 }
 
-bool raidGive(Simulation& sim, GameHost& m, uint8_t player, int item, int count, bool secured) {
+bool raidGive(Simulation& sim, GameCore& m, uint8_t player, int item, int count, bool secured) {
     RaidPlayer* p = raidStore(sim) ? sideIf<RaidPlayer>(sim.world(), player) : nullptr;
     if (!p || item < 0 || size_t(item) >= m.rules().mech.items.size() || count <= 0) return false;
     if (secured) { addSorted(p->secured, uint16_t(item), count); return true; }
@@ -502,7 +502,7 @@ bool raidGive(Simulation& sim, GameHost& m, uint8_t player, int item, int count,
     return given == count;
 }
 
-static void tickPickup(Simulation& sim, GameHost& m) {
+static void tickPickup(Simulation& sim, GameCore& m) {
     const RaidRules& RD = rulesOf(sim.world());
     if (RD.pickupRadius <= Real{}) return;
     World& w = sim.world();
@@ -558,7 +558,7 @@ void raidProgress(Simulation& sim, uint8_t player, int k, int amount) {
     }
 }
 
-static void tickObjectives(Simulation& sim, GameHost& m) {
+static void tickObjectives(Simulation& sim, GameCore& m) {
     const RaidRules& RD = rulesOf(sim.world());
     World& w = sim.world();
     for (size_t k = 0; k < RD.objectives.size(); ++k) {
@@ -581,7 +581,7 @@ static void tickObjectives(Simulation& sim, GameHost& m) {
 // Defend objectives: progress = the most defended units (own or allied, alive) seen at once; once `count` were there,
 // fewer than `count` fails the raid for that player (status "failed", objective "lost"). Extracting with them alive
 // completes it (raidResolve).
-static int defenders(Simulation& sim, GameHost& m, uint8_t player, uint16_t type) {
+static int defenders(Simulation& sim, GameCore& m, uint8_t player, uint16_t type) {
     int n = 0;
     sim.world().each<Unit, Owner>([&](Entity, Unit& u, Owner& o) {
         if (u.type == type && u.hp > Real{} && !(u.flags & kUnitOffMap) && !m.hostile(sim, player, o.player)) ++n;
@@ -589,7 +589,7 @@ static int defenders(Simulation& sim, GameHost& m, uint8_t player, uint16_t type
     return n;
 }
 
-static void tickDefend(Simulation& sim, GameHost& m, size_t k) {
+static void tickDefend(Simulation& sim, GameCore& m, size_t k) {
     const RaidRules& RD = rulesOf(sim.world());
     const RaidObjectiveDef& o = RD.objectives[k];
     for (auto& p : sidesWith<RaidPlayer>(sim.world())) {
@@ -612,7 +612,7 @@ int64_t raidSecuredValue(const World& w, const RaidPlayer& p) {
     return v;
 }
 
-static void finish(Simulation& sim, GameHost& m) {
+static void finish(Simulation& sim, GameCore& m) {
     const RaidRules& RD = rulesOf(sim.world());
     RaidStore& st = *raidStore(sim);
     for (auto& p : sidesWith<RaidPlayer>(sim.world()))
@@ -648,7 +648,7 @@ static void finish(Simulation& sim, GameHost& m) {
     sim.emit({kEvRaidPhase, 0, kNullEntity, kNullEntity, int64_t(RaidPhase::Over), {}});
 }
 
-std::string raidReceiptJson(Simulation& sim, GameHost& m, const RaidPlayer& p) {
+std::string raidReceiptJson(Simulation& sim, GameCore& m, const RaidPlayer& p) {
     const RaidRules& RD = rulesOf(sim.world());
     const Rules& rules = m.rules();
     const RaidStore& st = *raidStore(sim);
@@ -723,7 +723,7 @@ static void addSorted(std::vector<std::pair<uint16_t, int>>& v, uint16_t item, i
 }
 
 // ---------------------------------------------------------------- commands
-bool raidCommand(Simulation& sim, GameHost& m, const Command& cmd) {
+bool raidCommand(Simulation& sim, GameCore& m, const Command& cmd) {
     const RaidRules& RD = rulesOf(sim.world());
     RaidStore* st = raidStore(sim);
     RaidPlayer* p = st ? sideIf<RaidPlayer>(sim.world(), cmd.player) : nullptr;

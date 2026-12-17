@@ -1,5 +1,5 @@
 // gear-tiers: absorption by zone, wear and breaking, equip / replace, capacity, ordering, JSON, persistence.
-#include "engine/systems/Gear.h"
+#include "engine/toolkit/Gear.h"
 #include <cstdio>
 #include <stdexcept>
 using namespace aiverse;using namespace aiverse::lib::systems;

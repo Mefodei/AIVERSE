@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/SaveFormat.h"
 #include "engine/sim/Replay.h"
 #include "engine/pack/Sha256.h"
 #include "engine/data/Json.h"
@@ -123,6 +124,9 @@ private:
             if (!data.replay.decode(r.str(),&error)) return false;
         } else {
             data.simulation=r.str();
+            // Report the generation before the client tries to locate the old map or compare data hashes.
+            ByteReader header(reinterpret_cast<const uint8_t*>(data.simulation.data()),data.simulation.size());
+            if (header.u32() == kLegacySimulationSaveMagic) { error=kLegacySaveError; return false; }
             const auto count=r.u8();
             for (unsigned i=0; i<count && r.ok(); ++i) {
                 const auto player=r.u8();

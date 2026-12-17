@@ -13,10 +13,10 @@ using namespace aiverse;
 namespace {
 // Entities: 1 = slot 1 "wants to move" to (30, 30) but never does; 2 = slot 2 walks +x until 30 s, then stops;
 // 3 = slot 3 stands. Nothing emits events, so the world freezes once object 2 stops.
-struct Probe : GameModule {
+struct Probe {
     Entity a, b, c;
-    std::string name() const override { return "probe"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "probe"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         auto& w = sim.world();
         auto make = [&](uint8_t owner, int x, int z) {
             Entity e = w.create();
@@ -57,11 +57,11 @@ struct Probe : GameModule {
             };
         });
     }
-    void applyCommand(Simulation&, const Command&) override {}   // commands change nothing: a dead end
-    void hashState(Simulation& sim, Hasher& h) override {
+    void applyCommand(Simulation&, const Command&) {}   // commands change nothing: a dead end
+    void hashState(Simulation& sim, Hasher& h) {
         for (Entity e : {a, b, c}) h.v3(sim.world().get<Transform>(e).pos);
     }
-    int result(Simulation&) override { return 0; }
+    int result(Simulation&) { return 0; }
 };
 
 Json probeMap() {

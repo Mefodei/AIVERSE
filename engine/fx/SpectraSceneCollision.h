@@ -5,7 +5,7 @@
 #include <cmath>
 #include <cstdint>
 #include <functional>
-#include <map>
+#include <array>
 #include <utility>
 
 namespace aiverse::fx {
@@ -30,15 +30,31 @@ public:
     using Sweep=std::function<bool(const SceneCollisionQuery&,SceneCollisionHit&)>;
     static constexpr size_t kMaxProviders=8;
     bool bind(uint64_t id,Sweep sweep) {
-        if(!id||!sweep||(!providers_.count(id)&&providers_.size()>=kMaxProviders))return false;
-        providers_[id]=std::move(sweep);return true;
+        if(!id||!sweep)return false;
+        size_t i=0;
+        while(i<count_&&providers_[i].first<id)++i;
+        if(i==count_||providers_[i].first!=id){
+            if(count_==kMaxProviders)return false;
+            for(size_t j=count_;j>i;--j)providers_[j]=std::move(providers_[j-1]);
+            ++count_;
+        }
+        providers_[i]={id,std::move(sweep)};
+        return true;
     }
-    bool unbind(uint64_t id){return providers_.erase(id)!=0;}
+    bool unbind(uint64_t id){
+        for(size_t i=0;i<count_;++i)if(providers_[i].first==id){
+            for(size_t j=i+1;j<count_;++j)providers_[j-1]=std::move(providers_[j]);
+            providers_[--count_]={};
+            return true;
+        }
+        return false;
+    }
     bool sweep(const SceneCollisionQuery& q,SceneCollisionHit& result,SceneCollisionStats& stats)const {
         if(!sceneCollisionFinite(q.from)||!sceneCollisionFinite(q.to)||
            !std::isfinite(q.radius)||q.radius<0||q.radius>1e4f){++stats.invalid;return false;}
         bool found=false;
-        for(const auto& [id,fn]:providers_) {
+        for(size_t i=0;i<count_;++i) {
+            const auto& [id,fn]=providers_[i];
             SceneCollisionHit h;
             if(!fn(q,h))continue;
             const float len=render::length(h.normal);
@@ -52,7 +68,9 @@ public:
         return found;
     }
 private:
-    std::map<uint64_t,Sweep> providers_;
+    // Ordered host callbacks, not actor state. Lower provider ID wins ties.
+    std::array<std::pair<uint64_t,Sweep>,kMaxProviders> providers_{};
+    size_t count_=0;
 };
 
 // Host-supplied immutable signed-distance field, measured in metres.

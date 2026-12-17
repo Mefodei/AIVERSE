@@ -73,10 +73,11 @@
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Fork CI on Linux: the UI viewport tests fail before the fix and pass after. Other platforms not run. See the handoff.",
+      "status": "pass",
+      "note": "Windows MSVC and Linux x64 GCC at cce5bab9e3. Only the listed targets are claimed. Four other Windows tests failed.",
       "evidence": [
-        "docs/agent-handoffs/ui-font-weight-range-initial.md"
+        "docs/agent-handoffs/ui-font-weight-range-initial.md",
+        "docs/evidence/host-builds-619.json"
       ]
     },
     "dependencies": {
@@ -97,10 +98,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "New check in tests/ui_font_effects.cpp (aiverse_ui_viewport_tests): SEGFAULT in fork CI before the fix, passes after; see the handoff. No test report file is recorded.",
+      "status": "pass",
+      "note": "aiverse_ui_viewport_tests passed on both hosts. The target includes tests/ui_font_effects.cpp and the original handoff records the Linux crash before the fix.",
       "evidence": [
-        "docs/agent-handoffs/ui-font-weight-range-initial.md"
+        "docs/agent-handoffs/ui-font-weight-range-initial.md",
+        "docs/evidence/host-builds-619.json"
       ]
     },
     "handoff": {
@@ -129,5 +131,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/host-builds-619.json"
+  ]
 }

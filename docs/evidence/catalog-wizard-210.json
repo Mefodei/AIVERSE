@@ -1,0 +1,11 @@
+{
+  "sha": "affc2c4b13399ef2a48d1397e686e646b932b2d8",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3 tests/skills/catalog_test.py && python3 tools/skills/catalog.py check && clang++ -std=c++20 -fsyntax-only -I. apps/editor/core/WizardAgent.cpp && echo \"WizardAgent syntax passed\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/catalog-wizard-210.log.txt",
+  "sha256": "95c5e6ced6f78eeb3b5a2681c3af63ed433558712e97831b390e362beba52ee9"
+}

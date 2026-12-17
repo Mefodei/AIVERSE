@@ -13,10 +13,10 @@ static void check(bool condition,const char* error) {
 struct SailingGameTag {};
 struct AdventureGameTag {};
 
-template<class Tag> struct Host final:GameModule {
+template<class Tag> struct Host final {
     Entity probe=kNullEntity;
-    std::string name()const override{return "nereid-geometry-host";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name()const{return "nereid-geometry-host";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         nw::registerNereidWaterPersistence(sim);
         nw::registerNereidGeometryPersistence(sim);
         auto& w=sim.world();
@@ -58,10 +58,10 @@ template<class Tag> struct Host final:GameModule {
         nw::addWaterProbeFromTransformSystem(sim,"water.probe");
         nw::addWaterSamplingSystem(sim,"water.sample");
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    int result(Simulation&) override {return 0;}
-    bool serializeState(Simulation&,Archive& a) override {return a.ok();}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) {return 0;}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
 };
 
 template<class Tag> uint64_t run(bool cow) {

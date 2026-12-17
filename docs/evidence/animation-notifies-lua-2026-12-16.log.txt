@@ -1,0 +1,17 @@
+Taiga demo (AIVERSE-Demo-Bear), Linux client (Mesa llvmpipe, SDL dummy audio), engine 46a8fadaaf5553ce96bbbda8e105ec8cb782bb6e.
+animation/bear.json walk/run clips carry bear.js paw contacts as notifies; scripts/view/sound.lua reads
+view.animation_notifies(bear) each frame and plays a footstep per contact (debug print per play).
+Held W then W+Shift for 20 s:
+  [view] t=212 SND	soft	500	0.0776832
+  [view] t=212 SND	grass	4200	0.131376
+  [view] t=212 SND	grass	3400	0.0502656
+  [view] t=221 SND	soft	500	0.09248
+  [view] t=221 SND	grass	4200	0.1564
+  [view] t=221 SND	grass	3400	0.05984
+  [view] t=233 SND	soft	500	0.0776832
+  [view] t=233 SND	grass	4200	0.131376
+  [view] t=233 SND	grass	3400	0.0502656
+  [view] t=237 SND	soft	500	0.09248
+  [view] t=237 SND	grass	4200	0.1564
+  [view] t=237 SND	grass	3400	0.05984
+  ... 233 sound starts in total; grass steps on moss, splash steps in the shallows.

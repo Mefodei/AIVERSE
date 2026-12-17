@@ -1,0 +1,6 @@
+CI on 42516ebad42e9e6f5951d125b13c11a7bbfe4d2b differs outside docs only in the PULSE writer and standalone PULSE recovery test.
+Windows MinGW (cross, Wine) 153437631069 success
+CMAKE_TOOLCHAIN_FILE=platform/cmake/mingw-w64.cmake
+CMAKE_COMPILE_WARNING_AS_ERROR=ON
+279964 checks, 0 failed
+MinGW with Wine passed

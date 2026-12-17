@@ -238,3 +238,45 @@ Stopped at that check. No wake, unlock attempt, port mapping, browser or
 game launch, install, screenshots or measurements. Mobile result **NOT RUN**.
 The previous Chromium captures remain desktop-only evidence. Resume the
 procedure above when the device is already unlocked and allocated again.
+
+## 2026-12-16 · Desktop replay after mobile cancellation
+
+Source branch `claude/taiga-engine-hooks`, checkout
+`1846360c3edfff4dd07f6d7d73f83170df816fd6`, code `51076d5fc0`.
+The user withdrew the device run. The readiness wait was stopped before the
+browser test started on the phone. No mobile screenshots or results.
+There is no outstanding phone reservation or request to unlock it.
+
+### Chromium on Mac
+
+Ran `node tests/render/season_webgl.mjs "$OUT/web" "$OUT/desktop-frames"`
+without Android flags. The HTML, recorded map and GLSL sources were compared
+with the repository and the shader dump. Chromium 160 with ANGLE SwiftShader
+rendered all six phases in WebGL2. Cold transfer was 135,051 bytes. The cached
+revisit transferred zero bytes. Both runs changed 28,800 land pixels for snow,
+28,800 lake pixels for ice and 15,101 bank pixels for flooding in the test
+regions. Control regions stayed unchanged. English and Russian automatic
+playback and the narrow viewport passed. The log and six canvas screenshots
+are in `docs/evidence/terrain-season-frames/desktop/`. Bare, thaw and receded
+PNGs compared byte for byte. The desktop software renderer provides no
+Android GPU coverage.
+
+### Metal on Mac
+
+A repeat launch of the cached High binary produced no capture within the
+120-second CTest budget. It was stopped after three minutes (exit 143).
+The earlier complete Metal run remains in `docs/evidence/terrain-season-50.json`.
+A second attempt in a separate capture directory, with an explicit 120 s
+deadline, passed. See `docs/evidence/terrain-season-metal-repeat.json`.
+Eight images including raised ice matched the previous High captures
+byte for byte. All four published-in-branch native stills matched as well.
+Snow changed 28,800 land pixels, ice 28,800 lake pixels and flood 14,933
+bank pixels. The controls stayed unchanged. The uncached 1024-square CPU
+rebuild took 85.604 ms in this debug run.
+
+The extra native frame `desktop/metal-raised-ice.png` shows the limitation
+of the static water mask. Ice rises above the lake, but newly flooded land
+remains open water. The shoreline of the ice follows the original cell mask.
+Dynamic freezing of the floodplain and the alternate NEREID surface are
+outside these results. The integrator still owns the combined-tree Mac gate.
+No mobile acceptance, publication, CI or push.

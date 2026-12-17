@@ -1,6 +1,7 @@
 // Cross-genre compile/runtime contract: the exact same ECS mechanic policies
-// run in two unrelated GameModule/component types with no RTS/FPS includes.
+// run in two unrelated host/component types with no RTS/FPS includes.
 // Does NOT imply all existing GameCore/actor::ActorHost methods are universal.
+#include "tests/RuntimeAccess.h"
 #include "engine/mechanics/EcsMechanicSystems.h"
 #include "engine/mechanics/Locomotion.h"
 #include "engine/mechanics/Weapons.h"
@@ -22,10 +23,10 @@ struct ShooterCharacter {MechanicData gameplay;};
 struct StrategySoldier {MechanicData gameplay;};
 
 template<class Component>
-class GenreHost final:public GameModule {
+class GenreHost final {
 public:
-    std::string name() const override{return "generic-policy-host";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const{return "generic-policy-host";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         World& world=sim.world();
         for(int i=0;i<32;++i) {
             Entity entity=world.create();
@@ -55,8 +56,8 @@ public:
             AIVERSE_TEST_CHECK(result.has_value());
         });
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation& sim,Hasher& hash) override {
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation& sim,Hasher& hash) {
         const World& world=sim.world();
         world.eachExistingConst<Component>([&](Entity e,const Component& actor) {
             hash.u64(e.packed());
@@ -72,7 +73,7 @@ public:
         hash.i64(objective->candidate);
         hash.u32(objective->progress);
     }
-    int result(Simulation&) override{return 0;}
+    int result(Simulation&){return 0;}
 };
 
 template<class T>
@@ -80,6 +81,7 @@ uint64_t runGenre(bool cow) {
     Simulation sim(SimConfig{73,20,0,true},
                    std::make_unique<GenreHost<T>>());
     sim.setup(Json::object(),Json::object());
+    aiverse::runtime_test::traceAccess(sim);
     if(cow)sim.world().enableCowSnapshots(true);
     for(int i=0;i<10;++i)sim.step();
     SimSnapshot snapshot;
@@ -89,6 +91,7 @@ uint64_t runGenre(bool cow) {
     sim.loadState(snapshot);
     for(int i=0;i<10;++i)sim.step();
     AIVERSE_TEST_CHECK(sim.checksum()==expected);
+    aiverse::runtime_test::checkAccess(sim, {"shared-locomotion-and-recoil"});
     return expected;
 }
 int main(){

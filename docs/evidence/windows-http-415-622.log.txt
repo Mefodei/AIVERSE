@@ -1,0 +1,8 @@
+HTTP 415 and 413 body boundaries passed for POST and PUT
+100/100 HTTP 415 responses on loopback, no retries
+1/3 Test #273: speech_mcp .......................   Passed   12.30 sec
+2/3 Test #315: online_backend ...................   Passed   36.78 sec
+3/3 Test #708: online_mcp .......................   Passed    4.12 sec
+100% tests passed, 0 tests failed out of 3
+Total Test time (real) =  53.42 sec
+298 entries, 0 errors

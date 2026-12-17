@@ -1,6 +1,7 @@
 // Planets (docs/planets.md §3): the map `world` block, placement on cube-sphere bodies, movement on surfaces
 // and orbit shells, vision over the sphere (horizon included), interplanetary transit. Flat maps never get
 // here: every entry point is guarded by GameState::surface.
+#include "engine/game/MapZone.h"
 #include "Internal.h"
 #include "PlanetSurfaceState.h"
 #include "engine/world/PlanetTerrainWater.h"
@@ -32,6 +33,10 @@ const Surface* GameCore::surface(Simulation& sim) const {
 
 uint32_t GameCore::minimumSaveVersion(const Simulation& sim) const {
     if(systems_)return systems_->minimumSaveVersion(sim);
+    const auto* gs=sim.world().resourceConst<GameState>();
+    if(gs && !gs->waves.empty())return 21;
+    if((gs && !gs->regions.empty()) || sim.world().resourceConst<MapZoneIndex>())return 20;
+    if(hasNativeCooldowns(sim.world()))return 19;   // native commands without a Lua script stream
     if(usesGameplayData(sim.world()))return 18;   // gameplay data written by game code (SpeedModifier ... UpgradeModifier)
     if(rules_->movement.pipelinedAvoidance)return 17;   // Mobile::plan (pipelined ORCA velocity)
     if(rules_->fog.memory)return 16;   // fog memory records / orders on remembered targets
@@ -41,7 +46,6 @@ uint32_t GameCore::minimumSaveVersion(const Simulation& sim) const {
         provenance |= p.program.origin != projectile::FlightOrigin::Unknown;
     });
     if(provenance)return 13;
-    const auto* gs=sim.world().resourceConst<GameState>();
     return gs&&gs->planetTerrainRevision?12u:0u;
 }
 bool GameCore::stagePlanetTerrain(World& staged,const Surface& expected,
@@ -339,9 +343,13 @@ void GameCore::setupWorld(Simulation& sim, const Json& map) {
                 sim.registerPersistentComponent<nw::WaterDrifterComponent>("nereid.water_drifter", 1);
                 // Immutable map choice. Read the live sea and restored terrain each tick,
                 // before updating probes, so a wake observes the advected position.
-                sim.addSystem("nereid.sphere.drift", [this, drift](Simulation& s) {
+                sim.addSystem(SystemAccess::named("nereid.sphere.drift")
+                    .read<Mobile, Unit, nw::WaterDrifterComponent, nw::WaterSphereComponent, nw::WaterSphereWavesComponent>()
+                    .readResource<GameState, RulesConfig>()
+                    .write<Transform>(), [drift](Simulation& s) {
                     auto& world = s.world();
-                    const auto& gs = state(s);
+                    const auto& gs = *world.resourceConst<GameState>();
+                    const auto& rules = *gameRules(world);
                     const auto& surface = *gs.surface;
                     const auto& grid = gs.grid;
                     const Real seconds = s.dt() * Real::fromInt(s.tick());
@@ -364,13 +372,15 @@ void GameCore::setupWorld(Simulation& sim, const Json& map) {
                             return dest.found && dest.body == water.body && dest.floorRadius < dest.surfaceRadius;
                         });
                     };
-                    world.each<Mobile, Unit, Transform>([&](Entity, Mobile&, Unit& u, Transform& tr) {
-                        if (u.hp <= Real{} || (u.flags & (kUnitOffMap | kUnitInTransit | kUnitPossessed |
-                            kUnitUnderConstruction)) || rules_->types[u.type].layer != kLayerNaval) return;
-                        advance(tr);
+                    world.eachExistingConst<Mobile>([&](Entity e, const Mobile&) {
+                        const auto* u = world.tryGetConst<Unit>(e);
+                        if (!u || u->hp <= Real{} || (u->flags & (kUnitOffMap | kUnitInTransit | kUnitPossessed |
+                            kUnitUnderConstruction)) || rules.types[u->type].layer != kLayerNaval) return;
+                        if (auto* tr = world.tryGet<Transform>(e)) advance(*tr);
                     });
-                    world.each<nw::WaterDrifterComponent, Transform>([&](Entity e, nw::WaterDrifterComponent& d, Transform& tr) {
-                        if (d.enabled && !world.has<Unit>(e)) advance(tr);
+                    world.eachExistingConst<nw::WaterDrifterComponent>([&](Entity e, const nw::WaterDrifterComponent& d) {
+                        if (!d.enabled || world.has<Unit>(e)) return;
+                        if (auto* tr = world.tryGet<Transform>(e)) advance(*tr);
                     });
                 });
             }
@@ -384,7 +394,10 @@ void GameCore::setupWorld(Simulation& sim, const Json& map) {
                 return state&&state->surface?samplePlanetTerrainWater(read,*state->surface,position,seconds):
                     nw::SphereWaterSample{};
             };
-            nw::addSphereWaterSamplingSystem(sim, "nereid.sphere.sample",std::move(sampler));
+            SystemAccess samplerAccess;
+            if (sampler) samplerAccess.readResource<GameState>()
+                .read<nw::WaterSphereComponent, nw::WaterSphereWavesComponent>();
+            nw::addSphereWaterSamplingSystem(sim, "nereid.sphere.sample", std::move(sampler), samplerAccess);
             nw::addSphereWaterBuoyancySystem(sim, "nereid.sphere.buoyancy");
             nw::registerNereidInteractionPersistence(sim);
             nw::registerNereidSphereInteractionPersistence(sim);
@@ -593,7 +606,7 @@ void GameCore::applyTransit(Simulation& sim, const Command& cmd) {
     }
 }
 
-void GameCore::sysTransit(Simulation& sim) {
+void sysTransit(Simulation& sim) {
     World& w = sim.world();
     std::vector<Entity> arrived;
     w.each<Transit>([&](Entity e, Transit& t) { if (sim.tick() >= t.arrive) arrived.push_back(e); });

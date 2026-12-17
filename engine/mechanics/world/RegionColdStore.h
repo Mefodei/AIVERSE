@@ -2,6 +2,7 @@
 // transition, never a callback from asynchronous view/asset streaming.
 #pragma once
 #include "RegionEcsBridge.h"
+#include "engine/sim/SystemAccess.h"
 #include <algorithm>
 #include <any>
 #include <cstdint>
@@ -201,6 +202,7 @@ class RegionDormancyController {
     };
     std::map<std::string,Adapter> adapters_;
     RegionPositionReader position_=regionTransformPosition;
+    SystemAccess positionAccess_=SystemAccess{}.read<Transform>();
     bool anchors_=false;
 
     static bool reject(std::string* error,const char* message) {
@@ -432,9 +434,19 @@ private:
     }
 
 public:
-    void setPositionReader(RegionPositionReader position) {
+    void setPositionReader(RegionPositionReader position, SystemAccess access = {}) {
         if(!position)throw std::invalid_argument("region position reader is required");
         position_=std::move(position);
+        positionAccess_=std::move(access);
+    }
+    // Park and wake remove and restore exactly the payloads selected by this host.
+    SystemAccess lifecycleAccess() const {
+        auto access=SystemAccess::named("world.regionLifecycle");
+        access.include(positionAccess_).read<RegionStableIdentity>().write<RegionDormant>()
+            .readResource<RegionEntityLedger>().writeResource<RegionColdStore>().changesStructure();
+        if(anchors_)access.write<RegionDormantAnchor>();
+        for(const auto& entry:adapters_)access.writes.push_back(entry.second.type);
+        return access;
     }
     const RegionPositionReader& positionReader()const{return position_;}
     // Opt-in for hosts whose canonical position lives inside a parked
@@ -454,7 +466,7 @@ public:
             "Core identity, position and dormant marker must remain live in ECS");
         if(name.empty() || name.size()>128 || !version ||
            adapters_.size()>=RegionColdStore::kMaxComponents)return false;
-        const uint32_t type=aiverse::detail::componentTypeId<T>();
+        const uint32_t type=accessId<T>();
         for(const auto& [key,codec]:adapters_) {
             (void)key;
             if(codec.type==type)return false;

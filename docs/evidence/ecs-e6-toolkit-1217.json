@@ -1,0 +1,11 @@
+{
+  "sha": "827a11105e8290935c9632ddd14a5d211e7a5f2e",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eu\npython3 - <<'PY'\nfrom pathlib import Path\nimport subprocess as sp\nbase='42a1c27eaf'\ndef git(*opts):return sp.check_output(['git',*opts],stderr=sp.DEVNULL)\npaths=git('ls-tree','-r','--name-only',base,'engine/systems').decode().splitlines()\nassert len(paths)==46 and not Path('engine/systems').exists()\nother=git('diff','--name-only',base,'--','*.cpp','*.h','*.hpp','*.mm','*.cc').decode().splitlines()\nassert {x.replace('engine/systems/','engine/toolkit/') for x in paths}=={str(x) for x in Path('engine/toolkit').rglob('*.h')}\nn=0\nfor new in other:\n old=new.replace('engine/toolkit/','engine/systems/')\n s=git('show',base+':'+old)\n assert s.replace(b'engine/systems/',b'engine/toolkit/') == Path(new).read_bytes().replace(b'\\r\\n',b'\\n'),new\n n+=1\nprint('PASS 46 headers,',n,'C++ files unchanged except path substitutions')\nPY\npython3 -B tools/layers/check_layers.py\npython3 -B tools/libraries/catalog.py check\npython3 -B tools/skills/catalog.py check\npython3 -B tools/numeric/check_numeric_mode.py\npython3 -B tools/ecs/check_ecs.py\npython3 -B tools/agents/check_contracts.py\npython3 -B tools/agents/check_feature.py $(git diff --name-only 42a1c27eaf HEAD -- docs/features)\nflags=(-std=c++20 -Wall -Wextra -Werror -I. -Ilibraries/include -Ithird_party/box3d/include)\nfor f in engine/core/Fixed.cpp engine/data/Json.cpp; do clang++ \"${flags[@]}\" -c \"$f\" -o \"$D/$(basename \"$f\").644.o\"; done\nfor test in gear systems voxel building_style bridge_generator; do\n echo \"START $test\"\n clang++ \"${flags[@]}\" \"tests/libraries/${test}_tests.cpp\" \"$D/Fixed.cpp.644.o\" \"$D/Json.cpp.644.o\" -o \"$D/$test.644\"\n \"$D/$test.644\" \"$PWD\"\n echo \"PASS $test\"\ndone"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e6-toolkit-1217.log.txt",
+  "sha256": "21149b100fe6ab04fb6969a5f5ebefe6d0ab02f5444b0c0437bf73823f91bf0f"
+}

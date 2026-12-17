@@ -1,4 +1,8 @@
 // Setup, commands, shared queries and state hashing for the generic unit module.
+#include "engine/game/MapZone.h"
+#include "TriggerArchive.h"
+#include "engine/physis/PhysisTornadoAccess.h"
+#include "Save.h"
 #include "Internal.h"
 #include "PlaytestHost.h"
 #include "engine/gameplay/ConstructionGrid.h"
@@ -66,8 +70,9 @@ void GameCore::setup(Simulation& sim, const Json& rulesIn, const Json& map) {
         if (!(gm == map)) generated_ = std::move(gm);
     }
     const Json& mapIn = generated_.isObject() ? generated_ : map;
-    aiKind_ = findAIController(rules_->aiController);   // null for builtin / scripted
-    aiConfig_ = aiKind_ && aiKind_->load ? aiKind_->load(rulesJson["ai"], mapIn, *rules_) : nullptr;   // rules ai.<controller> + map "ai"
+    const auto* policy = findAIController(rules_->aiController);
+    aiKind_ = policy ? std::make_shared<const AIControllerKind>(*policy) : nullptr;
+    if (aiKind_ && aiKind_->load) aiKind_->load(&sim.world(), rulesJson["ai"], mapIn, *rules_);
     matchMap_ = mapIn;
     setupMap(sim, mapIn);
     // The actual generated spherical Surface is already built by setupMap.
@@ -77,6 +82,7 @@ void GameCore::setup(Simulation& sim, const Json& rulesIn, const Json& map) {
     {
         auto ts = std::make_shared<TriggerSet>();
         loadTriggers(*rules_, rulesJson, mapIn, *ts);
+        createMapZones(sim.world(), *ts);
         triggers_ = ts;
         sim.world().setResource<TriggersConfig>(TriggersConfig{triggers_});
     }
@@ -104,25 +110,30 @@ void GameCore::setup(Simulation& sim, const Json& rulesIn, const Json& map) {
     // Lua: the engine's standard library (rule-level mechanics, engine/game/lua) + the game's scripts
     script_ = std::make_unique<ScriptEngine>(*this);
     script_->load(sim, rulesJson, mapIn);
+    // PHYSIS auto-installs after module setup. Only maps with a before_damage
+    // hook can call back into Lua while applying pure environmental damage.
+    auto damageAccess = coreSystemAccess("environmentDamage");
+    if (script_->hooks() & ScriptEngine::kHookDamage) damageAccess.include(coreSystemAccess("scripts"));
+    sim.world().setResource<physis::TornadoHookAccess>(physis::TornadoHookAccess{std::move(damageAccess)});
 
     // System order is part of the rules: changing it changes outcomes (and replays).
-    sim.addSystem(coreSystemAccess("economy"), [this](Simulation& s) { sysEconomy(s); });
-    sim.addSystem(coreSystemAccess("fields"), [this](Simulation& s) { sysFields(s); });
-    sim.addSystem(coreSystemAccess("production"), [this](Simulation& s) { sysProduction(s); });
-    sim.addSystem(coreSystemAccess("construction"), [this](Simulation& s) { sysConstruction(s); });
-    if (rules_->settlers) sim.addSystem(coreSystemAccess("settlers"), [this](Simulation& s) { sysSettlers(s); });
-    if (rules_->lanes.enabled) sim.addSystem(coreSystemAccess("lanes"), [this](Simulation& s) { sysLanes(s); });
-    sim.addSystem(coreSystemAccess("garrison"), [this](Simulation& s) { sysGarrison(s); });
+    sim.addSystem(coreSystemAccess("economy"), sysEconomy);
+    sim.addSystem(coreSystemAccess("fields"), sysFields);
+    sim.addSystem(coreSystemAccess("production"), sysProduction);
+    sim.addSystem(coreSystemAccess("construction"), sysConstruction);
+    if (rules_->settlers) sim.addSystem(coreSystemAccess("settlers"), sysSettlers);
+    if (rules_->lanes.enabled) sim.addSystem(coreSystemAccess("lanes"), sysLanes);
+    sim.addSystem(coreSystemAccess("garrison"), sysGarrison);
     sim.addSystem(coreSystemAccess("waves"), [this](Simulation& s) { script_->callStd(s, StdFn::Waves); });   // lua/waves.lua
-    sim.addSystem(coreSystemAccess("neutrals"), [this](Simulation& s) { sysNeutrals(s); });
-    if (rules_->dungeon) sim.addSystem(coreSystemAccess("dungeon"), [this](Simulation& s) { sysDungeon(s); }); // only for games that use it
-    sim.addSystem(coreSystemAccess("orders"), [this](Simulation& s) { sysOrders(s); });
-    sim.addSystem(coreSystemAccess("mech"), [this](Simulation& s) { if (mechOn(s)) sysMech(s); });   // agent-mech
-    sim.addSystem(coreSystemAccess("abilities"), [this](Simulation& s) { sysAbilities(s); });
-    if (rules_->advancedEffects) sim.addSystem(coreSystemAccess("effects"), [this](Simulation& s) { sysEffects(s); });
-    if (rules_->originals) sim.addSystem(coreSystemAccess("originals"), [this](Simulation& s) { sysOriginals(s); }); // Originals.cpp
-    if (rules_->fidelity) sim.addSystem(coreSystemAccess("fidelity"), [this](Simulation& s) { sysFidelity(s); });    // Fidelity.cpp
-    sim.addSystem(coreSystemAccess("targeting"), [this](Simulation& s) { sysTargeting(s); });
+    sim.addSystem(coreSystemAccess("neutrals"), sysNeutrals);
+    if (rules_->dungeon) sim.addSystem(coreSystemAccess("dungeon"), sysDungeon); // only for games that use it
+    sim.addSystem(coreSystemAccess("orders"), sysOrders);
+    sim.addSystem(coreSystemAccess("mech"), sysMech);   // agent-mech
+    sim.addSystem(coreSystemAccess("abilities"), sysAbilities);
+    if (rules_->advancedEffects) sim.addSystem(coreSystemAccess("effects"), sysEffects);
+    if (rules_->originals) sim.addSystem(coreSystemAccess("originals"), sysOriginals); // Originals.cpp
+    if (rules_->fidelity) sim.addSystem(coreSystemAccess("fidelity"), sysFidelity);    // Fidelity.cpp
+    sim.addSystem(coreSystemAccess("targeting"), sysTargeting);
     if (fieldOpsRules(sim.world())) sim.addSystem(coreSystemAccess("fieldops"), [this](Simulation& s) { tickFieldOps(s, *this); });   // FieldOps.cpp (games with field operations only)
     // Fractional cadence advances once before either movement/free-fire or
     // targeted weapons can consume it. Legacy slots retain their old update order.
@@ -152,22 +163,22 @@ void GameCore::setup(Simulation& sim, const Json& rulesIn, const Json& map) {
             }
         });
     });
-    sim.addSystem(coreSystemAccess("movement"), [this](Simulation& s) { sysMovement(s); });
-    if (state(sim).surface) sim.addSystem(coreSystemAccess("transit"), [this](Simulation& s) { sysTransit(s); });
-    sim.addSystem(coreSystemAccess("weapons"), [this](Simulation& s) { sysWeapons(s); });
-    sim.addSystem(coreSystemAccess("projectiles"), [this](Simulation& s) { sysProjectiles(s); });
+    sim.addSystem(coreSystemAccess("movement"), sysMovement);
+    if (state(sim).surface) sim.addSystem(coreSystemAccess("transit"), sysTransit);
+    sim.addSystem(coreSystemAccess("weapons"), sysWeapons);
+    sim.addSystem(coreSystemAccess("projectiles"), sysProjectiles);
     if (encounterConfig(sim.world())) sim.addSystem(coreSystemAccess("encounters"), [this](Simulation& s) { tickEncounters(s, *this); });   // Encounters.cpp: bosses, mobs, telegraph strikes
     if (commerceRules(sim.world())) sim.addSystem(coreSystemAccess("commerce"), [this](Simulation& s) { tickCommerce(s, *this); });   // Commerce.cpp: days and weeks
     if (raidActive(sim.world())) sim.addSystem(coreSystemAccess("raid"), [this](Simulation& s) { tickRaid(s, *this); });   // Raid.cpp: sees raiders at 0 hp
     if (progressionConfig(sim.world())) sim.addSystem(coreSystemAccess("progression"), [this](Simulation& s) { tickProgression(s, *this); });   // Progression.cpp: kills at 0 hp -> xp orbs
     if (environmentDef(sim.world())) sim.addSystem(coreSystemAccess("environment"), [this](Simulation& s) { tickEnvironment(s, *this); });   // Environment.cpp (games with an environment only)
-    sim.addSystem(coreSystemAccess("death"), [this](Simulation& s) { sysDeath(s); });
-    sim.addSystem(coreSystemAccess("capture"), [this](Simulation& s) { sysCapture(s); });
-    sim.addSystem(coreSystemAccess("creep"), [this](Simulation& s) { sysCreep(s); });
+    sim.addSystem(coreSystemAccess("death"), sysDeath);
+    sim.addSystem(coreSystemAccess("capture"), sysCapture);
+    sim.addSystem(coreSystemAccess("creep"), sysCreep);
     if (gridFieldsData(sim.world())) sim.addSystem(coreSystemAccess("gridfields"), [this](Simulation& s) { tickGridFields(s, *this); });   // GridFields.cpp
-    sim.addSystem(coreSystemAccess("vision"), [this](Simulation& s) { sysVision(s); });
+    sim.addSystem(coreSystemAccess("vision"), sysVision);
     if (const EnvDef* ed = environmentDef(sim.world()); ed && envHasFog(*ed)) sim.addSystem(coreSystemAccess("environment3"), [this](Simulation& s) { tickEnvironmentFog(s, *this); });   // fog without memory / start reveal (Environment.cpp)
-    if (modes_->any) sim.addSystem(coreSystemAccess("modes"), [this](Simulation& s) { sysModes(s); });   // Modes.cpp: match modes decide before victory
+    if (modes_->any) sim.addSystem(coreSystemAccess("modes"), sysModes);   // Modes.cpp: match modes decide before victory
     sim.addSystem(coreSystemAccess("victory"), [this](Simulation& s) { script_->callStd(s, StdFn::Victory); });   // lua/victory.lua
     sim.addSystem(coreSystemAccess("triggers"), [this](Simulation& s) {   // last: sees every event of the tick (lua/triggers.lua)
         if (!triggers_->defs.empty()) script_->callStd(s, StdFn::Triggers);
@@ -178,7 +189,10 @@ void GameCore::setup(Simulation& sim, const Json& rulesIn, const Json& map) {
         // components are the authority after each tick and the VM's tables are only a cache of them
         sim.addSystem(coreSystemAccess("scripts.flush"), [this](Simulation& s) { script_->flush(s); });
     }
-    if (modes_->any && modes_->stats) sim.addSystem(coreSystemAccess("matchstats"), [this](Simulation& s) { sysMatchStats(s); });   // last: every event of the tick
+    if (modes_->any && modes_->stats) {   // last: every event of the tick
+        const bool pointStats = aiKind_ && aiKind_->pointStats;
+        sim.addSystem(coreSystemAccess("matchstats"), [pointStats](Simulation& s) { sysMatchStats(s, pointStats); });
+    }
     if (trafficData(sim.world())) sim.addSystem(coreSystemAccess("traffic"), [](Simulation& s) { tickTrafficCollect(s); });   // last: keeps the tick's shots / hits / deaths (scripts' too) for its next tick
     sim.world().setResource<MatchOutcome>();
     sim.addSystem(coreSystemAccess("outcome"), [this](Simulation& s) { freezeOutcome(s); });   // last: the result of the whole tick
@@ -186,7 +200,7 @@ void GameCore::setup(Simulation& sim, const Json& rulesIn, const Json& map) {
     // variable "gameplay_scale" in [0, 1) the gameplay systems run on that share of the ticks; commands, vision,
     // victory, triggers, scripts and the outcome keep running. Without the variable nothing changes.
     sim.wrapSystems([this](const std::string& n, Simulation::SystemFn f) -> Simulation::SystemFn {
-        if (n == "vision" || n == "victory" || n == "triggers" || n == "scripts" || n == "matchstats" || n == "outcome") return f;
+        if (n == "vision" || n == "victory" || n == "triggers" || n == "scripts" || n == "scripts.flush" || n == "matchstats" || n == "outcome") return f;
         return [this, f = std::move(f)](Simulation& s) { if (gameplayRun_) f(s); };
     });
     sim.insertSystem(0, coreSystemAccess("gameplayClock"), [this](Simulation& s) { gameplayClock(s); });
@@ -216,10 +230,11 @@ void GameCore::setup(Simulation& sim, const Json& rulesIn, const Json& map) {
             if (t.speed > Real{} && !(t.layer & kLayerAir)) g.prepareHpaSphere(t.pathLayer);
     registerLiveEdits(sim);   // before native modules: built-in component fields win
     registerPlaytestIntent(sim, *this);   // agent playtest: who is trying to move where (read-only, docs/playtest.md)
-    native_.load(*this, sim, rulesJson, nativeDefinitions_);
     // ECS-only E4.2b: the command phase is the declared system "commands" (player commands reach every GameCore
     // operation, rules commands and module command filters; GameCoreAccess.cpp)
     sim.setCommandAccess(coreSystemAccess("commands"));
+    // Typed modules extend the host declaration with their own command and state writes.
+    native_.load(*this, sim, rulesJson, nativeDefinitions_);
     // rules commands handled in C++ ("native": module id) need that module in nativeModules
     for (const auto& d : script_->commands())
         if (!d.native.empty() && !native_.loaded(d.native))
@@ -319,6 +334,7 @@ void GameCore::setupMap(Simulation& sim, const Json& map) {
     GameState& gs = state(sim);
     MapGrid& g = gs.grid;
 
+    std::vector<MapRegion> authoredRegions;
     const bool planets = map["world"].isObject();
     if (planets) setupWorld(sim, map);
     else {
@@ -428,12 +444,17 @@ void GameCore::setupMap(Simulation& sim, const Json& map) {
                 g.region[size_t(g.index(int(x), int(y)))] = int16_t(it - letters.begin());
             }
         }
-        gs.regionCount = int(letters.size());
-        gs.regionOwner.assign(size_t(gs.regionCount), 0);
-        gs.regionAdj.assign(size_t(gs.regionCount), {});
-        gs.regionNames.resize(size_t(gs.regionCount));
-        for (size_t i = 0; i < letters.size(); ++i) gs.regionNames[i] = rg["names"].getStr(std::string(1, letters[i]), std::string(1, letters[i]));
-        std::vector<int64_t> sx(size_t(gs.regionCount), 0), sz(size_t(gs.regionCount), 0), cnt(size_t(gs.regionCount), 0);
+        // Map slots follow the first appearance of each painted key. Build topology once during import.
+        // GPU-TWIN: exempt — one-time map decoding with ordered edge insertion.
+        // SIMD: exempt — adjacent cells update variable-length neighbour lists in encounter order.
+        authoredRegions.resize(letters.size());
+        for (size_t i = 0; i < letters.size(); ++i) {
+            auto& r = authoredRegions[i];
+            r.slot = uint16_t(i);
+            const std::string key(1, letters[i]);
+            r.name = rg["names"].getStr(key, key);
+        }
+        std::vector<int64_t> sx(letters.size(), 0), sz(letters.size(), 0), cnt(letters.size(), 0);
         for (int y = 0; y < mh; ++y)
             for (int x = 0; x < mw; ++x) {
                 int a = g.region[size_t(g.index(x, y))];
@@ -443,14 +464,15 @@ void GameCore::setupMap(Simulation& sim, const Json& map) {
                     if (!g.inside(x + dx, y + dy)) continue;
                     int b = g.region[size_t(g.index(x + dx, y + dy))];
                     if (b < 0 || b == a) continue;
-                    auto& la = gs.regionAdj[size_t(a)];
-                    if (std::find(la.begin(), la.end(), uint16_t(b)) == la.end()) { la.push_back(uint16_t(b)); gs.regionAdj[size_t(b)].push_back(uint16_t(a)); }
+                    auto& la = authoredRegions[size_t(a)].adjacent;
+                    if (std::find(la.begin(), la.end(), uint16_t(b)) == la.end()) { la.push_back(uint16_t(b)); authoredRegions[size_t(b)].adjacent.push_back(uint16_t(a)); }
                 }
             }
-        for (int i = 0; i < gs.regionCount; ++i) {
+        for (size_t i = 0; i < letters.size(); ++i) {
+            auto& r = authoredRegions[i];
             int64_t c = std::max<int64_t>(1, cnt[size_t(i)]);
-            gs.regionCenter.push_back({Real::fromInt(sx[size_t(i)]) / c + kHalf, Real{}, Real::fromInt(sz[size_t(i)]) / c + kHalf});
-            std::sort(gs.regionAdj[size_t(i)].begin(), gs.regionAdj[size_t(i)].end());
+            r.center = {Real::fromInt(sx[size_t(i)]) / c + kHalf, Real{}, Real::fromInt(sz[size_t(i)]) / c + kHalf};
+            std::sort(r.adjacent.begin(), r.adjacent.end());
         }
     }
 
@@ -660,18 +682,31 @@ void GameCore::setupMap(Simulation& sim, const Json& map) {
     w.setResource<MapPlacement>(MapPlacement{placed});
     setupRoutes(sim, map, placed);   // map "routes" / "screen" (Routes.cpp)
 
+    // Allocate after the authored units so their references and map links stay stable.
+    for (auto& region : authoredRegions) {
+        const Entity e = w.create();
+        w.add<MapRegion>(e) = std::move(region);
+        gs.regions.push_back(e);
+    }
+
     // starting regions: explicit list, else regions containing the player's structures/start
-    if (gs.regionCount > 0) {
+    if (!gs.regions.empty()) {
+        auto seed = [&](Vec3 pos, uint8_t owner) {
+            const int ri = regionAt(sim, pos);
+            if (ri < 0) return;
+            auto& region = w.get<MapRegion>(gs.regions[size_t(ri)]);
+            if (!region.owner) region.owner = owner;
+        };
         for (size_t p = 1; p <= np; ++p) {
             const Json& pj = map["players"][p - 1];
-            for (auto& rn : pj["regions"].items())
-                for (int i = 0; i < gs.regionCount; ++i) if (gs.regionNames[size_t(i)] == rn.str()) gs.regionOwner[size_t(i)] = uint8_t(p);
-            if (pj.has("start")) { int ri = regionAt(sim, mapPos(sim, pj["start"])); if (ri >= 0 && !gs.regionOwner[size_t(ri)]) gs.regionOwner[size_t(ri)] = uint8_t(p); }
+            for (const auto& rn : pj["regions"].items())
+                for (Entity e : gs.regions)
+                    if (auto& region = w.get<MapRegion>(e); region.name == rn.str()) region.owner = uint8_t(p);
+            if (pj.has("start")) seed(mapPos(sim, pj["start"]), uint8_t(p));
         }
         w.each<Unit, Owner, Transform>([&](Entity, Unit& u, Owner& o, Transform& t) {
             if (o.player == 0 || o.player > np || !rules_->types[u.type].structure) return;
-            int ri = regionAt(sim, t.pos);
-            if (ri >= 0 && !gs.regionOwner[size_t(ri)]) gs.regionOwner[size_t(ri)] = o.player;
+            seed(t.pos, o.player);
         });
     }
 
@@ -697,8 +732,10 @@ void GameCore::setupMap(Simulation& sim, const Json& map) {
         wd.every = uint32_t((wj.getFx("every") * int64_t(sim.tickRate())).toInt());
         wd.growth = wj.getFx("growth", Real::fromInt(1));
         wd.repeats = int(wj.getInt("repeats", 0));
-        gs.waves.push_back(wd);
         if (std::find(gs.wavePlayers.begin(), gs.wavePlayers.end(), wd.player) == gs.wavePlayers.end()) gs.wavePlayers.push_back(wd.player);
+        const Entity e = w.create();
+        w.add<MapWave>(e) = {uint32_t(gs.waves.size()), std::move(wd)};
+        gs.waves.push_back(e);
     }
     setupDungeon(sim, map);
     if (rules_->advancedEffects) setupSkills(sim, map);
@@ -848,7 +885,9 @@ Entity GameCore::spawn(Simulation& sim, uint16_t type, uint8_t owner, Vec3 pos, 
 
 // ================================================================= queries
 
-uint8_t GameCore::teamOf(Simulation& sim, uint8_t player) const {
+uint8_t GameCore::teamOf(Simulation& sim, uint8_t player) const { return matchTeam(sim, player); }
+
+uint8_t matchTeam(Simulation& sim, uint8_t player) {
     auto* p = sim.player(player);
     return p ? p->team : 0;
 }
@@ -880,15 +919,13 @@ bool GameCore::requirementsMet(Simulation& sim, uint8_t player, const std::vecto
 }
 
 bool GameCore::canTrain(Simulation& sim, uint8_t player, uint16_t type) const {
-    auto* gs = sim.world().resource<GameState>();
     const UnitType& t = rules_->types[type];
     if (!requirementsMet(sim, player, t.requires_)) return false;
     if (player < sideEconomySlots(sim.world()) && !sideEconomy(sim.world(), player).typeDisabled.empty() && sideEconomy(sim.world(), player).typeDisabled[type]) return false;
     if (t.unique && player < sideEconomySlots(sim.world()) && sideEconomy(sim.world(), player).typeCountAll[type] > 0) return false;
     if (t.hero && rules_->originals && !heroAllowed(sim, player, type)) return false;
     if (t.requiresRegions > 0 && player != 0 && player < sideEconomySlots(sim.world())) {   // Z: factory level from territories held
-        int owned = 0;
-        for (auto o : gs->regionOwner) if (o == player) ++owned;
+        const int owned = regionsOwned(sim.world(), player);
         if (owned < t.requiresRegions) return false;
     }
     if (t.factionMask && player != 0 && player < sideEconomySlots(sim.world())) {   // faction-only units
@@ -1059,19 +1096,25 @@ Real GameCore::slopeSpeed(Simulation& sim, Vec3 p, Vec2 dir) const {
 }
 
 int GameCore::regionAt(Simulation& sim, Vec3 p) const {
-    auto* gs = sim.world().resource<GameState>();
-    int x, y; gs->grid.cellXY(p, x, y);
-    return gs->grid.inside(x, y) ? gs->grid.region[size_t(gs->grid.index(x, y))] : -1;
+    return mapRegionAt(*sim.world().resourceConst<GameState>(), p);
+}
+
+int mapRegionAt(const GameState& state, Vec3 p) {
+    const auto& grid = state.grid;
+    int x, y; grid.cellXY(p, x, y);
+    return grid.inside(x, y) ? grid.region[size_t(grid.index(x, y))] : -1;
 }
 
 bool GameCore::canClaim(Simulation& sim, uint8_t player, int region, std::vector<Amount>* costOut) const {
     auto* gs = sim.world().resource<GameState>();
-    if (!rules_->regions.enabled || region < 0 || region >= gs->regionCount || gs->regionOwner[size_t(region)] != 0) return false;
+    if (!rules_->regions.enabled || region < 0 || size_t(region) >= gs->regions.size()) return false;
+    const auto& target = mapRegion(sim.world(), *gs, size_t(region));
+    if (target.owner != 0) return false;
     bool adjacent = false;
-    for (uint16_t n : gs->regionAdj[size_t(region)]) if (gs->regionOwner[n] == player) adjacent = true;
+    for (uint16_t n : target.adjacent) if (mapRegion(sim.world(), *gs, n).owner == player) adjacent = true;
     if (!adjacent) return false;
     if (rules_->regions.requireExplored && player < game::sideCount<game::SideVision>(sim.world()) && !game::sideOf<game::SideVision>(sim.world(), player).cells.empty()) {
-        Vec3 c = gs->regionCenter[size_t(region)];
+        Vec3 c = target.center;
         int x = gs->grid.cellX(c.x), y = gs->grid.cellY(c.z);
         if (gs->grid.inside(x, y) && game::sideOf<game::SideVision>(sim.world(), player).cells[size_t(gs->grid.index(x, y))] == 0) return false;   // never scouted
     }
@@ -1083,8 +1126,7 @@ bool GameCore::canClaim(Simulation& sim, uint8_t player, int region, std::vector
         if (guarded) return false;
     }
     std::vector<Amount> cost = rules_->regions.claimCost;
-    int owned = 0;
-    for (auto o : gs->regionOwner) if (o == player) ++owned;
+    const int owned = regionsOwned(sim.world(), player);
     for (auto& c : cost) c.value = c.value + c.value * rules_->regions.claimCostGrowth * (owned - 1);
     if (costOut) *costOut = cost;
     return canAfford(sim, player, cost);
@@ -1140,9 +1182,9 @@ bool GameCore::canPlace(Simulation& sim, uint8_t player, uint16_t type, Vec3 cen
             if (hasBase && !near) return fail("too far from base");
         }
         if (t.needsField >= 0 && !inField(sim, player, t.needsField, centre, t)) return fail("needs power field");
-        if (rules_->regions.enabled && rules_->regions.buildOnlyOwned && gs.regionCount > 0) {
+        if (rules_->regions.enabled && rules_->regions.buildOnlyOwned && !gs.regions.empty()) {
             int ri = regionAt(sim, centre);
-            if (ri < 0 || gs.regionOwner[size_t(ri)] != player) return fail("region not owned");
+            if (ri < 0 || mapRegion(w, gs, size_t(ri)).owner != player) return fail("region not owned");
         }
         if (rules_->territory.enabled && rules_->territory.buildOnlyOwned)
             for (int y = y0; y < y0 + t.footprintH; ++y)
@@ -1356,7 +1398,13 @@ void GameCore::applyCommand(Simulation& sim, const Command& cmd) {
     if (cmd.type >= 32768) { native_.command(*this, sim, cmd); return; }   // native modules (never the two hero ids)
     if (cmd.type == kCmdRaid) { if (raidActive(sim.world())) raidCommand(sim, *this, cmd); return; }   // Raid.cpp
     if (progressionCommand(sim, *this, cmd)) return;   // kCmdProgression (Progression.cpp)
-    if (promptCommand(sim, *this, cmd)) return;     // kCmdPrompt (Prompts.cpp)
+    if (cmd.type == kCmdPrompt) {
+        if (script_) {
+            if (auto call = consumePrompt(sim, cmd))
+                script_->ScriptEngine::allowNamed(sim, call->function, cmd.player, call->argument);
+        }
+        return;
+    }
     if (fieldOpsCommand(sim, *this, cmd)) return;   // kCmdRepair / kCmdReclaim / kCmdSelfDestruct (FieldOps.cpp)
     if (careerCommand(sim, cmd)) return;       // kCmdCareer (Career.cpp)
     if (commerceCommand(sim, *this, cmd)) return;   // kCmdCommerce (Commerce.cpp)
@@ -1380,8 +1428,9 @@ void GameCore::applyCommand(Simulation& sim, const Command& cmd) {
         std::vector<Amount> cost;
         if (!canClaim(sim, cmd.player, ri, &cost)) return;
         if (!pay(sim, cmd.player, cost, {})) return;
-        gs.regionOwner[size_t(ri)] = cmd.player;
-        sim.emit({kEvRegionClaimed, cmd.player, kNullEntity, kNullEntity, ri, gs.regionCenter[size_t(ri)]});
+        auto& claimed = w.get<MapRegion>(gs.regions[size_t(ri)]);
+        claimed.owner = cmd.player;
+        sim.emit({kEvRegionClaimed, cmd.player, kNullEntity, kNullEntity, ri, claimed.center});
         return;
     }
 
@@ -1928,7 +1977,46 @@ void GameCore::hashArchivedState(Simulation& sim, Hasher& h, uint32_t layout) {
         for (auto r : p.researched) h.u32(r);
     }
     h.section("game.regions");
-    for (auto o : gs.regionOwner) h.u32(o);
+    for (Entity e : gs.regions) {
+        const auto* region = w.tryGetConst<MapRegion>(e);
+        if (!region) throw std::logic_error("missing map region entity");
+        const auto& r = *region;
+        h.u32(r.owner);  // pre-E5 archived checksums include only the owner, in map order
+        if (layout & kHashRegionsAndZones) {
+            h.u32(e.index); h.u32(e.gen); h.u32(r.slot); h.str(r.name); h.v3(r.center);
+            h.u32(uint32_t(r.adjacent.size()));
+            for (uint16_t n : r.adjacent) h.u32(n);
+        }
+    }
+    if (layout & kHashRegionsAndZones) {
+        if (const auto* zones = w.resourceConst<MapZoneIndex>()) {
+            h.section("game.zones");
+            h.u32(uint32_t(zones->bySlot.size()));
+            for (Entity e : zones->bySlot) {
+                const auto* zone = w.tryGetConst<MapZone>(e);
+                if (!zone) throw std::logic_error("missing map zone entity");
+                const auto& b = zone->bounds;
+                h.u64(e.packed()); h.u32(zone->slot); h.str(zone->name);
+                h.fx(b.x); h.fx(b.z); h.fx(b.w); h.fx(b.h);
+            }
+        }
+    }
+    if ((layout & kHashWaves) && !gs.waves.empty()) {
+        h.section("game.waves");
+        h.u32(uint32_t(gs.waves.size()));
+        for (size_t i = 0; i < gs.waves.size(); ++i) {
+            const auto& wave = mapWave(w, gs, i);
+            h.u64(gs.waves[i].packed());
+            h.u32(wave.player); h.u32(wave.tick); h.u32(wave.every);
+            h.i32(wave.repeats); h.i32(wave.done); h.fx(wave.spread); h.fx(wave.growth);
+            h.v3(wave.at);
+            h.u32(uint32_t(wave.spawn.size()));
+            for (const auto& [type, count] : wave.spawn) { h.u32(type); h.i32(count); }
+            h.u32(uint32_t(wave.route.size()));
+            for (const auto& point : wave.route) h.v3(point);
+        }
+    }
+    h.section("game.scores");
     for (auto t : gs.tickets) h.fx(t);
     for (auto t : gs.score) h.fx(t);
     h.section("game.variables");
@@ -1963,7 +2051,7 @@ void GameCore::hashArchivedState(Simulation& sim, Hasher& h, uint32_t layout) {
         for (auto rr : gs.laneRoundRobin) h.u32(rr);
     }
     h.section("game.triggers");
-    for (auto e : gs.trig.enabled) h.u32(e);
+    hashTriggerEnabled(h, gs.trig);
     h.u32(gs.nextWaveTick);
     h.section("game.paths");
     if (rules_->movement.asyncPaths) {   // async unit paths only: every other game keeps its exact checksums
@@ -1971,7 +2059,7 @@ void GameCore::hashArchivedState(Simulation& sim, Hasher& h, uint32_t layout) {
         w.each<Mobile>([&](Entity e, Mobile& m) { if (m.pathWait) { h.u64(e.packed()); h.u32(m.pathWait); h.u32(m.pathWaitTick); } });
     }
     h.section("game.native");
-    if (script_) script_->flush(sim);                         // lazily persisted Lua state (ScriptEngine.cpp)
+    if (script_) script_->flush(sim);                         // include any writes made after scripts.flush
     native_.hash(sim, h);
     if (usesGameplayData(w)) {   // gameplay data written by game code (ECS-only E4.2): absent from other games' hash
         h.section("game.gameplayData");
@@ -2009,7 +2097,7 @@ void GameCore::hashArchivedState(Simulation& sim, Hasher& h, uint32_t layout) {
             h.u64(c->target.packed()); h.i32(c->slot); h.u64(c->slotTarget.packed());
             const auto& weapons = rules_->types[u.type].weapons;
             for (size_t i = 0; i < weapons.size() && i < 4; ++i)
-                if (layout != 0 && (weapons[i].preciseCooldown || weapons[i].hasAttackTiming())) {
+                if ((layout & kHashCadence) != 0 && (weapons[i].preciseCooldown || weapons[i].hasAttackTiming())) {
                     h.u32(uint32_t(i)); h.fx(c->cooldown[i]);
                     if (weapons[i].hasAttackTiming()) {
                         const auto& phase = c->attackTiming[i];
@@ -2092,7 +2180,7 @@ void GameCore::hashArchivedState(Simulation& sim, Hasher& h, uint32_t layout) {
     h.section("game.fieldOps");
     hashFieldOps(sim, h);   // games with field operations only
     h.section("game.arsenal");
-    hashArsenal(sim, h, layout != 0);   // games with rules "arsenal" only
+    hashArsenal(sim, h, (layout & kHashCadence) != 0);   // games with rules "arsenal" only
     h.section("game.traffic");
     if (trafficData(sim.world())) hashTraffic(sim, h);   // games with rules "traffic" only
 }

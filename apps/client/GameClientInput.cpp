@@ -103,7 +103,7 @@ Entity GameClient::pick(float sx, float sy, bool targets) const {
     for (auto& o : scene_->objects) {
         if (!(targets ? o.targetable(rules_) : o.selectable(rules_))) continue;
         const UnitType& t = rules_.types[o.type];
-        if (view_->spriteHit(cam_, o, static_cast<GameCore&>(sim_->module()).state(*sim_).grid, sx, sy, platform::windowWidth(), platform::windowHeight())) {
+        if (view_->spriteHit(cam_, o, sim_->module().as<GameCore>().state(*sim_).grid, sx, sy, platform::windowWidth(), platform::windowHeight())) {
             if (bestD > 0.01f) { best = o.entity; bestD = 0.01f; } // sprites stand above their ground point
             continue;
         }
@@ -216,7 +216,9 @@ GameClient::BuildPreview GameClient::buildPreview(float sx, float sy) {
 
 void GameClient::event(const Event& incoming) {
     if (incoming.type == EventType::FocusLost) panning_ = false;
-    if (cutscene_.onEvent(incoming)) return;   // a full-screen video takes all input (Video.Skip)
+    const bool videoCaptured = cutscene_.onEvent(incoming);
+    if (videoCaptured || mapLoading_) debuggerInput_.route(incoming, false);
+    if (videoCaptured) return;   // a full-screen video takes all input (Video.Skip)
     // UI/platform routing sees the physical device; only world-level gameplay
     // receives the logical button assigned to semantic Select/Command Actions.
     Event mapped=incoming;
@@ -241,7 +243,9 @@ void GameClient::event(const Event& incoming) {
         edgePointer_.reset();
     }
     if(screen_!=Screen::Playing || e.type==EventType::FocusLost){entityActions_->cancel();entityPointer_=false;mapTapPending_=false;}
-    if (e.type == EventType::KeyDown && e.key == Key::F8 && !e.repeat) ui_.toggleDebugger();
+    const auto debug = debuggerInput_.route(e, !uiWants && !howtoOpen_ && !ui_.textInputFocused());
+    if (debug.toggle) ui_.toggleDebugger();
+    if (debug.consumed) return;
     // a press that started on the UI keeps the pointer until release (dragging out of a panel
     // must not start a selection box); a press that started in the world ignores the UI
     if (e.type == EventType::MouseDown || e.type == EventType::TouchBegin) uiOwnsPointer_ = uiWants;

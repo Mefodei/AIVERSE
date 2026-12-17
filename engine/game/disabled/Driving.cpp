@@ -7,7 +7,7 @@
 namespace aiverse::game {
 const DrivingData* drivingData(const World&) { return nullptr; }
 const std::vector<DrivingDeck>* drivingDecks(Simulation&) { return nullptr; }
-void setupDriving(Simulation&, GameHost&, const Json& rulesJson) {
+void setupDriving(Simulation&, GameCore&, const Json& rulesJson) {
     if (rulesJson["driving"].isObject())
         throw std::runtime_error("rules.driving: add driving (or auto) to packaging.engineModules");
 }
@@ -26,11 +26,11 @@ int drivingDeckOf(Simulation&, Entity) { return -1; }
 int drivingDeckIndex(Simulation&, const std::string&) { return -1; }
 Real drivingHeight(Simulation&, Entity) { return {}; }
 bool drivingSetDeck(Simulation&, Entity, int) { return false; }
-bool drivingAdopt(Simulation&, GameHost&, Entity, Real) { return false; }
-Entity drivingEnterTarget(Simulation&, GameHost&, Entity) { return kNullEntity; }
-bool drivingPoliceExit(Simulation&, GameHost&, Entity) { return false; }
-bool drivingCommand(Simulation&, GameHost&, const Command& cmd) { return cmd.type == kCmdDirectControlEnter; }
-void tickDriving(Simulation&, GameHost&) {}
+bool drivingAdopt(Simulation&, GameCore&, Entity, Real) { return false; }
+Entity drivingEnterTarget(Simulation&, GameCore&, Entity) { return kNullEntity; }
+bool drivingPoliceExit(Simulation&, GameCore&, Entity) { return false; }
+bool drivingCommand(Simulation&, GameCore&, const Command& cmd) { return cmd.type == kCmdDirectControlEnter; }
+void tickDriving(Simulation&, GameCore&) {}
 void drivingLoadRace(Simulation&, const Json&, const Json& map) {
     if (map.has("race"))
         throw std::runtime_error("map race: the cars are the vehicles of rules \"driving\"; this build requires the driving module");

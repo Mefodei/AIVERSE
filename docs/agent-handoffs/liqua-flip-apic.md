@@ -105,3 +105,19 @@ No full Mac gate, CI, GUI capture or non-Metal device execution in this checkout
 Next measure target devices and compare the required density of particles against
 PBF on production scenes. The GPU runner remains opt-in. Sorted bins, open volumes,
 moving bodies and thermal materials are outside this bounded implementation.
+
+### 2026-12-16 · F30 · cross-backend verification
+
+Metal and browser WebGPU both matched 288 particles over 12 Fixed
+steps exactly for FLIP and APIC. Maximum errors over four float steps
+were 3.80e-7 and 5.67e-7 or less on Metal, 4.75e-7 and 6.51e-7 or
+less on WebGPU. The focused liqua_flip CTest passed. These comparisons
+use the bounded solver. They do not measure production particle density.
+
+On `claude/project-thread-tf8bqe` the final test tree was
+0f6259213206b77ce80d189b7c8889188847e7ef. Evidence commit
+73b40971df7089cf144f71e598fedcb4d81e8b8e. See the commands and logs in
+`docs/evidence/liqua-{neighbors,optics,game,session}-f30.json` and
+the F30 entries in `docs/agent-handoffs/liqua-mesh-surface.md`.
+No format or API change in this verification. CI and full Mac quick
+NOT RUN here. The integrator owns the merged-tree checks.

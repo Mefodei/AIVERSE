@@ -1,0 +1,16 @@
+runtime flags: 386 listed, 0 problems
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+Validated 340 skills, 26 intents and isolated library mappings
+298 entries, 0 errors
+Standalone header passed: engine/core/simd/Simd.h
+Standalone header passed: aiverselib/algorithms/GridSimd.h
+Standalone header passed: aiverselib/algorithms/GridFields.h
+Standalone header passed: engine/spatial/SpatialSimd.h
+Scalar cap: scalar
+neon
+arm64-native spatial_query_simd_tests: spatial_query_simd: widest=neon checked=40104 failures=0
+arm64-native grid_simd_tests: grid_simd: widest=neon runs=1200 failures=0
+NOT RUN wasm (no em++/node)
+SIMD parity: PASS

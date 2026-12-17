@@ -1,0 +1,56 @@
+Third party shader compiler sources unchanged since 7fdbc79d70, using existing ARM64 GCC archives and fresh fixture objects
+Verified source tree against git archive
+Linked GLES
+Linked Vulkan
+Linux ARM64 software Mesa. No physical GPU.
+Linux aarch64
+g++ (GCC) 13.5.0
+libegl-mesa0:arm64	22.3.6-1+deb12u2
+libgl1-mesa-dri:arm64	22.3.6-1+deb12u2
+mesa-vulkan-drivers:arm64	22.3.6-1+deb12u2
+ca942675a4be19c962526039a4a635931d9f6c6bd3a3fb48776d892716cd5e21  libSPIRV-Tools-opt.a
+46b21e01771745160eb7971056f61ffcf41627130be9ce74cb0da16ee7cf5be1  libSPIRV-Tools.a
+4b66d0c0ed308e5bc4a897758f9402b696fb4b9666ba888d792a4c5902a2181a  libaiverse_glslang.a
+4fbc4f006d5d413b7e5cdb086ae63c9c98244c6d37fc4001a65283b2ef8edb1d  gles
+a2243ecbc629b735c6390687c9695634757bb6e9832e110677b9c9bb0ff6d035  vulkan
+Beginning gles software test
+gles exit code 1
+Confirmed software driver swrast_dri.so loaded
+COMPUTE GPU integer noise parity PASS (79872 points, 55449 valid, all bit-identical)
+COMPUTE GPU grid fields parity PASS
+COMPUTE GPU BC encoder parity PASS
+COMPUTE GPU map generation PASS (22784 noise points)
+COMPUTE GPU SDF bake PASS (tolerance 2e-6 x extent; worst 0.144738 of it)
+COMPUTE GPU flat vision PASS
+COMPUTE GPU caves PASS (8534 tie vertices finished on the CPU)
+COMPUTE GPU modeling volume mesh PASS
+COMPUTE GPU modeling mesh ops PASS
+COMPUTE GPU modeling generators PASS
+COMPUTE GPU modeling field parity PASS (260924 nodes, max error 1.22096e-06)
+COMPUTE GPU modeling texture bake PASS
+COMPUTE GPU terrain brush PASS (max 0 height step, 0 of 100104 samples differ)
+COMPUTE GPU modeling image/text PASS
+COMPUTE GPU speech PASS (max error 5.33462e-06, min PSNR 129.06 dB)
+audio note render: worst max err 0.000457, worst PSNR 106.4 dB (bound 2e-3, 70 dB)
+COMPUTE GPU neural dense PASS: 5 steps, 231 outputs, max err 4.76837e-07
+COMPUTE GPU neural conv PASS: 8 steps, 10640 outputs, max err 2.38419e-07
+COMPUTE GPU neural norms PASS: 19 steps, 507 outputs, max err 4.76837e-07
+COMPUTE GPU neural layout PASS: 19 steps, 10538 outputs, max err 2.98023e-08
+COMPUTE GPU neural pointwise PASS: 55 steps, 4116 outputs, max err 2.08616e-06
+COMPUTE GPU neural spectral PASS: 2 steps, 968 outputs, max err 0
+COMPUTE GPU neural recurrent PASS: 47 steps, 612 outputs, max err 2.38419e-07
+COMPUTE GPU neural scatter PASS: 9 steps, 430 outputs, max err 3.84636e-07
+COMPUTE GPU neural dynamic shapes PASS: 8 steps, 18 outputs, max err 0
+COMPUTE GPU neural conv (split dispatch) PASS: 8 steps, 10640 outputs, max err 2.38419e-07
+COMPUTE GPU neural quantized (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+COMPUTE GPU neural quantized (split dispatch) (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+COMPUTE GPU neural profiler PASS: 3 kernel family runs per model run, neural.gemm 8 GPU calls in 4 frames (0 timed, 8 untimed), upload 4992 B, read-back 3728 B
+COMPUTE GPU FAIL: GPU load paths equal CPU reference bit for bit: 
+Beginning vulkan software test
+vulkan exit code 1
+Confirmed software driver libvulkan_lvp.so loaded
+COMPUTE GPU integer noise parity PASS (79872 points, 55449 valid, all bit-identical)
+COMPUTE GPU grid fields parity PASS
+COMPUTE GPU BC encoder parity PASS
+COMPUTE GPU map generation PASS (22784 noise points)
+COMPUTE GPU FAIL: GPU SDF bake cube max error 3.464101 > 0.000006: 

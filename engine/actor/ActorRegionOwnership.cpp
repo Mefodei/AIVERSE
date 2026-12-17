@@ -99,6 +99,15 @@ void ActorHost::invalidateRegionOwnershipCaches(Simulation& sim) {
     ecs.resetComponentChanges<Projectile>();
 }
 
+SystemAccess ActorHost::regionOwnershipAccess() {
+    return SystemAccess::named("actor.regionOwnership")
+        .read<CharacterBody, CharacterId, Vehicle, Loot, Projectile, vehicles::VehicleDrive,
+              vehicles::VehicleOccupant, world::RegionDormant, world::RegionDormantAnchor>()
+        .write<world::RegionStableIdentity>().readResource<CharacterIndex>()
+        .writeResource<world::RegionEntityLedger, world::RegionDirtyQueue, RegionIdentityIndex,
+                       RegionSeatIndex, world::RegionOwnershipDiagnostics>().changesStructure();
+}
+
 void ActorHost::synchronizeRegionOwnership(Simulation& sim) {
     auto& ecs=sim.world();
     const World& view=ecs;

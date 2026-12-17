@@ -91,6 +91,7 @@ inline bool advancePlanetSnowContacts(World& world,const game::Surface& surface,
         [&](Entity e,SnowContactColumnInput& value){return readPlanetSnowContactColumn(world,surface,e,tick,value);});
     if(!plan)return false;
     World staged=world;
+    staged.setAccessAudit(world.accessAudit());
     for(const auto& change:plan->columns){
         const auto* old=world.tryGetConst<PlanetSnowCell>(change.column);
         if(!old)return false;
@@ -101,7 +102,7 @@ inline bool advancePlanetSnowContacts(World& world,const game::Surface& surface,
     staged.setResource<SnowContactState>(std::move(plan->next));
     world=std::move(staged);return true;
 }
-inline void installPlanetSnowContacts(Simulation& sim,PlanetSnowSurfaceProvider provider,SnowContactConfig config={}){
+inline void installPlanetSnowContacts(Simulation& sim,PlanetSnowSurfaceProvider provider,SnowContactConfig config={}, SystemAccess providerAccess = {}){
     config.tickRate=sim.tickRate();
     const auto surface=provider?provider(sim.world()):nullptr;
     if(sim.tick()!=0||!surface||!initializePlanetSnowContacts(sim.world(),*surface,config))
@@ -111,7 +112,12 @@ inline void installPlanetSnowContacts(Simulation& sim,PlanetSnowSurfaceProvider 
             const auto s=provider(w);return s&&readPlanetSnowContactColumn(w,*s,e,tick,value);
         });
     // Install after weather/snow and real host contact producers.
-    sim.addSystem("physis.planet_snow_contacts",[provider](Simulation& running){
+    sim.addSystem(SystemAccess::named("physis.planet_snow_contacts")
+        .read<SnowLoadContact, Surface>()
+        .write<PlanetSnowCell>()
+        .readResource<PlanetSnowpackState, SnowpackState>()
+        .writeResource<SnowContactState>()
+        .include(providerAccess),[provider](Simulation& running){
         const auto s=provider(running.world());
         if(!s||!advancePlanetSnowContacts(running.world(),*s,uint64_t(running.tick())+1))
             throw std::logic_error("PHYSIS planet snow contact batch rejected");

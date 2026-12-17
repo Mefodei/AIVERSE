@@ -30,7 +30,7 @@ inline const char* arPlaneKindName(ArPlaneKind k) {
 // Summary of a recording: frame count, length, tracking over time, planes seen (largest extent per id), light.
 // Throws std::runtime_error for text that is not an AIVERSE AR recording.
 inline Json arRecordingInfo(const std::string& text) {
-    ArRecordedBackend playback(text);
+    ArRecording playback(text);
     if (playback.frameCount() == 0) throw std::runtime_error("not an AIVERSE AR recording (format aiverse-ar-recording v1) or no frames");
     std::map<std::uint64_t, std::pair<ArPlaneKind, float>> planes;
     double trackedSeconds = 0, prevT = 0;
@@ -70,7 +70,7 @@ inline Json arRecordingInfo(const std::string& text) {
 
 // Hit test a ray against the planes the recording has at `time` (as a game placing an object would).
 inline Json arRecordingHit(const std::string& text, double time, XrVec3 origin, XrVec3 direction) {
-    ArSession session(std::make_unique<ArRecordedBackend>(text));
+    ArSession session(recordedAr(text));
     if (!session.start()) throw std::runtime_error("not an AIVERSE AR recording (format aiverse-ar-recording v1) or no frames");
     session.update(time);
     const float n = std::sqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);

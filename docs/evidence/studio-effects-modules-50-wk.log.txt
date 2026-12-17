@@ -1,0 +1,11 @@
+HTML5 Studio desktop WKWebView QA. Isolated Mac package and temporary project only.
+QA host, JS driver, collab test helper digests
+217530ecba50101353a4406aea7ae2505019df855df3e9f266f7515bb9a08e5c
+6f037bf6f33d396552fba1e81f44c82ec47320afd51bef610c6eb989ef05d80f
+2d07dcd2bb355505fb2446200aee78a1164b00924f5f5bc1fdc44d61e4a157f7
+Verified 6 source/test files and 8 unchanged production assets. Appended one test script tag to private copy of index.html.
+Isolated Mac Studio 68b324aeae57226e5e1c726154057e3339bd2dd829231e5d00bae810eca6aac8
+WKWebView ['start', 'loaded', 'edited', 'saved', 'invalid blocked', 'PASS'] exit None
+PASS all seven module forms, native save and reread, validation and source conflict, preserved draft and disk
+PASS on-disk values, inherited burst, both fixture comments, external content
+test:web {'tests': 545, 'pass': 545, 'fail': 0, 'skipped': 0}

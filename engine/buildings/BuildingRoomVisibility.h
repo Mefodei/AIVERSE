@@ -1,6 +1,6 @@
 #pragma once
 #include "engine/buildings/BuildingMaterialAssets.h"
-#include "engine/systems/BuildingInstances.h"
+#include "engine/toolkit/BuildingInstances.h"
 #include "engine/buildings/BuildingVisualGroups.h"
 #include <set>
 #include <map>

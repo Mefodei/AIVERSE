@@ -20,7 +20,11 @@ inline void installSceneHierarchy(Simulation& simulation,
     });
     // Register at the desired point in the tick. For example: after movement,
     // before view/export. Calls update() only on changed hierarchy branches.
-    simulation.addSystem(std::move(systemName),[hierarchy](Simulation& s){
+    // update reads the parent's derived transform and replaces (or adds)
+    // the child's via World::add. Parent links are read only during rebuild.
+    simulation.addSystem(SystemAccess::named(std::move(systemName))
+        .read<LocalTransform, WorldTransform>().write<WorldTransform>()
+        .changesStructure().stage("hierarchy"), [hierarchy](Simulation& s){
         hierarchy->update(s.world());
     });
 }

@@ -91,10 +91,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "No repository test added: the CI Windows MSVC build of aiverse_spatium_interest_tests is the regression check. Local MSVC check (in the handoff): the old header fails with C2039, the new one compiles with /W4 /WX.",
+      "status": "pass",
+      "note": "MSVC built aiverse_spatium_interest_tests. CTest spatium_interest passed on Windows and Linux x64 GCC.",
       "evidence": [
-        "docs/agent-handoffs/msvc-interest-iterator-initial.md"
+        "docs/agent-handoffs/msvc-interest-iterator-initial.md",
+        "docs/evidence/host-builds-619.json"
       ]
     },
     "handoff": {
@@ -123,5 +124,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/host-builds-619.json"
+  ]
 }

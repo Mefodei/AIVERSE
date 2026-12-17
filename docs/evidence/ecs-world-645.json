@@ -1,0 +1,11 @@
+{
+  "sha": "fa7f6a3b58670711a66a44b1bb59d28f425fe3f2",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_NO_FOCUS=1\npython3 -B - <<'PY'\nfrom pathlib import Path\nimport os,json,subprocess,xml.etree.ElementTree as ET\nw=Path(os.environ['READY_E'])\nnames='ecs_system_access_test ecs_world_access_test ecs_nereid_sphere_water_test ecs_nereid_native_pipeline_test terraweave_caverns_planet_authority physis_planet_snowpack physis_snow_contacts physis_parallel physis_tornado physis_firestorm physis_tornado_cues physis_project_config'.split()\nwith (w/'world645.log').open('wb') as l:\n ret=subprocess.run(['ctest','--test-dir',os.environ['C'],'--no-tests=error','--output-junit',w/'world645.xml','-V','-R','^('+'|'.join(names)+')$'],stdout=l,stderr=l)\nassert ret.returncode==0\ntests=ET.parse(w/'world645.xml').getroot().findall(\"testcase\")\npassed={t.get(\"name\") for t in tests if t.get(\"status\")==\"run\" and not any(t.find(tag) is not None for tag in (\"skipped\",\"failure\",\"error\"))}\nassert set(names)==passed and len(tests)==len(passed)\nprint('PASS',sorted(passed))\nPY\nfor unit in engine/world/TerraWeaveCavernsRuntimeFrame.h engine/game/GameCore.cpp engine/game/GameCoreAccess.cpp engine/game/Planets.cpp; do\n clang++ -std=c++20 -O0 -DNDEBUG -DAIVERSE_SIM_PHYSIS=1 -I. -Ilibraries/include -Ithird_party/box3d/include -fsyntax-only -x c++ \"$unit\" >\"$READY_E/world645-syntax.log\" 2>&1\n echo \"PASS standalone $unit\"\ndone\npython3 -B tools/ecs/check_ecs.py\npython3 -B tools/layers/check_layers.py\npython3 -B tools/compute/check_twin_catalog.py\npython3 -B tools/genre/check_registry.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-world-645.log.txt",
+  "sha256": "5c9fdbac1bf344cc151414637a637ac90157285d90ed17bd3d3fdb7daa88d9e7"
+}

@@ -73,10 +73,12 @@
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Fork CI: MinGW under Wine fails the new test before the fix and passes after; Linux gcc passes both. Windows MSVC, macOS, Android and web not run. See the handoff.",
+      "status": "pass",
+      "note": "Focused AppleClang Mac run with unchanged test sources. The full aiverse_tests suite also passed on Windows MSVC and Linux x64 GCC, which report suite totals only. The Mac test does not execute the Windows seek implementation.",
       "evidence": [
-        "docs/agent-handoffs/pack-large-files-windows-initial.md"
+        "docs/agent-handoffs/pack-large-files-windows-initial.md",
+        "docs/evidence/host-builds-619.json",
+        "docs/evidence/focused-mac-619.json"
       ]
     },
     "dependencies": {
@@ -97,10 +99,12 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "New test pack_file_source_over_2gib in tests/tests_content.cpp: fails in fork CI on MinGW before the fix, passes after; see the handoff. No test report file is recorded.",
+      "status": "pass",
+      "note": "pack_file_source_over_2gib passed both checks on Mac. File creation was not skipped. The initial handoff records MinGW under Wine failing before and passing after the change.",
       "evidence": [
-        "docs/agent-handoffs/pack-large-files-windows-initial.md"
+        "docs/agent-handoffs/pack-large-files-windows-initial.md",
+        "docs/evidence/host-builds-619.json",
+        "docs/evidence/focused-mac-619.json"
       ]
     },
     "handoff": {
@@ -129,5 +133,8 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/host-builds-619.json",
+    "docs/evidence/focused-mac-619.json"
+  ]
 }

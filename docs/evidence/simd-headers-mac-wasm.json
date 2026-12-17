@@ -1,0 +1,11 @@
+{
+  "sha": "0e3bd509429ad71b61630875303e09f97b0187d5",
+  "argv": [
+    "bash",
+    "-c",
+    "set -eo pipefail\nem++ --version |head -1\nsh tools/simd/run_parity.sh"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/simd-headers-mac-wasm.log.txt",
+  "sha256": "5e017a71e201c518a5dcadfb22f2a624910427b257f28b0b498c5ee4a556bf86"
+}

@@ -35,6 +35,13 @@ public:
     StudioCaptionFont& operator=(const StudioCaptionFont&)=delete;
     float baselineOffset() const { return baseline_; }
 
+    // Bound a single-line gizmo label once on submission, never inside a UTF-8 character.
+    static void limitLabel(std::string& text) {
+        constexpr int maxCharacters=64;
+        if(text.size()>maxCharacters)
+            text.resize(Rml::StringUtilities::ConvertCharacterOffsetToByteOffset(text,maxCharacters));
+    }
+
     Layout layout(const std::string& text) {
         Layout result;
         if(scale_==0)return result;

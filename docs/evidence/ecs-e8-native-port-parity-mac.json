@@ -1,0 +1,11 @@
+{
+  "sha": "f61d5b1cda6e9b35a4812f5482089ea4e8988373",
+  "argv": [
+    "bash",
+    "-ec",
+    "\"$E/lua_port_parity_test\" . --expect tests/lua_port/baseline.txt"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e8-native-port-parity-mac.log.txt",
+  "sha256": "90e04affd68a2eb8214a0b57b0c734a1d1041a33610b0bfc4875c238fc98488c"
+}

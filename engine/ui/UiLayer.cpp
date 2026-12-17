@@ -239,6 +239,7 @@ struct UiLayer::Impl {
     double inputClock = 0, frameClock = -1;
     bool touchCaught = false;                     // this touch only stopped a fling: it is not a tap
     bool debugger = false;
+    bool debuggerReady = false;
     bool rtl = false;   // right-to-left UI language (class "rtl" on documents)
     Rml::Element* textField = nullptr; // field the on-screen keyboard was opened for
     bool owner = false;    // this layer initialised RmlUi (and shuts it down)
@@ -260,7 +261,13 @@ bool UiLayer::init(gfx::Device& dev, const char* gameFont, FileReader reader) {
         // A further layer: fonts, files and the system interface are the first layer's.
         m.contextName = "layer" + std::to_string(++rt.nextId);
         m.context = Rml::CreateContext(m.contextName, {platform::framebufferWidth(), platform::framebufferHeight()}, &m.renderer);
-        if (!m.context) { m.renderer.shutdown(); impl_.reset(); return false; }
+        if (!m.context) {
+            // CreateContext may allocate a render manager before its context factory fails.
+            Rml::ReleaseRenderManagers();
+            m.renderer.shutdown();
+            impl_.reset();
+            return false;
+        }
         m.shared = true;
         ++rt.layers;
         rt.secondaries.push_back({&m.context, &m.shared});
@@ -292,7 +299,6 @@ bool UiLayer::init(gfx::Device& dev, const char* gameFont, FileReader reader) {
     m.context = Rml::CreateContext("main", {platform::framebufferWidth(), platform::framebufferHeight()});
     if (!m.context) { shutdown(); return false; }
     m.context->SetDensityIndependentPixelRatio(platform::dpiScale());
-    Rml::Debugger::Initialise(m.context);
     m.system.keyboard = &m.keyboard;
     setOnScreenKeyboard(OnScreenKeyboard::Auto);
     m.keyboard.init(*m.context); // its document is created last: drawn above the game's documents
@@ -311,6 +317,9 @@ void UiLayer::shutdown() {
         }
         std::erase_if(rt.secondaries, [&](const RmlLayerSlot& s) { return s.context == &impl_->context; });
         --rt.layers;
+        // The global runtime outlives this panel. Drop its unused render manager
+        // while the interface that owns its textures and geometry is still alive.
+        Rml::ReleaseRenderManagers();
         impl_->renderer.shutdown();
         impl_.reset();
         return;
@@ -324,7 +333,7 @@ void UiLayer::shutdown() {
     if (impl_->context) {
         impl_->system.keyboard = nullptr;
         impl_->keyboard.shutdown();
-        Rml::Debugger::Shutdown();
+        if (impl_->debuggerReady) Rml::Debugger::Shutdown();
         Rml::Shutdown(); // releases contexts, documents and all render resources
         impl_->context = nullptr;
     }
@@ -455,7 +464,14 @@ void UiLayer::syncTextInput() {
 }
 
 void UiLayer::toggleDebugger() {
-    if (!impl_) return;
+    // RmlUi has one process-wide debugger. Shared panels cannot operate it.
+    if (!impl_ || !impl_->owner || !impl_->context) return;
+    // Created on first use: its hidden documents are updated every frame, and the data model panel
+    // holds an element for every bound value.
+    if (!impl_->debuggerReady) {
+        if (!Rml::Debugger::Initialise(impl_->context)) return;
+        impl_->debuggerReady = true;
+    }
     impl_->debugger = !impl_->debugger;
     Rml::Debugger::SetVisible(impl_->debugger);
 }

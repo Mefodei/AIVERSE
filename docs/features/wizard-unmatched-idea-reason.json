@@ -68,10 +68,13 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Platform-neutral string logic; verified on Linux CI only.",
+      "status": "pass",
+      "note": "Current macOS AppleClang focused regression. The earlier full Windows MSVC and Linux GCC suite summaries are historical. Neither platform was rerun.",
       "evidence": [
-        "docs/agent-handoffs/wizard-unmatched-idea-reason-initial.md"
+        "docs/agent-handoffs/wizard-unmatched-idea-reason-initial.md",
+        "docs/evidence/host-builds-619.json",
+        "docs/evidence/focused-mac-619.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
       ]
     },
     "dependencies": {
@@ -92,17 +95,21 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "No docs/evidence test report recorded. Linux gcc CI at e4fba48221 passed aiverse_tests, which holds game_wizard_plan_picks_a_template_by_the_idea; see the handoff. Mac quick gate not run.",
+      "status": "pass",
+      "note": "game_wizard_plan_picks_a_template_by_the_idea passed 17 checks.",
       "evidence": [
-        "docs/agent-handoffs/wizard-unmatched-idea-reason-initial.md"
+        "docs/agent-handoffs/wizard-unmatched-idea-reason-initial.md",
+        "docs/evidence/host-builds-619.json",
+        "docs/evidence/focused-mac-619.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Changed paths, checks run and limits are recorded.",
       "evidence": [
-        "docs/agent-handoffs/wizard-unmatched-idea-reason-initial.md"
+        "docs/agent-handoffs/wizard-unmatched-idea-reason-initial.md",
+        "docs/agent-handoffs/release50-noise-619-mac-1217.md"
       ]
     },
     "documentation": {
@@ -124,5 +131,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/release50-noise-619-mac-1217.json"
+  ]
 }

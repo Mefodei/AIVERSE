@@ -203,12 +203,12 @@ static void incremental(){
 
 static void meshRoutes(){
     // two platforms (x 0..7 and 12..19) at different heights, a gap between them; links bridge the gap
-    struct Two : Source {
-        void spans(int32_t x,int32_t z,std::vector<Span>& out)const override{
+    struct Two {
+        void spans(int32_t x,int32_t z,std::vector<Span>& out)const{
             if(x<8)out.push_back({Real{},uint16_t(z>=6&&z<8&&x<5?1:0)});
             else if(x>=12)out.push_back({Real::fromInt(3),0});
         }
-        bool link(int32_t x0,int32_t,uint32_t,int32_t x1,int32_t,uint32_t)const override{return (x0<8)==(x1<8)&&(x0>=12)==(x1>=12);}
+        bool link(int32_t x0,int32_t,uint32_t,int32_t x1,int32_t,uint32_t)const{return (x0<8)==(x1<8)&&(x0>=12)==(x1>=12);}
     } src;
     Config cfg;cfg.width=20;cfg.depth=14;cfg.tile=8;
     Mesh m;std::string err;CHECK(m.build(src,cfg,&err));

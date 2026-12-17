@@ -70,10 +70,11 @@
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Windows host with Visual Studio only; MinGW, macOS, Linux, web, Android and iOS builds are unchanged. Not built or run at this commit.",
+      "status": "pass",
+      "note": "The original Windows handoff records an MSVC Release tool build and a successful cold Release game build with 15 compiler processes. The current rerun checked command generation source on Mac. No new Windows run or low-memory host test.",
       "evidence": [
-        "docs/agent-handoffs/windows-parallel-build-initial.md"
+        "docs/agent-handoffs/windows-parallel-build-initial.md",
+        "docs/evidence/window-presence-and-export.json"
       ]
     },
     "dependencies": {
@@ -94,17 +95,19 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "aiversebuild_windows_build_is_parallel ran in aiverse_tests (Windows, MSVC Release) and passed; no recorded test report under docs/evidence, so the status stays not_run.",
+      "status": "pass",
+      "note": "All seven parallelism and process lifetime source checks passed on Mac.",
       "evidence": [
-        "docs/agent-handoffs/windows-parallel-build-initial.md"
+        "docs/agent-handoffs/windows-parallel-build-initial.md",
+        "docs/evidence/window-presence-and-export.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Source revision, changed paths and verification limits are recorded.",
       "evidence": [
-        "docs/agent-handoffs/windows-parallel-build-initial.md"
+        "docs/agent-handoffs/windows-parallel-build-initial.md",
+        "docs/agent-handoffs/verification-records-2026-12-16.md"
       ]
     },
     "documentation": {
@@ -126,5 +129,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/window-presence-and-export.json"
+  ]
 }

@@ -23,12 +23,12 @@ validated commands.
 | UI panels in the world | `XrWorldPanel`, `XrWorldUiDriver` (events for the panel's `UiLayer`) | `engine/xr/XrWorldUi.h` |
 | Drawing a panel, laser, cursor | `XrPanelView` (UiLayer into a target, quad in Renderer3D), `xrLaser()` | `engine/xr/XrPanelView.h` |
 | Controller vibration | `XrHapticsBridge` (XR controllers as gamepads in `haptics::system()`, `pulse(hand, ...)`) | `engine/xr/XrHaptics.h` |
-| Phone AR | `ArSession`, `ArSceneSync`, `ArAttached`, `ArRecordedBackend`, `ArRecorder` | `engine/xr/ArSession.h` |
+| Phone AR | `ArSession`, `ArSceneSync`, `ArAttached`, `recordedAr`, `ArRecorder` | `engine/xr/ArSession.h` |
 | Phone AR on the device (ARCore / ARKit, opt-in builds) | `makeNativeArBackend(&why)`, `nativeArSetDisplay()` | `engine/xr/ArNativeBackend.h`, `engine/xr/ArNativeMapping.h` |
 | Checking AR on a phone | `ArProbe` (log of tracking/planes/anchors); `aiversebuild --ar-probe` | `engine/xr/ArProbe.h` |
 | Camera picture behind the scene (phone AR) | `ArSession::cameraImage()`, `ArCameraBackground` (`upload`, `draw` after `beginScene`) | `engine/xr/ArCameraBackground.h` |
 | Real objects hide virtual ones (depth occlusion, LiDAR iPhone / ARCore Depth API) | `ArSessionConfig::depth`, `ArSession::depthImage()`, `ArCameraBackground::uploadDepth` + `setOcclusion(true, zNear, zFar, clipDepthZeroToOne)`; scene camera from `arCameraView(session, cam)` (pose + `ArSession::fov()`) | `engine/xr/ArCameraBackground.h`, `engine/xr/ArNativeMapping.h` |
-| Browser XR | `webxr.js` packer, `decodeWebXrFrame()`, `WebXrArBackend` | `engine/platform/web/webxr.js`, `engine/xr/WebXrProtocol.h` |
+| Browser XR | `webxr.js` packer, `decodeWebXrFrame()`, `ArBackend` | `engine/platform/web/webxr.js`, `engine/xr/WebXrProtocol.h` |
 | Saves | `registerXrRigPersistence(sim)` (rig, grabbable, held, teleporter, panel) | `engine/xr/XrRigPersistence.h` |
 
 ## VR game recipe
@@ -49,10 +49,13 @@ validated commands.
 
 ## Phone AR recipe
 
-1. `ArSession session(backend)`: `ArRecordedBackend(json)` on desktop/CI, `WebXrArBackend` on the web, native
-   ARCore/ARKit backends when they land (stage X8). `session.start(config)`.
-2. Each frame: `auto ch = session.update(time)`; `ArSceneSync::apply(world, session, ch)` mirrors planes and anchors
-   as entities; game objects placed in AR get `ArAttached{anchor, offset, yaw}`.
+1. Create an ArSession with recordedAr(json) on desktop, std::make_unique<ArBackend>() for WebXR
+   or makeNativeArBackend(&why) on a supported platform. Call session.start(config).
+   For WebXR pass session.backend() to attachAr and detach before destroying the session.
+2. Each frame use session.update(time) and apply its changes with ArSceneSync::apply.
+   arSceneSyncAccess() declares read-only ArAttached, writes to Transform, ArPlane and ArAnchor
+   and structural changes in the presentation World. Use takeAnchorRequests and pushAnchorPose
+   on the WebXR host to refine anchors.
 3. Placing: `session.hitTest(rayOrigin, rayDir)` → `session.createAnchor(hit)`. Screen taps come from InputFlow
    touch (native) or `WebXrDecoded::screen` (web).
 4. Record a session on a device with `ArRecorder` and commit it next to the game's tests to reproduce bugs.

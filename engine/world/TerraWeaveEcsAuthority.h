@@ -237,7 +237,10 @@ inline void addTerraWeaveAuthoritativeBankSystem(
         SlopeFailureSettings slopeSettings={}){
     validateEcsAuthorityConfig(cfg);
     if(enableSlopeFailures)validateSlopeFailureSettings(slopeSettings);
-    sim.addSystem(std::move(name),
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<BankEarthVertexComponent, lib::nereid::WaterBankErosionOutputComponent>()
+        .write<lib::nereid::WaterBankSoilComponent>()
+        .writeResource<TerraWeaveAuthorityResource>().hasOrderedEffects(),
         [cfg=std::move(cfg),enableSlopeFailures,slopeSettings,
          onCommit=std::forward<OnCommit>(callback)]
         (Simulation& current)mutable{
@@ -300,8 +303,10 @@ inline void addTerraWeaveAuthoritativeBankSystem(
             // its soil and sediment. Apply only EXTRA slope displacement
             // at bank vertices; preserve suspended sediment and carry.
             for(const auto& [entity,height]:
-                change.bankGroundCorrections)
+                change.bankGroundCorrections) {
+                ecs.notifyComponentChange<Bank>(entity);
                 writableBanks->tryGet(entity.index)->soil.groundCm=height;
+            }
             // Host callback must not mutate the ECS or access gfx/Box3D
             // directly, and must avoid throwing after the ECS commit.
             onCommit(change);

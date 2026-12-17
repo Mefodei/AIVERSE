@@ -1,0 +1,2 @@
+Native registry exposes rules_set, rules_merge and map_validate. Mac server built at 42516ebad42e9e6f5951d125b13c11a7bbfe4d2b
+Both edits reported the missing type without spurious unknown keys. Validation reported the missing type without unread-key warnings.

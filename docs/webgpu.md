@@ -503,6 +503,11 @@ W7 Studio, MCP, skill, devlog (done).
 Build `aiverse_compute_gpu_web` with `AIVERSE_WEBGPU=ON` and place the current
 `shaders.wgslpack` next to `compute-gpu-web.html`. Run the recording tool
 in strict mode to test the 21 current families, including GI and ORCA.
+In Release and MinSizeRel with SIMD and size optimization, the test page
+limits LLVM link-time optimization to O1 for Emscripten's JS exceptions.
+This keeps vector arguments out of JS exception calls during Asyncify
+rewind. The neural fixtures use a 2 MiB regular stack, separate from the
+1 MiB Asyncify buffer. Game targets retain their normal link options.
 The Mac check below uses installed Chrome through Playwright.
 
 ```sh

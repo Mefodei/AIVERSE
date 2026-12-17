@@ -1,0 +1,81 @@
+Unchanged CTest files in independent test directory 10
+Python 3.12.0
+Running release50-final-match-issues
+view_match_script_lifetime 16 checks, 0 failed
+view_screen_host_state 7 checks, 0 failed
+view_selection_request_is_local_and_bounded 4 checks, 0 failed
+local_order_feedback_is_delivered_once_without_a_tick 7 checks, 0 failed
+lighting_day_night_cycle 11 checks, 0 failed
+lighting_type_and_map_data 9 checks, 0 failed
+net_pong_rtt_fallback 30 checks, 0 failed
+net_render_alpha_follows_session_clock 125 checks, 0 failed
+net_render_alpha_survives_late_input_and_rate_change 4 checks, 0 failed
+net_clock_rate_messages_are_optional 7 checks, 0 failed
+net_match_clock_follows_the_game_speed 10 checks, 0 failed
+net_network_drop_resumes_with_a_delta 8 checks, 0 failed
+PASS site check
+Running release50-ecs-view-editor
+world_tree_describes_every_component_pool 6 checks, 0 failed
+world_tree_map_scene_rows 13 checks, 0 failed
+animation_notifies_lua_drain 6 checks, 0 failed
+view_entity_fx_script_api 15 checks, 0 failed
+view_match_script_lifetime 16 checks, 0 failed
+view_visual_position_follows_presented_unit 17 checks, 0 failed
+view_script_log_callback 4 checks, 0 failed
+progression_bot_choices_determinism_save_rollback_and_lua 17 checks, 0 failed
+Running rc50-editor-trace-mac
+Standalone MCP registry passed
+view_entity_fx_script_api 15 checks, 0 failed
+animation_notifies_lua_drain 6 checks, 0 failed
+world_tree_describes_every_component_pool 6 checks, 0 failed
+world_tree_map_scene_rows 13 checks, 0 failed
+view_match_script_lifetime 16 checks, 0 failed
+view_visual_position_follows_presented_unit 17 checks, 0 failed
+Test #729: difficulty_curve_mcp .............   Passed   24.90 sec
+Test #536: compute_twin_catalog .............   Passed    0.91 sec
+Test #537: numeric_mode_debt ................   Passed    3.80 sec
+Test #940: markup_causes ....................   Passed    0.53 sec
+Test #941: markup_causes_game ...............   Passed    0.52 sec
+PASS ['ecs_nereid_native_pipeline_test', 'ecs_nereid_sphere_water_test', 'ecs_system_access_test', 'ecs_world_access_test', 'physis_firestorm', 'physis_parallel', 'physis_planet_snowpack', 'physis_project_config', 'physis_snow_contacts', 'physis_tornado', 'physis_tornado_cues', 'terraweave_caverns_planet_authority']
+PASS standalone engine/world/TerraWeaveCavernsRuntimeFrame.h
+PASS standalone engine/game/GameCore.cpp
+PASS standalone engine/game/GameCoreAccess.cpp
+PASS standalone engine/game/Planets.cpp
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+compute_twin_catalog: OK, 248 algorithms (62 bit-exact, 59 tolerance/conservative, 127 exempt), 40 support headers
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+PASS Simulation parent transforms, presentation matrix and snapshot restoration
+PASS ecs_scene_hierarchy_simulation_test
+PASS declared system access: declarations, waves, audit, checksum parity, rollback, discovery
+PASS ecs_system_access_test
+PASS ecs_player_entities
+PASS ecs_player_entities_test
+PASS native ECS v9/v10, migration with original hash, COW, simulated peer parity, failed-load rollback
+PASS ecs_native_persistence_test
+PASS prompt decisions, seat isolation, access audit, deep/COW rewind and save restore
+PASS prompt_ecs_test
+PASS RollbackSession deep-vs-incremental COW parity including late confirmations
+PASS ecs_cow_rollback_session_test
+PASS ['aiverse_deferred_loading_tests', 'livepatch_effect', 'scene_history', 'spectrafx_contract', 'spectrafx_cpu_gpu_parity', 'spectrafx_entity_effects', 'spectrafx_functional_volume', 'spectrafx_retirement', 'vfx_cue_scheduler', 'vfx_ecs_presentation', 'vfx_gpu_backend']
+604: [spectrafx-retirement] frames=1024 retired=2049 peak_slots=48 peak_rhi_handles=30 created_rhi_handles=8202 wall_ms=25.85
+604: [spectrafx-retirement] serial=1036 live=0 errors=0
+No FX or client ECS allowances
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+compute_twin_catalog: OK, 248 algorithms (62 bit-exact, 59 tolerance/conservative, 127 exempt), 40 support headers
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+PASS ['animation_ragdoll_asset', 'cloth_lod', 'cloth_runtime', 'cloth_sleep', 'physics_runtime', 'physics_scene']
+PASS ['building_authored_world', 'building_lift_authored_ecs', 'building_lift_collision_fixture']
+PASS occupied pre-cabin RTSV rejected without changing the live trip
+PASS incomplete AVS5 schema rejected with transactional rollback
+PASS authored world occupied save, restore, deterministic resume, unload
+PASS x64 focused seed rejected by arm64 Release
+PASS old tick 180 seed and all 120 continuation hashes 485fac914589843e6499aacf0a92d596c1d7ae8f9dd2e24dc936027938d0b0bb
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+313 entries, 0 errors
+Feature gate: 1 manifest(s), 0 error(s)

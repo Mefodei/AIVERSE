@@ -517,6 +517,10 @@
    "area": "apps/client",
    "summary": ""
   },
+  "AIVERSE_LIQUA_MESH": {
+   "area": "engine/view",
+   "summary": "Override mesh rendering for LIQUA volumes with 1 or 0. Other values keep the normal selection."
+  },
   "AIVERSE_LIVEPATCH_MODULES": {
    "area": "apps/client",
    "summary": ""
@@ -684,6 +688,14 @@
   "AIVERSE_MARKUP_E2E_ROLLBACK": {
    "area": "apps/client",
    "summary": "optional: check the exact rollback instead"
+  },
+  "AIVERSE_MARKUP_HOST_FIXTURE": {
+   "area": "apps/client",
+   "summary": "Set to enable the MARKUP host integration fixture. Presence of the variable selects this mode."
+  },
+  "AIVERSE_MARKUP_TRACE_FIXTURE": {
+   "area": "apps/client",
+   "summary": "Set to run the MARKUP end-to-end trace fixture. Presence of the variable selects this mode."
   },
   "AIVERSE_MATERIALS": {
    "area": "engine/render",
@@ -1184,6 +1196,10 @@
   "AIVERSE_SHADOW_TAPS": {
    "area": "engine/render",
    "summary": ""
+  },
+  "AIVERSE_SIMD": {
+   "area": "engine/core",
+   "summary": "Cap automatic SIMD selection for the process. Use scalar for the reference path, or sse2, avx2, neon or wasm128 for a supported backend."
   },
   "AIVERSE_SIM_SPEED": {
    "area": "apps/client",

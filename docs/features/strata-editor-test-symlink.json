@@ -64,15 +64,17 @@
       "evidence": []
     },
     "performance": {
-      "status": "not_run",
-      "note": "Not measured: build configuration only.",
+      "status": "not_applicable",
+      "note": "Only the test fixture handles missing host symlink permission. No editor or engine work changed.",
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Windows MSVC (no symlink rights) and Linux gcc; see the handoff.",
+      "status": "pass",
+      "note": "Mac AppleClang, Linux GCC and Clang and Windows MSVC. No new no-privilege environment was created.",
       "evidence": [
-        "docs/agent-handoffs/strata-editor-test-symlink-initial.md"
+        "docs/agent-handoffs/strata-editor-test-symlink-initial.md",
+        "docs/evidence/host-tools-gl-619.json",
+        "docs/evidence/mac-tools-lua-gl-619.json"
       ]
     },
     "dependencies": {
@@ -93,10 +95,12 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "The test itself; results in the handoff.",
+      "status": "pass",
+      "note": "strata_editor passed on the four hosts. The initial Windows handoff records the original failure without symlink privileges.",
       "evidence": [
-        "docs/agent-handoffs/strata-editor-test-symlink-initial.md"
+        "docs/agent-handoffs/strata-editor-test-symlink-initial.md",
+        "docs/evidence/host-tools-gl-619.json",
+        "docs/evidence/mac-tools-lua-gl-619.json"
       ]
     },
     "handoff": {
@@ -125,5 +129,8 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/host-tools-gl-619.json",
+    "docs/evidence/mac-tools-lua-gl-619.json"
+  ]
 }

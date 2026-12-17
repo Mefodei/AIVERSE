@@ -45,7 +45,28 @@
     "tests/simd/simd_bench.cpp",
     "tests/simd/spatial_query_simd_tests.cpp",
     "tools/simd/run_parity.sh",
-    "tools/skills/catalog.py"
+    "tools/skills/catalog.py",
+    "docs/devlog/live/site.json",
+    "docs/runtime-flags.md",
+    "tools/flags/runtime_flags.json",
+    "docs/evidence/simd-direct-include-mac.json",
+    "docs/evidence/simd-direct-include-mac.log.txt",
+    "docs/evidence/simd-headers-mac-wasm.json",
+    "docs/evidence/simd-headers-mac-wasm.log.txt",
+    "docs/evidence/simd-flag-stage2.json",
+    "docs/evidence/simd-flag-stage2.log.txt",
+    "docs/evidence/simd-flag-50.json",
+    "docs/evidence/simd-flag-50.log.txt",
+    "docs/evidence/simd-flag-50b.json",
+    "docs/evidence/simd-flag-50b.log.txt",
+    "docs/evidence/simd-scalar-header-50.json",
+    "docs/evidence/simd-scalar-header-50.log.txt",
+    "docs/evidence/simd-mingw-50.json",
+    "docs/evidence/simd-mingw-50.log.txt",
+    "docs/evidence/simd-sphere-50.json",
+    "docs/evidence/simd-sphere-50.log.txt",
+    "docs/evidence/simd-sphere-arm64-50.json",
+    "docs/evidence/simd-sphere-arm64-50.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -117,19 +138,30 @@
     },
     "performance": {
       "status": "pass",
-      "note": "aiverse_simd_bench scalar vs each backend, results checked equal before timing: SPATIUM frustum scan 5.9x AVX2 / 5.7x WASM, grid propagate 9-37x, dilate ~21x (docs/simd.md table). Stage 2: 16 headless matches 62.1 s -> 49.5 s simulation time (1.26x) with equal checksums. Stage 3: planets seed 7 1.41x, seed 11 1.06x (sphere vision dominates).",
+      "note": "aiverse_simd_bench scalar vs each backend, results checked equal before timing: SPATIUM frustum scan 5.9x AVX2 / 5.7x WASM, grid propagate 9-37x, dilate ~21x (docs/simd.md table). Stage 2: 16 headless matches 62.1 s -> 49.5 s simulation time (1.26x) with equal checksums. Stage 3: planets seed 7 1.41x, seed 11 1.06x (sphere vision dominates). Direct translated AVX2 timings for the 8c8501ec51 spatial update are in simd-avx2-masks-645. They measure a different workload from the simulation benchmarks.",
       "evidence": [
         "docs/simd.md",
         "tests/simd/simd_bench.cpp",
-        "docs/evidence/simd-hot-loops-parity.json"
+        "docs/evidence/simd-hot-loops-parity.json",
+        "docs/evidence/simd-avx2-masks-645.json"
       ]
     },
     "platforms": {
       "status": "pass",
-      "note": "Parity PASS: x86-64 GCC and Clang (scalar/SSE2/AVX2), AArch64 GCC and Clang under qemu (NEON), WASM with and without -msimd128 under node; web client built with -msimd128 started in Chromium (cold 4.37 s, repeat 4.01 s, 0 errors). Native Mac/Android runs NOT RUN (requested after landing).",
+      "note": "Parity PASS: x86-64 GCC and Clang (scalar/SSE2/AVX2), AArch64 GCC and Clang under qemu (NEON), WASM with and without -msimd128 under node; web client built with -msimd128 started in Chromium (cold 4.37 s, repeat 4.01 s, 0 errors). Native Mac/Android runs NOT RUN (requested after landing). On d3d7941893 the isolated header and runtime flag checks passed. Native Mac arm64 NEON and WASM SIMD128 and scalar parity passed for spatial queries, grid kernels and navigation step masks. Hosted CI and combined Mac quick are separate pending checks. On 2a9c281d65 the registry validated 387 flags, including the 5.0 LIQUA and MARKUP entries. All four standalone headers compiled and NEON, WASM SIMD128 and WASM scalar passed spatial, grid, navigation mask and neighbor parity. The full focused matrix passed again at 6e8c33b2b7 after the 5.0 documentation change. On 0a54db9c42 the five strict scalar and SIMD navigation checks, all four ScriptEngine configurations and full Mac and WASM parity passed with AppleClang and Emscripten 6.0.13. MinGW GCC 16.2.0 compiled Session.cpp and the Windows-header-first navigation regression on c14e9c89e9. The five strict scalar and SIMD navigation checks, all four ScriptEngine configurations and full Mac and WASM parity passed with AppleClang and Emscripten 6.0.13. The extended navigation suite passed 1800 NEON, 1800 WASM SIMD128 and 1200 WASM scalar runs. MinGW GCC 16.2.0 compiled Session.cpp and the Windows-header-first navigation regression on 94e76c6c49. The five strict scalar and SIMD navigation checks, all four ScriptEngine configurations and full Mac and WASM parity passed with AppleClang and Emscripten 6.0.13. On 8c8501ec51 MinGW compiled Session.cpp and the Windows-header-first regression. Native and WASM parity passed. AppleClang x86_64 under Rosetta used SSE2 for Auto. The separate direct AVX2 kernel test passed. No local MSVC run.",
       "evidence": [
         "docs/evidence/simd-hot-loops-parity.json",
-        "docs/agent-handoffs/simd-hot-loops.md"
+        "docs/agent-handoffs/simd-hot-loops.md",
+        "docs/evidence/simd-direct-include-mac.json",
+        "docs/evidence/simd-headers-mac-wasm.json",
+        "docs/evidence/simd-flag-stage2.json",
+        "docs/evidence/simd-flag-50.json",
+        "docs/evidence/simd-flag-50b.json",
+        "docs/evidence/simd-scalar-header-50.json",
+        "docs/evidence/simd-mingw-50.json",
+        "docs/evidence/simd-sphere-arm64-50.json",
+        "docs/evidence/simd-sphere-645.json",
+        "docs/evidence/simd-avx2-masks-645.json"
       ]
     },
     "dependencies": {
@@ -156,17 +188,28 @@
     },
     "tests": {
       "status": "pass",
-      "note": "CTest SIMD/SPATIUM/NAV (78) and library tests; tools/simd/run_parity.sh over all reachable backends.",
+      "note": "CTest SIMD/SPATIUM/NAV (78) and library tests; tools/simd/run_parity.sh over all reachable backends. On d3d7941893 the isolated header and runtime flag checks passed. Native Mac arm64 NEON and WASM SIMD128 and scalar parity passed for spatial queries, grid kernels and navigation step masks. Hosted CI and combined Mac quick are separate pending checks. On 2a9c281d65 the registry validated 387 flags, including the 5.0 LIQUA and MARKUP entries. All four standalone headers compiled and NEON, WASM SIMD128 and WASM scalar passed spatial, grid, navigation mask and neighbor parity. The full focused matrix passed again at 6e8c33b2b7 after the 5.0 documentation change. Scalar-only header compilation failed at d7470df03b with Emscripten 6.0.13. Repeat the strict scalar and SIMD checks and parity after the fix. On 0a54db9c42 the five strict scalar and SIMD navigation checks, all four ScriptEngine configurations and full Mac and WASM parity passed with AppleClang and Emscripten 6.0.13. MinGW failed when windows.h preceded the navigation header on f1ae3be08d. Repeat with Windows headers first and compile the authority session. MinGW GCC 16.2.0 compiled Session.cpp and the Windows-header-first navigation regression on c14e9c89e9. The five strict scalar and SIMD navigation checks, all four ScriptEngine configurations and full Mac and WASM parity passed with AppleClang and Emscripten 6.0.13. Stage 3 adds a second Windows macro collision in the sphere kernel. Repeat strict syntax checks and the expanded parity tests. The extended navigation suite passed 1800 NEON, 1800 WASM SIMD128 and 1200 WASM scalar runs. MinGW GCC 16.2.0 compiled Session.cpp and the Windows-header-first navigation regression on 94e76c6c49. The five strict scalar and SIMD navigation checks, all four ScriptEngine configurations and full Mac and WASM parity passed with AppleClang and Emscripten 6.0.13. Repeated on 8c8501ec51 with Emscripten 6.0.13. Spatial parity passed 40104 NEON, 40104 WASM SIMD128 and 26736 WASM scalar checks. A separate mask test covered all 65536 rejection and invalidity pairs in each of seven query shapes.",
       "evidence": [
         "docs/evidence/simd-hot-loops-ctest.json",
-        "docs/evidence/simd-hot-loops-parity.json"
+        "docs/evidence/simd-hot-loops-parity.json",
+        "docs/evidence/simd-direct-include-mac.json",
+        "docs/evidence/simd-headers-mac-wasm.json",
+        "docs/evidence/simd-flag-stage2.json",
+        "docs/evidence/simd-flag-50.json",
+        "docs/evidence/simd-flag-50b.json",
+        "docs/evidence/simd-scalar-header-50.json",
+        "docs/evidence/simd-mingw-50.json",
+        "docs/evidence/simd-sphere-arm64-50.json",
+        "docs/evidence/simd-sphere-645.json",
+        "docs/evidence/simd-avx2-masks-645.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Stage handoff with SHAs, evidence, limits and next stage.",
       "evidence": [
-        "docs/agent-handoffs/simd-hot-loops.md"
+        "docs/agent-handoffs/simd-hot-loops.md",
+        "docs/agent-handoffs/spatium-simd-645.md"
       ]
     },
     "documentation": {
@@ -192,7 +235,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/simd-hot-loops-stage3.json",
-    "docs/evidence/simd-hot-loops-stage3-ctest.json"
+    "docs/evidence/toolkit-simd-1217.json"
   ]
 }

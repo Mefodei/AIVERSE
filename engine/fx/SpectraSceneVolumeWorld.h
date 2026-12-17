@@ -6,6 +6,7 @@
 #include "SpectraGraphRuntime.h"
 #include "SpectraSceneVolumetricParticles.h"
 #include <map>
+#include <array>
 #include <set>
 #include <memory>
 #include <string>
@@ -18,18 +19,28 @@ public:
     static constexpr size_t secondaryCapacity=4;
     GpuVolumeRenderer* acquire(uint64_t key){
         if(!key)return &primary_;
-        auto it=secondary_.find(key);if(it!=secondary_.end())return it->second.get();
-        if(secondary_.size()>=secondaryCapacity)return nullptr;
-        return secondary_.emplace(key,std::make_unique<GpuVolumeRenderer>()).first->second.get();
+        for(auto& slot:secondary_)if(slot.renderer&&slot.view==key)return slot.renderer.get();
+        for(auto& slot:secondary_)if(!slot.renderer){
+            slot.renderer=std::make_unique<GpuVolumeRenderer>();
+            slot.view=key;
+            return slot.renderer.get();
+        }
+        return nullptr;
     }
     void retain(const std::set<uint64_t>& live){
-        for(auto it=secondary_.begin();it!=secondary_.end();)if(!live.count(it->first))it=secondary_.erase(it);else ++it;
+        for(auto& slot:secondary_)if(slot.renderer&&!live.contains(slot.view))slot={};
     }
-    void shutdown(){primary_.shutdown();secondary_.clear();}
-    size_t allocatedBytes()const{size_t n=primary_.allocatedBytes();for(const auto& item:secondary_)n+=item.second->allocatedBytes();return n;}
+    void shutdown(){primary_.shutdown();for(auto& slot:secondary_)slot={};}
+    size_t allocatedBytes()const{
+        size_t n=primary_.allocatedBytes();
+        for(const auto& slot:secondary_)if(slot.renderer)n+=slot.renderer->allocatedBytes();
+        return n;
+    }
 private:
+    // Device leases are bounded by the number of views, independent of scene entities.
+    struct ViewSlot { uint64_t view=0; std::unique_ptr<GpuVolumeRenderer> renderer; };
     GpuVolumeRenderer primary_;
-    std::map<uint64_t,std::unique_ptr<GpuVolumeRenderer>> secondary_;
+    std::array<ViewSlot,secondaryCapacity> secondary_{};
 };
 class VolumeInstance final {
 public:

@@ -1,0 +1,70 @@
+Release Skirmish, WebGPU and SIMD enabled. Project pack copied alongside index.html using CMake copy_if_different.
+   "ok": 74,
+   "total": 74
+  }
+ },
+ "tint_ok": 74,
+ "tint_total": 74,
+ "tint_pct": 100.0,
+ "failure_classes": {}
+}
+Kept base mappings 196 combined mappings 270
+Preserved all base shader mappings and added recorded pairs. SHA-256 d6562c7a7c54434a211d9495b871b94f509801a8bde2d34c7455852219224e43
+index.wasm 16089746 d6f83a70bdbfe8107bacbed1ec64cf4534309ddc14952f4e91156215ca9394a7
+index.data 4587965 9f5859c8ce59876ee156d9f37342f9e49206cc9a315ecdc13da357088f4a51a6
+shaders.wgslpack 3023029 d6562c7a7c54434a211d9495b871b94f509801a8bde2d34c7455852219224e43
+Static staging retained identical pack, no embedded full pack in index.data
+Recorded during discovery: game-scan misses this run: 44, new pairs written: 44
+Recorded during discovery: ladder-desktop misses this run: 63, new pairs written: 19
+Recorded during discovery: ladder-mobile misses this run: 50, new pairs written: 11
+Recorded during discovery: menu-desktop misses this run: 0, new pairs written: 0
+Recorded during discovery: menu-mobile misses this run: 0, new pairs written: 0
+Recorded during discovery: rescan-desktop misses this run: 0, new pairs written: 0
+Recorded during discovery: rescan-mobile misses this run: 0, new pairs written: 0
+[gfx] WebGPU: WGSL pack 104 programs, 166 compute, 245 modules
+misses this run: 0, new pairs written: 0
+    [gfx] WebGPU: WGSL pack 104 programs, 166 compute, 245 modules
+TWINS device: WebGPU apple metal-3
+TWIN noise PASS 744 ms
+TWIN grid-fields PASS 1102 ms
+TWIN bc PASS 670 ms
+TWIN gen PASS 262 ms
+TWIN bake-sdf PASS 1790 ms
+TWIN vision PASS 81 ms
+TWIN caves PASS 6838 ms
+TWIN modeling-sdf PASS 4794 ms
+TWIN modeling-bake PASS 680 ms
+TWIN terrain-brush PASS 332 ms
+TWIN modeling-image PASS 100 ms
+TWIN fx-evolution PASS 474 ms
+TWIN video-color PASS 1109 ms
+TWIN speech PASS 332 ms
+TWIN audio-notes PASS 2378 ms
+TWIN neural PASS 362 ms
+TWIN destruction PASS 959 ms
+TWIN voice-denoise PASS 128 ms
+TWIN liqua PASS 4368 ms
+TWIN gi PASS 51 ms
+TWIN orca PASS 45 ms
+TWINS 21/21 passed, 0 skipped
+Chrome Metal player profile desktop, mobile is viewport and touch emulation
+[gfx] WebGPU: WGSL pack 104 programs, 166 compute, 245 modules
+misses this run: 0, new pairs written: 0
+settled: webgpu
+    [gfx] WebGPU: WGSL pack 104 programs, 166 compute, 245 modules
+    [gfx] WebGPU apple metal-3 (surface bgra8unorm, bc=1 etc2=1 astc=1 timestamps=1, present direct)
+[quality] down: shadows 3 lights 2 materials 2 resolution 1.000 (window 56.7 ms, best 55.6 ms, previous step +0%) screen=playing
+[quality] down: shadows 2 lights 2 materials 2 resolution 1.000 (window 56.7 ms, best 53.6 ms, previous step -0%) screen=playing
+[quality] down: shadows 2 lights 2 materials 1 resolution 1.000 (window 56.7 ms, best 53.6 ms, previous step -0%) screen=playing
+[quality] down: shadows 1 lights 2 materials 1 resolution 1.000 (window 56.7 ms, best 53.6 ms, previous step -0%) screen=playing
+[quality] down: shadows 1 lights 2 materials 0 resolution 1.000 (window 56.7 ms, best 53.6 ms, previous step +0%) screen=playing
+[quality] down: shadows 1 lights 1 materials 0 resolution 1.000 (window 56.7 ms, best 43.6 ms, previous step +0%) screen=playing
+Chrome Metal player profile mobile, mobile is viewport and touch emulation
+[gfx] WebGPU: WGSL pack 104 programs, 166 compute, 245 modules
+misses this run: 0, new pairs written: 0
+settled: webgpu
+    [gfx] WebGPU: WGSL pack 104 programs, 166 compute, 245 modules
+    [gfx] WebGPU apple metal-3 (surface bgra8unorm, bc=1 etc2=1 astc=1 timestamps=1, present direct)
+[quality] down: shadows 1 lights 2 materials 1 resolution 1.000 (window 56.7 ms, best 55.7 ms, previous step +0%) screen=playing
+[quality] down: shadows 1 lights 2 materials 0 resolution 1.000 (window 56.7 ms, best 55.7 ms, previous step +0%) screen=playing
+[quality] down: shadows 1 lights 1 materials 0 resolution 1.000 (window 56.7 ms, best 51.8 ms, previous step +0%) screen=playing

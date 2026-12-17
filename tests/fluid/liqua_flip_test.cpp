@@ -93,11 +93,11 @@ template<class S> static void affineReference() {
                 std::is_same_v<S,Fixed> ? "Fixed" : "FloatReal",face.toDouble());
 }
 
-struct Host final : GameModule {
+struct Host final {
     FlipWork<Real> work;
     Entity id;
-    std::string name() const override { return "flip"; }
-    void setup(Simulation& s, const Json&, const Json&) override {
+    std::string name() const { return "flip"; }
+    void setup(Simulation& s, const Json&, const Json&) {
         install(s);
         LiquaVolume v;
         v.solver = dam<Real>();
@@ -105,10 +105,10 @@ struct Host final : GameModule {
         id = s.world().create();
         s.world().add<LiquaVolume>(id,std::move(v));
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& a) override { return a.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& a) { return a.ok(); }
 };
 // Hold the filled volume and kernel length constant. Fewer samples alone
 // do not show that the coarser transfer has the same physical accuracy.
@@ -163,7 +163,7 @@ int main() {
     a.setup(Json::object(),Json::object());
     b.setup(Json::object(),Json::object());
     a.step();
-    auto& host = static_cast<Host&>(a.module());
+    auto& host = a.module().as<Host>();
     const auto& volume = a.world().get<LiquaVolume>(host.id);
     auto check = dam<Real>();
     AIVERSE_TEST_CHECK(flipStep(check,host.work) && flipStep(check,host.work));

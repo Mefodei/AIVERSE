@@ -1,0 +1,11 @@
+{
+  "sha": "4785e544e4b4d96961116e46b6c9aaedde4fa565",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\ngit diff --exit-code a905100422 HEAD -- engine tests/webgpu CMakeLists.txt platform\nnode --check tests/web/webgpu_pack_abort.mjs\nnode tests/web/webgpu_chrome_flags_test.mjs\nnode tests/web/webgpu_twin_results_test.mjs\ncmp \"$G/site/shaders.wgslpack\" \"$Prev/fix-shaders.wgslpack\"\ncmp \"$G/site/webgpu-orca.wasm\" \"$G/wasm/webgpu-orca.wasm\"\n(cd \"$G/site\";shasum -a 256 webgpu-orca.wasm shaders.wgslpack)\ncp \"$G/site/webgpu-orca.html\" \"$G/site/index.html\"\nnode tests/web/webgpu_pack_abort.mjs --dir \"$G/site\" --channel chrome --query 'gfx=webgpu&log=1' --hold 5\nnode tests/web/webgpu_pack_abort.mjs --dir \"$G/site\" --channel chrome --query 'gfx=webgpu&log=1' --hold 2 --webgpu"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/webgpu-pack-chrome-abi3.log.txt",
+  "sha256": "c405a897e7f247158c28946b6f1db6f9f02d49835cf8544aeed69eb8e9fdc565"
+}

@@ -57,7 +57,7 @@ inline nav::Config earthworksNavMeshConfig(const EarthworksNavConfig& cfg) {
 // Optional blocked callback is from an immutable snapshot of authored roads,
 // obstacles or NEREID water contact. Do not query mutable ECS/physics state
 // from a navmesh worker; construction + incremental refresh run at owner phase.
-class EarthworksNavSource final : public nav::Source {
+class EarthworksNavSource final {
 public:
     using Blocked=std::function<bool(int32_t,int32_t)>;
     using HeightOffset=std::function<int32_t(int64_t,int64_t)>;
@@ -107,13 +107,13 @@ public:
             (!blocked_ || !blocked_(x,z));
     }
     void spans(int32_t x,int32_t z,
-               std::vector<nav::Span>& out)const override {
+               std::vector<nav::Span>& out)const {
         if(!walkable(x,z))return;
         const int32_t h=height(x,z);
         out.push_back({Real::fromRatio(h,100),0});
     }
     bool link(int32_t x0,int32_t z0,uint32_t i,
-              int32_t x1,int32_t z1,uint32_t j)const override {
+              int32_t x1,int32_t z1,uint32_t j)const {
         if(i || j || !walkable(x0,z0) || !walkable(x1,z1) ||
            std::abs(int64_t(x0)-x1)+std::abs(int64_t(z0)-z1)!=1)
             return false;

@@ -71,10 +71,11 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Fork CI passes on Linux x64 gcc, Linux x64 clang and Windows MinGW (Wine). Linux arm64, Windows MSVC and macOS not run. See the handoff.",
+      "status": "pass",
+      "note": "Linux x64 GCC and Clang at 42516ebad4, with warnings treated as errors. No new device run. No claim about arm64.",
       "evidence": [
-        "docs/agent-handoffs/tests-golden-values-initial.md"
+        "docs/agent-handoffs/tests-golden-values-initial.md",
+        "docs/evidence/linux-web-regressions-619.json"
       ]
     },
     "dependencies": {
@@ -95,10 +96,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "No red run is possible (the old check could not fail). Passes in fork CI on Linux x64 gcc, Linux x64 clang and Windows MinGW; see the handoff. No test report file is recorded.",
+      "status": "pass",
+      "note": "spectrafx_functional_volume and terrain_control_map passed under GCC and Clang. The old assertions could not detect the regressions.",
       "evidence": [
-        "docs/agent-handoffs/tests-golden-values-initial.md"
+        "docs/agent-handoffs/tests-golden-values-initial.md",
+        "docs/evidence/linux-web-regressions-619.json"
       ]
     },
     "handoff": {
@@ -127,5 +129,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/linux-web-regressions-619.json"
+  ]
 }

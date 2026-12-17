@@ -97,7 +97,9 @@ inline void registerClimatePersistence(Simulation& sim){
     sim.registerPersistentComponent<ClimateLink>("evolve.climate_link",1);
 }
 inline void installClimateBridge(Simulation& sim){
-    sim.addSystem("evolve.physis_climate",[](Simulation& s){
+    sim.addSystem(SystemAccess::named("evolve.physis_climate")
+        .read<ClimateLink, Region, physis::Atmosphere, physis::Surface>()
+        .write<Pressure>().stage("evolve.climate"), [](Simulation& s){
         (void)applyClimate(s.world());
     });
 }

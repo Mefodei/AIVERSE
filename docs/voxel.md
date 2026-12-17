@@ -8,11 +8,11 @@ section "The game" below).
 
 | Package | Header | Layer | Skill |
 |---|---|---|---|
-| voxel-world | `engine/systems/voxel/VoxelWorld.h` (+ Types, Codec, Query, Data, Persistence) | simulation | `skills/world/aiverse-voxel-world` |
-| voxel-light | `engine/systems/voxellight/VoxelLight.h` | simulation (derived) | `skills/world/aiverse-voxel-light` |
-| voxel-mesh | `engine/systems/voxelmesh/VoxelMesh.h` | presentation | `skills/visuals/aiverse-voxel-mesh` |
-| voxel-gen | `engine/systems/voxelgen/VoxelGen.h` (+ Data) | simulation | `skills/world/aiverse-voxel-gen` |
-| voxel-ticks | `engine/systems/voxelticks/VoxelTicks.h` (+ Data, Persistence) | simulation | `skills/world/aiverse-voxel-ticks` |
+| voxel-world | `engine/toolkit/voxel/VoxelWorld.h` (+ Types, Codec, Query, Data, Persistence) | simulation | `skills/world/aiverse-voxel-world` |
+| voxel-light | `engine/toolkit/voxellight/VoxelLight.h` | simulation (derived) | `skills/world/aiverse-voxel-light` |
+| voxel-mesh | `engine/toolkit/voxelmesh/VoxelMesh.h` | presentation | `skills/visuals/aiverse-voxel-mesh` |
+| voxel-gen | `engine/toolkit/voxelgen/VoxelGen.h` (+ Data) | simulation | `skills/world/aiverse-voxel-gen` |
+| voxel-ticks | `engine/toolkit/voxelticks/VoxelTicks.h` (+ Data, Persistence) | simulation | `skills/world/aiverse-voxel-ticks` |
 | voxel-nav | `engine/bots/voxelnav/VoxelNav.h` | simulation | `skills/ai/aiverse-voxel-nav` |
 | voxel-replication | `engine/net/voxel/VoxelReplication.h` | host (network) | `skills/network/aiverse-voxel-replication` |
 
@@ -79,7 +79,7 @@ Phones and web are not measured. Budget meshing and light per frame on the clien
 Simulation packages use integers, `Fixed` and the engine `Random` only, `std::map` / `std::set` order and fixed
 neighbour order. The generator is pinned by a golden hash in `tests/libraries/voxel_tests.cpp`: a change of the
 algorithm changes every unsaved chunk of existing worlds, so it must be deliberate and recorded here.
-Block picking (`voxelRaycast` in `engine/systems/voxel/VoxelQuery.h`) walks cells with the shared fixed-point
+Block picking (`voxelRaycast` in `engine/toolkit/voxel/VoxelQuery.h`) walks cells with the shared fixed-point
 grid ray `spatial::walkFixedGridRay` (`engine/spatial/FixedGridRay.h`). It is the same arithmetic as the former
 private walk, checked bit for bit on 20000 rays (`spatium_migrations_voxel`), so replays are unchanged.
 

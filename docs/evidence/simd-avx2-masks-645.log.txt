@@ -1,0 +1,40 @@
+Diagnostic only: translated AppleClang, before
+Translated x86_64, CPUID advertises AVX2, public auto backend sse2. Testing the isolated kernel directly.
+PASS translated step8Avx2 exact visible and invalid masks, cases=458752 lanes=3670016
+translated AVX2 aabb n=65536 visible=1801 median15_us=376.708
+translated AVX2 frustum6 n=65536 visible=5986 median15_us=1045.667
+Diagnostic only: translated AppleClang, after
+Translated x86_64, CPUID advertises AVX2, public auto backend sse2. Testing the isolated kernel directly.
+PASS translated step8Avx2 exact visible and invalid masks, cases=458752 lanes=3670016
+translated AVX2 aabb n=65536 visible=1801 median15_us=349.292
+translated AVX2 frustum6 n=65536 visible=5986 median15_us=939.208
+Diagnostic only: translated AppleClang, after
+Translated x86_64, CPUID advertises AVX2, public auto backend sse2. Testing the isolated kernel directly.
+PASS translated step8Avx2 exact visible and invalid masks, cases=458752 lanes=3670016
+translated AVX2 aabb n=65536 visible=1801 median15_us=341.291
+translated AVX2 frustum6 n=65536 visible=5986 median15_us=947.833
+Diagnostic only: translated AppleClang, before
+Translated x86_64, CPUID advertises AVX2, public auto backend sse2. Testing the isolated kernel directly.
+PASS translated step8Avx2 exact visible and invalid masks, cases=458752 lanes=3670016
+translated AVX2 aabb n=65536 visible=1801 median15_us=376.208
+translated AVX2 frustum6 n=65536 visible=5986 median15_us=1092.000
+Diagnostic only: translated AppleClang, before
+Translated x86_64, CPUID advertises AVX2, public auto backend sse2. Testing the isolated kernel directly.
+PASS translated step8Avx2 exact visible and invalid masks, cases=458752 lanes=3670016
+translated AVX2 aabb n=65536 visible=1801 median15_us=377.417
+translated AVX2 frustum6 n=65536 visible=5986 median15_us=1093.167
+Diagnostic only: translated AppleClang, after
+Translated x86_64, CPUID advertises AVX2, public auto backend sse2. Testing the isolated kernel directly.
+PASS translated step8Avx2 exact visible and invalid masks, cases=458752 lanes=3670016
+translated AVX2 aabb n=65536 visible=1801 median15_us=366.625
+translated AVX2 frustum6 n=65536 visible=5986 median15_us=987.666
+Testing masks arm64
+PASS scalar AABB and 1-6 planes masks=458752 lanes=6881280 flags, fail-open invalid count and ordered append
+PASS neon AABB and 1-6 planes masks=458752 lanes=6881280 flags, fail-open invalid count and ordered append
+Testing masks x86_64
+PASS scalar AABB and 1-6 planes masks=458752 lanes=6881280 flags, fail-open invalid count and ordered append
+PASS sse2 AABB and 1-6 planes masks=458752 lanes=6881280 flags, fail-open invalid count and ordered append
+PASS scalar AABB and 1-6 planes masks=458752 lanes=6881280 flags, fail-open invalid count and ordered append
+PASS wasm128 AABB and 1-6 planes masks=458752 lanes=6881280 flags, fail-open invalid count and ordered append
+PASS apple AVX2 function, movemasks 3 one return, no YMM or branch from vzeroupper to return
+PASS mingw AVX2 function, movemasks 3 one return, no YMM or branch from vzeroupper to return

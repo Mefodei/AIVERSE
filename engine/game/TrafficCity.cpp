@@ -231,7 +231,7 @@ uint32_t trafficReport(Simulation& sim, uint8_t kind, Vec2 pos, Entity subject, 
     return inc.id;
 }
 
-void trIncidents(Simulation& sim, GameHost& m, TrafficStore& st) {
+void trIncidents(Simulation& sim, GameCore& m, TrafficStore& st) {
     TrafficData& T = trafficDataOf(sim.world());
     const TrafficIncidentRules& ir = T.rules.incidents;
     if (T.rules.services.empty() && ir.body == UINT16_MAX && ir.wreck == UINT16_MAX && ir.fire == UINT16_MAX && ir.abandonTicks == 0 && st.incidents.empty()) return;
@@ -434,7 +434,7 @@ void trIncidents(Simulation& sim, GameHost& m, TrafficStore& st) {
     }
 }
 
-bool trDispatch(Simulation& sim, GameHost& m, TrafficStore& st, TrafficIncident& inc, int si) {
+bool trDispatch(Simulation& sim, GameCore& m, TrafficStore& st, TrafficIncident& inc, int si) {
     TrafficData& T = trafficDataOf(sim.world());
     World& w = sim.world();
     GameState& gs = m.state(sim);
@@ -537,7 +537,7 @@ void trDropCall(Simulation& sim, TrafficStore& st, TrafficCar& c) {
 }
 
 // The work is done (or cannot be): the crew walks back, then the vehicle goes home.
-void trFinish(Simulation& sim, GameHost& m, TrafficStore& st, TrafficCar& c, bool done) {
+void trFinish(Simulation& sim, GameCore& m, TrafficStore& st, TrafficCar& c, bool done) {
     TrafficData& T = trafficDataOf(sim.world());
     World& w = sim.world();
     if (!done) if (TrafficIncident* inc = incidentOf(st, c.call); inc && inc->responder == c.e) { inc->state = 0; inc->responder = kNullEntity; }
@@ -563,7 +563,7 @@ void trFinish(Simulation& sim, GameHost& m, TrafficStore& st, TrafficCar& c, boo
 }
 
 // What the service does to the incident it worked on.
-void trResolve(Simulation& sim, GameHost& m, TrafficStore& st, TrafficIncident& inc) {
+void trResolve(Simulation& sim, GameCore& m, TrafficStore& st, TrafficIncident& inc) {
     TrafficData& T = trafficDataOf(sim.world());
     World& w = sim.world();
     const TrafficIncidentRules& ir = T.rules.incidents;
@@ -592,7 +592,7 @@ void trResolve(Simulation& sim, GameHost& m, TrafficStore& st, TrafficIncident& 
     for (size_t i = 0; i < st.incidents.size(); ++i) if (st.incidents[i].id == id) { st.incidents.erase(st.incidents.begin() + long(i)); break; }
 }
 
-void trResponders(Simulation& sim, GameHost& m, TrafficStore& st) {
+void trResponders(Simulation& sim, GameCore& m, TrafficStore& st) {
     TrafficData& T = trafficDataOf(sim.world());
     World& w = sim.world();
     GameState& gs = m.state(sim);

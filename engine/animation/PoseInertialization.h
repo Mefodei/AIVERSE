@@ -40,11 +40,31 @@ inline render::float3 inertialResidual(render::float3 offset,
             inertialResidual(offset.y,velocity.y,t,T),
             inertialResidual(offset.z,velocity.z,t,T)};
 }
+struct PoseRecoveryState {
+    struct Node {
+        render::float3 translation{},vTranslation{},angular{},vAngular{},scale{},vScale{};
+        std::array<float,render::kMaxMorphTargets> morph{},vMorph{};
+    };
+    std::vector<Node> nodes_;
+    float duration_=0,time_=0;
+};
+
 class PoseInertializer {
+    PoseRecoveryState playback_;
 public:
+    void begin(const render::Pose& outgoing,const render::Pose& incoming,float duration,
+               const std::vector<BonePoseVelocity>& fromVelocity={},
+               const std::vector<BonePoseVelocity>& toVelocity={}) {
+        begin(playback_,outgoing,incoming,duration,fromVelocity,toVelocity);
+    }
+    bool active() const { return active(playback_); }
+    void advance(float dt) { advance(playback_,dt); }
+    void apply(render::Pose& pose) const { apply(playback_,pose); }
+    void reset() { reset(playback_); }
+
     // Velocities are in local bone space, units/radians per second.
     // Derived sampling velocities must come from the host's prior poses.
-    void begin(const render::Pose& outgoing,const render::Pose& incoming,
+    static void begin(PoseRecoveryState& data, const render::Pose& outgoing,const render::Pose& incoming,
                float duration,
                const std::vector<BonePoseVelocity>& fromVelocity={},
                const std::vector<BonePoseVelocity>& toVelocity={}) {
@@ -53,12 +73,12 @@ public:
             (!fromVelocity.empty() && fromVelocity.size()!=outgoing.size()) ||
             (!toVelocity.empty() && toVelocity.size()!=outgoing.size()))
             throw std::invalid_argument("inertialization: invalid pose/velocity");
-        nodes_.clear();
-        nodes_.reserve(outgoing.size());
+        data.nodes_.clear();
+        data.nodes_.reserve(outgoing.size());
         for (size_t i=0;i<outgoing.size();++i) {
             const BonePoseVelocity prev=fromVelocity.empty()?BonePoseVelocity{}:fromVelocity[i];
             const BonePoseVelocity next=toVelocity.empty()?BonePoseVelocity{}:toVelocity[i];
-            Node n;
+            PoseRecoveryState::Node n;
             n.translation=outgoing[i].t-incoming[i].t;
             n.vTranslation=prev.translation-next.translation;
             n.scale=outgoing[i].s-incoming[i].s;
@@ -72,37 +92,30 @@ public:
                 n.morph[size_t(k)]=outgoing[i].w[k]-incoming[i].w[k];
                 n.vMorph[size_t(k)]=prev.morph[size_t(k)]-next.morph[size_t(k)];
             }
-            nodes_.push_back(n);
+            data.nodes_.push_back(n);
         }
-        duration_=duration;time_=0;
+        data.duration_=duration;data.time_=0;
     }
-    bool active() const {return !nodes_.empty() && time_<duration_;}
-    void advance(float dt) {
+    static bool active(const PoseRecoveryState& data) {return !data.nodes_.empty() && data.time_<data.duration_;}
+    static void advance(PoseRecoveryState& data, float dt) {
         if (!std::isfinite(dt) || dt<0) return;
-        time_=std::min(duration_,time_+dt);
+        data.time_=std::min(data.duration_,data.time_+dt);
     }
     // Applies decaying offset to an already-evaluated incoming graph pose.
-    void apply(render::Pose& incoming) const {
-        if (nodes_.empty())return;
-        if (incoming.size()!=nodes_.size())throw std::invalid_argument("inertialization: pose layout changed");
-        for (size_t i=0;i<nodes_.size();++i) {
-            const auto& n=nodes_[i];
+    static void apply(const PoseRecoveryState& data, render::Pose& incoming) {
+        if (data.nodes_.empty())return;
+        if (incoming.size()!=data.nodes_.size())throw std::invalid_argument("inertialization: pose layout changed");
+        for (size_t i=0;i<data.nodes_.size();++i) {
+            const auto& n=data.nodes_[i];
             auto& p=incoming[i];
-            p.t+=inertialResidual(n.translation,n.vTranslation,time_,duration_);
-            p.s+=inertialResidual(n.scale,n.vScale,time_,duration_);
+            p.t+=inertialResidual(n.translation,n.vTranslation,data.time_,data.duration_);
+            p.s+=inertialResidual(n.scale,n.vScale,data.time_,data.duration_);
             p.r=render::qnormalize(quaternionExp(
-                inertialResidual(n.angular,n.vAngular,time_,duration_))*p.r);
+                inertialResidual(n.angular,n.vAngular,data.time_,data.duration_))*p.r);
             for(int k=0;k<render::kMaxMorphTargets;++k)
-                p.w[k]+=inertialResidual(n.morph[size_t(k)],n.vMorph[size_t(k)],time_,duration_);
+                p.w[k]+=inertialResidual(n.morph[size_t(k)],n.vMorph[size_t(k)],data.time_,data.duration_);
         }
     }
-    void reset(){nodes_.clear();time_=duration_=0;}
-private:
-    struct Node {
-        render::float3 translation{},vTranslation{},angular{},vAngular{},scale{},vScale{};
-        std::array<float,render::kMaxMorphTargets> morph{},vMorph{};
-    };
-    std::vector<Node> nodes_;
-    float duration_=0,time_=0;
+    static void reset(PoseRecoveryState& data){data.nodes_.clear();data.time_=data.duration_=0;}
 };
 } // namespace aiverse::lib::animation

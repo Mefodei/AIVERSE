@@ -20,7 +20,8 @@ inline void install(Simulation& sim, std::function<LiquaSubstep()> substep = {})
     sim.registerPersistentComponent<LiquaLook>("liqua.look", 3);
     sim.registerPersistentComponentMigration<LiquaLook>("liqua.look", 2, ioLiquaLookV2);
     sim.registerPersistentComponentMigration<LiquaLook>("liqua.look", 1, [](Archive& a, LiquaLook& l) { ioLiquaLookV1(a, l); });
-    sim.addSystem("liqua.step", [substep = std::move(substep), work = FlipWork<Real>{}](Simulation& s) mutable {
+    sim.addSystem(SystemAccess::named("liqua.step")
+        .read<WorldTransform>().write<LiquaVolume, LiquaBodyLink, LiquaEmitterLink, LiquaDrainLink>(), [substep = std::move(substep), work = FlipWork<Real>{}](Simulation& s) mutable {
         stepVolumes(s.world(), substep ? substep() : LiquaSubstep{}, &work);
     });
 }

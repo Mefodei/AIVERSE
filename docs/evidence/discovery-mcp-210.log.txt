@@ -1,0 +1,5 @@
+exit 0
+skill_intent {'query': 'тени под предметами'} passed
+skill_search {'query': 'golden hour'} passed
+skill_read {'id': 'aiverse-physical-sky'} passed
+skill_read {'id': 'nope'} passed

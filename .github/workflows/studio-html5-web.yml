@@ -158,20 +158,7 @@ jobs:
       - name: Launch the staged Studio distribution and open a project
         shell: pwsh
         timeout-minutes: 4
-        run: |
-          $out = 'build/studio-windows-ci/apps/studio-native/Release'
-          $stage = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'Studio distribution')
-          foreach ($file in 'AiverseStudio.exe','AiverseGame.exe','content','aiversemcp.exe','aiversebuild.exe','WebView2Loader.dll','studio-web','engine','tools') {
-            Copy-Item (Join-Path $out $file) $stage.FullName -Recurse
-          }
-          python -B tests/studio_plugins/bundle_tools.py --resources $stage.FullName
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B apps/studio-native/tests/standalone_bundle.py --require-build-tool --require-windows-player $stage.FullName
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $project = Join-Path $env:RUNNER_TEMP 'Studio launch project'
-          Copy-Item demos/order-upgrade $project -Recurse
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--force-renderer-accessibility'
-          ./apps/studio-native/tests/windows_project_launch.ps1 -Package $stage.FullName -Project $project
+        run: ./apps/studio-native/tests/stage_windows_launch.ps1 -OutputDirectory build/studio-windows-ci/apps/studio-native/Release
       - uses: actions/upload-artifact@v4
         with:
           name: aiverse-studio-windows

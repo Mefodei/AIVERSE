@@ -162,6 +162,9 @@ inline void registerPersistence(Simulation& sim){
 }
 inline void install(Simulation& sim,std::string name="circuit.power_logic"){
     registerPersistence(sim);
-    sim.addSystem(std::move(name),[cache=PowerCache{}](Simulation& s) mutable {(void)advance(s.world(),s.tick(),cache);});
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<Gate, Wire>()
+        .write<Node>().stage("circuit"),
+        [cache=PowerCache{}](Simulation& s) mutable {(void)advance(s.world(),s.tick(),cache);});
 }
 } // namespace aiverse::circuit

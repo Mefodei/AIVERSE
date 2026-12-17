@@ -1,0 +1,8 @@
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+Skill intent glossary passed
+Skill plan threshold passed
+Skill short list passed
+Skill intent corpus v2 passed
+Validated 339 skills, 26 intents and isolated library mappings
+WizardAgent syntax passed

@@ -1,0 +1,530 @@
+# AIVERSE 5.0 combined verification
+
+On 0807c35b10c5a563cc9fac4e926316030d70b46c the map and native lifecycle stages share the archive. Keep the optional native cooldown stream at 19, and select 20 for a map with zones or regions even if it has native commands. Include bot input memory in the registered pool count without writing it into the simulation stream. Verify slot closures over disk and rollback with and without Lua.
+
+Add the three existing exemptions for ordered map decoding, archive I/O and dependent hashes to the compute catalog. The combined gate is pending.
+
+## PR inventory on 2026-12-17
+
+Base 78c8b660945627e04f0d2ea17ec678a91e88b6ba. Local combined candidate 8c8501ec51. All 25 heads matched the remote PR refs at verification.
+Every head below was verified with git merge-base --is-ancestor on the local candidate. These are source identities, not approval, platform results or GitHub closure. Keep stage branches when squashing the integration branch.
+
+| PR | Input | Scope |
+|---|---|---|
+| [#645](https://github.com/chromealex/AIVERSE/pull/645) | `c9b5cb364f5e6b16080314b9baa3e85aad3c2e08` | Read AVX2 query masks before the MSVC transition |
+| [#644](https://github.com/chromealex/AIVERSE/pull/644) | `c55756905013ef0dd3811eea0d2286b842b3d01d` | Make the matrix alignment regression portable to MSVC and MinGW |
+| [#642](https://github.com/chromealex/AIVERSE/pull/642) | `df817da2dcc1b13cb6cac35edb1cc67b64d7a368` | Display platform modifier names in Studio |
+| [#641](https://github.com/chromealex/AIVERSE/pull/641) | `79abe73063c394d0ae466b28a6d0d8ced04bf69f` | Resolve Studio contribution test paths from file URLs |
+| [#640](https://github.com/chromealex/AIVERSE/pull/640) | `dad811f7ce5c583fa10ed0f28a87cebda84c0e03` | Distinguish trace data from fixed-point storage |
+| [#639](https://github.com/chromealex/AIVERSE/pull/639) | `21ebe87071d129b15e7d0a1883e3ca72ad51cc9f` | Use the archive inventory in the editor world tree test |
+| [#638](https://github.com/chromealex/AIVERSE/pull/638) | `348e0e3f871bccf89109113ccf4b02baba893b8c` | Initialize the UI debugger on demand |
+| [#637](https://github.com/chromealex/AIVERSE/pull/637) | `366bdd4f468d3cafda3d23508d95cdaadfc24018` | Preserve View rounding and SIMD parity |
+| [#636](https://github.com/chromealex/AIVERSE/pull/636) | `d762c1f4d71d92aeae9b3f992f7f1c14818a02bf` | Register runtime flags and compile the scalar grid fallback |
+| [#635](https://github.com/chromealex/AIVERSE/pull/635) | `065ce07d121540f6ccd308b52b654a8d21c5ba1b` | Wait for the second agent link client |
+| [#634](https://github.com/chromealex/AIVERSE/pull/634) | `788a86a34802589d3f61969273e39453145202cc` | Write one roadmap row per line |
+| [#633](https://github.com/chromealex/AIVERSE/pull/633) | `cfc1e1be37600ec4d60fc0647e73e426cb696a4e` | Load view scripts and lighting in a network match (#630) |
+| [#632](https://github.com/chromealex/AIVERSE/pull/632) | `e1d29c44995a53ae63bd3fdea7b2d6e0b2a5a0af` | Measure application RTT when the transport has no estimate (#631) |
+| [#629](https://github.com/chromealex/AIVERSE/pull/629) | `0533516b874d0022b8066880380b8c28cec558f4` | Initialize shader text independently of compiler order |
+| [#628](https://github.com/chromealex/AIVERSE/pull/628) | `da35f4169d3fb1168b6940c266657637e3988225` | Render terrain ground cover and expose animation notifications |
+| [#626](https://github.com/chromealex/AIVERSE/pull/626) | `22cae4bd8f6329560b9761ba23ddb00ee4f930b2` | Skip zero-weight VSM taps |
+| [#625](https://github.com/chromealex/AIVERSE/pull/625) | `10778e3a769ea8e48d2dc4ad1738d905997e3bf6` | Display How to Play above focused menus |
+| [#623](https://github.com/chromealex/AIVERSE/pull/623) | `1180511832a8385d2454951f9124d35ad2009319` | Support home-relative temporary directories in Windows packaging tests |
+| [#622](https://github.com/chromealex/AIVERSE/pull/622) | `95f9bc75bfde58831de7dbbf3c723204ff7bc126` | Check HTTP 415, preserve UTF-8 and isolate Mesa in the clip test |
+| [#621](https://github.com/chromealex/AIVERSE/pull/621) | `6d4f907bc766ddcd5fac32467f09158daa1446b4` | Raise the native module ABI to 2 |
+| [#619](https://github.com/chromealex/AIVERSE/pull/619) | `fb25cea071f04475252df53d826f700fff41b48a` | Refresh registry and performance evidence |
+| [#618](https://github.com/chromealex/AIVERSE/pull/618) | `e3645015d9b9b3be3bb4a7315749cd230905fd03` | Measure the STRATA prefilter on Metal and Vulkan (#545) |
+| [#617](https://github.com/chromealex/AIVERSE/pull/617) | `6224e8260b9419db7310ee37625db44f9861471c` | Route weather requests to PHYSIS |
+| [#612](https://github.com/chromealex/AIVERSE/pull/612) | `320d6b6c443830a510692c32d2251ed1e0e384c0` | Add citation and Zenodo metadata |
+| [#565](https://github.com/chromealex/AIVERSE/pull/565) | `5835cfe18b1a431d6f1ef4b41d9fa766bfc836b9` | Integrate Schism fracture and anatomy libraries |
+
+## Verification and conflicts
+
+- #631 and #630 share the lockstep manifest. Preserve both regressions, including the previous visual position test. On ac081260a7, a partial link against a stale game library aborted both the RTT case and the unrelated command sink case. After the game library rebuilt, the same tests passed 30 and 3 checks. Replay v3 passed 24 checks. The GameClientMatch, Lobby, GameViewScript and script command test translation units passed syntax checks. No browser match on the reporting project was run.
+- #545 remains opt-in. The two-device benchmark in #618 favored plain selection on CPU in 16 of 16 pairs and GPU in 15 of 16. The GPU win increased CPU time. No production switch without a measured benefit.
+- #622 retains the newer UTF-8 readers, SQLite lifetimes, platform-specific timeout and Metal assertions. The refreshed PR preserves the main Windows test workflow and clip fixture. The rejected-body Python regression passed locally. A Windows result is pending.
+- #628 already registers the six existing exemptions covered by local a1aa6688b5. Retain the PR entries and #636 descriptions. The additional map, save and script entries bring the catalog to 238 algorithms. The compute check passed.
+- #565 includes follow-up a9159d4194. See docs/evidence/anatomy-damage-565-validator.log.txt for the local timings and validation parity. Windows timing is still required.
+- The combined site check passed 311 entries, 11 web tests passed and the device-dependent sky test was skipped. Layer audit passed with zero inversions. ECS reported 305 known hits in 140 files, none new. The 65 changed manifests passed structure checks. Strict readiness remains separate.
+- Mac quick on d43151bdff and its hosted workflow cannot certify this candidate. Rerun after outstanding agent changes. No tag or packages published.
+
+## Fresh Mac evidence
+
+On b5350d12f3, reran the original wizard and skill routing checks, strict header compilation and layer and genre checks, and HTTP 413/415 fixture including 100 loopback requests. All four commands passed. The integrated reports retain the exact arguments of the earlier reports. Refresh the five referencing manifests only. These checks do not replace the Windows suite or Linux plugin acceptance.
+
+## Schism timing on the local candidate
+
+6a473adbeb. The Release harnesses for mesh fracture and anatomy passed on macOS, including the original 2 ms limit. Median 0.216875 ms for 256 bodies over 100 ticks, checksum 2310924867478234056. See docs/evidence/release50-schism-local.json for both compiler and test commands and its companion log for golden hashes. This run does not establish Windows performance.
+
+## Integration review on fb3267e02f
+
+Verified the 19 source heads in the table against the combined history. #628 also avoids a Windows macro collision. #638 adds a regression for the first debugger toggle. Neither change has a Windows result on this revision yet.
+
+The repeated #545 benchmark matched all 1,008 selections. On the Vulkan case with 1,024 offscreen instances, the 13.54 microsecond GPU saving required 1,499.17 extra CPU microseconds. The plain selection path remains the default. See docs/evidence/strata-gpus-50-618.json.
+
+Preserved the map waves, zones and presentation history roadmap entries while integrating typed module state and recycled scene generation checks. Compared the roadmap ID inventory against main and both incoming branches. No missing IDs. The network match and WebSocket cases still require live verification. No issue was closed by this review.
+
+## ECS control and I/O in the GPU twin catalog
+
+| Catalog ID | CPU entry | Reason for exemption |
+|---|---|---|
+| `game.seat_dispatch` | `engine/game/AIControllers.h` | Single-seat input dispatch and sidecar I/O. |
+| `game.native_archive` | `engine/game/NativeSystem.h` | Ordered archive I/O dispatches one field at a time. |
+| `render.motion_frame` | `engine/render/MotionFrame.h` | Host bookkeeping for the existing GPU motion passes. |
+| `game.attachment_order` | `engine/view/game/EntityHierarchy.h` | Host attachment ordering and cycle rejection depend on the parent chain. |
+| `game.sprite_lifetime` | `engine/view/game/Game2DView.h` | View lifetime decisions precede sprite submission. |
+
+## Candidate verification on d53ed77c5bb99cba9aa8ff40fec7e7dfb44ee3e3
+
+The GPU twin catalog accepted 243 entries. Runtime flags had 387 entries and zero problems. The layer audit found no inversions. The ECS check reported 296 known findings across 137 files. The structural check accepted 73 manifests. Strict verification returned 155 diagnostics across 43 manifests, 83 incomplete checks and 72 reports with differing source files. This is the result before refreshing the two reports below.
+
+Replayed the three window and Windows build policy cases on macOS, 35 checks passed. The layer, forwarding header and genre fixtures passed. See docs/evidence/release50-window-checks.json and docs/evidence/release50-layer-genre.json. Native Windows acceptance is separate.
+
+The earlier 4d56599072 checkout passed map_regions and native_system. On published d43151bdff the aiverse_tests suite failed world_tree_describes_every_component_pool at tests/tests_editor.cpp line 141. The candidate uses nonSceneSavePoolCount() there. Repeat that case on the complete editor build along with the match view tests and full Mac quick gate.
+
+## Combined PR refresh
+
+The updated #622 includes the MSVC run with 986 passing tests at a533df0d9e. Its scope is that PR revision. #632 gives each test its own replay directory. #636 and #628 use the same adjacent-level mask semantics. The Windows macro fix now covers sphere and planar navigation. The clock, Pong and replay v3 regressions remain together.
+
+The F8 follow-up to #638 uses InputFlow and releases secondary RmlUi render managers. The branch regression on 52297d0d87 reproduced six failures on the old control and none on the fix. On ae54b9ee42 the maps, waves and native_system tests passed together. On a217db3121 the physics_scene case passed. Repeat those checks after the appearance and sphere changes. Both the combined Mac gate and hosted acceptance remain pending.
+
+On a217db3121 the optional physics and cloth build passed animation_ragdoll_asset, building_lift_collision_fixture, building_lift_authored_ecs, physics_scene and cloth_runtime. The E5.4 and E7.6 deltas in this candidate still need combined regression coverage.
+
+## Local combined checks on 9ed5184135e05ac71c04788c186c6e4f4feb1d33
+
+The prior a217db3121 checkout passed 11 of 11 selected CTest cases in 149.03 seconds. An additional network run passed 1,181 checks, including net_pong_rtt_fallback and both render alpha tests. The update to 9ed5184135 adds the latest PR records and the subsequent sphere, MARKUP, appearance and derived ECS row changes. Repeat the focused run including ecs_derived and simd_nav_step_mask.
+
+Regenerated the site feed. Site verification returned 311 entries and no errors. Of 12 demo tests, 11 passed and one was skipped. The compute catalog accepted 243 entries, runtime flags accepted 387, numeric representation checks passed, and the layer audit reported zero inversions. ECS reported 288 known findings in 131 files, none new. Structural verification accepted all 73 affected manifests. Strict readiness, the final merged-tree Mac quick run and live network verification remain outstanding.
+
+## Editor and numeric mode regressions
+
+On ab4d355d42 the inspector already shared nonSceneSavePoolCount() with the save path. #639 counted two script pools on main. The combined code also includes ScriptCooldowns and computer input memory, so the common inventory remains authoritative. #640 renames the trace field. The combined MARKUP change uses components consistently in the same four files. The numeric mode checker passed without changing the baseline. Both incoming fixes are represented in the table and their original reports are retained. The final editor result is pending.
+
+The earlier d43151bdff Mac run had 1,003 passes, six skips, three failures and two timeouts. The candidate addresses the GPU catalog and numeric checks. The editor pool test needs a fresh result. On repeat, difficulty_curve_mcp passed in 18.59 seconds and sun_vsm_renderer_casters_metal exceeded 180 seconds again. No timeout or selection was changed.
+
+## 21 PR verification
+
+43e6246ae4 includes the refreshed feed and two adapted PR records. Every difference from ab4d355d42 is under docs. All 75 affected manifests passed the structural check. The preceding strict run on 73 manifests reported 160 diagnostics across 42 files, split between 80 incomplete checks and 80 evidence mismatches. Do not treat a structural pass as acceptance.
+
+The 13 selected cases passed in 207.80 seconds, including generation-sensitive observer and harvesting rows, sphere masks and network regression coverage. Repeated the same cases with the evidence recorder at 43e6246ae4, 13 of 13 passed in 321.02 seconds. See docs/evidence/release50-integration-focused.json and the matching log. CTest includes the lift collision fixture automatically. Remaining checks include the editor inventory, live network startup and WebSocket latency, the complete Mac gate and release platforms.
+
+## Difficulty preview integration
+
+At ab4d355d42 the Mac build stopped in apps/editor/core/BalanceOps.cpp. The preview treated the ECS wave index as a list of WaveDef values. Use mapWave to resolve each slot in the simulation world and keep the first matching opponent wave. Test both seats with distinct timings and sizes in tests/difficulty_curve_mcp.py. The pre-change MCP registry matched tools/list on the previous host. Rebuild and verify the combined host.
+
+### Mac wave preview result
+
+At 5fa85975613314313216e0fe9feceed203fcc540 the rebuilt aiversemcp passed the registry audit and difficulty_curve_mcp passed in 12.41 seconds with the unchanged 90-second limit. Both opponent sides now have distinct timings, intervals and counts. Strict skills audit had no errors or warnings. The local feed check accepted 311 entries. The feature record and both roadmap files accompany the code and regression. Resume the full Mac build and check the remaining editor and Metal cases.
+
+## Studio, alignment and late main updates
+
+On d5fb1d70f3 all 23 PR heads were checked as ancestors, including #641 and #642. At 20ad966d60 node tests for the keyboard and contribution paths passed 10 of 10. The full Studio web suite passed 545 of 545 on macOS using the matching package dependencies and the native Studio sources. The first attempts lacked React and then the native source fixtures. Windows execution is still required.
+
+Integrated main through 78c8b66094 including the GCC alignment and ARM64 contraction corrections. The script pool count is three, checked at compile time. Kept the shared inspector inventory. The combined #636 and #637 path passed eight optimized Mac runs with contraction on and off, including the matrix alignment, frustum, migration and spatial SIMD fixtures. See docs/evidence/release50-frustum-alignment.json.
+
+For #630, the combined Mac tests passed script lifetime and visual position. For #631 the network suite covered Pong fallback. Live network and browser acceptance remain open. For #545 keep diagnostic selection opt-in based on the recorded CPU and GPU timings. The ongoing Mac run covers an earlier revision and cannot certify this final tree.
+
+### Studio acceptance at 2a6189b520
+
+Exported apps/studio-web, apps/studio-native, apps/editor/core/type-blocks.json and the branding mark from the tested tree into WEB_STAGE. Used a dependency tree matching the Studio package manifest. The Mac evidence in docs/evidence/release50-studio-web-mac.json covers 10 focused checks and 545 full interface checks. The contribution tests overlap. No physical Windows or Linux session was performed for this combined revision. #641, #639 and #640 have no new visible behavior. The user-visible #642 still requires platform verification and publishing.
+
+### Issue #631 on c177411a5c6a232fa1705fdf85b8d1bdf0be2d57
+
+The native Mac socket fixture in tests/net_tests.cpp ran against the candidate networking library with a temporary wrapper around the actual WebSocket connection. The wrapper withheld incoming application frames for 100 ms and returned zero for transport RTT. The real server and the UDP peer remained unchanged. The WebSocket client measured 104 ms, reached tick 150 confirmed and stayed within three ticks of the UDP client. All ten checks passed. The reproducer in docs/evidence/release50-delayed-websocket.json uses RC_BUILD for the compatible Makefiles build and CHECK_STAGE for an isolated scratch directory. This covers the application Pong path. BrowserWsConn itself still needs a browser run.
+
+### Trace field rename at 06cb7c20c9
+
+Compared tests/markup/markup_causes.cpp, engine/markup/MarkupCauses.h and engine/sim/ExecutionTrace.h with the parent of 1e55ef247f using the same Clang flags and dependencies. An initial mixed include failed. Raw Mach-O objects differed by 16 bytes, including differences in addresses. Repeated with the consumer header in the same include tree and compared compiler assembly directly. Filtering by the change kind alone also picked up a third assertion, so the final check selects only the two expressions accessing the renamed field. Their four new member names add 28 characters. Every other assembly line matched, including allocation calls. See docs/evidence/release50-trace-object.json. Windows and Linux remain open.
+
+### #639 inventory cost at 844ab62279
+
+The first disassembly reader included a partial return line. The corrected llvm-objdump check on the rebuilt Save.cpp.o confirms a constant return of 38 in the Mac x86_64 Debug configuration. The complete helper takes five instructions, no calls and no allocation. See docs/evidence/release50-pool-count.json. The value is specific to this build, not a new invariant for the editor.
+
+### Issue #631 in a browser on 1b80db18f7fa94927b9c8fab31d07427c8803c05
+
+The browser verifier ran headless Chromium 160.0.8195.19 on loopback with Emscripten 3.1.74, C++20 deterministic, -O1 -DNDEBUG and -lwebsocket.js. WebSocket.cpp, NetClient.cpp, Protocol.cpp, BattleProtocol.cpp, Rollback.cpp and Simulation.cpp were compiled without transport stubs. Test WASM SHA-256 c9d9d33c77f1628ed09b42019dbad22e5f13d488438a9f9c149d65ee5f99d900.
+
+| Requested delay (ms) | First hold (ms) | First RTT (ms) | Repeat hold (ms) | Repeat RTT (ms) |
+| --- | --- | --- | --- | --- |
+| 50 | 59.98 | 64 | 59.94 | 64 |
+| 100 | 108.76 | 112 | 106.10 | 108 |
+| 200 | 210.18 | 212 | 209.81 | 211 |
+
+All six independent connections returned zero transport RTT. Each received an old timestamp and a truncated reply before the correct Pong, then a duplicate 40 ms later. The application RTT remained unchanged at the 90 ms check. This exercise covers the browser lobby. The separate native fixture above covers a running match.
+
+### Issue #630 in a live network match on de11fcaa18
+
+Rebuilt apps/client/main.cpp and ClientSplash.cpp with the client_controls_frame compilation settings, linked against the quick build hosted client and runtime with aiverse_splash. The first link without ClientSplash lacked the boot symbols. The rebuilt server, hosted client, game, view and runtime use 2a6189b520 sources, unchanged in this checkout. See docs/evidence/release50-live-match-view.json. RC_BUILD selects the Mac test build, T the templates root and CHECK_STAGE the isolated client directory containing the resulting match executable.
+
+Two background Metal runs of a temporary skirmish project used game.connect on loopback. The server confirmed a matchmaking room with one player and one bot. A map-only combined VSM request with seven jobs reached lighting. The view script logged seat 1 on frames 1 and 20, at ticks 0 and 115 on the first run, 0 and 117 after relinking. No view errors, client exited cleanly. This verifies activation of the map setting, not shadow image quality or the reporter's private project.
+
+### Combined client checks on c6ace3e800
+
+On the completed 2a6189b520 Mac build, with no later native source changes in this checkout, all eight targeted cases passed (94 checks). See docs/evidence/release50-focused-view-editor.json. This includes the animation notification drain, inspector world inventory, view script callbacks and bot continuation. Earlier reports remain in history. This does not cover subsequent ECS integrations or the whole platform matrix.
+
+### Eight ECS branches on 6f68ffd7d4d8fb3865b80a0326f1ef39665cfd6a
+
+Mac quick on 2a6189b520 completed configure, build and CTest. 1,018 passed and zero failed in 2,415.41 seconds. Six tests returned skip (museum_range_assets, material_technique_frame, model_triplanar_frame, prisma_compositor_metal, quake3_bsp_frame and lens_metal_frame). The museum fixture reported missing external assets. This run covers all 23 PRs, before the next ECS integrations.
+
+Combined the host, library, world, runtime, View, FX, vehicle/audio and animation/XR branches. Reconciled the shared inventories and retained the branch evidence. Runtime access scanning now understands insertSystem positions separately from the declaration. After combining world registrations with the checker, four more old declarations left the baseline. tools/ecs/check_ecs.py passed with 69 remaining virtual declarations in five headers. GameHost, Native, ScriptHooks, HostSystems and Simulation still block a zero-debt release. Preserve ABI v2 while compatibility is unresolved.
+
+Rebuilt aiverse_game and aiverse_tests from the combined checkout. All eight targeted cases passed again, 94 checks in docs/evidence/release50-ecs-view-editor.json. Studio Web type checking and 545 tests passed using the exported sources from 0dd23132a5 with compatible dependencies. Site check passed 311 entries and the web demo suite passed 11 with one skip. Strict readiness for 80 manifests still reported 56 open checks and 109 stale references before the latest focused repeat. Next run the full gate on the new native code and refresh applicable evidence.
+
+### World Processes integration failure at e1abe86374c8a79f1e23847a69cf47f8a0935d61
+
+The Mac quick configured and compiled. world_processes_map_hydration_test and world_processes_linked_test aborted at fracture.support because the discovered system had no stage. MORPH has the same registration gap. The ongoing ECS roadmap item and its manifest cover both owners. Add explicit stages, check the installed names and preserve the original access audit, then repeat both failures and the wider gate.
+
+### Lockstep, Studio and validation refresh after 4191498559
+
+On the same native code, cdae9e5267 recorded successful policy guards, 26 feature tests, the native project checks and 77 Studio contract tests. d95949205f repeated both type checks and 545 Studio web tests from a clean source export with matching dependencies. 67f6198df6 recorded 238 checks across twelve client and network cases. 28cff02d99 integrated the mixed MCP registry report (25 references). No earlier evidence file was rewritten.
+
+The old replay_v2 and protocol name filters no longer identify standalone tests. A repeat stopped at replay_v2 because it ran zero checks. The new report requires positive counts, runs replay_v3_records_numeric_mode_and_build including explicit v1 and v2 rejection, the lockstep compatibility key and optional rate messages, rollback, snapshots, reconnect and server verdicts. Also verified MCP, startup checks, catalogue, COW rollback and invalid replay refusal. See docs/evidence/release50-lockstep-integrated.json. The full aggregate and net results still need to be recorded separately.
+
+### Mac quick after the Lockstep panel change
+
+At 4412f941cb7e3615a29ba7c3eb36533d44fe319f the complete Mac quick passed configure, build and CTest (2,315.46 seconds for CTest, 1,025 passed, six skipped and zero failed). The six skips are museum_range_assets, material_technique_frame, model_triplanar_frame, prisma_compositor_metal, quake3_bsp_frame and lens_metal_frame. The REEL video clip test ran with the separately linked client from the same gameplay and capture sources. The public report docs/evidence/release50-mac-quick-4412.json verifies the existing summary and JUnit and lists individual results. It does not launch a second CTest. No raw private logs are published.
+
+The change in 8029754285 updates the Studio file action label without marking the map changed. Native StudioSession and WKWebView evidence is in docs/evidence/lockstep-wk-1217.json. Subsequent commits update reports only. Web types, 545 web tests, twelve network and client cases, replay v3, previous-version refusal, lockstep tools and the registry were repeated on the combined code. The latest 23 GitHub heads still match the ledger. The site source contains the network and Studio entries and remains unpublished. Platform CI, strict readiness, ABI compatibility and release publication remain open.
+
+### PR and issue verification on the combined tree
+
+At 3f805d8877 the regression batch recorded in f6219db275 passed all 35 window/build assertions, SCHISM fracture and anatomy, 100 rejected HTTP requests, the search and Wizard checks, layer and genre checks and all eleven guard commands. The wrapper emitted a NameError after evidence.py had finished because of a trailing heredoc delimiter. The persisted command exited zero and the log digest was checked independently. The 256-body median was 0.205584 ms per tick across 100 ticks. The ECS check allows 69 known findings in five headers. It does not certify full migration.
+
+The readiness reader in FeatureGateOps.h serves the Workspace report with pagination, size and schema checks. Its freshness label explicitly disclaims verification. StudioTools.h routes requests through the same operations. The 26 policy regressions passed. The strict check on the eight updated manifests returned four findings at 048dc4c374, consisting of three platform or publishing gaps and an older MCP report. 3e4631106c contains the current 25-owner MCP run plus registry and refusal cases. The new reference covers the owners only.
+
+The local site built at 048dc4c374 passed the nine-language Chromium comparison, live update and failed-fetch cases in 69fbbee954. This is a local check for #634. No deployment took place.
+
+GitHub showed 21 open PRs and three open issues on recheck. Both #639 and #640 are closed without a GitHub merge. Their fixes are represented in main 78c8b66094 and reconciled with the 5.0 script pool and trace changes here. All 23 recorded PR tips remain in the local integration history. The three issue results are documented under #630, #631 and #545. No issue was closed remotely.
+
+Next steps include another strict check on the combined manifests, remaining device coverage, ABI compatibility and publication. Keep the final CI run reserved for main.
+
+### STRATA on 0520e3c6b3 and package verification
+
+Rebuilt aiverse_strata_spatial_benchmark from the combined sources, Release arm64 on Metal and Vulkan (Android API 28). The Android diagnostic was stripped and recompiled with source prefix mapping before device transfer. The verified hash matched the temporary device executable. docs/evidence/strata-final-50.json records 48 measured pairs from the two devices. All 1,008 selections including warmups agreed with the reference. Plain won on CPU for all 16 cases and on GPU for 15. With 1,024 instances offscreen on the A05s, reuse saved 10.52 microseconds of GPU time but added 1,496.72 microseconds on the CPU. The production switch requested conditionally in #545 remains unjustified.
+
+For #623 the package test first rejected the alternate checkout because its source root was not compiled into the binary. Ran tools/release/test_release.py again from the build source checkout 4412f941cb with TMPDIR under a temporary HOME. The index, macOS architectures, release helpers and extracted aiversemcp passed with 729 tools. This is a local tools-only fixture. All nine README checks passed. The full strict check at 0cde4b53df reported 122 diagnostics for 80 manifests, including 44 open requirements. Subsequent targeted checks have separate scope.
+
+### Combined candidate after #643
+
+The Vulkan binding fix is in 68be948368. The original issue failed at line 142 on Galaxy A05s. The same device passed the extended negative and positive checks. See docs/agent-handoffs/vulkan-geometry-bindings-643.md. The Windows configuration from the report is outstanding. No remote closure was requested from the reporter.
+
+The renderer and gameplay sources are unchanged from 68be948368 through 9b693244ce. The following updates are for focused acceptance.
+
+* 56a57f2feb recorded native persistence and replay, match files and both numeric modes of the trace value regression at 6cf1eceea6. The aggregate strict check at 56a57f2feb reported 102 findings in 37 of 83 records, including 45 open requirements. This predates the following targeted repeats.
+* 162ea57ee5 verified rt_material_tables from current arm64 sources and 144 scene checks.
+* faf7c6819e verified the MinGW compile, scalar and SIMD WebAssembly, arm64 parity, migration and plane alignment for #636 and #637. It does not claim Windows runtime.
+* 34eac24bb6 compared native samples and original Lua at 601497adf9 against the same committed baseline, with all 33 matching on each side.
+* 9b693244ce repeated the Release UI hit test at 34eac24bb6. Mac arm64 took 1.01 seconds. The #625 publication gate is still open.
+
+For the next check use the full Mac run at 68be948368 and the current combined manifest inventory. Keep platform, release, site and ABI status separate.
+
+### Combined Mac verification including issue #643
+
+On 68be94836869597d844c9917d57c3733d5115c45 configure, build and CTest passed. The command was ./run-tests.sh --quick --debug-info none --build-dir "$RC_BUILD" --jobs 4 --ctest-jobs 2. CTest took 2441.71 seconds, with 1,025 passes, zero failures and six skips. The skipped tests are museum_range_assets, material_technique_frame, model_triplanar_frame, prisma_compositor_metal, quake3_bsp_frame and lens_metal_frame. The passing tests include rt_deform_visibility_caster and lumaweave_hybrid_ao_gpu_layout. See 592dbb6b3a and docs/evidence/release50-mac-quick-68be.json for the verified summary and per-test durations.
+
+The last full strict check at 074cd5ed66 covered 83 manifests and found 98 diagnostics in 35. Of those, 53 concern stale report references and 45 concern open requirements. After attaching the new quick report, the targeted strict check at 592dbb6b3a passed local-order-feedback, rt-materials-gbuffer, simd-hot-loops, site-feed-row-lines and strata-spatial-prefilter. This is not a full readiness pass.
+
+Final GitHub recheck at this stage showed the same 23 recorded PR tips, 21 still open, and issues #545, #630, #631 and #643. The base is 78c8b66094. Only documentation and evidence changed since the Mac run. No remote PR mutation, main update, deployment, CI dispatch or tag in this stage. Next resolve the outstanding SDK ABI decision, then complete acceptance before final integration.
+
+### MARKUP on the post-Vulkan candidate
+
+At 1dd9fc03aa the replay matched after both Lua stores were flushed. The ARM64 fixed and float checks, simulation profile and generated module syntax passed in 305bd07afd. At that revision 35 native tests ran under CTest, followed in the report set by two directly compiled Studio programs for input ownership and scene capture generation. Both passed. See fb1d1a6e14.
+
+The Node 26 default reporter produced 50 passing web tests, but the original recorder searched for TAP output. Retained the unsuccessful recording in 364dbcf9a5. With an explicit TAP reporter the web run passed and test_gateway.test_4_full_flow failed because the server child could not import mcp from the parent PYTHONPATH. See 99443584ef. Tested again in a separate Python 3.12 virtual environment with the host SDK in its site-packages search path. Confirmed that an isolated interpreter imports MCPServer. The full gateway case then passed. No change to the server environment policy.
+
+In 9be302e409 the web build, 50 web tests, 50 Python tests, isolated MCP round trip, 28 package license checks, site, skill, layer and ECS baseline checks passed. The two-manifest strict check still reported nine unfinished MARKUP requirements with transitive failures for entity trace. It no longer reported stale test references. Device, inspector, performance, other host distributions and production acceptance remain open. No source changes since 68be948368.
+
+### Studio and Metal refresh on the combined sources
+
+At bd828d430d the native build from 68be948368 still matched the application, engine, library, test and build inputs. The Metal depth atlas and Renderer3D caster checks passed with STRATA enabled. Static reuse, move, remove, split mode, page limits and recovery passed. The governor passed 35 assertions. Lighting control serialization, the registry and both MCP scene save and reopen cases passed. See 8675bb8d4a.
+
+23823a024e records the synthetic profile at 8675bb8d4a. In the 4096-light Luma case the median GPU time was 9.094935 ms. The separate 1024-light legacy case measured 0.286458 ms. These synthetic tests exercise different workloads. Neither establishes the frame budget of a complete game.
+
+An initial WebKit preflight stopped at the source check before compiling (ebc2626d3b). Verified both source trees with the repository Git settings and kept the temporary home for the actual inspector runs. On ae93f290e3 four runs passed using a freshly built StudioSession. The saved map retained split shadows with eight page jobs on reopen and preserved the project defaults. The strict check for virtual-sun-shadow-maps still reports implementation, platforms and publishing. Production host coverage, the LENS game workload and independent visual acceptance remain open.
+
+d264f21a06 records the Studio terrain regression on ae93f290e3. Compiled the current StudioSession, StudioHumanCreator, session test and WebKit harness against the matching 68be948368 build. The native session contract passed. The actual ToolPanel exercised save, history, intervening edits, clear and undo. A new WebKit and StudioSession instance reopened the two models with radius 21 and loam density 0.375. Captures remained local. No production source edits were required for these checks.
+
+### ECS verification with the 5.0 generation marker
+
+On 0e7a3effde the complete audit covered 83 manifests. It returned 94 diagnostics in 34 records including transitive MARKUP findings. The following evidence supersedes several references.
+
+* 3c75838cfd rechecked map regions, zones, waves, derived state, world inventory, script queries and all 808 triggerlab checksum rows from retained E5.2, E5.3 and E5.4 controls. All 802 remaining rows matched across fresh disk loads. The older checked-in golden discrepancy remains unresolved. The original map_wave_compat invocation with the former E5.2 runner failed. That runner emits RTSV, and current 5.0 correctly refuses both the plain revision 9 and the valley revision 20. No saves were converted. Check intra-generation archive upgrades separately.
+* 4bb4eb1f13 verified the E8 computer player, three seeds, sidecars and 900-tick replays. All archived payload bytes beyond the four-byte signature matched the retained pre-migration saves. The test checks both signatures explicitly, rejects RTSV, then restores the fresh AVS5 file. Snapshot, serialized and fresh serialized checks matched for 300 ticks each.
+* 608f466cdc reran native lifecycle, unit integration and script regressions. Compiled the idle goal from 9300a19aad under a distinct factory name with the combined engine and compared the current typed factory over seven alternating pairs of 600 ticks including checksums. Serialization and bidirectional reload matched. Median times were 122128 and 121695 microseconds respectively in the local Debug configuration. Do not compare directly with the earlier native arm64 timings.
+
+The strict ECS baseline still admits 69 findings. None of these test-only steps removes the public ABI dependency.
+
+### Windows fixes and save compatibility
+
+bb8f01adf1 covers nine physics, cloth, ragdoll and lift tests. A retained
+x64 seed could not be restored on ARM. The matching ARM comparison built
+World.cpp from 00172ae743, stepped through tick 180 and restored into the
+integrated engine. All 121 trajectory hashes through tick 300 matched.
+Incompatible occupied lift saves left the current trip intact.
+
+PR 644 entered the candidate in 6a32c30541. b65f633f9d records four Apple
+Clang runs at O0 and O2 across arm64 and x86_64. The PR author's Windows
+evidence is separate. 1164514f11 records integrated tooling checks including
+100 HTTP 415 responses, 26 feature tests and 77 Studio Python tests.
+One web demos case skipped. The strict check at b65f633f9d returned
+108 diagnostics in 40 of 84 manifests after the archive update.
+
+PR 645 entered in 8c8501ec51. Site generation resolved the feed conflict.
+aba550da66 records nine-language browser coverage. The Mac run started on
+e07795a57e predates PR 645. Recheck the combined sources before release.
+The fixes for issues 545, 630, 631 and 643 remain in the candidate.
+
+## Studio window and integrated checks after PR 645
+
+eeff66fedc constrained the Studio shell. b00db0b45c corrected the hidden
+plugin iframe rules in apps/studio-web/src/styles.css and
+apps/studio-web/src/panels/PluginWindowPanel.css. See
+docs/handoff/studio-html5/window-scroll-645.md for the native Road Circuit
+baseline and acceptance. 396fc704a8 records 545 passing web cases with the
+collaboration host enabled and site checks across nine languages.
+4468e861d7 incorporates the paused tick regression test. 9eff6cf19d records
+native module, Lua save, replay, trace and lockstep checks on that tree.
+
+5c1d07ff4e includes ECS view, World Processes and Renderer3D reports for
+3f734d7e36, ee9c205adc, 32a2c674b9, 62befd3110, 9b5a99744f and 530eb9e29e.
+See docs/agent-handoffs/release50-render-history-645.md for the arm64
+archive differences. 5fed6e6e93 and e3d218f4c7 include motion and offline
+video checks. No camera, microphone or headset acceptance. b801a351b8
+records SIMD parity and direct mask checks after regenerating the report
+without machine-specific cache notices.
+
+The Mac quick run on eeff66fedc predates the final iframe rules and test
+changes. Repeat on the combined tree. The 69 virtual_sim findings in five
+public headers, the ABI decision, device acceptance and the single final
+main CI run remain open. No release tag or publication in this stage.
+
+## Integrated host, gameplay and rendering checks
+
+The Mac quick run on eeff66fedc finished with configure, build and CTest
+passing. JUnit contained 1031 cases, 1025 passed and six skipped. It
+predates the iframe fix and Studio test updates. The six cases require
+explicit capture destinations, validation flags or external content.
+
+* 105ecca8a5 verified the Workspace registry and 50 Agent Bridge cases
+  using the SDK-aware Python environment. The first attempt failed when
+  the isolated subprocess did not inherit the SDK search path.
+* df24472af8 brought in Studio reports for 7fd21a4c5f, dac46143af and
+  564cf30e03. 7fdbc79d70 reran portable capture and the private Studio
+  relink. Its interaction checks cover the matching capture sources.
+* c074ff1be8 relinked a private Debug test client using the integrated
+  hosted objects, current main and splash files and the documented local
+  trace fixture. Both mappings retained the pending annotation. MCP
+  submission and retry returned the same task and images. 67e7fd06b5
+  reran 35 native cases, fixed and float repro and Lua causes.
+* 3669452de1 includes Metal and ARM64 GCC SPATIUM results. Android
+  comparisons use historical logs. e5305e13cd adds static APK inspection
+  on 3669452de1. Local authoring symbols were absent. The multiplayer
+  network handlers remain. No current device run or package approval.
+* 1a7d07a296 includes the tuning checks at 916f0a4f8a, 0bfb27d20c and
+  5c20a06610. 18df08d05e verified network issues, ECS, world, FX and
+  cabin restores. The first attempts failed at Python 3.10 parsing the
+  site template and at missing test executable links. The repeat used
+  Python 3.12 and isolated CTest files with the actual built targets.
+  See docs/evidence/ecs-issues-world-50.json. 69 known virtual_sim
+  detections remain. Repeat quick with four opt-in Metal cases.
+
+## External SDK compatibility branches
+
+3481238ec3 records the local package checks on d5171eb369 in
+docs/evidence/release50-sdk-compatibility.json and its text log. The
+published branch is `codex/studio-5-compat-1217` in each repository.
+Remote branch heads matched local commits. Each default branch stayed
+at its prior commit. No push workflows were listed for these six SHAs.
+
+| Repository | Candidate | Verified scope |
+| --- | --- | --- |
+| AIVERSE-SDK-HumanCreator | fb34bba28a6c | 0.2.1, 35 bundle and web checks, Studio manager and upgrade from 0.2.0 |
+| AIVERSE-Simulation-SDK | 1aca9d7b21b0 | 0.3.1, 10 native tests, rebuilt WASM, Chromium frame Run and Compare against CLI, upgrade from 0.3.0 |
+| AIVERSE-Vision-SDK | 0e7f72825fa2 | 0.7.41, 168 Node cases, browser panel, 120 synthetic frames, upgrade from 0.7.40 |
+| AIVERSE-SDK-Medical | 4b162be008a3 | 1.5.4, arm64 assembly, 14 native tests on public engine, 26 translation units checked against candidate, install and update |
+| AIVERSE-SDK-Hospital | 0d69bcef7bde | 0.2.1, road linkage and BIM pin, lift smoke, 89 synthetic ward commands with matching traces using Medical 1.5.4 |
+| AIVERSE-PACKAGES | 2b944bd90440 | 46 packages and catalog self-test, original downloads and signatures preserved |
+
+Shared source pin 78c8b66094 is publicly available. Integrated 5.0 checks
+used 1a28b0babf sources and the corresponding build inputs. The Hospital
+lift fixture used pinned kernels and integrated engine libraries.
+Medical's candidate checks used the public engine libraries. The three
+panel upgrade checks used disposable profiles and the Studio manager's
+stage, verify, place and remove operations. They do not prove trust of
+future release signatures or interactive acceptance on all platforms.
+
+GENESIS is owned separately and was left untouched. No SDK tag or package
+was published. The existing Human Creator and Simulation archives still
+declare Studio below 5.0. Before promotion, revalidate the final engine
+pin and ABI, sign and deliver the approved SDK builds, then refresh
+catalog downloads and verify them against the final Studio distribution.
+
+## Combined Mac and replay results before the presentation rebuild
+
+1c02e754c87c8c815120bbca25ec05892173ae93 records the Mac quick JUnit
+for 1a28b0babf96cd2bbbbb8b1bae7525db6de5bfbd, 1029 passed, zero failed.
+docs/evidence/release50-mac-quick-metal-1a28.json verifies the additional
+triplanar, material, PRISMA and LENS cases. Museum weapon files and
+OpenArena Egyptian Trouble were unavailable and their tests skipped.
+This does not validate later renderer translation units or ECS changes.
+
+d5264076106b51d3ef2529400b8f808dbdd7b97c records
+docs/evidence/native-lockstep-render-50.json on 36babf07cb, using
+the same cached Mac binaries for unchanged simulation inputs. The
+report compares existing Lua interval logs. An additional execution
+of aiverse_headless --project tests/checksums/games/lua_lab --quiet
+with --seed 1, 2 and 3 and a fresh --checksum-log for each matched
+all 463, 1528 and 641 rows of the respective controls byte for byte
+and each final tests/checksums/baseline.txt hash. The scene rebuild
+at 0a52274accae8cb55947dff7f77869adfaf2a645 still needs its own gate.
+No platform CI, main push or tag was performed.
+
+### Hospital compatibility follow-up for typed hosts
+
+Hospital branch codex/studio-5-compat-1217 now ends at
+326a82a49d82fdb1ad4949c97e40faec840276d6. d160517 adapts native/lift_host_smoke.cpp
+to both registrations. native/CMakeLists.txt uses the engine and Zstd dependencies
+already linked by aiverse_models. The final combinations linked without duplicate
+library warnings on Mac Debug arm64 with PHYSIS enabled, using the pinned
+78c8b66094 and typed c159678825 engines. Each ran one synthetic trip and two
+recorded repeats. JSON and GLB matched byte for byte, including the two earlier
+typed control recordings. Each trace spans 207 ticks (100–306) with 92 ticks
+in the cabin, 1 to 4 m elevation and a confirmed exit. This validates the static
+host only. Package archives and tags remain unchanged. Next verify release
+artifacts when available.
+
+### Windows Studio in the main MSVC run
+
+7af13ab83c12661b376846d1bb59d733e0223106 extends the existing windows-msvc
+job in .github/workflows/ci.yml on pushes to main. It builds the HTML assets,
+enables the native Studio target and reuses the project launch check from
+.github/workflows/studio-html5-web.yml. apps/studio-native/tests/stage_windows_launch.ps1
+validates a clean staged bundle before creating an isolated launch copy with the
+already checked Mesa DLLs. The standalone Studio workflow keeps its own clean
+distribution. The smoke exercises project loading, Scene dock sizing and player
+launch. It does not certify physical GPU behavior or full tool parity.
+
+docs/evidence/ci-studio-msvc-main-50.json records four local workflow tests in
+tools/studio/test_preview_workflow.py, YAML parsing, Bash syntax, isolated Plugin
+Manager imports, site checks and manifest structure. PowerShell and Windows
+were not run locally. Inspect the MSVC step on the single main CI run.
+
+### Studio window inventory
+
+ed7f6b6cf3734e922b7f2e5c7152940ec68cf329 adds --window-inventory to
+tests/studio_plugins/project_compatibility.py, with routing and request tests
+in tools/studio/migration_audit.py and tools/studio/test_migration_audit.py.
+Corrected the actor row in docs/studio-html5-parity.md, updated the migration
+manifest, roadmap and live feed, including the UTF-8 entry from c5df5a0770.
+
+Four migration audit unit tests passed. First linked trial in the earlier Mac
+Effects QA bundle activated 51 registrations and the FpsWindow alias but
+reported new files. Repeated and identified 22 generated files, all inside
+Builds/.temp/estimate. The Build panel starts this estimate automatically.
+The next run compared all authored files and passed 52 requests across 47
+distinct panels. This was an exploratory run on a QA WebView, not the current
+ABI 3 host. Repeat on the rebuilt package, including separate workflow tests.
+The site check reported 314 entries and zero errors.
+
+### Studio Effects integration and earlier Mac result
+
+27f031e4a775121ae3b27a09f4f817b972a53f6d adds the Effects JSONC suite to apps/studio-web/package.json, the studio-effects-modules-50 feature mapping, and the localized devlog with reviewed Chrome frames. All 21 field tests passed in the staged web tree, including five module tests. Site validation passed for 315 entries. Windows, Linux and publication remain pending.
+
+The retained Mac JUnit report for 0a52274accae8cb55947dff7f77869adfaf2a645 is verified in docs/evidence/release50-mac-quick-scene-0a52.json. It predates ABI 3. Of 1031 tests, 1029 passed and two skipped for external fixtures. Repeat with the fixtures on the typed build.
+
+### MARKUP on typed hosts
+
+a905100422d6bd200dc67c6007eb02e26f724b90 was used for the focused
+docs/evidence/markup-fixed-float-abi3-50.json run. In both fixed and float
+modes the MARKUP gameplay translation unit passed a syntax check, and
+markup_causes and markup_repro passed at runtime. The two manifests keep
+the larger historical suites for separate linked, Metal and Studio checks.
+
+### Hierarchy and Effects integration
+
+0de4a67e522f6d867a3ba666e2b1b7960d6e98a3 brings the Hierarchy changes
+from 5ef9a64d84 into the same Studio as Effects and UTF-8 labels. Resolved
+tests/studio_plugins/project_compatibility.py so --hierarchy and --window-inventory
+are distinct tests with separate project copies. Combining them is rejected.
+The Hierarchy manifest passed structural validation. An initial field test run
+could not load jsonc-parser from a shared dependency staging tree. A retry
+and a private dependency copy passed all 21 cases. The full Studio web build
+and native runs are the next checks.
+
+### Integrated Studio web regression
+
+9d30d5363fd2d93ec08ec1ce372c3604d1ffc125, docs/evidence/studio-full-web-abi3-50.json.
+Compared the staged source, tests and package definition with the checkout.
+The private dependency tree passed typechecking, all 552 web tests with the
+native collaboration helper, production build and four window scroll passes.
+The Python tooling suite ran 80 cases with one skip. Site validation passed
+for 315 entries. Separate native host and platform checks remain required.
+
+### ABI 3 and Lua cross-load
+
+033fc74fd9d817caaa4281bb8f50860a3b698149, docs/evidence/abi3-lua-cross-50.json.
+Compared engine, native libraries, headless and fixture sources with the
+336ef9d4c29947163c197df4bbdee6cb370eeead build. Native hot reload rejected
+ABI 1 and 2. Both executables exchanged identical two-second saves. Three
+full Lua checksum logs matched controls and the baseline. All three restore
+paths passed 100 ticks each, replay verified 9221 ticks, 396 commands and
+461 checkpoints. This does not cover subsequent system extractions.
+
+### Combined Studio activation and migration
+
+e9131878dd647a5e7a02162975e52dcfdf2cf929, docs/evidence/studio-abi3-activation-50.json.
+The local signed copy used the c39e73f47a hierarchy host and integrated
+production web assets. Verified 51 window registrations plus FpsWindow,
+unchanged authored files, group visibility, lock, owner, type and Inspector,
+then migrated topdown_arena, played, paused, stepped, resumed and stopped.
+Harbor and five template copies passed migration conflict and repeat checks.
+The host predates the subsequent E3, Spine and UTF-8 changes. This test
+does not certify every operation in those windows or retire ImGui.
+
+### Android fixtures and Hospital SDK integration
+
+edfc181ff3e855061c669ab599123206bfa60e6b. Android engine and client sources
+match ebd137f8ac564056f53f54f3f360c1a86c9d4323, before the next trigger
+and encounter changes. docs/evidence/android-ebd137-packages-50.json
+verifies the second ARM64 Release link and the library, DEX and RPAK
+digests in five local test APKs. The phone was locked. No FPS result.
+
+Hospital SDK codex/studio-5-compat-1217 advanced from 326a82a to
+d4014383ae9a24c6abf9a9a51469dbb4b3de1f2c, verified on the remote.
+The SDK handoff docs/agent-handoffs/hospital-e91-integration.md records
+17 synthetic suites on both the engine pin and 0f92c7538a, with two-way
+task, bed, clock and device migration checks. No SDK tag or package.
+
+### Local versioned candidate
+
+97ea2bbbe7 includes the E4 typed generator. Simulation SDK integration
+c9d1fc13811fbc6e418ebcef3f74991369e14f8c was verified on the remote
+codex/studio-5-compat-1217 branch. See its ecs-scenarios-e92 handoff for
+two sets of 12 native tests, 13 Wasm comparisons and the three GTK MCP
+operations. The application still identified as 4.2.0, shared API 5.0.
+Set project(AIVERSE VERSION) to 5.0.0 locally for actual version admission,
+MCP and packaging checks. The release page remains upcoming until tagging.
+No SDK tags or package publication.
+
+### ABI 3 Mac quick run
+
+The configure, build and test stages at 336ef9d4c29947163c197df4bbdee6cb370eeead
+passed. docs/evidence/release50-mac-quick-abi3-336e.json verified the JUnit
+digest, 1032 passed, zero failed and zero skipped, including Museum and BSP.
+The CTest run took 2549.80 seconds. Repeat after the final registrations,
+editor records, typed generator and version change.
+
+### Studio diary and SDK compatibility
+
+d228b7e1cc937dc28bdfe0dfdf8d769f2ba08eb5 adds the bilingual Studio
+Hierarchy and scrolling entry and updates the Effects Linux result under
+docs/devlog/entries. See docs/handoff/studio-html5/native-window-scroll-645.md
+for the measured change from 1140 to 900 in a 900-pixel window. See
+docs/agent-handoffs/studio-hierarchy-groups-50.md and the WebKitGTK reports
+in dca12ef325 for the group actions and Effects rerun. Windows remains
+open. Regenerate the shared feed with the toolkit entry before publication.
+
+Medical SDK compatibility branch codex/studio-5-compat-1217 reached
+60c2181902c0cfeb9b6522f94a3eea2433785a27, including support for the
+toolkit header layout and the synthetic 1000 simultaneous arrivals case.
+The compatibility branches do not change production package signatures,
+tags or download URLs. GENESIS is outside this update.

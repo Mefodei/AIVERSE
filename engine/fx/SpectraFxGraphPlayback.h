@@ -2,6 +2,7 @@
 // The existing SpectraGraphAssets compiles Spawn/Initialize/Update/Output to
 // EffectDef. ParticleSystem owns CPU simulation and RHI rendering.
 #pragma once
+#include "engine/core/SceneRows.h"
 #include <cstdint>
 #include <string>
 #include <unordered_map>
@@ -116,7 +117,7 @@ private:
     ParticleSystem& particles_;
     SpectraGraphAssets& assets_;
     std::unordered_map<uint32_t,Route> routes_;
-    std::unordered_map<uint64_t,FxHandle> active_;
+    view::SceneRows<FxHandle> active_;
     SpectraGraphLoadResult lastLoad_;
     Stats stats_{};
 };

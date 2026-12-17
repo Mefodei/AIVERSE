@@ -23,7 +23,9 @@ struct LocomotionOutputComponent {
 // before collision integration. Physics and transforms are NOT duplicated here.
 // The same stepMotion() algorithm serves arbitrary game-hosted entities.
 inline void addLocomotionPolicySystem(Simulation& sim,std::string systemName) {
-    sim.addSystem(std::move(systemName),[](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(systemName))
+        .read<LocomotionParametersComponent>()
+        .write<LocomotionStateComponent, LocomotionInputComponent, LocomotionOutputComponent>(),[](Simulation& current) {
         World& world=current.world();
         auto* states=world.prepareExistingWrite<LocomotionStateComponent>();
         auto* inputs=world.prepareExistingWrite<LocomotionInputComponent>();

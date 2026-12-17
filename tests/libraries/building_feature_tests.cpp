@@ -1,7 +1,7 @@
 // Genuine geometry + collision regression for independent functional
 // properties. No genre, Studio, viewer or game-host source dependency.
-#include <engine/systems/BuildingFeatureGenerator.h>
-#include <engine/systems/RuntimeBuildingGenerator.h>
+#include <engine/toolkit/BuildingFeatureGenerator.h>
+#include <engine/toolkit/RuntimeBuildingGenerator.h>
 #include <cmath>
 #include <cstdio>
 #include <fstream>

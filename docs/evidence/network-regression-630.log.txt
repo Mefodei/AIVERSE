@@ -1,0 +1,14 @@
+[ OK ] view_match_script_lifetime
+16 checks, 0 failed
+[ OK ] view_screen_host_state
+7 checks, 0 failed
+[ OK ] view_selection_request_is_local_and_bounded
+4 checks, 0 failed
+[ OK ] local_order_feedback_is_delivered_once_without_a_tick
+7 checks, 0 failed
+[ OK ] lighting_day_night_cycle
+11 checks, 0 failed
+[ OK ] lighting_type_and_map_data
+9 checks, 0 failed
+Lobby and match host syntax passed
+294 entries, 0 errors

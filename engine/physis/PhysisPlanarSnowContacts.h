@@ -82,6 +82,7 @@ inline bool advancePlanarSnowContacts(World& world,uint64_t tick){
         [&](Entity e,SnowContactColumnInput& input){return readPlanarSnowContactColumn(world,e,tick,input);});
     if(!plan)return false;
     World staged=world;
+    staged.setAccessAudit(world.accessAudit());
     for(const auto& change:plan->columns){
         const auto depth=fromQ16(int64_t(change.bulk/change.area+(change.bulk%change.area!=0)));
         const auto* old=world.tryGetConst<SnowpackLayer>(change.column);
@@ -104,7 +105,11 @@ inline void installPlanarSnowContacts(Simulation& sim,SnowContactConfig config={
         throw std::invalid_argument("PHYSIS invalid planar snow contact setup");
     registerSnowContactPersistence(sim,config,SnowContactTopology::Plane,
                                    planarSnowContactTick,readPlanarSnowContactColumn);
-    sim.addSystem("physis.snow_contacts",[](Simulation& running){
+    sim.addSystem(SystemAccess::named("physis.snow_contacts")
+        .read<SnowLoadContact, Cell, Surface>()
+        .write<SnowpackLayer>()
+        .readResource<State, SnowpackState, ActiveChunks>()
+        .writeResource<SnowContactState>(),[](Simulation& running){
         if(!advancePlanarSnowContacts(running.world(),uint64_t(running.tick())+1))
             throw std::logic_error("PHYSIS planar snow contact batch rejected");
     });

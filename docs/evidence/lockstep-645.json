@@ -1,0 +1,11 @@
+{
+  "sha": "59eb853b5033b8e3cc4fed6462308f84a6a2ee91",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_NO_FOCUS=1 RC_BUILD=\"$C\"\npython3 -B - <<'PY'\nimport os,json,subprocess\nfrom pathlib import Path\nfor name in [\"release50-lockstep-verified\"]:\n argv=json.load(open('docs/evidence/'+name+'.json'))['argv']\n assert argv[0] in ('python3','python3.12') and '-c' in argv\n print('Running',name,flush=True)\n r=subprocess.run(argv,capture_output=True,text=True)\n (Path(os.environ['READY_E'])/(name+'.out')).write_text(r.stdout+r.stderr)\n assert r.returncode==0,name\n print(r.stdout.strip(),flush=True)\nPY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/lockstep-645.log.txt",
+  "sha256": "1d393135f5f49bf04b364947012dda9d9ff5143d7a939c78d957a884651d2711"
+}

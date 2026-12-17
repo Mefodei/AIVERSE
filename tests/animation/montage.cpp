@@ -51,7 +51,7 @@ int main(){
     world.add<AnimationPoseComponent>(e);
     auto& slots=world.add<AnimationMontageSlotsComponent>(e);
     slots.players.emplace_back();
-    check(slots.players.back().play(asset),"ECS slot play");
+    check(MontagePlayer::play(slots.players.back(),asset),"ECS slot play");
     stepAnimationPresentation(world,.25f);
     check(std::abs(world.get<AnimationPoseComponent>(e).local[0].t.x-.5f)<.001f,
           "ECS montage on graph pose");

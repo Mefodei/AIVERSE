@@ -1,0 +1,11 @@
+{
+  "sha": "6c49eb99eee0b227743882935affcf8ca648f302",
+  "argv": [
+    "python3",
+    "-c",
+    "import os,subprocess,tempfile\nwith tempfile.TemporaryDirectory() as dest:\n    out=os.path.join(dest,'settings')\n    print(subprocess.check_output(['clang++','--version'],text=True).splitlines()[0],flush=True)\n    subprocess.run(['clang++','-std=c++20','-Wall','-Wextra','-Werror','-I.','tests/build/web-shader-warmup/settings.cpp','engine/data/Json.cpp','engine/core/Fixed.cpp','-o',out],check=True)\n    subprocess.run([out],check=True)"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/warmup-settings-mac-619.log.txt",
+  "sha256": "350f7851c84d1f34054bc231946d408818768ec2ca664b5e84a1dd51ee74b3e6"
+}

@@ -4,6 +4,7 @@
 // games without the block untouched, and the Golem Pit sample to a result.
 #include "engine/game/Encounters.h"
 #include "engine/game/ComputerPlayer.h"
+#include "game/encounter_cast_pool.inc"
 
 namespace {
 const char* kEncRules = R"J({
@@ -60,6 +61,7 @@ std::string encMap(const std::string& entities, bool monsters = true) {
            R"(}],"terrain":{"rows":[)" + rows + "]},\"entities\":[" + entities + "]}";
 }
 Real encDist(Vec3 a, Vec3 b) { return (a - b).xz().length(); }
+size_t encCastCount(Simulation& sim) { return sim.world().resourceConst<game::EncounterCasts>()->order.size(); }
 game::EncounterStore& encStore(Simulation& sim) { return *game::encounterStore(sim); }
 int countEvents(Simulation& sim, double seconds, uint16_t type, std::vector<SimEvent>* out = nullptr) {
     int n = 0;
@@ -320,7 +322,7 @@ TEST(encounters_determinism_save_and_rollback) {
     std::string err;
     CHECK(s3->deserialize(save, &err));
     CHECK(s3->checksum() == s1->checksum());
-    CHECK(s3->world().countExisting<game::EncBossState>() == s1->world().countExisting<game::EncBossState>() && encStore(*s3).casts.size() == encStore(*s1).casts.size()
+    CHECK(s3->world().countExisting<game::EncBossState>() == s1->world().countExisting<game::EncBossState>() && encCastCount(*s3) == encCastCount(*s1)
           && encStore(*s3).nextCast == encStore(*s1).nextCast);
     run(*s1, 2); run(*s3, 2);
     CHECK(s3->checksum() == s1->checksum());
@@ -329,10 +331,10 @@ TEST(encounters_determinism_save_and_rollback) {
     s1->saveState(snap);
     run(*s1, 2);
     const uint64_t after = s1->checksum();
-    const size_t casts = encStore(*s1).casts.size();
+    const size_t casts = encCastCount(*s1);
     s1->loadState(snap);
     run(*s1, 2);
-    CHECK(s1->checksum() == after && encStore(*s1).casts.size() == casts);
+    CHECK(s1->checksum() == after && encCastCount(*s1) == casts);
     // the encounter state is part of the checksum
     const uint64_t base = s1->checksum();
     encStore(*s1).nextCast += 1;

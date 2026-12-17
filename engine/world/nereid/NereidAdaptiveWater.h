@@ -20,7 +20,10 @@ inline bool chooseIndexedWaterSampling(size_t bodies,size_t probes,
 // persisted WaterContactComponent without altering ECS water-body ownership.
 inline void addAdaptiveWaterSamplingSystem(Simulation& sim,std::string name,
                                             AdaptiveWaterSamplingConfig config={}) {
-    sim.addSystem(std::move(name),[config](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<WaterProbeComponent>()
+        .write<WaterContactComponent>()
+        .include(waterQueryAccess()),[config](Simulation& current) {
         World& world=current.world();
         if(!world.countExisting<WaterContactComponent>())return;
         // Detach shared ECS pool before writing, preserving COW rollback.
@@ -34,6 +37,7 @@ inline void addAdaptiveWaterSamplingSystem(Simulation& sim,std::string name,
                 const Entity entity=contacts->entityAt(i);
                 if(!read.alive(entity))continue;
                 const auto* probe=read.tryGetConst<WaterProbeComponent>(entity);
+                world.notifyComponentChange<WaterContactComponent>(entity);
                 auto& contact=contacts->dataAt(i);
                 contact.sample=probe?index.sample(probe->position):WaterSample{};
                 contact.sampledTick=current.tick();
@@ -43,6 +47,7 @@ inline void addAdaptiveWaterSamplingSystem(Simulation& sim,std::string name,
                 const Entity entity=contacts->entityAt(i);
                 if(!read.alive(entity))continue;
                 const auto* probe=read.tryGetConst<WaterProbeComponent>(entity);
+                world.notifyComponentChange<WaterContactComponent>(entity);
                 auto& contact=contacts->dataAt(i);
                 contact.sample=probe?sampleWater(read,probe->position):WaterSample{};
                 contact.sampledTick=current.tick();

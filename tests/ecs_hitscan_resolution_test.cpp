@@ -1,6 +1,7 @@
 // A real schedulable ECS hitscan resolution system in two unrelated hosts.
 // Covers invalid and blocked fire intents, deterministic event ordering,
 // one-shot consumption and deep/COW snapshot replay.
+#include "tests/RuntimeAccess.h"
 #include "engine/mechanics/EcsHitscanResolutionSystems.h"
 #include "engine/mechanics/EcsDamageSystems.h"
 #include <cstdint>
@@ -30,10 +31,10 @@ struct HitLog {
     std::vector<int32_t> healthAfterHit;
 };
 
-template<class Style> class Host final:public GameModule {
+template<class Style> class Host final {
 public:
-    std::string name()const override{return "ecs-hitscan-resolution";}
-    void setup(Simulation& sim,const Json&,const Json&)override {
+    std::string name()const{return "ecs-hitscan-resolution";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         auto& w=sim.world();
         w.setResource<TargetStore>();
         w.setResource<HitLog>();
@@ -83,17 +84,17 @@ public:
                 require(queue!=nullptr,"missing shared ECS damage queue");
                 queue->pending.push_back(
                     {hit.target,hit.firer,hit.shotId,25});
-            });
+            }, SystemAccess{}.readResource<TargetStore>().writeResource<HitLog, lg::DamageQueue>());
         lg::addDamageResolutionSystem(sim,"hitscan.damage",
             [](Simulation& current,const lg::DamageApplied& applied) {
                 auto* log=current.world().resource<HitLog>();
                 require(log!=nullptr,"missing shared damage log");
                 log->damageShots.push_back(applied.shotId);
                 log->healthAfterHit.push_back(applied.remaining);
-            });
+            }, {}, SystemAccess{}.writeResource<HitLog>());
     }
-    void applyCommand(Simulation&,const Command&)override {}
-    void hashState(Simulation& sim,Hasher& h)override {
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation& sim,Hasher& h) {
         const World& w=sim.world();
         w.eachExistingConst<lg::HitscanIntentComponent>(
             [&](Entity e,const lg::HitscanIntentComponent& intent) {
@@ -121,12 +122,13 @@ public:
             h.i32(log->healthAfterHit[i]);
         }
     }
-    int result(Simulation&)override{return 0;}
+    int result(Simulation&){return 0;}
 };
 
 template<class Style> uint64_t exercise(bool cow) {
     Simulation sim(SimConfig{73,20,0,true},std::make_unique<Host<Style>>());
     sim.setup(Json::object(),Json::object());
+    aiverse::runtime_test::traceAccess(sim);
     if(cow)sim.world().enableCowSnapshots(true);
     SimSnapshot before;
     sim.saveState(before);
@@ -163,6 +165,7 @@ template<class Style> uint64_t exercise(bool cow) {
     const auto expected=run();
     sim.loadState(before);
     require(run()==expected,"hitscan snapshot/rollback mismatch");
+    aiverse::runtime_test::checkAccess(sim, {"hitscan.resolve", "hitscan.damage"});
     return expected;
 }
 

@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "id": "howto-above-focused-menu",
+  "owner": "ui",
+  "changed_paths": [
+    "engine/assets/ui/howto.rml",
+    "tests/ui_viewport.cpp",
+    "CMakeLists.txt",
+    "docs/agents/feature-policy.json",
+    "docs/evidence/howto-menu-sync-625-50.json",
+    "docs/evidence/howto-menu-sync-625-50.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "engine/assets/ui/howto.rml: the body has z-index 1. RmlUi pulls only documents with an automatic z-index to the front.",
+      "evidence": [
+        "docs/agent-handoffs/howto-above-focused-menu-initial.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "The fix changes the existing platform owner in place.",
+      "evidence": [
+        "docs/agent-handoffs/howto-above-focused-menu-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "No API change.",
+      "evidence": [
+        "docs/agent-handoffs/howto-above-focused-menu-initial.md"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "No Studio surface changes.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "No on-disk contract changes.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "The rebuilt Release viewport suite took 1.19 s on Mac. The change is a static stacking order declaration with no extra document, script, per-frame allocation or GPU pass. The suite timing is not a frame-time estimate.",
+      "evidence": [
+        "docs/evidence/howto-menu-sync-625.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Mac Release and the original Windows result. This is a document hit test with the shipped RML and theme. No new Android, iOS or Web device test.",
+      "evidence": [
+        "docs/evidence/howto-menu-sync-625.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency.",
+      "evidence": [
+        "docs/agent-handoffs/howto-above-focused-menu-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "The correction runs outside the headless simulation runner.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "The Release viewport suite passed on Mac. It checks the closed document lets the pointer through and the open document wins the hit test above a focused menu. The initial handoff records the before and after results on Windows. At 7ecfa238e7 the rebuilt Mac Release viewport target passed its CTest in 1.00 second.",
+      "evidence": [
+        "docs/evidence/howto-menu-sync-625.json",
+        "docs/evidence/howto-menu-sync-625-50.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source revision, changed paths and verification limits are recorded.",
+      "evidence": [
+        "docs/agent-handoffs/howto-above-focused-menu-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The code comment at the change states the rule.",
+      "evidence": [
+        "docs/agent-handoffs/howto-above-focused-menu-initial.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Bilingual devlog and a verified 1280 by 800 Mac Metal frame of the shipped menu are staged. Site publication awaits integration. No separate demo was requested.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-16-ui-howto-menu.json",
+        "docs/devlog/media/2026-12-16-ui-howto-menu/01.png"
+      ]
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/howto-menu-625-after-643.json"
+  ]
+}

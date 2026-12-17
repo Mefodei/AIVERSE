@@ -1,3 +1,4 @@
+#include "../PresentationAccess.h"
 #include "engine/animation/EcsAnimationSystems.h"
 #include <cmath>
 #include <cstdio>
@@ -34,7 +35,21 @@ int main() {
         return e;
     };
     Entity a=create(rts),b=create(fps);
-    stepAnimationPresentation(rts,.25f); stepAnimationPresentation(fps,.5f);
+    rts.add<AnimationMontageSlotsComponent>(a);
+    rts.add<AnimationGraphNotifiesComponent>(a);
+    rts.add<AnimationRecoveryComponent>(a);
+    rts.add<AnimationPhaseSeedComponent>(a);
+    rts.add<AnimationFacialControlComponent>(a);
+    rts.add<AnimationPhysicalPoseComponent>(a);
+    WorldAccessAudit audit;
+    rts.setAccessAudit(&audit);
+    stepAnimationPresentation(rts,.25f);
+    rts.setAccessAudit(nullptr);
+    require(exactPresentationAccess(animationPresentationAccess(), audit), "exact animation pool access");
+    auto missing = animationPresentationAccess();
+    missing.writes.pop_back();
+    require(!exactPresentationAccess(missing, audit), "undeclared prepared write is observable");
+    stepAnimationPresentation(fps,.5f);
     require(rts.get<AnimationPoseComponent>(a).valid,"RTS pose");
     require(fps.get<AnimationPoseComponent>(b).valid,"FPS pose");
     require(std::abs(rts.get<AnimationPoseComponent>(a).local[0].t.x-.5f)<.001f,"RTS time");
@@ -56,5 +71,34 @@ int main() {
     stepAnimationPresentation(fps,.1f);
     require(!fps.get<AnimationPoseComponent>(b).valid,"invalidated");
     require(!fps.get<AnimationDiagnosticsComponent>(b).healthy,"diagnostic");
+    const auto nested=AnimationGraph::compile(m,Json::parse(R"({
+        "graphs":{"walk":{"nodes":[{"id":"move","kind":"clip","clip":"Move"}],"output":"move"}},
+        "nodes":[{"id":"body","kind":"subgraph","graph":"walk"}],"output":"body"})"));
+    audit.clear();
+    rts.setAccessAudit(&audit);
+    const auto rebound=rebindAnimationPresentationGraph(rts,a,m,nested);
+    rts.setAccessAudit(nullptr);
+    require(rebound.replaced && exactPresentationAccess(animationRebindAccess(),audit),"exact graph rebind access");
+    for (bool cow : {false,true}) {
+        World source;
+        const Entity entity=create(source);
+        source.get<AnimationAssetComponent>(entity).graph=nested;
+        stepAnimationPresentation(source,.1f);
+        source.enableCowSnapshots(cow);
+        World staged=source;
+        stepAnimationPresentation(staged,.2f);
+        auto& old=*source.get<AnimationPlayerComponent>(entity).instance;
+        auto& fresh=*staged.get<AnimationPlayerComponent>(entity).instance;
+        auto* child=AnimationGraphInstance::child(old,"body");
+        auto* next=AnimationGraphInstance::child(fresh,"body");
+        require(child && next && child!=next && old.graph()==fresh.graph(),"share only immutable graph");
+        require(std::abs(child->stateTime()-.1f)<.001f && std::abs(next->stateTime()-.3f)<.001f,
+                "nested clocks detached");
+        stepAnimationPresentation(source,.1f);
+        require(std::abs(source.get<AnimationPoseComponent>(entity).local[0].t.x-.4f)<.001f,
+                "independent source pose");
+        require(std::abs(staged.get<AnimationPoseComponent>(entity).local[0].t.x-.6f)<.001f,
+                "independent staged pose");
+    }
     std::puts("animation ECS presentation OK");
 }

@@ -297,8 +297,9 @@ Production systems declare access with `engine/sim/SystemAccess.h` (the experime
 `engine/experiments` now uses the same type). `Simulation::addSystem(SystemAccess, fn)`, `systemAccess(i)`,
 `dependencyWaves()` (report only; step() stays sequential) and the opt-in access audit (`setAccessAudit`,
 `accessViolations()`; World records mutable API access through `WorldAccessAudit`, direct `Pool` access is not
-seen). The Studio simulation profiler shows declared/undeclared per system. CTest `ecs_only_engine` ratchets the debt
-in `tools/ecs/ecs_debt.json`. First adopters: `engine/mechanics/EcsTimedMechanics.h` (5 systems, audited in
+seen). The Studio simulation profiler shows declared/undeclared per system. Building `aiverse_engine` requires a Python 3 interpreter and runs `aiverse_ecs_check` even without CTest.
+CTest `ecs_only_engine` fails on every finding.
+`ecs_strict_gate` verifies all five rejection cases without an allowance file. First adopters: `engine/mechanics/EcsTimedMechanics.h` (5 systems, audited in
 `ecs_cross_host_timed_mechanics_test`). Plan E1-E9 and the audit: `docs/agents/ecs-only-audit.md`; manifest
 `docs/features/ecs-only-migration.json`.
 
@@ -505,17 +506,8 @@ GameCoreAccess.cpp: write `ScriptData`, resource `ScriptStore`). It runs `Script
 `state` table and every touched `game.data(h)` table are in `ScriptStore` / `ScriptData` at the end of the tick: the
 components are the authority and the VM's tables are a cache (the epoch stamp still reloads them after rollback /
 load). The flush before checksums, snapshots and saves stays for observers outside a tick and finds nothing to do.
-Test `script_g3_state_flushed_every_tick` (replaces `script_g3_state_lazy_flush`). Next E4.3b: `ScriptStore` timers,
-script command cooldowns and area "inside" sets as components (the area sets wait for areas as entities, E5).
+Test `script_g3_state_flushed_every_tick` (replaces `script_g3_state_lazy_flush`). See E4.3b and E4.3c below.
 Handoff `docs/agent-handoffs/ecs-only-migration-e4-3a.md`.
-
-
-
-## E4.3a · Lua entity state (2026-12-16)
-
-The scripts system writes touched tables to ScriptData before returning, including timer and effect writes.
-Read the component in subsequent systems. Global state is committed by scripts.flush at the end of each tick. The VM stamp prevents old pending writes
-from entering a restored world during validation. No new pools or format. See tests/game/script_data.cpp.
 
 ## Native and Lua API v2 · component key lookup (2026-12-16)
 
@@ -545,8 +537,7 @@ and disk. Existing hostility rules and native lifecycle signatures stay with the
 ## Native and Lua API v2 · Query surface, 2026-12-16
 
 GameQueries.h exposes match rules, side relationships, map, territory, ability and lane queries.
-ScriptCommandsConfig shares the immutable definitions with ScriptEngine. Cooldowns still live only
-in ScriptStore. Bound queries do not dereference Vm::module. Stats, commerce and raid operations
+ScriptCommandsConfig shares the immutable definitions with ScriptEngine. Cooldowns now live on player seats. Bound queries do not dereference Vm::module. Stats, commerce and raid operations
 still call GameHost for their existing modifiers and policy. Actions and native lifecycle are separate.
 Use tests/game/script_queries.py for the registration audit and paired headless benchmark.
 The queryBindings fixture calls the game table from two VMs with no game module pointer.
@@ -568,3 +559,198 @@ SIMD and GPU exemptions are sparse per-handle updates, sequential history and in
 Position interpolation, facing normalization, wheel pose calculation and shaders are unchanged.
 The Mac arm64 storage benchmark compared a map and a pool over 8192 entities for 64 ticks. Nine pairs
 gave 2268 and 1757 microseconds median. This measures storage only.
+
+## E6.1 · Voxel world ownership, 2026-12-16
+
+VoxelHost::setup installs one voxelgame::State in the match World. Its world member owns the chunks.
+Resolve the resource again after loadState. Snapshot, disk restore and host checksum all use this owner.
+Both the command phase and the voxel tick declare ordered State writes. The tick consumes simulation RNG.
+Server replication reads State. The client's VoxelWorld is a local mirror used by lighting and prediction.
+Do not register a second chunk owner. Host content and the generator are setup data. The resource still
+contains players and mobs as records. This stage only covers voxel world ownership and system access.
+No archive, message format, bulk kernel or SIMD/GPU implementation changed.
+See games/voxel-sandbox/tests/game_tests.cpp and docs/agent-handoffs/ecs-only-migration-e6-voxel.md.
+
+## E6.2 · Fixed-manifest Box3D scene, 2026-12-17
+
+The standalone physics::World owns one registry for its fixed scene. Its RigidBody and Collider
+share one entity. Joint endpoints use entity handles. JointInfo shares the joint entity.
+Box3DBackend holds the native world handle and clock. The solver retains contact caches.
+World::readPool reads existing dense order. Pool::contiguousData returns null for paged snapshots.
+The physics registry never switches to paged storage. Scene order and the recording format stay
+unchanged. Read engine/physics/World.h and docs/physics.md before borrowing IDs across restores.
+This stage changes storage and handle binding only. The solver, joint arithmetic and SIMD/GPU
+paths are unchanged. See docs/agent-handoffs/ecs-only-migration-e6-physics.md.
+
+## E4.3c and E4.1b · command state and typed systems
+
+The only scheduled publication is scripts.flush immediately after scripts. Both run while gameplay is
+paused. A new dirty interval has its own stamp, including callbacks in the same tick. The Lua stream
+still writes slot zero and every seat in order. ScriptCooldowns starts on all seats together. Only
+games without a user Lua stream need v19 once a cooldown starts. The old native-only stream had no
+deadlines. Loading it clears any existing deadlines. No allocator change.
+
+NativeSystem.h binds static handlers to the existing native factory. Typed state belongs to the
+persistent ECS registry. The generated resource goals project their old immutable settings on demand.
+Mixed games keep legacy module indices. Typed systems have no legacy twin or hot code target.
+Tests in tests/game/native_system.cpp and tests/game/script_data.cpp cover both paths.
+SIMD and GPU exemptions apply to setup, callback dispatch, serialized IO and the sequential hash.
+The victory test reads a single seat and a single stock value. No bulk solver or rendering change.
+
+### E5.1 · Painted regions · 2026-12-16
+
+A painted letter yields one permanent MapRegion entity after authored placements.
+MapGrid::region stores the slot or −1. GameState::regions contains only ordered
+entity handles. Read through mapRegion(world, state, slot) or regionsOwned.
+Claims, capture, supply, construction, AI, triggers and HUD share the component.
+The editor exposes a read-only world row. Authored map JSON is unchanged.
+
+Save v19 appends MapRegion after the gameplay pools on painted maps. On load
+validate the tile partition, names, neighbours, ownership and slot coverage,
+then rebuild handles. In older archives the allocator can already use the
+indices seen at setup. Allocate fresh entities and verify that archive with
+its owner-only hash. The current checksum includes identity and topology.
+The legacy test constructs the previous wire layout in memory and occupies
+a setup index before loading. No historical binary or golden was replaced.
+
+GPU-TWIN and SIMD scope covers no new bulk kernel. This is setup parsing with
+ordered, irregular adjacency inserts, archive I/O, and lookups for at most
+256 region keys. Existing tile processing, simulation cadence, Lua timers and
+area membership are unchanged. See tests/game/map_regions.cpp.
+
+### E5.2 · Trigger rectangles · 2026-12-17
+
+MapZone owns each named or inline trigger rectangle, MapZoneIndex holds
+slot-ordered references. Resolve runtime geometry through mapZone(world,
+slot). TriggerSet stays immutable as parsed input for name resolution and
+validation. Lua filters and area events, campaign actions, hazards, target
+filters and the overlay read the entity. The zone component is independent
+of the per-handler lists of occupants and the Lua scheduler.
+
+Save v20 supersedes the internal E5.1 v19 draft. The parallel Lua change
+reserves v19 for native command cooldowns. Maps with neither scene component
+keep the previous version selection. Both pools participate in the hash,
+the generic archive and WorldInspect. The v20 reader validates names,
+bounds, slot ownership and entity generations before installing the index.
+For legacy saves it allocates zones after restoring units and regions and
+checks the former hash. nonSceneSavePoolCount() exposes the archive's count
+of pools intentionally omitted from the scene tree.
+
+This is setup, persistence and indexed lookup. Existing rectangle tests
+and ordered event dispatch are unchanged. No new bulk or simulation kernel.
+
+### E5.3 · Scripted waves · 2026-12-17
+
+The authored map list now creates one MapWave entity per entry, after the
+units and painted regions. GameState::waves holds handles in authored order.
+Read mapWave(world, state, slot) or query MapWave directly. The waves system
+writes the progress field on that same entity. Authored routes, spawn
+recipes, slot, owner and repeat settings survive rollback and disk loading.
+GameState::wavePlayers still identifies sides excluded from normal defeat,
+including explicit player flags without scripted spawns. Lane spawners and
+Lua event timing are unchanged.
+
+Maps with scripted waves select save v21, ahead of the v20 region and zone
+selection. Earlier lists are decoded after restoring the allocator. The
+new archive hashes the wave handle, recipe, route and progress. Source
+verification for old saves excludes the new wave section. A bad roster,
+definition mismatch, impossible finite repeat count or cross-type handle
+fails the whole load. Repeated reads in the inspector share the same world.
+The new code is archive I/O, setup and ordered control flow, with no new
+bulk algorithm. See tests/game/map_waves.cpp.
+
+## E4.4–E4.5 · Local input and project rules · 2026-12-17
+
+ComputerPlayerState on the E8 seat owns the extension by value. makeAIController binds a typed
+update and archive operation to the registered kind. Validate without a World during rules parsing.
+On setup install immutable configuration into the World. A match snapshots the kind descriptor,
+so further registrations do not invalidate borrowed pointers in a running match. Keep the producer
+outside the simulation tick. Only submitted commands enter lockstep, checksums and replays.
+Keep v4 local sidecars separate from v19 native command deadlines and v20 region and zone records.
+
+NativeSystem::ported exposes the old ordered scalar fields only during archive IO and hashing.
+Only bounded fields can be restored. Configuration must agree with setup. Modules that already
+register systems and persistence can use NativeSystem::installer and keep the empty v1 payload.
+GPU-TWIN and SIMD exemptions cover registration, one-seat dispatch, archive IO and ordered hashing.
+The decision algorithms, event order and numeric operations remain unchanged.
+
+## E6.3–6.6 · Runtime ownership, 2026-12-17
+
+Dynamic Scene resolves wire generations to live SceneBody and Collider entities.
+Box3DBackend holds the solver and clock. Joint teardown follows its endpoints.
+A failed JSON load also removes new joints between pre-existing endpoints.
+Scene supports authored reload. Use fixed-manifest World for solver seed restore.
+RagdollBone indexes the immutable binding on the same entity as RigidBody.
+Sample after stepping or restoring. Never retain a native body handle across restore.
+
+BuildingCirculationEcsScene binds controllers to BuildingLiftCabin entities in the
+caller World. Detached controllers serve standalone hosts and isolated preflight.
+BuildingLiftPassenger lives on the actor. BuildingLiftRiderIndex on the lowest
+feature is an ordered lookup rebuilt from checked passenger bindings on load.
+Only recovery preserves cabin IDs during detach. Native saves add the registered
+building.lift.cabin v1 identity alongside the existing checkpoint payload.
+Pre-registration saves have a different schema count and fail strict native load.
+The registry checks schema count before invoking any per-version migration.
+The existing authored BLCP envelope is unchanged.
+
+ClothSystem updates ClothState only in a presentation World. Immutable grids are
+shared and the capsule history owns its values. Both standalone and ECS CPU
+paths call the same XPBD step. External GPU state remains with the GPU solver.
+No physics arithmetic or shader ports are part of this ownership change.
+See docs/agent-handoffs/ecs-only-migration-e6-runtime.md for focused checks.
+
+## ECS control and I/O in the GPU twin catalog
+
+| Catalog ID | CPU entry | Reason for exemption |
+|---|---|---|
+| `game.vehicle_dispatch` | `engine/vehicles/VehicleSystems.h` | Input selection and collision dispatch run in entity order. Earlier contacts can alter later input. |
+| `audio.emitter_lifetime` | `engine/audio/AudioEmitter.h` | Emitter lifetime and position updates issue individual host mixer commands. |
+| `audio.speech_queue` | `engine/audio/SpeechPlayer.cpp` | Serial queue control and asset recency updates. The speech renderer is unchanged. |
+| `game.seat_dispatch` | `engine/game/AIControllers.h` | Single-seat input dispatch and sidecar I/O. |
+| `game.native_archive` | `engine/game/NativeSystem.h` | Ordered archive I/O dispatches one field at a time. |
+| `render.motion_frame` | `engine/render/MotionFrame.h` | Host bookkeeping for the existing GPU motion passes. |
+| `game.cast_lifetime` | `engine/game/Encounters.h` | Allocate and retire cast handles in stable order. Attack evaluation is unchanged. |
+| `game.trigger_registration` | `engine/game/Triggers.h` | Initialize fixed handler slots and read indexed flags. |
+| `game.flash_lifetime` | `engine/view/game/GameFlashLights.h` | Maintain up to 512 live flash handles and submit existing lighting parameters. |
+| `render.model_submission` | `engine/render/Renderer3DSubmission.cpp` | Optional per-draw command diagnostics and sparse cache lifetime checks run on the submitting thread. |
+| `game.attachment_order` | `engine/view/game/EntityHierarchy.h` | Host attachment ordering and cycle rejection depend on the parent chain. |
+| `game.sprite_lifetime` | `engine/view/game/Game2DView.h` | View lifetime decisions precede sprite submission. |
+
+### E4.5 · structured compatibility records
+
+NativeSystem::encoded uses the existing module's version. Decode to a copy and require exact
+re-encoding before installation. Keep one typed runtime state. An optional hashEncoded streams
+the same keys in sorted order. The v4 strategy example uses the binary library codecs directly.
+The v8 workshop only projects its live fields and merges them with immutable startup records
+for checksums. GPU-TWIN and SIMD exemptions cover archive IO, sorted map traversal and serial
+hash dependencies. This stage preserves existing library algorithms and changes storage only.
+
+| `render.scene_history` | `engine/view/SceneHistory.h` | View and SpectraFX share the source join in `engine/core/SceneRows.h`. Full source keys and optional slots identify private presentation entities. Host lifetime and lookup control is scalar. Existing lighting, animation and overlay computations are unchanged. |
+
+### E5.4 · Derived entity rows and planet drift · 2026-12-17
+
+Orders remain authoritative for harvesting. CoreScratch uses a detached
+Pool<uint32_t> keyed by the node handle. Count only live targets in the
+harvesting state. Rebuild on demand after a tick or restore, including
+loads at the same tick. The orders pass invalidates pre-step observations
+and records each newly admitted worker immediately. A field harvest
+without a target has no node occupancy.
+
+VisionScratch holds a detached observer pool. Generation changes discard
+the prior row and its lists. The existing token invalidates shared cache
+contents on divergence after a restore. Tile dirtiness, ground height,
+blockers, rays, and visible-cell order retain their original semantics.
+Neither pool allocates simulation entities, participates in the hash or
+adds a disk section. These are sparse handle lookups and cache lifetime
+control. No new or moved SIMD or GPU kernel.
+
+Planet drift reads GameState, RulesConfig, Mobile, Unit, WaterDrifterComponent,
+WaterSphereComponent and WaterSphereWavesComponent. It writes only Transform
+and keeps the original boat and debris passes before the probe system.
+See tests/game/ecs_derived.cpp and the E5 handoff.
+
+## E6.4.4 · Shared toolkit include paths
+
+The building, ARCHON, voxel and gameplay helpers move together to `engine/toolkit/`.
+Replace the include prefix only and preserve namespaces, algorithm owners and relative
+includes. Verify the pinned Medical and Hospital sources as well as current consumers.

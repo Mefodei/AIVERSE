@@ -1,0 +1,45 @@
+Workspace SHA256 493f7d1d3c3788216fb7329080c100b780036022b44116bc63259262d9110e00
+registered=729, required_families=36
+PASS Studio linked-only metadata and standalone refusal
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+PASS Workspace build_start schema including explicit Release opt-in
+PASS build_start refuses MARKUP is Debug-only
+PASS build_start refuses cannot be combined with the protected build
+Workspace SHA256 unchanged. Combined registry exit 1
+FEATURE {"declared_status": "not_run", "id": "aiverse-markup", "missing": ["markup_get_feedback", "markup_get_screenshot", "markup_history", "markup_list_feedback", "markup_wait_feedback"], "registration": "missing", "runtime_verification": "not_run", "tools": ["build_start", "markup_get_feedback", "markup_get_screenshot", "markup_history", "markup_list_feedback", "markup_wait_feedback"]}
+MISSING: {"feature:aiverse-markup": ["markup_get_feedback", "markup_get_screenshot", "markup_history", "markup_list_feedback", "markup_wait_feedback"]}
+Combined Workspace manifest audit FAILED. Diagnostic matched only the five Agent Bridge names.
+PASS Agent Bridge MCP: five MARKUP tools, synthetic roundtrip, session isolation and role refusal
+PASS markup_studio_capture a9fcf7ba8d31bd8ed4da1450d10c4e212012c76132739cd1a2e808999c1529a9
+PASS markup_scene_capture e899b1bbe184fd6e9bc18c9d89bc8385a80f3c6e817b05b1ea0c1e963ca586e9
+PASS markup_shortcut_input c991cb5af4f71b3ceb67fe32277686687b96136b8df74283566961734da59470
+PASS markup_drawing_input 89c98bab74e921c46184d5adcf6f6f85e13a857921331d590429c64e6b35e07a
+PASS markup_object_authority 601471bcd4f31061aa8b66ab8bd07181f945b371c37e3643ba3dfafad2878f74
+PASS markup_object_transaction 121d7a5cc0b1f343ff715a30a43d331fc349c1ecdfe0c7412b2b48e7f125d424
+PASS markup_object_outcome 7a6096497005c4220981953f3e79511751980f46b70862c35675ab5b778cb128
+PASS markup_reviewed_draft 0c7be2e2799cec36c3a196348ca819f2f2af72a558218bb4cbcbb33e4611b4b6
+PASS markup_frame_delivery edbce3c07a9fb11c90acc1695be3b5eee75f86d40d8b5d1a650230610c8fe20e
+PASS markup_refresh 4ce81fa3455213bcecf4bb3ac7abf36ce3bd3065271fc5b9e3a77f9ec82e4ad5
+PASS markup_session d7c8870c25eebc87b228c695cb8fe6c5817d1ff4c58907ea7151552d9d829528
+PASS markup_history d44a69b924049ef7ad2865903caeb233fe5f02a480d3b3ab88da90920491c34e
+PASS markup_agent_journal 057a607b78c9bce92f4128d6b4e54c57b2a9b26b4e30d0397144f3ecf3e86d3c
+PASS markup_agent_review 96a78ac2c870617d9cf7a3bce159b9eba253e314b8e28956e9fed06cd5bf0335
+PASS markup_fresh_recheck 990f5afba5ad0ea25128521cf25088fc011e01c6a952816db014cad80d2f3542
+PASS markup_post_execution f12d5b8c16eb0a2c34afe319b296bac66c6ba49e4e3b23bcaad434169d7ff4dd
+PASS markup_reactive_stats e28e886ed591445d600e6b94aef10ea92780b06cacb607295fb036c042305402
+PASS markup_perf 10b93eb27166aa88cdc3975194147c624ab845438bc3d46552b0e594aabfac8c
+PASS livepatch_session 555939e33b019b553751aaa508f231a481befc63460efca430aa837ca21f3ada
+PASS livepatch_material 04f3e5a5b9da4da18f1de738fb10908d7e2748dff1923c5efc7f2b74bb070229
+PASS livepatch_effect 37a47f0b99b04b9c78637a4dca8c599af1b76b23c52bacb90dbeb8a40f7b58ab
+PASS livepatch_object fecaa1a7c6e1d524813f13df0b1d42127ad595cf500a165d17ac5382773cd162
+PASS prisma_volume 616da5edb1c0e8f3658294b0b83b3dd2833be56163c519e3604f8fd214e11e69
+PASS studio_panel_input f57868a7721959a108a36977fb93d56093289082afeeb895d64d7aa7960f62dd
+PASS studio_scene_capture_generation 805809f3bcbb01eb2fd1c5fd4d233e499cf5bbf24d31c4b2812a1f96ed575a99
+# tests 50
+# pass 50
+# fail 0
+# skipped 0
+Windows-only dependency not covered by this Mac environment: pywin32>=311; sys_platform == 'win32'
+Host-only Bridge SDK closure OK, pinned packages with license files 28
+Ran 5 tests in 52.616s
+OK

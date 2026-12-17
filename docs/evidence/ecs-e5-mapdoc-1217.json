@@ -1,0 +1,11 @@
+{
+  "sha": "d7d84fa3fc0afb94d9fde504e8f099fdd0a92120",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nflags=(-std=c++20 -arch arm64 -I. -Ilibraries/include -Ithird_party/lua -Ithird_party/box3d/include -Ithird_party/rmlui/Include -DRMLUI_STATIC_LIB '-DAIVERSE_TEMPLATES_DIR=\"templates\"' -Wall -Wextra -Werror -fno-fast-math)\nflags+=(-Itests '-DAIVERSE_SOURCE_DIR=\".\"')\nflags+=(-Ithird_party/imgui -Ithird_party/stb -Iapps/editor -Iapps/studio-native -Ithird_party/imgui/backends -Ithird_party/imgui/misc/cpp)\nflags+=(-DAIVERSE_BATTLE_OPS=1)\ncat >\"$D/maprows.cpp\" <<'CPP'\n#include \"apps/editor/core/MapDoc.h\"\n#include <cstdio>\n#include <cstdlib>\nusing namespace aiverse;\nusing namespace aiverse::editor;\nint checks = 0;\n#define require(cond) do{ ++checks; if(!(cond)) {fprintf(stderr,\"Fail line %d\\n\", __LINE__);return std::abort();} }while(0)\n#include \"tests/editor/map_object_rows.inc\"\nint main(){ checkMapObjectRows(); printf(\"MapDoc roads and bodies %d checks passed\\n\",checks); }\nCPP\nclang++ \"${flags[@]}\" -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -Wl,-dead_strip \"$D/maprows.cpp\" apps/editor/core/{MapDoc,MapDocPlanet,MapHistoryPersistence}.cpp engine/core/Fixed.cpp engine/data/Json.cpp engine/game/MapGrid.cpp engine/view/game/GameTerrainDetail.cpp -o \"$D/maprows-sanitized\"\n\"$D/maprows-sanitized\"\npython3.12 -B tools/ecs/check_ecs.py --report"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e5-mapdoc-1217.log.txt",
+  "sha256": "9d92f2537460fc9d60340cea7efd6d1d73b51b48f1f3b3e41bf5dbf37329c568"
+}

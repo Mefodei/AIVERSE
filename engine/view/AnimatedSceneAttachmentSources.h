@@ -87,10 +87,10 @@ public:
         if(!player || !link || link->generation!=it->second.generation ||
            link->modelPublicationGeneration!=asset->modelPublicationGeneration ||
            player->restart || !player->instance ||
-           !player->instance->healthy() || player->active!=asset->graph ||
+           !player->instance->healthy() ||
            player->instance->graph()!=asset->graph.get())
             return std::nullopt;
-        auto playback=player->instance->snapshotPlayback();
+        auto playback=render::AnimationGraphInstance::snapshotPlayback(*player->instance);
         if(playback.state.empty())return std::nullopt;
         PlaybackHandoff saved;
         saved.playback=std::move(playback);

@@ -12,7 +12,6 @@
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
-#include <unordered_map>
 
 namespace aiverse::client {
 
@@ -34,15 +33,15 @@ void GameClient::videoUpdate(float dt) {
     if (!sim_) return;
     World& world = sim_->world();
     if (!video_->size() && !world.countExisting<video::VideoSource>()) return;
-    std::unordered_map<uint64_t, render::float3> positions;
+    Pool<render::float3> positions;
     for (const auto& o : scene_->objects)
-        if (o.entity.valid() && world.tryGetConst<video::VideoSource>(o.entity)) positions[o.entity.packed()] = o.pos;
+        if (o.entity.valid() && world.tryGetConst<video::VideoSource>(o.entity)) positions.emplace(o.entity,o.pos);
     video::VideoSystem::Host host;
     host.open = openContentVideo;
     host.position = [&](Entity e, float& x, float& y, float& z) {
-        const auto it = positions.find(e.packed());
-        if (it == positions.end()) return false;
-        x = it->second.x; y = it->second.y; z = it->second.z;
+        if (!positions.hasEntity(e)) return false;
+        const auto& position = positions.get(e.index);
+        x = position.x; y = position.y; z = position.z;
         return true;
     };
     host.audio = &audio_;

@@ -42,4 +42,52 @@
         params.set("velocity",float3{0,0,.3f});bool dynamicStep=false;for(int frame=1;frame<=150;++frame){platform=mat4::translate({1.2f+float(frame)*.001f,.24f,0})*mat4::rotateY(.6f+float(frame)*.001f)*mat4::rotateZ(.12f);bindPose(spider,pose);dynamic->solve(spider,params,pose,1.f/60,state);dynamicStep|=state.report.stepping>0;}check(dynamicStep&&state.report.attached,"spider walks while its support moves");
         present=false;bindPose(spider,pose);dynamic->solve(spider,params,pose,1.f/60,state);check(!state.report.attached&&state.report.supports==0,"removed scene object releases body and all anchors");
         present=true;platform={};params.set("velocity",float3{});dynamicSettings.set("followSurface",Json::fromBool(false));dynamic=SurfaceLocomotion::compile(spider,dynamicSettings,params);state.reset();bindPose(spider,pose);dynamic->solve(spider,params,pose,0,state);platform=mat4::translate({.1f,0,0});environment->modelToWorld=platform;bindPose(spider,pose);dynamic->solve(spider,params,pose,1.f/60,state);check(near(state.position.x,.1f),"authoritative host transport is not applied twice when followSurface is off");params.environment.reset();
+
+        // Disabled-leg gait + pre-IK body sag/tilt (anatomy support loss integration).
+        AnimationParameters limpParams;
+        limpParams.set("velocity",float3{0,0,.28f});limpParams.set("adhesion",1.f);limpParams.set("reset",0.f);
+        limpParams.set("clearanceScale",1.f);limpParams.set("bodyTilt",float3{0,0,0});
+        Json limpLegs=Json::array();
+        for(int i=0;i<8;++i){
+            const int h=1+i*3;
+            const std::string enKey="leg"+std::to_string(i);
+            limpParams.set(enKey,1.f);
+            auto l=Json::object();
+            l.set("hip",Json::string(eight.nodes[size_t(h)].name));
+            l.set("knee",Json::string(eight.nodes[size_t(h+1)].name));
+            l.set("foot",Json::string(eight.nodes[size_t(h+2)].name));
+            l.set("enabledParameter",Json::string(enKey));
+            limpLegs.push(l);
+        }
+        auto limpSettings=parse(R"({"op":"surfaceLocomotion","bone":"body","velocity":"velocity","adhesion":"adhesion","resetParameter":"reset","clearanceScaleParameter":"clearanceScale","bodyTiltParameter":"bodyTilt","clearance":0.5,"probe":0.8,"stepDistance":0.18,"stepDuration":0.18,"stepHeight":0.12,"minSupport":4,"maxSwing":2,"world":false,"obstacles":[{"kind":"plane","normal":[0,1,0]}]})");
+        limpSettings.set("legs",limpLegs);
+        auto limpController=SurfaceLocomotion::compile(eight,limpSettings,limpParams);
+        state.reset();bindPose(eight,pose);limpController->solve(eight,limpParams,pose,0,state);
+        check(state.report.attached&&state.report.supports==8,"eight-leg spider initializes all 8 enabled supports");
+        // Disable 2 legs on one side and apply pre-IK sag + roll/pitch tilt.
+        limpParams.set("leg0",0.f);limpParams.set("leg2",0.f);
+        limpParams.set("clearanceScale",0.78f);
+        limpParams.set("bodyTilt",float3{0.05f,0.f,-0.16f});
+        const float startZ=state.position.z;
+        for(int frame=0;frame<180;++frame){
+            bindPose(eight,pose);
+            const auto prevLegs=state.legs;
+            limpController->solve(eight,limpParams,pose,1.f/60,state);
+            check(!state.legs[0].planted&&!state.legs[0].swing&&!state.legs[2].planted&&!state.legs[2].swing,"disabled legs stay excluded from stance and swing");
+            check(state.report.supports>=4&&state.report.supports<=6,"amputated 6-leg gait preserves minSupport budget");
+            for(size_t i=0;i<prevLegs.size();++i)if(i!=0&&i!=2&&prevLegs[i].planted&&!prevLegs[i].swing&&state.legs[i].planted&&!state.legs[i].swing)check(length(state.legs[i].anchor-prevLegs[i].anchor)<1e-5f,"surviving stance feet remain locked under body sag and tilt");
+        }
+        check(state.report.attached&&state.report.footError<.015f,"pre-IK sag and tilt keep surviving feet locked to surface");
+        check(state.position.z>startZ+.4f,"spider continues advancing on 6 surviving legs");
+        check(state.position.y<.44f,"clearanceScaleParameter sags body clearance smoothly");
+        check(dot(pose[0].r.rotate({0,1,0}),float3{0,1,0})<.995f,"bodyTiltParameter tilts body orientation prior to IK");
+        // Disable 3 more legs -> only 3 alive (< minSupport=4) -> loses attachment and halts.
+        limpParams.set("leg4",0.f);limpParams.set("leg6",0.f);limpParams.set("leg1",0.f);
+        const float freezeZ=state.position.z;
+        for(int frame=0;frame<20;++frame){bindPose(eight,pose);limpController->solve(eight,limpParams,pose,1.f/60,state);}
+        check(!state.report.attached&&state.report.supports<=3,"losing support below minSupport detaches spider cleanly");
+        check(std::abs(state.position.z-freezeZ)<.02f,"detached spider halts forward motor advance");
+        bool badParamRejected=false;
+        try{auto bad=limpSettings;bad.set("clearanceScaleParameter",Json::string("missing_param"));SurfaceLocomotion::compile(eight,bad,limpParams);}catch(...){badParamRejected=true;}
+        check(badParamRejected,"unknown clearanceScaleParameter rejected at compile");
     }

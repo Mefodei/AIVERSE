@@ -1968,9 +1968,7 @@ void Workspace::registerCoreOps() {
                     if (p.has("type") && e.type != ps(p, "type")) continue;
                     if (p.has("owner") && e.owner != pi(p, "owner")) continue;
                     if (p.has("rect")) { Shape s = readShape(p); if (e.x < s.x0 || e.x > s.x1 + 1 || e.z < s.y0 || e.z > s.y1 + 1) continue; }
-                    std::vector<std::pair<int, int>> roads;
-                    for (auto [a, b] : map.data.roads) if (a != i && b != i) roads.emplace_back(a > i ? a - 1 : a, b > i ? b - 1 : b);
-                    map.data.roads = roads;
+                    map.data.removeRoadEndpoint(i);
                     map.data.entities.erase(map.data.entities.begin() + i);
                     ++removed;
                 }
@@ -2097,7 +2095,7 @@ void Workspace::registerCoreOps() {
             Simulation sim(cfg, std::make_unique<game::GameCore>());
             const Json simMap = mapForSim(map.toJson(), project.dir);
             sim.setup(project.simRules(simMap), simMap);
-            auto& mod = *dynamic_cast<game::GameCore*>(&sim.module());
+            auto& mod = sim.module().as<game::GameCore>();
             game::AIConfig ai;
             int diff = pi(p, "difficulty", 1);
             ai.thinkTicks = diff == 0 ? 20 : diff == 2 ? 6 : 10;

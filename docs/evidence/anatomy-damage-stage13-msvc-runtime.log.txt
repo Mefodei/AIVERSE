@@ -1,0 +1,66 @@
+=== standalone-release-mesh-fracture ===
+mesh_fracture hashes: glass=14331296498155710334 wall3d=2788727662083777602
+mesh_fracture_bench: plane_cut_5120tri_median_ms=0.799 voronoi16_1536tri_median_ms=12.3997
+mesh_fracture_tests: ALL PASSED
+=== standalone-release-anatomy ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests v2_golden_hash=993920601994720978
+anatomy_bench: bodies=256 ticks=100 median_ms_per_tick=1.2821 checksum=2310924867478234056
+anatomy_tests: ALL PASSED
+=== standalone-release-example ===
+[SoF] crawling=1 hidden_zones=2 hash=6953300818127879270
+[FLESH] fractures=1 severed_children=3 fatal=1 hash=7863772845122544070
+[Mech] reattached_slot10=1000 hash=11870731563531158407
+=== standalone-portable-mul-mesh-fracture ===
+mesh_fracture hashes: glass=14331296498155710334 wall3d=2788727662083777602
+mesh_fracture_bench: plane_cut_5120tri_median_ms=10.2003 voronoi16_1536tri_median_ms=152.494
+mesh_fracture_tests: ALL PASSED
+=== standalone-portable-mul-anatomy ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests v2_golden_hash=993920601994720978
+anatomy_bench: bodies=256 ticks=100 median_ms_per_tick=16.3295 checksum=2310924867478234056
+anatomy_tests: ALL PASSED
+=== standalone-portable-mul-example ===
+[SoF] crawling=1 hidden_zones=2 hash=6953300818127879270
+[FLESH] fractures=1 severed_children=3 fatal=1 hash=7863772845122544070
+[Mech] reattached_slot10=1000 hash=11870731563531158407
+=== root-release-mesh-fracture ===
+mesh_fracture hashes: glass=14331296498155710334 wall3d=2788727662083777602
+mesh_fracture_bench: plane_cut_5120tri_median_ms=0.7534 voronoi16_1536tri_median_ms=12.3125
+mesh_fracture_tests: ALL PASSED
+=== root-release-anatomy ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests v2_golden_hash=993920601994720978
+anatomy_bench: bodies=256 ticks=100 median_ms_per_tick=1.2777 checksum=2310924867478234056
+anatomy_tests: ALL PASSED
+=== root-release-example ===
+[SoF] crawling=1 hidden_zones=2 hash=6953300818127879270
+[FLESH] fractures=1 severed_children=3 fatal=1 hash=7863772845122544070
+[Mech] reattached_slot10=1000 hash=11870731563531158407
+=== root-release-ecs ===
+ecs_cross_genre_anatomy_test: ALL PASSED
+=== root-release-animation ===
+Climb room: body 0.000 2.000 -7.400 normal 0.000 -1.000 0.000 error 0.000
+Eight leg ceiling: 0.000 2.000 -6.408 normal -1.000 error 0.000 supports 6
+Animation graph checks: 2449 passed
+=== demo-stage13-armory-weapons ===
+[render] slow frame: 168.9 ms CPU in render/resolve: shadow.sun 8.2 | lights.map 4.2 | main.opaqueMeshes 7.7 | main.gbufferModels 80.3 | main.transparentModels 58.7 | post 8.8
+[anatomy-fps-spas] smoke PASS: scenario=armory-weapons targets=1 props=0 hits=10 wounds=10 severCount=0 propShards=0 persistentPieces=0 bloodPools=0 splatters=0 ragdoll=0 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1 warmupMs=168.94 postWarmupMedianMs=0.51 postWarmupP95Ms=0.51 postWarmupSamples=0
+=== demo-stage13-humanoid-wounds-front-back ===
+[render] slow frame: 177.3 ms CPU in render/resolve: shadow.sun 7.7 | lights.map 3.0 | main.opaqueMeshes 6.6 | main.gbufferModels 88.5 | main.transparentModels 62.1 | post 8.7
+[anatomy-fps-spas] smoke PASS: scenario=humanoid-wounds-front-back targets=1 props=0 hits=3 wounds=6 severCount=0 propShards=0 persistentPieces=0 bloodPools=0 splatters=1 ragdoll=0 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1 warmupMs=177.32 postWarmupMedianMs=0.63 postWarmupP95Ms=0.63 postWarmupSamples=0
+=== demo-stage13-cavity ===
+[render] slow frame: 166.6 ms CPU in render/resolve: shadow.sun 7.6 | lights.map 3.2 | main.opaqueMeshes 7.2 | main.gbufferModels 82.2 | main.transparentModels 57.1 | post 8.7
+[anatomy-fps-spas] smoke PASS: scenario=cavity targets=1 props=0 hits=2 wounds=4 severCount=0 propShards=0 persistentPieces=0 bloodPools=1 splatters=0 ragdoll=1 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1 warmupMs=166.62 postWarmupMedianMs=0.61 postWarmupP95Ms=0.61 postWarmupSamples=0
+=== demo-stage13-humanoid-dismember-ragdoll ===
+[render] slow frame: 167.5 ms CPU in render/resolve: shadow.sun 8.6 | lights.map 3.4 | main.opaqueMeshes 7.4 | main.gbufferModels 80.0 | main.transparentModels 58.7 | post 8.7
+[anatomy-fps-spas] smoke PASS: scenario=humanoid-dismember-ragdoll targets=1 props=0 hits=1 wounds=0 severCount=1 propShards=0 persistentPieces=1 bloodPools=2 splatters=0 ragdoll=1 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1 warmupMs=167.55 postWarmupMedianMs=0.51 postWarmupP95Ms=0.76 postWarmupSamples=15
+=== demo-stage13-mech-dismember ===
+[anatomy-fps-spas] smoke PASS: scenario=mech-dismember targets=1 props=0 hits=5 wounds=0 severCount=2 propShards=0 persistentPieces=12 bloodPools=0 splatters=7 ragdoll=1 skyEncoded=1 realVivid=0 realWeapon=1 realMocap=0 externalPresets=1 warmupMs=32.21 postWarmupMedianMs=0.39 postWarmupP95Ms=0.60 postWarmupSamples=15
+=== demo-stage13-spider-locomotion ===
+[anatomy-fps-spas] smoke PASS: scenario=spider-locomotion targets=1 props=0 hits=5 wounds=0 severCount=5 propShards=0 persistentPieces=5 bloodPools=0 splatters=19 ragdoll=1 skyEncoded=1 realVivid=0 realWeapon=1 realMocap=0 externalPresets=1 warmupMs=30.79 postWarmupMedianMs=0.36 postWarmupP95Ms=0.53 postWarmupSamples=19
+=== demo-stage13-prop-mesh-split ===
+[anatomy-fps-spas] smoke PASS: scenario=prop-mesh-split targets=0 props=2 hits=2 wounds=0 severCount=0 propShards=11 persistentPieces=10 bloodPools=0 splatters=0 ragdoll=0 skyEncoded=1 realVivid=0 realWeapon=1 realMocap=0 externalPresets=1 warmupMs=45.81 postWarmupMedianMs=0.38 postWarmupP95Ms=0.65 postWarmupSamples=13
+=== demo-stage13-default-settle ===
+[render] slow frame: 166.5 ms CPU in render/resolve: shadow.sun 8.6 | lights.map 3.3 | main.opaqueMeshes 7.1 | main.gbufferModels 80.1 | main.transparentModels 58.2 | post 8.4
+[anatomy-fps-spas] smoke PASS: scenario=default targets=2 props=0 hits=3 wounds=4 severCount=1 propShards=0 persistentPieces=1 bloodPools=2 splatters=0 ragdoll=1 skyEncoded=1 realVivid=1 realWeapon=1 realMocap=1 externalPresets=1 warmupMs=166.46 postWarmupMedianMs=0.55 postWarmupP95Ms=0.78 postWarmupSamples=17

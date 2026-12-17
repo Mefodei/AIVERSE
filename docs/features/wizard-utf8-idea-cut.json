@@ -72,9 +72,13 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Platform-independent string code; Linux gcc fork CI is recorded in the handoff.",
-      "evidence": []
+      "status": "pass",
+      "note": "Current macOS AppleClang focused regression. The earlier full Windows MSVC and Linux GCC suite summaries are historical. Neither platform was rerun.",
+      "evidence": [
+        "docs/evidence/host-builds-619.json",
+        "docs/evidence/focused-mac-619.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -94,18 +98,22 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "No recorded test report yet. game_wizard_makes_a_playable_project now uses a Cyrillic idea cut inside a letter; aiverse_tests passed on Linux gcc fork CI (run 48921187262), see the handoff.",
+      "status": "pass",
+      "note": "game_wizard_makes_a_playable_project passed 38 checks, including the Cyrillic idea crossing both byte boundaries.",
       "evidence": [
         "tests/tests_editor.cpp",
-        "docs/agent-handoffs/wizard-utf8-idea-cut-initial.md"
+        "docs/agent-handoffs/wizard-utf8-idea-cut-initial.md",
+        "docs/evidence/host-builds-619.json",
+        "docs/evidence/focused-mac-619.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Source revision, changed paths and verification limits are recorded.",
       "evidence": [
-        "docs/agent-handoffs/wizard-utf8-idea-cut-initial.md"
+        "docs/agent-handoffs/wizard-utf8-idea-cut-initial.md",
+        "docs/agent-handoffs/release50-noise-619-mac-1217.md"
       ]
     },
     "documentation": {
@@ -127,5 +135,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/release50-noise-619-mac-1217.json"
+  ]
 }

@@ -633,7 +633,7 @@ struct App {
             motionweave::AnimationMontageSlotsComponent>(actor->second);
         if(!slots)return false;
         for(const auto& player:slots->players)
-            if(player.active() && player.slot()==death->second->slot)return true;
+            if(motionweave::MontagePlayer::active(player) && motionweave::MontagePlayer::slot(player)==death->second->slot)return true;
         return false;
     }
     void updateCharacterAnimations(double dt,const actor::CharacterSnapshot& local) {
@@ -662,7 +662,7 @@ struct App {
                         motionweave::AnimationCrowdComponent>(found->second);
                     if(crowd)
                         phase=motionweave::captureBakedClipPhase(
-                            crowd->animator,*characterModel);
+                            crowd->playback,*characterModel);
                 } else {
                     const auto* player=characterPresentation.tryGetConst<
                         motionweave::AnimationPlayerComponent>(found->second);
@@ -778,7 +778,7 @@ struct App {
             const auto speed=render::length(visual(remote.velocity));
             if(characterBakedCrowd) {
                 auto& crowd=characterPresentation.get<motionweave::AnimationCrowdComponent>(e);
-                if(respawn){crowd.animator.setModel(nullptr);crowd.playing=-2;}
+                if(respawn){crowd.playback={};crowd.playing=-2;}
                 crowd.speed=speed;
                 crowd.dead=remote.health<=0;
             } else {

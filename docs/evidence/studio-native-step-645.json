@@ -1,0 +1,11 @@
+{
+  "sha": "f7aaaadac44d6682e408b71219d4d34117730d37",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport HOST=\"$P/final.app\"\npython3.12 -B - <<'PY'\nimport os,re,hashlib\nfrom pathlib import Path\nw=Path(os.environ['P'])\nstale=0\nfor i in range(1,4):\n p=w/f'step{i}.out'\n text=p.read_text()\n m=re.search(r'Step enabled (True|False) (\\d+)\\nStable paused (\\d+)\\nStepped (\\d+)',text)\n assert m and 'PASS migrated map' in text\n print('Before fix diagnostic',i,hashlib.sha256(p.read_bytes()).hexdigest(),m.group(0).replace('\\n',' / '))\n assert int(m[4])==int(m[3])+1\n if m[1]=='False' and m[2]!=m[3]:stale+=1\nassert stale==2\nPY\nfor trial in 1 2 3;do\n echo \"Current test run $trial\"\n python3.12 -B -u tests/studio_plugins/project_compatibility.py --studio \"$HOST/Contents/MacOS/AiverseStudioHTML5\" --mcp \"$M\" --template \"$R/topdown_arena\" --fx --play --log \"$P/finalstep$trial.log\" >\"$P/finalstep$trial.out\" 2>&1 || { grep -E '^PASS|^RuntimeError: Timed out waiting for [a-zA-Z ]+$' \"$P/finalstep$trial.out\"; exit 1; }\n grep -E '^PASS' \"$P/finalstep$trial.out\"\ndone"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-native-step-645.log.txt",
+  "sha256": "153917dfa24d8201b2ee345aa3d167ad337299a7f8526ba40a3e70c3771674fc"
+}

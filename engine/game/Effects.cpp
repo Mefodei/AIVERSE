@@ -1,3 +1,4 @@
+#include "engine/game/MapZone.h"
 #include "ProjectileEvents.h"
 // Effect engine: applies payloads (lists of effects) with target filters and shapes, runs statuses
 // (DoT/HoT, shields, flags, stacking, expiry with reverts and follow-up payloads), ground areas
@@ -82,7 +83,7 @@ bool GameCore::filterOk(Simulation& sim, const TargetFilter& f, Entity e, uint8_
     if (rules_->advancedEffects && !self && !t.structure && (statusFlags(sim, e) & kStSkillImmune)) return false;   // ignoreSkillUnitsFilter
     if (!f.area.empty()) {
         int a = triggers_->findArea(f.area);
-        if (a < 0 || !triggers_->areas[size_t(a)].contains(w.get<Transform>(e).pos)) return false;
+        if (a < 0 || !mapZone(w, size_t(a)).bounds.contains(w.get<Transform>(e).pos)) return false;
     }
     return true;
 }
@@ -810,19 +811,20 @@ void GameCore::impactProjectile(Simulation& sim, Entity p) {
 
 // ================================================================= the system
 
-void GameCore::sysEffects(Simulation& sim) {
+void sysEffects(Simulation& sim) {
+    GameCore& core = hostOf(sim);
     World& w = sim.world();
     const uint32_t tick = sim.tick();
-    tickStatuses(sim);
-    tickAreas(sim);
-    tickSkillObjects(sim);
+    core.tickStatuses(sim);
+    core.tickAreas(sim);
+    core.tickSkillObjects(sim);
     // channels: repeat the payload while the caster keeps still and isn't stunned or silenced
     std::vector<Entity> chans;
     w.each<Channel>([&](Entity e, Channel&) { chans.push_back(e); });
     for (Entity e : chans) {
         if (!w.alive(e)) continue;
         Channel ch = w.get<Channel>(e);
-        bool stop = tick >= ch.endAt || (statusFlags(sim, e) & (kStStun | kStSilence)) || dist2D(w.get<Transform>(e).pos, ch.startPos) > Real::fromRatio(3, 10) ||
+        bool stop = tick >= ch.endAt || (core.statusFlags(sim, e) & (kStStun | kStSilence)) || dist2D(w.get<Transform>(e).pos, ch.startPos) > Real::fromRatio(3, 10) ||
                     w.get<Unit>(e).hp <= Real{} || (ch.target.valid() && !w.alive(ch.target));
         if (stop) {
             w.remove<Channel>(e);
@@ -834,9 +836,9 @@ void GameCore::sysEffects(Simulation& sim) {
         EffectCtx ctx;
         ctx.caster = e; ctx.owner = w.get<Owner>(e).player; ctx.sourceType = w.get<Unit>(e).type; ctx.target = ch.target;
         ctx.point = w.alive(ch.target) ? w.get<Transform>(ch.target).pos : ch.point; ctx.origin = w.get<Transform>(e).pos;
-        applyPayload(sim, ch.payload, ctx);
+        core.applyPayload(sim, ch.payload, ctx);
     }
-    tickPlayerSkills(sim);
+    core.tickPlayerSkills(sim);
 }
 
 void GameCore::hashEffects(Simulation& sim, Hasher& h) {

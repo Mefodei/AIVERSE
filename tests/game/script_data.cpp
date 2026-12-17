@@ -1,18 +1,29 @@
 #include "engine/game/GameCore.h"
+#include "engine/core/ApiVersion.h"
 #include "engine/game/Script.h"
 #include "engine/game/ScriptInternal.h"
 #include "tests/AlwaysCheck.h"
 #include <cstdio>
+#include <type_traits>
 
 using namespace aiverse;
 
 namespace {
+static_assert(!std::is_polymorphic_v<game::ScriptEngine>);
+static_assert(std::is_same_v<decltype(game::hostOf(std::declval<Simulation&>())), game::GameCore&>);
 std::unique_ptr<Simulation> match(bool cow) {
     const std::string project = std::string(AIVERSE_TEMPLATES_DIR) + "/skirmish";
     Json rules = Json::parseFile(project + "/rules.json");
     rules.set("scripts", Json::parse(R"(["scripts/test.lua"])"));
     Json sources = Json::object();
     sources.set("scripts/test.lua", Json::string(R"(
+        function direct_veto(player, arg)
+            return player ~= 1 or arg ~= "blocked"
+        end
+        function pending()
+            state.changes = (state.changes or 0) + 1
+            game.data(game.units{owner = 1}[1]).stale = state.changes
+        end
         function later(h)
             game.data(h).timer = true
         end
@@ -43,10 +54,25 @@ std::unique_ptr<Simulation> match(bool cow) {
     rules.set("$scriptSources", sources);
     auto s = std::make_unique<Simulation>(SimConfig{}, std::make_unique<game::GameCore>());
     s->setup(rules, Json::parseFile(project + "/maps/valley.json"));
+    auto& core = game::hostOf(*s);
+    AIVERSE_TEST_CHECK(&core.state(*s) == s->world().resource<game::GameState>());
+    auto* vm = core.scripts();
+    AIVERSE_TEST_CHECK(vm && vm->hasFunction("direct_veto"));
+    AIVERSE_TEST_CHECK(!vm->allowNamed(*s, "direct_veto", 1, "blocked"));
+    AIVERSE_TEST_CHECK(vm->allowNamed(*s, "direct_veto", 2, "blocked"));
+    AIVERSE_TEST_CHECK(vm->allowNamed(*s, "absent_veto", 1, "blocked"));
     s->world().enableCowSnapshots(cow);
+    unsigned publications = 0;
+    for (size_t i = 0; i < s->systemCount(); ++i) {
+        if (s->systemName(i) != "scripts.flush") continue;
+        ++publications;
+        AIVERSE_TEST_CHECK(i > 0 && s->systemName(i - 1) == "scripts");
+    }
+    AIVERSE_TEST_CHECK(publications == 1);
     s->addSystem(SystemAccess::named("test.scriptReader").read<game::ScriptData, PlayerInfo>()
-                 .readResource<PlayerRoster>(), [](Simulation& sim) {
+                 .readResource<PlayerRoster, game::ScriptStore>(), [](Simulation& sim) {
         const World& world = sim.world();
+        AIVERSE_TEST_CHECK(game::script::blobHasKey(world.resourceConst<game::ScriptStore>()->state, "steps"));
         const PlayerInfo* first = game::playerInfoAt(world, 1);
         AIVERSE_TEST_CHECK(first && first->slot == 1 && first == world.tryGetConst<PlayerInfo>(sim.playerEntity(1)));
         AIVERSE_TEST_CHECK(!game::playerInfoAt(world, 257) && !game::playerInfoAt(world, -255));
@@ -94,6 +120,32 @@ void playerReads() {
     AIVERSE_TEST_CHECK(!game::playerInfoAt(world, 1));
 }
 
+void sameTick(bool cow) {
+    auto s = match(cow);
+    s->step();
+    auto* scripts = s->module().as<game::GameCore>().scripts();
+    auto invoke = [&] { scripts->callAction(*s, "pending", Json::object(), 1, kNullEntity, {}, ""); };
+    invoke();
+    SimSnapshot snap;
+    s->saveState(snap);
+    const auto once = s->serialize();
+    invoke();
+    const auto twice = s->serialize();
+    AIVERSE_TEST_CHECK(!once.empty() && !twice.empty() && once != twice);
+    s->loadState(snap);
+    invoke();
+    AIVERSE_TEST_CHECK(s->serialize() == twice);
+    s->loadState(snap);
+    invoke();
+    auto bad = once;
+    bad.back() ^= 1;
+    AIVERSE_TEST_CHECK(!s->deserialize(bad) && s->serialize() == twice);
+    s->loadState(snap);
+    invoke();
+    s->loadState(snap);  // discard a dirty table before any observation
+    AIVERSE_TEST_CHECK(s->serialize() == once && scripts->errorCount() == 0);
+}
+
 void replay(bool cow) {
     auto a = match(cow);
     a->step();
@@ -126,7 +178,11 @@ void replay(bool cow) {
     AIVERSE_TEST_CHECK(published(*a) == first);
     auto b = match(cow);
     b->step();
-    b->step(); // load over a running VM with unobserved changes
+    b->step();
+    // Force real, unobserved VM changes outside the tick, even with scripts.flush enabled.
+    auto* scripts = b->module().as<game::GameCore>().scripts();
+    scripts->callAction(*b, "pending", Json::object(), 1, kNullEntity, {}, "");
+    AIVERSE_TEST_CHECK(scripts->errorCount() == 0);
     std::string error;
     AIVERSE_TEST_CHECK(b->deserialize(bytes, &error));
     AIVERSE_TEST_CHECK(published(*b) == first);
@@ -145,7 +201,7 @@ void replay(bool cow) {
     }
     for (auto* s : {a.get(), b.get(), rejected.get()}) {
         AIVERSE_TEST_CHECK(s->serialize() == finalBytes);
-        AIVERSE_TEST_CHECK(static_cast<game::GameCore&>(s->module()).scripts()->errorCount() == 0);
+        AIVERSE_TEST_CHECK(s->module().as<game::GameCore>().scripts()->errorCount() == 0);
         AIVERSE_TEST_CHECK(s->accessViolations().empty());
     }
 }
@@ -227,7 +283,7 @@ void scheduleReplay(bool cow) {
     }
     for (auto* s : {live.get(), disk.get()}) {
         AIVERSE_TEST_CHECK(s->serialize() == finalBytes);
-        AIVERSE_TEST_CHECK(static_cast<game::GameCore&>(s->module()).scripts()->errorCount() == 0);
+        AIVERSE_TEST_CHECK(s->module().as<game::GameCore>().scripts()->errorCount() == 0);
         AIVERSE_TEST_CHECK(s->accessViolations().empty());
     }
 
@@ -246,6 +302,12 @@ void scheduleReplay(bool cow) {
 }
 
 void queryBindings() {
+    const auto api = game::scriptApiReference();
+    AIVERSE_TEST_CHECK(api.getStr("apiVersion") == kApiVersionString);
+    unsigned found = 0;
+    for (const auto& query : api["queries"].items())
+        if (query.getStr("signature") == "game.api_version()") ++found;
+    AIVERSE_TEST_CHECK(found == 1);
     // No GameCore pointer in either VM. Exercise the public query paths independently
     // of the engine-owned simulation VM and compare the serialized match afterwards.
     const auto rules = Json::parse(R"({"types":{"pawn":{"move":{"speed":1}}},
@@ -265,11 +327,12 @@ void queryBindings() {
     AIVERSE_TEST_CHECK(game::scriptCommandIndex(game::scriptCommands(world), "check") == 0);
     AIVERSE_TEST_CHECK(!game::abilityAvailable(world, 0, 0, 0) && !game::abilityAvailable(world, 0, 1, -1));
     AIVERSE_TEST_CHECK(game::abilityDefinition(world, 1, 0).id == "test");
-    auto& ready = sim.world().resource<game::ScriptStore>()->cmdReady;
-    ready.assign(4, 0);
-    ready[1] = sim.tickRate() * 2;
+    for (Entity seat : world.resourceConst<PlayerRoster>()->bySlot)
+        sim.world().add<game::ScriptCooldowns>(seat).ready.resize(1);
+    auto& ready = sim.world().get<game::ScriptCooldowns>(sim.playerEntity(1)).ready;
+    ready[0] = sim.tickRate() * 2;
     AIVERSE_TEST_CHECK(game::scriptCommandCooldown(world, 0, sim.tickRate(), 1, 0) == Real::fromInt(2));
-    AIVERSE_TEST_CHECK(game::scriptCommandCooldown(world, ready[1], sim.tickRate(), 1, 0) == Real{});
+    AIVERSE_TEST_CHECK(game::scriptCommandCooldown(world, ready[0], sim.tickRate(), 1, 0) == Real{});
     const auto bytes = sim.serialize();
     AIVERSE_TEST_CHECK(!bytes.empty());
     for (auto mode : {game::script::Mode::View, game::script::Mode::Sim}) {
@@ -277,6 +340,11 @@ void queryBindings() {
         vm.sim = &sim;
         AIVERSE_TEST_CHECK(vm.open(mode, 16u << 20));
         game::script::openGameApi(vm);
+        const int base = lua_gettop(vm.L);
+        AIVERSE_TEST_CHECK(luaL_dostring(vm.L, "return game.api_version()") == LUA_OK);
+        AIVERSE_TEST_CHECK(lua_gettop(vm.L) == base + 1 && lua_type(vm.L, -1) == LUA_TSTRING);
+        AIVERSE_TEST_CHECK(std::string(lua_tostring(vm.L, -1)) == kApiVersionString);
+        lua_pop(vm.L, 1);
         const char* queries = R"(
             assert(game.tick() == 0 and game.tick_rate() > 0 and game.time() ~= nil and game.seed() ~= nil)
             assert(#game.players() == 3 and game.player(1).alive and game.player_alive(1))
@@ -312,7 +380,7 @@ void queryBindings() {
         AIVERSE_TEST_CHECK(result == LUA_OK && !vm.module);
         AIVERSE_TEST_CHECK(sim.serialize() == bytes);
     }
-    std::puts("queries: simulation and view VM without a module pointer, equal archives passed");
+    std::puts("queries: shared public API version, simulation and view VM without a module pointer, equal archives passed");
 }
 
 void seatlessSchedule() {
@@ -337,14 +405,28 @@ void seatlessSchedule() {
     AIVERSE_TEST_CHECK(!bytes.empty() && s.deserialize(bytes));
     s.step();
     AIVERSE_TEST_CHECK(s.checksum() == expected && s.accessViolations().empty());
-    AIVERSE_TEST_CHECK(static_cast<game::GameCore&>(s.module()).scripts()->errorCount() == 0);
+    AIVERSE_TEST_CHECK(s.module().as<game::GameCore>().scripts()->errorCount() == 0);
 }
 } // namespace
 
 int main() {
     queryBindings();
+    auto paused = match(false);
+    paused->world().resource<game::GameState>()->trig.vars["gameplay_scale"] = Real{};
+    paused->step();
+    const auto before = paused->world().resourceConst<game::ScriptStore>()->state;
+    const auto first = published(*paused);
+    paused->checksum();
+    AIVERSE_TEST_CHECK(before == paused->world().resourceConst<game::ScriptStore>()->state);
+    paused->step();
+    AIVERSE_TEST_CHECK(before != paused->world().resourceConst<game::ScriptStore>()->state);
+    AIVERSE_TEST_CHECK(first != published(*paused) && paused->accessViolations().empty());
+    std::puts("scripts.flush: global and entity writes during gameplay pause passed");
     playerReads();
     std::puts("players: const seat lookup, defeated player, invalid slots and recycled handles passed");
+    sameTick(false);
+    sameTick(true);
+    std::puts("same-tick rollback: cached, dirty and rejected-load callbacks passed");
     replay(false);
     replay(true);
     scheduleReplay(false);

@@ -3,7 +3,7 @@
 #include "engine/game/GameCore.h"
 #include "games/voxel-sandbox/native/VoxelSession.h"
 #include "games/voxel-sandbox/native/Project.h"
-#include <engine/systems/voxellight/VoxelLight.h>
+#include <engine/toolkit/voxellight/VoxelLight.h>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -16,6 +16,42 @@ Project load(){return readProject([](const std::string& f,std::string& t){std::i
 std::unique_ptr<Simulation> make(const Project& p,uint64_t seed=1){auto sim=std::make_unique<Simulation>(SimConfig{seed,0,0},std::make_unique<game::GameCore>());sim->setup(p.rules,p.map);return sim;}
 VoxelHost& mod(Simulation& s){return host(s);}
 void send(Simulation& sim,uint8_t slot,Input in){static uint32_t seq=0;in.sequence=++seq;auto c=command(slot,in);c.tick=sim.tick();sim.inject(c);}
+void worldOwnership(){
+    auto project=load();
+    auto sim=make(project);
+    auto& host=mod(*sim);
+    CHECK(sim->world().resource<State>()==&host.state(*sim));
+    CHECK(sim->commandAccess()&&sim->commandAccess()->mayWriteResource(accessId<State>()));
+    bool found=false;
+    for(size_t i=0;i<sim->systemCount();++i){
+        const auto& access=sim->systemAccess(i);
+        if(access.name!="voxel")continue;
+        CHECK(!found&&sim->systemDeclared(i)&&access.orderedSideEffects);
+        CHECK(access.mayWriteResource(accessId<State>()));
+        found=true;
+    }
+    CHECK(found);
+    sim->setAccessAudit(true);
+    SimSnapshot snapshot;
+    sim->saveState(snapshot);
+    const auto initial=sim->checksum();
+    auto* saved=snapshot.world.resource<State>();
+    CHECK(saved&&saved!=sim->world().resource<State>());
+    const auto spawn=saved->spawn;
+    const BlockPos at{int32_t(spawn.x.floorInt()),int32_t(spawn.y.floorInt())-1,int32_t(spawn.z.floorInt())};
+    const auto block=saved->world.blockOr(at,kAir);
+    CHECK(block!=kAir);
+    CHECK(host.state(*sim).world.set(at,kAir,0,host.content().blocks));
+    CHECK(sim->checksum()!=initial&&saved->world.blockOr(at,kAir)==block);
+    Input input;input.sequence=1;input.forward=1000;
+    sim->inject(command(1,input));sim->step();
+    CHECK(host.state(*sim).time==saved->time+1&&host.state(*sim).players[0].active);
+    CHECK(sim->accessViolations().empty());
+    sim->loadState(snapshot);
+    CHECK(sim->world().resource<State>()==&host.state(*sim));
+    CHECK(host.state(*sim).world.blockOr(at,kAir)==block&&sim->checksum()==initial);
+    std::cout<<"voxel World resource, declared access and rollback passed\n";
+}
 void basics(){
     auto p=load();auto a=make(p),b=make(p);CHECK(a->checksum()==b->checksum());
     auto& st=mod(*a).state(*a);CHECK(st.players.size()==8&&st.world.chunks().size()>=12*60);
@@ -82,6 +118,12 @@ void session(){
     auto old=s.world.set(at,*r.find("glass"),0,r);CHECK(old);
     for(int i=0;i<3;++i){server.poll(now);server.step();client.poll(now);now+=50;}
     CHECK(client.world().blockOr(at,kAir)==*r.find("glass"));
+    // A client-only edit must never mutate the authoritative world or its hash.
+    const auto authority=server.simulation().checksum();
+    CHECK(&client.world()!=&s.world);
+    CHECK(client.world().set(at,kAir,0,r));
+    CHECK(client.world().blockOr(at,kAir)==kAir&&s.world.blockOr(at,kAir)==*r.find("glass"));
+    CHECK(server.simulation().checksum()==authority);
     std::cout<<"session: chunks "<<client.receivedChunks()<<", sent "<<server.sentBytes()/1024<<" KiB\n";
     // Wrong content is rejected.
     auto other=p.rules;other.member("voxelGen").set("seed",Json::number(int64_t(1)));auto pair2=net::makeLoopbackPair();CHECK(server.attach(2,std::move(pair2.first)));
@@ -90,6 +132,6 @@ void session(){
 }
 int main(int argc,char** argv){
     root=argc>1?argv[1]:".";
-    try{basics();digAndBuild();saves();night();session();}catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}
+    try{worldOwnership();basics();digAndBuild();saves();night();session();}catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}
     std::cout<<"voxel game tests passed\n";return 0;
 }

@@ -1,0 +1,59 @@
+{
+  "source": "65007c4f952de52e16a9340c7d2b3c700fd85db1",
+  "engine_client_perf_pulse_unchanged_through": "eeff66fedc",
+  "target": "libmain.so",
+  "configuration": "Release arm64-v8a",
+  "tasks": 656,
+  "package_checks": [
+    "signature",
+    "zipalign 16 KiB",
+    "manifest testOnly and no permissions",
+    "all payload entries verified",
+    "private path scan"
+  ],
+  "packages": {
+    "castle": {
+      "package": "com.aiverse.test.a05s.castle",
+      "apk_sha256": "2f26cef89eb348bd04d6416eab78fc05d44b12c62d2fa93392f154ffe47c5716",
+      "dex_sha256": "05d3e5e313ff2807d32f556cf28218d06f494b53187899512a03fb13866142bb",
+      "rpak_sha256": "a42ad5fd731a2dc3e105590be6357ed09283d909694cdc6ce127e0eb279b34c9",
+      "libmain_sha256": "3633c19e59dce6fe79928590b846a9194561c98d72ad83e3a791656054b00019",
+      "debuggable": false
+    },
+    "castle-pulse": {
+      "package": "com.aiverse.test.a05s.castle.pulse",
+      "apk_sha256": "4ecf61c3c3745c9fd7dc4d83ade57e0204be0e525c143a58fc78083b54edf2a1",
+      "dex_sha256": "05d3e5e313ff2807d32f556cf28218d06f494b53187899512a03fb13866142bb",
+      "rpak_sha256": "a42ad5fd731a2dc3e105590be6357ed09283d909694cdc6ce127e0eb279b34c9",
+      "libmain_sha256": "3633c19e59dce6fe79928590b846a9194561c98d72ad83e3a791656054b00019",
+      "debuggable": true
+    },
+    "skirmish": {
+      "package": "com.aiverse.test.a05s.skirmish",
+      "apk_sha256": "8b380453bf246a015b927a8a0663f25f1b5dd76bc00fc7ae2a5bb0b805e3bbcc",
+      "dex_sha256": "05d3e5e313ff2807d32f556cf28218d06f494b53187899512a03fb13866142bb",
+      "rpak_sha256": "a3bb60ceb3792fb121aa5918c8f82ac21ab08ffc0a0fef1fd2aa62f1454a2bf2",
+      "libmain_sha256": "3633c19e59dce6fe79928590b846a9194561c98d72ad83e3a791656054b00019",
+      "debuggable": false
+    },
+    "skirmish-pulse": {
+      "package": "com.aiverse.test.a05s.skirmish.pulse",
+      "apk_sha256": "f46253692562a864a26417501708bbbfa0fe221c4d18bad55926f78d25d1083a",
+      "dex_sha256": "05d3e5e313ff2807d32f556cf28218d06f494b53187899512a03fb13866142bb",
+      "rpak_sha256": "a3bb60ceb3792fb121aa5918c8f82ac21ab08ffc0a0fef1fd2aa62f1454a2bf2",
+      "libmain_sha256": "3633c19e59dce6fe79928590b846a9194561c98d72ad83e3a791656054b00019",
+      "debuggable": true
+    },
+    "spheres": {
+      "package": "com.aiverse.test.a05s.recook.spheres",
+      "apk_sha256": "aa509c9255e4d44b08842ce7b53b865a8f12a2c492bcdf818a4c88e89662c8e8",
+      "dex_sha256": "05d3e5e313ff2807d32f556cf28218d06f494b53187899512a03fb13866142bb",
+      "rpak_sha256": "38ef36f15136a845cb2d3271876fc4a70c5d25cb7edbb204ab153f96f816fe7a",
+      "libmain_sha256": "3633c19e59dce6fe79928590b846a9194561c98d72ad83e3a791656054b00019",
+      "debuggable": false
+    }
+  },
+  "fps_parser_tests": 29,
+  "pulse_analysis_tests": 19,
+  "device_status": "not_run"
+}

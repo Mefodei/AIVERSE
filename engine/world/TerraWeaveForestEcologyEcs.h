@@ -169,6 +169,7 @@ inline ForestEcologyEcsOutcome advanceForestEcologyEcs(
     // a staged World copy. A partial exception never publishes the new age
     // without the shade-stress/death/recruitment record for that same tick.
     World staged=ecs;
+    staged.setAccessAudit(ecs.accessAudit());
     staged.setResource<ForestEcologyResource>(std::move(ecology));
     if(changed)
         staged.setResource<TerraWeaveAuthorityResource>(std::move(updated));
@@ -194,7 +195,10 @@ inline void addTerraWeaveForestEcologySystem(
         throw std::invalid_argument(
             "TerraWeave forest ecology needs 1..64 authored species policies");
     for(const auto& p:species)validateForestEcologySpecies(p);
-    sim.addSystem(std::move(name),
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .readResource<ForestHarvestResource>()
+        .writeResource<TerraWeaveAuthorityResource, ForestEcologyResource, ForestDeadwoodResource>().hasOrderedEffects()
+        .include(lib::nereid::waterQueryAccess()),
         [cfg=std::move(cfg),species=std::move(species),
          settings,climate=std::move(climate),
          onChanged=std::move(onChanged)](Simulation& current){

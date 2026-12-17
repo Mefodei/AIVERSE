@@ -4,7 +4,7 @@
 // input sources (xr-standard gamepad, grip/aim poses, select state, 25 WebXR hand joints) and, in immersive-ar
 // sessions, detected planes and the light estimate. decodeWebXrFrame() turns that buffer into the engine's own
 // XrFrame (for XrInput, so InputFlow bindings are the same as on OpenXR) and ArFrame (for ArSession through
-// WebXrArBackend). JS only captures and forwards; there is no action logic on the web side.
+// ArBackend). JS only captures and forwards; there is no action logic on the web side.
 //
 // Layout (all float32; version 1). Offsets are in kWebXr* constants and mirrored in webxr.js:
 //   header  [magic, version, time s, mode (1 vr, 2 ar), headValid, head pose ×7, sourceCount]
@@ -28,6 +28,7 @@
 #include <deque>
 #include <map>
 #include <span>
+#include <utility>
 
 namespace aiverse::xr {
 
@@ -251,41 +252,15 @@ inline std::vector<WebXrView> decodeWebXrViews(std::span<const float> data) {
     return views;
 }
 
-// ArBackend fed by decoded WebXR frames (the web host pushes; ArSession polls). Anchors are kept at their creation
-// pose until the host reports XRAnchor poses for them (pushAnchorPose).
-class WebXrArBackend final : public ArBackend {
-public:
-    const char* name() const override { return "webxr"; }
-    bool start(const ArSessionConfig&) override { started_ = true; return true; }
-    void stop() override { started_ = false; }
-    void push(ArFrame frame) { latest_ = std::move(frame); fresh_ = true; }
-    void pushAnchorPose(std::uint64_t id, const lib::gameplay::enhanced::XrPose& pose, ArTracking tracking) {
-        if (auto it = anchors_.find(id); it != anchors_.end()) { it->second.pose = pose; it->second.tracking = tracking; }
+// The host consumes the anchor requests once, then refines known poses.
+inline std::vector<std::uint64_t> takeAnchorRequests(ArBackend& source) {
+    return std::exchange(source.requests, {});
+}
+inline void pushAnchorPose(ArBackend& source, std::uint64_t id, const XrPose& pose, ArTracking tracking) {
+    if (auto it = source.anchors.find(id); it != source.anchors.end()) {
+        it->second.pose = pose;
+        it->second.tracking = tracking;
     }
-    bool poll(double, ArFrame& out) override {
-        if (!started_ || !fresh_) return false;
-        fresh_ = false;
-        out = latest_;
-        for (const auto& [id, a] : anchors_) out.anchors.push_back(a);
-        return true;
-    }
-    std::uint64_t createAnchor(const lib::gameplay::enhanced::XrPose& pose, std::uint64_t plane) override {
-        const auto id = next_++;
-        anchors_[id] = {id, pose, ArTracking::Tracking, plane};
-        requested_.push_back(id);
-        return id;
-    }
-    void destroyAnchor(std::uint64_t id) override { anchors_.erase(id); }
-    // Anchors the host should create as XRAnchor (frame.createAnchor) since the last call.
-    std::vector<std::uint64_t> takeAnchorRequests() { auto r = std::move(requested_); requested_.clear(); return r; }
-    const ArAnchorState* anchor(std::uint64_t id) const { auto it = anchors_.find(id); return it == anchors_.end() ? nullptr : &it->second; }
-
-private:
-    ArFrame latest_{};
-    bool fresh_ = false, started_ = false;
-    std::map<std::uint64_t, ArAnchorState> anchors_;
-    std::vector<std::uint64_t> requested_;
-    std::uint64_t next_ = 1;
-};
+}
 
 } // namespace aiverse::xr

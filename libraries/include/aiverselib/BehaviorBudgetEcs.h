@@ -92,7 +92,10 @@ inline void installAiSharedBudget(Simulation& sim,std::string name,AiSharedBudge
             return true;
         });
     // Install after all observation refresh stages and before decision stages.
-    sim.addSystem(std::move(name),[config,credits=*credits](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<AiBudgetParticipant>()
+        .write<AiDecisionLodComponent>()
+        .writeResource<AiSharedBudget>().stage("ai.budget"), [config,credits=*credits](Simulation& current) {
         auto& world=current.world();
         auto* s=world.resource<AiSharedBudget>();
         if (!s || s->config!=config || (s->initialized && current.tick()<=s->tick)) return;

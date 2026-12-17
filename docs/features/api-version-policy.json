@@ -46,7 +46,16 @@
     "docs/agent-handoffs/studio-finish-5.md",
     "docs/evidence/studio-project-linux-1216.json",
     "docs/evidence/studio-project-linux-1216.log.txt",
-    "docs/agent-handoffs/studio-project-linux-1216.md"
+    "docs/agent-handoffs/studio-project-linux-1216.md",
+    "docs/studio-html5-parity.md",
+    "docs/devlog/media/2026-12-16-studio-project-migration/play.png",
+    "docs/evidence/studio-parity-mac-1217.json",
+    "docs/evidence/studio-parity-mac-1217.log.txt",
+    "docs/agent-handoffs/studio-parity-mac-1217.md",
+    "apps/studio-native/linux/Main.cpp",
+    "docs/evidence/studio-gtk-1217.json",
+    "docs/evidence/studio-gtk-1217.log.txt",
+    "docs/agent-handoffs/studio-gtk-1217.md"
   ],
   "traits": {
     "editable": false,
@@ -133,11 +142,13 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "Mac native and linked Studio passed. Linux GCC and MSVC passed plugin loader, manager, operations, bundle and frame policy tests. Native Studio plugin activation on those hosts remains open. Follow up with the staged Windows manager and linked WebView on both hosts.",
+      "note": "Native plugin admission and WebView activation passed on Mac and Linux. Earlier MSVC results cover the loader and tool tests. Current Windows package, manager and WebView execution remain open.",
       "evidence": [
         "docs/agent-handoffs/studio-5-acceptance.md",
         "docs/evidence/studio-5-acceptance.json",
-        "docs/evidence/combined-5-ci-windows-linux.json"
+        "docs/evidence/combined-5-ci-windows-linux.json",
+        "docs/evidence/studio-parity-mac-1217.json",
+        "docs/evidence/studio-gtk-1217.json"
       ]
     },
     "dependencies": {
@@ -166,7 +177,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac 3bb0fb2667 InputFlow and mixed-map checks, Linux GCC planner, loader, CLI and standalone MCP, 94 web tests, 77 Studio tool tests and Windows cross-links. Mac 6377bf7987 passed ARM64 Studio, standalone and linked MCP, plugin API negotiation and the 108-file catalog copy. CLI and Studio migrated only the reviewed files. No cross-platform or full parity claim. On 4881b1188d the Mac loader and packaged MCP passed with a rebuilt StudioPlugin object. The migration fixture verified InputFlow and CMake changes, conflicts and idempotence. The linked WebView regression reused the previous Mac acceptance host. Focused Mac retest after the network clock change passed studio_plugin_manager, loader, op calls, bundle tools and frame policy. Previous evidence follows with its original scope. Mac standalone loader, manager, frame policy, op calls, bundled tools, skills, tsc, 108 dock and 22 bridge tests. Clean Mac MCP, WebView and panel regression run on 8fde4a8bad. Mac a161f04800 passed studio_plugin_loader, studio_plugin_manager. See the combined handoff for scope and historical reports. On 1da6f21ff6, Mac passed studio_plugin_manager, studio_plugin_loader. Earlier results remain in the evidence history. On 01ece50cb2, Mac passed studio_plugin_manager, studio_plugin_loader. Earlier results remain in the evidence history.",
+      "note": "Focused Studio rerun on 7fd21a4c5f and its evidence-only descendants passed Mac API negotiation and migrations in six standalone and six linked runs, five CLI templates on Mac and Linux, six Linux WebKitGTK component tests, 94 web tests and 77 tool tests. On 7fdbc79d70 and evidence-only descendants, the full Linux ARM64 host passed six migrations each in standalone, packaged and linked modes, five CLI templates, Road Circuit window and Project scrolling, Game and SpectraFX on Mesa software Vulkan. Windows cross-links only. Earlier reports follow. Linux 4770a736b9 six projects each in Linux standalone, packaged and linked WebKit modes, software Vulkan Game and FX, Mac Studio tool and take readback. Mac c556eb3bf2 six standalone and six linked projects with API negotiation, Game and Metal FX, 94 web tests, 77 tools, file-only take readback. Mac 3bb0fb2667 InputFlow and mixed-map checks, Linux GCC planner, loader, CLI and standalone MCP, 94 web tests, 77 Studio tool tests and Windows cross-links. Mac 6377bf7987 passed ARM64 Studio, standalone and linked MCP, plugin API negotiation and the 108-file catalog copy. CLI and Studio migrated only the reviewed files. No cross-platform or full parity claim. On 4881b1188d the Mac loader and packaged MCP passed with a rebuilt StudioPlugin object. The migration fixture verified InputFlow and CMake changes, conflicts and idempotence. The linked WebView regression reused the previous Mac acceptance host. Focused Mac retest after the network clock change passed studio_plugin_manager, loader, op calls, bundle tools and frame policy. Previous evidence follows with its original scope. Mac standalone loader, manager, frame policy, op calls, bundled tools, skills, tsc, 108 dock and 22 bridge tests. Clean Mac MCP, WebView and panel regression run on 8fde4a8bad. Mac a161f04800 passed studio_plugin_loader, studio_plugin_manager. See the combined handoff for scope and historical reports. On 1da6f21ff6, Mac passed studio_plugin_manager, studio_plugin_loader. Earlier results remain in the evidence history. On 01ece50cb2, Mac passed studio_plugin_manager, studio_plugin_loader. Earlier results remain in the evidence history.",
       "evidence": [
         "docs/agent-handoffs/api-version-policy-plugins.md",
         "docs/evidence/api-version-policy-plugins.json",
@@ -184,7 +195,18 @@
         "docs/evidence/studio-compat-1216.json",
         "docs/agent-handoffs/studio-compat-1216.md",
         "docs/evidence/studio-project-linux-1216.json",
-        "docs/agent-handoffs/studio-project-linux-1216.md"
+        "docs/agent-handoffs/studio-project-linux-1216.md",
+        "docs/evidence/studio-parity-mac-1217.json",
+        "docs/agent-handoffs/studio-parity-mac-1217.md",
+        "docs/evidence/studio-gtk-1217.json",
+        "docs/agent-handoffs/studio-gtk-1217.md",
+        "docs/handoff/studio-html5/native-window-scroll-645.md",
+        "docs/evidence/studio-mac-migrate-645.json",
+        "docs/evidence/studio-linux-migrate-645.json",
+        "docs/evidence/studio-web-migrate-645.json",
+        "docs/evidence/studio-gtk-standalone-645.json",
+        "docs/evidence/studio-gtk-window-645.json",
+        "docs/evidence/studio-gtk-linked-645.json"
       ]
     },
     "handoff": {
@@ -199,7 +221,9 @@
         "docs/agent-handoffs/studio-plugin-package-1216.md",
         "docs/agent-handoffs/studio-compat-1216.md",
         "docs/agent-handoffs/studio-finish-5.md",
-        "docs/agent-handoffs/studio-project-linux-1216.md"
+        "docs/agent-handoffs/studio-project-linux-1216.md",
+        "docs/agent-handoffs/studio-parity-mac-1217.md",
+        "docs/agent-handoffs/studio-gtk-1217.md"
       ]
     },
     "documentation": {
@@ -233,6 +257,11 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/studio-project-linux-1216.json"
+    "docs/evidence/studio-mac-migrate-645.json",
+    "docs/evidence/studio-linux-migrate-645.json",
+    "docs/evidence/studio-web-migrate-645.json",
+    "docs/evidence/studio-gtk-standalone-645.json",
+    "docs/evidence/studio-gtk-window-645.json",
+    "docs/evidence/studio-gtk-linked-645.json"
   ]
 }

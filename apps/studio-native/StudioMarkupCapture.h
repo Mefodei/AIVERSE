@@ -11,6 +11,25 @@
 #include <vector>
 
 namespace aiverse::studio {
+// Metal chooses whether a drawable can be copied when it is acquired.
+// Cover acquisition through submission, including a refused redraw or early
+// return. The backend retains in-flight copies independently of the UI policy.
+template<class Device,class Host>
+class StudioMarkupDrawable {
+public:
+    StudioMarkupDrawable(Device& device,const Host& host,bool requested)
+        :device_(device),host_(host),temporary_(requested&&!host.uiReadsScreen()) {
+        if(temporary_)device_.setScreenReadable(true);
+    }
+    ~StudioMarkupDrawable(){if(temporary_)device_.setScreenReadable(host_.uiReadsScreen());}
+    StudioMarkupDrawable(const StudioMarkupDrawable&)=delete;
+    StudioMarkupDrawable& operator=(const StudioMarkupDrawable&)=delete;
+private:
+    Device& device_;
+    const Host& host_;
+    bool temporary_;
+};
+
 class StudioCaptureSlot {
 public:
     struct Ticket { std::atomic<bool> done{false}; };

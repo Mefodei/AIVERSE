@@ -1,0 +1,11 @@
+{
+  "sha": "7af13ab83c12661b376846d1bb59d733e0223106",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\npython3.12 -B -m unittest discover -s tools/studio -p 'test_preview_workflow.py'\nruby -ryaml -e '\nARGV.each do |file|\n  jobs=YAML.load_file(file).fetch(\"jobs\")\n  steps=jobs.fetch(file.end_with?(\"/ci.yml\") ? \"windows-msvc\" : \"windows-native\").fetch(\"steps\")\n  steps.select{|s| s[\"shell\"] == \"bash\"}.each do |s|\n    IO.popen([\"bash\",\"-n\"],\"w\"){|f| f.write(s[\"run\"])}\n    abort(\"bash syntax\") unless $?.success?\n  end\n  puts \"#{file}: #{steps.length} Windows steps parsed\"\nend' .github/workflows/ci.yml .github/workflows/studio-html5-web.yml\npython3.12 -B tests/studio_plugins/bundle_tools.py\npython3.12 -B tools/site/build.py check\npython3.12 -B tools/agents/check_feature.py docs/features/ci-windows-5.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ci-studio-msvc-main-50.log.txt",
+  "sha256": "6f6a4e05bf6b1990e8a3ccad3df5f03eb71a5b0db74612d2b9f5b086733f36cd"
+}

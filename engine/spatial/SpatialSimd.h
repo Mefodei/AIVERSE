@@ -218,13 +218,16 @@ inline void step8Avx2(const GpuBounds* b,const GpuQueryParams& p,const PlaneSetu
     __m256 lx,ly,lz,hx,hy,hz; avxTranspose(b,false,lx,ly,lz); avxTranspose(b,true,hx,hy,hz);
     const __m256 lim=_mm256_set1_ps(kGpuCoordinateLimit);
     const __m256 ok=_mm256_and_ps(_mm256_and_ps(avxAxisOk(lx,hx,lim),avxAxisOk(ly,hy,lim)),avxAxisOk(lz,hz,lim));
-    __m256 reject;
+    // Masks go to integer registers where they are computed. Kept in __m256 until the end of the function, MSVC without
+    // /arch:AVX2 reads them back after its vzeroupper and pays an SSE/AVX transition penalty on every call.
+    const uint32_t okBits=uint32_t(_mm256_movemask_ps(ok));
+    uint32_t rejectBits=0;
     if(p.info[1]==uint32_t(QueryMode::Aabb)){
-        reject=_mm256_or_ps(_mm256_or_ps(avxLt(hx,_mm256_set1_ps(p.box.lo[0])),avxLt(_mm256_set1_ps(p.box.hi[0]),lx)),
-                            _mm256_or_ps(avxLt(hy,_mm256_set1_ps(p.box.lo[1])),avxLt(_mm256_set1_ps(p.box.hi[1]),ly)));
+        __m256 reject=_mm256_or_ps(_mm256_or_ps(avxLt(hx,_mm256_set1_ps(p.box.lo[0])),avxLt(_mm256_set1_ps(p.box.hi[0]),lx)),
+                                   _mm256_or_ps(avxLt(hy,_mm256_set1_ps(p.box.lo[1])),avxLt(_mm256_set1_ps(p.box.hi[1]),ly)));
         reject=_mm256_or_ps(reject,_mm256_or_ps(avxLt(hz,_mm256_set1_ps(p.box.lo[2])),avxLt(_mm256_set1_ps(p.box.hi[2]),lz)));
+        rejectBits=uint32_t(_mm256_movemask_ps(reject));
     }else{
-        reject=_mm256_setzero_ps();
         const __m256 c2=_mm256_set1_ps(2e-6f),c1=_mm256_set1_ps(1e-6f),sign=_mm256_set1_ps(-0.f);
         for(uint32_t i=0;i<planeCount;++i){
             const PlaneSetup& s=planes[i];
@@ -234,12 +237,11 @@ inline void step8Avx2(const GpuBounds* b,const GpuQueryParams& p,const PlaneSetu
             const __m256 margin=_mm256_add_ps(_mm256_mul_ps(_mm256_add_ps(_mm256_add_ps(_mm256_add_ps(avxAbs(x),avxAbs(y)),avxAbs(z)),
                                                                           _mm256_set1_ps(s.a3)),c2),c1);
             const __m256 d=_mm256_add_ps(_mm256_add_ps(_mm256_add_ps(x,y),z),_mm256_set1_ps(s.p[3]));
-            reject=_mm256_or_ps(reject,avxLt(d,_mm256_xor_ps(sign,margin)));
+            rejectBits|=uint32_t(_mm256_movemask_ps(avxLt(d,_mm256_xor_ps(sign,margin))));
         }
     }
-    const uint32_t okBits=uint32_t(_mm256_movemask_ps(ok));
     invalid=~okBits&255u;
-    visible=(~uint32_t(_mm256_movemask_ps(reject))|invalid)&255u;
+    visible=(~rejectBits|invalid)&255u;
 }
 #endif
 

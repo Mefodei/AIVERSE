@@ -220,7 +220,6 @@ public:
                         rigMatches && epochSafe && asset.model && asset.graph &&
                         !player.restart && player.instance &&
                         player.instance->healthy() &&
-                        player.active==asset.graph &&
                         player.instance->graph()==asset.graph.get();
                     if(eligible) {
                         try {
@@ -228,7 +227,7 @@ public:
                             // CPU-readable until this synchronous sync()
                             // returns. This snapshots only state and phases,
                             // not prior native rig/pose/contact/notify data.
-                            auto snapshot=player.instance->snapshotPlayback();
+                            auto snapshot=render::AnimationGraphInstance::snapshotPlayback(*player.instance);
                             if(!snapshot.state.empty()) {
                                 player.pendingPlayback=std::move(snapshot);
                                 ++stats.playbackCaptured;
@@ -373,10 +372,9 @@ private:
                asset->graph->model()!=asset->model ||
                rig==sourceRigs_.end() || !rig->second ||
                player->restart || !player->instance ||
-               player->active!=asset->graph ||
                player->instance->graph()!=asset->graph.get() ||
                !player->instance->healthy())return;
-            auto snapshot=player->instance->snapshotPlayback();
+            auto snapshot=render::AnimationGraphInstance::snapshotPlayback(*player->instance);
             if(snapshot.state.empty())return;
             if(pendingRetirements_.size()>=kMaxRetiredPlayback) {
                 // Reimports are rare, and this only executes at detach;

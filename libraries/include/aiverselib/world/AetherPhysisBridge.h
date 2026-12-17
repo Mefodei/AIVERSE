@@ -76,7 +76,10 @@ inline void addPhysisFireSystem(Simulation& sim,
                                 std::string name="aether.physis_fire"){
     // Opt-in: caller registers persistence during setup exactly once.
     registerPhysisFirePersistence(sim);
-    sim.addSystem(std::move(name),[](Simulation& s){
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<physis::HazardCell>()
+        .write<GasCell, FireCoupling>()
+        .readResource<physis::State>().stage("aether.fire"), [](Simulation& s){
         (void)applyPhysisFire(s.world());
     });
 }

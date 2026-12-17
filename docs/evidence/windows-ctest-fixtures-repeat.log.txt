@@ -1,0 +1,13 @@
+7 Python files compiled, 4 clip calls, default and clip batch timeouts passed
+online client end to end: ok
+online lua: ok
+online parties: ok
+online parties (in process): ok
+online_backend: ok
+PASS studio_assets: studio_asset_history, studio_asset_catalog, studio_asset_meta_patch, studio_asset_folder_create, studio_asset_dependencies, studio_asset_recovery_storage, studio_asset_trash_list, studio_asset_trash_restore_review, studio_asset_trash_restore, studio_asset_delete, studio_asset_recovery_quota_set, studio_asset_trash_cleanup_review, studio_asset_move_preview, studio_asset_move_commit, studio_agent_history_list, studio_agent_history_step, studio_agent_batch_preview, studio_agent_batch_apply, studio_history_capabilities, studio_owner_history, studio_owner_history_step, studio_save_documents, studio_asset_history_reset_review
+PASS Studio linked-only metadata and standalone refusal
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+NOTE: authoring and GPU validation still need dedicated per-system tests.
+speech MCP: ok
+online_mcp: ok (project block, https rule, lockstep refusal, parties and voice, config written and accepted by server.py)
+0 error(s), 0 warning(s)

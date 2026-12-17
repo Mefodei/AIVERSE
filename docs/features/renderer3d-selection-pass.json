@@ -3,7 +3,19 @@
   "id": "renderer3d-selection-pass",
   "owner": "render",
   "changed_paths": [
+    "engine/render/Renderer3DModelStrata.h",
+    "engine/render/Renderer3DModelQueue.cpp",
+    "engine/render/Renderer3DModelShadows.cpp",
+    "engine/render/Renderer3DModelBatches.cpp",
+    "engine/render/Renderer3DModelReplay.cpp",
+    "engine/render/Renderer3DModelGpu.cpp",
+    "engine/render/Renderer3DModelPass.cpp",
+    "engine/render/Renderer3DModelDetails.h",
+    "engine/render/Renderer3DModelShadowChecks.h",
+    "docs/agent-handoffs/renderer3d-model-passes.md",
     "CMakeLists.txt",
+    "docs/agent-handoffs/renderer3d-motion-history.md",
+    "docs/agent-handoffs/renderer3d-model-submission.md",
     "docs/agent-handoffs/renderer3d-selection-pass-initial.md",
     "docs/agents/feature-policy.json",
     "docs/devlog/entries/2026-12-16-render-selection-outline.json",
@@ -21,10 +33,15 @@
     "docs/evidence/renderer3d-window-site.json",
     "docs/evidence/renderer3d-window-site.log.txt",
     "docs/features/renderer3d-selection-pass.json",
+    "docs/agents/ecs.md",
+    "engine/compute/ComputeTwinCatalog.h",
+    "engine/render/MotionFrame.h",
     "engine/render/Renderer3D.cpp",
+    "engine/render/Renderer3D.h",
     "engine/render/Renderer3DDevice.cpp",
     "engine/render/Renderer3DDrawUniforms.h",
     "engine/render/Renderer3DMotion.cpp",
+    "engine/render/Renderer3DModels.cpp",
     "engine/render/Renderer3DOpaqueReplay.cpp",
     "engine/render/Renderer3DReactive.cpp",
     "engine/render/Renderer3DRipples.cpp",
@@ -33,7 +50,18 @@
     "engine/render/Renderer3DSubmission.cpp",
     "engine/render/Renderer3DSurfaces.cpp",
     "tests/render/selection_outline_metal.cpp",
-    "tests/render/selection_window_metal.cpp"
+    "tests/render/selection_window_metal.cpp",
+    "docs/evidence/renderer3d-motion-history.json",
+    "docs/evidence/renderer3d-motion-history.log.txt",
+    "docs/evidence/ecs-frame-projections.json",
+    "docs/evidence/ecs-frame-projections.log.txt",
+    "docs/agent-handoffs/ecs-appearance-history.md",
+    "docs/evidence/renderer3d-submission-ctest.json",
+    "docs/evidence/renderer3d-submission-ctest.log.txt",
+    "docs/evidence/renderer3d-submission-mac.json",
+    "docs/evidence/renderer3d-submission-mac.log.txt",
+    "docs/evidence/renderer3d-model-passes-mac.json",
+    "docs/evidence/renderer3d-model-passes-mac.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -44,7 +72,7 @@
   "checks": {
     "implementation": {
       "status": "pass",
-      "note": "Native selection and eight additional groups of methods are separate translation units. Both consumers share a single source list. The frame scheduler is unchanged.",
+      "note": "Native selection and eight additional groups of methods are separate translation units. Both consumers share a single source list. The frame scheduler is unchanged. The model stage separates queue construction, caster capture, batching, replay, GPU preparation and model draws. E7.4 covers per-view rigid, deformed and AO surface history. The submission unit now owns the selected and encoded model diagnostics, persistent staging, page and material memoization and indirect layout lifetime.",
       "evidence": [
         "engine/render/Renderer3DSelection.cpp",
         "CMakeLists.txt",
@@ -55,12 +83,20 @@
         "engine/render/Renderer3DMotion.cpp",
         "engine/render/Renderer3DRipples.cpp",
         "engine/render/Renderer3DOpaqueReplay.cpp",
-        "engine/render/Renderer3DSurfaces.cpp"
+        "engine/render/Renderer3DSurfaces.cpp",
+        "engine/render/MotionFrame.h",
+        "engine/render/Renderer3DModels.cpp",
+        "engine/render/Renderer3DModelQueue.cpp",
+        "engine/render/Renderer3DModelShadows.cpp",
+        "engine/render/Renderer3DModelBatches.cpp",
+        "engine/render/Renderer3DModelReplay.cpp",
+        "engine/render/Renderer3DModelGpu.cpp",
+        "engine/render/Renderer3DModelPass.cpp"
       ]
     },
     "architecture": {
       "status": "pass",
-      "note": "One frame scheduler. Renderer3D retains all per-view storage, queues and retirement. E7 ownership is unchanged.",
+      "note": "One scheduler. GPU resources, fence and view lifetimes stay with Renderer3D. Three private pose stores now use detached frame components.",
       "evidence": [
         "engine/render/Renderer3DSelection.cpp",
         "engine/render/Renderer3DDrawUniforms.h",
@@ -69,10 +105,11 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "Unchanged public header. The native fixture calls drawSelectionMesh and setSceneSelectionOutline on the production renderer.",
+      "note": "Public declarations preserved. Renderer3D.h includes MotionFrame.h and changes three private pose stores. Rebuild consumers.",
       "evidence": [
         "engine/render/Renderer3D.h",
-        "tests/render/selection_outline_metal.cpp"
+        "tests/render/selection_outline_metal.cpp",
+        "docs/evidence/renderer3d-motion-history.log.txt"
       ]
     },
     "skill": {
@@ -107,25 +144,29 @@
     },
     "performance": {
       "status": "pass",
-      "note": "Identical bodies for 120 definitions including the scheduler. No new or altered kernel, buffer or allocation. Device command order and GPU work are preserved. No benchmark or speedup claim.",
+      "note": "GPU command order, shader bodies and velocity formats preserved. Frame pools use host storage and an ordered identity index. The render.model_submission entry documents host command recording and sparse cache ownership. No timing or memory improvement claimed.",
       "evidence": [
         "engine/render/Renderer3DSelection.cpp",
         "tests/render/selection_outline_metal.cpp",
         "docs/evidence/renderer3d-passes-metal.json",
-        "docs/evidence/renderer3d-passes-metal.log.txt"
+        "docs/evidence/renderer3d-passes-metal.log.txt",
+        "docs/agent-handoffs/renderer3d-model-submission.md",
+        "docs/evidence/renderer3d-submission-mac.json"
       ]
     },
     "platforms": {
       "status": "pass",
-      "note": "Apple M3 Ultra, native arm64 Release for exact frame comparisons and x86_64 Debug under Rosetta for the registered Metal tests. Other graphics APIs untested.",
+      "note": "Apple M3 Ultra, native arm64 Release for exact frame comparisons and x86_64 Debug under Rosetta for the registered Metal tests. Other graphics APIs untested. E7.4 tested on macOS arm64 Release only. The model submission move used x86_64 Debug on Metal, with a matching architecture control.",
       "evidence": [
         "docs/evidence/renderer3d-passes-metal.json",
-        "docs/evidence/renderer3d-passes-metal.log.txt"
+        "docs/evidence/renderer3d-passes-metal.log.txt",
+        "docs/agent-handoffs/renderer3d-model-submission.md",
+        "docs/evidence/renderer3d-submission-mac.json"
       ]
     },
     "dependencies": {
       "status": "pass",
-      "note": "The pass reads the existing draw queues. View-component migration remains with E7. No new module or package.",
+      "note": "Uses the existing core Pool for frame data. No new package, script or numerical dependency.",
       "evidence": [
         "docs/agent-handoffs/renderer3d-selection-pass-initial.md",
         "engine/render/Renderer3DSelection.cpp"
@@ -145,19 +186,41 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Six registered CTest passes including four Metal cases. All 12 raw color/depth frames and four skinned window images match the original renderer byte for byte. Site check passed.",
+      "note": "Six registered CTest passes including four Metal cases. All 12 raw color/depth frames and four skinned window images match the original renderer byte for byte. Site check passed. Earlier six-case results predate E7.4. At 62c16eca72 five current CTests passed. The two skinned poses produced 28819 moving pixels with byte-identical velocity, window images and offscreen color/depth. E7.5 at 559a253a41 repeats the five registered cases, color, depth, real window and motion-vector comparisons. These results predate the model submission extraction.\n2026-12-17 Mac recheck on b65f633f9d code. The original five registered cases passed twice. The 12 color/depth pairs matched the archived baseline. Four skinned window images and the post-cut velocity texture matched a freshly built pre-E7.4 control byte for byte on x86_64. The historical arm64 images and velocity differ from this x86_64 build. Hierarchy and appearance comparisons and full deferred loading passed.\nAt 6a520b4119 all eight focused CTest cases passed. At 206f124b7f after catalog registration, the report verifies those binary hashes and repeats the window and offscreen captures against 1a28b0babf, including persistent staging, plus 173 recording and ECS checks, deferred loading, deforming caster and catalog checks. At e2a1191a0d the model pass split passed 11 isolated CTests and five filtered groups. Twelve raw Metal color/depth frames, four skinned frames and velocity match the controls byte for byte. Mac x86_64 Debug only for rendering.",
       "evidence": [
         "docs/evidence/renderer3d-passes-metal.json",
         "docs/evidence/renderer3d-passes-metal.log.txt",
         "tests/render/selection_window_metal.cpp",
-        "tests/render/selection_outline_metal.cpp"
+        "tests/render/selection_outline_metal.cpp",
+        "docs/evidence/renderer3d-motion-history.json",
+        "docs/evidence/renderer3d-motion-history.log.txt",
+        "docs/evidence/ecs-frame-projections.json",
+        "docs/evidence/ecs-frame-projections.log.txt",
+        "docs/evidence/release50-render-history-cpu-1217.json",
+        "docs/evidence/release50-render-history-metal-1217.json",
+        "docs/evidence/release50-selection-control-1217.json",
+        "docs/evidence/release50-render-history-ecs-1217.json",
+        "docs/evidence/renderer3d-submission-ctest.json",
+        "docs/evidence/renderer3d-submission-ctest.log.txt",
+        "docs/evidence/renderer3d-submission-mac.json",
+        "docs/evidence/renderer3d-submission-mac.log.txt",
+        "docs/evidence/release50-render-history-cpu-645.json",
+        "docs/evidence/release50-render-history-metal-645.json",
+        "docs/evidence/release50-selection-control-645.json",
+        "docs/evidence/release50-render-history-ecs-645.json",
+        "docs/evidence/renderer3d-model-passes-mac.json",
+        "docs/evidence/renderer3d-model-passes-mac.log.txt"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Records the code SHA, build provenance, regression scope, limits and remaining E7 dependency.",
       "evidence": [
-        "docs/agent-handoffs/renderer3d-selection-pass-initial.md"
+        "docs/agent-handoffs/renderer3d-selection-pass-initial.md",
+        "docs/agent-handoffs/renderer3d-motion-history.md",
+        "docs/agent-handoffs/release50-render-history-1217.md",
+        "docs/agent-handoffs/renderer3d-model-submission.md",
+        "docs/agent-handoffs/renderer3d-model-passes.md"
       ]
     },
     "documentation": {
@@ -182,6 +245,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/renderer3d-passes-metal.json"
+    "docs/evidence/renderer3d-model-passes-mac.json"
   ]
 }

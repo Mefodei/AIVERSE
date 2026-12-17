@@ -26,8 +26,10 @@ def wave_fixture(game):
     path.write_text(rules)
     path = game / "maps/valley.json"
     arena = json.loads(path.read_bytes())
-    arena["waves"] = [dict(player=i, time=10, every=20, repeats=2, at=[8, 8],
-                           spawn=[dict(type="footman",count=4)]) for i in [1,2]]
+    # Different sides make selecting the first entity in both legs observable.
+    arena["waves"] = [dict(player=i, time=start, every=interval, repeats=2, at=[8, 8],
+                           spawn=[dict(type="footman",count=count)])
+                      for i, start, interval, count in [(1, 12, 24, 8), (2, 10, 20, 4)]]
     path.write_text(json.dumps(arena))
     return game
 
@@ -62,10 +64,12 @@ def verify(server, engine, game, *, full=False, heroes=False, waves=False):
             result = call("balance_curve_trial", **args, tuning=grid, preset="variant1")
             expected = dict(thinkTicks=6, firstWaveTime=15, firstWaveInterval=30, firstWaveSize=3,
                             firstBountyType="footman", firstBountyValue=12)
-            assert result["checks"] == [expected, expected], result
+            mirrored = dict(expected, firstWaveTime=18, firstWaveInterval=36, firstWaveSize=6)
+            assert result["checks"] == [expected, mirrored], result
             control = call("balance_curve_trial", **args, tuning=dict(thinkTicks=[6,12]), preset="variant2")
             baseline = dict(expected,thinkTicks=12,firstWaveTime=10,firstWaveInterval=20,firstWaveSize=4,firstBountyValue=10)
-            assert control["checks"] == [baseline, baseline], control
+            original_first = dict(baseline, firstWaveTime=12, firstWaveInterval=24, firstWaveSize=8)
+            assert control["checks"] == [baseline, original_first], control
             print("PASS mirrored opponent timing, wave count, bounty and isolated control")
             return
         if heroes:

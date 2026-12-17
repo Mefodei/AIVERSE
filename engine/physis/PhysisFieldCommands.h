@@ -65,6 +65,7 @@ public:
         // A single transaction for ALL commands scheduled at this tick.
         // Do not consume any queue entry if a later command fails.
         World staged(world);
+        staged.setAccessAudit(world.accessAudit());
         for (std::size_t i = 0; i < count; ++i)
             reconcileTrackedRuntimeFields(staged, pending_[i].fields);
         world = std::move(staged);

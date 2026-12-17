@@ -18,23 +18,23 @@ CommerceRules parseCommerce(const Json& j, const std::vector<std::string>&, uint
     if (j.isObject()) missingModule();
     return {};
 }
-void setupCommerce(Simulation&, GameHost&, const Json& rulesJson, const Json&) {   // nothing is set: commerceRules() stays null
+void setupCommerce(Simulation&, GameCore&, const Json& rulesJson, const Json&) {   // nothing is set: commerceRules() stays null
     if (rulesJson["commerce"].isObject()) missingModule();
 }
 const CommerceRules* commerceRules(const World&) { return nullptr; }
 CommerceStore* commerceStore(Simulation&) { return nullptr; }
 const CommerceStore* commerceStore(const World&) { return nullptr; }
-bool commerceCommand(Simulation&, GameHost&, const Command&) { return false; }
-void tickCommerce(Simulation&, GameHost&) {}
+bool commerceCommand(Simulation&, GameCore&, const Command&) { return false; }
+void tickCommerce(Simulation&, GameCore&) {}
 void hashCommerce(Simulation&, Hasher&) {}
 void ioCommerce(Simulation&, Archive&) {}
-const char* commerceRefusal(Simulation&, GameHost&, uint8_t, CommerceOp, int, int64_t) { return "commerce is not part of this build"; }
-bool commerceAct(Simulation&, GameHost&, uint8_t, CommerceOp, int, int64_t) { return false; }
-void commerceFine(Simulation&, GameHost&, uint8_t, Real) {}
+const char* commerceRefusal(Simulation&, GameCore&, uint8_t, CommerceOp, int, int64_t) { return "commerce is not part of this build"; }
+bool commerceAct(Simulation&, GameCore&, uint8_t, CommerceOp, int, int64_t) { return false; }
+void commerceFine(Simulation&, GameCore&, uint8_t, Real) {}
 Real commerceCash(Simulation&, uint8_t) { return {}; }
 bool commerceBind(Simulation&, uint8_t, uint64_t) { return false; }
 void commerceUnbind(Simulation&, uint8_t) {}
-bool commerceSellOut(Simulation&, GameHost&, uint64_t) { return false; }
+bool commerceSellOut(Simulation&, GameCore&, uint64_t) { return false; }
 const CommerceAccount* commerceAccount(Simulation&, uint8_t) { return nullptr; }
 const CommerceAccount* commerceAccountById(Simulation&, uint64_t) { return nullptr; }
 Json commerceExportAccount(Simulation&, uint64_t) { return Json(); }
@@ -44,7 +44,7 @@ Real commerceCreditLimit(Simulation&, uint8_t) { return {}; }
 int commercePremise(Simulation&, const std::string&) { return -1; }
 int commerceBusiness(const World&, const std::string&) { return -1; }
 int commerceOffer(const World&, const std::string&) { return -1; }
-bool commerceVisit(Simulation&, GameHost&, int) { return false; }
+bool commerceVisit(Simulation&, GameCore&, int) { return false; }
 Real commerceExpectedToday(const World&, const Premise&) { return {}; }
 uint32_t commerceDay(const Simulation&) { return 0; }
 

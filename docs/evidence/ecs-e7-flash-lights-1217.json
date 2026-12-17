@@ -1,0 +1,11 @@
+{
+  "sha": "a3d926b39bff97a58e9e566218452ce76576d5e3",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nflags=(-std=c++20 -arch arm64 -I. -Ilibraries/include -Ithird_party/lua -Ithird_party/box3d/include -Ithird_party/rmlui/Include -DRMLUI_STATIC_LIB '-DAIVERSE_TEMPLATES_DIR=\"templates\"' -Wall -Wextra -Werror -fno-fast-math)\ncat >\"$D/flash.cpp\" <<'CPP'\n#include <cstdio>\n#include <cstdlib>\nnamespace aiverse {}\nusing namespace aiverse;\n#define CHECK(cond) do{ if(!(cond)) {printf(\"Fail line %d\\n\", __LINE__);return std::abort();} }while(0)\n#define TEST(name) static void name()\n#include \"tests/render/game_flash_lights.inc\"\nint main(){game_flash_entities_keep_order_and_lifetime();puts(\"E7 flash lifetime and chronological submission PASS\");}\nCPP\nclang++ \"${flags[@]}\" -O1 -fsanitize=address,undefined -fno-sanitize-recover=all \"$D/flash.cpp\" -o \"$D/flash\"\n\"$D/flash\"\nfor i in engine/view/game/GameLights.cpp engine/view/game/GameLightsData.cpp tests/tests_view.cpp;do\necho \"Syntax: $i\"\nclang++ \"${flags[@]}\" -fsyntax-only \"$i\"\ndone\npython3.12 -B tools/ecs/check_ecs.py --report"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e7-flash-lights-1217.log.txt",
+  "sha256": "bcf6f2faee8fbf0c82a397503f5309a3d2503f9cc835dfedd812a81defc03f89"
+}

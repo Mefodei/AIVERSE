@@ -1,0 +1,9 @@
+c++ (GCC) 13.5.0
+aarch64
+2.50.6
+project migrate: 0 failures
+PASS studio plugin loader: legacy and studio-plugin-1 packages, dependencies, ranges, state, digests, ops, windows, progress, UI runtime, sandbox permissions, JS operations
+PASS studio frame policy: child frames load only about:srcdoc/about:blank
+PASS studio plugin op calls: tickets, single claim, replies, expiry, dropped clients
+PASS studio bundle tools: staged Plugin Manager Python imports and runs in isolation
+PASS studio plugin manager: catalog listing, panel, native and studio-plugin-1 install, dependencies, enable/disable, update, rollback, removal, signed catalog, Dev mode folder installs

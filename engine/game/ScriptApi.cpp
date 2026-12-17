@@ -3,7 +3,9 @@
 // dead or foreign handle gives nil / false, never a crash. Actions go through the module's own paths
 // (spawn, dealDamage, addStatus, applyCommand...) so data rules, events and hashing stay consistent.
 // Reference: docs/scripting.md (keep scriptApiReference() below in sync).
+#include "engine/game/MapZone.h"
 #include "ScriptInternal.h"
+#include "engine/core/ApiVersion.h"
 #include <algorithm>
 #include "Internal.h"
 #include "UnitVitals.h"
@@ -155,7 +157,7 @@ void buildSpatial(Vm& vm) {
     for (int32_t b : sp.used) sp.buckets[size_t(b)].clear();
     sp.used.clear();
     // SIMD: exempt — sparse component joins and data-dependent bucket insertion.
-    // No GPU twin (control code, out of the twin rule): existing VM scratch index, consumed synchronously by the current callback.
+    // GPU-TWIN: exempt — existing VM scratch index, consumed synchronously by the current callback.
     w.eachExistingConst<Unit>([&](Entity e, const Unit& u) {
         if (u.hp <= Real{} || (u.flags & kUnitOffMap) || !w.has<Owner>(e)) return;
         const auto* transform = w.tryGetConst<Transform>(e);
@@ -171,12 +173,12 @@ void buildSpatial(Vm& vm) {
 
 // Matching living units sorted by entity index (deterministic and independent of ECS history).
 // SIMD: exempt — sparse handle lookups and ordered Lua predicates with early exits.
-// No GPU twin (control code, out of the twin rule): VM filtering observes pending script writes in the same handler.
+// GPU-TWIN: exempt — VM filtering observes pending script writes in the same handler.
 std::vector<Entity> query(Vm& vm, const Filter& f) {
     const World& w = vm.sim->world();
     const Rules& R = *gameRules(w);
     std::vector<Entity> out;
-    const TrigArea* ar = f.area >= 0 ? &triggerSet(w).areas[size_t(f.area)] : nullptr;
+    const TrigArea* ar = f.area >= 0 ? &mapZone(w, size_t(f.area)).bounds : nullptr;
     auto test = [&](Entity e, const Unit& u, const Owner& o, const Transform& t) {
         if (u.hp <= Real{} || (u.flags & kUnitOffMap)) return;
         if (f.owner >= 0 && o.player != f.owner) return;
@@ -234,6 +236,7 @@ std::vector<Entity> query(Vm& vm, const Filter& f) {
 }
 
 // ---------------------------------------------------------------- queries
+int gApiVersion(lua_State* L, Vm&) { lua_pushstring(L, kApiVersionString); return 1; }
 int gSeed(lua_State* L, Vm& vm) { lua_pushinteger(L, static_cast<lua_Integer>(vm.sim->config().seed)); return 1; }
 int gTick(lua_State* L, Vm& vm) { lua_pushinteger(L, vm.sim->tick()); return 1; }
 int gTime(lua_State* L, Vm& vm) { pushFx(L, Real::fromRatio(int64_t(vm.sim->tick()), int64_t(vm.sim->tickRate()))); return 1; }
@@ -471,7 +474,7 @@ int gArea(lua_State* L, Vm& vm) {
     const TriggerSet& ts = triggerSet(vm.sim->world());
     int a = ts.findArea(n);
     if (a < 0) { lua_pushnil(L); return 1; }
-    const TrigArea& ar = ts.areas[size_t(a)];
+    const TrigArea& ar = mapZone(vm.sim->world(), size_t(a)).bounds;
     lua_createtable(L, 0, 4);
     setF(L, "x", ar.x); setF(L, "z", ar.z); setF(L, "w", ar.w); setF(L, "h", ar.h);
     return 1;
@@ -1419,8 +1422,8 @@ int gEnableTrigger(lua_State* L, Vm& vm) {
     if (!nameArg(L, vm, 1, id, "trigger")) return -1;
     int k = m.triggers().findTrigger(id);
     if (k < 0) return fail(vm, "unknown trigger '" + id + "'");
-    auto& en = m.state(sim).trig.enabled;
-    if (size_t(k) < en.size()) en[size_t(k)] = lua_toboolean(L, 2);
+    auto& handlers = m.state(sim).trig.handlers;
+    if (size_t(k) < handlers.size()) handlers.dataAt(size_t(k)).enabled = lua_toboolean(L, 2);
     return 0;
 }
 
@@ -1582,6 +1585,7 @@ const char* commandName(uint16_t type) {
 void openGameApi(Vm& vm) {
     lua_State* L = vm.L;
     static const luaL_Reg queries[] = {
+        {"api_version", bindQ<gApiVersion>},
         {"seed", bindQ<gSeed>}, {"tick", bindQ<gTick>}, {"time", bindQ<gTime>}, {"tick_rate", bindQ<gTickRate>}, {"players", bindQ<gPlayers>},
         {"player", bindQ<gPlayer>}, {"player_alive", bindQ<gAlivePlayer>}, {"team", bindQ<gTeam>}, {"hostile", bindQ<gHostile>},
         {"resource", bindQ<gResource>}, {"resources", bindQ<gResources>}, {"units", bindQ<gUnits>}, {"count", bindQ<gCount>},
@@ -1643,6 +1647,7 @@ Json scriptApiReference() {
         return j;
     };
     Json r = Json::object();
+    r.set("apiVersion", Json::string(kApiVersionString));
     r.set("overview", Json::string(
         "Lua 5.4 scripts in the game folder. Simulation scripts (rules/map \"scripts\": [\"scripts/x.lua\"]) run inside the deterministic "
         "tick: numbers are integers or fx (fixed point); float literals, '/' on plain numbers and float math raise errors - use "
@@ -1665,6 +1670,7 @@ Json scriptApiReference() {
         ev.push(Json::string(e));
     r.set("events", ev);
     Json q = Json::array();
+    q.push(fn("game.api_version()", "public engine API as a major.minor string, shared with C++ and MCP"));
     q.push(fn("game.seed()", "immutable match seed as signed 64-bit bit pattern; does not advance simulation RNG"));
     q.push(fn("game.tick() / game.time() / game.tick_rate()", "tick number / seconds as fx / ticks per second"));
     q.push(fn("game.players() / game.player(p) / game.player_alive(p) / game.team(p) / game.hostile(a, b)", "player slots 1..254. player(p) = {slot, team, alive, name, controller, faction, supply, supply_cap}. Unknown seat returns nil for player and false for player_alive."));

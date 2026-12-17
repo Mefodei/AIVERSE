@@ -93,6 +93,8 @@ public:
     // Collects the simulation's events every tick (a read-only system, like the fx bridge).
     void attach(Simulation& sim);
     void detach();
+    // End the match and discard Lua state and queued output. Keep host callbacks for the next load.
+    void clear();
     // Per frame: dispatches the collected events and on_frame(dt).
     void update(Simulation& sim, float dt);
     // Queue an input event for the next frame's view.on('order', fn) handlers.

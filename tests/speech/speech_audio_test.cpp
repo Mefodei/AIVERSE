@@ -99,6 +99,15 @@ int main() {
     CHECK(sp.cacheHits() >= 1);
     for (int i = 0; i < 6; ++i) sp.line("guard", "строка " + std::to_string(i));
     CHECK(sp.cached() == 4);
+    // Touch the oldest remaining asset, then force eviction of its neighbour.
+    const auto fresh = sp.line("guard", "строка 2");
+    const auto older = sp.line("guard", "строка 3");
+    sp.line("guard", "строка 4");
+    sp.line("guard", "строка 5");
+    CHECK(sp.line("guard", "строка 2") == fresh);
+    sp.line("guard", "строка 6");
+    CHECK(sp.line("guard", "строка 2") == fresh);
+    CHECK(sp.line("guard", "строка 3") != older);
     // unknown voice falls back to the default voice; a voice with a missing sound plays nothing
     CHECK(sp.say("nobody", "Привет") != kNoVoice);
     CHECK(sp.say("radio", "Привет") == kNoVoice);
@@ -159,6 +168,19 @@ int main() {
         sp.moveSpeaker(7, 3, 0, 1);
         sp.silence(7);
         CHECK(sp.speakerVoice(7) == kNoVoice && sp.queued(7) == 0);
+        // Speakers with the same low word coexist. Erasing a dense row
+        // and reusing its slot must leave the other queue intact.
+        const uint64_t high = (uint64_t(1) << 40) | 7;
+        auto highVoice = sp.speak(order(high, "Семь."));
+        CHECK(highVoice != kNoVoice);
+        CHECK(sp.speak(order(high, "Дальше.")) == kNoVoice);
+        CHECK(sp.speak(order(7, "Сейчас.")) != kNoVoice);
+        sp.silence(7);
+        CHECK(sp.queued(high) == 1 && sp.speakerVoice(high) == highVoice);
+        CHECK(sp.speak(order(7, "Снова.")) != kNoVoice);
+        sp.silence(high);
+        CHECK(sp.speakerVoice(7) != kNoVoice && sp.queued(high) == 0);
+        sp.silence(7);
         SpeakOrder anon = order(0, "Эй");                           // anonymous: plays now, never queued
         CHECK(sp.speak(anon) != kNoVoice && sp.speak(anon) != kNoVoice);
         CHECK(sp.speak(order(5, "")) == kNoVoice);

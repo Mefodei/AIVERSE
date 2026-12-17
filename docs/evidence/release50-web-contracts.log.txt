@@ -1,0 +1,4 @@
+npm run typecheck exit 0
+node_modules/.bin/tsc --noEmit -p . exit 0
+npm run test:web exit 0
+tests, pass, fail [545, 545, 0]

@@ -1,0 +1,12 @@
+{
+  "sha": "e88cd73e6fecd0423ee007c3d09ea68996c04571",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "from pathlib import Path\nimport os,hashlib,subprocess,xml.etree.ElementTree as ET\nsource='0a52274accae8cb55947dff7f77869adfaf2a645'\ndef git(*args):return subprocess.check_output(['git',*args],text=True).strip()\nassert git('rev-parse',source)==source\ngit('merge-base','--is-ancestor',source,'HEAD')\nprint('Historical run on the pre-ABI 3 tree only. This report verifies retained artifacts, not later revisions.')\nb=Path(os.environ['RC_BUILD'])\ns=max((f for f in (b/'test-reports').glob('*/summary.txt') if 'commit='+source[:10] in f.read_text()),key=lambda p:p.stat().st_mtime)\ntext=s.read_text()\nassert 'commit='+source[:10] in text and all('PASS '+x in text for x in ('configure','build','ctest'))\nassert 'PASS: all selected test stages' in text\np=s.parent/'ctest.xml'\nroot=ET.parse(p)\ncases=list(root.iter('testcase'))\nassert len(cases)==1031 and not list(root.iter('failure')) and not list(root.iter('error'))\nskipped=[x.get('name') for x in cases if x.find('skipped') is not None]\npassed={x.get('name') for x in cases if x.find('skipped') is None and x.get('status')=='run'}\nassert len(passed)==1029 and set(skipped)=={'quake3_bsp_frame','museum_range_assets'}\nassert {'material_technique_frame','model_triplanar_frame','prisma_compositor_metal','lens_metal_frame','aiverse_tests','aiverse_net_tests','lockstep_mcp','world_processes_map_hydration_test','world_processes_linked_test','video_clip_ops','ecs_world_access_test'}<=passed\nprint('Verified Mac quick JUnit and summary for',source)\nprint('JUnit sha256',hashlib.sha256(p.read_bytes()).hexdigest())\nprint('Passed',len(passed),'failed 0 skipped',len(skipped))\nfor name in skipped:print('SKIP',name)\nfor x in cases:\n if x.get('name') in passed:print('PASS',x.get('name'),x.get('time'))"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-mac-quick-scene-0a52.log.txt",
+  "sha256": "6f26ff4772d3f31d0b08d4d87ad412e2bfde637b0e8c6959ea80bc1ff680d424"
+}

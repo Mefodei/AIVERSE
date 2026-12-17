@@ -24,9 +24,7 @@ void ClientSpine::init(gfx::Device& dev, ui::UiLayer& ui, const Json& manifest) 
 
 void ClientSpine::shutdown() {
     if (!dev_) return;
-    for (auto& [n, v] : views_)
-        if (v.target.valid()) dev_->destroyTexture(v.target);
-    views_.clear();
+    while (!views_.empty()) remove(views_.begin()->first);
     renderer_.shutdown();
     textures_.shutdown();
     dev_ = nullptr;
@@ -41,10 +39,11 @@ bool ClientSpine::create(const std::string& name, const Json& o, std::string& er
         ready_ = true;
     }
     View v;
+    std::optional<spine::SpinePlayer> player;
     try {
         auto asset = spine::loadSpineAsset(o.getStr("skeleton"), o.getStr("atlas"), float(o["scale"].toDouble(1)));
         for (const std::string& w : asset.data->warnings) std::fprintf(stderr, "[spine] %s: %s\n", name.c_str(), w.c_str());
-        v.player = std::make_unique<spine::SpinePlayer>(asset);
+        player.emplace(asset);
     } catch (const std::exception& e) {
         error = e.what();
         return false;
@@ -53,11 +52,11 @@ bool ClientSpine::create(const std::string& name, const Json& o, std::string& er
     v.height = std::clamp(int(o.getInt("height", 512)), 16, 2048);
     v.pad = float(o["pad"].toDouble(8));
     for (const Json& a : o["idle"].items()) v.idle.push_back(a.str());
-    auto& st = v.player->state;
+    auto& st = player->state;
     st.defaultMix = float(o["mix"].toDouble(0.2));
-    if (o.has("skin")) v.player->skeleton.setSkin(o.getStr("skin"));
+    if (o.has("skin")) player->skeleton.setSkin(o.getStr("skin"));
     std::string anim = o.getStr("animation", v.idle.empty() ? std::string() : v.idle[0]);
-    if (anim.empty() && !v.player->skeleton.data().animations.empty()) anim = v.player->skeleton.data().animations[0].name;
+    if (anim.empty() && !player->skeleton.data().animations.empty()) anim = player->skeleton.data().animations[0].name;
     if (!anim.empty()) st.setAnimation(0, anim, o.getBool("loop", true));
     gfx::TextureDesc td;
     td.width = v.width;
@@ -66,32 +65,12 @@ bool ClientSpine::create(const std::string& name, const Json& o, std::string& er
     td.label = "spine view";
     v.target = dev_->createTexture(td);
     if (!v.target.valid()) { error = "can't create the view texture"; return false; }
-    auto old = views_.find(name);
-    if (old != views_.end() && old->second.target.valid()) dev_->destroyTexture(old->second.target);
-    View& stored = views_[name] = std::move(v);
-    // events -> UI scripts; a finished loop picks the next idle animation
-    std::string viewName = name;
-    stored.player->state.listener = [this, viewName](const spine::TrackEvent& e) {
-        auto it = views_.find(viewName);
-        if (it == views_.end()) return;
-        View& vw = it->second;
-        if (e.type == spine::TrackEvent::Complete && e.track == 0 && !vw.idle.empty() &&
-            std::find(vw.idle.begin(), vw.idle.end(), e.animation) != vw.idle.end()) {
-            vw.nextIdle = true;   // switched after update(): the state is iterating its tracks now
-        }
-        if (!onEvent || (e.type != spine::TrackEvent::Event && e.type != spine::TrackEvent::Complete)) return;
-        Json j = Json::object();
-        j.set("view", Json::string(viewName));
-        j.set("type", Json::string(e.type == spine::TrackEvent::Event ? "event" : "complete"));
-        j.set("animation", Json::string(e.animation));
-        if (e.data) {
-            j.set("name", Json::string(e.data->name));
-            j.set("int", Json::number(int64_t(e.key->intValue)));
-            j.set("float", Json::number(double(e.key->floatValue)));
-            j.set("string", Json::string(e.key->string));
-        }
-        onEvent(j);
-    };
+    v.playback = std::move(*player).release();
+    remove(name);
+    const Entity id = portraits_.create();
+    portraits_.add<View>(id, std::move(v));
+    views_.emplace(name, id);
+    const auto& stored = portraits_.get<View>(id);
     if (ui_) ui_->setDynamicTexture("spine:" + name, stored.target, stored.width, stored.height);
     return true;
 }
@@ -99,7 +78,9 @@ bool ClientSpine::create(const std::string& name, const Json& o, std::string& er
 bool ClientSpine::remove(const std::string& name) {
     auto it = views_.find(name);
     if (it == views_.end()) return false;
-    if (dev_ && it->second.target.valid()) dev_->destroyTexture(it->second.target);
+    const auto target = portraits_.get<View>(it->second).target;
+    if (dev_ && target.valid()) dev_->destroyTexture(target);
+    portraits_.destroy(it->second);
     views_.erase(it);
     return true;
 }
@@ -107,20 +88,23 @@ bool ClientSpine::remove(const std::string& name) {
 bool ClientSpine::play(const std::string& name, const std::string& anim, bool loop, int track, bool add, float delay) {
     auto it = views_.find(name);
     if (it == views_.end()) return false;
-    auto& st = it->second.player->state;
+    spine::SpineFrame frame(portraits_.get<View>(it->second).playback);
+    auto& st = frame.player.state;
     return add ? st.addAnimation(track, anim, loop, delay) : st.setAnimation(track, anim, loop);
 }
 
 bool ClientSpine::skin(const std::string& name, const std::string& s) {
     auto it = views_.find(name);
-    return it != views_.end() && it->second.player->skeleton.setSkin(s);
+    if (it == views_.end()) return false;
+    spine::SpineFrame frame(portraits_.get<View>(it->second).playback);
+    return frame.player.skeleton.setSkin(s);
 }
 
 std::vector<std::string> ClientSpine::animations(const std::string& name) const {
     std::vector<std::string> out;
     auto it = views_.find(name);
     if (it != views_.end())
-        for (const auto& a : it->second.player->skeleton.data().animations) out.push_back(a.name);
+        for (const auto& a : portraits_.tryGetConst<View>(it->second)->playback.pose.data().animations) out.push_back(a.name);
     return out;
 }
 
@@ -128,15 +112,38 @@ void ClientSpine::render(float dt) {
     if (!dev_ || views_.empty()) return;
     // RmlUi samples images with v = 0 at the top: GL render targets have v = 0 at the bottom
     bool flip = !dev_->info().renderTargetFlipY;
-    for (auto& [name, v] : views_) {
-        v.player->update(dt);
+    std::vector<std::pair<Entity, Json>> pending;
+    for (const auto& [name, id] : views_) {
+        auto& v = portraits_.get<View>(id);
+        auto listener = [&](const spine::TrackEvent& e) {
+            if (e.type == spine::TrackEvent::Complete && e.track == 0 && !v.idle.empty() &&
+                std::find(v.idle.begin(), v.idle.end(), e.animation) != v.idle.end()) {
+                v.nextIdle = true;   // switched after update(): the state is iterating its tracks now
+            }
+            if (!onEvent || (e.type != spine::TrackEvent::Event && e.type != spine::TrackEvent::Complete)) return;
+            Json j = Json::object();
+            j.set("view", Json::string(name));
+            j.set("type", Json::string(e.type == spine::TrackEvent::Event ? "event" : "complete"));
+            j.set("animation", Json::string(e.animation));
+            if (e.data) {
+                j.set("name", Json::string(e.data->name));
+                j.set("int", Json::number(int64_t(e.key->intValue)));
+                j.set("float", Json::number(double(e.key->floatValue)));
+                j.set("string", Json::string(e.key->string));
+            }
+            pending.emplace_back(id, std::move(j));
+        };
+        spine::SpineFrame frame(v.playback);
+        auto& player = frame.player;
+        player.state.listener = std::ref(listener);
+        player.update(dt);
         if (v.nextIdle) {
             v.nextIdle = false;
             v.rnd = v.rnd * 1103515245u + 12345u;   // presentation only
-            v.player->state.setAnimation(0, v.idle[(v.rnd >> 16) % v.idle.size()], true);
+            player.state.setAnimation(0, v.idle[(v.rnd >> 16) % v.idle.size()], true);
         }
         if (!v.fitted) {   // frame the first posed frame once: the view doesn't zoom with the animation
-            spine::poseBounds(v.player->skeleton, v.bounds);
+            spine::poseBounds(player.skeleton, v.bounds);
             v.fitted = true;
         }
         float mvp[16];
@@ -148,9 +155,12 @@ void ClientSpine::render(float dt) {
         dev_->beginPass(pass);
         dev_->setViewport({0, 0, v.width, v.height});
         dev_->setScissor({});
-        v.player->draw(*dev_, renderer_, textures_, mvp, false);
+        player.draw(*dev_, renderer_, textures_, mvp, false);
         dev_->endPass();
     }
+    // Lua can remove or replace a view. Never call it with live component references.
+    for (const auto& [id, payload] : pending)
+        if (onEvent && portraits_.alive(id)) onEvent(payload);
 }
 
 // ---------------------------------------------------------------- Lua

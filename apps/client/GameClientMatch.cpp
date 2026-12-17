@@ -77,7 +77,7 @@ bool GameClient::writeMatchFile(const std::string& slot, bool replay) {
         timeline.commands = sim_->executedCommands();
     } else {
         file.simulation = sim_->serialize();
-        for (const auto& bot : bots_) file.bots.emplace_back(bot.player(),bot.saveState());
+        for (const auto& bot : bots_) file.bots.emplace_back(bot.player(),bot.saveState(*sim_));
     }
     if (!MatchFiles::write(std::filesystem::path(saveDir())/"matches",slot,replay,file,error_)) return false;
     platform::syncUserData();
@@ -146,6 +146,37 @@ bool GameClient::startMatchFile(MatchFile& file, bool replay, std::optional<size
         return false;
     }
     return startMatch(size_t(map-maps_.begin()),Json(),&file,replay);
+}
+
+void GameClient::clearMatchView() {
+    viewScripts_.clear();
+    scriptUiReset();
+    canvas_.clear();
+    groundCanvas_.clear();
+}
+
+void GameClient::startMatchView(const Json& rules, const Json& map, uint8_t slot) {
+    scriptUiReset();
+    canvas_.clear();
+    groundCanvas_.clear();
+    if (std::getenv("AIVERSE_SCRIPT_LOG"))   // view scripts' log lines too ("[view]" / "[view error]")
+        viewScripts_.onLog = [](const ScriptLogEntry& e) {
+            std::printf("[view%s] t=%u %s\n", e.error ? " error" : "", unsigned(e.tick), e.text.c_str()); std::fflush(stdout); };
+    if (viewScripts_.load(*sim_, rules, map, slot)) viewScripts_.attach(*sim_);
+    view_->lights().configure(manifest_["lighting"], map["lighting"], map["lights"]); // day/night, map lights
+    sunVsmSettings_ = render::parseSunVsmSettings(manifest_["lighting"], map["lighting"]);
+    sunVsmLastStatus_.clear();
+    ++sunVsmWorldEpoch_;sunVsmViewRevision_=sunVsmRigidWorldRevision_=0;
+    const auto cascade = render::parseSunShadowCascadeSettings(manifest_["lighting"], map["lighting"]);
+    // Game view submission includes camera/visibility-cropped and custom
+    // caster sources. Authoring is NOT a completeness certificate.
+    if(sunVsmSettings_.enabled())std::fprintf(stderr,"[lighting] requested VSM %s (%d jobs); checking native source owners\n",
+        render::sunVsmModeName(sunVsmSettings_.mode),sunVsmSettings_.pageJobs);
+    r3d_->setSunShadowCascadeRefresh(cascade.refresh);
+    if (!r3d_->setSunShadowCascade(cascade.radius, cascade.size)) {
+        r3d_->setSunShadowCascade(0.0f, cascade.size);
+        std::fprintf(stderr, "[lighting] sun shadow cascade unavailable; using near shadow map\n");
+    }
 }
 
 bool GameClient::startMatch(size_t idx, const Json& initialVars, const MatchFile* file, bool playback, std::optional<uint8_t> localSeat) {
@@ -227,7 +258,7 @@ bool GameClient::startMatch(size_t idx, const Json& initialVars, const MatchFile
         // Validate the effective seats after authored overrides and before
         // publishing the new Simulation, including saved bots and spectate.
         if (!playback && !ComputerPlayer::builtinAvailable()) {
-            auto* core=dynamic_cast<GameCore*>(&candidate->module());
+            auto* core=candidate->module().getIf<GameCore>();
             if(core && !core->systems() && !core->rules().scriptedAI && !core->aiKind()){
                 if(game::localMatchNeedsBuiltinComputer(candidate->players(), map, human,
                     setup.getBool("spectator"), file!=nullptr, file&&!file->bots.empty(),
@@ -244,8 +275,11 @@ bool GameClient::startMatch(size_t idx, const Json& initialVars, const MatchFile
             ai.firstAttackArmy = difficulty == 0 ? 12 : difficulty == 1 ? 8 : 6;
             for (const auto& [seat,bytes] : file->bots) {
                 if (!candidate->player(seat)) throw std::runtime_error("Unknown saved bot seat");
+                if (std::any_of(restoredBots.begin(), restoredBots.end(),
+                                [seat](const auto& bot) { return bot.player() == seat; }))
+                    throw std::runtime_error("Duplicate saved bot seat");
                 restoredBots.emplace_back(seat,cfg.seed,ai);
-                if (!restoredBots.back().loadState(bytes) || restoredBots.back().player()!=seat)
+                if (!restoredBots.back().loadState(*candidate,bytes))
                     throw std::runtime_error("Invalid saved bot state");
             }
         }
@@ -300,25 +334,7 @@ bool GameClient::startMatch(size_t idx, const Json& initialVars, const MatchFile
             worldScene_ = std::make_unique<world::WorldScene>(sw, platform::makeContentReader(platform::contentRoot()), view_->textureCache());
             worldRadius_ = int(std::clamp<int64_t>(sw.getInt("viewRadius", 2), 0, 4));
         }
-        scriptUiReset();
-        if (std::getenv("AIVERSE_SCRIPT_LOG"))   // view scripts' log lines too ("[view]" / "[view error]")
-            viewScripts_.onLog = [](const ScriptLogEntry& e) {
-                std::printf("[view%s] t=%u %s\n", e.error ? " error" : "", unsigned(e.tick), e.text.c_str()); std::fflush(stdout); };
-        if (viewScripts_.load(*sim_, rules, map, uint8_t(spectator_ ? 0 : human_))) viewScripts_.attach(*sim_);
-        view_->lights().configure(manifest_["lighting"], map["lighting"], map["lights"]); // day/night, map lights
-        sunVsmSettings_ = render::parseSunVsmSettings(manifest_["lighting"], map["lighting"]);
-        sunVsmLastStatus_.clear();
-        ++sunVsmWorldEpoch_;sunVsmViewRevision_=sunVsmRigidWorldRevision_=0;
-        const auto cascade = render::parseSunShadowCascadeSettings(manifest_["lighting"], map["lighting"]);
-        // Game view submission includes camera/visibility-cropped and custom
-        // caster sources. Authoring is NOT a completeness certificate.
-        if(sunVsmSettings_.enabled())std::fprintf(stderr,"[lighting] requested VSM %s (%d jobs); checking native source owners\n",
-            render::sunVsmModeName(sunVsmSettings_.mode),sunVsmSettings_.pageJobs);
-        r3d_->setSunShadowCascadeRefresh(cascade.refresh);
-        if (!r3d_->setSunShadowCascade(cascade.radius, cascade.size)) {
-            r3d_->setSunShadowCascade(0.0f, cascade.size);
-            std::fprintf(stderr, "[lighting] sun shadow cascade unavailable; using near shadow map\n");
-        }
+        startMatchView(rules, map, uint8_t(spectator_ ? 0 : human_));
         if (auto pe = game::configurePlayerColors(manifest_["playerColors"]); !pe.empty()) std::fprintf(stderr, "%s\n", pe.c_str());
         configurePrisma(map);
         natureStart(map);
@@ -371,7 +387,7 @@ bool GameClient::startMatch(size_t idx, const Json& initialVars, const MatchFile
         std::vector<ComputerPlayer> ffBots = bots_;   // the human slot is played by a bot too while fast-forwarding
         if (!spectator_) ffBots.emplace_back(human_, sim_->config().seed, AIConfig{});
         for (uint32_t i = 0; i < ticks && sim_->result() == 0; ++i) { for (auto& b : ffBots) b.update(*sim_); sim_->step(); }
-        bots_.assign(ffBots.begin(), ffBots.begin() + long(bots_.size()));
+        if (!spectator_) ffBots.back().release(*sim_);
     }
     sceneFromSim(*sim_, *scene_, 0, spectator_ ? 0 : human_);
     view_->applyEntityLooks(*scene_);

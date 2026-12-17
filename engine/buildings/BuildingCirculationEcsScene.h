@@ -7,6 +7,7 @@
 #include "engine/buildings/BuildingLiftEcsBridge.h"
 #include "engine/buildings/BuildingLiftReplication.h"
 #include "engine/buildings/BuildingLiftCommandWire.h"
+#include "engine/sim/SystemAccess.h"
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -50,6 +51,11 @@ public:
         }
         if(!scene_.attach(generated,spatial,navmesh,platformColliderIds,
                           origin,yaw,error,restored))return false;
+        if(!scene_.host().bindCabins(ecs,sceneId,restored!=nullptr)){
+            scene_.detach(spatial,navmesh);
+            if(error)*error="Conflicting ECS cabin identity";
+            return false;
+        }
         ecs_=&ecs;
         sceneId_=sceneId;
         origin_=origin;yaw_=yaw;
@@ -77,6 +83,11 @@ public:
             if(error)*error="Authored lift needs a vacant ECS scene";return false;
         }
         if(!scene_.attachAuthored(spatial,navmesh,doc,feature,ids,std::move(probe),error,restored))return false;
+        if(!scene_.host().bindCabins(ecs,sceneId,restored!=nullptr)){
+            scene_.detach(spatial,navmesh);
+            if(error)*error="Conflicting ECS cabin identity";
+            return false;
+        }
         ecs_=&ecs;sceneId_=sceneId;lastPublishComplete_=true;
         commandAuthority_.reset();return true;
     }
@@ -361,6 +372,11 @@ public:
         if(error)error->clear();
         return true;
     }
+    static SystemAccess advanceAccess(){
+        return SystemAccess::named("building.lifts.advance")
+            .write<BuildingLiftCabin,BuildingLiftRiderIndex,BuildingLiftPassenger,Body>()
+            .hasOrderedEffects().stage("movement");
+    }
     Tick advance(world::SpatialWorld& spatial,nav::Mesh* navmesh,
                  uint32_t milliseconds){
         Tick out;
@@ -368,7 +384,12 @@ public:
             out.complete=false;out.error="No ECS World is attached";
             return out;
         }
-        if(scene_.authoredMode()){
+        if(!scene_.host().cabinsValid(*ecs_,sceneId_)){
+            scene_.fault(navmesh);lastPublishComplete_=false;
+            out.complete=false;out.world.published=false;
+            out.error="Missing ECS lift cabin";return out;
+        }
+        {
             for(const auto& [key,feature]:scene_.host().riderBindings()){
                 const auto actor=Entity::fromPacked(key);
                 const auto* marker=ecs_->tryGet<BuildingLiftPassenger>(actor);
@@ -376,7 +397,7 @@ public:
                    !marker->attached||marker->sceneId!=sceneId_||marker->liftFeature!=feature){
                     scene_.fault(navmesh);lastPublishComplete_=false;
                     out.complete=false;out.world.published=false;
-                    out.error="Authored rider ownership invalid before movement";return out;
+                    out.error="Rider ownership invalid before movement";return out;
                 }
             }
         }
@@ -471,6 +492,11 @@ public:
             if(error)*error="Could not enable restored authored passengers";
             return false;
         }
+        if(!scene_.host().bindCabins(ecs,sceneId,true)){
+            scene_.detach(spatial,navmesh);
+            if(error)*error="Conflicting ECS cabin identity";
+            return false;
+        }
         ecs_=&ecs;sceneId_=sceneId;
         authoredBoard_=std::move(board);authoredExit_=std::move(exit);
         commandAuthority_.reset();lastPublishComplete_=true;
@@ -530,7 +556,7 @@ public:
         return scene_.rebuildNavigation(mesh,error);
     }
     void detach(world::SpatialWorld& spatial,nav::Mesh* navmesh,
-                bool clearPassengers=true){
+                bool clearPassengers=true,bool preserveCabins=false){
         if(!scene_.usesSpatialWorld(spatial)){scene_.fault(navmesh);return;}
         commandAuthority_.reset(); // drops authenticated callbacks before detaching their world
         // Clear only the caller's old ECS attachment markers. Game owner
@@ -542,6 +568,7 @@ public:
                     if(p.sceneId==oldScene)p.attached=false;
                 });
         }
+        if(ecs_&&!preserveCabins)scene_.host().retireCabins(*ecs_,sceneId_);
         scene_.detach(spatial,navmesh);
         authoredBoard_={};authoredExit_={};
         ecs_=nullptr;sceneId_=0;lastPublishComplete_=false;

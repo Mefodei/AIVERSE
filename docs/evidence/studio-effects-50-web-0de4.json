@@ -1,0 +1,11 @@
+{
+  "sha": "0de4a67e522f6d867a3ba666e2b1b7960d6e98a3",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_COLLAB_WEB_HOST=\"$F/aiverse_collab_web_host\"\ntest -x \"$AIVERSE_COLLAB_WEB_HOST\"\nshasum -a256 \"$AIVERSE_COLLAB_WEB_HOST\"|cut -c1-64\npython3 -B - <<'PY'\nfrom pathlib import Path\nimport subprocess,os\nroot=Path(os.environ['F'])\nfiles=subprocess.check_output(['git','ls-files','apps/studio-web/src','apps/studio-web/tests','apps/studio-web/tsconfig.json','apps/studio-web/package.json','apps/studio-web/vite.config.ts','apps/studio-web/index.html','apps/studio-native/StudioHumanCreator.cpp','apps/studio-native/StudioHost.cpp','apps/studio-native/StudioSession.cpp','apps/studio-native/StudioSession.h','engine/assets/branding/mark.png','apps/editor/core/type-blocks.json'],text=True).splitlines()\nfor p in files:assert (root/p).read_bytes()==Path(p).read_bytes(),p\nprint('studio-web, fixtures and referenced native files match',len(files))\nPY\ncd \"$F/apps/studio-web\"\nnode --version\nnpm run typecheck\nnpm run test:web > \"$G/logs/web-test-report.log\" 2>&1 || { grep -E '^not ok' \"$G/logs/web-test-report.log\" |head;exit 1; }\npython3 - <<'PY'\nimport os,re\nlog=open(os.environ['G']+'/logs/web-test-report.log').read()\ncounts={k:sum(map(int,re.findall(r'# '+k+r' (\\d+)',log))) for k in ('tests','pass','fail','skipped')}\nprint('test:web',counts)\nassert counts['tests']==counts['pass']==552 and not counts['skipped']\nPY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-effects-50-web-0de4.log.txt",
+  "sha256": "8d6a01032eb95fbc4a91930be918efa443ebfe23b81e5045990dddba7d9a4492"
+}

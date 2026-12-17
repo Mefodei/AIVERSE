@@ -1,0 +1,11 @@
+{
+  "sha": "422efc705c3d3014a843d18cd73a43bf7ce2224e",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nfor mode in Debug Release; do\n opts=()\n if [ \"$mode\" = Release ]; then opts+=(-DNDEBUG); fi\n clang++ -std=c++20 -Wall -Wextra -Werror -I. -Ilibraries/include \"${opts[@]}\" tests/markup/markup_studio_capture.cpp -o \"$I/capture-$mode\"\n echo \"Current $mode portable readback\"\n \"$I/capture-$mode\"\ndone\npython3.12 -B - <<'PY'\nimport os,hashlib\nfrom pathlib import Path\nI=Path(os.environ['I'])\nfor path in ('apps/client/HostedClient.cpp','apps/client/HostedClient.h','apps/studio-native/StudioGameSurface.cpp','apps/studio-native/StudioMarkupCapture.h'):\n    assert (I/'overlay'/path).read_bytes()==Path(path).read_bytes()\nprint('Private Debug relink: 78c8b6609456 with two replacement objects. Four overlay files match current tree.')\nfor name in ['run.py','check.js']:\n print('Temporary native test helper',name,hashlib.sha256((I/name).read_bytes()).hexdigest())\nPY\npython3.12 -B \"$I/run.py\" > \"$I/final.log\" 2>&1\ngrep -E '^(Debug binary hash|BOOT|PROJECT loaded|scene |game |GAME |REFUSED |HISTORY |A1 |END$|map unchanged)' \"$I/final.log\"\n! grep -q '^FAIL' \"$I/final.log\" || exit 1\nfor expected in 'scene FOUR strokes' 'game FOUR strokes' 'GAME SAME TICK refresh' 'GAME pending close no stale' 'GAME previous pause remains' 'GAME restart old lease retired' 'HISTORY after stop unchanged game' 'HISTORY after stop unchanged scene' 'A1 native agent preview' 'map unchanged True executable unchanged True'; do\n grep -Fq \"$expected\" \"$I/final.log\"\ndone\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup5-studio-metal.log.txt",
+  "sha256": "650254d991c3db42679f7148827bd853d6c37bdff23a8ef1fa67b2060440157f"
+}

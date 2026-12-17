@@ -1,0 +1,11 @@
+{
+  "sha": "908b91372272404e7da373a3b03b44b4e294e4d9",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -o pipefail\n\"$TEST_BUILD/aiverse_net_tests\" 2>&1 | sed -E \"s#^.*net_tests.cpp:##\" |grep -E \"^\\\\[( OK |FAIL)\\\\]|^[0-9]+ checks, [0-9]+ failed$|^[0-9]+:\"\npython3 tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/network-repeat-50.log.txt",
+  "sha256": "28e21627b727d1d82aeaa3a4a5f33f7018eab0b36127b1355c0a512cf9ebe88a"
+}

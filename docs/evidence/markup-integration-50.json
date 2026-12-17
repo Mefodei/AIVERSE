@@ -1,0 +1,11 @@
+{
+  "sha": "7fdbc79d704ca84330aa88ea7e7174d259d3b519",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport MBUILD=\"$C\" AIVERSE_NO_FOCUS=1\nexport SDK=\"$(python3.12 -B -c 'from pathlib import Path;import os;p,=Path(os.environ[\"S\"]).parent.glob(\"*/bridge-sdk\");print(p)')\"\nexport b=\"$(dirname \"$SDK\")\" PYBRIDGE=\"$(command -v python3.12)\" PYTHONPATH=\"$SDK\"\nexport m=\"$S/markup-recheck-50\" D=\"$S/markup-recheck-50/mcp\" h=\"$S/markup-recheck-50/host\"\nexport web=\"$m/web/apps/studio-web\"\nmkdir -p \"$web\" \"$D\" \"$h\"\nif ! test -e \"$web/node_modules\";then ln -s \"$X/node_modules\" \"$web/node_modules\";fi\ngit diff --quiet eeff66fedc HEAD -- engine tools/mcp tests/markup apps/client\ntest \"$(git -C \"$R\" rev-parse --short=10 HEAD)\" = eeff66fedc\nexport X=\"$m/game\" PACK=\"$b/host/content.rpak\"\ngit diff --quiet 916f0a4f8a HEAD -- apps/studio-web apps/client engine tests/markup\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,json,subprocess\nx=Path(os.environ['X'])\nsrc,=Path(os.environ['S']).parent.glob('*/studio4412.log')\nfor name in ['pypi.json','pywin32-311-cp312-cp312-win_amd64.whl']:\n if not (x/name).exists():(x/name).symlink_to(src.parent/name)\nargs=json.load(open('docs/evidence/markup5-integration-436b.json'))['argv']\nlines=args[-1].splitlines()\nassert lines[2].startswith('git diff') and lines[4].startswith('echo')\nargs[-1]='\\n'.join(lines[:2]+[lines[3]]+lines[5:])+'\\n'\nargs[-1]=args[-1].replace('c7478e80e92273ecfad48d02410a2b9da0c4e7ea4b340fc92eef72f63f0c1b0c','41b5ae2d356adbcae6e514a29762a40decd3c04b3c74fb798cbfc9a46df08c47').replace('dc56653b4896526efb8d52fb9874fc6538854f652296697f7d71d41c3347d72b','10d2f82db85d938685b312342dccd441ae0ec95a8d94c0440455a486eb448f41').replace('cd apps/studio-web','cd \"$web\"')\nprint('Current main.cpp and ClientSplash.cpp, private Debug trace fixture linked with eeff66fedc hosted objects and libraries. Loopback only.',flush=True)\nraise SystemExit(subprocess.run(args).returncode)\nPY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-integration-50.log.txt",
+  "sha256": "8fde96eb13d0a798c6422a7b02d756984e94dbe41d85a27a9c4d7679775f1188"
+}

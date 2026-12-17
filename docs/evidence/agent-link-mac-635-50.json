@@ -1,0 +1,11 @@
+{
+  "sha": "89c0b873720a22fec9322f5ceaee61da681dfd00",
+  "argv": [
+    "bash",
+    "-ec",
+    "clang++ -std=c++20 -Wall -Wextra -Werror -pedantic -I. tests/editor/agent_link_tests.cpp apps/editor/core/Net.cpp -o \"$TMPDIR/link-test-50\"\nfor i in {1..20};do \"$TMPDIR/link-test-50\" >/dev/null;done\necho \"editor_agent_link: 20/20 passed on Mac\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/agent-link-mac-635-50.log.txt",
+  "sha256": "d0e9150c7b69a9e02f41810b02388812e2ab73cc02c9572d42398580a7b46261"
+}

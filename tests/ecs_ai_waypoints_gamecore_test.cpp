@@ -15,6 +15,7 @@ static std::unique_ptr<Simulation> make(const Json& rules,const Json& map,bool c
     auto sim=std::make_unique<Simulation>(SimConfig{29,20,0,true},
                                          std::make_unique<g::GameCore>(std::move(defs)));
     sim->setup(rules,map);
+    AIVERSE_TEST_CHECK(!sim->world().resourceConst<g::NativeStore>());
     if(cow) sim->world().enableCowSnapshots(true);
     return sim;
 }

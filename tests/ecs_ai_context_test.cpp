@@ -1,3 +1,4 @@
+#include "tests/ecs_library_access_check.h"
 #include <aiverselib/BehaviorBlackboardEcs.h>
 #include <aiverselib/BehaviorEnvironmentEcs.h>
 #include <aiverselib/BehaviorPerception.h>
@@ -14,11 +15,11 @@ inline void io(Archive& a,WorkerContextTag& t){a(t.marker);}
 inline void io(Archive& a,ExplorerContextTag& t){a(t.marker);}
 
 template<class Tag>
-class Host final: public GameModule {
+class Host final {
 public:
     Entity agent=kNullEntity,peer=kNullEntity,board=kNullEntity,slot=kNullEntity;
-    std::string name() const override {return "shared-ai-context-test";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const {return "shared-ai-context-test";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         registerAiBlackboardComponents(sim);
         registerAiEnvironmentComponents(sim);
         registerAiSmartSlotComponent(sim);
@@ -35,7 +36,7 @@ public:
         world.add<AiInfluenceQueryComponent>(agent,AiInfluenceQueryComponent{1,16,11});
         world.add<AiInfluenceResultComponent>(agent);
         addAiBlackboardExpirySystem(sim,"ai.context.expire");
-        addAiEnvironmentSystem(sim,"ai.context.rank",
+        addAiEnvironmentSystem(sim,SystemAccess::named("ai.context.rank").read<AiBlackboardComponent,AiBlackboardRefComponent>(),
             [](const World& w,Entity e,const AiEnvironmentQueryComponent&,std::uint32_t tick)
                 ->std::optional<std::vector<AiQueryCandidate>> {
                 const auto* b=resolveBlackboard(w,e);
@@ -52,16 +53,16 @@ public:
                 if (measured.status!=AiQueryStatus::Complete) return {};
                 return measured.candidates;
             });
-        addAiInfluenceSystem(sim,"ai.context.influence",
+        addAiInfluenceSystem(sim,SystemAccess::named("ai.context.influence"),
             [](const World&,Entity,const AiInfluenceQueryComponent&,std::uint32_t)
                 ->std::optional<AiInfluenceSample> {
                 return AiInfluenceSample{{{1,100,10},{2,-60,5}},{{1,11,0},{2,11,4}}};
             });
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    bool serializeState(Simulation&,Archive& a) override {return a.ok();}
-    int result(Simulation&) override {return 0;}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
+    int result(Simulation&) {return 0;}
 };
 template<class Tag>
 std::uint64_t exercise(bool cow) {
@@ -106,7 +107,7 @@ std::uint64_t exercise(bool cow) {
     AIVERSE_TEST_CHECK(discover(host->agent).ranked.empty());
     AIVERSE_TEST_CHECK(systems::release(book,1,10)==R::Ok);
     AIVERSE_TEST_CHECK(discover(host->agent).ranked.size()==1);
-    sim.step();
+    aiverse::test::auditedLibraryStep(sim);
     const auto* ranked=read.tryGetConst<AiEnvironmentResultComponent>(host->agent);
     AIVERSE_TEST_CHECK(ranked && ranked->status==AiQueryStatus::Complete && ranked->best==1 && ranked->score==3);
     const auto* influence=read.tryGetConst<AiInfluenceResultComponent>(host->agent);
@@ -116,7 +117,7 @@ std::uint64_t exercise(bool cow) {
     const auto checksum=sim.checksum();
     AIVERSE_TEST_CHECK(!serialized.empty());
     const auto finish=[&]() {
-        sim.step();sim.step();
+        aiverse::test::auditedLibraryStep(sim);aiverse::test::auditedLibraryStep(sim);
         const auto* result=read.tryGetConst<AiEnvironmentResultComponent>(host->agent);
         AIVERSE_TEST_CHECK(result && result->tick==2 && result->status==AiQueryStatus::Invalid && !result->best);
         const auto* b=resolveBlackboard(read,host->peer);

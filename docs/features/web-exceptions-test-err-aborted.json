@@ -91,10 +91,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "Fork runs of the workflow (evidence in the handoff): at bc4bb5a288 the unchanged test failed 5 of 5, with the ERR_ABORTED tolerance it passed 3 of 3. This exact branch runs in the PR checks.",
+      "status": "pass",
+      "note": "The browser-client job for #383 at 05c95a3562 passed with both exception modes. The browser test is byte-identical to f047f857d2. Local Node syntax check passed. The browser job is historical.",
       "evidence": [
-        "docs/agent-handoffs/web-exceptions-test-err-aborted-initial.md"
+        "docs/agent-handoffs/web-exceptions-test-err-aborted-initial.md",
+        "docs/evidence/host-and-ci-619.json"
       ]
     },
     "handoff": {
@@ -123,5 +124,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/host-and-ci-619.json"
+  ]
 }

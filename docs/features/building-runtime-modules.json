@@ -23,8 +23,8 @@
     "docs/agents/feature-policy.json",
     "docs/building-functional-recipes.md",
     "docs/devlog/systems.json",
-    "docs/evidence/building-runtime-modules-mac-93a6aab52.json",
-    "docs/evidence/building-runtime-modules-mac-93a6aab52.log.txt",
+    "docs/evidence/toolkit-modules-1217.json",
+    "docs/evidence/toolkit-modules-1217.log.txt",
     "docs/features/building-runtime-modules.json",
     "docs/handoff/studio-html5/building-runtime-modules-2026-12-05.md",
     "engine/assets/building-recipes/functional-modules.json",
@@ -39,9 +39,9 @@
     "engine/buildings/BuildingModuleRuntime.h",
     "engine/buildings/BuildingModuleTypes.h",
     "engine/buildings/BuildingWorldRuntime.h",
-    "engine/systems/BuildingStructureGraph.h",
-    "engine/systems/archon/buildings/BuildingSolidDresser.h",
-    "engine/systems/archon/buildings/FunctionalRecipeReader.h",
+    "engine/toolkit/BuildingStructureGraph.h",
+    "engine/toolkit/archon/buildings/BuildingSolidDresser.h",
+    "engine/toolkit/archon/buildings/FunctionalRecipeReader.h",
     "skills/catalog.json",
     "skills/world/aiverse-building-modules/SKILL.md",
     "tests/building_modules_test.cpp",
@@ -63,7 +63,7 @@
       "evidence": [
         "engine/buildings/BuildingModuleRuntime.h",
         "engine/buildings/BuildingWorldRuntime.h",
-        "docs/evidence/building-runtime-modules-mac-93a6aab52.json"
+        "docs/evidence/toolkit-modules-1217.json"
       ]
     },
     "architecture": {
@@ -117,7 +117,7 @@
       "note": "building.scenes v2 and building.lockstep v2 with v1 migrations; disk save/load mid-motion and v1 record decode tested on the Mac.",
       "evidence": [
         "tests/building_modules_test.cpp",
-        "docs/evidence/building-runtime-modules-mac-93a6aab52.json"
+        "docs/evidence/toolkit-modules-1217.json"
       ]
     },
     "graphs": {
@@ -131,14 +131,14 @@
       "status": "pass",
       "note": "Bounded work: one moving module per building, one step per tick, at most 64 sockets; whole native test (5 scenarios incl. 2 replays) ran in 1.2 s on the Mac. No frame-time budget measurement.",
       "evidence": [
-        "docs/evidence/building-runtime-modules-mac-93a6aab52.json"
+        "docs/evidence/toolkit-modules-1217.json"
       ]
     },
     "platforms": {
       "status": "pass",
       "note": "macOS (Apple Clang) build and tests passed; captures rendered with the headless CPU Renderer3D device. Windows, Linux, Android, Web untested.",
       "evidence": [
-        "docs/evidence/building-runtime-modules-mac-93a6aab52.json"
+        "docs/evidence/toolkit-modules-1217.json"
       ]
     },
     "dependencies": {
@@ -166,7 +166,7 @@
       "status": "pass",
       "note": "building_functional_modules plus existing building tests (7/7) and MCP stdio on the Mac.",
       "evidence": [
-        "docs/evidence/building-runtime-modules-mac-93a6aab52.json"
+        "docs/evidence/toolkit-modules-1217.json"
       ]
     },
     "handoff": {
@@ -205,6 +205,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/building-runtime-modules-mac-93a6aab52.json"
+    "docs/evidence/toolkit-modules-1217.json"
   ]
 }

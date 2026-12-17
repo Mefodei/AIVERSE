@@ -1,0 +1,51 @@
+Native base 1a28b0babf96cd2bbbbb8b1bae7525db6de5bfbd candidate 206f124b7f547ba883588f4ca797a90c259486df
+Verified aiverse_runtime engine/render/Renderer3DSubmission.cpp
+Verified aiverse_runtime engine/render/Renderer3DModels.cpp
+Verified linked aiverse_deferred_loading_tests 20bdd9c6bab9c5b252647128cdb2318f67c419bdd6bc61a6178732cbf13cb483
+Verified linked aiverse_rt_deform_visibility_caster_test e912e7aba7a2bb7e12bf76c26d58f50f0ea21b0365bd6b17a3fab9b1fd6c82b3
+PASS 12 moved method bodies, mask helper and remaining model code, with identical transparency flag expression
+[ OK ] model_shadow_batches_preserve_visible_geometry
+24 checks, 0 failed
+[ OK ] model_shadow_batches_material_overrides
+8 checks, 0 failed
+[ OK ] model_material_additive_policy
+7 checks, 0 failed
+[ OK ] view_entity_parent_frames
+128 checks, 0 failed
+[ OK ] structure_upgrade_appearance_projects_only_active_production
+6 checks, 0 failed
+PASS aiverse_deferred_loading_tests
+PASS 3 ordered collectors, 2 audited ticks, no component or resource access
+PASS animation, notify expiry, FX, event sources and native frames
+PASS 120 hierarchy frames, sprite expiry, gather snapshot and rollback
+PASS appearance history, generation, variants, placement, rollback, lifetime and capacity
+PASS aiverse_rt_deform_visibility_caster_test
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+compute_twin_catalog: OK, 249 algorithms (62 bit-exact, 59 tolerance/conservative, 128 exempt), 40 support headers
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+Same binary as 6a520b4119eec28953b9918805b1e47bc93d623b aiverse_selection_window_metal
+Same binary as 6a520b4119eec28953b9918805b1e47bc93d623b aiverse_selection_outline_metal
+Same binary as 6a520b4119eec28953b9918805b1e47bc93d623b aiverse_additive_blend_frame
+Same binary as 6a520b4119eec28953b9918805b1e47bc93d623b aiverse_sun_vsm_renderer_casters_metal
+Same binary as 6a520b4119eec28953b9918805b1e47bc93d623b aiverse_tests
+Earlier 8/8 CTest verified by digest, only catalog and docs changed since, no claim of full relink
+PASS native compute catalog lookup
+before Metal RGBA8 96x96: 6 frames, 400 edge pixels, depth unchanged, occlusion and repeat OK
+before Metal RGBA16F 128x128: 6 frames, 528 edge pixels, depth unchanged, occlusion and repeat OK
+before Metal moving skinned pixels 28819
+before Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278
+after Metal RGBA8 96x96: 6 frames, 400 edge pixels, depth unchanged, occlusion and repeat OK
+after Metal RGBA16F 128x128: 6 frames, 528 edge pixels, depth unchanged, occlusion and repeat OK
+after Metal moving skinned pixels 28819
+after Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278
+persistent Metal moving skinned pixels 28819
+persistent Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278
+Byte-matched .raw 1622016 cd1b2390b357e08efec0dc4a14cbceca5ad00f495b73ea676213da674e44d3db
+Byte-matched 0.png 2458493 f4992c5f65a40c6d5ae3337d0284afcb236fa0a4123f7ade06ad6d03a0a42003
+Byte-matched 1.png 2458493 00796f2964e4b2e77bc0448249723a7f7436bc479e628c0045bb6bcb6d00720c
+Byte-matched 2.png 2458493 3bd40a1ee2f65798d8310a1c18094cc90a44a46b04ebf588bd76f4ce1ff8d65d
+Byte-matched 3.png 2458493 9a2db204c8ef46f052ee89d3bb191811172581cb6be386f591ca913adc39473d
+Byte-matched .velocity 4915200 8697f0d5e671c6b8adb5387d6a46e24300c85d0787798ff83b8d3db7089e620d

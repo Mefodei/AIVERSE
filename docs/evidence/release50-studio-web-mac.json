@@ -1,0 +1,11 @@
+{
+  "sha": "2a6189b5203e6234e02f8a9a416e73398c946109",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\ncd \"$WEB_STAGE/apps/studio-web\"\nnode --experimental-strip-types --test tests/keyboard.test.mjs tests/contributions.test.mjs | grep -E \"^(\u2139|#) (tests|pass|fail|skipped) \"\nnpm run test:web | grep -E \"^(\u2139|#) (tests|pass|fail|skipped) \""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-studio-web-mac.log.txt",
+  "sha256": "bef989a02016ca48cf28153c68fbcdbae08cbe44a4f95d3aac2efa9132170024"
+}

@@ -1,0 +1,11 @@
+{
+  "sha": "0cdc12e7dd3440520166b3032d2f6123648360f4",
+  "argv": [
+    "bash",
+    "-ec",
+    "ulimit -c 0\ngit diff --quiet 4eb594bf5f HEAD -- engine examples libraries CMakeLists.txt\nset -e\nexport TMPDIR=\"$S/tmp\"\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,shlex,subprocess as sp\nb=Path(os.environ['C']);r=Path(os.environ['R'])\nd=Path(os.environ['S'])/'probe-income-5';d.mkdir(exist_ok=True)\ntd=b/'CMakeFiles/aiverse_native_system_test.dir'\nfl=[]\nfor l in (td/'flags.make').read_text().splitlines():\n if l.startswith('CXX_'):fl+=shlex.split(l.split(' = ',1)[1])\nlink=shlex.split((td/'link.txt').read_text())\nsrc=Path('tests/game/native_system.cpp').read_text()\na=0\nfor k,ss in [('fixed',src)]:\n (d/'case.cpp').write_text(src[:a]+ss)\n obj=next(i for i,f in enumerate(link) if f.endswith('/native_system.cpp.o'))\n link2=link[:];link2[obj]=str(d/'case.o');link2[link.index('-o')+1]=str(d/'case')\n for cmd in [[link[0],*fl,'-c',d/'case.cpp','-o',d/'case.o'],link2,[d/'case']]:\n  with (d/(k+'.log')).open('wb') as l:rc=sp.run(cmd,cwd=b,stdout=l,stderr=l).returncode\n  if rc and len(cmd)>1:print('compile error',rc);raise SystemExit(1)\n print(k,rc);assert rc==0\n for l in (d/(k+'.log')).read_text().splitlines():\n  if l.startswith('native_system:') or 'CHECK failed' in l:print(l.split('native_system.cpp:')[-1][:130])\nPY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-income-surviving-player-50.log.txt",
+  "sha256": "a4e17e056091c6c32492739a47bae6686f7fc75b49cecb63ae112b025eb5b8e9"
+}

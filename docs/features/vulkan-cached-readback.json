@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "id": "vulkan-cached-readback",
+  "owner": "render",
+  "changed_paths": [
+    "engine/gfx/vulkan/VkDevice.h",
+    "engine/gfx/vulkan/VkResources.cpp",
+    "docs/agents/feature-policy.json",
+    "tests/render/vulkan_cached_readback.cpp",
+    "docs/agent-handoffs/vulkan-cached-readback-646.md",
+    "docs/evidence/vk-cached-abi3-50.json",
+    "docs/evidence/vk-cached-abi3-50.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "engine/gfx/vulkan/VkResources.cpp: host readback buffers over 64 KiB take HOST_CACHED memory as a dedicated allocation, else the previous choice.",
+      "evidence": [
+        "docs/agent-handoffs/vulkan-cached-readback-initial.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "No change of the device interface; the choice stays inside the Vulkan memory allocator.",
+      "evidence": [
+        "docs/agent-handoffs/vulkan-cached-readback-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "No API change.",
+      "evidence": [
+        "docs/agent-handoffs/vulkan-cached-readback-initial.md"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new studio surface.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "No on-disk contract changes.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_run",
+      "note": "Software Vulkan timing is recorded in 12 benchmark rows. Single-type lavapipe cannot measure the gain from a discrete cached heap. Hardware medians in PR 646 have not been independently repeated.",
+      "evidence": [
+        "docs/evidence/vk-cached-abi3-50.json"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Vulkan tests run on Windows (NVIDIA) and Linux (software Vulkan). Android ran in a build with other open fixes. macOS not run.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency.",
+      "evidence": [
+        "docs/agent-handoffs/vulkan-cached-readback-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "The correction runs outside the headless simulation runner.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Rebuilt all ten Vulkan translation units. Ten allocator cases passed on ARM64 lavapipe including forced map failure, cleanup, fallback and reuse. All 12 twin comparisons matched bit for bit.",
+      "evidence": [
+        "docs/agent-handoffs/vulkan-cached-readback-646.md",
+        "docs/evidence/vk-cached-abi3-50.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source revision, changed paths and verification limits are recorded.",
+      "evidence": [
+        "docs/agent-handoffs/vulkan-cached-readback-initial.md",
+        "docs/agent-handoffs/vulkan-cached-readback-646.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The code comment at the change states the rule.",
+      "evidence": [
+        "docs/agent-handoffs/vulkan-cached-readback-initial.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Internal memory selection only. No UI, authored content or change to rendered pixels.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/vk-cached-abi3-50.json"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "sha": "305bd07afd14a04245ebc7534d5cca3cce8220f1",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nclang++ -arch arm64 -std=c++20 -I. -fobjc-arc -ffile-prefix-map=\"$PWD\"=. apps/studio-native/tests/StudioPanelInputTests.cpp engine/data/Json.cpp engine/core/Fixed.cpp apps/editor/EditorSpeech_mac.mm -framework Foundation -framework AVFoundation -framework Speech -o \"$m/studio_panel_input\"\nclang++ -arch arm64 -std=c++20 -I. -ffile-prefix-map=\"$PWD\"=. apps/studio-native/tests/StudioSceneCaptureGenerationTests.cpp -o \"$m/studio_scene_capture_generation\"\nfor t in studio_panel_input studio_scene_capture_generation;do \"$m/$t\";echo \"PASS $t\";done\nset -eo pipefail\nexport AIVERSE_NO_FOCUS=1\nctest --test-dir \"$RC_BUILD\" -j1 -V --output-junit \"$m/markup50.xml\" --no-tests=error -R '^(markup_.*|studio_panel_input|studio_scene_capture_generation|simulation_profile_test|ecs_only_engine|video_player|simd_nav_step_mask|livepatch_object)$' -E '^markup_(opaque_vulkan|trace_host)$' >\"$m/markup50.log\" 2>&1 || { grep -E '^ *[0-9]+ - |^CMake Error|^The following tests' \"$m/markup50.log\" |cut -c1-110; exit 1; }\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,xml.etree.ElementTree as ET\nroot=Path(os.environ[\"m\"])/\"markup50\"\ntests=ET.parse(root.with_suffix('.xml')).getroot().findall(\"testcase\")\npassed=[t.attrib[\"name\"] for t in tests if t.attrib.get(\"status\")==\"run\" and not any(t.find(tag) is not None for tag in (\"skipped\",\"failure\",\"error\"))]\nassert len(tests)==len(passed)==35\nprint(\"CTest passed\",len(passed),*sorted(passed))\nassert len(passed)==35\nassert {\"markup_opaque_metal\",\"markup_causes_metal\",\"markup_causes_game\",\"markup_object_transaction\",\"markup_refresh\",\"markup_repro\",\"markup_clip\",\"video_player\",\"livepatch_object\"}<=set(passed)\nPY\ngrep -E 'Both Lua stores flushed|all checks passed|100% tests passed|Total Test time' \"$m/markup50.log\" |cut -c1-175\ngrep -q 'Both Lua stores flushed before checksum. Replay matched.' \"$m/markup50.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-50-native-643.log.txt",
+  "sha256": "db0796dbab762140d09cfa1660d605db1e369a49af7d43d7ae7636a9347992a8"
+}

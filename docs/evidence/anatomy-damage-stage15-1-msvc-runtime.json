@@ -1,0 +1,11 @@
+{
+  "sha": "f3c8356f328f3f4dda625d279055f381af5ad842",
+  "argv": [
+    "python",
+    "-c",
+    "import os, subprocess; r=os.environ['BUILD_ROOT']; d=r+'/root-msvc/Release'; a='examples/libraries/mechanics/anatomy'; cmds=[('standalone-release-mesh-fracture',[r+'/standalone/Release/aiverse_mesh_fracture_tests.exe']),('standalone-release-anatomy',[r+'/standalone/Release/aiverse_anatomy_damage_tests.exe',a]),('standalone-release-example',[r+'/standalone/Release/aiverse_anatomy_example.exe',a]),('standalone-portable-mul-mesh-fracture',[r+'/standalone-portable-mul/Debug/aiverse_mesh_fracture_tests.exe']),('standalone-portable-mul-anatomy',[r+'/standalone-portable-mul/Debug/aiverse_anatomy_damage_tests.exe',a]),('standalone-portable-mul-example',[r+'/standalone-portable-mul/Debug/aiverse_anatomy_example.exe',a]),('root-release-mesh-fracture',[d+'/aiverse_mesh_fracture_tests.exe']),('root-release-anatomy',[d+'/aiverse_anatomy_damage_tests.exe',a]),('root-release-example',[d+'/aiverse_anatomy_example.exe',a]),('root-release-ecs',[d+'/aiverse_ecs_cross_genre_anatomy_test.exe',a])]; [print('===',n,'===',flush=True) or subprocess.run(c,check=True) for n,c in cmds]"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/anatomy-damage-stage15-1-msvc-runtime.log.txt",
+  "sha256": "d43cdb718314492c41ba9d0787efe9fb30712e12ec3e222f33700ba2aef597ef"
+}

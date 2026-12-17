@@ -1,6 +1,6 @@
 #include "apps/studio-native/StudioBuildingPanelPreview.h"
 #include "engine/buildings/BuildingMaterialAssets.h"
-#include "engine/systems/BuildingStructure.h"
+#include "engine/toolkit/BuildingStructure.h"
 #include "engine/render/CameraPng.h"
 #include <filesystem>
 #include <iostream>

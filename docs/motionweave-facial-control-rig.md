@@ -27,13 +27,13 @@ declared.values["lookWeight"]=1.f;
 declared.vectors["lookAt"]={0.f,1.5f,3.f};
 
 const Json authoring=Json::parse(readYourFaceRigJson());
-auto rig=std::make_shared<const FacialControlRig>(
+auto rig=std::make_shared<const FacialControlProgram>(
     FacialControlRig::compile(model,authoring,declared));
 
 FacialControlState perActor; // Never share mutable state across actors.
 render::Pose pose;           // Produced by ONE Animator/AnimationGraph.
 std::string error;
-const bool ok=rig->apply(model,current,pose,perActor,
+const bool ok=FacialControlRig::apply(*rig,model,current,pose,perActor,
                          1.f/60.f,1.f,&error);
 if(!ok) {
     // The incoming pose and per-actor state stay unchanged. The render

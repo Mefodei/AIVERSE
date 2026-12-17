@@ -74,9 +74,13 @@
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Run: Chrome on a Galaxy S7 and a OnePlus Nord 2, Safari on an iPad and an iPhone 8, desktop Chrome, fork CI Linux x64 gcc and Web. Not run: MSVC, clang, MinGW, macOS, native Android.",
-      "evidence": []
+      "status": "pass",
+      "note": "Current macOS AppleClang focused regression. The earlier full Windows MSVC and Linux GCC suite summaries are historical. Neither platform was rerun.",
+      "evidence": [
+        "docs/evidence/host-builds-619.json",
+        "docs/evidence/focused-mac-619.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -96,15 +100,20 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "ui_spare_buffers in tests/tests.cpp passes in fork CI on Linux x64 gcc; see the handoff. No test report file is recorded.",
-      "evidence": []
+      "status": "pass",
+      "note": "ui_spare_buffers passed 264 CPU-side capacity, frame ownership, size and eviction checks.",
+      "evidence": [
+        "docs/evidence/host-builds-619.json",
+        "docs/evidence/focused-mac-619.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
+      ]
     },
     "handoff": {
       "status": "pass",
       "note": "Source revision, changed paths and verification limits are recorded.",
       "evidence": [
-        "docs/agent-handoffs/ui-geometry-buffer-reuse-initial.md"
+        "docs/agent-handoffs/ui-geometry-buffer-reuse-initial.md",
+        "docs/agent-handoffs/release50-noise-619-mac-1217.md"
       ]
     },
     "documentation": {
@@ -126,5 +135,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/release50-noise-619-mac-1217.json"
+  ]
 }

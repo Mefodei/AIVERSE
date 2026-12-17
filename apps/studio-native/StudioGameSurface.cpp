@@ -175,6 +175,11 @@ void StudioGameSurface::frame(int w,int h,float pw,float ph,double dt,bool focus
         return;
     }
     host_->place(0,0,inputScale_,focused&&!markupActive());
+    // scheduleMarkupCapture tags this exact frame. Arming a framebuffer-only
+    // drawable after the first pass would copy a different serial on Metal.
+    StudioMarkupDrawable readable(*device_,*host_,
+        markupGate_.phase()==markup::PauseGate::Phase::AwaitFrame&&!markupReadback_&&
+        !captureSlot_.busy()&&device_->info().backend==gfx::Backend::Metal);
     device_->beginFrame(w,h);
     try {
         // A loading step may not draw yet; initialize the actual drawable.
@@ -820,7 +825,7 @@ Json StudioGameSurface::physisFrame(const Json& params) const {
 }
 Json StudioGameSurface::planetForestState(const std::string& focusBody,const std::optional<StudioForestCameraFocus>& camera){
     Simulation* sim=host_&&host_->inMatch()&&host_->canControl()?host_->simulation():nullptr;
-    if(sim&&sim->tick()>0)if(const auto* game=dynamic_cast<const game::GameCore*>(&sim->module()))
+    if(sim&&sim->tick()>0)if(const auto* game=sim->module().getIf<const game::GameCore>())
         if(const auto* surface=game->surface(*sim))
             {
                 const auto config=game->native().loadedConfiguration("world_processes");
@@ -832,7 +837,7 @@ Json StudioGameSurface::planetForestState(const std::string& focusBody,const std
 Json StudioGameSurface::worldProcessDiagnostics(int cap,const std::string& focus){
     // Restrict diagnostics to a loaded local match, no remote world inspection.
     Simulation* sim=host_&&host_->inMatch()&&host_->canControl()?host_->simulation():nullptr;
-    if(sim)if(const auto* game=dynamic_cast<const game::GameCore*>(&sim->module()))
+    if(sim)if(const auto* game=sim->module().getIf<const game::GameCore>())
         if(const auto* surface=game->surface(*sim))
             return planet_wp::sample(worldProcessDiagnostics_,sim->world(),*surface,
                 std::to_string(runtimeEpoch_),sim->tick(),cap,focus);
@@ -852,7 +857,7 @@ Json StudioGameSurface::staticGeometryReport(const editor::Workspace& ws) const 
 
 bool StudioGameSurface::planetMatch() const {
     auto* sim=host_&&host_->inMatch()?host_->simulation():nullptr;
-    if(sim)if(const auto* game=dynamic_cast<const game::GameCore*>(&sim->module()))
+    if(sim)if(const auto* game=sim->module().getIf<const game::GameCore>())
         return game->surface(*sim)!=nullptr;
     return false;
 }
@@ -870,7 +875,7 @@ Json StudioGameSurface::ecologyState(const StudioWorldProcessLiveOptions& option
     Simulation* sim=host_&&host_->inMatch()?host_->simulation():nullptr;
     Json out=Json::object(),regions=Json::array();
     out.set("active",Json::fromBool(sim!=nullptr));
-    if(sim)if(const auto* game=dynamic_cast<const game::GameCore*>(&sim->module()))
+    if(sim)if(const auto* game=sim->module().getIf<const game::GameCore>())
         if(const auto* surface=game->surface(*sim)){
             // Planar ecology rows cannot be interpreted as spherical positions.
             // No remote world inspection and no sample before the first completed tick.
@@ -1058,7 +1063,7 @@ Json StudioGameSurface::mapEntityStates() {
         result.set("tick",Json::number(int64_t(sim->tick())));
         return result;
     }
-    auto* mod=sim?dynamic_cast<game::GameCore*>(&sim->module()):nullptr;
+    auto* mod=sim?sim->module().getIf<game::GameCore>():nullptr;
     if(!mod)throw std::runtime_error("No game with map entities is running");
     auto& w=sim->world();
     Json out=Json::array();
@@ -1184,7 +1189,7 @@ std::optional<render::float3> StudioGameSurface::selectedEntityPosition() const 
 }
 size_t StudioGameSurface::selectEntities(const Json& docs,const Json& refs,const std::string& epoch) {
     auto* sim=liveSimulation();
-    auto* mod=sim?dynamic_cast<game::GameCore*>(&sim->module()):nullptr;
+    auto* mod=sim?sim->module().getIf<game::GameCore>():nullptr;
     if(!mod)throw std::runtime_error("No inspectable game is running");
     std::vector<std::string> selection;
     for(const auto& value:docs.items()){
@@ -1217,7 +1222,7 @@ void StudioGameSurface::selectEntity(const std::string& epoch,const std::string&
 }
 Json StudioGameSurface::queryWorld(const editor::Workspace& ws,const Json& params,bool list) {
     auto* sim=liveSimulation();
-    auto* module=sim?dynamic_cast<game::GameCore*>(&sim->module()):nullptr;
+    auto* module=sim?sim->module().getIf<game::GameCore>():nullptr;
     if(!module)throw std::runtime_error("No inspectable game is running");
     std::vector<uint64_t> links;
     for(auto e:game::mapPlaced(sim->world()))links.push_back(e.valid()?editor::worldRef(e):0);
@@ -1312,7 +1317,7 @@ Json StudioGameSurface::scriptLog(bool errorsOnly) const {
     Json rows = Json::array();
     auto* sim = liveSimulation();
     if (!sim) return rows;
-    const auto* game = dynamic_cast<const game::GameCore*>(&sim->module());
+    const auto* game = sim->module().getIf<const game::GameCore>();
     const auto* scripts = game ? game->scripts() : nullptr;
     const auto* view = actor_ ? nullptr : host_->viewScripts();
     struct Message { const game::ScriptLogEntry* entry; const char* source; };
@@ -1369,7 +1374,7 @@ void StudioGameSurface::samplePlayers() {
     const uint64_t tick = sim->tick();
     if (!playerSamples_.empty() && tick < playerSamples_.back().tick) playerSamples_.clear();
     if (!playerSamples_.empty() && tick - playerSamples_.back().tick < sim->tickRate()) return;
-    const auto* module = dynamic_cast<const game::GameCore*>(&sim->module());
+    const auto* module = sim->module().getIf<const game::GameCore>();
     const auto* state = sim->world().resourceConst<game::GameState>();
     if (!module || !state) return;
     playerSamples_.push_back({tick, playerCounts(*sim,module->rules(),true)});
@@ -1394,7 +1399,7 @@ Json StudioGameSurface::playerHistory(int64_t afterTick, const std::string& epoc
         out.set("projectiles",Json::number(int64_t(sim->world().countExisting<game::Projectile>())));
         if (epoch != std::to_string(runtimeEpoch_)) afterTick = -1;
         if (afterTick < 0) {
-            if (const auto* module = dynamic_cast<const game::GameCore*>(&sim->module())) {
+            if (const auto* module = sim->module().getIf<const game::GameCore>()) {
                 Json labels = Json::object();
                 for (const auto& resource : module->rules().resources)
                     labels.set(resource.id, Json::string(resource.name));
@@ -1426,7 +1431,7 @@ Json StudioGameSurface::playStatus() const {
     if (!sim) return out;
     out.set("seconds",Json::number(double(sim->tick())/sim->tickRate(),1));
     out.set("result",Json::number(int64_t(sim->result())));
-    const auto* module=dynamic_cast<const game::GameCore*>(&sim->module());
+    const auto* module=sim->module().getIf<const game::GameCore>();
     if (client || !module) return out;
     const auto& rules=module->rules();
     const auto* state=sim->world().resourceConst<game::GameState>();

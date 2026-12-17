@@ -1,0 +1,12 @@
+{
+  "sha": "d95949205fd49793cc4807ffe67b4e5a8496cf77",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "import os,re,subprocess\nfrom pathlib import Path\nbuild=Path(os.environ['RC_BUILD'])\ngroups={'aiverse_tests':['view_match_script_lifetime','view_screen_host_state','view_selection_request_is_local_and_bounded','local_order_feedback_is_delivered_once_without_a_tick','lighting_day_night_cycle','lighting_type_and_map_data'],'aiverse_net_tests':['net_pong_rtt_fallback','net_render_alpha_follows_session_clock','net_render_alpha_survives_late_input_and_rate_change','net_clock_rate_messages_are_optional','net_match_clock_follows_the_game_speed','net_network_drop_resumes_with_a_delta']}\nfor binary,cases in groups.items():\n for name in cases:\n  p=subprocess.run([build/binary,name],capture_output=True,text=True)\n  m=re.search(r'(\\d+) checks, 0 failed',p.stdout)\n  assert not p.returncode and m and int(m[1]) and '[ OK ] '+name in p.stdout,name\n  print(name,m[0])\np=subprocess.run(['python3','tools/site/build.py','check'],capture_output=True,text=True)\nassert p.returncode==0 and '0 errors' in p.stdout+p.stderr\nprint('PASS site check')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-issues-lobby-rtt.log.txt",
+  "sha256": "de275df7e81150c9cb81bd91a0e21f9d684b0e856b8a5daa275028873affa7ae"
+}

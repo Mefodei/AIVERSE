@@ -80,7 +80,10 @@
     "tools/renderbench/rt_reflection_energy.py",
     "tools/renderbench/rt_reflections.command",
     "tools/renderbench/rt_reflections_scene.py",
-    "docs/evidence/macro-consumer-review-dec02.json"
+    "docs/evidence/macro-consumer-review-dec02.json",
+    "docs/evidence/renderer3d-motion-history.json",
+    "docs/evidence/renderer3d-motion-history.log.txt",
+    "docs/agent-handoffs/renderer3d-motion-history.md"
   ],
   "traits": {
     "editable": false,
@@ -107,14 +110,15 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "PostProcess::wantsRayTracedReflections/acceptRayTracing/acceptSpecularGBuffer, RtFrameResources, RtReflectionPass, Renderer3D::rayTracingDrawObjects, gfx::Device::bufferDeviceAddress/useComputeBuffers.\n2026-12-02 integration: Reflection probe capture and the ray tracing scene contract passed. Existing reflection signatures and default material paths remain available.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. The visibility replay API adds no reflection mode, ray query, or change to reflection settings. Rebuild native consumers with the updated headers.",
+      "note": "PostProcess::wantsRayTracedReflections/acceptRayTracing/acceptSpecularGBuffer, RtFrameResources, RtReflectionPass, Renderer3D::rayTracingDrawObjects, gfx::Device::bufferDeviceAddress/useComputeBuffers.\n2026-12-02 integration: Reflection probe capture and the ray tracing scene contract passed. Existing reflection signatures and default material paths remain available.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. The visibility replay API adds no reflection mode, ray query, or change to reflection settings. Rebuild native consumers with the updated headers.\nE7.4 at 62c16eca72 preserves public declarations. Header comparison isolates the MotionFrame include and three private history fields. Rebuild Renderer3D consumers.",
       "evidence": [
         "engine/render/RtReflections.h",
         "engine/render/Renderer3D.h",
         "engine/gfx/Gfx.h",
         "docs/evidence/macro-consumer-review-dec02.json",
         "docs/agent-handoffs/strata-mobile-owners-2026-12-04.md",
-        "docs/agent-handoffs/strata-instanced-2026-12-04.md"
+        "docs/agent-handoffs/strata-instanced-2026-12-04.md",
+        "docs/evidence/renderer3d-motion-history.log.txt"
       ]
     },
     "skill": {
@@ -195,7 +199,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Recorded run (exit 0) on the tested SHA: all RT/PRISMA tests, no-RT / no-bindless variants, renderbench captures.\n2026-12-04 review. Current Mac RT scene contract passed. Recorded M3 Ultra full and hybrid runs both traced rays with temporal accumulation. The Vulkan comparisons used lavapipe.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. Current reports cover common renderer fixtures, Metal fallback and indexed Vulkan. Prior feature-specific results above remain historical.",
+      "note": "Recorded run (exit 0) on the tested SHA: all RT/PRISMA tests, no-RT / no-bindless variants, renderbench captures.\n2026-12-04 review. Current Mac RT scene contract passed. Recorded M3 Ultra full and hybrid runs both traced rays with temporal accumulation. The Vulkan comparisons used lavapipe.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. Current reports cover common renderer fixtures, Metal fallback and indexed Vulkan. Prior feature-specific results above remain historical.\nShared-header verification at 62c16eca72 on macOS arm64 Release. Five CTests passed including RT scene contracts, AO layout and additive blend pixels. Historical GPU ray tracing, full-suite and other platform runs above were not repeated.\n2026-12-17 Mac recheck on b65f633f9d code. The current RT scene suite passed all 144 checks. A procedural 640x360 scene traced full and hybrid reflections on Metal with temporal accumulation. No current Vulkan result.",
       "evidence": [
         "docs/evidence/rt-reflections-linux-vulkan-20261129.json",
         "docs/evidence/museum-final-20261202/measurements.json",
@@ -203,14 +207,22 @@
         "docs/agent-handoffs/strata-mobile-owners-2026-12-04.md",
         "docs/evidence/planet-mobile-checks-20261204.json",
         "docs/agent-handoffs/planet-mobile-integration-2026-12-04.md",
-        "docs/agent-handoffs/strata-instanced-2026-12-04.md"
+        "docs/agent-handoffs/strata-instanced-2026-12-04.md",
+        "docs/evidence/strata-instanced-fixtures.json",
+        "docs/evidence/strata-instanced-validation.json",
+        "docs/evidence/strata-instanced-adreno.json",
+        "docs/evidence/renderer3d-motion-history.json",
+        "docs/evidence/renderer3d-motion-history.log.txt",
+        "docs/evidence/release50-render-history-cpu-1217.json",
+        "docs/evidence/release50-render-history-metal-1217.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Handoff with integration, API, keys, runs, Mac steps, junctions, denoiser interface.",
       "evidence": [
-        "docs/handoffs/rt-reflections-2026-11-29.md"
+        "docs/handoffs/rt-reflections-2026-11-29.md",
+        "docs/agent-handoffs/release50-render-history-1217.md"
       ]
     },
     "documentation": {
@@ -247,8 +259,7 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/strata-instanced-fixtures.json",
-    "docs/evidence/strata-instanced-validation.json",
-    "docs/evidence/strata-instanced-adreno.json"
+    "docs/evidence/release50-render-history-cpu-1217.json",
+    "docs/evidence/release50-render-history-metal-1217.json"
   ]
 }

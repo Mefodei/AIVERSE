@@ -1,6 +1,7 @@
 // LIQUA -> NEREID hand-over: a dam break runs into a NEREID lake that covers the far end of the container; the
 // particles below the lake surface leave the solver, their volume is counted, nothing remains inside the lake and
 // a save/load mid-run continues with identical checksums.
+#include "tests/RuntimeAccess.h"
 #include "engine/fluid/LiquaInstall.h"
 #include "engine/fluid/LiquaFlood.h"
 #include "engine/fluid/LiquaNereid.h"
@@ -17,10 +18,10 @@ using namespace aiverse::fluid;
 
 static void check(bool ok, const std::string& why) { if (!ok) throw std::runtime_error(why); }
 
-struct Host final : GameModule {
+struct Host final {
     Entity volume, lake, link;
-    std::string name() const override { return "liqua-nereid-test"; }
-    void setup(Simulation& s, const Json&, const Json&) override {
+    std::string name() const { return "liqua-nereid-test"; }
+    void setup(Simulation& s, const Json&, const Json&) {
         install(s);
         lib::nereid::registerNereidWaterPersistence(s);
         installNereidHandover(s);
@@ -47,10 +48,10 @@ struct Host final : GameModule {
         l.water = lake;
         w.add<LiquaNereidLink>(link, l);
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& a) override { return a.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& a) { return a.ok(); }
 };
 
 static std::unique_ptr<Simulation> make() {
@@ -60,10 +61,10 @@ static std::unique_ptr<Simulation> make() {
 }
 
 namespace nw = aiverse::lib::nereid;
-struct FloodHost final : GameModule {
+struct FloodHost final {
     Entity volume, lake, link;
-    std::string name() const override { return "liqua-flood-test"; }
-    void setup(Simulation& s, const Json&, const Json&) override {
+    std::string name() const { return "liqua-flood-test"; }
+    void setup(Simulation& s, const Json&, const Json&) {
         install(s);
         nw::registerNereidWaterPersistence(s);
         nw::registerNereidFloodPersistence(s);
@@ -98,10 +99,10 @@ struct FloodHost final : GameModule {
         l.maxIntake = 3;
         w.add<LiquaFloodLink>(link,l);
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& a) override { return a.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& a) { return a.ok(); }
 };
 
 static void floodExchangeTest() {
@@ -111,7 +112,7 @@ static void floodExchangeTest() {
         return sim;
     };
     auto sim = makeFlood();
-    auto& host = static_cast<FloodHost&>(sim->module());
+    auto& host = sim->module().as<FloodHost>();
     auto& w = sim->world();
     auto balance = [&] {
         auto* grid = w.resourceConst<nw::WaterFloodResource>();
@@ -158,7 +159,7 @@ static void floodExchangeTest() {
 static void fullFloodGrid() {
     auto sim = std::make_unique<Simulation>(SimConfig{},std::make_unique<FloodHost>());
     sim->setup(Json::object(),Json::object());
-    auto& host = static_cast<FloodHost&>(sim->module());
+    auto& host = sim->module().as<FloodHost>();
     auto& w = sim->world();
     auto& grid = *w.resource<nw::WaterFloodResource>();
     auto& link = w.get<LiquaFloodLink>(host.link);
@@ -202,10 +203,12 @@ int main() {
         fullFloodGrid();
         floodExchangeTest();
         auto sim = make();
-        auto& host = static_cast<Host&>(sim->module());
+        aiverse::runtime_test::traceAccess(*sim);
+        auto& host = sim->module().as<Host>();
         World& w = sim->world();
         const size_t start = w.get<LiquaVolume>(host.volume).solver.size();
         for (int t = 0; t < 60; ++t) sim->step();
+        aiverse::runtime_test::checkAccess(*sim, {"liqua.step", "liqua.nereid"});
         const auto& l = w.get<LiquaNereidLink>(host.link);
         const auto& vol = w.get<LiquaVolume>(host.volume);
         const auto& lakeBody = w.get<lib::nereid::WaterBodyComponent>(host.lake);

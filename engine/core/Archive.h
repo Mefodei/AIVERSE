@@ -26,6 +26,10 @@ public:
     uint32_t formatVersion = UINT32_MAX;
     // Pre-integration planetary v11 contained terrain but omitted seat controllers.
     bool legacyPlanetV11 = false;
+    // Pre-integration zone/wave archives omitted the native command timer vector.
+    // Only the game module can identify the ambiguous position in the stream.
+    enum class NativeTimers : uint8_t { Current, Encountered, LegacyAbsent };
+    NativeTimers nativeTimers = NativeTimers::Current;
     // Module-declared hash layout of the state just read, for verification before migration.
     uint32_t moduleHashVersion = UINT32_MAX;
     // Numeric mode of the bytes (engine/core/NumericMode.h). Writers leave the build's mode. A reader sets the mode

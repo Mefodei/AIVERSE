@@ -1,0 +1,36 @@
+joints: lid 1.20018 drawer 0.500031 wheel -0.178741
+physics: collision, joint, ray, impulse, worker replay, snapshot continuation and validation passed
+  ok   ECS lifecycle and atomic joint import
+  ok   handles: create, destroy, never reused while referenced
+  ok   bodies fall, rest on the ground and sleep
+  ok   raycast and overlap return the expected handles
+  ok   contact and sensor events
+  ok   JSON scene: full, static-only copy and readable errors
+  ok   character walks at the expected speed, runs, turns and stops
+  ok   character jumps to the expected height and lands
+  ok   character climbs a step up to stepHeight, not higher
+  ok   character slides down steep slopes, stands on walkable ones
+  ok   walls block the character, no tunnelling at high speed
+  ok   character rides a moving kinematic platform
+  ok   a box dropped on a character's head does not press it through the ground
+  ok   character pushes dynamic boxes with a bounded impulse
+  ok   characters collide with each other but not with their own proxy
+  ok   characters spawned inside each other are pushed apart
+  ok   a rotating kinematic platform carries the rider around and turns its yaw
+  ok   sensor end events for destroyed bodies and sensors
+       worst divergence 0.00e+00 m over 1500 ticks (highest point 1.19 m)
+  ok   prediction parity: full scene vs static-only copy
+  ok   input pack / unpack round trip and fuzz
+  ok   oriented character wall ground, jump and zero gravity
+  ok   oriented identity preserves legacy step
+physics scene: all tests passed
+PASS ragdoll entity readback and seed restore
+PASS authored ECS lift, obstruction, reversal, passenger transport and fault
+PASS authored world occupied save, restore, deterministic resume, unload
+cloth: pins, collisions, stability, worker equality, shared groups/splits, freeze, reset and validation passed
+cloth sleep: rest, sharing, policies, wake sources, constant gravity, LOD and no catch-up passed
+cloth LOD: frequencies, elapsed time, transitions, hysteresis, sharing, wake and freeze passed
+PASS ecs_only_engine: 310 known debt hit(s) in 140 files, none new
+310 entries, 0 errors
+Feature gate: 1 manifest(s), 0 error(s)
+Feature compliance: 1 manifest(s), 0 error(s)

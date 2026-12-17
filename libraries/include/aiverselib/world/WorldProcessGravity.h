@@ -101,10 +101,12 @@ inline bool advanceGranularWithGravity(World& world,uint32_t tick,
 }
 // Register INSTEAD OF the legacy granular::install; never install both.
 template<class Resolver>
-inline void installGranularWithGravity(Simulation& sim,Resolver resolver,
-                                       std::string name="granular.settle"){
+inline void installGranularWithGravity(Simulation& sim,SystemAccess resolverAccess,Resolver resolver){
     granular::registerPersistence(sim);
-    sim.addSystem(std::move(name),[resolver=std::move(resolver)](Simulation& s){
+    sim.addSystem(SystemAccess::named(resolverAccess.name)
+        .read<granular::Source>()
+        .write<granular::Field>()
+        .include(resolverAccess).stage("granular"), [resolver=std::move(resolver)](Simulation& s){
         (void)advanceGranularWithGravity(s.world(),s.tick(),resolver);
     });
 }

@@ -12,6 +12,7 @@ for (const lines of [
     [noise, grid, 'TWINS 2/3 passed, 0 skipped'], [noise, noise, summary], [noise, summary, grid],
     [noise, 'TWIN grid-fields FAIL mismatch', summary], [noise, 'TWIN grid-fields SKIP', summary],
     [noise, 'TWIN grid-fields PASSING', summary], ['TWINS SKIP: no WebGPU in this browser'],
+    [...full, 'pageerror: type incompatibility when transforming from/to JS'],
     [...full, 'pageerror: device lost']
 ]) assert.ok(twinFailures(lines, 2, 0).length, JSON.stringify(lines));
 assert.ok(twinFailures(full, 2, 1).length);

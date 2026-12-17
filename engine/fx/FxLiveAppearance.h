@@ -29,29 +29,38 @@ struct LiveFxTarget {
     bool sourceOnly=false; // logical graph source; exact live count unavailable
 };
 // Independent GPU presentation owner identity, never reused across host recreation.
+struct LiveGpuFxAppearanceData {
+    std::uint64_t publication_=0,version_=1;
+    LiveFxAppearance value_{};
+};
 class LiveGpuFxAppearanceState {
+    LiveGpuFxAppearanceData state_{};
 public:
-    void activate() noexcept {
-        reset();
+    void activate() noexcept {activate(state_);}
+    static void activate(LiveGpuFxAppearanceData& data) noexcept {
+        data={};
         auto n=serial_.load(std::memory_order_relaxed);
         while(n!=std::numeric_limits<std::uint64_t>::max()) {
             if(serial_.compare_exchange_weak(n,n+1,std::memory_order_relaxed)) {
-                publication_=n+1;return;
+                data.publication_=n+1;return;
             }
         }
     }
-    void reset() noexcept {publication_=0;version_=1;value_={};}
-    std::uint64_t publication()const noexcept{return publication_;}
-    std::uint64_t version()const noexcept{return version_;}
-    const LiveFxAppearance& value()const noexcept{return value_;}
+    void reset() noexcept {state_={};}
+    std::uint64_t publication()const noexcept{return state_.publication_;}
+    std::uint64_t version()const noexcept{return state_.version_;}
+    const LiveFxAppearance& value()const noexcept{return state_.value_;}
     bool publish(std::uint64_t publication,std::uint64_t version,const LiveFxAppearance& value) noexcept {
+        return publish(state_,publication,version,value);
+    }
+    static bool publish(LiveGpuFxAppearanceData& data,std::uint64_t publication,std::uint64_t version,const LiveFxAppearance& value) noexcept {
+        auto& [publication_,version_,value_]=data;
         if(!publication_||publication!=publication_||version!=version_||
            version_==std::numeric_limits<std::uint64_t>::max()||!value.valid())return false;
         value_=value;++version_;return true;
     }
 private:
     inline static std::atomic<std::uint64_t> serial_{0};
-    std::uint64_t publication_=0,version_=1;
-    LiveFxAppearance value_{};
+
 };
 } // namespace aiverse::fx

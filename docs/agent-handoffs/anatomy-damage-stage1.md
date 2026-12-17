@@ -1,0 +1,27 @@
+# anatomy-damage — Stage 1 handoff
+
+- **Branch:** `feature/anatomy-damage-dec05`
+- **Code Commit SHA:** `b567a90fed8660e01659580153e1228ee8f51d61`
+- **Changed paths:**
+  - `libraries/include/aiverselib/mechanics/anatomy/AnatomyTypes.h`
+  - `libraries/include/aiverselib/mechanics/anatomy/AnatomyBuilder.h`
+  - `libraries/include/aiverselib/mechanics/anatomy/AnatomyGeometry.h`
+  - `libraries/include/aiverselib/mechanics/anatomy/AnatomyPipeline.h`
+  - `libraries/include/aiverselib/mechanics/anatomy/AnatomyPersistence.h`
+  - `libraries/include/aiverselib/mechanics/anatomy/AnatomyData.h`
+  - `libraries/include/aiverselib/mechanics/anatomy/AnatomyWoundsBridge.h`
+  - `libraries/include/aiverselib/mechanics/anatomy/Anatomy.h`
+  - `examples/libraries/mechanics/anatomy/humanoid_sof.json`
+  - `examples/libraries/mechanics/anatomy/humanoid_flesh.json`
+  - `examples/libraries/mechanics/anatomy/combat_mech.json`
+  - `examples/libraries/mechanics/anatomy/AnatomyExample.cpp`
+  - `tests/libraries/anatomy_tests.cpp`
+  - `tests/libraries/CMakeLists.txt`
+- **Implemented:**
+  - Archon-structured header-only C++20 library (`AnatomyStepContext`, `IAnatomyLayerDamagePolicy`, `LayeredFleshDamagePolicy`, `IAnatomyOutcomePass`, `LayerMitigationPass`, `FractureEvaluationPass`, `SeverAndGibPass`, `VitalAndCapabilityPass`, `AnatomyDamagePipeline`, `AnatomyRepairService`, `AnatomyProfileBuilder`, `AnatomyProfileValidator`, `AnatomyHitResolver`, `AnatomyJsonReader`, `AnatomySerializer`, `AnatomyWoundsBridge`).
+  - Three cross-genre JSON presets (`humanoid_sof.json`, `humanoid_flesh.json`, `combat_mech.json`) plus headless `AnatomyExample.cpp`.
+- **Tests actually run (Windows MSVC x64, `/W4 /WX`, external `$BUILD_ROOT`):**
+  - `ctest -C Release -R library_anatomy`: **2/2 PASSED** (`library_anatomy_damage` 0.02s, `library_anatomy_example` 0.01s).
+  - `ctest -C Debug -R library_anatomy_damage` with `/DAIVERSE_FORCE_PORTABLE_MUL=1`: **1/1 PASSED** (0.04s), bit-identical golden hash `4687937066034402219`.
+  - GCC, Clang, ASan/UBSan and Mac quick gate: **NOT RUN**.
+- **Next step:** Stage 2 — implement `AnatomyEcs.h` and two-host cross-genre `tests/ecs_cross_genre_anatomy_test.cpp`.

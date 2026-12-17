@@ -34,18 +34,18 @@ Json map() {
                       "radiusMeters":100,"velocity":[5,0,0]}]
     }})");
 }
-class Host final:public GameModule {
+class Host final {
 public:
-    std::string name()const override{return "physis-remote-test";}
-    void setup(Simulation& sim,const Json&,const Json& m)override{
+    std::string name()const{return "physis-remote-test";}
+    void setup(Simulation& sim,const Json&,const Json& m){
         (void)installEditableFromMap(sim,m);
     }
-    void applyCommand(Simulation& sim,const Command& c)override{
+    void applyCommand(Simulation& sim,const Command& c){
         if(c.type==kEdit)(void)applyFieldEditCommand(sim,c,kEdit);
     }
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
+    void hashState(Simulation&,Hasher&){}
+    int result(Simulation&){return 0;}
+    bool serializeState(Simulation&,Archive& a){return a.ok();}
 };
 std::unique_ptr<Simulation> make() {
     auto s=std::make_unique<Simulation>(SimConfig{},std::make_unique<Host>());

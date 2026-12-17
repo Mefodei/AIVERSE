@@ -1,0 +1,5 @@
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[render] slow frame: 680.3 ms CPU in render/resolve: main.opaqueMeshes 587.6 | main.overlays 30.0 | post 61.8
+[metal-assets] libraries=0 sourceMisses=12 pipelines=17 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+Caption pixels changed=599 world=538 clean=0
+Studio Scene UTF-8 labels PASS

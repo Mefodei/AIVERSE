@@ -1,0 +1,25 @@
+map_regions: named and inline zones, claims, access, snapshots, disk resume, legacy migration, corruption rollback OK
+map_waves: repeated and one-shot spawns, route, COW, deep, legacy and fresh restore, audit OK
+queries: shared public API version, simulation and view VM without a module pointer, equal archives passed
+scripts.flush: global and entity writes during gameplay pause passed
+players: const seat lookup, defeated player, invalid slots and recycled handles passed
+same-tick rollback: cached, dirty and rejected-load callbacks passed
+schedule: equal-tick FIFO, nested timer, area transitions, seatless, rollback and archive checks passed
+script_data: native/Lua key parity, recycled handles, tick visibility, access audit, deep/COW rollback and save continuation passed
+ecs_derived: gather limit, generation reuse, flat/sphere vision, drift access, snapshot and disk resume OK
+[ OK ] world_tree_map_scene_rows
+
+13 checks, 0 failed
+[ OK ] world_tree_describes_every_component_pool
+
+6 checks, 0 failed
+113 bindQ registrations without direct GameCore access
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+Feature gate: 1 manifest(s), 0 error(s)
+313 entries, 0 errors
+Legacy RTSV revision 9 rejected as required
+Legacy RTSV revision 20 rejected as required
+seed 1 all rows 252 disk continuation 250 final 5031 eb9511c3dca8b0e5 sha256 af9eaca076f5e932e8a7c197cbde23a123037033ebd114ae833b6daa70f7e33d
+seed 2 all rows 305 disk continuation 303 final 6091 89ee699a4ee0c7b5 sha256 a79db6d6487598ff8071b77cce990793ecedc38327e241d750bf02417c2109f4
+seed 3 all rows 251 disk continuation 249 final 5001 65cba5314d1dafd0 sha256 7939280a67c4956125a3983d58cc642d584ee0e66f2fcb71ec68b864368be3ee
+Prior E5 controls match. Historical triggerlab golden mismatch remains open.

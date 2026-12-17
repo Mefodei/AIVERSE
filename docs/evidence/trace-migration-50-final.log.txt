@@ -1,0 +1,61 @@
+PASS native ECS v9/v10, migration with original hash, COW, simulated peer parity, failed-load rollback
+online client unit checks: ok
+[ OK ] replay_v3_records_numeric_mode_and_build
+
+24 checks, 0 failed
+Match file checks passed
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 293 files / 1476 Q16 bridge uses (q16/fromQ16/kQ16One))
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+313 entries, 0 errors
+AIVERSE_NUMERIC_FLOAT=0
+601 ticks, two systems, one field, watch off: 163 us
+601 ticks, two systems, one field, watch on: 1463 us
+node bytes 128, retained 512, report bytes 46661
+markup_causes: all checks passed
+markup_causes passed
+markup_repro: all checks passed
+markup_repro passed
+AIVERSE_NUMERIC_FLOAT=1
+601 ticks, two systems, one field, watch off: 162 us
+601 ticks, two systems, one field, watch on: 1460 us
+node bytes 128, retained 512, report bytes 46661
+markup_causes: all checks passed
+markup_causes passed
+markup_repro: all checks passed
+markup_repro passed
+idle seed 1 tick=621 result=1 messages=0 digest=576a6e16b5eb4a09
+idle seed 2 tick=581 result=1 messages=0 digest=2ea136b161b1ea38
+idle seed 3 tick=601 result=1 messages=0 digest=7a5381f3334e7227
+city-builder seed 1 tick=1801 result=1 messages=0 digest=6f9127a3b1751c48
+city-builder seed 2 tick=1801 result=1 messages=0 digest=709afdf6e8b3ce7f
+city-builder seed 3 tick=1801 result=1 messages=0 digest=b013fedddceb09c2
+colony seed 1 tick=1801 result=1 messages=0 digest=b785edd6824a1d9a
+colony seed 2 tick=1801 result=1 messages=0 digest=d0ea00a9079c4334
+colony seed 3 tick=1801 result=1 messages=0 digest=c319ada36aede9cb
+survival seed 1 tick=541 result=1 messages=0 digest=678d366bd5668921
+survival seed 2 tick=541 result=1 messages=0 digest=2beb18ac59740957
+survival seed 3 tick=541 result=1 messages=0 digest=4a64f7522d12f3ec
+tower-defense seed 1 tick=1801 result=1 messages=0 digest=0616f806d48eb82b
+tower-defense seed 2 tick=1801 result=1 messages=0 digest=1f465dde13ea606e
+tower-defense seed 3 tick=1801 result=1 messages=0 digest=59383c95852e163f
+moba seed 1 tick=1051 result=1 messages=0 digest=a8426ccef38e2983
+moba seed 2 tick=821 result=2 messages=0 digest=1611627231ae72f9
+moba seed 3 tick=801 result=2 messages=0 digest=3475d5cd54f3df63
+action-rpg seed 1 tick=941 result=1 messages=0 digest=540f01f325523c8c
+action-rpg seed 2 tick=961 result=1 messages=0 digest=0b12a2b8bc8897bf
+action-rpg seed 3 tick=941 result=1 messages=0 digest=4e50753c8c11b8d9
+survivors seed 1 tick=941 result=1 messages=0 digest=410bbdbed678dcaa
+survivors seed 2 tick=961 result=1 messages=0 digest=7ab115d259a534a4
+survivors seed 3 tick=941 result=1 messages=0 digest=6e83df726d0c0888
+order-upgrade seed 1 tick=900 result=0 messages=1 digest=b70dcc17ea47e697
+order-upgrade seed 2 tick=900 result=0 messages=1 digest=b70dcc17ea47e697
+order-upgrade seed 3 tick=900 result=0 messages=1 digest=b70dcc17ea47e697
+selection-targeting seed 1 tick=400 result=0 messages=0 digest=ac0494b49bf727c4
+selection-targeting seed 2 tick=400 result=0 messages=0 digest=ac0494b49bf727c4
+selection-targeting seed 3 tick=400 result=0 messages=0 digest=ac0494b49bf727c4
+campaign-encounter seed 1 tick=600 result=0 messages=3 digest=cc47b8e2a62a0bb7
+campaign-encounter seed 2 tick=600 result=0 messages=3 digest=cc47b8e2a62a0bb7
+campaign-encounter seed 3 tick=600 result=0 messages=3 digest=cc47b8e2a62a0bb7
+PASS lua_port_parity: 33 outcome(s) compared with the Lua baseline

@@ -68,7 +68,19 @@
     "docs/evidence/markup5-workload.json",
     "docs/evidence/markup5-workload.log.txt",
     "docs/evidence/markup5-probe.json",
-    "docs/evidence/markup5-probe.log.txt"
+    "docs/evidence/markup5-probe.log.txt",
+    "docs/evidence/markup5-integrated-bridge.json",
+    "docs/evidence/markup5-integrated-bridge.log.txt",
+    "docs/evidence/markup5-e43-local.json",
+    "docs/evidence/markup5-e43-local.log.txt",
+    "docs/evidence/markup5-integrated-numeric.json",
+    "docs/evidence/markup5-integrated-numeric.log.txt",
+    "docs/evidence/markup5-integrated-game.json",
+    "docs/evidence/markup5-integrated-game.log.txt",
+    "docs/evidence/markup5-native.json",
+    "docs/evidence/markup5-native.log.txt",
+    "docs/evidence/markup-components-50.json",
+    "docs/evidence/markup-components-50.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -106,11 +118,13 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "Simulation::traceField, executionTrace, deliverEvent, stopTracing and clearTrace use a frozen LiveEdit registry. CauseReport copies the retained window. Tests cover generation loss and exact tick links.",
+      "note": "Simulation::traceField, executionTrace, deliverEvent, stopTracing and clearTrace use a frozen LiveEdit registry. CauseReport copies the retained window. Tests cover generation loss and exact tick links. ExecutionTrace::Value names its three signed integer values components. Direct readers of the old member raw must update their source. Layout, order and serialized data are unchanged.",
       "evidence": [
         "engine/sim/Simulation.h",
         "engine/markup/MarkupCauses.h",
-        "tests/markup/markup_causes.cpp"
+        "tests/markup/markup_causes.cpp",
+        "docs/evidence/markup5-native.json",
+        "docs/evidence/markup5-native.log.txt"
       ]
     },
     "skill": {
@@ -162,7 +176,9 @@
         "docs/agent-handoffs/markup-causal-chains.md",
         "docs/evidence/markup-causal-observer.log.txt",
         "docs/evidence/markup-causal-synced.log.txt",
-        "docs/evidence/markup-causal-packed.log.txt"
+        "docs/evidence/markup-causal-packed.log.txt",
+        "docs/evidence/markup5-integrated-numeric.json",
+        "docs/evidence/markup5-integrated-numeric.log.txt"
       ]
     },
     "platforms": {
@@ -192,7 +208,11 @@
         "docs/evidence/markup-causal-mac.json",
         "docs/evidence/markup-causal-mac.log.txt",
         "docs/evidence/markup-causal-synced.log.txt",
-        "docs/evidence/markup-causal-packed.log.txt"
+        "docs/evidence/markup-causal-packed.log.txt",
+        "docs/evidence/markup5-integrated-numeric.json",
+        "docs/evidence/markup5-integrated-numeric.log.txt",
+        "docs/evidence/markup5-integrated-game.json",
+        "docs/evidence/markup5-integrated-game.log.txt"
       ]
     },
     "examples": {
@@ -205,7 +225,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Fresh arm64 Mac reports after sync to 67f600ec70. Cached numeric tests, Pulse generations, 50 Bridge unit tests and five-tool SDK audit passed. Rebuilt client entry point and GameClient against cached Debug libraries. Two pauses, seven actual Lua writes to Unit.hp at one generation, local-only repro, exact idempotent SDK readback of task and both PNGs, late Metal drawable and packaged Controls passed. The candidate is projected, not certified pixel ownership. Prerequisite readiness remains independent.",
+      "note": "Recompiled arm64 causes, replay and simulation profile tests in float and deterministic modes. Both passed. Debug GameCore on the integrated ABI verified command 28763, captured event, Lua delivery, Owner.player 2 to 1, both ECS-backed script stores before checksum, equality to untraced control and identical replay. The packaged application and late Metal reports describe the earlier build. Open integrated host and platform checks belong to the prerequisite. The 5.0 numeric debt check reports three trace array accesses as Fixed operations. Verify the diagnostic field rename in both numeric modes. On 1e55ef247f the numeric mode guard, layers and site passed. AppleClang built and ran markup_causes and markup_repro in both float and deterministic modes. The game fixture passed syntax checking in both modes. Earlier packaged, workload and browser results apply to their original revisions.",
       "evidence": [
         "docs/evidence/markup-causal-mac.json",
         "docs/evidence/markup-causal-mac.log.txt",
@@ -226,7 +246,16 @@
         "docs/evidence/markup5-workload.json",
         "docs/evidence/markup5-workload.log.txt",
         "docs/evidence/markup5-probe.json",
-        "docs/evidence/markup5-probe.log.txt"
+        "docs/evidence/markup5-probe.log.txt",
+        "docs/evidence/markup5-integrated-bridge.json",
+        "docs/evidence/markup5-integrated-bridge.log.txt",
+        "docs/evidence/markup5-integrated-numeric.json",
+        "docs/evidence/markup5-integrated-numeric.log.txt",
+        "docs/evidence/markup5-integrated-game.json",
+        "docs/evidence/markup5-integrated-game.log.txt",
+        "docs/evidence/markup5-native.json",
+        "docs/evidence/markup5-native.log.txt",
+        "docs/evidence/markup-components-50.json"
       ]
     },
     "handoff": {
@@ -270,8 +299,9 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/markup5-local.json",
-    "docs/evidence/markup5-workload.json",
-    "docs/evidence/markup5-probe.json"
+    "docs/evidence/markup-fixed-float-abi3-50.json",
+    "docs/evidence/markup-mcp-bridge-50.json",
+    "docs/evidence/markup-native-modes-50.json",
+    "docs/evidence/native-lockstep-render-50.json"
   ]
 }

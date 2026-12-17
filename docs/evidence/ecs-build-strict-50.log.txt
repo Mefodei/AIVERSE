@@ -1,0 +1,11 @@
+AIVERSE_BUILD_TESTS:BOOL=OFF
+PASS ecs_only_engine: zero findings
+[100%] Built target aiverse_engine
+Rejected undeclared_system
+Rejected component_object
+Rejected entity_store
+Rejected entity_map
+Rejected virtual_sim
+PASS strict ECS gate
+engine/game/Violation.cpp: 1 entity_map hit(s); use components and declared systems
+PASS new finding rejected without reconfiguration

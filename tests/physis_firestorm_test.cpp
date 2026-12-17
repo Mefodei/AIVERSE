@@ -327,24 +327,24 @@ void erosion() {
 }
 
 // Simulation host: water x >= 48 (east lake), damage recorded.
-struct HostModule final : GameModule {
-    std::string name() const override { return "host"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+struct HostModule final {
+    std::string name() const { return "host"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         for (int i = 0; i < 5; ++i) {
             const Entity e = sim.world().create();
             sim.world().add<Transform>(e, Transform{at(10 + 8 * i, 24), {}, Real{}});
         }
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher& h) override {
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher& h) {
         for (const auto& [k, v] : damage) { h.u64(k); h.u64(std::uint64_t(q16(v))); }
     }
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& a) override { a(damage); return a.ok(); }
-    void environmentDamage(Simulation&, Entity target, Real amount, Entity) override {
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& a) { a(damage); return a.ok(); }
+    void environmentDamage(Simulation&, Entity target, Real amount, Entity) {
         damage[target.packed()] += amount;
     }
-    Real environmentWaterDepth(Simulation&, Real x, Real) override {
+    Real environmentWaterDepth(Simulation&, Real x, Real) {
         return x >= Real::fromInt(48) ? Real::fromInt(3) : Real{};
     }
     std::map<std::uint64_t, Real> damage;
@@ -406,7 +406,7 @@ void mapSavesAndDeterminism() {
     CHECK(!nat.waterspout);
     CHECK(nat.dissipated);                              // reached the lake (x >= 48) and died there
     CHECK(!a->world().resourceConst<GroundScourField>()->cells.empty());
-    const auto& host = static_cast<const HostModule&>(a->module());
+    const auto& host = a->module().as<HostModule>();
     std::size_t hit = 0;
     for (const auto& [k, v] : host.damage) if (v > Real{}) ++hit;
     CHECK(hit >= 3);

@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory(prefix='rts-meta-native-') as tmp:
 #include <string>
 #include <vector>
 namespace aiverse::game {
-struct NativeModule { virtual ~NativeModule() = default; };
+struct NativeModule final {};
 struct NativeDefinition { std::string id; unsigned version; std::unique_ptr<NativeModule> (*factory)(); };
 struct NativeRegistrar { explicit NativeRegistrar(std::vector<NativeDefinition> definitions); };
 std::vector<NativeDefinition> compiledNativeModules();

@@ -1,0 +1,11 @@
+{
+  "sha": "dcd2f1a775d6e9a5aea28707404e948f351fa342",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_NO_FOCUS=1\nfor mode in 0 1;do\n echo \"AIVERSE_NUMERIC_FLOAT=$mode\"\n clang++ -arch arm64 -std=c++20 -O0 -g0 -ffp-contract=off -I. -Ilibraries/include -DAIVERSE_NUMERIC_FLOAT=\"$mode\" -Wl,-dead_strip tests/ecs_vehicle_systems_test.cpp engine/vehicles/{Vehicles,VehicleRules,VehiclePersistence,VehicleStep,VehicleRace}.cpp engine/sim/Simulation.cpp engine/core/{Fixed,FixedMath}.cpp engine/data/{Json,JsonCompose}.cpp -o \"$S/vehicle-$mode\" >\"$S/vehicle-build.log\" 2>&1\n \"$S/vehicle-$mode\"\ndone\nfor t in ecs_vehicle_systems_test race_region_respawn_gate_test ecs_audio_collect_test speech_audio_tests compute_profile_test;do\n \"$C/aiverse_$t\"\ndone\npython3 -B tools/compute/check_twin_catalog.py .\npython3 -B tools/ecs/check_ecs.py\npython3 -B tools/layers/check_layers.py\npython3 -B tools/skills/catalog.py check\npython3 -B tools/agents/check_feature.py docs/features/ecs-only-migration.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/toolkit-vehicle-audio-1217.log.txt",
+  "sha256": "422296853abc991f3926e7e45c30c16deb8984820952926b7737e8f8c375457c"
+}

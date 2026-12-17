@@ -141,12 +141,12 @@ void closedDormantBoundary() {
     SnowSurfaceSample sample;
     CHECK(snowSurfaceAt(w,receiver,sample)&&sample.layerTick==0&&sample.climateTick==1&&sample.meltedSWE==Real{});
 }
-class Host final : public GameModule {
+class Host final {
     bool snow_;
 public:
     explicit Host(bool snow):snow_(snow){}
-    std::string name() const override{return "physis-snowpack-test";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const{return "physis-snowpack-test";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         InstallOptions options;
         options.climate.width=2;options.climate.height=1;
         options.climate.baseTemperature=Real::fromInt(-15);options.climate.baseHumidity=1_fx;
@@ -155,10 +155,10 @@ public:
         options.snowpack.compactMmPerHour=options.snowpack.driftMmPerHour=0;
         install(sim,options);
     }
-    void applyCommand(Simulation&,const Command&) override{}
-    void hashState(Simulation&,Hasher&) override{}
-    int result(Simulation&) override{return 0;}
-    bool serializeState(Simulation&,Archive& a) override{return a.ok();}
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation&,Hasher&){}
+    int result(Simulation&){return 0;}
+    bool serializeState(Simulation&,Archive& a){return a.ok();}
 };
 std::unique_ptr<Simulation> make(bool snow=true) {
     SimConfig c;c.tickRate=60;

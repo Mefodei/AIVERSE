@@ -1,0 +1,11 @@
+{
+  "sha": "b5a753872c6369ecf5cde9b0ad9385ac5bcd5fca",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport LINUX_WORK LINUX_SRC\n(\nset -euo pipefail\nCOPYFILE_DISABLE=1 tar -cf - -C \"$T\" fps_survival perk_arena road_race topdown_arena boss_arena | docker run --rm --pull=never --network=none --cpus=1 --read-only --tmpfs \"$LINUX_WORK:exec,size=512m\" --workdir \"$LINUX_WORK\" --mount \"type=bind,source=$PWD,target=$LINUX_SRC,readonly\" -e LINUX_SRC -i --entrypoint bash 4674059c7439 -ec 'set -euo pipefail\nexport HOME=\"$PWD/home\" TMPDIR=\"$PWD/work\" AIVERSE_PACKAGES_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1\nmkdir -p \"$HOME\" \"$TMPDIR\" templates\ntar xf - -C templates\nexport AIVERSE_TEMPLATES_DIR=\"$PWD/templates\"\ncmake -G Ninja -S \"$LINUX_SRC\" -B b -DAIVERSE_BUILD_TOOLS=ON -DAIVERSE_BUILD_TESTS=ON -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_CLIENT=OFF -DAIVERSE_BUILD_STUDIO_HTML5=OFF -DAIVERSE_FETCH_TEMPLATES=OFF -DAIVERSE_FETCH_ASSIMP=OFF -DAIVERSE_COMPILER_CACHE=OFF -DAIVERSE_PCH=OFF -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS_DEBUG=-g0 -DCMAKE_C_FLAGS_DEBUG=-g0\nninja -C b -j 1 aiversebuild aiverse_project_migrate_tests\nb/aiverse_project_migrate_tests\nb/aiversebuild --version --json\nfor n in fps_survival perk_arena road_race topdown_arena boss_arena;do\n python3 -B \"$LINUX_SRC/tests/project_migrate_template.py\" --build-tool \"$PWD/b/aiversebuild\" --template \"$AIVERSE_TEMPLATES_DIR/$n\"\ndone\ndu -sm b | awk '\\''{print \"Linux CLI scratch MiB\",$1}'\\'''\n) >\"$X/linux-cli-build.log\" 2>&1\ngrep -E '^(project migrate: 0 failures|\\{\"engine\": |PASS |Linux CLI scratch MiB)' \"$X/linux-cli-build.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-migration-linux-cli-1217.log.txt",
+  "sha256": "46694eb5a38149ffd6d973bb6509df592666832df663f82b161bb07442ece1b2"
+}

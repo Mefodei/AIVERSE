@@ -1,0 +1,11 @@
+{
+  "sha": "59baff53cde9cefa2f3d1a07df00dc5f6a6cd558",
+  "argv": [
+    "bash",
+    "-c",
+    "set -eo pipefail\nexport AIVERSE_NO_FOCUS=1\nn=\"$B/e44\"\n\"$n/native\"\n\"$n/bots\" \"$(cat \"$n/templates\")/skirmish\"\n\"$n/bw\" bwai_typed_seat_rewind\n\"$n/way\" examples/native/universal_ai\n\"$n/gather\" examples/native/universal_ai_gather\n\"$n/other\"\n\"$n/script\"\n\"$n/parity\" . --expect tests/lua_port/baseline.txt | tail -1\n\"$n/cross\"\npython3 tests/game/script_queries.py\npython3 tools/ecs/check_ecs.py\npython3 tools/genre/check_registry.py\npython3 tools/layers/check_layers.py\npython3 tools/skills/audit.py --strict\npython3.12 tools/site/build.py check\npython3 tools/agents/audit_compliance.py --base 2c49ffde6c --allow-partial"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-e44-e45-combined-mac.log.txt",
+  "sha256": "cb346a3c93cd54189d290d4650bbcb9b45ccf09a62a52fd4e10127b89d56332f"
+}

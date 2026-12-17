@@ -41,6 +41,7 @@
 #include "NereidRippleFeedback.h"
 #include "NereidWaterGovernor.h"
 #include "PrismaMotionTextureInput.h"
+#include "MotionFrame.h"
 #include "LumaWeaveAoMotionRaster.h"
 #include "HybridAoReceiverRegion.h"
 #include "StaticSurfaceHistory.h"
@@ -3224,7 +3225,7 @@ private:
     using AoMotionKey=std::tuple<uint64_t,int,uint32_t,uint32_t>;
     struct AoMotionView {
         uint64_t epoch{},revision{},sequence{};
-        std::map<AoMotionKey,AoMotionRigidPose> previous;
+        detail::MotionFrame<AoMotionKey,AoMotionRigidPose> previous;
     };
     std::map<std::pair<uint64_t,uint64_t>,AoMotionView> aoMotionViews_;
     std::vector<hybrid::HybridAoRigidMotionRow> aoMotionRows_;
@@ -3588,9 +3589,9 @@ private:
         int width = 0, height = 0;
         uint64_t epoch = 0; // last observed PostProcess camera-cut generation
         bool valid = false;
-        std::map<std::pair<uint64_t, int>, MotionRigidPose> previous;
+        detail::MotionFrame<std::pair<uint64_t, int>, MotionRigidPose> previous;
         // Same node can draw different primitives with distinct skin palettes.
-        std::map<std::tuple<uint64_t, int, size_t>, MotionDeformPose> previousDeformed;
+        detail::MotionFrame<std::tuple<uint64_t, int, size_t>, MotionDeformPose> previousDeformed;
     };
     void queueObjectMotionTexture(gfx::TextureHandle& texture,
                                   uint64_t lastSubmittedFence);

@@ -6,7 +6,7 @@
 #include "engine/buildings/BuildingDestructionAdapter.h"
 #include "engine/buildings/BuildingNavSource.h"
 #include "engine/buildings/BuildingGraphChanges.h"
-#include "engine/systems/BuildingFeatureGenerator.h"
+#include "engine/toolkit/BuildingFeatureGenerator.h"
 #include <functional>
 #include <limits>
 #include <utility>

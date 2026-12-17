@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "release-tools-test-home-temp",
+  "owner": "build",
+  "changed_paths": [
+    "tools/release/test_release.py",
+    "docs/agents/feature-policy.json",
+    "docs/evidence/release-home-temp-623-50.json",
+    "docs/evidence/release-home-temp-623-50.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "tools/release/test_release.py: the assert checks for the build path kind and no longer requires it to be the only one.",
+      "evidence": [
+        "docs/agent-handoffs/release-tools-test-home-temp-initial.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Test-only change.",
+      "evidence": [
+        "docs/agent-handoffs/release-tools-test-home-temp-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "not_applicable",
+      "note": "No API signature changes.",
+      "evidence": []
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new studio surface.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "No on-disk contract changes.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "A single Mac run of the test script took 0.554 s inside and 0.736 s outside the fixture home. Only the test assertion changes. No runtime, GPU or memory budget changes.",
+      "evidence": [
+        "docs/evidence/release-home-temp-623.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Mac Python with the temporary directory inside and outside the fixture home. The original handoff records Windows results for both placements.",
+      "evidence": [
+        "docs/evidence/release-home-temp-623.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency.",
+      "evidence": [
+        "docs/agent-handoffs/release-tools-test-home-temp-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "The correction runs outside the headless simulation runner.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "The release tools test passed under both fixture layouts. The probe verifies the resolved temporary directory against the fixture home before each run. At 9042890fa8 both temporary directory layouts passed again on Mac, inside and outside the fixture home.",
+      "evidence": [
+        "docs/evidence/release-home-temp-623.json",
+        "docs/evidence/release-home-temp-623-50.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source revision, changed paths and verification limits are recorded.",
+      "evidence": [
+        "docs/agent-handoffs/release-tools-test-home-temp-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The code comment at the change states the rule.",
+      "evidence": [
+        "docs/agent-handoffs/release-tools-test-home-temp-initial.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "The correction restores existing behavior without introducing a new publishing surface.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/release-home-temp-623-50.json"
+  ]
+}

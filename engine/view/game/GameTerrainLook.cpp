@@ -41,6 +41,7 @@ int terrainCellKind(uint8_t f,bool dug){
 void applyTerrainLook(TerrainLook& look,const Json& t) {
     if (!t.isObject()) return;
     look.render=t.getBool("render",look.render);
+    if (t.has("groundCover")) look.groundCover = t["groundCover"];
     if (t["pbr"].isObject()) {
         const Json& p=t["pbr"];
         look.pbr=p.getBool("enabled",look.pbr);

@@ -8,12 +8,12 @@ using namespace aiverse::terraweave::caverns;
 static void check(bool pass,const char* message) {
     if(!pass)throw std::runtime_error(message);
 }
-class FlatSource final:public nav::Source {
+class FlatSource final {
 public:
-    void spans(int32_t,int32_t,std::vector<nav::Span>& out)const override {
+    void spans(int32_t,int32_t,std::vector<nav::Span>& out)const {
         out.push_back({Real::fromInt(0),0});
     }
-    bool link(int32_t,int32_t,uint32_t,int32_t,int32_t,uint32_t)const override {
+    bool link(int32_t,int32_t,uint32_t,int32_t,int32_t,uint32_t)const {
         return true;
     }
 };

@@ -26,7 +26,7 @@ Read `engine/world/TerraWeaveCaverns.h`, `engine/world/TerraWeaveCavernsMesh.h` 
 
 ## Validation
 Standalone tests:
-`c++ -std=c++20 -O1 -I. tests/terraweave_caverns_mesh_test.cpp -o /tmp/cave_mesh_test && /tmp/cave_mesh_test`.
+`c++ -std=c++20 -O1 -I. tests/terraweave_caverns_mesh_test.cpp -o "$BUILD_ROOT/cave_mesh_test" && "$BUILD_ROOT/cave_mesh_test"`.
 Run in checked-out repository, plus engine CI and negative-key/neighbor seam tests before merge.
 
 ## Stage 3: surface entrances (2026-11-23)
@@ -871,6 +871,11 @@ Use `engine/view/game/caverns/TerraWeaveCavernsPlanetGiPublication.h` for real `
 
 Use `engine/view/game/caverns/TerraWeaveCavernsPlanetNativeHost.h`: `installPlanetCavesInNativeSimulation` registers existing map authority and canonical navigation in module setup; `CavePlanetCpuNativeHost` / `CavePlanetGpuNativeHost` bind existing Simulation, Box3D, SpatialWorld, GameView and real GI scene/bridge. Supply genuine host exclusion, coverage, baseline GI identity/material/projection and allocation proofs. Call beforeFrame at exclusive owner barrier, admitNativeTick for occupied/requested charts, beforeMotor after canonical capture, then the existing motor once. Restore notifications coalesce and invalidate derived native generation before frame publication; never write GPU state from simulation restore. bindIndirect refuses stale GI; shutdown explicitly, retain owner if it fails. Default GameClient and GameCore remain unmodified; their missing authoritative planetary physics and baseline GI owner must be supplied by a real host. Moving-body/rebase, swim/fly and transitions remain pending. No native tests run in this feature-first stage.
 
+Pass a final `positionAccess` to `installPlanetCavesInNativeSimulation` for each
+custom position reader. For example, use `SystemAccess{}.read<ActorPosition>()`
+for the chamber demo. Include `readResource<T>()` when the reader consults a
+World resource. Both repath and steering need the reads. A constant position
+captured by value requires no World access. Check discovery on a live route.
 
 ## Stage56c — coordinated GI coordinate transaction (source)
 

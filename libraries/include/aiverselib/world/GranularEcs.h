@@ -209,6 +209,9 @@ inline void registerPersistence(Simulation& sim){
 }
 inline void install(Simulation& sim,std::string name="granular.settle"){
     registerPersistence(sim);
-    sim.addSystem(std::move(name),[](Simulation& s){(void)advance(s.world(),s.tick());});
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<Source>()
+        .write<Field>().stage("granular"),
+        [](Simulation& s){(void)advance(s.world(),s.tick());});
 }
 } // namespace aiverse::granular

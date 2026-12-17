@@ -1,0 +1,10 @@
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK
+.github/workflows/ci.yml: 13 Windows steps parsed
+.github/workflows/studio-html5-web.yml: 8 Windows steps parsed
+PASS studio bundle tools: staged Plugin Manager Python imports and runs in isolation
+313 entries, 0 errors
+Feature gate: 1 manifest(s), 0 error(s)

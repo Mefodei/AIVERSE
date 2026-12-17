@@ -69,6 +69,7 @@ inline void advanceNatureContacts(World& world, std::uint32_t simulationTick) {
     for (std::size_t i = 0; i < contacts->size(); ++i) {
         const Entity entity = contacts->entityAt(i);
         if (!read.alive(entity)) continue;
+        world.notifyComponentChange<NatureContactComponent>(entity);
         auto& output = contacts->dataAt(i);
         output = NatureContactComponent{};
         output.sampledSimulationTick = simulationTick;

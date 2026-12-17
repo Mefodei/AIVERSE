@@ -9,7 +9,7 @@ mechanics and templates, including their existing scripting support.
 
 ```sh
 python3 tools/libraries/native_codegen.py \
-  --schema examples/libraries/toolkit/schema.json --output /absolute/game/native
+  --schema examples/libraries/toolkit/schema.json --output "$PROJECT/native"
 ```
 
 Output must not already exist. For updates generate beside the old module and review the diff;
@@ -18,7 +18,7 @@ never overwrite custom Module.cpp handlers. Output includes:
 - `CMakeLists.txt`: registered object module linked to `AIVERSE::gameplay_native`.
 - `State.h`: typed fields, checked load/store, initial values and transactional migrations.
 - `Commands.h`: typed action payloads, checked encode/decode and dispatch to the host handler.
-- `Module.cpp`: setup and factory; game-specific command behavior is deliberately supplied by the project.
+- `Module.cpp` registers the typed State resource through NativeSystem::encoded. The project supplies command behavior.
 - `Smoke.cpp`: executable test of initialization and default command codec round trips.
 - `schema.json` and `rules.fragment.json`: source definition and explicit nativeModules registration.
 
@@ -37,11 +37,10 @@ must still check valid players, ownership, cost, cooldowns and targets at execut
 ```cpp
 auto action = generated_demo::encode(player, generated_demo::build{typeIndex, false});
 if (action) sim.submit(*action);
-// In the native command callback, dispatch to typed overloads/lambdas, then:
-auto current = generated_demo::load(state);
-if (!current) return; // or report invalid save during loading
-// Apply validated game logic to *current.
-generated_demo::store(state, *current);
+// In command(Simulation&, State& state, const Command& cmd), validate the
+// player, costs and other preconditions, then commit a valid typed update.
+auto next = state;
+if (generated_demo::dispatch(cmd, handlerFor(next)) && next.valid()) state = next;
 ```
 
 `initialize` accepts empty state only. `load` validates every field and version; `store` validates
@@ -49,6 +48,18 @@ ranges and refuses mismatched existing versions. `migrate` copies the state, run
 increasing-version `rename`/`set`/`erase` steps, validates final data and installs only on success.
 Missing/ambiguous routes, rename conflicts, missing source fields and invalid results fail without
 modifying the original. Values outside generated fields are preserved unless explicitly erased.
+
+The runtime keeps one generated State in World. The v1 map codec is used at
+the persistence boundary. A restored projection must exactly match the
+generated keys and arrays. Extra fields are rejected on runtime restore even
+though the standalone migration helpers can preserve them for offline review.
+Declare commandAccess() beside command() and list every additional component
+and resource dependency. Static typed modules require a rebuild after code changes.
+
+For arbitrary LivePatch logic regions, reloadable configuration, Lua twins
+and WebAssembly side modules, use tools/agent_bridge/native_module.py.
+The adapter keeps NativeState as the sole runtime state for those modules.
+See [native module contracts](native-modules.md).
 
 ## Runtime policies
 

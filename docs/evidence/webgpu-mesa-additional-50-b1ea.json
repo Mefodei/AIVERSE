@@ -1,0 +1,11 @@
+{
+  "sha": "b1ea4dcc49e327c3f594f60a60f6468332ac5771",
+  "argv": [
+    "bash",
+    "-ec",
+    "docker exec -i -w /work \"$CHECK_NAME\" bash -s <<'CHECK'\nset -euo pipefail\nexport LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=1 MESA_SHADER_CACHE_DISABLE=true EGL_PLATFORM=surfaceless\nexport VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.aarch64.json\nexport XDG_RUNTIME_DIR=/work/runtime\necho 'Initial diagnostic from the SHATTER fixture'\ngrep '^load paths mismatch' gles.err\necho 'Software-only Linux ARM64 followups on the same binaries'\nsha256sum gles vulkan\nstatus=0\nfor test in vulkan-liqua gles-liqua no-opt-vulkan softpipe-gles;do\n api=vulkan\n args=()\n case \"$test\" in\n vulkan-liqua) args=(--liqua-5);;\n gles-liqua) api=gles;args=(--liqua-5);;\n no-opt-vulkan) export AIVERSE_VK_SPV_OPT=0;;\n softpipe-gles) api=gles;export GALLIUM_DRIVER=softpipe;;\n esac\n echo \"Beginning $test\"\n rc=0\n timeout 210 stdbuf -oL \"./$api\" \"${args[@]}\" >\"$test.out\" 2>\"$test.err\" || rc=$?\n echo \"$test exit code $rc\"\n grep -Ei 'skip|fail|COMPUTE GPU .*PASS|flood (fixed|float)|D3Q19|LIQUA mesh|FLIP |APIC |audio note render: worst|gi GPU twin:|SHATTER GPU' \"$test.out\"|cut -c1-195 || true\n grep '^load paths mismatch' \"$test.err\" || true\n test \"$rc\" = 0 || status=1\ndone\nexit \"$status\"\nCHECK"
+  ],
+  "exit_code": 1,
+  "log": "docs/evidence/webgpu-mesa-additional-50-b1ea.log.txt",
+  "sha256": "1b8f046170e959575eebba2c1b17f388b2e13eb2d61addb429e4ac4ef1823020"
+}

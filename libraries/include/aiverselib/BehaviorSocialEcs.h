@@ -50,8 +50,12 @@ inline void registerAiSocialComponents(Simulation& sim) {
 // -> optional<vector<AiSocialOption>>. Install AFTER the existing society
 // knowledge stage; never install/advance society a second time here.
 template<class Provider>
-void addAiSocialSystem(Simulation& sim,std::string name,Provider provider) {
-    sim.addSystem(std::move(name),[provider=std::move(provider)](Simulation& current) {
+void addAiSocialSystem(Simulation& sim,SystemAccess providerAccess,Provider provider) {
+    sim.addSystem(SystemAccess::named(providerAccess.name)
+        .read<AiSocialQueryComponent, society::Person, AiBudgetParticipant>()
+        .write<AiSocialIntentComponent>()
+        .writeResource<AiSharedBudget>()
+        .include(providerAccess).stage("ai.decision"), [provider=std::move(provider)](Simulation& current) {
         auto& world=current.world();
         auto* outputs=world.prepareExistingWrite<AiSocialIntentComponent>();
         if (!outputs) return;
@@ -81,8 +85,12 @@ void addAiSocialSystem(Simulation& sim,std::string name,Provider provider) {
 // candidate offers and checks participant authorization before ranking. This
 // is an advisory result, not a treaty, transfer or multi-party transaction.
 template<class Provider>
-void addAiNegotiationSystem(Simulation& sim,std::string name,Provider provider) {
-    sim.addSystem(std::move(name),[provider=std::move(provider)](Simulation& current) {
+void addAiNegotiationSystem(Simulation& sim,SystemAccess providerAccess,Provider provider) {
+    sim.addSystem(SystemAccess::named(providerAccess.name)
+        .read<AiNegotiationQueryComponent, AiBudgetParticipant>()
+        .write<AiNegotiationIntentComponent>()
+        .writeResource<AiSharedBudget>()
+        .include(providerAccess).stage("ai.decision"), [provider=std::move(provider)](Simulation& current) {
         auto& world=current.world();
         auto* outputs=world.prepareExistingWrite<AiNegotiationIntentComponent>();
         if (!outputs) return;

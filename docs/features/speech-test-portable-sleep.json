@@ -70,9 +70,11 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Linux CI: MinGW (cross, Wine) builds the test, gcc builds it and ctest speech_neural passes; Windows MSVC, macOS, iOS, Android and web not run; Mac quick gate not run.",
-      "evidence": []
+      "status": "pass",
+      "note": "Windows MSVC and Linux x64 GCC at cce5bab9e3. Only the listed targets are claimed. Four other Windows tests failed. The original handoff covers the MinGW compile.",
+      "evidence": [
+        "docs/evidence/host-builds-619.json"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -92,10 +94,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "The test is the build: aiverse_speech_neural_tests failed to compile on MinGW ('nanosleep' was not declared in this scope). With the fix MinGW builds it and Linux gcc passes ctest speech_neural; the changed loop runs only with a real voice model, which CI does not have.",
+      "status": "pass",
+      "note": "The speech_neural executable built and passed CTest on both hosts. The independent speech_mcp test failed on Windows.",
       "evidence": [
-        "docs/agent-handoffs/speech-test-portable-sleep-initial.md"
+        "docs/agent-handoffs/speech-test-portable-sleep-initial.md",
+        "docs/evidence/host-builds-619.json"
       ]
     },
     "handoff": {
@@ -124,5 +127,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/host-builds-619.json"
+  ]
 }

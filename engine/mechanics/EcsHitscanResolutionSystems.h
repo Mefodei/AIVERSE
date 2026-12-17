@@ -74,8 +74,10 @@ template<class Candidates,class Eligible,class Bounds,
          class TargetEntity,class HitSink>
 void addHitscanResolutionSystem(Simulation& sim,std::string name,
         Candidates candidates,Eligible eligible,Bounds bounds,
-        TargetEntity entityOf,HitSink onHit) {
-    sim.addSystem(std::move(name),
+        TargetEntity entityOf,HitSink onHit, SystemAccess callbackAccess = {}) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .write<HitscanIntentComponent>().hasOrderedEffects()
+        .include(callbackAccess),
         [candidates=std::move(candidates),eligible=std::move(eligible),
          bounds=std::move(bounds),entityOf=std::move(entityOf),
          onHit=std::move(onHit)](Simulation& current) mutable {

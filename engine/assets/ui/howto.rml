@@ -7,7 +7,8 @@
 <!-- "How to play": shown over the main menu and the pause modal. Texts are the game's language keys
      howto.like, howto.goal, howto.step1.., howto.tip (templates/<id>/lang/<language>.json).
      Model "game": hasHowto, howtoOpen, howtoLike, howtoGoal, howtoSteps[], howtoTip, gameName; event howto() toggles. -->
-<body>
+<!-- z-index: RmlUi pulls a focused document (menu, pause modal) to the front unless the other one has its own level. -->
+<body style="z-index: 1;">
 <div class="root" data-model="game" data-class-touch="touch">
     <div id="howto-bg" data-if="howtoOpen">
         <div id="howto" class="panel">

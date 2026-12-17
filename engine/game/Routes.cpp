@@ -134,14 +134,15 @@ void GameCore::rebuildRoutes(Simulation& sim) {
 }
 
 // sysLanes for maps with routes: ends / blockers every 20 ticks; finished walkers dropped every tick
-void GameCore::sysRoutes(Simulation& sim) {
+void sysRoutes(Simulation& sim) {
+    GameCore& core = hostOf(sim);
     World& w = sim.world();
-    RouteState& rs = state(sim).routes;
+    RouteState& rs = w.resource<GameState>()->routes;
     for (auto it = rs.walks.begin(); it != rs.walks.end();) {
         Entity e; e.index = uint32_t(it->first & 0xFFFFFFFFu); e.gen = uint32_t(it->first >> 32);
         if (!w.alive(e) || !w.has<LaneWalker>(e)) it = rs.walks.erase(it); else ++it;
     }
-    if (sim.tick() % 20 == 0) rebuildRoutes(sim);
+    if (sim.tick() % 20 == 0) core.rebuildRoutes(sim);
 }
 
 static int routeBetween(const World& w, Entity a, Entity b) {
@@ -232,7 +233,7 @@ Real laneLength(const World& w, Entity from, Entity to) {
     auto lanes = matchingLanes(w, from, to, false);
     if (lanes.empty()) return Real::fromInt(-1);
     // SIMD: exempt — preserve the exact ordered Real sum over one selected polyline.
-    // No GPU twin (control code, out of the twin rule): synchronous single-route lookup for an individual command or callback.
+    // GPU-TWIN: exempt — synchronous single-route lookup for an individual command or callback.
     Real l{};
     const auto& pts = gs.lanes[size_t(lanes[0])].points;
     for (size_t i = 1; i < pts.size(); ++i) l += dist2D(pts[i], pts[i - 1]);
@@ -325,28 +326,30 @@ bool GameCore::sendAlongRoute(Simulation& sim, Entity from, Entity to, uint8_t p
 }
 
 // Groups: spawn rows, pay per row, close on owner change / shortage / done
-void GameCore::sysSendGroups(Simulation& sim) {
+void sysSendGroups(Simulation& sim) {
+    GameCore& core = hostOf(sim);
     World& w = sim.world();
-    GameState& gs = state(sim);
+    const Rules& rules = *gameRules(w);
+    GameState& gs = *w.resource<GameState>();
     auto& groups = gs.routes.groups;
     const Real dt = sim.dt();
     std::vector<SendGroup> keep;
     for (size_t gi = 0; gi < groups.size(); ++gi) {
         SendGroup sg = groups[gi];
         if (!w.alive(sg.from) || !w.alive(sg.to) || !w.has<Garrison>(sg.from) || w.get<Owner>(sg.from).player != (sg.payer ? sg.payer : sg.owner)) continue;
-        const UnitType& ft = rules_->types[w.get<Unit>(sg.from).type];
+        const UnitType& ft = rules.types[w.get<Unit>(sg.from).type];
         if (ft.spawnUnit == kNoType) continue;
         // a group keeps its route once sent (a closed route only refuses new sends)
         std::vector<int> lanes;
-        if (sg.flying) lanes = flyingLanes(sim, sg.from, sg.to);
-        else for (int l : lanesBetween(sim, sg.from, sg.to)) if (size_t(l) >= gs.routes.laneFlying.size() || !gs.routes.laneFlying[size_t(l)]) lanes.push_back(l);
+        if (sg.flying) lanes = core.flyingLanes(sim, sg.from, sg.to);
+        else for (int l : core.lanesBetween(sim, sg.from, sg.to)) if (size_t(l) >= gs.routes.laneFlying.size() || !gs.routes.laneFlying[size_t(l)]) lanes.push_back(l);
         if (lanes.empty()) continue;
         Garrison& g = w.get<Garrison>(sg.from);
         bool closed = false;
-        const Real spacing = sg.flying ? rules_->routes.flyRowSpacing : rules_->routes.rowSpacing;
+        const Real spacing = sg.flying ? rules.routes.flyRowSpacing : rules.routes.rowSpacing;
         if (sg.spawned < sg.need) {
             if (sg.rowDist >= spacing) {
-                const int perRow = std::min<int>(rules_->routes.lines, int(lanes.size()));
+                const int perRow = std::min<int>(rules.routes.lines, int(lanes.size()));
                 const int toAlloc = std::min(perRow, sg.need - sg.spawned);
                 const int alloc = std::clamp(std::min(toAlloc, g.count), 0, toAlloc);
                 g.count -= alloc;
@@ -356,14 +359,14 @@ void GameCore::sysSendGroups(Simulation& sim) {
                     const Lane& L = gs.lanes[size_t(lane)];
                     const bool reverse = L.a != sg.from;
                     const Vec3 start = L.points[reverse ? L.points.size() - 1 : 0];
-                    Entity n = spawn(sim, ft.spawnUnit, sg.owner, start);
+                    Entity n = core.spawn(sim, ft.spawnUnit, sg.owner, start);
                     if (!w.has<Orders>(n)) continue;
                     w.add<LaneWalker>(n, LaneWalker{lane, 0, reverse});
-                    startRouteWalk(sim, n, lane);
-                    tagReleased(sim, n, sg.id, sg.from, sg.to);
+                    core.startRouteWalk(sim, n, lane);
+                    core.tagReleased(sim, n, sg.id, sg.from, sg.to);
                     Order ord;
                     ord.type = OrderType::Enter; ord.target = sg.to; ord.point = flat(to); ord.state = 3;   // 3 = lane walk
-                    issue(sim, n, ord, false);
+                    core.issue(sim, n, ord, false);
                 }
                 sg.spawned += alloc;
                 if (alloc < toAlloc || alloc < perRow || sg.spawned >= sg.need) closed = true;
@@ -372,7 +375,7 @@ void GameCore::sysSendGroups(Simulation& sim) {
         } else closed = true;
         if (closed) continue;
         const uint16_t ut = ft.spawnUnit;
-        sg.rowDist += typeStat(sim, sg.owner, ut, Stat::Speed, rules_->types[ut].speed) * dt;
+        sg.rowDist += core.typeStat(sim, sg.owner, ut, Stat::Speed, rules.types[ut].speed) * dt;
         keep.push_back(sg);
     }
     groups = std::move(keep);

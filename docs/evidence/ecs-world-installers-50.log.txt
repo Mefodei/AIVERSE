@@ -1,0 +1,5 @@
+compile PASS
+link PASS
+test PASS
+physics PASS
+PASS native GameCore map World Processes hydration, opt-in, persistence, replay and rollback

@@ -19,7 +19,7 @@ struct HostState {
     bool active = false, inFrame = false;
     aiverse::platform::webxr::Mode mode = aiverse::platform::webxr::Mode::Vr;
     aiverse::lib::gameplay::enhanced::XrInput* input = nullptr;
-    aiverse::xr::WebXrArBackend* ar = nullptr;
+    aiverse::xr::ArBackend* ar = nullptr;
     std::vector<aiverse::xr::WebXrView> views;
     aiverse::xr::WebXrDecoded decoded;
     unsigned framebuffer = 0;
@@ -86,7 +86,7 @@ void end() { if (host().active) aiverse_webxr_stop(); }
 bool active() { return host().active; }
 Mode mode() { return host().mode; }
 void attachInput(lib::gameplay::enhanced::XrInput* input) { host().input = input; }
-void attachAr(xr::WebXrArBackend* backend) { host().ar = backend; }
+void attachAr(xr::ArBackend* backend) { host().ar = backend; }
 bool inXrFrame() { return host().inFrame; }
 const std::vector<xr::WebXrView>& views() { return host().views; }
 const xr::WebXrDecoded& decoded() { return host().decoded; }
@@ -129,7 +129,7 @@ EMSCRIPTEN_KEEPALIVE void aiverse_webxr_frame(const float* frame, int frameLengt
     aiverse::xr::WebXrDecoded decoded;
     if (!aiverse::xr::decodeWebXrFrame(std::span<const float>(frame, std::size_t(frameLength)), xrFrame, &arFrame, &decoded)) return;
     if (h.input) h.input->submit(xrFrame);
-    if (h.ar && decoded.hasAr) h.ar->push(std::move(arFrame));
+    if (h.ar && decoded.hasAr) h.ar->pending = std::move(arFrame);
     h.views = aiverse::xr::decodeWebXrViews(std::span<const float>(views, std::size_t(viewLength > 0 ? viewLength : 0)));
     h.decoded = std::move(decoded);
     h.framebuffer = framebuffer;

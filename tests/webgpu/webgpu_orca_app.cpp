@@ -53,7 +53,7 @@ struct App {
     uint64_t frames = 0;
 } g;
 
-game::GameCore& core() { return static_cast<game::GameCore&>(g.sim->module()); }
+game::GameCore& core() { return g.sim->module().as<game::GameCore>(); }
 
 std::unique_ptr<Simulation> makeCrowd(compute::ComputeProfiler* profiler, compute::ComputePolicy* policy) {
     SimConfig cfg;
@@ -61,7 +61,7 @@ std::unique_ptr<Simulation> makeCrowd(compute::ComputeProfiler* profiler, comput
     const std::string rules = std::string("{\"movement\": {\"avoidanceTiming\": \"pipelined\"},") + (compute_check::kCrowdRules + 1);
     auto sim = std::make_unique<Simulation>(cfg, std::make_unique<game::GameCore>());
     sim->setup(Json::parse(rules), Json::parse(compute_check::crowdMap(kPerSide)));
-    static_cast<game::GameCore&>(sim->module()).setCompute({profiler, policy}, nullptr);
+    sim->module().as<game::GameCore>().setCompute({profiler, policy}, nullptr);
     for (uint8_t p = 1; p <= 2; ++p) {
         Command c;
         c.player = p;

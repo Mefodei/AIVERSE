@@ -99,7 +99,7 @@ void rejectionContracts(const SimConfig& cfg,const Json& rules,const Json& map){
     scriptRules.set("$scriptSources",Json::parse(R"({"scripts/module-parity.lua":"function on_tick(tick) end"})"));
     expectModuleError("user-scripts",[&]{setup(scriptRules,map);});
     auto sim=make(cfg,rules,map);
-    auto& core=static_cast<game::GameCore&>(sim->module());
+    auto& core=sim->module().as<game::GameCore>();
     require(!core.systems()&&!core.rules().scriptedAI&&!core.aiKind(),"fixture must use the built-in policy");
     game::ComputerPlayer bot(1,cfg.seed);
     expectModuleError("computer-player",[&]{bot.update(*sim);});

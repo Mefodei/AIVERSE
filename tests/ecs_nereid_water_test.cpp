@@ -10,10 +10,10 @@ static void require(bool yes,const char* msg){if(!yes)throw std::runtime_error(m
 struct ShooterTag {};
 struct StrategyTag {};
 
-template<class Tag> struct Host final:GameModule {
+template<class Tag> struct Host final {
     Entity lake=kNullEntity,probe=kNullEntity,other=kNullEntity;
-    std::string name()const override{return "nereid-water-host";}
-    void setup(Simulation& s,const Json&,const Json&)override{
+    std::string name()const{return "nereid-water-host";}
+    void setup(Simulation& s,const Json&,const Json&){
         nw::registerNereidWaterPersistence(s);
         World& w=s.world();
         const Entity ocean=w.create();
@@ -46,10 +46,10 @@ template<class Tag> struct Host final:GameModule {
         nw::addWaterProbeFromTransformSystem(s,"nereid-probe-transforms");
         nw::addWaterSamplingSystem(s,"nereid-sample");
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation&,Hasher&){}
+    int result(Simulation&){return 0;}
+    bool serializeState(Simulation&,Archive& a){return a.ok();}
 };
 template<class Tag>
 uint64_t exercise(bool cow){

@@ -3,6 +3,7 @@
 // lifecycle and restore them before an observer arrives. The gameplay
 // projection (characters, every loot item and vehicle, resident or parked)
 // must match an all-resident reference run tick by tick.
+#include "tests/RuntimeAccess.h"
 #include "engine/actor/ActorModule.h"
 #include "engine/game/GameCore.h"
 #include "engine/pack/Sha256.h"
@@ -73,6 +74,7 @@ std::unique_ptr<Simulation> make(bool residency,bool streamed=false) {
     auto map=baseMap();
     if(streamed)map.set("world",streamManifest());
     sim->setup(rulesFor(residency),map);
+    aiverse::runtime_test::traceAccess(*sim);
     if(streamed)actor::host(*sim).setContentReader(flatReader());
     return sim;
 }
@@ -126,6 +128,10 @@ void send(Simulation& sim,uint32_t seq,int32_t forward,actor::Action action=acto
 void stepChecked(Simulation& sim) {
     const auto before=sim.tick();
     sim.step();
+    aiverse::runtime_test::checkAccess(sim, {"actor", "actor.projectilePrograms", "actor.ordinaryProjectiles",
+                                             "actor.regionMoves", "actor.regionOwnership"});
+    if (sim.world().resourceConst<wd::RegionColdStore>())
+        aiverse::runtime_test::checkAccess(sim, {"actor.regionResidency", "world.regionLifecycle"});
     AIVERSE_TEST_CHECK(sim.tick()==before+1);   // no refused (paused) tick
 }
 // Streamed worlds: retry a refused tick (waiting for collision I/O) and

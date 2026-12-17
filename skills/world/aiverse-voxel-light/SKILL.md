@@ -5,7 +5,7 @@ description: Compute Minecraft-style sky and block light (0..15) in an AIVERSE v
 
 # voxel-light
 
-Use with `skills/world/aiverse-voxel-world`. API: `engine/systems/voxellight/VoxelLight.h`;
+Use with `skills/world/aiverse-voxel-world`. API: `engine/toolkit/voxellight/VoxelLight.h`;
 behaviour and numbers: `docs/voxel.md`.
 
 1. After inserting chunks call `lightPending(world, registry, maxChunks)` (drains `VoxelWorld::lightDirty`);

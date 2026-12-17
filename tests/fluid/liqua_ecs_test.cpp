@@ -11,10 +11,10 @@ using namespace aiverse::fluid;
 
 static void check(bool ok, const std::string& why) { if (!ok) throw std::runtime_error(why); }
 
-struct Host final : GameModule {
+struct Host final {
     Entity volume, emitter, drain, body;
-    std::string name() const override { return "liqua-ecs-test"; }
-    void setup(Simulation& s, const Json&, const Json&) override {
+    std::string name() const { return "liqua-ecs-test"; }
+    void setup(Simulation& s, const Json&, const Json&) {
         install(s);
         World& w = s.world();
         volume = w.create();
@@ -47,10 +47,10 @@ struct Host final : GameModule {
         t.position = {Real::fromRatio(30, 100), Real::fromRatio(20, 100), Real::fromRatio(20, 100)};
         w.add<WorldTransform>(body, t);
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& a) override { return a.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& a) { return a.ok(); }
 };
 
 static std::unique_ptr<Simulation> make() {
@@ -63,7 +63,7 @@ int main() {
     try {
         auto a = make();
         for (int k = 0; k < 40; ++k) a->step();
-        Host& ha = static_cast<Host&>(a->module());
+        Host& ha = a->module().as<Host>();
         const auto& vol = a->world().get<LiquaVolume>(ha.volume);
         check(vol.steps == 80, "two substeps per tick");
         const auto& em = a->world().get<LiquaEmitterLink>(ha.emitter);
@@ -85,7 +85,7 @@ int main() {
             check(a->checksum() == b->checksum(), "checksum diverged at tick " + std::to_string(k));
         }
         const auto& va = a->world().get<LiquaVolume>(ha.volume);
-        const auto& vb = b->world().get<LiquaVolume>(static_cast<Host&>(b->module()).volume);
+        const auto& vb = b->world().get<LiquaVolume>(b->module().as<Host>().volume);
         check(va.solver.hash() == vb.solver.hash(), "solver state after load");
         const auto& dr = a->world().get<LiquaDrainLink>(ha.drain);
         std::printf("liqua ecs: save/load %zu bytes, 20 more ticks identical, drained %llu\n", save.size(),

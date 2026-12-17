@@ -1,0 +1,8 @@
+PASS ecs_only_engine: 309 known debt hit(s) in 141 files, none new
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+PASS appearance history, generation, variants, placement, rollback, lifetime and capacity
+PASS E7.1 combined view history
+PASS 20000 mixed history operations against 3 independent control maps, 320 full source identities

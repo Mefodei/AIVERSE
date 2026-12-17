@@ -213,7 +213,9 @@ inline void registerPersistence(Simulation& sim){
 }
 inline void install(Simulation& sim,std::string name="fracture.support"){
     registerPersistence(sim);
-    sim.addSystem(std::move(name),[cache=SupportCache{}](Simulation& s) mutable {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<Bond>()
+        .write<Member, Collapse>().stage("fracture"),[cache=SupportCache{}](Simulation& s) mutable {
         (void)advance(s.world(),s.tick(),cache);
     });
 }

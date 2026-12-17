@@ -7,8 +7,8 @@
 
 <p align="center">
   <img alt="Release 4.2.0" src="https://img.shields.io/badge/release-4.2.0-2ea44f">
-  <img alt="339 agent skills" src="https://img.shields.io/badge/agent%20skills-339-d97757">
-  <img alt="161 libraries" src="https://img.shields.io/badge/libraries-161-6a3de8">
+  <img alt="341 agent skills" src="https://img.shields.io/badge/agent%20skills-341-d97757">
+  <img alt="166 libraries" src="https://img.shields.io/badge/libraries-166-6a3de8">
   <img alt="Deterministic" src="https://img.shields.io/badge/simulation-deterministic-111">
 </p>
 
@@ -19,7 +19,7 @@
 <h3 align="center">A game engine for any genre, where an AI agent builds the game from data, not code</h3>
 
 <p align="center">
-  any genre · full RTS and FPS modules · 161 mechanics libraries · deterministic simulation · ~190 MCP tools · 6 platforms
+  any genre · full RTS and FPS modules · 166 mechanics libraries · deterministic simulation · ~190 MCP tools · 6 platforms
 </p>
 
 <p align="center">
@@ -96,12 +96,12 @@ you. AIVERSE ships the mechanics themselves — and makes the game something an 
 
 | Problem | How AIVERSE solves it |
 |---|---|
-| **General-purpose engines don't ship gameplay.** Unity, Unreal and Godot give you a renderer and physics; pathfinding for crowds, combat with combos and parries, enemy AI, turn order, card rules, economy — every studio spends months writing them. | Mechanics are the engine's building blocks: full RTS and FPS modules plus 161 deterministic libraries for other genres. They are configured with data, and when that's not enough, extended with the project's own C++ modules; Lua is for UI logic. |
+| **General-purpose engines don't ship gameplay.** Unity, Unreal and Godot give you a renderer and physics; pathfinding for crowds, combat with combos and parries, enemy AI, turn order, card rules, economy — every studio spends months writing them. | Mechanics are the engine's building blocks: full RTS and FPS modules plus 166 deterministic libraries for other genres. They are configured with data, and when that's not enough, extended with the project's own C++ modules; Lua is for UI logic. |
 | **Classic engines are awkward for AI agents.** Binary scenes, everything through a GUI, no fast feedback — the agent works blind. | A project is readable text files. ~190 MCP tools cover maps, rules, terrain, UI, effects, lighting and builds. The agent checks its own work: bot matches, scenarios with pass/fail checks, balance matrices, a rules linter with "did you mean…" hints, screenshots. |
 | **Multiplayer means endless desyncs.** One `float` is enough for a match on an iPhone and an Android phone to drift apart. | The simulation is bit-identical everywhere: fixed-point instead of floats, its own RNG, checksums. CI compares matches across Linux x64/ARM64, Windows and macOS on every push. Only commands go over the network; there is rollback lockstep and a server with matchmaking and replay-based verdicts. |
 | **Mobile GPUs are weak, yet the game must look good.** | Every expensive feature — shadows, particles, terrain, post-effects — has quality tiers and adapts to the GPU, from old Mali and Adreno to Apple Silicon. |
 | **Shipping on every platform is a project of its own.** Signing, icons, store and ads SDKs. | `aiversebuild` makes an .app, an Xcode project, Gradle/APK, web and .exe in one command. Icons and splash screens are generated. Plugins for the App Store, Google Play, RuStore, Yandex Games, Steam, AdMob, AppLovin and more — a build carries only the ones the game selects. |
-| **Every new game starts from zero.** | 30+ playable templates, genre kits with acceptance checklists, 339 skills for agents. A new game starts from a working one. |
+| **Every new game starts from zero.** | 30+ playable templates, genre kits with acceptance checklists, 341 skills for agents. A new game starts from a working one. |
 | **Meta and LiveOps get rewritten in every project.** | `aiverse::meta`: shop, currencies, quests, passes, daily rewards, energy, clans, tournaments, chests with pity — configured in JSON. |
 
 ---
@@ -115,7 +115,7 @@ from the mechanics libraries — each one deterministic, tested, with save/resto
 |---|---|
 | **RTS, tower defense, capture games** | Full `rts` module: units and buildings from data, A\* / HPA\* / flow fields for armies of thousands of units on maps up to 2048², economy, construction, fog of war, AI, terrain and planets, 26 templates |
 | **FPS and TPS** | Full `fps` module: client and authoritative server, large streamed worlds up to 100 players, bots, 4 templates; `weapon-policies` (recoil, ballistics, penetration), `match-rules` (rounds, payload, bomb/defuse, extraction) |
-| **Action, fighting, soulslike** | `combat-actions`, `melee-combat`: hitboxes and hurtboxes, combos and cancel windows, dodge i-frames, parry, poise, lock-on; `action-bots` for opponents |
+| **Action, fighting, soulslike** | `combat-actions`, `melee-combat`, `anatomy-damage`: hitboxes and hurtboxes, combos and cancel windows, dodge i-frames, parry, poise, lock-on; `action-bots` for opponents |
 | **Platformer, metroidvania** | `character-locomotion`: coyote time, jump buffer, ledges, ladders, swimming, climbing, mantling; `zone-graph`: ability gates, checkpoints and softlock proofs |
 | **Stealth, immersive sim** | `stealth-senses`: sight cones, hearing, suspicion and alerts, searches, disguises; `physical-interactions`: carrying, throwing, ropes, doors, platforms, breakables |
 | **Story games, visual novels** | `narrative-graphs`: dialogue with conditions, relationships, consequences, VN backlog and auto-advance; `cinematic-gameplay`: timelines, QTE, slow motion |
@@ -219,7 +219,7 @@ Templates are packages of the [catalog](https://chromealex.github.io/AIVERSE/cat
 **Gameplay**
 - Fixed-point ECS simulation, replays, snapshots for rollback
 - Genre modules: RTS (economy, construction, armies, AI) and FPS (authoritative server, large worlds)
-- 161 libraries: movement, combat, weapons, senses, dialogue, turns, cards, puzzles, runs, rhythm, production
+- 166 libraries: movement, combat, weapons, senses, dialogue, turns, cards, puzzles, runs, rhythm, production
 - Pathfinding: A\*, HPA\*, flow fields, navmesh, ORCA/RVO2
 - Terrain with slopes and line of sight, maps up to 2048², spherical planets
 - Triggers, Lua 5.4, native C++ modules
@@ -245,7 +245,7 @@ Templates are packages of the [catalog](https://chromealex.github.io/AIVERSE/cat
 - `aiversemcp` — MCP server for agents — PHYSIS map configuration, validation and Undo/Redo
 - [PULSE](docs/pulse.md) — Find slow frames by location, camera direction and events
 - **Make a game** wizard
-- 339 skills for agents and genre kits with acceptance checklists
+- 341 skills for agents and genre kits with acceptance checklists
 - Importers for assets of classic games from your own copy
 
 </td>
@@ -267,20 +267,20 @@ Templates are packages of the [catalog](https://chromealex.github.io/AIVERSE/cat
 
 ## 🚀 Quick start
 
-**1. Build the engine** (macOS; requires Xcode and CMake):
+**1. Build the engine** (macOS; requires Xcode, Python 3 and CMake):
 
 ```bash
-./studio_mac.command                    # AIVERSE Studio, the editor (needs Xcode, CMake, Node.js)
+./studio_mac.command                    # AIVERSE Studio, the editor (needs Xcode, CMake, Python 3, Node.js)
 ./studio_mac.command ~/.aiverse/packages/templates/mushrooms   # ...on another project
 ```
 
 Windows: `studio_windows.cmd [project]` builds and opens `AiverseStudio.exe` (needs Visual Studio 2022,
-CMake, Node.js; runs on the WebView2 Runtime and Vulkan).
+CMake, Python 3, Node.js; runs on the WebView2 Runtime and Vulkan).
 
 `studio_mac.command` builds the web UI and the native Studio and opens it. The engine alone:
 `cmake -S . -B build/mac -DCMAKE_BUILD_TYPE=Release && cmake --build build/mac -j 8`.
 
-On Linux, HTML5 Studio uses WebKitGTK 4.1 (2.40 or newer), SQLite, X11 and Vulkan. With their development packages, Node.js, CMake and Ninja installed, build the web UI before configuring Studio.
+On Linux, HTML5 Studio uses WebKitGTK 4.1 (2.40 or newer), SQLite, X11 and Vulkan. With their development packages, Node.js, Python 3, CMake and Ninja installed, build the web UI before configuring Studio.
 
 ```bash
 (cd apps/studio-web && npm install && npm run build)

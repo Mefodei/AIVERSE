@@ -111,7 +111,7 @@ static void adapter(const Rig& rig) {
         return true;
     };
     MotionProviderRegistry registry;
-    registry.add(std::make_shared<ExternalMotionProvider>(manifest, good));
+    registerExternalMotionProvider(registry, manifest, good);
     auto req = request(rig, s);
     MotionResult r = generateMotion(req, nullptr, registry);
     check(r.ok, r.error.c_str());
@@ -130,7 +130,7 @@ static void adapter(const Rig& rig) {
         reply = R"({"ok":true,"clip":{"id":"x","channels":[]}})"; return true;
     };
     MotionProviderRegistry lazyRegistry;
-    lazyRegistry.add(std::make_shared<ExternalMotionProvider>(manifest, lazy));
+    registerExternalMotionProvider(lazyRegistry, manifest, lazy);
     MotionResult l = generateMotion(req, nullptr, lazyRegistry);
     check(l.ok && StubMotionProvider{}.audit(req, l), "lazy provider audited");
     bool missed = false;
@@ -146,11 +146,11 @@ static void adapter(const Rig& rig) {
     auto dies = [](const ExternalProviderManifest&, const std::string&, std::string&, std::string& error, MotionProgress*) {
         error = "command exited with status 1"; return false;
     };
-    for (auto [runner, what, needle] : {std::tuple{ExternalMotionProvider::Runner(fails), "provider error passed through", "model not loaded"},
-                                        std::tuple{ExternalMotionProvider::Runner(garbage), "invalid JSON reported", "invalid JSON"},
-                                        std::tuple{ExternalMotionProvider::Runner(dies), "process failure reported", "status 1"}}) {
+    for (auto [runner, what, needle] : {std::tuple{external_motion::Runner(fails), "provider error passed through", "model not loaded"},
+                                        std::tuple{external_motion::Runner(garbage), "invalid JSON reported", "invalid JSON"},
+                                        std::tuple{external_motion::Runner(dies), "process failure reported", "status 1"}}) {
         MotionProviderRegistry reg;
-        reg.add(std::make_shared<ExternalMotionProvider>(manifest, runner));
+        registerExternalMotionProvider(reg, manifest, runner);
         MotionResult e = generateMotion(req, nullptr, reg);
         check(!e.ok && e.error.find(needle) != std::string::npos, what);
     }

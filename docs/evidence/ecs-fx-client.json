@@ -1,0 +1,11 @@
+{
+  "sha": "c70a40bd1d05d94d51bdc5e25375ea3fed2a3a3c",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nF=\"$OUT/fx-client\"\nfor test in contract entities scheduler spectrafx_retirement_test vfx_ecs_presentation_test vfx_gpu_backend_test livepatch sparse mixed deferred; do\n  echo \"Run $test\"\n  \"$F/$test\"\ndone\npython3 -B - <<'PY'\nimport json,subprocess\npath='tools/ecs/ecs_debt.json'\nold=json.loads(subprocess.check_output(['git','show','cbae2f8399:'+path]))\nnow=json.load(open(path))\ntarget=lambda k:k.startswith(('engine/fx/','apps/client/'))\nassert now=={k:v for k,v in old.items() if not target(k)}\nprint('Only FX and client limits removed:',{t:sum(v.get(t,0) for k,v in old.items() if target(k)) for t in ('entity_map','undeclared_system')})\nPY\npython3 -B tools/ecs/check_ecs.py\npython3 -B tools/layers/check_layers.py\npython3 -B tools/compute/check_twin_catalog.py\npython3 -B tools/genre/check_registry.py\ndu -sk \"$F\" | awk '{print $1 \" KiB\"; if($1>=78000)exit 1}'"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-fx-client.log.txt",
+  "sha256": "e1e0853e545b88157a26707402eca9746f11eb5efac6f508452c3eda7e481b02"
+}

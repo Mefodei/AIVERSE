@@ -1,4 +1,5 @@
 // Transactional cross-genre inventory in ECS (RTS store + FPS backpack).
+#include "tests/ecs_library_access_check.h"
 #include <aiverselib/mechanics/EcsInventorySystems.h>
 #include <cstdint>
 #include <iostream>
@@ -11,11 +12,11 @@ static void require(bool ok,const char* msg){if(!ok)throw std::runtime_error(msg
 struct RtsStoreTag {};
 struct ActorBagTag {};
 
-template<class Tag>class Host final:public GameModule {
+template<class Tag>class Host final {
 public:
     Entity stock=kNullEntity,target=kNullEntity;
-    std::string name()const override{return "ecs-transactional-inventory";}
-    void setup(Simulation& sim,const Json&,const Json&)override {
+    std::string name()const{return "ecs-transactional-inventory";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         auto& world=sim.world();
         stock=world.create();target=world.create();
         world.add<Tag>(stock);
@@ -37,8 +38,8 @@ public:
                    target,kNullEntity,{2,1}})==3,"failed-add sequence wrong");
         lg::addInventoryTransactionSystem(sim,"shared-inventory-transactions");
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation& sim,Hasher& hash)override {
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation& sim,Hasher& hash) {
         const auto& world=sim.world();
         for(Entity entity:{stock,target}) {
             const auto* items=world.tryGetConst<lg::InventoryComponent>(entity);
@@ -59,7 +60,7 @@ public:
             hash.u32(uint32_t(item.decision.reason));
         }
     }
-    int result(Simulation&)override{return 0;}
+    int result(Simulation&){return 0;}
 };
 
 template<class Tag>uint64_t exercise(bool cow) {
@@ -69,7 +70,7 @@ template<class Tag>uint64_t exercise(bool cow) {
     if(cow)sim.world().enableCowSnapshots(true);
     SimSnapshot initial;sim.saveState(initial);
     auto run=[&] {
-        sim.step();
+        aiverse::test::auditedLibraryStep(sim);
         const auto& w=sim.world();
         const auto* from=w.tryGetConst<lg::InventoryComponent>(host->stock);
         const auto* to=w.tryGetConst<lg::InventoryComponent>(host->target);

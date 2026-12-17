@@ -29,6 +29,11 @@ struct MotionWeaveScheduleStats {
     double workerPhaseMs=0,serialPhaseMs=0;
     bool usedWorkers=false;
 };
+inline SystemAccess motionWeaveScheduleAccess() {
+    auto access=animationPresentationAccess();
+    access.name="animation.schedule";
+    return access.read<AnimationWorkHintComponent>();
+}
 class MotionWeaveScheduler final {
 public:
     explicit MotionWeaveScheduler(

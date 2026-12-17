@@ -4,13 +4,13 @@
 #include <utility>
 #include <vector>
 
+#include "engine/core/SaveFormat.h"
 #include "engine/meta/Encoding.h"
 #include "engine/net/Crypto.h"
 
 namespace aiverse::online {
 
 namespace {
-constexpr uint32_t kSimulationSaveMagic = 0x56535452;   // "RTSV", engine/sim/Simulation.cpp
 
 uint64_t readLe(std::string_view b, size_t at, int n) {
     uint64_t v = 0;

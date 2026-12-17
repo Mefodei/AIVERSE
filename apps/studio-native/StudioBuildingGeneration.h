@@ -12,8 +12,8 @@
 #include "engine/buildings/BuildingMaterialAssets.h"
 #include "engine/buildings/BuildingRoomVisibility.h"
 #include "engine/render/Model.h"
-#include <engine/systems/BridgeGenerator.h>
-#include <engine/systems/BuildingFeatureGenerator.h>
+#include <engine/toolkit/BridgeGenerator.h>
+#include <engine/toolkit/BuildingFeatureGenerator.h>
 #include "engine/data/Json.h"
 #include <algorithm>
 #include <cmath>

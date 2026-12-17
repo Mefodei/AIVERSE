@@ -76,6 +76,7 @@ inline void reconcileRuntimeFields(World& world, RuntimeFieldRegistry& registry,
             throw std::invalid_argument("PHYSIS duplicate authored field ID");
 
     World staged(world);
+    staged.setAccessAudit(world.accessAudit());
     RuntimeFieldRegistry next;
     next.fields.reserve(sorted.size());
     for (const auto& old : registry.fields) {
@@ -109,6 +110,7 @@ inline void reconcileTrackedRuntimeFields(
         current = *existing;
     // Stage BOTH resource and component mutations in a separate World.
     World staged(world);
+    staged.setAccessAudit(world.accessAudit());
     reconcileRuntimeFields(staged, current, desired);
     staged.setResource<RuntimeFieldRegistry>(std::move(current));
     world = std::move(staged);

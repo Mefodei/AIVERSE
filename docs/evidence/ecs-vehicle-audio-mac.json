@@ -1,0 +1,11 @@
+{
+  "sha": "203d0fcee23e9568ef6e794ed672309348b39e95",
+  "argv": [
+    "bash",
+    "-ec",
+    "echo \"Vehicle system deterministic\"\n\"$T/vehicles\"\necho \"Vehicle system float\"\n\"$T/float/vehicles\"\n\"$T/race-check\"\n\"$T/collector\"\n\"$T/speech\"\npython3 -B tools/ecs/check_ecs.py\npython3 -B tools/layers/check_layers.py\npython3 -B tools/skills/catalog.py check\npython3 -B tools/agents/check_feature.py docs/features/ecs-only-migration.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-vehicle-audio-mac.log.txt",
+  "sha256": "c3c6b8d6b77ae8317e6a46b7fa70a49aa0c7bdd9339c43d4daeb735ff8ab64fe"
+}

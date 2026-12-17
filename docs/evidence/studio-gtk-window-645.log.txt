@@ -1,0 +1,16 @@
+Verified Studio web sources
+c++ (GCC) 13.5.0
+aarch64
+2.50.6
+AiverseStudio f403f2d5852be1640f62f9f75155364f50bb7008fda6a5b343faa43e9e3ddfe4
+aiversemcp ab40b844dc1ff7e0228db94bdd5034d9e02566f68a181477f42eafe741169561
+index-C1eH380p.css 086695f0ccae40472169290d0c7e5f5bd96b0d56e11a78ef1ac3d3f0f692ac64
+PASS offline Plugin Manager catalog and signing over MCP
+Studio activation legacy=awaiting-page reviewer=awaiting-page sandbox=awaiting-page
+Studio activation legacy=running reviewer=running sandbox=running
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+Native WebKitGTK {'shell': 800, 'y': 0, 'base': 0, 'panelRange': 295, 'bar': 800, 'body': 800, 'panel': 42, 'doc': 800, 'root': 800, 'height': 800, 'children': [['DIV', '', False, 'block', 800, 0], ['SCRIPT', '', False, 'none', 0, 0], ['IFRAME', 'plugin-window__frame', True, 'none', 0, 0]], 'width': 1280}
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence

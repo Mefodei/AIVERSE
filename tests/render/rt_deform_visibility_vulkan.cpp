@@ -131,15 +131,20 @@ void main(){
     GiGpuCasterCandidateReceipt receipt;
     // Dedicated buffer types remain rejected by the ordinary writable
     // storage API, even though their allocations have storage usage.
-    AIVERSE_TEST_CHECK(dev.beginCompute(expand));
-    dev.setComputeBuffer(0,dst.triangles);
-    dev.setComputeBuffer(1,m.vb); // explicitly invalid binding
-    AIVERSE_TEST_CHECK(dev.bindComputeGeometryRead(2,m.ib));
-    dev.setComputeBuffer(3,dst.status);
-    GiGpuCasterExpandUniforms probe;probe.world=mat4::identity();
-    probe.range={0,1,0,3};probe.span={0,3,0,0};
-    dev.setComputeUniforms(&probe,sizeof(probe));
-    AIVERSE_TEST_CHECK(!dev.dispatchChecked(1));dev.endCompute();
+    for(int invalidSlot:{1,2}) {
+        AIVERSE_TEST_CHECK(dev.beginCompute(expand));
+        dev.setComputeBuffer(0,dst.triangles);
+        const auto geometry=invalidSlot==1?m.vb:m.ib;
+        dev.setComputeBuffer(invalidSlot,geometry);
+        AIVERSE_TEST_CHECK(dev.bindComputeGeometryRead(3-invalidSlot,invalidSlot==1?m.ib:m.vb));
+        dev.setComputeBuffer(3,dst.status);
+        GiGpuCasterExpandUniforms probe;probe.world=mat4::identity();
+        probe.range={0,1,0,3};probe.span={0,3,0,0};
+        dev.setComputeUniforms(&probe,sizeof(probe));
+        AIVERSE_TEST_CHECK(!dev.dispatchChecked(1));dev.endCompute();
+    }
+    // A fresh encoder must recover. The real pose and expansion below
+    // read both dedicated inputs and publish to ordinary Storage buffers.
     AIVERSE_TEST_CHECK(encodeGiGpuMixedCasterCandidate(dev,{expand,refit,{},{}},prefix,{}, {},42,7,dst,receipt,3,batches,
                                                       nullptr,&*fixed));
     const auto dispatchRay=[&](uint32_t count){

@@ -87,34 +87,30 @@ inline Json externalMotionRequest(const MotionRequest& request, const std::strin
     return j;
 }
 
-class ExternalMotionProvider final : public MotionProvider {
-public:
+namespace external_motion {
     // Sends the request text, fills the reply text (the process's stdout). False with error set when the process
     // could not start, timed out, was cancelled or exited with an error.
     using Runner = std::function<bool(const ExternalProviderManifest&, const std::string& request, std::string& reply,
                                       std::string& error, MotionProgress* progress)>;
 
-    ExternalMotionProvider(ExternalProviderManifest manifest, Runner run) : manifest_(std::move(manifest)), run_(std::move(run)) {}
-
-    ProviderInfo info() const override { return manifest_.info; }
-
-    MotionResult generate(const MotionRequest& request, MotionProgress* progress = nullptr) const override {
+    inline MotionResult generate(const ExternalProviderManifest& manifest, const Runner& run,
+                                 const MotionRequest& request, MotionProgress* progress) {
         MotionResult r;
         if (!request.sequence || !request.skeleton) { r.error = "request needs a sequence and a skeleton"; return r; }
-        if (!run_) { r.error = "no process runner for provider '" + manifest_.info.id + "'"; return r; }
+        if (!run) { r.error = "no process runner for provider '" + manifest.info.id + "'"; return r; }
         std::string reply, error;
-        if (!run_(manifest_, externalMotionRequest(request, manifest_.info.id).dump(-1), reply, error, progress)) {
+        if (!run(manifest, externalMotionRequest(request, manifest.info.id).dump(-1), reply, error, progress)) {
             r.cancelled = progress && progress->cancelled();
-            r.error = "provider '" + manifest_.info.id + "': " + (error.empty() ? "failed" : error);
+            r.error = "provider '" + manifest.info.id + "': " + (error.empty() ? "failed" : error);
             return r;
         }
         Json j;
         try { j = Json::parse(reply); } catch (const std::exception& e) {
-            r.error = "provider '" + manifest_.info.id + "' replied with invalid JSON: " + e.what(); return r;
+            r.error = "provider '" + manifest.info.id + "' replied with invalid JSON: " + e.what(); return r;
         }
-        if (!j.getBool("ok")) { r.error = "provider '" + manifest_.info.id + "': " + j.getStr("error", "reported failure"); return r; }
+        if (!j.getBool("ok")) { r.error = "provider '" + manifest.info.id + "': " + j.getStr("error", "reported failure"); return r; }
         if (!clipFromAuthoringJson(j["clip"], *request.skeleton, request.sequence->duration, r.clip, error)) {
-            r.error = "provider '" + manifest_.info.id + "': " + error; return r;
+            r.error = "provider '" + manifest.info.id + "': " + error; return r;
         }
         r.clip.name = request.sequence->name.empty() ? "motion" : request.sequence->name;
         r.clip.sourceFps = request.sequence->fps;
@@ -125,9 +121,15 @@ public:
         return r;
     }
 
-private:
-    ExternalProviderManifest manifest_;
-    Runner run_;
-};
+} // namespace external_motion
+
+inline bool registerExternalMotionProvider(MotionProviderRegistry& registry, ExternalProviderManifest manifest,
+                                           external_motion::Runner run) {
+    auto info = manifest.info;
+    return registry.add(std::move(info), [manifest = std::move(manifest), run = std::move(run)](
+            const MotionRequest& request, MotionProgress* progress) {
+        return external_motion::generate(manifest, run, request, progress);
+    });
+}
 
 } // namespace aiverse::animation::director

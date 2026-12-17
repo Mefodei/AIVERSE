@@ -106,10 +106,10 @@ static void archiveRoundtrip() {
     AIVERSE_TEST_CHECK(restored.scenes.at(2).phase == sc::ScenePhase::Loading);
 }
 
-class NativeSceneModule final : public GameModule {
+class NativeSceneModule final {
 public:
-    std::string name() const override { return "scene-native-test"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "scene-native-test"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         sc::registerScenePersistence(sim);
         sc::SceneRuntime runtime(sim.world());
         const sc::SceneId scene = runtime.beginLoad("scenes/arena");
@@ -118,10 +118,10 @@ public:
         AIVERSE_TEST_CHECK(actor.valid());
         AIVERSE_TEST_CHECK(runtime.activate(scene));
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    bool serializeState(Simulation&, Archive&) override { return true; }
-    int result(Simulation&) override { return 0; }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    bool serializeState(Simulation&, Archive&) { return true; }
+    int result(Simulation&) { return 0; }
 };
 
 static void simulationPersistence() {

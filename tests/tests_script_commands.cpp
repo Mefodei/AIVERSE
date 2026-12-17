@@ -166,28 +166,26 @@ TEST(script_g1_view_send) {   // view.send encodes by name; the simulation runs 
 
 // Native extensions share the same snapshot/save/replay path as Lua and RTS state.
 namespace {
-class NativeProbe final : public game::NativeModule {
-public:
-    NativeProbe() { tickAccess_ = game::nativeOpsAccess(game::NativeOps::None); }   // tick: own state and rng
-    void setup(game::GameCore&, Simulation&, game::NativeState& s, const Json& cfg) const override {
+struct NativeProbe {
+    static aiverse::SystemAccess tickAccess() { return game::nativeOpsAccess(game::NativeOps::None); }   // tick: own state and rng
+    static void setup(game::GameCore&, Simulation&, game::NativeState& s, const Json& cfg) {
         s.values["value"] = cfg.getInt("initial", 2);
         s.arrays["history"] = {7, 9};
     }
-    void tick(game::GameCore&, Simulation& sim, game::NativeState& s) const override {
+    static void tick(game::GameCore&, Simulation& sim, game::NativeState& s) {
         s.values["value"] += sim.rng().next() % 7;
         s.arrays["history"].push_back(sim.tick());
     }
-    void command(game::GameCore&, Simulation&, game::NativeState& s, const Command& c) const override {
+    static void command(game::GameCore&, Simulation&, game::NativeState& s, const Command& c) {
         if (c.param < 0 || c.param > 10) return;
         s.values["commands"] += c.param;
     }
 };
-std::unique_ptr<game::NativeModule> nativeProbe() { return std::make_unique<NativeProbe>(); }
+std::unique_ptr<game::NativeModule> nativeProbe() { return game::NativeModule::bind<NativeProbe>(); }
 // openLua: a pure Lua library of the module, visible to the scripts from their first line
-class NativeLuaProbe final : public game::NativeModule {
-public:
-    void setup(game::GameCore&, Simulation&, game::NativeState&, const Json&) const override {}
-    void openLua(lua_State* L) const override {
+struct NativeLuaProbe {
+    static void setup(game::GameCore&, Simulation&, game::NativeState&, const Json&) {}
+    static void openLua(lua_State* L) {
         static const luaL_Reg fns[] = {{"twice", [](lua_State* S) -> int {
             if (!lua_isinteger(S, 1)) return luaL_error(S, "twice: integer expected");
             lua_pushinteger(S, lua_tointeger(S, 1) * 2); return 1; }}, {nullptr, nullptr}};
@@ -195,7 +193,7 @@ public:
         lua_setglobal(L, "probe_native");
     }
 };
-std::unique_ptr<game::NativeModule> nativeLuaProbe() { return std::make_unique<NativeLuaProbe>(); }
+std::unique_ptr<game::NativeModule> nativeLuaProbe() { return game::NativeModule::bind<NativeLuaProbe>(); }
 std::unique_ptr<Simulation> nativeSim(const std::string& list, uint32_t version = 1, bool lua = true) {
     Json rules = Json::parseFile(kSkirmish + "/rules.json");
     rules.set("nativeModules", Json::parse(list));
@@ -728,6 +726,40 @@ end)
     CHECK(sim.checksum() == before);
 }
 
+TEST(view_match_script_lifetime) {
+    Json rules = Json::parseFile(kSkirmish + "/rules.json");
+    rules.set("viewScripts", Json::parse(R"(["scripts/view/match.lua"])"));
+    Json sources = Json::object();
+    sources.set("scripts/view/match.lua", Json::string(R"LUA(
+ui.on("match_action", function() return true end)
+view.on_frame(function()
+    view.notice(tostring(view.player()))
+    ui.set("match_slot", view.player())
+end)
+)LUA"));
+    rules.set("$scriptSources", sources);
+    Json map = Json::parseFile(kSkirmish + "/maps/valley.json");
+    game::ViewScripts view;
+    for (uint8_t slot : {2, 0}) {
+        Simulation sim(SimConfig{}, std::make_unique<game::GameCore>());
+        sim.setup(rules, map);
+        const auto before = sim.checksum();
+        CHECK(view.load(sim, rules, map, slot));
+        view.attach(sim);
+        CHECK(view.hasUiHandler("match_action"));
+        view.update(sim, .016f);
+        const auto requests = view.takeRequests();
+        CHECK(requests.size() == 1 && requests[0].text == std::to_string(slot));
+        CHECK(!view.takeUiRequests().empty());
+        view.update(sim, .016f);
+        CHECK(view.log().empty());
+        view.clear();
+        CHECK(!view.active() && !view.hasUiHandler("match_action"));
+        CHECK(view.takeRequests().empty() && view.takeUiRequests().empty());
+        CHECK(sim.checksum() == before);
+    }
+}
+
 TEST(view_screen_host_state) {
     // view.screen() reports the host's screen over the match (setScreen): "playing" by default, "paused", "over";
     // reading it never touches the simulation
@@ -963,7 +995,7 @@ view.on_frame(function() last = view.entity_fx(a) end)
     view.update(sim, .75f);
     CHECK(fx->lookup(mine[0].packed(), v) && v.scale(1) == 1);
     Entity second;
-    for (auto& [k, en] : fx->entries) if (en.to.scale(2) == 3) second = Entity::fromPacked(k);
+    for (const auto& [k, en] : fx->entries) if (en.to.scale(2) == 3) second = Entity::fromPacked(k);
     CHECK(second.valid() && fx->lookup(second.packed(), v) && v.scale(2) == 3 && v.v[V::kShadowScale + 1] == 1);
     if (!second.valid()) return;
     mine[1] = second;

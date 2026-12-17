@@ -302,19 +302,17 @@ Real GameCore::gatherMultFor(Simulation& sim, uint8_t player, int res) const {
 
 int GameCore::gatherersAt(Simulation& sim, Entity node) const {
     CoreScratch& cs = coreScratch(sim.world());
-    // counted once per tick (derived); workers that start harvesting later in the same tick are added by runGather
-    if (cs.gatherCountTick != sim.tick()) {
-        cs.gatherCountTick = sim.tick();
-        std::fill(cs.gatherCount.begin(), cs.gatherCount.end(), 0);
-        sim.world().each<Orders>([&](Entity, Orders& ord) {
+    if (cs.gatherCountTick != sim.tick() || cs.gatherRestoreSerial != sim.stateRestoreSerial()) {
+        cs.gatherCount.clear();
+        sim.world().eachExistingConst<Orders>([&](Entity, const Orders& ord) {
             if (ord.queue.empty() || ord.queue.front().type != OrderType::Gather || ord.queue.front().state != 2) return;
-            Entity t = ord.queue.front().target;
-            if (!t.valid()) return;
-            if (cs.gatherCount.size() <= t.index) cs.gatherCount.resize(t.index + 1, 0);
-            cs.gatherCount[t.index]++;
+            const Entity target = ord.queue.front().target;
+            if (sim.world().alive(target)) cs.noteGatherer(target);
         });
+        cs.gatherCountTick = sim.tick();
+        cs.gatherRestoreSerial = sim.stateRestoreSerial();
     }
-    return node.index < cs.gatherCount.size() ? cs.gatherCount[node.index] : 0;
+    return cs.gatherCount.hasEntity(node) ? int(cs.gatherCount.get(node.index)) : 0;
 }
 
 bool GameCore::inField(Simulation& sim, uint8_t player, int16_t field, Vec3 centre, const UnitType&) const {
@@ -347,11 +345,11 @@ void GameCore::economyOriginals(Simulation& sim) {
     }
     // supply lines: a captured point pays only while its sector is linked to the sector of
     // an own key structure (the headquarters) through own sectors
-    if (rules_->regions.supplyLines && gs.regionCount > 0) {
+    if (rules_->regions.supplyLines && !gs.regions.empty()) {
         std::vector<std::vector<uint8_t>> linked(sideEconomySlots(w));
         for (size_t pi = 1; pi < sideEconomySlots(w); ++pi) {
             auto& lk = linked[pi];
-            lk.assign(size_t(gs.regionCount), 0);
+            lk.assign(gs.regions.size(), 0);
             std::vector<int> q;
             w.each<Unit, Owner, Transform>([&](Entity, Unit& u, Owner& o, Transform& tr) {
                 if (o.player != pi || !rules_->types[u.type].key) return;
@@ -359,8 +357,8 @@ void GameCore::economyOriginals(Simulation& sim) {
                 if (ri >= 0 && !lk[size_t(ri)]) { lk[size_t(ri)] = 1; q.push_back(ri); }
             });
             for (size_t k = 0; k < q.size(); ++k)
-                for (uint16_t n : gs.regionAdj[size_t(q[k])])
-                    if (!lk[n] && gs.regionOwner[n] == pi) { lk[n] = 1; q.push_back(int(n)); }
+                for (uint16_t n : mapRegion(w, gs, size_t(q[k])).adjacent)
+                    if (!lk[n] && mapRegion(w, gs, n).owner == pi) { lk[n] = 1; q.push_back(int(n)); }
         }
         w.each<Capture, Unit, Owner, Transform>([&](Entity, Capture&, Unit& u, Owner& o, Transform& tr) {
             if (o.player == 0 || o.player >= sideEconomySlots(w) || (u.flags & kUnitUnderConstruction)) return;
@@ -482,14 +480,16 @@ bool GameCore::crewEnter(Simulation& sim, Entity unit, Entity vehicle) {
 
 // ================================================================= per tick
 
-void GameCore::sysOriginals(Simulation& sim) {
+void sysOriginals(Simulation& sim) {
+    GameCore& core = hostOf(sim);
     World& w = sim.world();
-    GameState& gs = state(sim);
+    const Rules& rules = *gameRules(w);
+    GameState& gs = *w.resource<GameState>();
     const Real dt = sim.dt();
     const uint32_t tick = sim.tick();
     // shields regenerate after a pause without hits
     w.each<Shield, Unit>([&](Entity, Shield& sh, Unit& u) {
-        const UnitType& t = rules_->types[u.type];
+        const UnitType& t = rules.types[u.type];
         if (u.hp <= Real{} || sh.value >= t.shieldMax) return;
         if (tick - sh.lastHit < uint32_t((t.shieldDelay * int64_t(sim.tickRate())).toInt())) return;
         sh.value = fxMin(t.shieldMax, sh.value + t.shieldRegen * dt);
@@ -499,17 +499,17 @@ void GameCore::sysOriginals(Simulation& sim) {
         struct Walker { Entity e; uint8_t owner; Vec3 pos; Real r; };
         std::vector<Walker> walkers;
         w.each<Unit, Owner, Transform, Orders>([&](Entity e, Unit& u, Owner& o, Transform& tr, Orders& ord) {
-            if (u.hp <= Real{} || !rules_->types[u.type].clash || ord.queue.empty() || ord.queue.front().type != OrderType::Enter) return;
-            walkers.push_back({e, o.player, tr.pos, rules_->types[u.type].radius});
+            if (u.hp <= Real{} || !rules.types[u.type].clash || ord.queue.empty() || ord.queue.front().type != OrderType::Enter) return;
+            walkers.push_back({e, o.player, tr.pos, rules.types[u.type].radius});
         });
         std::vector<uint8_t> dead(walkers.size(), 0);
         for (size_t i = 0; i < walkers.size(); ++i) {
             if (dead[i]) continue;
             for (size_t j = i + 1; j < walkers.size(); ++j) {
-                if (dead[j] || !hostile(sim, walkers[i].owner, walkers[j].owner)) continue;
+                if (dead[j] || !core.hostile(sim, walkers[i].owner, walkers[j].owner)) continue;
                 if (dist2D(walkers[i].pos, walkers[j].pos) > walkers[i].r + walkers[j].r + Real::fromRatio(1, 10)) continue;
                 // the stronger side (attack stat) may survive the exchange
-                Real a = stat(sim, walkers[i].e, Stat::Damage), b = stat(sim, walkers[j].e, Stat::Damage);
+                Real a = core.stat(sim, walkers[i].e, Stat::Damage), b = core.stat(sim, walkers[j].e, Stat::Damage);
                 dead[i] = 1; dead[j] = 1;
                 if (a > b && sim.rng().unit() < (a - b) / a) dead[i] = 0;
                 else if (b > a && sim.rng().unit() < (b - a) / b) dead[j] = 0;
@@ -520,7 +520,7 @@ void GameCore::sysOriginals(Simulation& sim) {
             if (dead[i]) {
                 Unit& u = w.get<Unit>(walkers[i].e);
                 u.hp = Real{}; u.flags |= kUnitSilent;
-                gainOn(sim, walkers[i].owner, &ResourceDef::gainLost, kOne);
+                core.gainOn(sim, walkers[i].owner, &ResourceDef::gainLost, kOne);
             }
     }
     // crushing: vehicles running over infantry (and spice blooms) kill them
@@ -528,7 +528,7 @@ void GameCore::sysOriginals(Simulation& sim) {
         struct Crusher { Entity e; uint8_t owner; Vec3 pos; Real r; uint64_t tags; };
         std::vector<Crusher> crushers;
         w.each<Unit, Owner, Transform, Mobile>([&](Entity e, Unit& u, Owner& o, Transform& tr, Mobile& mb) {
-            const UnitType& t = rules_->types[u.type];
+            const UnitType& t = rules.types[u.type];
             if (t.crushTags && mb.moving && u.hp > Real{} && !(u.flags & (kUnitInHand | kUnitUnderConstruction))) crushers.push_back({e, o.player, tr.pos, t.radius, t.crushTags});
         });
         for (auto& c : crushers) {
@@ -536,10 +536,10 @@ void GameCore::sysOriginals(Simulation& sim) {
             gs.hash.query(c.pos, c.r + kOne, [&](Entity v) {
                 auto* vu = w.tryGet<Unit>(v);
                 if (!vu || v == c.e || vu->hp <= Real{} || (vu->flags & kUnitInHand)) return;
-                const UnitType& vt = rules_->types[vu->type];
+                const UnitType& vt = rules.types[vu->type];
                 if (!(vt.tags & c.tags) || vt.invulnerable || (vt.layer & kLayerAir)) return;
                 const uint8_t vo = w.get<Owner>(v).player;
-                if (vo == c.owner || (vo != 0 && !hostile(sim, c.owner, vo))) return;
+                if (vo == c.owner || (vo != 0 && !core.hostile(sim, c.owner, vo))) return;
                 if (dist2D(w.get<Transform>(v).pos, c.pos) > c.r + vt.radius + Real::fromRatio(15, 100)) return;   // touching: avoidance never lets them overlap
                 victims.push_back(v);
             });
@@ -553,42 +553,42 @@ void GameCore::sysOriginals(Simulation& sim) {
         }
     }
     // states: the land of a region takes the colour of the building that holds it
-    if (tick % 10 == 0 && gs.regionCount > 0) {
+    if (tick % 10 == 0 && !gs.regions.empty()) {
         std::vector<std::pair<int, uint8_t>> flips;
         w.each<Unit, Owner, Transform>([&](Entity, Unit& u, Owner& o, Transform& tr) {
-            if (!rules_->types[u.type].ownsRegion) return;
-            int ri = regionAt(sim, tr.pos);
-            if (ri >= 0 && gs.regionOwner[size_t(ri)] != o.player) flips.push_back({ri, o.player});
+            if (!rules.types[u.type].ownsRegion) return;
+            int ri = core.regionAt(sim, tr.pos);
+            if (ri >= 0 && mapRegion(w, gs, size_t(ri)).owner != o.player) flips.push_back({ri, o.player});
         });
         for (auto& [ri, owner] : flips) {
-            gs.regionOwner[size_t(ri)] = owner;
-            if (!rules_->territory.enabled) continue;
+            w.get<MapRegion>(gs.regions[size_t(ri)]).owner = owner;
+            if (!rules.territory.enabled) continue;
             for (size_t i = 0; i < gs.grid.region.size(); ++i)
-                if (gs.grid.region[i] == ri) setTerritory(sim, int(i), owner);
+                if (gs.grid.region[i] == ri) core.setTerritory(sim, int(i), owner);
         }
     }
     // eaters (sandworms) submerge after enough meals and come back somewhere else later
     std::vector<Entity> sink;
     w.each<Eater, Unit>([&](Entity e, Eater& ea, Unit& u) {
-        const UnitType& t = rules_->types[u.type];
+        const UnitType& t = rules.types[u.type];
         if (u.hp > Real{} && t.eats > 0 && ea.kills >= t.eats) sink.push_back(e);
     });
     for (Entity e : sink) {
         Unit& u = w.get<Unit>(e);
-        gs.resurface.push_back({u.type, w.get<Owner>(e).player, tick + uint32_t((rules_->types[u.type].resurface * int64_t(sim.tickRate())).toInt())});
+        gs.resurface.push_back({u.type, w.get<Owner>(e).player, tick + uint32_t((rules.types[u.type].resurface * int64_t(sim.tickRate())).toInt())});
         sim.emit({kEvSubmerged, w.get<Owner>(e).player, e, kNullEntity, u.type, w.get<Transform>(e).pos});
         u.hp = Real{}; u.flags |= kUnitSilent;
     }
     for (size_t k = 0; k < gs.resurface.size();) {
         if (gs.resurface[k].at > tick) { ++k; continue; }
         const auto rs = gs.resurface[k];
-        const UnitType& t = rules_->types[rs.type];
+        const UnitType& t = rules.types[rs.type];
         MapGrid& g = gs.grid;
         bool placed = false;
         for (int tries = 0; tries < 64 && !placed; ++tries) {
             int x = int(sim.rng().below(uint32_t(g.w))), y = int(sim.rng().below(uint32_t(g.h)));
             if (!g.passable(x, y, t.pathLayer)) continue;
-            spawn(sim, rs.type, rs.owner, g.cellCenter(x, y));
+            core.spawn(sim, rs.type, rs.owner, g.cellCenter(x, y));
             placed = true;
         }
         if (placed) gs.resurface.erase(gs.resurface.begin() + long(k));

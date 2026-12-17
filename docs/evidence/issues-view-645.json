@@ -1,0 +1,11 @@
+{
+  "sha": "179bc963c31e28c9acd3497ca4c3de6c6d485321",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_NO_FOCUS=1 RC_BUILD=\"$C\"\npython3 -B - <<'PY'\nimport os,json,subprocess\nfrom pathlib import Path\nfor name in [\"release50-final-match-issues\",\"release50-ecs-view-editor\",\"rc50-editor-trace-mac\"]:\n argv=json.load(open('docs/evidence/'+name+'.json'))['argv']\n assert argv[0] in ('python3','python3.12') and '-c' in argv\n print('Running',name,flush=True)\n r=subprocess.run(argv,capture_output=True,text=True)\n (Path(os.environ['READY_E'])/(name+'.out')).write_text(r.stdout+r.stderr)\n assert r.returncode==0,name\n print(r.stdout.strip(),flush=True)\nPY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/issues-view-645.log.txt",
+  "sha256": "934d0c33e0ddd3be47c46afa80abbc039bfb31aa099e809d6a5c6f64252678fe"
+}

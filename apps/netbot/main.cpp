@@ -5,6 +5,7 @@
 //              [--clients N] [--name Bot] [--matches N] [--quiet] [--engine-assets engine/assets]
 // Messages are printed in the system language (AIVERSE_LANG=ru to force one), like the game does.
 #include "engine/platform/TemplatesDir.h"
+#include <algorithm>
 #include <chrono>
 #include <fstream>
 #include <sstream>
@@ -164,7 +165,14 @@ int main(int argc, char** argv) {
                            (m.controlled.size() > 1 ? " (+" + std::to_string(m.controlled.size() - 1) + " bot)" : ""));
             }
             if (auto* s = b.net->session(); s && b.sim) {
-                if (s->controlled().size() != b.ai.size()) { b.ai.clear(); for (uint8_t sl : s->controlled()) b.ai.emplace_back(sl, rng()); }
+                const auto& slots = s->controlled();
+                if (!std::equal(slots.begin(), slots.end(), b.ai.begin(), b.ai.end(),
+                                [](uint8_t slot, const auto& ai) { return slot == ai.player(); })) {
+                    for (const auto& ai : b.ai)
+                        if (std::find(slots.begin(), slots.end(), ai.player()) == slots.end()) ai.release(*b.sim);
+                    b.ai.clear();
+                    for (uint8_t slot : slots) b.ai.emplace_back(slot, rng());
+                }
                 if (!s->confirmedResult()) for (auto& ai : b.ai) ai.update(*b.sim);
                 b.net->advance(dt);
                 if (now - b.lastStatus > 30000 && !a.quiet) {

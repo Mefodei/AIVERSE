@@ -155,22 +155,22 @@ static sc::SceneLoadCoordinator::ReadAsset reader() {
     };
 }
 
-struct Module final : GameModule {
+struct Module final {
     std::shared_ptr<const sc::PrefabStaticDomainRegistry> registry;
     explicit Module(std::shared_ptr<const sc::PrefabStaticDomainRegistry> r)
         : registry(std::move(r)) {}
-    std::string name() const override {return "multi-static-prefab"; }
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const {return "multi-static-prefab"; }
+    void setup(Simulation& sim,const Json&,const Json&) {
         sc::registerScenePersistence(sim);
         registry->registerPersistence(sim);
         sim.registerPersistentComponent<fixture::InstanceState>(
             "test.prefab.instance",1);
         AIVERSE_TEST_CHECK(registry->bindWorld(sim.world()));
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    bool serializeState(Simulation&,Archive&) override {return true;}
-    int result(Simulation&) override{return 0;}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    bool serializeState(Simulation&,Archive&) {return true;}
+    int result(Simulation&){return 0;}
 };
 static std::unique_ptr<Simulation> makeSimulation(const Configs& configs) {
     auto sim=std::make_unique<Simulation>(

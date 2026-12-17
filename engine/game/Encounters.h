@@ -4,7 +4,7 @@
 // BossEncounter, BossSchedule, MobBehaviour) and real units: the library makes the decisions (which attack, which
 // phase, when adds come, where a mob goes, who a telegraph strikes on which tick), this file owns the bodies.
 //  - attacks: telegraphed ground areas (circle / cone / line / ring, windup -> active -> recovery). Bosses, mobs, unit
-//    abilities ("ability": id) and Lua (encounters.cast) start them; hits deal damage through GameHost::dealDamage and
+//    abilities ("ability": id) and Lua (encounters.cast) start them; hits deal damage through GameCore::dealDamage and
 //    apply the game's own rules "statuses" (slow / root / stun / burn are ordinary statuses: mods, flags, tick damage).
 //  - bosses: unit types with phases (hp / time), patterns by range band, enrage, add waves. A boss unit of a monster
 //    player gets a brain; it walks to its target with ordinary move orders and stands still while an attack winds up.
@@ -14,10 +14,11 @@
 // Monster players are the map players with "monsters": true: the computer player leaves them alone (ComputerPlayer.cpp) and
 // this file drives their boss / mob units. Telegraph attacks themselves work for every unit.
 //
-// State: the EncounterStore world resource, present only in games with the block (rollback snapshots copy it, hashState
+// State: the EncounterStore and EncounterCasts resources, present only in games with the block (rollback snapshots copy it, hashState
 // hashes it, Save.cpp saves it), so other games keep their checksums and saves. Integer / Fixed maths only; every loop
 // runs in entity order or sorted vectors; randomness via sim.rng() in that order.
 #pragma once
+#include <algorithm>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -32,7 +33,7 @@ namespace aiverse { class Simulation; class Hasher; class Archive; }
 
 namespace aiverse::game {
 
-class GameHost;
+class GameCore;
 struct Rules;
 namespace lg = aiverse::lib::mechanics;
 
@@ -109,8 +110,29 @@ struct EncCast {
     uint16_t attack = 0;                  // index into EncounterRules::attacks
     int64_t damageMilli = 1000;
 };
+// Casts may overlap and outlive their caster. The private World uses the
+// standard ECS allocator without consuming gameplay unit or projectile IDs.
+struct EncounterCasts {
+    World world;
+    std::vector<Entity> order;  // ascending TelegraphInstance::id, independent of dense swap-removal
+};
+
+// GPU-TWIN: exempt — identity and lifetime bookkeeping only.
+inline Entity appendEncounterCast(EncounterCasts& casts, EncCast cast) {
+    const Entity id = casts.world.create();
+    casts.world.add<EncCast>(id, std::move(cast));
+    casts.order.push_back(id);
+    return id;
+}
+inline void retireFinishedCasts(EncounterCasts& casts) {
+    std::erase_if(casts.order, [&](Entity id) {
+        if (casts.world.get<EncCast>(id).t.live) return false;
+        casts.world.destroy(id);
+        return true;
+    });
+}
+
 struct EncounterStore {
-    std::vector<EncCast> casts;           // ascending instance id
     int64_t nextCast = 1;
     lg::ScheduleState schedule;
 };
@@ -127,25 +149,25 @@ struct EncPreferred { std::vector<Entity> list; };
 
 EncounterRules parseEncounters(const Json& j, const Rules& rules, uint32_t tickRate);   // throws readable errors
 // parses rules "encounters"; reads the map's monster players
-void setupEncounters(Simulation& sim, GameHost& m, const Json& rulesJson, const Json& map);
+void setupEncounters(Simulation& sim, GameCore& m, const Json& rulesJson, const Json& map);
 const EncounterConfig* encounterConfig(const World& w);   // null: the game has no encounters
 EncounterStore* encounterStore(Simulation& sim);
-void tickEncounters(Simulation& sim, GameHost& m);        // the "encounters" system (after projectiles, before death)
+void tickEncounters(Simulation& sim, GameCore& m);        // the "encounters" system (after projectiles, before death)
 void hashEncounters(Simulation& sim, Hasher& h);
 void ioEncounters(Simulation& sim, Archive& a);
 bool encMonsterPlayer(const World& w, uint8_t slot);      // map "monsters": true players and hostile creeps (owner 255)
 // a boss / mob unit type of a monster player: its brain decides where it walks, so the creep camp leash
 // (World.cpp sysNeutrals: back home beyond 10 cells) and creep wandering leave it alone
 bool encDrives(const World& w, uint8_t owner, uint16_t type);
-int64_t encTeamKey(Simulation& sim, GameHost& m, uint8_t owner);   // telegraph sides: 0 neutral, 256 creeps, else the team
+int64_t encTeamKey(Simulation& sim, GameCore& m, uint8_t owner);   // telegraph sides: 0 neutral, 256 creeps, else the team
 // stat hooks: phase / enrage speed and weapon damage multipliers of a boss (1 for everything else);
 // cheap gates: encounterConfig(w)->rules.speedMods / damageMods
 Real encSpeedMul(Simulation& sim, Entity e);
 Real encDamageMul(Simulation& sim, Entity e);
-// GameHost::castAbility: a unit ability whose id an attack names starts that attack toward `point`
-void encOnAbility(Simulation& sim, GameHost& m, Entity caster, int index, Entity target, Vec3 point);
+// GameCore::castAbility: a unit ability whose id an attack names starts that attack toward `point`
+void encOnAbility(Simulation& sim, GameCore& m, Entity caster, int index, Entity target, Vec3 point);
 // starts attack `attack` of `caster` toward `aim` (Lua encounters.cast, abilities, bosses, mobs); false when invalid
-bool encCast(Simulation& sim, GameHost& m, Entity caster, int attack, Vec3 aim, Entity target, int64_t damageMilli = 1000);
+bool encCast(Simulation& sim, GameCore& m, Entity caster, int attack, Vec3 aim, Entity target, int64_t damageMilli = 1000);
 // presentation / Lua
 lg::TelegraphView encView(const World& w, const EncCast& c, uint32_t tick);
 EncStatusKind encStatusKind(const World& w, int status);

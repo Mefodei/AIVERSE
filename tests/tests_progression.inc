@@ -257,10 +257,10 @@ on("progression_offer", function(e) state.offers = state.offers + 1 end)
         s->setup(rj, Json::parse(map));
         return s;
     };
+    const game::ComputerPlayer bot(1, 7);
     auto play = [&](Simulation& sim, int ticks, std::vector<uint64_t>* sums) {
-        game::ComputerPlayer a(1, 7);
         for (int i = 0; i < ticks; ++i) {
-            a.update(sim);
+            bot.update(sim);
             sim.step();
             if (sums && i % 50 == 0) sums->push_back(sim.checksum());
         }
@@ -276,14 +276,19 @@ on("progression_offer", function(e) state.offers = state.offers + 1 end)
     for (auto& o : pp(*s1, 1).mods) CHECK(o.perk != perkId(*s1, "swift"));   // vetoed by progression_can_offer
     // save state: a loaded copy plays on bit-identically
     std::string save = s1->serialize();
+    // The host checkpoints its input producer separately from the shared simulation.
+    const auto botSave = bot.saveState(*s1);
+    CHECK(!botSave.empty());
     auto s3 = make(5);
     std::string err;
     CHECK(s3->deserialize(save, &err));
+    CHECK(bot.loadState(*s3, botSave));
     CHECK(s3->checksum() == s1->checksum());
     CHECK(pp(*s3, 1).level == pp(*s1, 1).level && pp(*s3, 1).mods.size() == pp(*s1, 1).mods.size());
     game::progressionGrantXp(*s1, mod(*s1), 1, 40, false); game::progressionGrantXp(*s3, mod(*s3), 1, 40, false);
     play(*s1, 200, nullptr); play(*s3, 200, nullptr);
     CHECK(s3->checksum() == s1->checksum());
+    CHECK(bot.saveState(*s3) == bot.saveState(*s1));
     // rollback snapshot: restore, replay the same commands, same state
     SimSnapshot snap;
     s1->saveState(snap);

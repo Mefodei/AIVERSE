@@ -533,7 +533,7 @@ void Rts2DView::addObject(const SceneObject& o, float groundY, const EntityFxVal
     if (!hasSprite(o.modelType())) return;
     const SpriteLook& L = looks_[o.modelType()];
     const float3 ground{o.pos.x, groundY, o.pos.z};
-    if (o.entity.valid()) seen_[o.entity.packed()] = {o.modelType(), o.colorOwner(), ground, o.facing, o.visible, frame_};
+    if (o.entity.valid()) seen_.put(o.entity.packed(), {o.modelType(), o.colorOwner(), ground, o.facing, o.visible, frame_});
     if (!o.visible) return;
     float4 tc = GameView::playerColor(o.colorOwner());
     uint32_t team = L.team ? rgbaf({tc.x, tc.y, tc.z, 1}) : 0;
@@ -563,12 +563,9 @@ void Rts2DView::addObject(const SceneObject& o, float groundY, const EntityFxVal
 }
 
 void Rts2DView::endFrame(const MapGrid&) {
-    for (auto it = seen_.begin(); it != seen_.end();) {
-        if (it->second.frame == frame_) { ++it; continue; }
-        const Seen& s = it->second;
+    seen_.expire(frame_, [&](const SpriteHistory::Sample& s) {
         if (s.visible && hasSprite(s.type) && looks_[s.type].anims[kActDie].defined) corpses_.push_back({s.type, s.owner, s.pos, s.facing, time_});
-        it = seen_.erase(it);
-    }
+    });
     for (auto it = corpses_.begin(); it != corpses_.end();) {
         const SpriteLook& L = looks_[it->type];
         const auto& an = L.anims[kActDie];

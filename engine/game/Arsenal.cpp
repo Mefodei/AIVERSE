@@ -35,13 +35,13 @@ const ArsenalRules& rulesOf(const World& w) { const ArsenalRules* r = arsenalRul
 } // namespace
 static bool selectable(const ArsenalHand& h, size_t slot);
 static void fallBack(ArsenalHand& h);
-static void loadout(Simulation& sim, GameHost& m, ArsenalHand& h, Entity hero, uint8_t player, bool died);
+static void loadout(Simulation& sim, GameCore& m, ArsenalHand& h, Entity hero, uint8_t player, bool died);
 static void adoptCrates(Simulation& sim, ArsenalStore& st);
-static bool take(Simulation& sim, GameHost& m, ArsenalHand& h, Entity hero, uint8_t player, const ArsenalPickupType& p);
-static void crates(Simulation& sim, GameHost& m, ArsenalStore& st);
-static Vec3 snap(Simulation& sim, GameHost& m, Entity hero, uint8_t player, Vec3 dir, Real range);
-static void hitscan(Simulation& sim, GameHost& m, Entity hero, uint8_t player, size_t weapon, Vec3 from, Vec3 dir, Real damage);
-static void fire(Simulation& sim, GameHost& m, ArsenalHand& h, Entity hero, uint8_t player);
+static bool take(Simulation& sim, GameCore& m, ArsenalHand& h, Entity hero, uint8_t player, const ArsenalPickupType& p);
+static void crates(Simulation& sim, GameCore& m, ArsenalStore& st);
+static Vec3 snap(Simulation& sim, GameCore& m, Entity hero, uint8_t player, Vec3 dir, Real range);
+static void hitscan(Simulation& sim, GameCore& m, Entity hero, uint8_t player, size_t weapon, Vec3 from, Vec3 dir, Real damage);
+static void fire(Simulation& sim, GameCore& m, ArsenalHand& h, Entity hero, uint8_t player);
 
 const ArsenalRules* arsenalRules(const World& w) { return w.resourceConst<ArsenalRules>(); }
 const ArsenalStore* arsenalStore(const World& w) { return arsenalRules(w) ? w.resourceConst<ArsenalStore>() : nullptr; }
@@ -126,7 +126,7 @@ bool arsenalIsCrate(Simulation& sim, Entity e) {
     return arsenalStore(sim) && sim.world().has<ArsenalCrate>(e);
 }
 
-void setupArsenal(Simulation& sim, GameHost& m, const Json& rulesJson) {
+void setupArsenal(Simulation& sim, GameCore& m, const Json& rulesJson) {
     std::vector<std::string> ids, res;
     for (auto& t : m.rules().types) ids.push_back(t.id);
     for (auto& r : m.rules().resources) res.push_back(r.id);
@@ -208,7 +208,7 @@ static void fallBack(ArsenalHand& h) {
     for (size_t i = size_t(h.current) + 1; i < h.ammo.size(); ++i) if (selectable(h, i)) { h.current = int16_t(i); return; }
 }
 
-static void loadout(Simulation& sim, GameHost& m, ArsenalHand& h, Entity hero, uint8_t player, bool died) {
+static void loadout(Simulation& sim, GameCore& m, ArsenalHand& h, Entity hero, uint8_t player, bool died) {
     const ArsenalRules& R = rulesOf(sim.world());
     const bool first = h.ammo.empty();
     if (first || (died && R.loseOnDeath)) {
@@ -260,7 +260,7 @@ static void adoptCrates(Simulation& sim, ArsenalStore& st) {
     for (auto& [e, c] : fresh) w.add<ArsenalCrate>(e, c);   // after the walk: adding may move the pool
 }
 
-static bool take(Simulation& sim, GameHost& m, ArsenalHand& h, Entity hero, uint8_t player, const ArsenalPickupType& p) {
+static bool take(Simulation& sim, GameCore& m, ArsenalHand& h, Entity hero, uint8_t player, const ArsenalPickupType& p) {
     const ArsenalRules& R = rulesOf(sim.world());
     World& w = sim.world();
     Unit& hu = w.get<Unit>(hero);
@@ -291,7 +291,7 @@ static bool take(Simulation& sim, GameHost& m, ArsenalHand& h, Entity hero, uint
     return true;
 }
 
-static void crates(Simulation& sim, GameHost& m, ArsenalStore& st) {
+static void crates(Simulation& sim, GameCore& m, ArsenalStore& st) {
     const ArsenalRules& R = rulesOf(sim.world());
     World& w = sim.world();
     const uint32_t now = sim.tick();
@@ -335,7 +335,7 @@ static void crates(Simulation& sim, GameHost& m, ArsenalStore& st) {
 
 // ================================================================= firing
 
-static Vec3 snap(Simulation& sim, GameHost& m, Entity hero, uint8_t player, Vec3 dir, Real range) {
+static Vec3 snap(Simulation& sim, GameCore& m, Entity hero, uint8_t player, Vec3 dir, Real range) {
     const DirectControlRules& tr = (*directControlRules(sim.world()));
     if (!tr.snapOn || tr.snapCos < Real::fromInt(-1)) return dir;
     World& w = sim.world();
@@ -358,7 +358,7 @@ static Vec3 snap(Simulation& sim, GameHost& m, Entity hero, uint8_t player, Vec3
     return fxNormalize(flat(w.get<Transform>(best).pos - pos));
 }
 
-static void hitscan(Simulation& sim, GameHost& m, Entity hero, uint8_t player, size_t weapon, Vec3 from, Vec3 dir, Real damage) {
+static void hitscan(Simulation& sim, GameCore& m, Entity hero, uint8_t player, size_t weapon, Vec3 from, Vec3 dir, Real damage) {
     const ArsenalRules& R = rulesOf(sim.world());
     World& w = sim.world();
     const MapGrid& g = m.state(sim).grid;
@@ -390,7 +390,7 @@ static void hitscan(Simulation& sim, GameHost& m, Entity hero, uint8_t player, s
     if (best.valid()) m.dealDamage(sim, best, damage, wd.damageType, hero, player, &wd);
 }
 
-static void fire(Simulation& sim, GameHost& m, ArsenalHand& h, Entity hero, uint8_t player) {
+static void fire(Simulation& sim, GameCore& m, ArsenalHand& h, Entity hero, uint8_t player) {
     const ArsenalRules& R = rulesOf(sim.world());
     World& w = sim.world();
     const DirectControlRules* td = directControlRules(sim.world());
@@ -471,7 +471,7 @@ static void fire(Simulation& sim, GameHost& m, ArsenalHand& h, Entity hero, uint
 
 // ================================================================= per tick
 
-void tickArsenal(Simulation& sim, GameHost& m) {
+void tickArsenal(Simulation& sim, GameCore& m) {
     const ArsenalRules& R = rulesOf(sim.world());
     auto* st = arsenalStore(sim);
     if (!st) return;
@@ -499,7 +499,7 @@ void tickArsenal(Simulation& sim, GameHost& m) {
     }
 }
 
-void arsenalNeutralKill(Simulation& sim, GameHost& m, Entity victim, uint8_t killer) {
+void arsenalNeutralKill(Simulation& sim, GameCore& m, Entity victim, uint8_t killer) {
     const ArsenalRules& R = rulesOf(sim.world());
     if (!arsenalRules(sim.world()) || !R.payNeutral || killer == 0 || killer == kHostileNeutral) return;
     m.payUnitBounty(sim, victim, killer);

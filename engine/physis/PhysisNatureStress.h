@@ -78,6 +78,7 @@ inline void advanceNatureStress(World& world) {
     for (std::size_t i = 0; i < outputs->size(); ++i) {
         const Entity entity = outputs->entityAt(i);
         if (!read.alive(entity)) continue;
+        world.notifyComponentChange<NatureStressOutputComponent>(entity);
         auto& output = outputs->dataAt(i);
         const Real previousDamage =
             fxClamp(output.accumulatedDamage, Real{}, one);

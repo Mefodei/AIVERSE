@@ -13,11 +13,6 @@
 // (sceneBodies, viewSnapshot) stay C++. Twin hook functions (all optional, global):
 //   tick(s)                                   command(s, cmd)
 //   script_command(s, def_id, cmd) -> bool    filter_command(s, cmd) -> bool
-//   unit_speed(s, e, add, mul) -> add, mul    allow_send(s, from, to) -> bool
-//   damage(s, target, source, dmg) -> handled[, dmg]
-//   unit_died(s, e, owner, x, y, z, silent)   assault(s, structure, attacker, defender, attacker_lost, defender_lost)
-//   allow_defeat(s, player) -> bool           garrison_growth(s, e, owner, rate, cap) -> rate, cap
-//   upgrade_order(s, e, player, type, cost, time) -> ok[, type, cost, time]
 // Entities are packed integers (as in the `game` table), Fixed values are fx, cmd is a table
 // {type, player, param, flags, tick, seq, target, x, y, z, units = {...}, args = {...}}.
 // State: s.v[key] is NativeState::values (integers; Fixed values are stored raw: fx.rawof / fx.raw), s.a[key] is

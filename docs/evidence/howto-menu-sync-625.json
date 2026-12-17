@@ -1,0 +1,11 @@
+{
+  "sha": "25a8ad6650476674ebfa77e4269d00022e8762e4",
+  "argv": [
+    "python3",
+    "-c",
+    "import os,pathlib,subprocess,re\nbuild=pathlib.Path(os.environ['UI_BUILD'])\nassert 'CMAKE_BUILD_TYPE:STRING=Release' in (build/'CMakeCache.txt').read_text()\nassert (build/'aiverse_ui_viewport_tests').stat().st_mtime>=pathlib.Path('tests/ui_viewport.cpp').stat().st_mtime\nrun=subprocess.run(['ctest','--test-dir',str(build),'--no-tests=error','-R','^aiverse_ui_viewport_tests$'],capture_output=True,text=True,check=True)\nassert '0 tests failed out of 1' in run.stdout\nline,=re.findall(r'aiverse_ui_viewport_tests +\\.+ +Passed +[0-9.]+ sec',run.stdout)\nprint('Mac Release',line)"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/howto-menu-sync-625.log.txt",
+  "sha256": "d8d7b584145eca2365d48c04ebe73c0c8bae195db1c1f245afe8d1b7cc9d61b0"
+}

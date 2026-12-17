@@ -1,7 +1,7 @@
 // Packaged clients only. Match the inactive full module's public behavior,
 // including command consumption and Lua query shape, without perk machinery.
 #include "../Progression.h"
-#include "../GameHost.h"
+#include "../GameCore.h"
 #include "../ScriptInternal.h"
 #include "../../core/Archive.h"
 #include <algorithm>
@@ -17,19 +17,19 @@ namespace {
 void loadProgressionRules(Rules&,const Json& rules,EffectParser&){
     if(!rules["progression"].isNull())missingModule();
 }
-void setupProgression(Simulation&,GameHost& m,const Json&){   // nothing is set: progressionConfig() stays null
+void setupProgression(Simulation&,GameCore& m,const Json&){   // nothing is set: progressionConfig() stays null
     if(m.rules().progression&&m.rules().progression->enabled)missingModule();
 }
 const ProgressionConfig* progressionConfig(const World&){return nullptr;}
 const ProgressionRules* progressionRules(const World&){return nullptr;}
-void tickProgression(Simulation&,GameHost&){}
+void tickProgression(Simulation&,GameCore&){}
 void hashProgression(Simulation&,Hasher&){}
 void ioProgression(Simulation&,Archive&){}   // no block in the save (GameCore no longer guards the call)
-bool progressionCommand(Simulation&,GameHost&,const Command& cmd){return cmd.type==kCmdProgression;}
+bool progressionCommand(Simulation&,GameCore&,const Command& cmd){return cmd.type==kCmdProgression;}
 ProgressionStore* progressionStore(Simulation&){return nullptr;}
-bool progressionBotCommand(Simulation&,GameHost&,uint8_t,Command&){return false;}
-bool progressionBotGoal(Simulation&,GameHost&,uint8_t,Vec3&,Real&,Real){return false;}
-void progressionModStat(Simulation&,const GameHost&,Entity,Stat,Real&){}
+bool progressionBotCommand(Simulation&,GameCore&,uint8_t,Command&){return false;}
+bool progressionBotGoal(Simulation&,GameCore&,uint8_t,Vec3&,Real&,Real){return false;}
+void progressionModStat(Simulation&,const GameCore&,Entity,Stat,Real&){}
 Real progressionDamage(Simulation&,Entity,Entity,Real amount,bool* critical){
     if(critical)*critical=false;
     return amount;
@@ -44,14 +44,14 @@ const projectile::ProjectileFlight* progressionVariantFlight(const World&,int){r
 const lib::mechanics::PlayerProgress* progressionProgress(Simulation&,uint8_t){return nullptr;}
 Entity progressionHeroOf(Simulation&,uint8_t){return {};}
 int64_t progressionStatOf(Simulation&,Entity,int64_t,int64_t base){return base;}
-bool progressionGrantXp(Simulation&,GameHost&,uint8_t,int64_t,bool){return false;}
-bool progressionGrantPerk(Simulation&,GameHost&,uint8_t,int64_t,int){return false;}
-bool progressionChoose(Simulation&,GameHost&,uint8_t,uint32_t,int){return false;}
-bool progressionReroll(Simulation&,GameHost&,uint8_t,uint32_t){return false;}
-bool progressionOpen(Simulation&,GameHost&,uint8_t){return false;}
+bool progressionGrantXp(Simulation&,GameCore&,uint8_t,int64_t,bool){return false;}
+bool progressionGrantPerk(Simulation&,GameCore&,uint8_t,int64_t,int){return false;}
+bool progressionChoose(Simulation&,GameCore&,uint8_t,uint32_t,int){return false;}
+bool progressionReroll(Simulation&,GameCore&,uint8_t,uint32_t){return false;}
+bool progressionOpen(Simulation&,GameCore&,uint8_t){return false;}
 bool progressionClose(Simulation&,uint8_t){return false;}
-Entity progressionSpawnSlot(Simulation&,GameHost&,uint8_t,int,Vec3,bool){return {};}
-bool progressionAtCircle(Simulation&,GameHost&,uint8_t){return false;}
+Entity progressionSpawnSlot(Simulation&,GameCore&,uint8_t,int,Vec3,bool){return {};}
+bool progressionAtCircle(Simulation&,GameCore&,uint8_t){return false;}
 
 namespace script {
 namespace {

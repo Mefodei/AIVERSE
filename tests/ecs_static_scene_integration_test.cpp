@@ -69,23 +69,23 @@ static const char* kBad=R"json({
   "dependencies":["assets/common"],
   "objects":[{"id":1,"prefab":"prefabs/unknown"}]})json";
 
-struct Module final: GameModule {
+struct Module final {
     std::shared_ptr<const Catalog> defs;
     std::shared_ptr<SceneHierarchy> hierarchy;
     Module(std::shared_ptr<const Catalog> c,std::shared_ptr<SceneHierarchy> h)
         : defs(std::move(c)),hierarchy(std::move(h)) {}
-    std::string name() const override {return "static-scene-real-integration";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const {return "static-scene-real-integration";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         sc::registerScenePersistence(sim);
         st::registerPrefabStaticPersistence<fixture::Config>(
             sim,"sample.prefab.config",1);
         AIVERSE_TEST_CHECK(defs->bindWorld(sim.world()));
         installSceneHierarchy(sim,hierarchy);
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    bool serializeState(Simulation&,Archive&) override {return true;}
-    int result(Simulation&) override {return 0;}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    bool serializeState(Simulation&,Archive&) {return true;}
+    int result(Simulation&) {return 0;}
 };
 struct Game {
     std::unique_ptr<Simulation> simulation;

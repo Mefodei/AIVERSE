@@ -1,4 +1,5 @@
 // View scripts: presentation-only Lua VM (see GameViewScript.h).
+#include "../CollectEvents.h"
 #include "GameViewScript.h"
 #include "GameOverlayData.h"
 #include "engine/platform/Platform.h"
@@ -973,21 +974,32 @@ std::vector<ViewGroundBatch> ViewScripts::takeGroundDraws() { impl_->groundVerts
 
 bool ViewScripts::active() const { return impl_->vm.L != nullptr; }
 
-bool ViewScripts::load(Simulation& sim, const Json& rules, const Json& map, uint8_t localPlayer) {
+void ViewScripts::clear() {
     Impl& im = *impl_;
     detach();
     im.animationContext->vm=nullptr;
     im.animationContext=std::make_shared<AnimationLuaContext>();
     im.vm.close();
+    im.vm.sim = nullptr;
+    im.vm.module = nullptr;
+    im.selection.clear();
+    im.draws.clear(); im.groundDraws.clear();
+    im.drawVerts = im.groundVerts = 0;
+    im.player = 0;
     im.handlers.clear(); im.frame.clear(); im.requests.clear(); im.commands.clear();
     im.ui.clear(); im.uiLast.clear(); im.uiHandlers.clear(); im.stats.clear(); im.statOf.clear(); im.frameCost = im.frames = im.frameTotal = im.frameMax = 0; im.stateRef = LUA_NOREF; im.stateTick = UINT32_MAX;
     log_.clear();
     im.paint=std::make_shared<render::PaintLayers>();im.fx=std::make_shared<EntityFxStore>();im.targeting={};im.dragDx=im.dragDy=0;im.cameraRequested=false;
+}
+
+bool ViewScripts::load(Simulation& sim, const Json& rules, const Json& map, uint8_t localPlayer) {
+    clear();
+    Impl& im = *impl_;
     const auto files = scriptFiles(rules, map, true);
-    if (files.empty() || sim.module().name() != "game") return false;
+    if (files.empty() || !sim.module().getIf<GameCore>()) return false;
     Vm& vm = im.vm;
     vm.owner = &im;
-    vm.module = static_cast<GameCore*>(&sim.module());
+    vm.module = sim.module().getIf<GameCore>();
     vm.sim = &sim; vm.spatialOk = false;
     vm.log = [&im](bool e, const std::string& t) { im.logLine(e, t); };
     // game.data(h) / has_data: the simulation scripts' table as it is now, for any unit (the world copy is written only
@@ -1026,7 +1038,7 @@ bool ViewScripts::load(Simulation& sim, const Json& rules, const Json& map, uint
                                      {"camera", bind<vCamera>}, {"set_camera", bind<vSetCamera>},
                                      {"visual_position", bind<vVisualPosition>}, {"to_screen", bind<vToScreen>}, {"draw", bind<vDraw>},
                                      {"draw_ground", bind<vDrawGround>}, {"entity_parent", bind<vEntityParent>}, {"entity_fx", bind<vEntityFx>}, {"animation", bind<vAnimation>}, {"animation_trait", bind<vAnimationTrait>},
-                                     {"animation_load", bind<vAnimationLoad>}, {"animation_define", bind<vAnimationDefine>}, {"animation_use", bind<vAnimationUse>}, {"animation_status", bind<vAnimationStatus>}, {nullptr, nullptr}};
+                                     {"animation_load", bind<vAnimationLoad>}, {"animation_define", bind<vAnimationDefine>}, {"animation_use", bind<vAnimationUse>}, {"animation_status", bind<vAnimationStatus>}, {"animation_notifies", bind<vAnimationNotifies>}, {nullptr, nullptr}};
     luaL_newlib(vm.L, funcs);
     lua_setglobal(vm.L, "view");
     static const luaL_Reg uiFuncs[] = {{"set", bind<uSet>}, {"open", bind<uOpen>}, {"close", bind<uClose>}, {"on", bind<uOn>}, {nullptr, nullptr}};
@@ -1052,9 +1064,7 @@ void ViewScripts::attach(Simulation& sim) {
     impl_->collector = std::make_shared<Collector>();
     std::weak_ptr<Collector> weak = impl_->collector;
     // runs last in every tick and only copies events out
-    sim.addSystem("viewscripts.collect", [weak](Simulation& s) {
-        if (auto c = weak.lock(); c && c->enabled && c->events.size() < 20000) c->events.insert(c->events.end(), s.events().begin(), s.events().end());
-    });
+    view::collectEvents(sim, "viewscripts.collect", weak, 20000);
 }
 
 void ViewScripts::queueLocalOrder(const SimEvent& event) {

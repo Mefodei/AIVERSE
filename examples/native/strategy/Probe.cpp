@@ -17,27 +17,27 @@ int main(int argc,char** argv){try{
     Simulation a({3,20,0},std::make_unique<game::GameCore>()),b({3,20,0},std::make_unique<game::GameCore>());a.setup(rules,map);b.setup(rules,map);
     auto send=[](Simulation& sim,uint8_t player,int64_t action){Command cmd;cmd.type=32768;cmd.player=player;cmd.param=action;sim.submit(cmd);sim.step();};
     send(a,2,1);
-    PushHistory rejected;auto* initialStore=a.world().resource<game::NativeStore>();CHECK(initialStore&&initialStore->modules.size()==1);
-    CHECK(restoreState(initialStore->modules[0],"puzzle",rejected)&&rejected.current.player==6&&rejected.past.empty());
+    const auto* start = a.world().resourceConst<strategy_demo::State>();
+    CHECK(start && start->puzzle.current.player == 6 && start->puzzle.past.empty());
     send(a,1,1);send(a,1,4);send(a,1,2);send(a,2,2);send(a,1,6);send(a,1,9);send(a,1,10);send(a,1,13);
-    auto* store=a.world().resource<game::NativeStore>();CHECK(store&&store->modules.size()==1);auto& state=store->modules[0];PushHistory puzzle;CardState cards;TurnState turns;
-    CHECK(restoreState(state,"puzzle",puzzle)&&pushSolved(strategy_demo::board(),puzzle.current));
-    CHECK(restoreState(state,"cards",cards)&&cards.stack.size()==2);CHECK(restoreState(state,"turns",turns)&&turns.pending.size()==1);
-    ZoneState zones;RhythmState rhythm;CHECK(restoreState(state,"zones",zones)&&zones.zone==1&&zones.abilities==1);
-    CHECK(restoreState(state,"rhythm",rhythm)&&rhythm.results[0]==Judgement::Holding);
-    RunState run;CHECK(restoreState(state,"run",run)&&run.phase==RunPhase::Reward);
-    MachineState machine;CHECK(restoreState(state,"machine",machine)&&machine.pc==1&&machine.registers[0]==3);
+    const auto* state = a.world().resourceConst<strategy_demo::State>();
+    CHECK(state && pushSolved(strategy_demo::board(),state->puzzle.current));
+    CHECK(state->cards.stack.size()==2 && state->turns.pending.size()==1);
+    CHECK(state->zones.zone==1 && state->zones.abilities==1);
+    CHECK(state->rhythm.results[0]==Judgement::Holding && state->run.phase==RunPhase::Reward);
+    CHECK(state->machine.pc==1 && state->machine.registers[0]==3);
     CHECK(b.deserialize(a.serialize(),&error));CHECK(a.checksum()==b.checksum());
     for(uint8_t player:{uint8_t(1),uint8_t(2),uint8_t(1),uint8_t(2)}){send(a,player,3);send(b,player,3);CHECK(a.checksum()==b.checksum());}
     send(a,1,5);send(b,1,5);CHECK(a.checksum()==b.checksum());
     for(auto action:{7,8}){send(a,1,action);send(b,1,action);CHECK(a.checksum()==b.checksum());}
     for(auto action:{11,11,12,10,11,12,10,11}){send(a,1,action);send(b,1,action);CHECK(a.checksum()==b.checksum());}
     for(int i=0;i<200;++i){a.step();b.step();CHECK(a.checksum()==b.checksum());}
-    store=a.world().resource<game::NativeStore>();CHECK(restoreState(store->modules[0],"cards",cards)&&cards.stack.empty()&&cards.seats[1].health==28);
-    OfflineState offline;FactoryState factory;BigNumber number;CHECK(restoreState(store->modules[0],"offline",offline)&&offline.tick==a.tick());CHECK(restoreState(store->modules[0],"factory",factory)&&factory.tick==a.tick());CHECK(restoreState(store->modules[0],"number",number)&&number.decimal()==std::to_string(a.tick()+1));
-    CHECK(restoreState(store->modules[0],"zones",zones)&&zones.zone==2);
-    CHECK(restoreState(store->modules[0],"rhythm",rhythm)&&rhythm.score==1000&&rhythm.results[0]==Judgement::Perfect);
-    CHECK(restoreState(store->modules[0],"run",run)&&run.phase==RunPhase::Completed&&run.claims.size()==3);
-    CHECK(restoreState(store->modules[0],"machine",machine)&&machine.output==std::vector<int32_t>({6,8}));
+    state = a.world().resourceConst<strategy_demo::State>();
+    CHECK(state && state->cards.stack.empty() && state->cards.seats[1].health==28);
+    CHECK(state->offline.tick==a.tick() && state->factory.tick==a.tick());
+    CHECK(state->number.decimal()==std::to_string(a.tick()+1) && state->zones.zone==2);
+    CHECK(state->rhythm.score==1000 && state->rhythm.results[0]==Judgement::Perfect);
+    CHECK(state->run.phase==RunPhase::Completed && state->run.claims.size()==3);
+    CHECK(state->machine.output==std::vector<int32_t>({6,8}));
     std::cout<<"External native strategy module: ten simulation libraries and host admission, routed commands, pending reactions and 200-tick restore OK\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

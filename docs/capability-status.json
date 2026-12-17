@@ -321,18 +321,22 @@
       "acceptance": "Прогоны холод/жара/дождь/лечение с единицами измерения, сохранением и стабильным timestep",
       "status": "partial",
       "libraries": [
+        "anatomy-damage",
         "survival-ecology",
         "weather-timeline",
         "wounds-disease"
       ],
       "tests": [
         "library_production_survival",
-        "library_policy_mechanics"
+        "library_policy_mechanics",
+        "library_anatomy_damage",
+        "ecs_cross_genre_anatomy_test"
       ],
-      "gameReady": "Есть температура тела, одежда, укрытие, влажность и голод (Survival.h), раны с кровотечением, болью, заживлением, инфекцией и лечением, болезни с инкубацией, заразностью, лечением и иммунитетом (wounds-disease). Осталось: потеря функций конечностей, агрегирование дальних процессов, медицинский UI.",
+      "gameReady": "Есть температура тела, одежда, укрытие, влажность и голод (Survival.h), раны с кровотечением, болью, заживлением, инфекцией и лечением, болезни с инкубацией, заразностью, лечением и иммунитетом (wounds-disease), а также послойные анатомические повреждения, переломы, каскадное расчленение и потеря функций конечностей с мостом в wounds-disease и ECS-адаптером (anatomy-damage; проверено на Windows MSVC, Mac gate ожидается). Осталось: агрегирование дальних процессов, медицинский UI.",
       "code": [
         "libraries/include/aiverselib/mechanics/Survival.h",
-        "engine/mechanics/WoundsDisease.h"
+        "engine/mechanics/WoundsDisease.h",
+        "libraries/include/aiverselib/mechanics/anatomy/Anatomy.h"
       ]
     },
     {
@@ -419,8 +423,8 @@
       ],
       "gameReady": "Есть процедурные здания с этажами, лестницами, дверями и окнами (BuildingGen.h), 3D-пещеры и руды в воксельном генераторе (VoxelGen.h), копаемые подземелья с комнатами (engine/game/Dungeon.cpp). Осталось: интерьеры сложнее коробок, островные маршруты, ограничения связности прямо в генераторах.",
       "code": [
-        "engine/systems/BuildingGen.h",
-        "engine/systems/voxelgen/VoxelGen.h",
+        "engine/toolkit/BuildingGen.h",
+        "engine/toolkit/voxelgen/VoxelGen.h",
         "engine/game/Dungeon.cpp"
       ]
     },

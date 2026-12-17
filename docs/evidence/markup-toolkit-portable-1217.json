@@ -1,0 +1,11 @@
+{
+  "sha": "f214f6857e7d459130128eeba7c2e53137248aba",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_NO_FOCUS=1\nX=\"$TMPDIR\"\nfor mode in Debug Release; do\n opts=()\n if [ \"$mode\" = Release ]; then opts+=(-DNDEBUG); fi\n clang++ -std=c++20 -Wall -Wextra -Werror -I. -Ilibraries/include \"${opts[@]}\" tests/markup/markup_studio_capture.cpp -o \"$X/capture-$mode\"\n echo \"Current $mode portable readback\"\n \"$X/capture-$mode\"\ndone\nclang++ -arch arm64 -std=c++20 -I. -fobjc-arc -ffile-prefix-map=\"$PWD\"=. apps/studio-native/tests/StudioPanelInputTests.cpp engine/data/Json.cpp engine/core/Fixed.cpp apps/editor/EditorSpeech_mac.mm -framework Foundation -framework AVFoundation -framework Speech -o \"$X/studio_panel_input\"\nclang++ -arch arm64 -std=c++20 -I. -ffile-prefix-map=\"$PWD\"=. apps/studio-native/tests/StudioSceneCaptureGenerationTests.cpp -o \"$X/studio_scene_capture_generation\"\nfor t in studio_panel_input studio_scene_capture_generation;do \"$X/$t\";echo \"PASS $t\";done\n(\ncd apps/studio-web\nnode --experimental-strip-types --test --test-concurrency=1 --test-reporter=tap tests/{gameMarkupGeometry,markupPanelInput,markupNotes,markupFrameLifecycle,markupHistoryFilter,buildMarkup,focusLoss,bridge}.test.mjs >\"$X/web.log\" 2>&1 || { grep -E '^not ok|^# fail' \"$X/web.log\"; exit 1; }\ngrep -E '^# (tests|pass|fail|skipped)' \"$X/web.log\"\n)\npython3.12 -B tests/feature_gate_test.py McpAuditTest\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-toolkit-portable-1217.log.txt",
+  "sha256": "f776fba236235af29d3464c0c5b28b7bbd57f1ed170e85aaeb8ea7ef636cee71"
+}

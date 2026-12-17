@@ -4,7 +4,7 @@
 // light), and the first-person look. Meshes are rebuilt for chunks the world marks dirty, nearest first, within a
 // per-frame budget; a change of daylight recolours every chunk gradually.
 #include "engine/render/Renderer3D.h"
-#include <engine/systems/voxelmesh/VoxelMesh.h>
+#include <engine/toolkit/voxelmesh/VoxelMesh.h>
 #include <cmath>
 #include <map>
 #include <set>

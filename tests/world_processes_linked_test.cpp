@@ -1,4 +1,5 @@
 // Linked map-authoring -> authoritative ECS references across all 3 systems.
+#include "tests/ecs_library_access_check.h"
 #include "aiverselib/world/WorldProcessesMapHydration.h"
 #include "aiverselib/world/GranularEcs.h"
 #include "aiverselib/world/EvolveSimulationLod.h"
@@ -43,20 +44,20 @@ static Json linkedMap(){
         "cell":"air1","smoke":5,"toxin":0,"oxygen":0,"enabled":true}}}
     ]})");
 }
-template<int N>struct Host final:GameModule {
+template<int N>struct Host final {
     std::vector<Entity> created;
     wa::MapHydration counts;
-    std::string name()const override{return "world-processes-linked-host";}
-    void setup(Simulation& sim,const Json&,const Json& map)override{
+    std::string name()const{return "world-processes-linked-host";}
+    void setup(Simulation& sim,const Json&,const Json& map){
         for(const auto& entry:map["entities"].items()){
             (void)entry;created.push_back(sim.world().create());
         }
         counts=wa::hydrateMap(sim,map,created);
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation&,Hasher&){}
+    int result(Simulation&){return 0;}
+    bool serializeState(Simulation&,Archive& a){return a.ok();}
 };
 template<int N>std::unique_ptr<Simulation> make(const Json& map,bool cow=false){
     auto sim=std::make_unique<Simulation>(SimConfig{17,20,0,true},
@@ -532,8 +533,8 @@ int main(){
 
     const Json map=linkedMap();
     auto a=make<1>(map),b=make<2>(map,true);
-    auto& h=static_cast<Host<1>&>(a->module());
-    auto& k=static_cast<Host<2>&>(b->module());
+    auto& h=a->module().as<Host<1>>();
+    auto& k=b->module().as<Host<2>>();
     AIVERSE_TEST_CHECK(h.counts.zones==2&&h.counts.portals==1&&
                       h.counts.emitters==1&&h.counts.receivers==1);
     AIVERSE_TEST_CHECK(h.counts.members==2&&h.counts.bonds==1);
@@ -544,7 +545,7 @@ int main(){
     AIVERSE_TEST_CHECK(a->world().get<fracture::Bond>(h.created[7]).second==h.created[6]);
     AIVERSE_TEST_CHECK(a->world().get<aether::GasDuct>(h.created[10]).to==h.created[9]);
 
-    a->step();b->step();
+    aiverse::test::auditedLibraryStep(*a);aiverse::test::auditedLibraryStep(*b);
     AIVERSE_TEST_CHECK(a->checksum()==b->checksum());
     AIVERSE_TEST_CHECK(a->world().get<echo::AcousticHearing>(h.created[4]).audible);
     AIVERSE_TEST_CHECK(a->world().get<echo::AcousticHearing>(h.created[4]).intensity==75);
@@ -560,7 +561,7 @@ int main(){
     b->saveState(snap);
     b->world().get<fracture::Bond>(k.created[7]).damage=100;
     a->world().get<fracture::Bond>(h.created[7]).damage=100;
-    b->step();a->step();
+    aiverse::test::auditedLibraryStep(*b);aiverse::test::auditedLibraryStep(*a);
     AIVERSE_TEST_CHECK(a->checksum()==b->checksum());
     AIVERSE_TEST_CHECK(a->world().get<fracture::Member>(h.created[6]).detached);
     b->loadState(snap);

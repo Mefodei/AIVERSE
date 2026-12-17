@@ -16,12 +16,12 @@ struct Health { int64_t hp = 10; };
 struct Tally { int64_t moves = 0; };
 
 // mode 0: every system declared correctly; 1: "heal" writes Health without declaring it; 2: mixed with undeclared.
-class Toy final : public GameModule {
+class Toy final {
     int mode_;
 public:
     explicit Toy(int mode) : mode_(mode) {}
-    std::string name() const override { return "system-access-toy"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "system-access-toy"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         World& w = sim.world();
         for (int i = 0; i < 64; ++i) {
             Entity e = w.create();
@@ -53,8 +53,8 @@ public:
             s.world().resource<Tally>()->moves += int64_t(s.world().countExisting<Velocity>());
         });
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation& sim, Hasher& h) override {
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation& sim, Hasher& h) {
         World& w = sim.world();
         w.eachExistingConst<Position>([&](Entity e, const Position& p) {
             h.u64(e.packed()); h.i64(p.x);
@@ -62,7 +62,7 @@ public:
         });
         h.i64(w.resourceConst<Tally>()->moves);
     }
-    int result(Simulation&) override { return 0; }
+    int result(Simulation&) { return 0; }
 };
 
 uint64_t run(int mode, bool audit, Simulation** keep = nullptr) {
@@ -78,6 +78,20 @@ uint64_t run(int mode, bool audit, Simulation** keep = nullptr) {
 }  // namespace
 
 int main() {
+    // A hot swap keeps the original dependency waves and access audit.
+    auto deps = SystemAccess::named("a").read<Position>().write<Health, Velocity>().writeResource<Tally>();
+    auto same = SystemAccess::named("b").write<Velocity, Health>().read<Health, Position>()
+                    .readResource<Tally>().writeResource<Tally>();
+    AIVERSE_TEST_CHECK(deps.sameDependencies(same));
+    AIVERSE_TEST_CHECK(!deps.sameDependencies(SystemAccess(same).write<Position>()));
+    AIVERSE_TEST_CHECK(!deps.sameDependencies(SystemAccess(same).readResource<Velocity>()));
+    AIVERSE_TEST_CHECK(!deps.sameDependencies(SystemAccess(same).writeResource<Position>()));
+    AIVERSE_TEST_CHECK(!deps.sameDependencies(SystemAccess(same).stage("later")));
+    AIVERSE_TEST_CHECK(!deps.sameDependencies(SystemAccess(same).changesStructure()));
+    AIVERSE_TEST_CHECK(!deps.sameDependencies(SystemAccess(same).hasOrderedEffects()));
+    same.writes.clear();
+    AIVERSE_TEST_CHECK(!deps.sameDependencies(same));
+
     // Declarations are kept and readable.
     Simulation* sim = nullptr;
     run(0, true, &sim);

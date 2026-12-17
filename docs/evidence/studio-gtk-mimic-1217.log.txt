@@ -1,0 +1,20 @@
+verified pose.onnx 26f3a19e61304a600dfb82d1001d41d24343b89fc70a33ffc84657e0b0bf2ecf
+verified 4855.mov bd393d1a7cfcfc81692ef30c89fc0e0ee487edafb03c0f953201b6edd1a8211b
+verified 32743.mov 0cff42337c04b4c005f94661734cf554d319820790943ed9d8e56687ded0fd47
+RTMPose-m Halpe26 cut 3 3 wall seconds 21.755
+RTMPose-m Halpe26 wide 3 3 wall seconds 22.786
+PASS cut 0.00 s · frame 1/3 exact source 0.100000 s
+PASS cut 0.07 s · frame 2/3 exact source 0.166666 s
+PASS cut 0.00 s · frame 1/3 exact source 0.100000 s
+PASS cut 0.13 s · frame 3/3 exact source 0.233333 s
+PASS cut playback stopped on final sample
+PASS wide 0.00 s · frame 1/3 exact source 0.100000 s
+PASS wide 0.07 s · frame 2/3 exact source 0.166666 s
+PASS wide 0.00 s · frame 1/3 exact source 0.100000 s
+PASS wide 0.13 s · frame 3/3 exact source 0.233333 s
+PASS wide playback stopped on final sample
+PASS cut 0.00 s · frame 1/3 exact source 0.100000 s
+PASS cut 0.07 s · frame 2/3 exact source 0.166666 s
+PASS cut 0.00 s · frame 1/3 exact source 0.100000 s
+PASS cut 0.13 s · frame 3/3 exact source 0.233333 s
+PASS cut playback stopped on final sample

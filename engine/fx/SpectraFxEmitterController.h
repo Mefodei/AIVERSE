@@ -2,6 +2,7 @@
 // effect starts and when its emission ends. Does not claim particle extinction:
 // ParticleSystem may keep fading particles after emission completion.
 #pragma once
+#include "engine/core/SceneRows.h"
 #include <cstdint>
 #include <unordered_map>
 #include <utility>
@@ -94,7 +95,7 @@ private:
     }
     SpectraFxCpuEmitterRuntime& runtime_;
     SpectraFxEmitterEventRouter& events_;
-    std::unordered_map<uint64_t,Data> records_;
+    view::SceneRows<Data> records_;
 };
 
 } // namespace aiverse::fx

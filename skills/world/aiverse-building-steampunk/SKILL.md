@@ -6,7 +6,7 @@ description: Author Steampunk buildings using data-only architectural grammar, d
 # Steampunk building setting
 
 Canonical style asset: `engine/assets/building-styles/steampunk.json`.
-Shared parser and geometry: `engine/systems/BuildingStyle.h`, `BuildingStructure.h`, `BuildingFeatureGenerator.h`.
+Shared parser and geometry: `engine/toolkit/BuildingStyle.h`, `BuildingStructure.h`, `BuildingFeatureGenerator.h`.
 Shared surface maps: `BuildingSurfacePattern.h`. Existing asset GUIDs override procedural surfaces per PBR channel. All shapes, materials and assets are **visual**; commands, physics, rooms, NavMesh, doors and lift semantics remain the common building systems.
 
 ## Architectural grammar

@@ -187,7 +187,9 @@ inline void addTerraWeaveFloodGroundSyncSystem(
         Simulation& sim,std::string name,
         TerraWeaveEcsAuthorityConfig cfg) {
     validateEcsAuthorityConfig(cfg);
-    sim.addSystem(std::move(name),
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .readResource<TerraWeaveAuthorityResource>()
+        .writeResource<lib::nereid::WaterFloodResource>(),
         [cfg=std::move(cfg)](Simulation& current){
             const auto* authority=current.world().resourceConst<
                 TerraWeaveAuthorityResource>();

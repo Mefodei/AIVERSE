@@ -2,6 +2,7 @@
 // Enqueue from gameplay adapters after the authoritative tick; flush on the
 // renderer thread. The queue neither reads nor mutates gameplay/ECS state.
 #pragma once
+#include "engine/core/SceneRows.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -140,7 +141,7 @@ public:
 private:
     size_t capacity_ = 4096;
     std::deque<Command> pending_;
-    std::unordered_map<uint64_t, FxHandle> active_;
+    view::SceneRows<FxHandle> active_;
     Stats stats_{};
 };
 

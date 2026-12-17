@@ -1,0 +1,11 @@
+{
+  "sha": "4e9892c65fec117b821706b1eb87a8c5dbfd68e7",
+  "argv": [
+    "sh",
+    "-ec",
+    "\"$MATCH_BUILD/aiverse_ecs_native_persistence_test\"; \"$MATCH_BUILD/aiverse_online_tests\" --unit; \"$MATCH_BUILD/aiverse_net_tests\" replay_v3; \"$MATCH_BUILD/aiverse_pulse_match_test\"; echo \"Match file checks passed\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/migration-match-50-mac.log.txt",
+  "sha256": "b95685f8ecb953a226590b47a7ba77e7fed45e20ca73fc50f1e5d6b515dd87d2"
+}

@@ -49,8 +49,8 @@ inline void handOverToNereid(World& world) {
         if (link.water != kNullEntity) {
             if (const auto* b = world.tryGetConst<lib::nereid::WaterBodyComponent>(link.water)) bodies.push_back(b);
         } else {
-            world.eachExisting<lib::nereid::WaterBodyComponent>(
-                [&](Entity, lib::nereid::WaterBodyComponent& b) { bodies.push_back(&b); });
+            world.eachExistingConst<lib::nereid::WaterBodyComponent>(
+                [&](Entity, const lib::nereid::WaterBodyComponent& b) { bodies.push_back(&b); });
         }
         if (bodies.empty()) return;
         const uint32_t removed = vol->solver.drainIf([&](const Vec3& p) {
@@ -66,7 +66,8 @@ inline void io(Archive& a, LiquaNereidLink& l) { a(l.volume, l.water, l.enabled,
 
 inline void installNereidHandover(Simulation& sim) {
     sim.registerPersistentComponent<LiquaNereidLink>("liqua.nereid", 1);
-    sim.addSystem("liqua.nereid", [](Simulation& s) { handOverToNereid(s.world()); });
+    sim.addSystem(SystemAccess::named("liqua.nereid")
+        .read<LiquaZone, lib::nereid::WaterBodyComponent>().write<LiquaVolume, LiquaNereidLink>(), [](Simulation& s) { handOverToNereid(s.world()); });
 }
 
 } // namespace aiverse::fluid

@@ -1,0 +1,11 @@
+{
+  "sha": "0ff98730afd45aef0d99363bdee5f33cff5553d0",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3 tests/skills/catalog_test.py; python3 tools/skills/catalog.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/weather-50-617.log.txt",
+  "sha256": "3c3e76a81b28a5d112302645942512f09635e7624f6c4a59462de579ac2147c2"
+}

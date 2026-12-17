@@ -1,0 +1,11 @@
+{
+  "sha": "404c43d5db5405ff43187dec126aa072c2942607",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_NO_FOCUS=1\nctest --test-dir \"$h/debug\" -j1 -V --output-junit \"$m/lua50.xml\" --no-tests=error -R '^(markup_causes_game|markup_causes)$' >\"$m/lua50.log\" 2>&1 || { grep -E '^ *[0-9]+ - |^CMake Error|^The following tests' \"$m/lua50.log\" |cut -c1-110; exit 1; }\ngrep -E 'Both Lua stores flushed|all checks passed|100% tests passed|Total Test time' \"$m/lua50.log\" |cut -c1-175\ngrep -q 'Both Lua stores flushed before checksum. Replay matched.' \"$m/lua50.log\"\ngrep -q '100% tests passed, 0 tests failed out of 2' \"$m/lua50.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup5-integrated-game.log.txt",
+  "sha256": "89b112b0c7ecc8acb696af4d27e12c5b334f0c9f657ab9d9736afdceb43a4616"
+}

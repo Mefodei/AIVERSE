@@ -621,14 +621,14 @@ void SpatialHash::insert(Entity e, Vec3 p) {
 // ---- navigation mesh (engine/nav) over the grid of one path layer ----
 namespace aiverse::game {
 namespace {
-struct GridNavSource final : nav::Source {
+struct GridNavSource final {
     const MapGrid& g;
     uint8_t layer;
     GridNavSource(const MapGrid& grid, uint8_t l) : g(grid), layer(l) {}
-    void spans(int32_t x, int32_t z, std::vector<nav::Span>& out) const override {
+    void spans(int32_t x, int32_t z, std::vector<nav::Span>& out) const {
         if (g.passable(x, z, layer)) out.push_back({});
     }
-    bool link(int32_t x0, int32_t z0, uint32_t, int32_t x1, int32_t z1, uint32_t) const override {
+    bool link(int32_t x0, int32_t z0, uint32_t, int32_t x1, int32_t z1, uint32_t) const {
         return g.canStep(x0, z0, x1, z1, layer) && g.canStep(x1, z1, x0, z0, layer);   // cliffs / ramps, both ways
     }
 };
@@ -714,7 +714,9 @@ bool MapGrid::hybridPath(Vec3 from, Vec3 to, int sx, int sy, int gx, int gy, uin
         leg.points.push_back(b);
         return true;
     };
-    nav::CompositeFnRegion open("navmesh", [&](Vec2 a, Vec2 b, uint32_t, nav::CompositeLeg& leg) {
+    enum : uint32_t { Open, Maze };
+    auto solve = [&](uint32_t kind, Vec2 a, Vec2 b, uint32_t, nav::CompositeLeg& leg) {
+        if (kind == Maze) return gridLeg(a, b, leg);
         std::vector<Vec3> pts;
         if (m.findPath({a.x, Real{}, a.y}, {b.x, Real{}, b.y}, q, pts) && !pts.empty()) {
             leg.points.assign(1, a);
@@ -723,10 +725,9 @@ bool MapGrid::hybridPath(Vec3 from, Vec3 to, int sx, int sy, int gx, int gy, uin
             return true;
         }
         return gridLeg(a, b, leg);
-    });
-    nav::CompositeFnRegion maze("grid A*", [&](Vec2 a, Vec2 b, uint32_t, nav::CompositeLeg& leg) { return gridLeg(a, b, leg); });
-    std::vector<const nav::CompositeRegion*> regions(size_t(G.cw * G.ch));
-    for (int c = 0; c < G.cw * G.ch; ++c) regions[size_t(c)] = m.coarseAt((c % G.cw) * k, (c / G.cw) * k) ? &maze : &open;
+    };
+    std::vector<uint32_t> regions(size_t(G.cw * G.ch));
+    for (int c = 0; c < G.cw * G.ch; ++c) regions[size_t(c)] = m.coarseAt((c % G.cw) * k, (c / G.cw) * k) ? Maze : Open;
     auto clusterOf = [&](int cell) { return uint32_t(((cell / w) / k) * G.cw + (cell % w) / k); };
     std::vector<nav::CompositeTransition> ts;
     for (int c = 0; c < G.cw * G.ch; ++c)
@@ -738,7 +739,7 @@ bool MapGrid::hybridPath(Vec3 from, Vec3 to, int sx, int sy, int gx, int gy, uin
     planner.build(std::move(regions), [&](Vec2 p) {
         const int x = cellX(p.x), y = cellY(p.y);
         return inside(x, y) ? clusterOf(index(x, y)) : nav::kCompositeNone;
-    }, std::move(ts));
+    }, std::move(solve), std::move(ts));
     nav::CompositeQuery cq;
     cq.legBudget = uint32_t(4 * k * k);
     cq.maxVisits = 1u << 20;

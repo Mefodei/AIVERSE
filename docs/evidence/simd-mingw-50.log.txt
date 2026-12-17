@@ -1,0 +1,43 @@
+x86_64-w64-mingw32-g++ (GCC) 16.2.0
+MinGW nav_step_mask_tests.cpp with windows.h first passed
+MinGW Session.cpp compiled
+runtime flags: 387 listed, 0 problems
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+Validated 340 skills, 26 intents and isolated library mappings
+310 entries, 0 errors
+Standalone header passed: engine/core/simd/Simd.h
+Standalone header passed: aiverselib/algorithms/GridSimd.h
+Standalone header passed: aiverselib/algorithms/GridFields.h
+Standalone header passed: engine/spatial/SpatialSimd.h
+Scalar cap: scalar
+neon
+emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a)
+clang++ native nav_step_mask_tests.cpp passed strict syntax
+clang++ scalar nav_step_mask_tests.cpp passed strict syntax
+em++ native nav_step_mask_tests.cpp passed strict syntax
+em++ scalar nav_step_mask_tests.cpp passed strict syntax
+em++ default WebAssembly scalar passed strict syntax
+clang++ ScriptEngine.cpp passed strict syntax default
+clang++ ScriptEngine.cpp passed strict syntax -DAIVERSE_GAME_NO_USER_SCRIPTS=1 -DAIVERSE_GAME_NO_ACTOR_SYSTEMS=1 -DAIVERSE_GAME_NO_VOXEL_SYSTEMS=1
+em++ ScriptEngine.cpp passed strict syntax default
+em++ ScriptEngine.cpp passed strict syntax -DAIVERSE_GAME_NO_USER_SCRIPTS=1 -DAIVERSE_GAME_NO_ACTOR_SYSTEMS=1 -DAIVERSE_GAME_NO_VOXEL_SYSTEMS=1
+arm64-native spatial_query_simd_tests: spatial_query_simd: widest=neon checked=40104 failures=0
+arm64-native grid_simd_tests: grid_simd: widest=neon runs=1200 failures=0
+arm64-native nav_step_mask_tests: nav_step_mask_simd: widest=neon runs=1200 failures=0
+arm64-native neighbor_simd_tests: neighbor parity scalar PASS
+neighbor parity neon PASS
+neighbor parity auto PASS
+wasm-simd128 spatial_query_simd_tests: spatial_query_simd: widest=wasm128 checked=40104 failures=0
+wasm-simd128 grid_simd_tests: grid_simd: widest=wasm128 runs=1200 failures=0
+wasm-simd128 nav_step_mask_tests: nav_step_mask_simd: widest=wasm128 runs=1200 failures=0
+wasm-simd128 neighbor_simd_tests: neighbor parity scalar PASS
+neighbor parity wasm128 PASS
+neighbor parity auto PASS
+wasm-scalar spatial_query_simd_tests: spatial_query_simd: widest=scalar checked=26736 failures=0
+wasm-scalar grid_simd_tests: grid_simd: widest=scalar runs=600 failures=0
+wasm-scalar nav_step_mask_tests: nav_step_mask_simd: widest=scalar runs=800 failures=0
+wasm-scalar neighbor_simd_tests: neighbor parity scalar PASS
+neighbor parity auto PASS
+SIMD parity: PASS

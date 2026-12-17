@@ -15,7 +15,7 @@ Real radius(const Json& j, const std::string& where) {
 }
 } // namespace
 
-void setupSensors(Simulation& sim, GameHost& m, const Json& rulesJson) {
+void setupSensors(Simulation& sim, GameCore& m, const Json& rulesJson) {
     World& w = sim.world();
     const Rules& R = m.rules();
     SensorRules sr;
@@ -64,7 +64,7 @@ SensorContacts& collect(World& w, const SensorRules& sr) {
     return c;
 }
 
-bool covered(Simulation& sim, GameHost& m, const std::vector<SensorSource>& list, Vec3 p, uint8_t side) {
+bool covered(Simulation& sim, GameCore& m, const std::vector<SensorSource>& list, Vec3 p, uint8_t side) {
     for (const SensorSource& s : list) {
         if (s.owner != side && (s.owner == 0 || m.hostile(sim, s.owner, side))) continue;   // the side and its allies
         if (dist2D(s.pos, p) <= s.radius) return true;
@@ -73,7 +73,7 @@ bool covered(Simulation& sim, GameHost& m, const std::vector<SensorSource>& list
 }
 
 // with the current contacts
-bool contact(Simulation& sim, GameHost& m, const SensorRules& sr, const SensorContacts& c, Entity e, uint8_t viewer) {
+bool contact(Simulation& sim, GameCore& m, const SensorRules& sr, const SensorContacts& c, Entity e, uint8_t viewer) {
     World& w = sim.world();
     const auto* u = w.tryGetConst<Unit>(e);
     const auto* o = w.tryGetConst<Owner>(e);
@@ -92,14 +92,14 @@ bool contact(Simulation& sim, GameHost& m, const SensorRules& sr, const SensorCo
 }
 } // namespace
 
-bool onRadar(Simulation& sim, GameHost& m, Entity e, uint8_t viewer) {
+bool onRadar(Simulation& sim, GameCore& m, Entity e, uint8_t viewer) {
     const SensorRules* sr = sensorRules(sim.world());
     if (!sr) return false;
     const SensorContacts& c = collect(sim.world(), *sr);
     return contact(sim, m, *sr, c, e, viewer);
 }
 
-std::vector<Entity> radarBlips(Simulation& sim, GameHost& m, uint8_t viewer) {
+std::vector<Entity> radarBlips(Simulation& sim, GameCore& m, uint8_t viewer) {
     std::vector<Entity> out;
     const SensorRules* sr = sensorRules(sim.world());
     if (!sr || viewer == 0) return out;
@@ -120,7 +120,7 @@ void beginRadarTargeting(Simulation& sim) {
     if (const SensorRules* sr = sensorRules(sim.world()); sr && sr->targeting) collect(sim.world(), *sr);
 }
 
-bool radarTracked(Simulation& sim, GameHost& m, Entity e, uint8_t viewer) {
+bool radarTracked(Simulation& sim, GameCore& m, Entity e, uint8_t viewer) {
     const Vec3 p = sim.world().get<Transform>(e).pos;
     if (m.isVisible(sim, viewer, p)) return true;
     const SensorRules* sr = sensorRules(sim.world());

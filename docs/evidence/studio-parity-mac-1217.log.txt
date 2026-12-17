@@ -1,0 +1,162 @@
+Units InputFlow semantic input / context routing passed
+InputFlow config/schema/profile roundtrip passed
+project migrate: 0 failures
+PASS map_rules_direct_control_mixed_versions isolated case
+Cross-compiled only migrate.exe PE32+ executable (console) x86-64, for MS Windows
+Cross-compiled only plugin-loader.exe PE32+ executable (console) x86-64, for MS Windows
+Cross-compiled only base.dll PE32+ executable (DLL) (console) x86-64, for MS Windows
+Cross-compiled only dependent.dll PE32+ executable (DLL) (console) x86-64, for MS Windows
+Cross-compiled only plugin-ops.exe PE32+ executable (console) x86-64, for MS Windows
+Cross-compiled only frame-policy.exe PE32+ executable (console) x86-64, for MS Windows
+legacy_window_cpp_files: 51
+legacy_imgui_source_files: 77
+legacy_imgui_calls: 5148
+new_react_component_count: 43
+new_native_imgui_violations: none
+Counts are static source metrics, not an indication of rendering or feature parity.
+ℹ tests 94
+ℹ suites 0
+ℹ pass 94
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5446.987083
+Ran 77 tests in 0.312s
+OK
+0 error(s), 0 warning(s)
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.076s
+
+OK
+Validated 340 skills, 26 intents and isolated library mappings
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+Skill intent glossary passed
+Skill plan threshold passed
+Skill short list passed
+Skill intent corpus v2 passed
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 293 files / 1476 Q16 bridge uses (q16/fromQ16/kQ16One))
+compute_twin_catalog: OK, 219 algorithms (62 bit-exact, 59 tolerance/conservative, 98 exempt), 39 support headers
+Feature gate: 1 manifest(s), 0 error(s)
+Feature gate: 1 manifest(s), 0 error(s)
+genre-free engine: 1 files with debt, ident 0, game 0, word 5
+300 entries, 0 errors
+project migrate: 0 failures
+{"engine": "4.2.0", "apiVersion": "5.0", "projectFormat": 5}
+PASS fps_survival copy, 108 files, 3 reviewed changes, byte-stable second run
+PASS perk_arena copy, 7 files, 3 reviewed changes, byte-stable second run
+PASS road_race copy, 11 files, 3 reviewed changes, byte-stable second run
+PASS topdown_arena copy, 5 files, 3 reviewed changes, byte-stable second run
+PASS boss_arena copy, 6 files, 3 reviewed changes, byte-stable second run
+Studio project migration PASS
+PASS native plugin loader and dependencies
+PASS studio plugin op calls: tickets, single claim, replies, expiry, dropped clients
+PASS studio frame policy: child frames load only about:srcdoc/about:blank
+PASS studio plugin manager: catalog listing, panel, native and studio-plugin-1 install, dependencies, enable/disable, update, rollback, removal, signed catalog, Dev mode folder installs
+PASS packaged Studio Plugin Manager: offline catalog and signing enabled
+registered=726, required_families=36
+PASS difficulty: balance_curve_catalog, balance_curve_evaluate, balance_curve_trial, balance_curve_get, balance_curve_preview, balance_curve_set, balance_curve_study, balance_curve_experiment
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+Mac standalone harbor
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone topdown_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone fps_survival
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS catalog copy, 108 files, two rule edits and one new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone perk_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS perk_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone road_race
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac standalone boss_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS boss_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+Mac linked harbor
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Mac linked topdown_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS SpectraFX GPU capture Metal GPU 185 256 4112
+PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop
+Mac linked fps_survival
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS catalog copy, 108 files, two rule edits and one new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Mac linked perk_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS perk_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Mac linked road_race
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS road_race copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+Mac linked boss_arena
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS boss_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+RTMPose-m Halpe26 ONNX sha256 26f3a19e61304a600dfb82d1001d41d24343b89fc70a33ffc84657e0b0bf2ecf
+Verified footage report 4855 {'people': 18, 'pictures': 18} {'left': 0, 'right': 0} {'rejected': 1, 'filled': 2, 'missing': 0, 'jitterBefore': 3.598193, 'jitterAfter': 1.539504}
+Verified footage report 32743 {'people': 18, 'pictures': 18} {'left': 8, 'right': 8} {'rejected': 2, 'filled': 2, 'missing': 0, 'jitterBefore': 2.303915, 'jitterAfter': 0.651488}
+PASS Motion Director sequence and clip readback
+PASS saved Studio take review_cut solved keys 42 sequence revision 3
+PASS saved Studio take review_wide solved keys 42 sequence revision 4
+mocap file: rotated trim 3 samples, exact pictures, invalid ranges rejected, REEL demo [0.1, 0.25, 0.4, 0.55, 0.7]
+mocap ops: 90 frames; clean jitter 0.0158 -> 0.0048, filled 26; feet slide 0.4367 -> 0.0033 m/s, 6 contacts; lift depth 3.61 m; solve scale 0.999, missing ['Chest', 'LeftToes', 'RightToes']
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 276.6235
+300 entries, 0 errors

@@ -46,7 +46,11 @@ inline void addAutomaticNereidShorelineRefreshSystem(
         ShorelineSoilAt material={},
         ShorelineRootsAt roots={}) {
     validateEcsAuthorityConfig(cfg);
-    sim.addSystem(std::move(name),
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .write<AutoShorelineBankComponent, BankEarthVertexComponent, lib::nereid::WaterProbeComponent, lib::nereid::WaterContactComponent, lib::nereid::WaterBankSoilComponent, lib::nereid::WaterBankErosionOutputComponent, lib::nereid::WaterBankSedimentTransportComponent>()
+        .readResource<TerraWeaveAuthorityResource>()
+        .writeResource<AutomaticShorelineRevision>().changesStructure()
+        .include(lib::nereid::waterQueryAccess()),
         [cfg=std::move(cfg),scan,
          material=std::move(material),
          roots=std::move(roots)](Simulation& current) {

@@ -1,0 +1,11 @@
+{
+  "sha": "e07795a57eee85dcbd1b1ee90e687f02a49705e6",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nfor arch in arm64 x86_64; do\n  for opt in -O0 -O2; do\n    clang++ -std=c++20 -arch \"$arch\" \"$opt\" -I. tests/render/math3d_alignment_test.cpp -o \"$READY_E/math644-$arch\" >\"$READY_E/build644-$arch.log\" 2>&1\n    \"$READY_E/math644-$arch\"\n    echo \"PASS clang++ $arch $opt\"\n  done\ndone\npython3.12 -B tools/site/build.py check\npython3 -B tools/agents/check_feature.py docs/features/math3d-alignment-test-msvc.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/math3d-alignment-644-mac.log.txt",
+  "sha256": "d7f62386c119739e9f15af7666aca71674ec8dded447c42d642f25032cb3e330"
+}

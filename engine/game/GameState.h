@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <stdexcept>
 #include <type_traits>
 #include <vector>
 #include "../../engine/core/ECS.h"
@@ -326,6 +327,12 @@ struct WaveDef {
     std::vector<Vec3> route;   // agent-mech: waypoints (map areas / points) the wave walks before its objective
 };
 
+// One entity per entry of the map's scripted wave list. Lane spawners are separate.
+struct MapWave {
+    uint32_t slot = 0;
+    WaveDef definition;
+};
+
 struct RoomZone { uint16_t type = 0; uint8_t owner = 0; std::vector<int32_t> cells; Vec3 center{}; };
 struct PlayerAbilityState {
     uint32_t readyAt = 0; int charges = 0; Real rearm{};
@@ -391,6 +398,15 @@ inline constexpr size_t kSideComponentCount = 19;
 // ModePointStats (ModesData.h).
 inline constexpr size_t kModuleComponentCount = 14;
 
+// One permanent entity per painted map region. Adjacency uses stable map slots, not allocator indices.
+struct MapRegion {
+    uint16_t slot = 0;
+    uint8_t owner = 0;
+    std::string name;
+    std::vector<uint16_t> adjacent;
+    Vec3 center{};
+};
+
 struct GameState {
     MechState mech;                           // agent-mech global state (Mech.h)
     bool mechActive = false;                  // agent-mech: a mech component exists (stance given in any game); derived
@@ -405,23 +421,19 @@ struct GameState {
     uint8_t fogMode = 0;                            // FogMode of this match (rules, map override)
     std::vector<int64_t> visionBase, visionOcc;     // line of sight: ground / occluder heights (1/64 units, derived)
     uint64_t visionToken = 0;                       // vision cache that last updated this state (Vision.cpp; not saved / hashed)
-    // regions
-    int regionCount = 0;
-    std::vector<uint8_t> regionOwner;
-    std::vector<std::vector<uint16_t>> regionAdj;
-    std::vector<std::string> regionNames;
-    std::vector<Vec3> regionCenter;
+    // MapGrid::region indexes this roster in first-painted order. Only the entity owns the region.
+    std::vector<Entity> regions;
     // victory
     VictoryRules victory;
     std::vector<Real> tickets;          // per team (index = team id)
     std::vector<uint8_t> wavePlayers;    // slots controlled by scripted waves (excluded from defeat)
-    std::vector<WaveDef> waves;
+    std::vector<Entity> waves;          // MapWave handles in authoring order
     bool fieldsDirty = true;             // presentation: resource fields changed
     // lane battler
     uint32_t nextWaveTick = 0;
     std::vector<Real> score;            // per team
     int winnerTeam = -1;                 // set by timed modes / triggers
-    TriggerState trig;
+    TriggerState trig;                 // handler pool and shared script globals
     // dungeon / territory
     int territoryTotal = 0;              // claimable cells (ground or diggable)
     bool territoryDirty = true;          // presentation: territory / dig / room layers changed
@@ -447,5 +459,23 @@ struct GameState {
     std::vector<Resurface> resurface;
     ModesState modes;                        // match modes, timed rules, levels, match stats (Modes.cpp)
 };
+
+inline const MapRegion& mapRegion(const World& w, const GameState& gs, size_t slot) {
+    const auto* region = w.tryGetConst<MapRegion>(gs.regions.at(slot));
+    if (!region || region->slot != slot) throw std::logic_error("missing map region entity");
+    return *region;
+}
+inline const WaveDef& mapWave(const World& w, const GameState& gs, size_t slot) {
+    const auto* wave = w.tryGetConst<MapWave>(gs.waves.at(slot));
+    if (!wave || wave->slot != slot) throw std::logic_error("missing map wave entity");
+    return wave->definition;
+}
+inline int regionsOwned(const World& w, int player) {
+    int count = 0;
+    w.eachExistingConst<MapRegion>([&](Entity, const MapRegion& r) {
+        if (r.owner == player) ++count;
+    });
+    return count;
+}
 
 } // namespace aiverse::game

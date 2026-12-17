@@ -1,0 +1,11 @@
+{
+  "sha": "6a473adbeb99b2d255332b06fc846bbffc2905ca",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nclang++ -std=c++20 -O3 -DNDEBUG -Wall -Wextra -Werror -pedantic -I. -Ilibraries/include tests/libraries/mesh_fracture_tests.cpp -o \"$CHECK_BUILD/mesh_fracture\"\n\"$CHECK_BUILD/mesh_fracture\"\nclang++ -std=c++20 -O3 -DNDEBUG -Wall -Wextra -Werror -pedantic -I. -Ilibraries/include tests/libraries/anatomy_tests.cpp engine/data/Json.cpp engine/core/Fixed.cpp engine/core/FixedMath.cpp -o \"$CHECK_BUILD/anatomy\"\n\"$CHECK_BUILD/anatomy\" examples/libraries/mechanics/anatomy"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-schism-local.log.txt",
+  "sha256": "c7ad2ae0a77ed59ba93970b5666f5e75aec6e4ff1d92ae3bc36b079b81ecd3fe"
+}

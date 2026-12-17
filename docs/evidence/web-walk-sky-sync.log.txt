@@ -1,0 +1,8 @@
+[smoke] cold: ready in 25.30 s, isolated true, webgl2 true, errors 0
+[smoke] repeat: ready in 6.98 s, isolated true, webgl2 true, errors 0
+default 159.0.8154.60 cold 25.305
+default 159.0.8154.60 repeat 6.978
+[smoke] cold: ready in 14.21 s, isolated true, webgl2 true, errors 0
+[smoke] repeat: ready in 6.76 s, isolated true, webgl2 true, errors 0
+no-khr 159.0.8154.60 cold 14.211
+no-khr 159.0.8154.60 repeat 6.764

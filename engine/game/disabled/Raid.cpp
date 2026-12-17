@@ -16,25 +16,25 @@ RaidRules raidRulesForMap(const Rules& r,const Json& map){
     if(r.raid.enabled||!map["raid"].isNull())missingRaid();
     return r.raid;
 }
-void setupRaid(Simulation& sim,GameHost& m,const Json& map){sim.world().setResource<RaidRules>(raidRulesForMap(m.rules(),map));}
-void tickRaid(Simulation&,GameHost&){}
+void setupRaid(Simulation& sim,GameCore& m,const Json& map){sim.world().setResource<RaidRules>(raidRulesForMap(m.rules(),map));}
+void tickRaid(Simulation&,GameCore&){}
 void hashRaid(Simulation&,Hasher&){}
 void ioRaid(Simulation&,Archive&){}
-bool raidCommand(Simulation&,GameHost&,const Command&){return true;}
+bool raidCommand(Simulation&,GameCore&,const Command&){return true;}
 RaidStore* raidStore(Simulation&){return nullptr;}
-bool raidCanUsePoint(Simulation&,GameHost&,uint8_t,int){return false;}
+bool raidCanUsePoint(Simulation&,GameCore&,uint8_t,int){return false;}
 bool raidObjectiveDone(Simulation&,uint8_t,int){return false;}
 int64_t raidSecuredValue(const World&,const RaidPlayer& p){
     int64_t value=0;
     for(size_t i=0;i<p.securedRes.size();++i)value+=p.securedRes[i].toInt();
     return value;
 }
-std::string raidReceiptJson(Simulation&,GameHost&,const RaidPlayer&){missingRaid();}
-bool raidExtract(Simulation&,GameHost&,uint8_t,int){return false;}
-bool raidResolve(Simulation&,GameHost&,uint8_t,RaidStatus){return false;}
+std::string raidReceiptJson(Simulation&,GameCore&,const RaidPlayer&){missingRaid();}
+bool raidExtract(Simulation&,GameCore&,uint8_t,int){return false;}
+bool raidResolve(Simulation&,GameCore&,uint8_t,RaidStatus){return false;}
 void raidProgress(Simulation&,uint8_t,int,int){}
-int raidSpawnLoot(Simulation&,GameHost&,int,Vec3,uint8_t){return 0;}
-bool raidGive(Simulation&,GameHost&,uint8_t,int,int,bool){return false;}
+int raidSpawnLoot(Simulation&,GameCore&,int,Vec3,uint8_t){return 0;}
+bool raidGive(Simulation&,GameCore&,uint8_t,int,int,bool){return false;}
 void raidBotThink(Simulation&,GameCore&,uint8_t){}
 namespace script {
 namespace {

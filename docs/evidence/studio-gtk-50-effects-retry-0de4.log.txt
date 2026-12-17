@@ -1,0 +1,26 @@
+Verified 11191 source files, mismatches 0 []
+c++ (GCC) 13.5.0
+aarch64
+2.50.6
+AiverseStudio 718e281cd842adfeb9784cd172572ea0879b8c4345681af7a97ac04636bf4bb9
+aiversemcp 268339657a2643e1554aaf6fbe07354fa46f9b0f4f8ec7871462698c9974669c
+index-CipREnQx.js 227376a4a40b74323e58c789917bdbb72073f07957334442d1d46b7bf1cb216d
+index-gLcD6JSv.css 705a393e9d37676844f1a398fa6b819cd476130fcac569fb3cd62563221c1f6b
+mark-D12d3ouS.png 52f4965682fd643b572759e8b082fdc2d54bde651cbfc3b9f7e048ad9bcd762c
+sky-dawn-CPkS8XPJ.jpg 62251130a1640794740756b0fb325f45a8b84e455ccf1761120f48c218e00d19
+sky-day-CwNvmNJ_.jpg 36764929e45325d9ef569f28802ff80ecdd4e80939a5ca51f17cea352f3e69ad
+sky-dusk-Dp3AnNGr.jpg bcd72fde9f4edacd27bc2887260561640119511524fd50d516fe3d915737abcd
+sky-golden-S5uHUIjB.jpg 60ac12ab4b996d7749dffcb1d9569363d95f39f1ad79579b506ce26328d308de
+sky-storm-BQB4hRNS.jpg 59c3d1a2d7877cf2bea75aaf070931f22bd018834aca3b1787f2b46fc45211ac
+PASS offline Plugin Manager catalog and signing over MCP
+Studio activation legacy=awaiting-page reviewer=awaiting-page sandbox=awaiting-page
+Studio activation legacy=running reviewer=running sandbox=running
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+Effects start
+Effects loaded
+Effects edited
+Effects saved
+Effects invalid blocked
+Effects PASS
+PASS Road Circuit WebKitGTK native Effects seven modules, exact save and reload, rejected invalid ribbons, preserved draft and external data

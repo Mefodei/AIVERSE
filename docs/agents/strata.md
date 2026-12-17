@@ -726,3 +726,22 @@ Stage 44.5f10e5f prepares a separately gated, unverified native checked LENS/Gam
 Stages 44.5f10e5g/h: optional LENS per-view GPU scope timing uses the existing device router and records actual mode, camera/frame/fence/extent plus CPU submission interval. New standalone SunVsmResidentCostPolicy is a diagnostic recommendation only: independently certified same-workload identity, native approval, clean matched/admitted quality-approved samples, eight per mode, median CPU/GPU, measured triangle reduction for coarse, 10% bottleneck-proxy gain without >5% regression on either component, three nonoverlapping confirming windows and two-window hold. Stale/invalid/mixed samples cannot authorize a switch. Logical retained records are not VRAM. No automatic host integration or native acceptance yet.
 
 Stage 44.5f10e5i retains immutable view timing context until routed GPU completion: exact projection matrix bits, camera/target/viewport/mask, world/geometry/visual epoch, actual mode and clean/matched/admitted status, camera/shadow triangles, packet/record retention and atlas page writes. Renderer-owned known texture/buffer bytes, unknown counts, multiversion buffers and deferred motion reported separately after scope closes; never total VRAM. Completion callback detach refusal invalidates sample. No automatic workload certificate or quality approval inferred from this diagnostic. NOT RUN.
+
+## Diagnostic SPATIUM selection on physical GPUs (2026-12-16, #545)
+
+Build `aiverse_strata_spatial_benchmark` in Release with
+`AIVERSE_BUILD_STRATA=ON` and `AIVERSE_STRATA_PREFILTER_BENCHMARK=ON`.
+On macOS enable tests and run `ctest -R '^strata_spatial_benchmark$' -V`.
+For Android also enable Vulkan, use the NDK arm64 toolchain with the static
+C++ runtime, then run the standalone executable on a physical device.
+The benchmark requires compute, MDI, valid GPU timestamps and GPU readback.
+It asserts physical execution and fails on missing samples or selection
+differences. This target is off by default.
+
+[Measured medians](../evidence/strata-spatial-gpus-545.log.txt) for
+256 and 1,024 single-cluster instances support keeping the ordinary selector.
+Even when all 1,024 instances were outside the frustum, Vulkan snapshot
+reuse saved 14.27 µs of GPU time but added 1,573.23 µs of CPU dispatch time.
+Keep the diagnostic opt-in. Repeat with representative cluster trees,
+moving instances and real pass scheduling before selecting a production route.
+[Method and test provenance](../agent-handoffs/strata-spatial-prefilter-initial.md).

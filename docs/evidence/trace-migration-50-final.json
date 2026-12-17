@@ -1,0 +1,11 @@
+{
+  "sha": "6cf1eceea6ce19bb8c306f41a0c85006009db376",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nsh -ec '\"$MATCH_BUILD/aiverse_ecs_native_persistence_test\"; \"$MATCH_BUILD/aiverse_online_tests\" --unit; \"$MATCH_BUILD/aiverse_net_tests\" replay_v3; \"$MATCH_BUILD/aiverse_pulse_match_test\"; echo \"Match file checks passed\"'\nbash -c 'set -eo pipefail\npython3 tools/numeric/check_numeric_mode.py .\npython3 tools/layers/check_layers.py\npython3.12 -B tools/site/build.py check\nd=\"$TMPDIR/markup-values\"\nmkdir -p \"$d\"\ncommon=(-std=c++20 -Wall -Wextra -Werror -I. -Iengine -Ithird_party -Ithird_party/lua -Ithird_party/imgui -Ilibraries/include -Ithird_party/rmlui/Include -DNDEBUG \"-ffile-prefix-map=$PWD=.\" \"-ffile-prefix-map=$TMPDIR=.\")\nfor unit in imgui imgui_draw imgui_tables imgui_widgets;do\n clang++ \"${common[@]}\" -c \"third_party/imgui/$unit.cpp\" -o \"$d/$unit.o\"\ndone\nfor mode in 0 1;do\n echo \"AIVERSE_NUMERIC_FLOAT=$mode\"\n for f in engine/i18n/Localization.cpp engine/sim/Simulation.cpp engine/sim/Replay.cpp engine/data/Json.cpp engine/data/JsonCompose.cpp engine/core/Fixed.cpp;do\n  clang++ \"${common[@]}\" -DAIVERSE_NUMERIC_FLOAT=\"$mode\" -c \"$f\" -o \"$d/$(basename \"$f\").$mode.o\"\n done\n clang++ \"${common[@]}\" -DAIVERSE_NUMERIC_FLOAT=\"$mode\" -fsyntax-only tests/markup/markup_causes_game.cpp\n for name in markup_causes markup_repro; do\n  clang++ \"${common[@]}\" -DAIVERSE_NUMERIC_FLOAT=\"$mode\" \"tests/markup/$name.cpp\" \"$d/\"*.\"$mode\".o \"$d\"/imgui*.o -o \"$d/$name-$mode\"\n  \"$d/$name-$mode\"\n  echo \"$name passed\"\n done\ndone'\n\"$MATCH_BUILD/aiverse_lua_port_parity_test\" . --expect tests/lua_port/baseline.txt"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/trace-migration-50-final.log.txt",
+  "sha256": "33652c0ed2b9c44820bce45e5624554e13fb8026e627397172ea669fa50b18a4"
+}

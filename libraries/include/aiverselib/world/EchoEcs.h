@@ -152,7 +152,9 @@ inline void registerPersistence(Simulation& sim){
 // Never install twice in the same module.
 inline void install(Simulation& sim,std::string name="echo.propagation"){
     registerPersistence(sim);
-    sim.addSystem(std::move(name),[](Simulation& s){
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<AcousticReceiver, AcousticZone, AcousticPortal, AcousticEmitter>()
+        .write<AcousticHearing>().stage("echo"), [](Simulation& s){
         (void)propagate(s.world(),s.tick());
     });
 }

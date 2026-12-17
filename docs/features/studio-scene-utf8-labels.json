@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "id": "studio-scene-utf8-labels",
+  "owner": "HTML5 Studio",
+  "changed_paths": [
+    "apps/studio-native/CMakeLists.txt",
+    "apps/studio-native/StudioCaptionFont.h",
+    "apps/studio-native/StudioHost.cpp",
+    "apps/studio-native/StudioScene.cpp",
+    "apps/studio-native/StudioScene.h",
+    "apps/studio-native/tests/StudioMetalLightingTests.mm",
+    "apps/studio-native/tests/StudioSceneLabelsTests.h"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Scene uses the packaged font for labels and updates the idle signature on text changes.",
+      "evidence": [
+        "docs/handoff/studio-html5/scene-utf8-labels.md",
+        "docs/evidence/studio-scene-utf8-labels.png",
+        "docs/evidence/studio-scene-utf8-renamed.png"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Existing StudioCaptionFont and RmlUi code-point boundary helper. No gameplay or input changes.",
+      "evidence": [
+        "docs/handoff/studio-html5/scene-utf8-labels.md"
+      ]
+    },
+    "native_api": {
+      "status": "not_applicable",
+      "note": "Rendering fix to an existing native editor overlay, with no new public operation.",
+      "evidence": []
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "Existing Lua editor extensions retain the same shape format.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "No new command or editable property. The visual repair is applied when rendering.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "pass",
+      "note": "StudioLuaPanel and World Processes labels reached the native Scene Metal target. Host polling and web UI not exercised.",
+      "evidence": [
+        "docs/handoff/studio-html5/scene-utf8-labels.md",
+        "docs/evidence/studio-scene-utf8-labels-1217.json"
+      ]
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "No inspector property is exposed by this rendering fix.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Labels are transient projections. Source data and file formats are unchanged.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph type or node semantics change.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "The 64-code-point bound is applied on submission. Confirmed idle skip and redraw on rename. Cold frame metrics only, no stress benchmark.",
+      "evidence": [
+        "docs/evidence/studio-scene-utf8-labels-1217.json",
+        "docs/handoff/studio-html5/scene-utf8-labels.md"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Mac arm64 Metal tested with compatible 78c8 dependencies. Candidate units compiled separately. Windows and full merged runtime still pending.",
+      "evidence": [
+        "docs/handoff/studio-html5/scene-utf8-labels.md",
+        "docs/evidence/studio-scene-utf8-labels-1217.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Reuses bundled UI font, RmlUi and current Studio Metal target without additional packages.",
+      "evidence": [
+        "docs/handoff/studio-html5/scene-utf8-labels.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "A native overlay requires a graphics context. Server execution is unaffected.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "pass",
+      "note": "A Lua label in the existing scene_gizmos callback.",
+      "evidence": [
+        "docs/studio-scene-labels.md"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Code-point boundaries, Cyrillic glyphs, clean and annotated captures, idle redraw.",
+      "evidence": [
+        "docs/evidence/studio-scene-utf8-labels-1217.json",
+        "docs/evidence/studio-scene-utf8-labels.png",
+        "docs/evidence/studio-scene-utf8-renamed.png",
+        "docs/evidence/studio-scene-utf8-clean.png"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Scope, base, test steps and remaining integration checks.",
+      "evidence": [
+        "docs/handoff/studio-html5/scene-utf8-labels.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Lua example and supported glyph limits.",
+      "evidence": [
+        "docs/studio-scene-labels.md"
+      ]
+    },
+    "publishing": {
+      "status": "pass",
+      "note": "Editor-tool exception to the web demo requirement. Real Metal captures and bilingual entry prepared for the integrator, not published.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-17-studio-scene-utf8-labels.json",
+        "docs/evidence/studio-scene-utf8-labels.png",
+        "docs/evidence/studio-scene-utf8-renamed.png"
+      ]
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [
+      "scene",
+      "extensions"
+    ],
+    "studio_methods": [
+      "studio.extensions",
+      "studio.viewportRect"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/studio-scene-utf8-labels-1217.json"
+  ]
+}

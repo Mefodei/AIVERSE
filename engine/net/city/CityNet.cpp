@@ -161,7 +161,7 @@ Server::Server(const Json& rules, const Json& map, uint64_t seed, Options option
     opt_.maxEntities = std::clamp(opt_.maxEntities, 8, 4000);
 }
 Server::~Server() = default;
-GameCore& Server::module() { return static_cast<GameCore&>(sim_->module()); }
+GameCore& Server::module() { return sim_->module().as<GameCore>(); }
 
 std::vector<uint8_t> Server::seats() const { return seats_; }
 bool Server::occupied(uint8_t slot) const { for (auto& p : peers_) if (p.slot == slot) return true; return false; }

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import {
   applyMenuContributions, contributeMenuItem, contributeSlot, contributionRevision, disposeOwner,
   overrideMenuItem, overridePart, ownerLabel, ownerPartChanges, partChanges, partPlan, setOwnerLabel, slotContributions,
@@ -125,7 +126,7 @@ test('every catalogued slot and part is placed in a built-in window', async () =
     const p = dir + '/' + e.name;
     if (e.isDirectory()) walk(p); else if (p.endsWith('.tsx')) files.push(readFileSync(p, 'utf8'));
   } };
-  walk(new URL('../src', import.meta.url).pathname);
+  walk(fileURLToPath(new URL('../src', import.meta.url)));   // .pathname gives /C:/... on Windows
   const all = files.join('\n');
   const { STUDIO_PARTS } = await import('../src/studioSurfaces.ts');
   for (const s of STUDIO_SLOTS) assert.ok(all.includes('slot="' + s.id + '"'), 'slot not placed: ' + s.id);

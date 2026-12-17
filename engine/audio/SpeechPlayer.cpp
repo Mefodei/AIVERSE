@@ -192,10 +192,11 @@ void SpeechPlayer::clear() {
     voices_.clear();
     sound_ = "speech";
     cacheMax_ = 64;
-    lru_.clear();
-    byKey_.clear();
+    cache_.clear();
+    cacheClock_ = 0;
     playing_.clear();
-    speakers_.clear();
+    speakerOrder_.clear();
+    speechWorld_.clear();
     warnings_.clear();
     warnedBaked_.clear();
     warnedNeural_.clear();
@@ -238,20 +239,35 @@ SpeechPlayer::LineKey SpeechPlayer::lineKey(std::string_view voiceName, std::str
     return k;
 }
 
+// SIMD: exempt — bounded asset cache with serial recency updates.
+// GPU-TWIN: exempt — host-only speech asset lifetime and queue control.
+SpeechPlayer::CachedLine* SpeechPlayer::lookup(LineHash key) {
+    auto it = std::lower_bound(cache_.begin(), cache_.end(), key,
+        [](const CachedLine& entry, LineHash value) { return entry.hash < value; });
+    return it != cache_.end() && it->hash == key ? &*it : nullptr;
+}
+
 std::shared_ptr<const SpeechLine> SpeechPlayer::cachedLine(uint64_t key) {
-    auto it = byKey_.find(key);
-    if (it == byKey_.end()) return nullptr;
+    auto* entry = lookup(key);
+    if (!entry) return nullptr;
     ++hits_;
-    lru_.splice(lru_.begin(), lru_, it->second);
-    return it->second->second;
+    entry->used = ++cacheClock_;
+    return entry->line;
 }
 
 void SpeechPlayer::remember(uint64_t key, std::shared_ptr<const SpeechLine> ln) {
     if (cacheMax_ == 0) return;
-    if (auto it = byKey_.find(key); it != byKey_.end()) { lru_.erase(it->second); byKey_.erase(it); }
-    lru_.emplace_front(key, std::move(ln));
-    byKey_[key] = lru_.begin();
-    while (lru_.size() > cacheMax_) { byKey_.erase(lru_.back().first); lru_.pop_back(); }
+    if (auto* entry = lookup(key)) {
+        *entry = {key, ++cacheClock_, std::move(ln)};
+        return;
+    }
+    if (cache_.size() == cacheMax_) {
+        cache_.erase(std::min_element(cache_.begin(), cache_.end(),
+            [](const CachedLine& a, const CachedLine& b) { return a.used < b.used; }));
+    }
+    const auto at = std::lower_bound(cache_.begin(), cache_.end(), key,
+        [](const CachedLine& entry, LineHash value) { return entry.hash < value; });
+    cache_.insert(at, CachedLine{key, ++cacheClock_, std::move(ln)});
 }
 
 std::shared_ptr<const SpeechLine> SpeechPlayer::formantLine(const LineKey& k, std::string_view text) {
@@ -329,7 +345,7 @@ std::shared_ptr<const SpeechLine> SpeechPlayer::line(std::string_view voiceName,
 bool SpeechPlayer::prepare(std::string_view voiceName, std::string_view text, uint32_t characterSeed) {
     if (text.empty()) return true;
     const LineKey k = lineKey(voiceName, text, characterSeed);
-    if (k.def.neural.empty() || !neural_ || warnedNeural_.count(k.def.name) || byKey_.count(k.key)) return true;
+    if (k.def.neural.empty() || !neural_ || warnedNeural_.count(k.def.name) || lookup(k.key)) return true;
     if (pending_.count(k.key)) return false;
     const uint64_t ticket = neural_->submit(neuralRequest(k.def, k.voice, text));
     if (!ticket) { warnNeural(k.def, "refused by the backend"); return true; }
@@ -410,8 +426,11 @@ void SpeechPlayer::update() {
         if (!vs.playing) it = playing_.erase(it);
         else ++it;
     }
-    for (auto it = speakers_.begin(); it != speakers_.end();) {
-        Speaker& s = it->second;
+    // Compact the ordered handles after each step. Dense component
+    // removal can move another row, so always resolve it from its handle.
+    size_t kept = 0;
+    for (Entity entity : speakerOrder_) {
+        Speaker& s = speechWorld_.get<Speaker>(entity);
         if (s.current != kNoVoice && !playing_.count(s.current)) s.current = kNoVoice;
         if (s.current == kNoVoice && !s.rendering.empty()) {
             SpeakOrder o = std::move(s.rendering.front());
@@ -426,16 +445,19 @@ void SpeechPlayer::update() {
         // Render the next queued line while this one plays.
         if (!s.queue.empty()) {
             const SpeakOrder& q = s.queue.front();
-            prepare(q.voice, q.text, q.seed ? q.seed : uint32_t(it->first ^ (it->first >> 32)));
+            prepare(q.voice, q.text, q.seed ? q.seed : uint32_t(s.id ^ (s.id >> 32)));
         }
-        if (s.current == kNoVoice && s.queue.empty() && s.rendering.empty()) it = speakers_.erase(it);
-        else ++it;
+        if (s.current == kNoVoice && s.queue.empty() && s.rendering.empty()) speechWorld_.destroy(entity);
+        else speakerOrder_[kept++] = entity;
     }
+    speakerOrder_.resize(kept);
     // Rendered lines nobody waits for any more live on in the cache only.
     for (auto it = rendered_.begin(); it != rendered_.end();) {
         bool wanted = std::any_of(waiting_.begin(), waiting_.end(), [&](const Waiting& w) { return w.key == it->first; });
-        for (const auto& [id, s] : speakers_)
-            for (const auto& o : s.rendering) wanted |= lineKey(o.voice, o.text, o.seed ? o.seed : uint32_t(id ^ (id >> 32))).key == it->first;
+        speechWorld_.eachExistingConst<Speaker>([&](Entity, const Speaker& s) {
+            for (const auto& o : s.rendering)
+                wanted |= lineKey(o.voice, o.text, o.seed ? o.seed : uint32_t(s.id ^ (s.id >> 32))).key == it->first;
+        });
         if (wanted) ++it;
         else it = rendered_.erase(it);
     }
@@ -457,13 +479,31 @@ VoiceId SpeechPlayer::start(Speaker& s, SpeakOrder& o) {
     return s.current;
 }
 
+size_t SpeechPlayer::speakerSlot(uint64_t id) const {
+    return size_t(std::lower_bound(speakerOrder_.begin(), speakerOrder_.end(), id,
+        [&](Entity e, uint64_t key) { return speechWorld_.tryGetConst<Speaker>(e)->id < key; }) - speakerOrder_.begin());
+}
+
+Entity SpeechPlayer::speakerEntity(uint64_t id) const {
+    const auto i = speakerSlot(id);
+    if (i == speakerOrder_.size()) return kNullEntity;
+    const auto e = speakerOrder_[i];
+    return speechWorld_.tryGetConst<Speaker>(e)->id == id ? e : kNullEntity;
+}
+
 VoiceId SpeechPlayer::speak(SpeakOrder o) {
     if (o.text.empty()) return kNoVoice;
     if (o.speaker == 0) {
         const uint32_t seed = o.seed;
         return say(o.voice, o.text, o.params, seed);
     }
-    Speaker& s = speakers_[o.speaker];
+    const size_t i = speakerSlot(o.speaker);
+    if (i == speakerOrder_.size() || speechWorld_.tryGetConst<Speaker>(speakerOrder_[i])->id != o.speaker) {
+        const Entity entity = speechWorld_.create();
+        speechWorld_.add<Speaker>(entity).id = o.speaker;
+        speakerOrder_.insert(speakerOrder_.begin() + i, entity);
+    }
+    Speaker& s = speechWorld_.get<Speaker>(speakerOrder_[i]);
     if (o.interrupt) {
         if (s.current != kNoVoice) engine_.stop(s.current, 0.08f);
         playing_.erase(s.current);
@@ -480,38 +520,45 @@ VoiceId SpeechPlayer::speak(SpeakOrder o) {
 }
 
 VoiceId SpeechPlayer::speakerVoice(uint64_t speaker) const {
-    auto it = speakers_.find(speaker);
-    return it == speakers_.end() || !playing_.count(it->second.current) ? kNoVoice : it->second.current;
+    const auto* row = speechWorld_.tryGetConst<Speaker>(speakerEntity(speaker));
+    return row && playing_.count(row->current) ? row->current : kNoVoice;
 }
 size_t SpeechPlayer::queued(uint64_t speaker) const {
-    auto it = speakers_.find(speaker);
-    return it == speakers_.end() ? 0 : it->second.queue.size() + it->second.rendering.size();
+    const auto* row = speechWorld_.tryGetConst<Speaker>(speakerEntity(speaker));
+    return row ? row->queue.size() + row->rendering.size() : 0;
 }
 void SpeechPlayer::moveSpeaker(uint64_t speaker, float x, float y, float z) {
-    auto it = speakers_.find(speaker);
-    if (it == speakers_.end()) return;
-    if (it->second.current != kNoVoice) engine_.setVoicePosition(it->second.current, x, y, z);
-    for (auto& q : it->second.queue) { q.params.x = x; q.params.y = y; q.params.z = z; }
-    for (auto& q : it->second.rendering) { q.params.x = x; q.params.y = y; q.params.z = z; }
+    auto* row = speechWorld_.tryGet<Speaker>(speakerEntity(speaker));
+    if (!row) return;
+    if (row->current != kNoVoice) engine_.setVoicePosition(row->current, x, y, z);
+    for (auto& q : row->queue) { q.params.x = x; q.params.y = y; q.params.z = z; }
+    for (auto& q : row->rendering) { q.params.x = x; q.params.y = y; q.params.z = z; }
 }
 void SpeechPlayer::silence(uint64_t speaker, float fade) {
-    auto it = speakers_.find(speaker);
-    if (it == speakers_.end()) return;
-    if (it->second.current != kNoVoice) { engine_.stop(it->second.current, fade); playing_.erase(it->second.current); }
-    speakers_.erase(it);
+    const size_t i = speakerSlot(speaker);
+    if (i == speakerOrder_.size()) return;
+    const Entity e = speakerOrder_[i];
+    const auto* row = speechWorld_.tryGetConst<Speaker>(e);
+    if (row->id != speaker) return;
+    if (row->current != kNoVoice) {
+        engine_.stop(row->current, fade);
+        playing_.erase(row->current);
+    }
+    speechWorld_.destroy(e);
+    speakerOrder_.erase(speakerOrder_.begin() + i);
 }
 std::vector<SpeechCaption> SpeechPlayer::captions() const {
     std::vector<std::pair<uint64_t, SpeechCaption>> list;
-    for (const auto& [id, s] : speakers_) {
-        if (s.current == kNoVoice) continue;
+    speechWorld_.eachExistingConst<Speaker>([&](Entity, const Speaker& s) {
+        if (s.current == kNoVoice) return;
         const SpeechState st = state(s.current);
-        if (!st.line || !st.playing) continue;
+        if (!st.line || !st.playing) return;
         SpeechCaption c;
-        c.speaker = id; c.voice = s.current; c.label = s.label; c.text = st.line->text;
+        c.speaker = s.id; c.voice = s.current; c.label = s.label; c.text = st.line->text;
         c.word = st.word; c.time = st.time; c.seconds = st.line->seconds();
         if (st.word >= 0) { c.wordBegin = st.line->utterance.words[size_t(st.word)].byteBegin; c.wordEnd = st.line->utterance.words[size_t(st.word)].byteEnd; }
         list.push_back({s.started, std::move(c)});
-    }
+    });
     std::sort(list.begin(), list.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
     std::vector<SpeechCaption> out;
     for (auto& [k, c] : list) out.push_back(std::move(c));

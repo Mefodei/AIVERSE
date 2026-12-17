@@ -152,7 +152,11 @@ public:
         });
         sim.addSetupCompletedHook([weak](Simulation& s){
             if(auto h=weak.lock()){
-                s.addSystem("building.world",[weak](Simulation& owner){
+                s.addSystem(SystemAccess::named("building.world")
+                    .include(BuildingCirculationEcsScene<Transform>::advanceAccess())
+                    .read<Owner>().writeResource<BuildingModuleEventLog, BuildingEcsSceneCollection,
+                        BuildingLiftWorldCheckpoints, BuildingAuthoredLiftWorldCheckpoints,
+                        BuildingLockstepWorldState>(),[weak](Simulation& owner){
                     if(auto active=weak.lock()){active->advance(owner);active->publishGraphMonitor();}
                 });
                 h->activateInitial();h->publishGraphMonitor();h->publishModuleMonitor();
@@ -1748,7 +1752,7 @@ private:
         if(s.session.attached())s.session.detach();
         // The World may already contain restored passenger markers.
         // Do not clear them while destroying the previous derived owner.
-        if(s.circulation.scene().attached())s.circulation.detach(*spatial_,nullptr,false);
+        if(s.circulation.scene().attached())s.circulation.detach(*spatial_,nullptr,false,recovering_);
         if(s.physics.attached())s.physics.detach(*spatial_);
         for(const auto& [id,b]:s.statics){(void)b;spatial_->remove(id);}
         s.statics.clear();
@@ -2082,7 +2086,7 @@ private:
             // Restore only derived dynamic owners, no GPU release/upload.
             s->runtime->suspend();
             s->physics.detach(*spatial_);
-            s->circulation.detach(*spatial_,nullptr,false);
+            s->circulation.detach(*spatial_,nullptr,false,true);
             s->router.forgetScene(id);
             if(s->def.regionalNavigation)*s->def.regionalNavigation=nav::Mesh{};
             if(s->def.resetDerivedGraphs&&!s->def.resetDerivedGraphs())

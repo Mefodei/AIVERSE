@@ -31,7 +31,7 @@ std::shared_ptr<HostSystems> GameCore::makeHostSystems(const Json& rules, const 
 #if defined(AIVERSE_GAME_NO_ACTOR_SYSTEMS)
         throw std::runtime_error("World-space actor systems are not in this build; add actor-systems to packaging.engineModules");
 #else
-        return std::make_shared<actor::ActorHost>();
+        return HostSystems::bind<actor::ActorHost>();
 #endif
     }
     for (const auto& k : hostKinds())
@@ -46,8 +46,8 @@ ActorHost* tryHost(Simulation& sim) {
     (void)sim;
     return nullptr;
 #else
-    auto* core = dynamic_cast<game::GameCore*>(&sim.module());
-    return core ? dynamic_cast<ActorHost*>(core->systems()) : nullptr;
+    auto* core = sim.module().getIf<game::GameCore>();
+    return core && core->systems() ? core->systems()->getIf<ActorHost>() : nullptr;
 #endif
 }
 ActorHost& host(Simulation& sim) {

@@ -1,0 +1,21 @@
+Verified source base eeff66fedca2fd179990a94db143e2b19449a345 docs, Studio web and Python Studio compatibility test only delta 9b5a99744fc2278d610815c47e2648b125e30d09
+Current inputs rt_scene_contract
+Current inputs lumaweave_hybrid_ao_gpu_layout
+Current inputs render_cpu_device
+Current inputs rt_deform_visibility_caster
+Current inputs aiverse_deferred_loading_tests
+Current inputs selection_outline_metal
+Current inputs selection_window_metal
+Current inputs additive_blend_frame
+Current inputs aiverse_tests
+PASS ten current Renderer3D passes, Metal and platform objects, eight GameView objects and deferred_loading
+PASS Renderer3D.h public declaration comparison to cd91855d00
+Verified source base eeff66fedca2fd179990a94db143e2b19449a345 docs, Studio web and Python Studio compatibility test only delta 9b5a99744fc2278d610815c47e2648b125e30d09
+PASS structure_upgrade_appearance_projects_only_active_production 6 checks
+PASS view_entity_parent_frames 128 checks
+5: PASS 3 ordered collectors, 2 audited ticks, no component or resource access
+5: PASS animation, notify expiry, FX, event sources and native frames
+5: PASS 120 hierarchy frames, sprite expiry, gather snapshot and rollback
+5: PASS appearance history, generation, variants, placement, rollback, lifetime and capacity
+1/1 Test #5: aiverse_deferred_loading_tests ...   Passed    1.26 sec
+PASS full deferred loading, 0 skips

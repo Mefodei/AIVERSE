@@ -33,7 +33,7 @@ const TrafficData* trafficData(const World& w) {
 }
 
 using namespace aiverse::roads;   // spline roads (engine/roads)
-bool trafficProjectReturnCar(Simulation& sim, GameHost& m, TrafficStore& st, int id, Entity car) {
+bool trafficProjectReturnCar(Simulation& sim, GameCore& m, TrafficStore& st, int id, Entity car) {
     auto& c=st.citizens[size_t(id)];c.state=kCitizenToHome;c.via=0;c.line=-1;c.stopA=c.stopB=-1;
     if(!trStartTrip(sim, m, st, id, car))return false;
     auto p=sim.world().get<Transform>(car).pos;
@@ -338,7 +338,7 @@ TrafficStore* trafficStore(Simulation& sim) {
     TrafficData& T = trafficDataOf(sim.world());
  return trafficActive(T) ? sim.world().resource<TrafficStore>() : nullptr; }
 
-void setupTraffic(Simulation& sim, GameHost& m, const Json& rulesJson, const Json& map) {
+void setupTraffic(Simulation& sim, GameCore& m, const Json& rulesJson, const Json& map) {
     sim.world().eraseResource<TrafficConfig>();
     auto data = std::make_shared<TrafficData>();
     TrafficData& T = *data;
@@ -643,7 +643,7 @@ int trafficJunctionAt(const TrafficData& T, Real x, Real z) {
 // Is the lane a car takes out of the junction at route point `i` held up just past the box: a car (driven or
 // parked, not this one) standing or crawling within its own length plus one cell of the first lane point after the
 // turn, in that lane (not the kerb lane beside it)?
-bool trExitBlocked(Simulation& sim, GameHost&, const TrafficCar& c, size_t i, Real halfLen) {
+bool trExitBlocked(Simulation& sim, GameCore&, const TrafficCar& c, size_t i, Real halfLen) {
     size_t n = i + 1;
     while (n < c.route.size() && c.route[n].turn) ++n;
     if (n + 1 >= c.route.size()) return false;
@@ -724,7 +724,7 @@ void trafficScaleLimits(TrafficData& T, int percent) {
     T.rules.population.live = scaled(T.baseLimits[2]); T.rules.population.parked = scaled(T.baseLimits[3]);
 }
 
-void trFocus(Simulation& sim, GameHost&, std::vector<Vec2>& out) {
+void trFocus(Simulation& sim, GameCore&, std::vector<Vec2>& out) {
     out.clear();
     const DirectControlRules* td = directControlRules(sim.world());
     auto* ts = td ? directControlStore(sim) : nullptr;
@@ -855,7 +855,7 @@ void ioTraffic(Simulation& sim, Archive& a) {
 
 // ================================================================= per tick
 
-void tickTraffic(Simulation& sim, GameHost& m) {
+void tickTraffic(Simulation& sim, GameCore& m) {
     auto* st = trafficStore(sim);
     if (!st) return;
     custodyGuard(sim);   // ServiceCustody.h
@@ -899,7 +899,7 @@ void tickTrafficCollect(Simulation& sim) {
 
 // Light props exist only at the junctions within signals.radius of a hero (the signal phases themselves are a pure
 // function of the tick, so nothing is lost while a junction has no props): a city of any size costs the same.
-void trSyncLights(Simulation& sim, GameHost& m, TrafficStore& st, const std::vector<Vec2>& foci) {
+void trSyncLights(Simulation& sim, GameCore& m, TrafficStore& st, const std::vector<Vec2>& foci) {
     TrafficData& T = trafficDataOf(sim.world());
     if (!T.rules.placeLights || T.rules.light[0] == UINT16_MAX || foci.empty()) return;
     World& w = sim.world();
@@ -931,7 +931,7 @@ void trSyncLights(Simulation& sim, GameHost& m, TrafficStore& st, const std::vec
     (void)w;
 }
 
-void trPlaceLightsAt(Simulation& sim, GameHost& m, TrafficStore& st, int junction) {
+void trPlaceLightsAt(Simulation& sim, GameCore& m, TrafficStore& st, int junction) {
     TrafficData& T = trafficDataOf(sim.world());
     const size_t ji = size_t(junction);
     {
@@ -973,7 +973,7 @@ void trUpdateLights(Simulation& sim, TrafficStore& st) {
 
 // ----------------------------------------------------------------- cars
 
-void trExtendRoute(Simulation& sim, GameHost&, TrafficCar& c) {
+void trExtendRoute(Simulation& sim, GameCore&, TrafficCar& c) {
     TrafficData& T = trafficDataOf(sim.world());
     // how tight a turn this car can follow at turning speed (with a margin for its slow steering rack)
     Real needR{};
@@ -1149,7 +1149,7 @@ bool trReroute(Simulation& sim, TrafficCar& c, Vec2 pos, Vec2 fwd) {
 
 // A random cell of the square around a hero that is a lane of a driven road, in the spawn ring: the cost does not
 // depend on the size of the city.
-bool trSpawnCar(Simulation& sim, GameHost& m, TrafficStore& /*st*/, const std::vector<Vec2>& foci, Real minDist, uint8_t kind, int service, Entity* out) {
+bool trSpawnCar(Simulation& sim, GameCore& m, TrafficStore& /*st*/, const std::vector<Vec2>& foci, Real minDist, uint8_t kind, int service, Entity* out) {
     TrafficData& T = trafficDataOf(sim.world());
     const auto& fleet = service >= 0 ? T.rules.services[size_t(service)].types : kind == kTrafficBus ? T.rules.buses : kind == kTrafficEmergency ? T.rules.emergency : T.rules.cars;
     if (fleet.empty()) return false;
@@ -1256,7 +1256,7 @@ bool trSpawnCar(Simulation& sim, GameHost& m, TrafficStore& /*st*/, const std::v
     return false;
 }
 
-void trCars(Simulation& sim, GameHost& m, TrafficStore& st, const std::vector<Vec2>& foci) {
+void trCars(Simulation& sim, GameCore& m, TrafficStore& st, const std::vector<Vec2>& foci) {
     TrafficData& T = trafficDataOf(sim.world());
     TrafficScratch& TS = trafficScratchOf(sim.world());
     World& w = sim.world();
@@ -1378,7 +1378,7 @@ void trCars(Simulation& sim, GameHost& m, TrafficStore& st, const std::vector<Ve
 }
 
 // The bot driver: route upkeep, the speed it may go (cruise, turns, stop lines, whatever is ahead) and the pedals.
-void trPlan(Simulation& sim, GameHost& m, TrafficStore& st, TrafficCar& c) {
+void trPlan(Simulation& sim, GameCore& m, TrafficStore& st, TrafficCar& c) {
     TrafficData& T = trafficDataOf(sim.world());
     TrafficScratch& TS = trafficScratchOf(sim.world());
     World& w = sim.world();
@@ -1757,7 +1757,7 @@ void trPlan(Simulation& sim, GameHost& m, TrafficStore& st, TrafficCar& c) {
 }
 
 // People near the stop who are standing about get on, others get off onto the sidewalk next to it.
-void trPassengers(Simulation& sim, GameHost& m, TrafficStore& st, const TrafficBusStop& stop, const TrafficCar& bus) {
+void trPassengers(Simulation& sim, GameCore& m, TrafficStore& st, const TrafficBusStop& stop, const TrafficCar& bus) {
     TrafficData& T = trafficDataOf(sim.world());
     if (T.rules.passengers <= 0 || T.rules.people.empty()) return;
     World& w = sim.world();
@@ -1807,7 +1807,7 @@ int trafficKindOf(Simulation& sim, Entity vehicle) {
 
 // ----------------------------------------------------------------- people
 
-bool trNewWalk(Simulation& sim, GameHost& m, TrafficPerson& p, const Vec2* threat, int goalCell) {
+bool trNewWalk(Simulation& sim, GameCore& m, TrafficPerson& p, const Vec2* threat, int goalCell) {
     TrafficData& T = trafficDataOf(sim.world());
     World& w = sim.world();
     const MapGrid& g = m.state(sim).grid;
@@ -1922,7 +1922,7 @@ void trNextPoint(Simulation& sim, TrafficPerson& p) {
     }
 }
 
-void trPanic(Simulation& sim, GameHost& m, TrafficPerson& p, Vec2 threat) {
+void trPanic(Simulation& sim, GameCore& m, TrafficPerson& p, Vec2 threat) {
     TrafficData& T = trafficDataOf(sim.world());
     World& w = sim.world();
     const bool was = p.panic;
@@ -1953,7 +1953,7 @@ void trAdoptPeople(Simulation& sim, TrafficStore& st) {
     }
 }
 
-bool trSpawnPerson(Simulation& sim, GameHost& m, TrafficStore& /*st*/, const std::vector<Vec2>& foci, Real minDist) {
+bool trSpawnPerson(Simulation& sim, GameCore& m, TrafficStore& /*st*/, const std::vector<Vec2>& foci, Real minDist) {
     TrafficData& T = trafficDataOf(sim.world());
     World& w = sim.world();
     GameState& gs = m.state(sim);
@@ -1994,7 +1994,7 @@ bool trSpawnPerson(Simulation& sim, GameHost& m, TrafficStore& /*st*/, const std
     return false;
 }
 
-void trPeople(Simulation& sim, GameHost& m, TrafficStore& st, const std::vector<Vec2>& foci) {
+void trPeople(Simulation& sim, GameCore& m, TrafficStore& st, const std::vector<Vec2>& foci) {
     TrafficData& T = trafficDataOf(sim.world());
     if (T.rules.people.empty() && st.citizens.empty()) return;
     World& w = sim.world();
@@ -2207,7 +2207,7 @@ bool trafficProjectSidewalk(const TrafficData& T, Vec2 p) {
     return x >= 0 && z >= 0 && x < T.net.w && z < T.net.h && T.side[size_t(z * T.net.w + x)];
 }
 bool trafficProjectOnShift(const TrafficData& T, const TrafficCitizen& c, int minute) { return trOnShift(T, c, minute, 0); }
-void trafficProjectHome(Simulation& sim, GameHost& m, TrafficStore& st, int id) { trDepart(sim, m, st, id, kCitizenToHome); }
+void trafficProjectHome(Simulation& sim, GameCore& m, TrafficStore& st, int id) { trDepart(sim, m, st, id, kCitizenToHome); }
 int trDestOf(const TrafficCitizen& c) { return c.via && c.school >= 0 ? c.school : c.state == kCitizenToWork ? c.work : c.home; }   // where this stretch ends
 
 } // namespace aiverse::game

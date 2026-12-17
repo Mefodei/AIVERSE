@@ -41,11 +41,11 @@ public:
         ImageView img{frame.rgba.data(), frame.width, frame.height, s_.rotation, frame.ptsUs};
         if (width_ == 0) { width_ = img.displayWidth(); height_ = img.displayHeight(); }
         EstimateResult e;
-        if (!est_->estimate(img, e, error)) return false;
+        if (!estimatePose(*est_, img, e, error)) return false;
         if (firstPts_ < 0) firstPts_ = frame.ptsUs;
         const float t = float(double(frame.ptsUs - firstPts_) * 1e-6);
         e.body.time = t;
-        CaptureFrame raw = e.person ? toCaptureFrame(est_->landmarkSet(), e.body, CaptureSpace::Image, height_) : CaptureFrame{};
+        CaptureFrame raw = e.person ? toCaptureFrame(est_->set, e.body, CaptureSpace::Image, height_) : CaptureFrame{};
         raw.time = t;
         person_ = e.person;
         ++pictures_;
@@ -94,14 +94,14 @@ public:
         t.space = CaptureSpace::Image;
         t.imageWidth = width_;
         t.imageHeight = height_;
-        t.source = est_->landmarkSet().id;
+        t.source = est_->set.id;
         t.fps = t.frames.size() > 1 && lastRecordT_ > 0 ? float(double(t.frames.size() - 1) / double(lastRecordT_)) : 30.f;
         return t;
     }
 
     // A cut or a camera switch: forget tracking and filters (recording continues).
     void reset() {
-        est_->reset();
+        est_->next = {};
         for (auto& f : filters_) f = {};
         person_ = false;
         current_ = {};

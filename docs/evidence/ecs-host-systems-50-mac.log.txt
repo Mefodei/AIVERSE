@@ -1,0 +1,7 @@
+PASS Simulation parent transforms, presentation matrix and snapshot restoration
+PASS declared system access: declarations, waves, audit, checksum parity, rollback, discovery
+PASS ecs_player_entities
+PASS native ECS v9/v10, migration with original hash, COW, simulated peer parity, failed-load rollback
+PASS prompt decisions, seat isolation, access audit, deep/COW rewind and save restore
+PASS RollbackSession deep-vs-incremental COW parity including late confirmations
+PASS ecs_only_engine: 287 known debt hit(s) in 130 files, none new

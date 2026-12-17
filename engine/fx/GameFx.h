@@ -19,6 +19,7 @@
 // Cues: attack, hit, miss, died, spawned, ready, buildPlaced, buildDone, gathered, captured, levelUp,
 // ability, upgraded, sold, regionClaimed, wave, trail (projectiles), damaged (looping on hurt objects).
 #pragma once
+#include "engine/core/SceneRows.h"
 #include <array>
 #include <functional>
 #include <memory>
@@ -130,7 +131,7 @@ private:
     std::unordered_map<int, Binding> chainBindings_;
     std::vector<ChainLink> chains_;
     std::vector<Binding> statusBindings_;
-    std::map<std::pair<uint64_t, uint16_t>, Attached> statusLoops_;
+    view::SceneSlotRows<Attached,uint16_t> statusLoops_;
     std::vector<std::string> warnings_;
     std::shared_ptr<Collector> collector_;
     std::function<float(float, float)> height_;
@@ -139,14 +140,14 @@ private:
     std::function<fx::float4(int)> playerColor_;
     PlaceFn place_;
     NodeFn node_;
-    std::unordered_map<uint64_t, Attached> trails_, damaged_;
-    std::unordered_map<uint64_t, uint8_t> lastWeapon_;   // shooter -> the weapon it fired last (its "hit" effect)
+    view::SceneRows<Attached> trails_, damaged_;
+    view::SceneRows<uint8_t> lastWeapon_;   // shooter -> the weapon it fired last (its "hit" effect)
     struct ViewAnchor {
         std::string effect;
         fx::FxHandle handle;
         bool seen = false;
     };
-    std::map<std::pair<uint64_t, size_t>, ViewAnchor> viewAnchors_;
+    view::SceneSlotRows<ViewAnchor,size_t> viewAnchors_;
     uint32_t frame_ = 0;
     uint8_t viewer_ = 0;
     int combatLimit_ = 48;

@@ -1,0 +1,11 @@
+{
+  "sha": "dc04e2232b5cadc687d363d31ae4eef2afae5d42",
+  "argv": [
+    "sh",
+    "-ec",
+    "i=0; while [ \"$i\" -lt 20 ]; do \"$PR_LINK_TEST\"; i=$((i+1)); done; echo \"20 runs passed\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release-50-link-integrated.log.txt",
+  "sha256": "5892281568900d3e9e5776050075a295c111a70b524cbc0c047ff153772d4e56"
+}

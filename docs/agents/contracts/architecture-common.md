@@ -152,9 +152,9 @@ plugins, mods, Lua and every other place where world, scene or gameplay state is
   declaration (`engine/sim/SystemAccess.h`): `sim.addSystem(SystemAccess::named("x").read<A>().write<B>()
   .writeResource<R>().stage("..."), fn)`. `Simulation::setAccessAudit(true)` (tests, Studio profiler) reports every
   component or resource a declared system changes without declaring it. CTest `ecs_only_engine`
-  (`tools/ecs/check_ecs.py`) counts the existing object-model debt per file in `tools/ecs/ecs_debt.json`
-  (undeclared systems, objects in components, per-entity stores and maps, `virtual` in simulation code); a new hit
-  fails, and the limits only go down (`--lower` after a migration). Audit and migration stages E0-E9:
+  (`tools/ecs/check_ecs.py`) rejects undeclared systems, objects in components, per-entity stores
+  and maps, and virtual methods in simulation code. There is no debt allowance.
+  Use `--report` for totals. Audit and migration stages E0-E9:
   `docs/agents/ecs-only-audit.md`.
 
 ## Все объекты сцены — Entity (обязательное правило, 2026-11-20)

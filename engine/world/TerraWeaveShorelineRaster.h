@@ -294,6 +294,7 @@ inline ShorelineRefreshStats refreshAutoShorelineBanks(
     for(const auto& [vertex,entity]:known){
         if(requested.contains(vertex))continue;
         if(auto* soil=soilPool?soilPool->tryGet(entity.index):nullptr){
+            world.notifyComponentChange<lib::nereid::WaterBankSoilComponent>(entity);
             soil->enabled=false;
             soil->wetContactPermille=0;
             ++stats.disabled;
@@ -342,6 +343,8 @@ inline ShorelineRefreshStats refreshAutoShorelineBanks(
                 throw std::invalid_argument("TerraWeave auto-bank ECS missing components");
             if(soil->soil.groundCm!=record->groundCm)
                 throw std::invalid_argument("TerraWeave bank height differs from canonical soil");
+            world.notifyComponentChange<lib::nereid::WaterBankSoilComponent>(entity);
+            world.notifyComponentChange<lib::nereid::WaterProbeComponent>(entity);
             soil->soil.soil=record->substrate;
             soil->soil.bedrockCm=record->bedrockCm;
             soil->soil.rootBindingPermille=record->rootBindingPermille;

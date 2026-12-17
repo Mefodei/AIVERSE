@@ -1,0 +1,10 @@
+Passed 37 ecs_only_engine livepatch_object markup_agent_journal markup_agent_review markup_alpha_stats markup_causes markup_causes_game markup_causes_metal markup_clip markup_drawing_input markup_edits markup_frame_delivery markup_fresh_recheck markup_history markup_native_identity markup_object_authority markup_object_outcome markup_object_transaction markup_opaque_metal markup_perf markup_post_execution markup_reactive_stats markup_redact markup_refresh markup_repro markup_reviewed_draft markup_scene_capture markup_session markup_shortcut_input markup_studio_capture markup_ui_coverage markup_view simd_nav_step_mask simulation_profile_test studio_panel_input studio_scene_capture_generation video_player
+914: markup_edits: all checks passed
+915: markup_redact: all checks passed
+917: markup_clip: all checks passed
+918: markup_causes: all checks passed
+919: Owner.player 2 -> 1 via scripts, captured, command 28763 at tick 1. Both Lua stores flushed before checksum. Replay matched.
+921: markup_repro: all checks passed
+924: markup_causes: all checks passed
+100% tests passed, 0 tests failed out of 37
+Total Test time (real) = 151.04 sec

@@ -1,6 +1,7 @@
 // Universal presentation ECS animation runtime. No simulation/checksum writes.
 #pragma once
 #include "engine/core/ECS.h"
+#include "engine/sim/SystemAccess.h"
 #include "engine/render/AnimationGraph.h"
 #include "AnimationMontage.h"
 #include "PhysicalPoseBlend.h"
@@ -25,8 +26,8 @@ struct AnimationAssetComponent {
 };
 struct AnimationInputsComponent { render::AnimationParameters overrides; };
 struct AnimationPlayerComponent {
-    std::shared_ptr<const render::AnimationGraph> active;
-    std::shared_ptr<render::AnimationGraphInstance> instance;
+    // Own every mutable clock, pose and recursive node by value.
+    std::optional<render::AnimationGraphPlayback> instance;
     bool restart = false;
     // One-shot, presentation-only clip/state transfer on compatible
     // Model/AnimationGraph asset replacement. Never persisted in sim ECS.
@@ -53,17 +54,17 @@ struct AnimationGraphNotifiesComponent {
     std::vector<render::AnimationGraphNotify> events;
 };
 struct AnimationMontageSlotsComponent {
-    std::vector<MontagePlayer> players;
+    std::vector<MontagePlayback> players;
     std::vector<AnimationNotifyEvent> events; // last frame, for audio/VFX only
 };
 inline bool playAnimationSlot(AnimationMontageSlotsComponent& slots,
         std::shared_ptr<const MontageDefinition> asset) {
     if(!asset)return false;
     for(auto& player:slots.players)
-        if(player.slot()==asset->slot)return player.play(std::move(asset));
+        if(MontagePlayer::slot(player)==asset->slot)return MontagePlayer::play(player,std::move(asset));
     if(slots.players.size()>=8)return false;
     slots.players.emplace_back();
-    if(!slots.players.back().play(std::move(asset))) {
+    if(!MontagePlayer::play(slots.players.back(),std::move(asset))) {
         slots.players.pop_back();return false;
     }
     return true;
@@ -79,7 +80,7 @@ struct AnimationPhysicalPoseComponent {
 // from, disable AnimationPhysicalPoseComponent and set requested=true.
 struct AnimationRecoveryComponent {
     render::Pose from;
-    PoseInertializer inertializer;
+    PoseRecoveryState inertializer;
     float duration=0.3f;
     bool requested=false;
 };
@@ -88,7 +89,7 @@ struct AnimationRecoveryComponent {
 // Set controls in this component even when the parent AnimationGraph has no
 // face-specific parameter declarations. Do not snapshot this presentation World.
 struct AnimationFacialControlComponent {
-    std::shared_ptr<const FacialControlRig> rig;
+    std::shared_ptr<const FacialControlProgram> rig;
     render::AnimationParameters controls;
     FacialControlState state;
     float weight=1.f;
@@ -118,6 +119,11 @@ struct AnimationGraphRebindResult {
     bool replaced=false;
     bool playbackCaptured=false; // not a guarantee of named restore success
 };
+inline SystemAccess animationRebindAccess() {
+    return SystemAccess::named("animation.rebind")
+        .write<AnimationAssetComponent, AnimationPlayerComponent, AnimationPoseComponent,
+               AnimationMontageSlotsComponent, AnimationGraphNotifiesComponent>();
+}
 inline AnimationGraphRebindResult rebindAnimationPresentationGraph(
         World& presentation, Entity source, const render::Model& model,
         std::shared_ptr<const render::AnimationGraph> next) {
@@ -135,10 +141,9 @@ inline AnimationGraphRebindResult rebindAnimationPresentationGraph(
     bool captured=false;
     if(asset->graph && !player->restart && player->instance &&
        player->instance->healthy() &&
-       player->active==asset->graph &&
        player->instance->graph()==asset->graph.get()) {
         try {
-            auto snapshot=player->instance->snapshotPlayback();
+            auto snapshot=render::AnimationGraphInstance::snapshotPlayback(*player->instance);
             if(!snapshot.state.empty()) {
                 player->pendingPlayback=std::move(snapshot);
                 captured=true;
@@ -168,6 +173,9 @@ inline AnimationGraphRebindResult rebindAnimationPresentationGraph(
 // All writer pools are detached/uniquified BEFORE dispatching any worker.
 // No component insertion/removal or World snapshotting until the join barrier.
 struct AnimationPreparedPools {
+    const Pool<AnimationAssetComponent>* assets=nullptr;
+    const Pool<AnimationInputsComponent>* inputs=nullptr;
+    const Pool<AnimationPhysicalPoseComponent>* physical=nullptr;
     Pool<AnimationPlayerComponent>* players=nullptr;
     Pool<AnimationPoseComponent>* poses=nullptr;
     Pool<AnimationBudgetComponent>* budgets=nullptr;
@@ -178,8 +186,19 @@ struct AnimationPreparedPools {
     Pool<AnimationPhaseSeedComponent>* phaseSeeds=nullptr;
     Pool<AnimationFacialControlComponent>* facialControls=nullptr;
 };
+inline SystemAccess animationPresentationAccess() {
+    return SystemAccess::named("animation.presentation")
+        .read<AnimationAssetComponent, AnimationInputsComponent, AnimationPhysicalPoseComponent>()
+        .write<AnimationPlayerComponent, AnimationPoseComponent, AnimationBudgetComponent,
+               AnimationDiagnosticsComponent, AnimationMontageSlotsComponent, AnimationGraphNotifiesComponent,
+               AnimationRecoveryComponent, AnimationPhaseSeedComponent, AnimationFacialControlComponent>();
+}
 inline AnimationPreparedPools prepareAnimationPresentation(World& world) {
     AnimationPreparedPools p;
+    // Resolve every borrowed pool on the owner thread, including reads on worker-only paths.
+    p.assets=world.readPool<AnimationAssetComponent>();
+    p.inputs=world.readPool<AnimationInputsComponent>();
+    p.physical=world.readPool<AnimationPhysicalPoseComponent>();
     p.players=world.prepareExistingWrite<AnimationPlayerComponent>();
     p.poses=world.prepareExistingWrite<AnimationPoseComponent>();
     p.budgets=world.prepareExistingWrite<AnimationBudgetComponent>();
@@ -204,7 +223,6 @@ inline void evaluateAnimationPresentationRange(World& world,
     auto* recoveries=p.recoveries;
     auto* phaseSeeds=p.phaseSeeds;
     auto* faceControls=p.facialControls;
-    const World& read=world;
     const size_t available=selected?selected->size():players->size();
     for(size_t k=begin;k<std::min(end,available);++k) {
         const size_t i=selected?(*selected)[k]:k;
@@ -217,15 +235,15 @@ inline void evaluateAnimationPresentationRange(World& world,
         auto* budget=budgets?budgets->tryGet(e.index):nullptr;
         auto* status=statuses?statuses->tryGet(e.index):nullptr;
         auto* slots=montages?montages->tryGet(e.index):nullptr;
-        const auto* physical=read.tryGetConst<AnimationPhysicalPoseComponent>(e);
+        const auto* physical=p.physical?p.physical->tryGet(e.index):nullptr;
         auto* recovery=recoveries?recoveries->tryGet(e.index):nullptr;
         auto* phaseSeed=phaseSeeds?phaseSeeds->tryGet(e.index):nullptr;
         auto* face=faceControls?faceControls->tryGet(e.index):nullptr;
         std::string faceError;
-        const auto* asset=read.tryGetConst<AnimationAssetComponent>(e);
+        const auto* asset=p.assets?p.assets->tryGet(e.index):nullptr;
         if (!asset || !asset->model || !asset->graph ||
             asset->graph->model()!=asset->model) {
-            player.active.reset(); player.instance.reset();
+            player.instance.reset();
             player.pendingPlayback.reset();
             if(face)face->state.reset();
             pose->local.clear(); pose->matrices.clear(); pose->valid=false;
@@ -236,10 +254,8 @@ inline void evaluateAnimationPresentationRange(World& world,
             }
             continue;
         }
-        if (player.active!=asset->graph || !player.instance || player.restart) {
-            player.active=asset->graph;
-            player.instance=std::make_shared<render::AnimationGraphInstance>();
-            player.instance->reset(asset->graph);
+        if (!player.instance || player.instance->graph()!=asset->graph.get() || player.restart) {
+            render::AnimationGraphInstance::reset(player.instance.emplace(),asset->graph);
             if(player.graphPublicationSerial!=std::numeric_limits<uint64_t>::max())++player.graphPublicationSerial;
             if(player.pendingPlayback) {
                 try {
@@ -248,7 +264,7 @@ inline void evaluateAnimationPresentationRange(World& world,
                     // leaves the freshly reset graph at authored defaults.
                     // Never replay old notifies, contacts or root motion.
                     ++player.playbackRestoreAttempts;
-                    if(player.instance->restorePlayback(*player.pendingPlayback))
+                    if(render::AnimationGraphInstance::restorePlayback(*player.instance,*player.pendingPlayback))
                         ++player.playbackRestoreAccepted;
                     else ++player.playbackRestoreDeclined;
                 }catch(...) {
@@ -260,7 +276,7 @@ inline void evaluateAnimationPresentationRange(World& world,
             }
             player.restart=false;
             pose->valid=false;
-            if(recovery)recovery->inertializer.reset();
+            if(recovery)PoseInertializer::reset(recovery->inertializer);
             if(face)face->state.reset();
             if (budget) budget->elapsed=0;
         }
@@ -271,35 +287,35 @@ inline void evaluateAnimationPresentationRange(World& world,
             for(const auto& node:asset->graph->nodes())
                 if(node.kind==render::AnimationGraph::Kind::Clip &&
                    node.clip>=0 && size_t(node.clip)<asset->model->clips.size())
-                    inst.seekClipNode(node.id,
+                    render::AnimationGraphInstance::seekClipNode(inst,node.id,
                         phase*asset->model->clips[size_t(node.clip)].duration);
             phaseSeed->normalized=-1.f;
         }
         inst.parameters()=asset->graph->defaults();
         bool validInputs=true;
-        if (const auto* input=read.tryGetConst<AnimationInputsComponent>(e)) {
+        if (const auto* input=p.inputs?p.inputs->tryGet(e.index):nullptr) {
             for (const auto& [name,v]:input->overrides.values)
                 validInputs=inst.parameters().set(name,v)&&validInputs;
             for (const auto& [name,v]:input->overrides.vectors)
                 validInputs=inst.parameters().set(name,v)&&validInputs;
             inst.parameters().environment=input->overrides.environment;
         }
-        inst.beginExecutionTrace(); // no clock read unless explicitly instrumented
-        inst.update(dt);
+        render::AnimationGraphInstance::beginExecutionTrace(inst); // no clock read unless explicitly instrumented
+        render::AnimationGraphInstance::update(inst,dt);
         if(auto* events=graphNotifies?graphNotifies->tryGet(e.index):nullptr)
             events->events=inst.notifies();
         if (slots) {
             slots->events.clear();
             for (auto& montage:slots->players) {
-                montage.update(dt);
-                const auto& notifications=montage.events();
+                MontagePlayer::update(montage,dt);
+                const auto& notifications=montage.events_;
                 slots->events.insert(slots->events.end(),notifications.begin(),notifications.end());
             }
         }
         if (status) ++status->updates;
         bool evaluate=!pose->valid || !budget ||
             (physical && physical->enabled && physical->weight>0.f) ||
-            (recovery && (recovery->requested || recovery->inertializer.active()));
+            (recovery && (recovery->requested || PoseInertializer::active(recovery->inertializer)));
         if (!evaluate && budget->visible) {
             if (!std::isfinite(budget->interval) || budget->interval<=0.f)
                 evaluate=true;
@@ -312,11 +328,11 @@ inline void evaluateAnimationPresentationRange(World& world,
             // Save the previous evaluated pose only on a requested recovery.
             render::Pose previous;
             if(recovery && recovery->requested)previous=pose->local;
-            inst.evaluate(pose->local);
+            render::AnimationGraphInstance::evaluate(inst,pose->local);
             pose->valid=inst.healthy();
             if (pose->valid) {
                 if (slots) for (auto& montage:slots->players)
-                    montage.apply(*asset->model,pose->local);
+                    MontagePlayer::apply(montage,*asset->model,pose->local);
                 if (physical && physical->enabled &&
                     !blendPhysicalPose(pose->local,physical->local,
                         physical->boneWeights,physical->weight)) {
@@ -329,15 +345,15 @@ inline void evaluateAnimationPresentationRange(World& world,
                         if(from.size()==pose->local.size() &&
                            std::isfinite(recovery->duration) &&
                            recovery->duration>0.f) {
-                            recovery->inertializer.begin(from,pose->local,
+                            PoseInertializer::begin(recovery->inertializer,from,pose->local,
                                                          recovery->duration);
                         } else validInputs=false;
                         recovery->requested=false;
                         recovery->from.clear();
                     }
-                    if(recovery->inertializer.active()) {
-                        recovery->inertializer.advance(dt);
-                        recovery->inertializer.apply(pose->local);
+                    if(PoseInertializer::active(recovery->inertializer)) {
+                        PoseInertializer::advance(recovery->inertializer,dt);
+                        PoseInertializer::apply(recovery->inertializer,pose->local);
                     }
                 }
                 // Exactly one post-Graph facial IK/morph layer. The generic
@@ -346,7 +362,7 @@ inline void evaluateAnimationPresentationRange(World& world,
                 if(face && face->enabled && face->rig) {
                     const float sampledDt=(budget && budget->elapsed>dt)
                         ?budget->elapsed:dt;
-                    if(!face->rig->apply(
+                    if(!FacialControlRig::apply(*face->rig,
                             *asset->model,face->controls,pose->local,
                             face->state,sampledDt,face->weight,&faceError))
                         validInputs=false;
@@ -361,7 +377,7 @@ inline void evaluateAnimationPresentationRange(World& world,
             status->healthy=validInputs && inst.healthy();
             status->error=validInputs?inst.error():
                 (faceError.empty()?"invalid animation, physical or facial input":faceError);
-            status->state=inst.state();
+            status->state=render::AnimationGraphInstance::state(inst);
         }
     }
 }

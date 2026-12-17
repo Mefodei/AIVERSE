@@ -1236,3 +1236,26 @@ GameClient ignores omitted bindings for direct movement, planet camera,
 possession and camera gestures. Existing IDs and authored action names
 are unchanged. Strict ARM64 enhanced_units_input_tests and
 enhanced_input_config_tests passed. Native device testing remains open.
+
+## Stage 72 - Game UI debugger, 2026-12-17
+
+Plan on codex/50-ui-debug-inputflow, base d53ed77c5b. Replace the client key check with
+the UI.Debugger context and test failure, retry and isolation with real RmlUi in ui_viewport.
+
+Implemented in apps/client/UiDebuggerInput.h, apps/client/GameClient.h and
+apps/client/GameClientInput.cpp. UI.ToggleDebugger uses the canonical keyboard
+adapter and Pressed in a dedicated UI.Debugger context. No new gameplay
+action or profile. See docs/enhanced-input.md for the default and remapping.
+engine/ui/UiLayer.cpp guards the global plugin and releases unused managers
+before destroying a secondary renderer. tests/ui_viewport.cpp exercises the
+real RmlUi context. docs/features/ui-debugger-on-demand.json and
+docs/devlog/systems.json track this correction.
+
+PASS on Mac with isolated objects and cached libraries. Run
+`cmake --build "$BUILD_ROOT" --target aiverse_ui_viewport_tests -j 1` then
+`ctest --test-dir "$BUILD_ROOT" -R '^aiverse_ui_viewport_tests$' --output-on-failure`
+in a matching configured checkout to reproduce. The old UiLayer failed
+six new checks. The fixed version had zero failures and no RmlUi assertions.
+AppleClang syntax check passed for GameClientInput.cpp. NOT RUN here
+are full client launch, device and merged Mac checks. Next test an actual
+menu and text field before the platform gate.

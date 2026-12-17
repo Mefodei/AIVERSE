@@ -1,3 +1,4 @@
+#include "engine/game/NativeSystem.h"
 #include "GatherModule.h"
 #include "CommunityStory.h"
 #include "CommunityReports.h"
@@ -27,15 +28,15 @@ bool authorized(const World& world,Entity actor,Entity slot,Entity object,std::u
         std::any_of(agents.begin(),agents.end(),[&](const auto& a){return a.actor==actor;})&&
         std::any_of(slots.begin(),slots.end(),[&](const auto& s){return s.object==object;});
 }
-class GatherLab final:public g::NativeModule {
-public:
-    Json viewSnapshot(g::GameCore& game,Simulation& sim,std::uint8_t viewer)const override{
+struct GatherLab {
+    static Json viewSnapshot(g::GameCore& game,Simulation& sim,std::uint8_t viewer){
         return communityPresentation(game,sim,viewer);
     }
-    void inspectComponents(World& world,Entity e,Json& components,Json& schemas)const override{
+    static void inspectComponents(World& world,Entity e,Json& components,Json& schemas){
         community_inspect::append(static_cast<const World&>(world),e,components,schemas);
     }
-    void setup(g::GameCore& game,Simulation& sim,g::NativeState&,const Json& config)const override {
+    static void setup(Simulation& sim, const Json& config) {
+        auto& game = sim.module().as<g::GameCore>();
         using namespace ai_data;
         keys(config,"gatherLab",{"planning","actors","nodes","base","community"});
         if(game.systems()||!game.rules().scriptedAI||game.state(sim).grid.surf)
@@ -352,7 +353,27 @@ public:
             if(!society::advance(current.world(),current.tick()))throw std::runtime_error("Community SOCIETY stage failed");
             relayCommunityReports(game,current,base,agents);
         });
-        installAiAuthoredRuntime(sim,std::move(authored),false,[agents,base,community,questDefs,narrative,creativeDefinition,&game](Simulation& current){
+        SystemAccess observation;
+        if(community.enabled){
+            observation.read<Owner,Transform,g::Unit,g::Mobile,g::Needs,g::Orders,GatherProgress>()
+                .read<AiBudgetParticipant,AiPersonalityComponent,AiMemoryComponent,AiEvolutionTrialComponent>()
+                .read<AiBlackboardComponent,AiBlackboardRefComponent,society::Person,society::DisclosureScope,society::Contact>()
+                .read<PlayerInfo>().readResource<PlayerRoster>()
+                .write<CommunityStory,AiEmergentStoryComponent,AiDialogueComponent,AiOrganizationComponent>()
+                .write<AiDispatchComponent,AiIntelligenceComponent,AiEvolutionComponent>()
+                .writeResource<AiSharedBudget>();
+            if(community.llmReplyTicks)
+                observation.write<CommunityLlmDialogueState,AiLlmBridgeComponent>();
+            else if(!(creativeDefinition&&community.llmStrategyTicks))
+                observation.read<AiLlmBridgeComponent>();
+            if(creativeDefinition){
+                observation.read<AiPlanningInputComponent>().write<AiCreativityComponent>();
+                if(community.llmStrategyTicks)
+                    observation.read<CommunityCreativeTrip>().write<AiLlmBridgeComponent,CommunityLlmStrategy>();
+            }
+        }
+        installAiAuthoredRuntime(sim,std::move(authored),false,std::move(observation),
+            [agents,base,community,questDefs,narrative,creativeDefinition,&game](Simulation& current){
             if(community.enabled){
                 prepareCommunity(game,current,base,agents,community);
                 assessCommunityIntelligence(game,current,base,agents);
@@ -419,4 +440,4 @@ public:
     }
 };
 }
-std::unique_ptr<aiverse::game::NativeModule> createAiGatherLab(){return std::make_unique<GatherLab>();}
+std::unique_ptr<aiverse::game::NativeModule> createAiGatherLab(){return g::NativeSystem::installer<GatherLab>();}

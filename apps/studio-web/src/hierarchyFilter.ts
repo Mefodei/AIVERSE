@@ -49,7 +49,7 @@ export function rangeIds(order: string[], anchor: string, target: string): strin
 
 export type HierarchyGrouping = 'scene' | 'type' | 'owner-type' | `project:${number}`;
 type ObjectRow = {node:StudioEntity; depth:number; occurrence?:string; children?:number};
-type GroupRow = {key:string; label:string; depth:number; members:string[]; collapsed:boolean};
+type GroupRow = {group?:{owner?:number;type?:string};key:string; label:string; depth:number; members:string[]; collapsed:boolean};
 export function groupedHierarchy(rows:ObjectRow[], mode:HierarchyGrouping, toggled:ReadonlySet<string>, paths?:StudioHierarchyPaths):(ObjectRow|GroupRow)[] {
   if(mode==='scene') return rows;
   const display:(ObjectRow|GroupRow)[]=[];
@@ -70,7 +70,12 @@ export function groupedHierarchy(rows:ObjectRow[], mode:HierarchyGrouping, toggl
     for(const [label,items] of buckets) {
       const keys=[...path,label],key=JSON.stringify(keys);
       const collapsed=componentLevel !== toggled.has(key);
-      display.push({key,label,depth:path.length,members:items.map(r=>r.node.id),collapsed});
+      const owner=items[0].node.owner;
+      // Use native identities for dynamic groups, never parse a translated heading.
+      const ownerGroup=mode==='owner-type'&&owner!==undefined;
+      const group=projectGroup || (byOwner && !ownerGroup) ? undefined
+        : {...(ownerGroup?{owner}:{}),...(!byOwner?{type:label}:{})};
+      display.push({key,label,depth:path.length,members:items.map(r=>r.node.id),collapsed,group});
       if(collapsed) continue;
       if(byOwner || (projectGroup && items.some(r=>(paths?.[r.node.id]?.length??0)>keys.length))) append(items,keys,false);
       else for(const {node} of items) display.push({node,depth:keys.length,occurrence:JSON.stringify([...keys,node.id])});
@@ -100,4 +105,14 @@ export function nestedDocumentRows(rows:ObjectRow[], parents:Record<string,strin
       for(let i=nested.length-1;i>=0;i--)stack.push({...nested[i],depth:row.depth+1});
   }
   return visible;
+}
+
+// A drop must not silently edit only part of a mixed selection.
+export function hierarchyAssignmentIds(id:string,selected:ReadonlySet<string>,entities:ReadonlyMap<string,StudioEntity>) {
+  const ids=selected.has(id)?[...selected]:[id];
+  return ids.every(key=>key.startsWith('entity:')&&entities.has(key))?ids:[];
+}
+
+export function hierarchyTypeIds(kind:string,entities:ReadonlyMap<string,StudioEntity>) {
+  return Array.from(entities.values()).filter(node=>node.id.startsWith('entity:')&&node.kind===kind).map(node=>node.id);
 }

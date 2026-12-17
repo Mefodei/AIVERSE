@@ -74,7 +74,7 @@
     "engine/render/Math3D.h",
     "engine/render/Renderer3DModels.cpp",
     "engine/render/Renderer3DReflect.cpp",
-    "engine/systems/voxellight/VoxelLight.h",
+    "engine/toolkit/voxellight/VoxelLight.h",
     "engine/view/game/EncounterDecals.h",
     "engine/view/game/GameAnimate.cpp",
     "engine/view/game/GameGroundFx.cpp",

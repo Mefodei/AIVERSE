@@ -1,0 +1,24 @@
+=== libraries-catalog ===
+Validated 166 catalog entries
+=== skills-catalog ===
+Validated 333 skills, 25 intents and isolated library mappings
+=== skills-catalog-test ===
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+Skill intent glossary passed
+Skill plan threshold passed
+Skill short list passed
+=== skills-strict-audit ===
+0 error(s), 0 warning(s)
+=== readme-check ===
+9 README files checked, 0 problem(s)
+=== layers-check ===
+layer edges by debt id: {}
+engine tier inversions: 72 (debt 72)
+layers: OK
+=== engine-genre-free ===
+genre-free engine: 1 files with debt, ident 0, game 0, word 5
+=== numeric-mode ===
+numeric mode debt: ok (419 files, 3582 uses of the fixed-point representation left)
+=== compute-twin-catalog ===
+compute_twin_catalog: OK, 182 algorithms (55 bit-exact, 54 tolerance/conservative, 73 exempt), 39 support headers

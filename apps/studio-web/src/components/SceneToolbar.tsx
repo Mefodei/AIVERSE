@@ -1,3 +1,4 @@
+import { keyLabels } from '../keyboard';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Bookmark, Expand, Globe2, Hand, Magnet, Maximize, Mountain, Move3d, Rotate3d, Shapes, Layers, Box } from 'lucide-react';
 import { CAMERA_SLOTS, importBookmarks, readBookmarks, removeBookmark, saveBookmark, type CameraBookmark } from './sceneBookmarks';
@@ -284,17 +285,17 @@ export default function SceneToolbar({ enabled, projectPath = '', documentScope 
        </fieldset>}
       </DebugLayersMenu>}
     </div>
-    <button type="button" className="scene-toolbar__toggle" disabled={!enabled} title="Frame all objects (⇧F)"
+    <button type="button" className="scene-toolbar__toggle" disabled={!enabled} title={keyLabels('Frame all objects (⇧F)')}
       onClick={() => void invoke('studio.viewportInput', { kind: 'frameAll' }).catch(() => {})}><Maximize size={13}/></button>
     <div className="scene-toolbar__marks">
       <button type="button" className={'scene-toolbar__toggle' + (marksOpen ? ' is-on' : '')} disabled={!enabled} aria-expanded={marksOpen}
-        title="Camera bookmarks (⌥1…9 go, ⌥⇧1…9 store)" onClick={() => setMarksOpen(o => !o)}><Bookmark size={13}/>{marks.length || ''}</button>
+        title={keyLabels('Camera bookmarks (⌥1…9 go, ⌥⇧1…9 store)')} onClick={() => setMarksOpen(o => !o)}><Bookmark size={13}/>{marks.length || ''}</button>
       {marksOpen && <div className="scene-toolbar__marks-menu" role="menu" data-native-overlay>
         {bookmarkError&&<small role="alert">{bookmarkError}</small>}
         {CAMERA_SLOTS.map(slot => { const m = marks.find(x => x.slot === slot);
           return <div key={slot} className="scene-toolbar__mark" role="none">
             <button type="button" role="menuitem" disabled={!m} onClick={() => { if (m) { goSlot(m); setMarksOpen(false); } }}>
-              <kbd>⌥{slot}</kbd>{m ? <span>{m.name}<small className="scene-toolbar__target">{[m.x,m.y,m.z].map(value=>value.toFixed(1)).join(', ')}</small></span> : <i>empty</i>}</button>
+              <kbd>{keyLabels(`⌥${slot}`)}</kbd>{m ? <span>{m.name}<small className="scene-toolbar__target">{[m.x,m.y,m.z].map(value=>value.toFixed(1)).join(', ')}</small></span> : <i>empty</i>}</button>
             <button type="button" role="menuitem" title={'Store the current view in ' + slot} onClick={() => void storeSlot(slot)}>Store</button>
             {m && <button type="button" role="menuitem" title="Remove" onClick={() => {
               try { setMarks(removeBookmark(projectPath,slot));setBookmarkError(''); }

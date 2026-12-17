@@ -1301,6 +1301,7 @@ TEST(vision_fast_equals_reference_planet) {
 
 // ---------------- Lighting (lighting agent): GPU-free logic ----------------
 #include "engine/view/game/GameLights.h"
+#include "render/game_flash_lights.inc"
 #include "engine/render/QualityGovernor.h"
 #include "engine/render/StrataTriangleBudget.h"
 

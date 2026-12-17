@@ -1,0 +1,2 @@
+Running release50-pool-count
+Mac x86_64 Debug: nonSceneSavePoolCount returns 38 in five instructions including return. No calls, loops, allocation or pool traversal.

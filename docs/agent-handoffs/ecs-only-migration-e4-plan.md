@@ -71,3 +71,17 @@ Shared query code 61a82c7333827a456c23ae5c19b34d498a78d2d8, see native-lua-api-v
 Presentation history code 01d68ea2ccf06cf71ab6bdfb41458f1db50620bc, see ecs-only-migration-e7-1.md.
 Three E1.1 index changes are verified and recorded. Both reports supersede the earlier golden failure.
 Platform and release acceptance remain pending.
+
+## ECS and Lua integration after main 482ab96959 · 2026-12-16
+
+Local merge 9300a19aadee5713716c1c4d2ef5030b49d56f0c. Keep one scripts.flush after scripts,
+including paused gameplay. Verify immediate global and entity visibility and stale VM isolation.
+Move command deadlines onto permanent seats. Preserve the existing Lua save stream and read older
+native-only saves without inventing omitted deadlines. Exercise accepted and refused native commands.
+Use the existing native persistence registry for typed lifecycle systems. Preserve legacy factories
+and ABI, verify declared access, validation, deep and COW rewind, disk and deterministic continuation.
+This delivery excludes renderer, E7, Studio, network and the separate API version work.
+
+Apply the typed path to the four generated ResourceGoal modules. They contain only immutable settings.
+Keep the version 1 field order and checksum using a temporary projection, reject mismatched settings,
+and compare old and new factories with the same commands, configuration, save bytes and hash.

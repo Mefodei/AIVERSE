@@ -259,7 +259,7 @@ int trafficPresent(Simulation& sim, int place) {
     return n;
 }
 
-void trPopulation(Simulation& sim, GameHost& m, TrafficStore& st, const std::vector<Vec2>& foci) {
+void trPopulation(Simulation& sim, GameCore& m, TrafficStore& st, const std::vector<Vec2>& foci) {
     TrafficData& T = trafficDataOf(sim.world());
     if (st.citizens.empty()) return;
     World& w = sim.world();

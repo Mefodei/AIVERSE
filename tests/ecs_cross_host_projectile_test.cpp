@@ -1,6 +1,7 @@
 // Proof that RTS-like artillery and FPS-like ballistics run the same ECS
 // flight, collision, damage queue and resolution systems, with identical
 // deterministic replay and COW rollback. No genre module headers or linkage.
+#include "tests/RuntimeAccess.h"
 #include "engine/mechanics/EcsDamageSystems.h"
 #include <cassert>
 #include <cstdint>
@@ -21,12 +22,12 @@ struct ArtilleryTag{};
 struct ImpactReport {uint32_t count=0, lastShot=0;int32_t totalDamage=0;};
 
 template<class Tag>
-class ProjectileHost final:public GameModule {
+class ProjectileHost final {
     world::SpatialWorld collision_{4};
 public:
     Entity target=kNullEntity,shot=kNullEntity;
-    std::string name()const override{return "universal-projectile";}
-    void setup(Simulation& sim,const Json&,const Json&)override {
+    std::string name()const{return "universal-projectile";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         World& w=sim.world();
         const world::Collider wall{42,{{3_fx,-1_fx,-1_fx},{4_fx,1_fx,1_fx}}};
         require(collision_.add(wall),"could not add collision surface");
@@ -54,17 +55,18 @@ public:
             [this](Simulation&)->const world::SpatialWorld& {return collision_;},
             [](Simulation& s,const lg::ProjectileImpactEvent& hit) {
                 lg::enqueueProjectileDamage(s,hit);
-            });
+            }, {}, SystemAccess{}.read<lg::ProjectileDamageComponent>().readResource<lg::ColliderEntityIndex>()
+                .writeResource<lg::DamageQueue>());
         lg::addDamageResolutionSystem(sim,"shared-damage-commit",
             [](Simulation& s,const lg::DamageApplied& applied) {
                 auto& report=*s.world().resource<ImpactReport>();
                 ++report.count;
                 report.lastShot=applied.shotId;
                 report.totalDamage+=applied.applied;
-            });
+            }, {}, SystemAccess{}.writeResource<ImpactReport>());
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation& sim,Hasher& hash)override {
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation& sim,Hasher& hash) {
         const World& w=sim.world();
         w.eachExistingConst<lg::HitPointsComponent>([&](Entity e,const lg::HitPointsComponent& hp) {
             hash.u64(e.packed());hash.i64(hp.current);hash.i64(hp.maximum);
@@ -83,7 +85,7 @@ public:
         hash.u32(report->lastShot);
         hash.i64(report->totalDamage);
     }
-    int result(Simulation&)override{return 0;}
+    int result(Simulation&){return 0;}
 };
 
 template<class Tag>
@@ -92,6 +94,7 @@ uint64_t run(bool cow) {
     auto* game=host.get();
     Simulation sim(SimConfig{7,20,0,true},std::move(host));
     sim.setup(Json::object(),Json::object());
+    aiverse::runtime_test::traceAccess(sim);
     if(cow)sim.world().enableCowSnapshots(true);
     SimSnapshot start;
     sim.saveState(start);
@@ -109,6 +112,7 @@ uint64_t run(bool cow) {
     require(sim.world().tryGetConst<lg::HitPointsComponent>(game->target) && sim.world().tryGetConst<lg::HitPointsComponent>(game->target)->current==100,"rollback did not restore health");
     for(int i=0;i<8;++i)sim.step();
     require(sim.checksum()==expected,"rollback continuation checksum mismatch");
+    aiverse::runtime_test::checkAccess(sim, {"shared-projectile-flight", "shared-damage-commit"});
     return expected;
 }
 

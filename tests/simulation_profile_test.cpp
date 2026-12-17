@@ -6,16 +6,16 @@ using namespace aiverse;
 namespace {
 int64_t clockValue=0;
 int64_t clockNow(){return ++clockValue*10;}
-struct Module final:GameModule {
+struct Module final {
     bool ready=true;
-    std::string name()const override{return "profile-fixture";}
-    void setup(Simulation& s,const Json&,const Json&)override{
+    std::string name()const {return "profile-fixture";}
+    void setup(Simulation& s,const Json&,const Json&) {
         s.addSystem("one",[](Simulation&){});s.addSystem("two",[](Simulation&){});
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool readyToStep(Simulation&)override{return ready;}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) {return 0;}
+    bool readyToStep(Simulation&) {return ready;}
 };
 }
 #define CHECK(expr) do{if(!(expr)){std::fprintf(stderr,"Profile fixture line %d: %s\n",__LINE__,#expr);return 1;}}while(false)

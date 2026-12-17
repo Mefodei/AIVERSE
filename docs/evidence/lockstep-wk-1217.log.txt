@@ -1,0 +1,32 @@
+PASS source and library baseline 4191498559, target and MCP digest
+Reusing isolated WK host and StudioSession built before recording. Compile and link recipe above.
+native probe sha256 40316d04591e474306e07baa8571f625179ce2581abba5ef5b64b731e94775f6
+session suite sha256 aff8d84d01798f2c50bc7afc5b2fe3b8ff950f18a5f12c9db5b7556fb78ed6a2
+lockstep_mcp: ok (verify 1200 ticks / 60 checkpoints, 581 sections at tick 400)
+Bundled ToolPanel with current bridge and styles
+StudioSession initial
+WK settings
+WK history
+replay ticks 1200 checkpoints 60
+WK replay
+report tick 400 sections 581
+report tick 400 sections 581
+report tick 420 sections 581
+WK desync
+WK done
+WKWebView inspector PASS
+PASS deterministic lockstep and three write operations marked Apply with changed=false, same map files, document revision, scene, clean state and history
+StudioSession reopen
+WK settings
+WK history
+replay ticks 1200 checkpoints 60
+WK replay
+report tick 400 sections 581
+report tick 400 sections 581
+report tick 420 sections 581
+WK desync
+WK done
+WKWebView inspector PASS
+PASS deterministic lockstep and three write operations marked Apply with changed=false, same map files, document revision, scene, clean state and history
+PASS WKWebView Lockstep panel, refusal, two-step undo and redo, confined replay, verification, report comparisons and fresh process reopening
+PASS studio session contract including Lockstep panel operation metadata

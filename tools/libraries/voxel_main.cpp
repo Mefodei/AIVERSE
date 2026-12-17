@@ -3,13 +3,13 @@
 // Generates whole columns around the origin, lights and meshes them, applies random edits with relight and
 // re-mesh, runs fluids, saves regions and NativeState, restores and compares hashes, streams to a mirror.
 // Prints one JSON line with timings (ms) and sizes. --verify exits non-zero when a check fails.
-#include <engine/systems/voxel/VoxelData.h>
-#include <engine/systems/voxel/VoxelPersistence.h>
-#include <engine/systems/voxel/VoxelQuery.h>
-#include <engine/systems/voxellight/VoxelLight.h>
-#include <engine/systems/voxelmesh/VoxelMesh.h>
-#include <engine/systems/voxelgen/VoxelGenData.h>
-#include <engine/systems/voxelticks/VoxelTicksData.h>
+#include <engine/toolkit/voxel/VoxelData.h>
+#include <engine/toolkit/voxel/VoxelPersistence.h>
+#include <engine/toolkit/voxel/VoxelQuery.h>
+#include <engine/toolkit/voxellight/VoxelLight.h>
+#include <engine/toolkit/voxelmesh/VoxelMesh.h>
+#include <engine/toolkit/voxelgen/VoxelGenData.h>
+#include <engine/toolkit/voxelticks/VoxelTicksData.h>
 #include <engine/bots/voxelnav/VoxelNav.h>
 #include <engine/net/voxel/VoxelReplication.h>
 #include <chrono>

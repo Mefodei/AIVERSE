@@ -2,10 +2,10 @@
 // The same format is what a lockstep client would log; a checksum mismatch pinpoints the
 // first tick where two machines (or two builds) diverged.
 //
-// Version 2 records the numeric mode (docs/numeric-mode.md) and the build that recorded the replay. A deterministic
+// Version 3 retains the numeric mode (docs/numeric-mode.md) and the build that recorded the replay. A deterministic
 // replay plays on any deterministic build of the same game data; a float replay only on the same build id (same
 // engine version, compiler, platform and mode), because float results may differ between builds and machines.
-// Version 1 files (before numeric modes) are deterministic.
+// Versions 1 and 2 use pre-5.0 simulation rules and cannot be played back here.
 #pragma once
 #include <cstdint>
 #include <string>
@@ -18,7 +18,7 @@ namespace aiverse {
 
 struct Replay {
     static constexpr uint32_t kMagic = 0x50525452; // "RTRP"
-    static constexpr uint32_t kVersion = 2;   // 2: numericMode + buildId
+    static constexpr uint32_t kVersion = 3;   // 5.0 simulation boundary
 
     std::string module;
     std::string rulesPath, mapPath;

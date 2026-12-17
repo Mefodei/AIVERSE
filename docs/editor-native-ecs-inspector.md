@@ -13,15 +13,15 @@ editor (see `docs/native-modules.md`). There is no dynamic DLL/dylib loading
 or hot reload. The editor therefore reads native component data through the
 `NativeModule` instance already loaded into the current Simulation.
 
-Override the optional `NativeModule::inspectComponents(World&, Entity, Json&
-components, Json& schemas) const` method in a project's module. Example
+Declare the optional static `void inspectComponents(World&, Entity, Json&
+components, Json& schemas)` method in a project's module. Example
 (the project must declare its actual `VehiclePhysics` type):
 
 ```cpp
 void MyNativeModule::inspectComponents(aiverse::World& world,
                                        aiverse::Entity entity,
                                        aiverse::Json& components,
-                                       aiverse::Json& schemas) const {
+                                       aiverse::Json& schemas) {
     const auto* vehicle = world.tryGet<VehiclePhysics>(entity);
     if (!vehicle) return; // no component: no Inspector card
 
@@ -130,7 +130,7 @@ read-only, genre-independent Inspector adapter:
 `engine/scene/PrefabStaticInspector.h`
 
 A native module that already implements `inspectComponents(World&,
-Entity,Json& components,Json& schemas) const` can use
+Entity,Json& components,Json& schemas)` can use
 `PrefabStaticInspectorRegistry` to show **all registered static
 configuration domains** through one hook:
 

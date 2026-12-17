@@ -1,0 +1,12 @@
+{
+  "sha": "7cd8f184d6cb7cec48db5e4e7fd263e0a85be082",
+  "argv": [
+    "python3",
+    "-B",
+    "-c",
+    "import json,os,hashlib,subprocess\nfrom pathlib import Path\nnames=[\"entry\",\"corner\",\"back-wall\",\"left-wall\"]\nfor frames,sub in [(30,\"playwright\"),(120,\"playwright-120\")]:\n d=Path(os.environ[\"WALK_RESULTS\"])/sub\n smoke=json.loads((d/\"smoke.json\").read_text())\n for visit in [\"cold\",\"repeat\"]:\n  v=smoke[visit]\n  assert v[\"crossOriginIsolated\"] and v[\"webgl2\"] and not v[\"errors\"] and v[\"readySeconds\"] is not None\n  print(smoke[\"browser\"],frames,visit,v[\"readySeconds\"])\n hashes=set()\n for name in names:\n  pair=[]\n  for run in [\"first\",\"repeat\"]:\n   summary=json.loads((d/run/\"summary.json\").read_text())\n   pose=summary[\"poses\"][name]\n   assert pose[\"complete\"] and pose[\"pose\"]==name and pose[\"errors\"]==[] and summary[\"size\"]==\"640x360\"\n   data=(d/run/(name+\".ppm\")).read_bytes()\n   assert data.startswith(b\"P6\\n640 360\\n255\\n\") and len(data)==691215\n   pair.append(hashlib.sha256(data).hexdigest())\n  hashes.add(pair[0])\n  print(frames,name,*pair,pose[\"image\"][\"changedPixels\"])\n  if frames==120:assert pair[0]==pair[1]\n assert len(hashes)==4\nsubprocess.run([\"git\",\"diff\",\"--quiet\",\"1bd874ccf6\",\"HEAD\",\"--\",\"apps/renderbench\",\"tools/perf/pose_regress.py\",\"examples/web-walk-project\",\"tools/web/walk_regress.mjs\"],check=True)\nlog=Path(os.environ[\"POSE_CI_LOG\"]).read_text(errors=\"replace\").splitlines()\nfor name in names:\n line,=[v for v in log if \"examples__web-walk-project__scene/\"+name+\": GPU p50\" in v and \"image identical, 0.00%\" in v]\n print(153186761220,name,line.split(\": GPU p50 \")[1][:68])"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/walk-hosts-sky-sync.log.txt",
+  "sha256": "a3056db752a36d59ca8b6a3c0b2b6fb50e007b642c7ba387ee3b4f5bae4274b6"
+}

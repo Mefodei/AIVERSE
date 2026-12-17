@@ -121,12 +121,12 @@ static void stableCatalogAndScenes() {
     AIVERSE_TEST_CHECK(!changed->validateWorld(game));
 }
 
-class PrefabModule final : public GameModule {
+class PrefabModule final {
 public:
     explicit PrefabModule(std::shared_ptr<const Catalog> catalog)
       : catalog_(std::move(catalog)) {}
-    std::string name()const override {return "prefab-static-native";}
-    void setup(Simulation& sim,const Json&,const Json&)override {
+    std::string name()const {return "prefab-static-native";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         st::registerPrefabStaticPersistence<sample::UnitConfig>(
             sim,"test.prefab.config",1);
         AIVERSE_TEST_CHECK(catalog_->bindWorld(sim.world()));
@@ -136,10 +136,10 @@ public:
                 (i%2)?"units/guard":"units/archer"));
         }
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    bool serializeState(Simulation&,Archive&)override{return true;}
-    int result(Simulation&)override{return 0;}
+    void applyCommand(Simulation&,const Command&){}
+    void hashState(Simulation&,Hasher&){}
+    bool serializeState(Simulation&,Archive&){return true;}
+    int result(Simulation&){return 0;}
 private:
     std::shared_ptr<const Catalog> catalog_;
 };

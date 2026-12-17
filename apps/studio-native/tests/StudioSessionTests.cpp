@@ -1603,6 +1603,103 @@ void caveGraphCaptureWorkflow() {
     }
     removeFixtureRoot(root);
 }
+void hierarchyGroupContract() {
+    using namespace aiverse;
+    namespace fs=std::filesystem;
+    const auto root=fs::canonical(fs::temp_directory_path())/("studio-groups-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    const auto project=root/"fixture";
+    fs::create_directories(project/"maps");
+    fixtureFile(project/"game.json")<<R"({"module":"game","rules":"rules.json","maps":[{"file":"maps/scene.json"}]})";
+    fixtureFile(project/"rules.json")<<R"({"types":{"tree":{"health":{"max":100}},"rock":{"health":{"max":80}}}})";
+    editor::MapDoc source;
+    source.reset(16,16);
+    for(const char* name:{"first","second","other"}) {
+        editor::DocEntity e;
+        e.id=name;e.type="tree";e.x=2+source.data.entities.size();e.z=3;
+        e.extra=Json::parse(R"({"components":{"Transform":{"y":0}}})");
+        source.data.entities.push_back(e);
+    }
+    const auto path=(project/"maps/scene.json").string();
+    AIVERSE_TEST_CHECK(source.save(path,nullptr));
+    {
+        studio::StudioSession session(root.string(),project.string());
+        auto call=[&](const char* method,Json params=Json::object()) {
+            Json req=Json::object();
+            req.set("id",Json::number(int64_t(1)));req.set("method",Json::string(method));req.set("params",params);
+            return session.dispatch(req);
+        };
+        auto& doc=session.workspace().map;
+        const auto depth=doc.undoDepth();
+        auto scope=[&]() {return call("studio.snapshot")["result"]["graphDocument"];};
+        auto edit=[&](const char* method,const char* text) {
+            auto params=Json::parse(text);
+            params.set("scope",scope());
+            return call(method,params);
+        };
+        const auto originalScope=scope();
+        constexpr auto assign="studio.entitiesAssign";
+        doc.data.entities.at(2).id="second";
+        AIVERSE_TEST_CHECK(edit(assign,R"({"entityIds":["entity:@first","entity:@second"],"owner":2})").has("error"));
+        doc.data.entities.at(2).id="other";
+        doc.data.entities.at(2).extra=Json::object(); // ordinary map row without Transform
+        const auto initial=doc.toJson();
+        constexpr auto flags="studio.entityFlags";
+        AIVERSE_TEST_CHECK(!edit(flags,R"({"group":{"type":"tree"},"hidden":true})").has("error"));
+        AIVERSE_TEST_CHECK(session.hiddenIds().size()==3 && session.hiddenIds().contains("entity:2"));
+        AIVERSE_TEST_CHECK(!edit(flags,R"({"group":{"type":"tree"},"hidden":false})").has("error"));
+        for(const auto* change:{
+            R"({"entityIds":["entity:@first","entity:@missing"],"owner":2})",
+            R"({"entityIds":["entity:@first","entity:@first"],"type":"rock"})",
+            R"({"entityIds":["entity:@first","preview:0"],"type":"rock"})",
+            R"({"entityIds":["entity:0"],"type":"rock"})",
+            R"({"entityIds":["entity:@first"],"owner":3})",
+            R"({"entityIds":["entity:@first"],"owner":1.5})",
+            R"({"entityIds":["entity:@first"],"type":"absent"})",
+            R"({"entityIds":["entity:@first"],"type":"rock","owner":1})"})
+        {
+            const auto response=edit(assign,change);
+            if(!response.has("error"))std::cerr<<"Unexpected accepted assignment "<<change<<"\n";
+            AIVERSE_TEST_CHECK(response.has("error"));
+        }
+        AIVERSE_TEST_CHECK(edit(flags,R"({"entityIds":["entity:@first","entity:@missing"],"hidden":true})").has("error"));
+        AIVERSE_TEST_CHECK(edit(flags,R"({"entityIds":["entity:@second"],"hidden":true,"locked":"yes"})").has("error"));
+        AIVERSE_TEST_CHECK(session.hiddenIds().empty() && session.lockedIds().empty());
+        AIVERSE_TEST_CHECK(doc.undoDepth()==depth && doc.toJson()==initial && scope()==originalScope);
+        AIVERSE_TEST_CHECK(!edit(flags,R"({"group":{"owner":1},"hidden":true})").has("error"));
+        AIVERSE_TEST_CHECK(!edit(flags,R"({"group":{"owner":1,"type":"rock"},"locked":true})").has("error"));
+        AIVERSE_TEST_CHECK(!edit(flags,R"({"entityIds":["entity:@first"],"hidden":true})").has("error"));
+        AIVERSE_TEST_CHECK(session.hiddenIds().size()==1 && doc.undoDepth()==depth && scope()==originalScope);
+        constexpr auto owners=R"({"entityIds":["entity:@first","entity:@second"],"owner":1})";
+        constexpr auto types=R"({"entityIds":["entity:@first","entity:@second"],"type":"rock"})";
+        AIVERSE_TEST_CHECK(!edit(assign,owners).has("error"));
+        AIVERSE_TEST_CHECK(!edit(assign,owners).has("error")); // identical assignment creates no history
+        AIVERSE_TEST_CHECK(doc.undoDepth()==depth+1 && session.hiddenIds().size()==2 && session.lockedIds().empty());
+        auto stale=Json::parse(types);stale.set("scope",originalScope);
+        AIVERSE_TEST_CHECK(call(assign,stale).has("error"));
+        AIVERSE_TEST_CHECK(!edit(assign,types).has("error"));
+        AIVERSE_TEST_CHECK(doc.undoDepth()==depth+2 && session.lockedIds().size()==2);
+        AIVERSE_TEST_CHECK(!call("studio.undo").has("error") && session.lockedIds().empty());
+        AIVERSE_TEST_CHECK(!call("studio.undo").has("error") && doc.toJson()==initial);
+        AIVERSE_TEST_CHECK(session.hiddenIds().size()==1 && session.hiddenIds().contains("entity:@first"));
+        AIVERSE_TEST_CHECK(!call("studio.redo").has("error") && session.hiddenIds().size()==2);
+        AIVERSE_TEST_CHECK(!call("studio.redo").has("error") && session.lockedIds().size()==2);
+        AIVERSE_TEST_CHECK(!edit(flags,R"({"group":{"owner":1},"hidden":false})").has("error"));
+        AIVERSE_TEST_CHECK(session.hiddenIds().size()==1 && session.lockedIds().size()==2);
+        AIVERSE_TEST_CHECK(!call("studio.save").has("error"));
+    }
+    {
+        studio::StudioSession reopened(root.string(),project.string());
+        const auto& entities=reopened.workspace().map.data.entities;
+        AIVERSE_TEST_CHECK(entities.size()==3 && reopened.hiddenIds().empty() && reopened.lockedIds().empty());
+        for(size_t i=0;i<3;i++) {
+            AIVERSE_TEST_CHECK(entities[i].owner==(i<2?1:0));
+            AIVERSE_TEST_CHECK(entities[i].type==(i<2?"rock":"tree"));
+        }
+    }
+    removeFixtureRoot(root);
+    std::cout<<"Hierarchy group edits, dynamic flags, atomic failure, undo/redo and reopen PASS\n";
+}
+
 void authoredEntityWorkflow() {
    using namespace aiverse;namespace fs=std::filesystem;
    const auto root=fs::canonical(fs::temp_directory_path())/("studio-authored-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
@@ -2340,6 +2437,48 @@ void authoredEntityWorkflow() {
            step.set("expectedVersion", call("studio.projectHistory")["result"]["version"]);
            return call("studio.projectHistoryStep", step.dump().c_str());
        };
+       {
+           const auto lockstep=call("studio.ops",R"({"panel":"lockstep"})");
+           const auto& tools=lockstep["result"]["ops"];
+           AIVERSE_TEST_CHECK(!lockstep.has("error") && tools.isArray());
+           for(const char* name:{"lockstep_project_get","lockstep_project_set","lockstep_replay_verify",
+                                 "lockstep_desync_report","lockstep_desync_diff"}) {
+               const bool read=std::string(name)!="lockstep_project_set" && std::string(name)!="lockstep_desync_report";
+               bool found=false;
+               for(const auto& tool:tools.items()) if(tool.getStr("name")==name) {
+                   AIVERSE_TEST_CHECK(tool.getBool("readOnly",!read)==read);
+                   found=true;
+               }
+               AIVERSE_TEST_CHECK(found);
+           }
+       }
+       // Ground cover uses one dual-purpose operation. Reading must be inert, and
+       // a stale inspector must never replace a newer manifest or rules block.
+       {
+           Json request=Json::parse(R"({"op":"terrain_ground_cover","params":{}})");
+           auto ground=[&] { return call("studio.op",request.dump().c_str()); };
+           AIVERSE_TEST_CHECK(ground().has("error"));
+           request.set("expectedProject",Json::string(project.string()));
+           const auto before=ground();
+           AIVERSE_TEST_CHECK(!before.has("error") && !before["result"].getBool("changed",true));
+           const auto token=before["result"]["result"].getStr("originalJson");
+           AIVERSE_TEST_CHECK(!token.empty());
+           Json edit=Json::parse(R"({"cover":{"radius":12,"kinds":[{"model":"fern.glb","perCell":{"loam":0.5}}]}})");
+           request.set("params",edit);
+           AIVERSE_TEST_CHECK(ground().has("error"));
+           edit.set("expected",Json::string(token));
+           request.set("params",edit);
+           const auto saved=ground();
+           AIVERSE_TEST_CHECK(!saved.has("error") && saved["result"].getBool("changed"));
+           AIVERSE_TEST_CHECK(saved["result"]["result"]["cover"].getInt("radius")==12);
+           AIVERSE_TEST_CHECK(ground().has("error"));
+           request.set("params",Json::object());
+           AIVERSE_TEST_CHECK(!stepProject("undo").has("error"));
+           AIVERSE_TEST_CHECK(ground()["result"]["result"].getStr("originalJson")==token);
+           AIVERSE_TEST_CHECK(!stepProject("redo").has("error"));
+           AIVERSE_TEST_CHECK(ground()["result"]["result"]["cover"].getInt("radius")==12);
+           AIVERSE_TEST_CHECK(!stepProject("undo").has("error"));
+       }
        const auto ring = call("studio.op",R"({"op":"overlay_set","params":{"template":"local_order_ring","id":"command_ring"}})");
        AIVERSE_TEST_CHECK(!ring.has("error"));
        AIVERSE_TEST_CHECK(call("studio.op",R"({"op":"overlay_get","params":{"id":"command_ring"}})")["result"]["result"]["rules"]["event"].getStr("on")=="order");
@@ -3579,6 +3718,7 @@ static int runStudioSessionTests() {
     AIVERSE_TEST_CHECK(call(R"({"id":50,"method":"studio.cavernsGraphInspect","params":{}})").has("error"));
     planetCurrentAuthoringWorkflow();
     planetWorldProcessAuthoringWorkflow();
+    hierarchyGroupContract();
     authoredEntityWorkflow();
     entityWorkflow();
     projectMigrationContract();
@@ -3594,6 +3734,7 @@ static int runStudioSessionTests() {
 // Windows reports an uncaught exception only as 0xc0000409: print it first.
 int main(int argc, char** argv) {
     try {
+        if(argc==2 && std::string(argv[1])=="--hierarchy-groups"){hierarchyGroupContract();return 0;}
         if(argc==4 && std::string(argv[1])=="--pulse-map"){
             using namespace aiverse;
             studio::StudioSession session(argv[2],argv[3]);

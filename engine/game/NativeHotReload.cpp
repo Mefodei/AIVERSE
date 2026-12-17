@@ -76,7 +76,10 @@ std::optional<LoadedNativeCode> loadNativeCode(const std::string& path, const st
     const auto entry = reinterpret_cast<Entry>(lib->symbol(kNativeModuleAbiSymbol));
     if (!entry) return fail("no aiverse_native_module_abi_v1 export");
     const AiverseNativeModuleAbi* abi = entry();
-    if (!abi || abi->abi != kNativeModuleAbi) return fail("native module ABI version differs");
+    if (!abi) return fail("missing native module ABI table");
+    if (abi->abi != kNativeModuleAbi)
+        return fail("native module ABI " + std::to_string(abi->abi) + " is incompatible, rebuild with the AIVERSE 5.0 SDK (ABI " +
+                    std::to_string(kNativeModuleAbi) + ")");
     if (abi->moduleSize != sizeof(NativeModule) || abi->stateSize != sizeof(NativeState))
         return fail("NativeModule layout differs from this engine");
     if (!abi->toolchain || std::strcmp(abi->toolchain, nativeToolchainId()) != 0)

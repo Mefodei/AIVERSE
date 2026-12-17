@@ -15,15 +15,15 @@ namespace {
 // The preview uses a genuine GameModule/Simulation for canonical SceneOwner
 // and SceneState, NOT an imitation World in the presentation renderer.
 // No genre gameplay systems or network state are installed by this opt-in tool.
-class ScenePreviewModule final : public GameModule {
+class ScenePreviewModule final {
 public:
-    std::string name() const override {return "MotionWeave Scene Preview";}
-    void setup(Simulation& simulation,const Json&,const Json&) override {
+    std::string name() const {return "MotionWeave Scene Preview";}
+    void setup(Simulation& simulation,const Json&,const Json&) {
         scene::registerScenePersistence(simulation);
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    int result(Simulation&) override {return 0;}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) {return 0;}
 };
 
 bool relativeAsset(const std::string& key) {

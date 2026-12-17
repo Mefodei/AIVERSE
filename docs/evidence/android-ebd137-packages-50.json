@@ -1,0 +1,11 @@
+{
+  "sha": "edfc181ff3e855061c669ab599123206bfa60e6b",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\ngit diff --quiet ebd137f8ac HEAD -- engine apps/client CMakeLists.txt libraries tools/perf tools/pulse\necho \"Android arm64 Release at ebd137f8ac564056f53f54f3f360c1a86c9d4323, before the next trigger and encounter stages\"\npython3.12 -B - <<'PY'\nimport os,json,pathlib,hashlib,zipfile\np=pathlib.Path(os.environ['R'])\nlog=(pathlib.Path(os.environ['AND98'])/'ebd137.log').read_text()\nassert '[125/125] Linking CXX shared library libmain.so' in log and 'zero findings' in log and 'error:' not in log\nd=json.loads((p/'packages.json').read_text())\nassert set(d)=={'castle','skirmish','spheres','castle-pulse','skirmish-pulse'}\nassert len({x['package'] for x in d.values()})==5\nassert len({x['libmain_sha256'] for x in d.values()})==1\nfor k,row in d.items():\n f=p/'release'/k/'probe.apk'\n assert hashlib.file_digest(f.open('rb'),'sha256').hexdigest()==row['apk_sha256']\n assert row['debuggable']==k.endswith('-pulse')\n with zipfile.ZipFile(f) as z:\n  for name,tag in [('classes.dex','dex'),('assets/content/content.rpak','rpak'),('lib/arm64-v8a/libmain.so','libmain')]:\n   with z.open(name) as stream: assert hashlib.file_digest(stream,'sha256').hexdigest()==row[tag+'_sha256']\n print(k,row['apk_sha256'])\nprint('ARM64 libmain',d['castle']['libmain_sha256'])\nprint('Five local-only fixture packages. No device performance verdict.')\nPY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/android-ebd137-packages-50.log.txt",
+  "sha256": "be2f698eaafa81151c281bca95bafd601997589d2df3904a1670c88ad06cb885"
+}

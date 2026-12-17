@@ -5,7 +5,7 @@ description: Build AIVERSE voxel chunk meshes with the `voxel-mesh` package - fa
 
 # voxel-mesh
 
-Presentation only. API: `engine/systems/voxelmesh/VoxelMesh.h`; numbers in `docs/voxel.md`.
+Presentation only. API: `engine/toolkit/voxelmesh/VoxelMesh.h`; numbers in `docs/voxel.md`.
 
 1. For each chunk in `VoxelWorld::renderDirty`: on the owner thread copy `voxelMeshInput(world, chunk)` (18^3
    neighbourhood), clear the entry, mesh with `meshChunk(input, registry, options)` on a worker, upload on the

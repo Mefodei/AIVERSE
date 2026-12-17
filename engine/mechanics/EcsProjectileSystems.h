@@ -84,8 +84,10 @@ template<class CollisionProvider,class ImpactSink,
 void addProjectileFlightSystem(Simulation& sim,std::string systemName,
                                CollisionProvider collisionSource,
                                ImpactSink onImpact,
-                               FlightPolicy flightPolicy={}) {
-    sim.addSystem(std::move(systemName),
+                               FlightPolicy flightPolicy={}, SystemAccess callbackAccess = {}) {
+    sim.addSystem(SystemAccess::named(std::move(systemName))
+        .write<ProjectileFlightComponent>().changesStructure().hasOrderedEffects()
+        .include(callbackAccess),
         [collisionSource=std::move(collisionSource),
          onImpact=std::move(onImpact),
          flightPolicy=std::move(flightPolicy)](Simulation& current) mutable {

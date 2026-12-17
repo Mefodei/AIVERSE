@@ -1,0 +1,11 @@
+{
+  "sha": "d037a619f6c6654811f99355ea97eb512a57913e",
+  "argv": [
+    "python",
+    "-c",
+    "import os, subprocess; r=os.environ['BUILD_ROOT']; env=dict(os.environ, AIVERSE_EXIT_AFTER_FRAMES='120', AIVERSE_GFX='vulkan', AIVERSE_VK_CACHE_DIR='vk-cache'); d=r+'/root-msvc/Release'; a='examples/libraries/mechanics/anatomy'; cmds=[('standalone-release-mesh-fracture',[r+'/standalone/Release/aiverse_mesh_fracture_tests.exe'],None),('standalone-release-anatomy',[r+'/standalone/Release/aiverse_anatomy_damage_tests.exe',a],None),('standalone-release-example',[r+'/standalone/Release/aiverse_anatomy_example.exe',a],None),('standalone-portable-mul-mesh-fracture',[r+'/standalone-portable-mul/Debug/aiverse_mesh_fracture_tests.exe'],None),('standalone-portable-mul-anatomy',[r+'/standalone-portable-mul/Debug/aiverse_anatomy_damage_tests.exe',a],None),('standalone-portable-mul-example',[r+'/standalone-portable-mul/Debug/aiverse_anatomy_example.exe',a],None),('root-release-mesh-fracture',[d+'/aiverse_mesh_fracture_tests.exe'],None),('root-release-anatomy',[d+'/aiverse_anatomy_damage_tests.exe',a],None),('root-release-example',[d+'/aiverse_anatomy_example.exe',a],None),('root-release-ecs',[d+'/aiverse_ecs_cross_genre_anatomy_test.exe',a],None),('root-release-animation',[d+'/aiverse_animation_tests.exe'],None)]+[('demo-stage14-1-'+s,[d+'/aiverse_demo_anatomy_fps_spas.exe','--smoke-scenario',s],d) for s in ['armory-weapons','humanoid-wounds-front-back','cavity','humanoid-dismember-ragdoll','mech-dismember','spider-locomotion','prop-mesh-split']]+[('demo-stage14-1-default-settle',[d+'/aiverse_demo_anatomy_fps_spas.exe','--smoke-settle'],d)]; [print('===',n,'===',flush=True) or subprocess.run(c,cwd=w,env=env,check=True) for n,c,w in cmds]"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/anatomy-damage-stage14-1-msvc-runtime.log.txt",
+  "sha256": "5e347f09ca7fcbebdbe9d0d358b946504ac88ceee15dbbb355e7f4573c872676"
+}

@@ -1,7 +1,7 @@
 #pragma once
 // Shared CPU GLB serializer for the procedural building asset pipeline.
 // No rendering backend, process invocation or Studio dependencies.
-#include <engine/systems/BuildingStructure.h>
+#include <engine/toolkit/BuildingStructure.h>
 #include "engine/buildings/BuildingPngEncoder.h"
 #include "engine/buildings/BuildingTextureAtlas.h"
 #include "engine/buildings/BuildingVisualGroups.h"

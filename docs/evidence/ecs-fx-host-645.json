@@ -1,0 +1,11 @@
+{
+  "sha": "8d707647ca2056bc7d91e1cf70ff9518b8996efb",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_NO_FOCUS=1\nfor t in ecs_scene_hierarchy_simulation_test ecs_system_access_test ecs_player_entities_test ecs_native_persistence_test prompt_ecs_test ecs_cow_rollback_session_test;do\n \"$C/aiverse_$t\"\n echo \"PASS $t\"\ndone\npython3 -B - <<'PY'\nfrom pathlib import Path\nimport os,json,subprocess,xml.etree.ElementTree as ET\nw=Path(os.environ['READY_E'])\nnames='aiverse_deferred_loading_tests scene_history vfx_ecs_presentation spectrafx_contract spectrafx_functional_volume spectrafx_retirement spectrafx_entity_effects spectrafx_cpu_gpu_parity vfx_gpu_backend vfx_cue_scheduler livepatch_effect'.split()\nwith (w/'fx645.log').open('wb') as l:\n ret=subprocess.run(['ctest','--test-dir',os.environ['C'],'--no-tests=error','--output-junit',w/'fx645.xml','-V','-R','^('+'|'.join(names)+')$'],stdout=l,stderr=l)\nassert ret.returncode==0\ntests=ET.parse(w/'fx645.xml').getroot().findall(\"testcase\")\npassed={t.get(\"name\") for t in tests if t.get(\"status\")==\"run\" and not any(t.find(tag) is not None for tag in (\"skipped\",\"failure\",\"error\"))}\nassert set(names)==passed and len(tests)==len(passed)\nprint('PASS',sorted(passed))\nfor l in (w/'fx645.log').read_text().splitlines():\n if '[spectrafx-retirement]' in l:print(l)\ndebt=json.load(open('tools/ecs/ecs_debt.json'))\nassert not any(k.startswith(('engine/fx/','apps/client/')) for k in debt)\nprint('No FX or client ECS allowances')\nPY\npython3 -B tools/ecs/check_ecs.py\npython3 -B tools/layers/check_layers.py\npython3 -B tools/compute/check_twin_catalog.py\npython3 -B tools/genre/check_registry.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-fx-host-645.log.txt",
+  "sha256": "373714ee91733d8c7637623ebe9b8ca63c2e189b66d0c3d4d0dab7800ffd3e21"
+}

@@ -5,7 +5,7 @@
 #include "engine/game/Driving.h"
 #include "engine/game/ServiceState.h"
 namespace aiverse::game {
-inline bool activeResponse(aiverse::game::GameHost&,aiverse::Simulation& sim,aiverse::Entity e){
+inline bool activeResponse(aiverse::game::GameCore&,aiverse::Simulation& sim,aiverse::Entity e){
  if(drivingData(sim.world()))if(auto*car=drivingCar(sim, e))if(car->player)return false;
  if(!trafficData(sim.world())||!trafficStore(sim))return false;
  const auto* carry=sim.world().tryGet<aiverse::game::CarryCar>(e);
@@ -13,7 +13,7 @@ inline bool activeResponse(aiverse::game::GameHost&,aiverse::Simulation& sim,aiv
  if(const auto*tc=sim.world().tryGetConst<aiverse::game::TrafficCar>(e)){const auto&c=*tc;return c.kind==aiverse::game::kTrafficEmergency && (c.task==aiverse::game::kTaskNone||c.task==aiverse::game::kTaskGoing||(c.task==aiverse::game::kTaskHome&&transporting));}
  return false;
 }
-inline bool beaconEnabled(aiverse::game::GameHost& m,aiverse::Simulation& sim,aiverse::Entity e){
+inline bool beaconEnabled(aiverse::game::GameCore& m,aiverse::Simulation& sim,aiverse::Entity e){
  if(!sim.world().alive(e)||sim.world().get<aiverse::game::Unit>(e).hp <= Real{})return false;
  if(const auto*sig=sim.world().tryGet<aiverse::game::VehicleSignals>(e);sig&&sig->beacon)return sig->beacon>0;
  return activeResponse(m,sim,e);

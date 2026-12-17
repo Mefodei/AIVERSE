@@ -1,0 +1,11 @@
+{
+  "sha": "0f6259213206b77ce80d189b7c8889188847e7ef",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eu\n./run-tests.sh --no-build --build-dir \"$L/mac\" --ctest-jobs 2 --filter \"^(liqua_render_metal|liqua_mcp|studio_liqua_session)$\" >\"$B/rest30.log\" 2>&1 || { grep -E \"Test +#|tests passed|FAIL|AssertionError\" \"$B/rest30.log\" |cut -c1-105|head -14;exit 1; }\ngrep -E 'Test +#|tests passed' \"$B/rest30.log\"\ntest \"$(grep -cE 'Test +#.*Passed' \"$B/rest30.log\")\" = 3\nfor pattern in '^LIQUA mesh optics' '^occlusion:' '^LIQUA render PASS' '^liqua mcp: flood' '^liqua mcp: mesh' '^LIQUA flood Studio PASS' '^LIQUA surface Studio PASS'; do\n grep -E \"$pattern\" \"$L/mac/Testing/Temporary/LastTest.log\"\ndone\npython3 tools/mcp/audit_registry.py \"$L/mac/aiversemcp\" --engine . >\"$B/registry30.log\" 2>&1\ngrep -E 'registered=|^PASS liqua|^PASS tools/list' \"$B/registry30.log\"\npython3 - \"$B\" <<'VERIFY'\nimport sys,hashlib\nfrom pathlib import Path\nfrom tools.visual.compare import compare,read_image\nsys.path.insert(0,'tools/site')\nfrom web_demos import check_portable\nfor t in (75,245):\n files=[Path(sys.argv[1])/f'optical-{t}-{i}.png' for i in (0,1)]\n for f in files: check_portable(f.read_bytes(), 'mesh')\n assert Path(f'docs/evidence/liqua-mesh-f23-splats-{t}.png').read_bytes()==files[0].read_bytes()\n ref,mesh=[read_image(f) for f in files]\n w,h,_=mesh\n assert (w,h)==ref[:2]==(1280,760)\n def outside(q):\n  return b''.join(q[y*w*3:(y+1)*w*3] if y<95 or y>620 else q[y*w*3:(y*w+370)*3]+q[(y*w+851)*3:(y+1)*w*3] for y in range(h))\n assert outside(ref[2])==outside(mesh[2])\n stats,_=compare(ref,mesh,16)\n assert 0.03<stats['ratio']<0.15\n old,_=compare(read_image(f'docs/evidence/liqua-mesh-f23-metal-{t}.png'),mesh,16)\n assert old['ratio']>0.03\n print('Frame',t,'mesh SHA256',hashlib.sha256(files[1].read_bytes()).hexdigest())\n print('F23 splats identical, RGB outside tank identical, vs splats',stats['changed'],stats['box'],'vs F23 opaque',old['changed'])\nVERIFY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/liqua-session-f30.log.txt",
+  "sha256": "9d1eb36b3eca9b4a0e3cac854f09566c0bd3c8e5088463c95717e9042144deae"
+}

@@ -5,7 +5,7 @@ import {AssetShelf,useBottomShelf} from './components/AssetShelf';
 import {windowPanelGroups} from './windowGroups';
 import { ReferenceProvider } from './components/ReferenceProvider';
 import { revealProjectAsset } from './assetNavigation';
-import { menuShortcut, shortcutKey } from './keyboard';
+import { keyLabels, menuShortcut, shortcutKey } from './keyboard';
 import { ChevronDown, Search, Settings2 } from 'lucide-react';
 import { invoke, nativeConnected, nativeWindowAction, nativeWindowResize, onNativeEvent } from './bridge';
 import { parseUiAutomation, runUiAutomation } from './uiAutomation';
@@ -678,7 +678,7 @@ export default function App() {
         onSelect: () => entityAction('studio.entityDelete') },
       { id: 'frame', label: 'Frame Selected', shortcut: 'F', disabled: !selectedEntity || !connected,
         onSelect: () => void invoke('studio.viewportInput', { kind: 'focus' }).catch(console.warn) },
-      { id: 'frameAll', label: 'Frame All', shortcut: '⇧F', disabled: !connected || !project,
+      { id: 'frameAll', label: 'Frame All', shortcut: keyLabels('⇧F'), disabled: !connected || !project,
         onSelect: () => void invoke('studio.viewportInput', { kind: 'frameAll' }).catch(console.warn) },
       { id: 'align', label: 'Align', caption: true, separator: true, onSelect: () => {} },
       ...([['minX', 'Align Left (min X)', 2], ['centerX', 'Align Centre X', 2], ['maxX', 'Align Right (max X)', 2],

@@ -73,10 +73,12 @@
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Windows MSVC: the new test fails before the fix and passes after. Linux, macOS, Android and web not run. See the handoff.",
+      "status": "pass",
+      "note": "Mac AppleClang, Windows MSVC and Linux x64 GCC passed aiverse_remote_tests. Windows and Linux logs give suite totals only. The Windows-specific observation is from the original handoff.",
       "evidence": [
-        "docs/agent-handoffs/http-resume-large-files-windows-initial.md"
+        "docs/agent-handoffs/http-resume-large-files-windows-initial.md",
+        "docs/evidence/host-builds-619.json",
+        "docs/evidence/focused-mac-619.json"
       ]
     },
     "dependencies": {
@@ -97,10 +99,12 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "New test chunk_download_resumes_a_partial_file_over_2gib in tests/remote_tests.cpp: fails on Windows MSVC before the fix, passes after; see the handoff. No test report file is recorded.",
+      "status": "pass",
+      "note": "aiverse_remote_tests passed 112 checks on Mac, including chunk_download_resumes_a_partial_file_over_2gib with no skip messages. The initial handoff records the Windows regression before and after the fix.",
       "evidence": [
-        "docs/agent-handoffs/http-resume-large-files-windows-initial.md"
+        "docs/agent-handoffs/http-resume-large-files-windows-initial.md",
+        "docs/evidence/host-builds-619.json",
+        "docs/evidence/focused-mac-619.json"
       ]
     },
     "handoff": {
@@ -129,5 +133,8 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/host-builds-619.json",
+    "docs/evidence/focused-mac-619.json"
+  ]
 }

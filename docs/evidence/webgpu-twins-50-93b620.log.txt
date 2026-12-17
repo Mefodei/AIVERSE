@@ -1,0 +1,65 @@
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.514s
+
+OK
+webgpu record_pack python: ok
+WebGPU twin result checks passed
+webgpu chrome flags: ok
+compute_twin_catalog: OK, 248 algorithms (62 bit-exact, 59 tolerance/conservative, 127 exempt), 40 support headers
+content pack wgslpack: ok
+wgsl_pack: ok
+PASS web graphics settings
+COMPUTE GPU twins PASS
+audio note render long/chunked                 frames   288000 notes     1  max err 2.09e-07  PSNR 146.9 dB
+audio note render synthetic/chunked            frames   144000 notes   400  max err 0.000271  PSNR 108.6 dB
+COMPUTE GPU neural quantized (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+COMPUTE GPU neural quantized (split dispatch) (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+LIQUA flood fixed 385 exact masks
+LIQUA flood float 385 exact masks
+D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+LIQUA mesh 184 edges, exact topology, max error 5.32227e-06
+FLIP 12 steps, 288 particles, bit-exact, max error 0
+APIC 12 steps, 288 particles, bit-exact, max error 0
+FLIP 4 steps, 288 particles, float, max error 3.79945e-07
+APIC 4 steps, 288 particles, float, max error 5.66253e-07
+Extended pack: 196 programs, 193 modules, 1854610 bytes
+Extended pack: 196 programs, 193 modules, 1854610 bytes
+bb5a2c5afc2c75cf4543f9b39cfb408a95bbc52b145990fe6127e0dae4ba0044  shaders.wgslpack
+f1a051111374fcffeec9c679e1b57dc768b988e8b214c8b46fd159db3ece68ae  compute-gpu-web.wasm
+misses this run: 0, new pairs written: 0
+TWINS device: WebGPU apple metal-3
+TWIN noise PASS 694 ms
+TWIN grid-fields PASS 1100 ms
+TWIN bc PASS 674 ms
+TWIN gen PASS 259 ms
+TWIN bake-sdf PASS 1747 ms
+TWIN vision PASS 81 ms
+TWIN caves PASS 6867 ms
+TWIN modeling-sdf PASS 4835 ms
+TWIN modeling-bake PASS 669 ms
+TWIN terrain-brush PASS 335 ms
+TWIN modeling-image PASS 101 ms
+TWIN fx-evolution PASS 488 ms
+TWIN video-color PASS 1121 ms
+TWIN speech PASS 349 ms
+TWIN audio-notes PASS 2402 ms
+TWIN audio-notes   audio note render long/chunked                 frames   288000 notes     1  max err 2.09e-07  PSNR 146.9 dB
+TWIN audio-notes   audio note render synthetic/chunked            frames   144000 notes   400  max err 0.000357  PSNR 108.7 dB
+TWIN neural PASS 361 ms
+TWIN destruction PASS 940 ms
+TWIN voice-denoise PASS 129 ms
+TWIN liqua PASS 4393 ms
+TWIN liqua   LIQUA flood fixed 385 exact masks
+TWIN liqua   LIQUA flood float 385 exact masks
+TWIN liqua   D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+TWIN liqua   D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+TWIN liqua   LIQUA mesh 184 edges, exact topology, max error 3.09008e-06
+TWIN liqua   FLIP 12 steps, 288 particles, bit-exact, max error 0
+TWIN liqua   APIC 12 steps, 288 particles, bit-exact, max error 0
+TWIN liqua   FLIP 4 steps, 288 particles, float, max error 4.74656e-07
+TWIN liqua   APIC 4 steps, 288 particles, float, max error 6.50114e-07
+TWIN gi PASS 52 ms
+TWIN orca PASS 44 ms
+TWINS 21/21 passed, 0 skipped

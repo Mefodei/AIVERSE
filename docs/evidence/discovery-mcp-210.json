@@ -1,0 +1,11 @@
+{
+  "sha": "affc2c4b13399ef2a48d1397e686e646b932b2d8",
+  "argv": [
+    "python3",
+    "-c",
+    "import os,json,subprocess\nexe=os.environ[\"MCP_BIN\"]\ncalls=[(\"skill_intent\",dict(query=\"\u0442\u0435\u043d\u0438 \u043f\u043e\u0434 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u0430\u043c\u0438\")),(\"skill_search\",dict(query=\"golden hour\")),(\"skill_read\",dict(id=\"aiverse-physical-sky\")),(\"skill_read\",dict(id=\"nope\"))]\nreq=[dict(jsonrpc='2.0',id=1,method='initialize',params=dict(protocolVersion='2024-11-05',capabilities={},clientInfo=dict(name='aiverse-check',version='1'))),dict(jsonrpc='2.0',method='notifications/initialized',params={})]+[dict(jsonrpc='2.0',id=i,method='tools/call',params=dict(name=k,arguments=v)) for i,(k,v) in enumerate(calls,2)]\nd=subprocess.run([exe,'--no-editor','--port','0','--engine','.'],input=''.join(json.dumps(a,ensure_ascii=False)+'\\n' for a in req),capture_output=True,timeout=60,text=True)\nprint('exit',d.returncode)\nres={a['id']:a for a in map(json.loads,d.stdout.splitlines()) if 'id' in a}\nassert d.returncode==0\nfor i,(k,v) in enumerate(calls,2):\n a=res[i][\"result\"]\n if i==5:\n  assert a.get(\"isError\")\n else:\n  assert not a.get(\"isError\")\n  a=json.loads(a[\"content\"][0][\"text\"])\n  if isinstance(a,dict) and \"result\" in a:a=a[\"result\"]\n  if i==2:assert any(x[\"intent\"]==\"contact-shadows\" for x in a)\n  if i==3:assert a[0][\"id\"]==\"aiverse-physical-sky\"\n  if i==4:assert \"name: aiverse-physical-sky\" in a[\"text\"]\n print(k,v,\"passed\")"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/discovery-mcp-210.log.txt",
+  "sha256": "43776760f68a38ef008841ff04b1e18bba289aad9e1976f7336822c61e44088d"
+}

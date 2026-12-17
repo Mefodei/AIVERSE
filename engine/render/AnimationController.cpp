@@ -282,59 +282,59 @@ float AnimationController::duration(const Motion& m, const AnimationParameters& 
 
 // ---------------------------------------------------------------- player
 
-void AnimationControllerPlayer::reset(std::shared_ptr<const AnimationController> c) {
-    controller_ = std::move(c);
-    layers_.clear(); lastTrigger_.clear(); latched_.clear(); bind_.clear();
-    if (!controller_) return;
-    bindPose(*controller_->model(), bind_);
-    layers_.resize(controller_->layers().size());
-    for (size_t i = 0; i < layers_.size(); ++i) layers_[i].current.state = controller_->layers()[i].defaultState;
-    lastTrigger_.assign(controller_->triggers().size(), 0);
-    latched_.assign(controller_->triggers().size(), 0);
-    stack_.assign(2 * (AnimationController::kMaxDepth + 2), bind_);
+void AnimationControllerPlayer::reset(ControllerPlayback& playback, std::shared_ptr<const AnimationController> c) {
+    playback.controller_ = std::move(c);
+    playback.layers_.clear(); playback.lastTrigger_.clear(); playback.latched_.clear(); playback.bind_.clear();
+    if (!playback.controller_) return;
+    bindPose(*playback.controller_->model(), playback.bind_);
+    playback.layers_.resize(playback.controller_->layers().size());
+    for (size_t i = 0; i < playback.layers_.size(); ++i) playback.layers_[i].current.state = playback.controller_->layers()[i].defaultState;
+    playback.lastTrigger_.assign(playback.controller_->triggers().size(), 0);
+    playback.latched_.assign(playback.controller_->triggers().size(), 0);
+    playback.stack_.assign(2 * (AnimationController::kMaxDepth + 2), playback.bind_);
 }
 
-const std::string& AnimationControllerPlayer::state(size_t layer) const {
+const std::string& ControllerPlayback::state(size_t layer) const {
     static const std::string none;
     if (!controller_ || layer >= layers_.size()) return none;
     const auto& s = layers_[layer];
     const int st = s.next.state >= 0 ? s.next.state : s.current.state;
     return st >= 0 ? controller_->layers()[layer].states[size_t(st)].name : none;
 }
-float AnimationControllerPlayer::normalizedTime(size_t layer) const {
+float ControllerPlayback::normalizedTime(size_t layer) const {
     if (layer >= layers_.size()) return 0;
     const auto& s = layers_[layer];
     return float(s.next.state >= 0 ? s.next.time : s.current.time);
 }
-float AnimationControllerPlayer::transition(size_t layer) const {
+float ControllerPlayback::transition(size_t layer) const {
     if (layer >= layers_.size() || layers_[layer].next.state < 0) return -1;
     const auto& s = layers_[layer];
     return s.fadeDuration > 0 ? std::clamp(s.fade / s.fadeDuration, 0.f, 1.f) : 1.f;
 }
-bool AnimationControllerPlayer::triggerLatched(const std::string& name) const {
+bool ControllerPlayback::triggerLatched(const std::string& name) const {
     if (!controller_) return false;
     const auto& t = controller_->triggers();
     for (size_t i = 0; i < t.size(); ++i) if (t[i] == name) return latched_[i] != 0;
     return false;
 }
 
-float AnimationControllerPlayer::stateSeconds(const AnimationController::Layer& L, int state, const AnimationParameters& p) const {
+float AnimationControllerPlayer::stateSeconds(const ControllerPlayback& playback, const AnimationController::Layer& L, int state, const AnimationParameters& p) {
     if (state < 0) return 1;
     const auto& s = L.states[size_t(state)];
-    return s.motion ? controller_->duration(*s.motion, p) : 1.f;
+    return s.motion ? playback.controller_->duration(*s.motion, p) : 1.f;
 }
 
-void AnimationControllerPlayer::advance(Play& p, const AnimationController::Layer& L, float dt, const AnimationParameters& params) {
+void AnimationControllerPlayer::advance(ControllerPlayback& playback, Play& p, const AnimationController::Layer& L, float dt, const AnimationParameters& params) {
     if (p.state < 0) return;
     const auto& s = L.states[size_t(p.state)];
     if (!s.timeParameter.empty()) { p.time = value(params, s.timeParameter, 0); return; }
     const float speed = s.speed * (s.speedParameter.empty() ? 1.f : value(params, s.speedParameter, 1));
     p.speed = speed;
-    p.time += double(dt) * speed / stateSeconds(L, p.state, params);
+    p.time += double(dt) * speed / stateSeconds(playback, L, p.state, params);
     if (!std::isfinite(p.time) || std::abs(p.time) > 1e6) p.time = 0;
 }
 
-bool AnimationControllerPlayer::fires(const AnimationController::Transition& t, const Play& p, double previous, const AnimationParameters& params) const {
+bool AnimationControllerPlayer::fires(const ControllerPlayback& playback, const AnimationController::Transition& t, const Play& p, double previous, const AnimationParameters& params) {
     if (!t.hasExitTime && t.conditions.empty()) return false; // Unity ignores such transitions
     if (t.hasExitTime) {
         const double e = t.exitTime, now = p.time;
@@ -343,10 +343,10 @@ bool AnimationControllerPlayer::fires(const AnimationController::Transition& t, 
         else ready = std::floor(previous - e) + 1 + e <= now; // crossed k + e for some loop k
         if (!ready) return false;
     }
-    const auto& trig = controller_->triggers();
+    const auto& trig = playback.controller_->triggers();
     for (const auto& c : t.conditions) {
         float v = value(params, c.parameter, 0);
-        for (size_t i = 0; i < trig.size(); ++i) if (trig[i] == c.parameter) v = latched_[i] ? 1.f : 0.f;
+        for (size_t i = 0; i < trig.size(); ++i) if (trig[i] == c.parameter) v = playback.latched_[i] ? 1.f : 0.f;
         bool ok = false;
         switch (c.mode) {
             case AnimationController::Mode::If: ok = v != 0; break;
@@ -361,22 +361,22 @@ bool AnimationControllerPlayer::fires(const AnimationController::Transition& t, 
     return true;
 }
 
-void AnimationControllerPlayer::start(size_t li, const AnimationController::Transition& t, const AnimationParameters& params) {
-    const auto& L = controller_->layers()[li];
-    auto& s = layers_[li];
-    const auto& trig = controller_->triggers();
+void AnimationControllerPlayer::start(ControllerPlayback& playback, size_t li, const AnimationController::Transition& t, const AnimationParameters& params) {
+    const auto& L = playback.controller_->layers()[li];
+    auto& s = playback.layers_[li];
+    const auto& trig = playback.controller_->triggers();
     for (const auto& c : t.conditions)
-        for (size_t i = 0; i < trig.size(); ++i) if (trig[i] == c.parameter) latched_[i] = 0;
+        for (size_t i = 0; i < trig.size(); ++i) if (trig[i] == c.parameter) playback.latched_[i] = 0;
     Play to;
     to.state = t.exit ? L.defaultState : t.to;
     to.time = t.offset;
-    advance(to, L, 0, params); // time-parameter states start at their parameter
+    advance(playback, to, L, 0, params); // time-parameter states start at their parameter
     const int from = s.next.state >= 0 ? s.next.state : s.current.state;
-    const float seconds = t.fixedDuration ? t.duration : t.duration * stateSeconds(L, from, params) / std::max(1e-3f, std::abs(s.current.speed));
+    const float seconds = t.fixedDuration ? t.duration : t.duration * stateSeconds(playback, L, from, params) / std::max(1e-3f, std::abs(s.current.speed));
     if (s.next.state >= 0) {
         // Interruption: the running blend becomes a frozen source pose.
         Layered snap;
-        sampleLayer(li, params, snap);
+        sampleLayer(playback, li, params, snap);
         s.snapshot = snap.pose; s.snapshotReference = snap.reference; s.snapshotCoverage = snap.coverage;
         s.frozen = true;
     }
@@ -384,25 +384,25 @@ void AnimationControllerPlayer::start(size_t li, const AnimationController::Tran
     s.next = to; s.fade = 0; s.fadeDuration = seconds;
 }
 
-void AnimationControllerPlayer::update(float dt, AnimationParameters& params) {
-    if (!controller_ || !std::isfinite(dt) || dt < 0) return;
+void AnimationControllerPlayer::update(ControllerPlayback& playback, float dt, AnimationParameters& params) {
+    if (!playback.controller_ || !std::isfinite(dt) || dt < 0) return;
     dt = std::min(dt, 1.f);
-    for (const auto& in : controller_->inputs())
+    for (const auto& in : playback.controller_->inputs())
         params.set(in.target, std::clamp(value(params, in.from, 0) * in.scale + in.offset, in.min, in.max));
-    const auto& trig = controller_->triggers();
+    const auto& trig = playback.controller_->triggers();
     for (size_t i = 0; i < trig.size(); ++i) {
         const float v = value(params, trig[i], 0);
-        if (v != lastTrigger_[i] && v != 0) latched_[i] = 1;
-        lastTrigger_[i] = v;
+        if (v != playback.lastTrigger_[i] && v != 0) playback.latched_[i] = 1;
+        playback.lastTrigger_[i] = v;
     }
     using I = AnimationController::Interruption;
-    for (size_t li = 0; li < layers_.size(); ++li) {
-        const auto& L = controller_->layers()[li];
-        auto& s = layers_[li];
+    for (size_t li = 0; li < playback.layers_.size(); ++li) {
+        const auto& L = playback.controller_->layers()[li];
+        auto& s = playback.layers_[li];
         const double prevCurrent = s.current.time, prevNext = s.next.time;
-        if (!s.frozen) advance(s.current, L, dt, params);
+        if (!s.frozen) advance(playback, s.current, L, dt, params);
         if (s.next.state >= 0) {
-            advance(s.next, L, dt, params);
+            advance(playback, s.next, L, dt, params);
             s.fade += dt;
             if (s.fade >= s.fadeDuration) { s.current = s.next; s.next = {}; s.frozen = false; s.fade = s.fadeDuration = 0; continue; }
             // Interruptions by the running transition's source and/or destination state.
@@ -411,7 +411,7 @@ void AnimationControllerPlayer::update(float dt, AnimationParameters& params) {
             for (const auto& t : L.anyState) if (!running && t.to == s.next.state) running = &t;
             const I mode = running ? running->interruption : I::None;
             auto tryList = [&](const std::vector<AnimationController::Transition>& list, const Play& p, double prev) {
-                for (const auto& t : list) if (&t != running && fires(t, p, prev, params)) { start(li, t, params); return true; }
+                for (const auto& t : list) if (&t != running && fires(playback, t, p, prev, params)) { start(playback, li, t, params); return true; }
                 return false;
             };
             bool done = false;
@@ -429,16 +429,16 @@ void AnimationControllerPlayer::update(float dt, AnimationParameters& params) {
         bool fired = false;
         for (const auto& t : L.anyState) {
             if (!t.canTransitionToSelf && !t.exit && t.to == s.current.state) continue;
-            if (fires(t, s.current, prevCurrent, params)) { start(li, t, params); fired = true; break; }
+            if (fires(playback, t, s.current, prevCurrent, params)) { start(playback, li, t, params); fired = true; break; }
         }
         if (!fired)
             for (const auto& t : L.states[size_t(s.current.state)].transitions)
-                if (fires(t, s.current, prevCurrent, params)) { start(li, t, params); break; }
+                if (fires(playback, t, s.current, prevCurrent, params)) { start(playback, li, t, params); break; }
     }
 }
 
-void AnimationControllerPlayer::sampleMotion(const AnimationController::Motion& m, double normalized, float cycleOffset, const AnimationParameters& params, Pose& out, bool reference, size_t depth) const {
-    const Model& model = *controller_->model();
+void AnimationControllerPlayer::sampleMotion(const ControllerPlayback& playback, const AnimationController::Motion& m, double normalized, float cycleOffset, const AnimationParameters& params, Pose& out, bool reference, size_t depth) {
+    const Model& model = *playback.controller_->model();
     if (m.type == AnimationController::Motion::Type::Clip) {
         const auto& clip = model.clips[size_t(m.clip)];
         double n = normalized + cycleOffset;
@@ -448,14 +448,14 @@ void AnimationControllerPlayer::sampleMotion(const AnimationController::Motion& 
     }
     float w[AnimationController::kMaxChildren];
     computeWeights(m, params, w);
-    Pose& acc = stack_[2 * depth];
-    Pose& child = stack_[2 * depth + 1];
+    Pose& acc = playback.stack_[2 * depth];
+    Pose& child = playback.stack_[2 * depth + 1];
     float cum = 0;
     for (size_t i = 0; i < m.children.size(); ++i) {
         if (w[i] <= 1e-5f) continue;
         const auto& c = m.children[i];
-        child = bind_;
-        if (c.motion) sampleMotion(*c.motion, normalized, cycleOffset + c.cycleOffset, params, child, reference, depth + 1);
+        child = playback.bind_;
+        if (c.motion) sampleMotion(playback, *c.motion, normalized, cycleOffset + c.cycleOffset, params, child, reference, depth + 1);
         cum += w[i];
         if (cum == w[i]) acc = child;
         else blendPose(acc, child, w[i] / cum);
@@ -463,31 +463,31 @@ void AnimationControllerPlayer::sampleMotion(const AnimationController::Motion& 
     if (cum > 0) out = acc;
 }
 
-bool AnimationControllerPlayer::samplePlay(const AnimationController::Layer& L, const Play& p, const AnimationParameters& params, Pose& out, bool reference) const {
-    out = bind_;
+bool AnimationControllerPlayer::samplePlay(const ControllerPlayback& playback, const AnimationController::Layer& L, const Play& p, const AnimationParameters& params, Pose& out, bool reference) {
+    out = playback.bind_;
     if (p.state < 0) return false;
     const auto& s = L.states[size_t(p.state)];
     if (!s.motion) return false;
     const float offset = s.cycleOffset + (s.cycleOffsetParameter.empty() ? 0.f : value(params, s.cycleOffsetParameter, 0));
-    sampleMotion(*s.motion, p.time, offset, params, out, reference, 0);
+    sampleMotion(playback, *s.motion, p.time, offset, params, out, reference, 0);
     return true;
 }
 
-void AnimationControllerPlayer::sampleLayer(size_t li, const AnimationParameters& params, Layered& out) const {
-    const auto& L = controller_->layers()[li];
-    const auto& s = layers_[li];
+void AnimationControllerPlayer::sampleLayer(const ControllerPlayback& playback, size_t li, const AnimationParameters& params, Layered& out) {
+    const auto& L = playback.controller_->layers()[li];
+    const auto& s = playback.layers_[li];
     float srcCov;
     if (s.frozen) { out.pose = s.snapshot; out.reference = s.snapshotReference; srcCov = s.snapshotCoverage; }
     else {
-        srcCov = samplePlay(L, s.current, params, out.pose, false) ? 1.f : 0.f;
-        if (L.additive) samplePlay(L, s.current, params, out.reference, true);
+        srcCov = samplePlay(playback, L, s.current, params, out.pose, false) ? 1.f : 0.f;
+        if (L.additive) samplePlay(playback, L, s.current, params, out.reference, true);
     }
     out.coverage = srcCov;
     if (s.next.state < 0) return;
     const float t = s.fadeDuration > 0 ? std::clamp(s.fade / s.fadeDuration, 0.f, 1.f) : 1.f;
-    Layered& d = transitionPose_;
-    const float dstCov = samplePlay(L, s.next, params, d.pose, false) ? 1.f : 0.f;
-    if (L.additive) samplePlay(L, s.next, params, d.reference, true);
+    Layered& d = playback.transitionPose_;
+    const float dstCov = samplePlay(playback, L, s.next, params, d.pose, false) ? 1.f : 0.f;
+    if (L.additive) samplePlay(playback, L, s.next, params, d.reference, true);
     const float cs = srcCov * (1 - t), cd = dstCov * t, cov = cs + cd;
     out.coverage = cov;
     if (cov <= 0) return;
@@ -495,15 +495,15 @@ void AnimationControllerPlayer::sampleLayer(size_t li, const AnimationParameters
     if (L.additive) blendPose(out.reference, d.reference, cd / cov);
 }
 
-void AnimationControllerPlayer::evaluate(Pose& pose, const AnimationParameters& params) const {
-    if (!controller_) { pose.clear(); return; }
-    pose = bind_;
-    for (size_t li = 0; li < layers_.size(); ++li) {
-        const auto& L = controller_->layers()[li];
+void AnimationControllerPlayer::evaluate(const ControllerPlayback& playback, Pose& pose, const AnimationParameters& params) {
+    if (!playback.controller_) { pose.clear(); return; }
+    pose = playback.bind_;
+    for (size_t li = 0; li < playback.layers_.size(); ++li) {
+        const auto& L = playback.controller_->layers()[li];
         const float weight = li == 0 ? 1.f : std::clamp(value(params, L.weightParameter, L.weight), 0.f, 1.f);
         if (weight <= 0) continue;
-        Layered& lp = layered_;
-        sampleLayer(li, params, lp);
+        Layered& lp = playback.layered_;
+        sampleLayer(playback, li, params, lp);
         const float w = weight * lp.coverage;
         if (w <= 0) continue;
         for (size_t k = 0; k < pose.size(); ++k) {

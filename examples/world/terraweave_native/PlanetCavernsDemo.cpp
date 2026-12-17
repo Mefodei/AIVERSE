@@ -64,14 +64,14 @@ std::optional<Vec3> position(const World& world,Entity e){
     const auto* p=world.tryGetConst<ActorPosition>(e);
     return p?std::optional<Vec3>{p->value}:std::nullopt;
 }
-struct DemoModule final:GameModule {
+struct DemoModule final {
     std::shared_ptr<const game::Surface> surface;
     Entity actor{};
     std::function<void(Simulation&)> motor;
     Scenario scenario;
     DemoModule(std::shared_ptr<const game::Surface> s,Scenario mode):surface(std::move(s)),scenario(mode){}
-    std::string name()const override{return "native-caverns-chamber";}
-    void setup(Simulation& sim,const Json&,const Json& map)override{
+    std::string name()const {return "native-caverns-chamber";}
+    void setup(Simulation& sim,const Json&,const Json& map) {
         physis::InstallOptions physisOptions;
         physisOptions.climate.width=1;physisOptions.climate.height=1;
         physisOptions.enableGravityFields=true;physis::install(sim,physisOptions);
@@ -97,15 +97,15 @@ struct DemoModule final:GameModule {
         CaveGraphSolverSettings solver;solver.cellCm=25;solver.regionMarginCells=2;
         registerCaveSharedGraphSolvers(*router,solver);
         require(bool(installPlanetCavesInNativeSimulation(sim,map[kPlanetCaveMapKey],surface,router,
-            position,"demo.motor",1,demand())),"install cave authority");
+            position,"demo.motor",1,demand(),{},SystemAccess{}.read<ActorPosition>())),"install cave authority");
         if(portal)require(requestCavePlanetCrossing(sim.world(),actor,regionId,mouthId,true,sim.tick()),"request portal entry");
         else require(assignCavePlanetMotorGoal(sim.world(),actor,surface,regionId,frame.toSimulation(localGoal),
             agentFor(scenario),"astar",3),"assign chamber route");
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& archive)override{return archive.ok();}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) {return 0;}
+    bool serializeState(Simulation&,Archive& archive) {return archive.ok();}
 };
 struct Demo {
     gfx::Device* device=nullptr;

@@ -3,7 +3,7 @@
 // structure-destruction library. Coordinates are building-local. The world
 // owner must transform and atomically publish the final collider delta before
 // committing the candidate. No GPU, ECS, physics or navigation side effects.
-#include "engine/systems/BuildingStructureGraph.h"
+#include "engine/toolkit/BuildingStructureGraph.h"
 #include "engine/core/Archive.h"
 #include "engine/core/Hash.h"
 #include <engine/mechanics/StructureDestruction.h>

@@ -204,7 +204,8 @@ inline void addTerraWeaveEcsBankCommitSystem(
         Simulation& sim,std::string name,EarthworksLayer& earth,
         RootSupportRegistry* roots,GrassCoverRegistry* grass,
         OnCommitted&& onCommitted){
-    sim.addSystem(std::move(name),
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<BankEarthVertexComponent, lib::nereid::WaterBankErosionOutputComponent, lib::nereid::WaterBankSoilComponent>().hasOrderedEffects(),
         [&earth,roots,grass,callback=std::forward<OnCommitted>(onCommitted)]
         (Simulation& current)mutable{
             auto result=commitNereidBankTerrain(

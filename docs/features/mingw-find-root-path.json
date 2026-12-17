@@ -62,15 +62,16 @@
       "evidence": []
     },
     "performance": {
-      "status": "not_run",
-      "note": "Not measured: build configuration only.",
+      "status": "not_applicable",
+      "note": "Toolchain header search configuration only. No application code or runtime budget changes.",
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "MinGW fork CI (Ubuntu mingw-w64): builds, aiverse_tests passes under Wine. Homebrew mingw-w64 on macOS: not run. Other platforms do not use this file.",
+      "status": "pass",
+      "note": "MinGW cross build on Linux with Wine. No Homebrew cross build or physical Windows test in this report.",
       "evidence": [
-        "docs/agent-handoffs/mingw-find-root-path-initial.md"
+        "docs/agent-handoffs/mingw-find-root-path-initial.md",
+        "docs/evidence/mingw-wine-619.json"
       ]
     },
     "dependencies": {
@@ -91,10 +92,11 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "No new test: the MinGW build is the check. Results in the handoff.",
+      "status": "pass",
+      "note": "The CI build passed with COMPILE_WARNING_AS_ERROR enabled using platform/cmake/mingw-w64.cmake. Wine ran 279,964 checks with zero failures.",
       "evidence": [
-        "docs/agent-handoffs/mingw-find-root-path-initial.md"
+        "docs/agent-handoffs/mingw-find-root-path-initial.md",
+        "docs/evidence/mingw-wine-619.json"
       ]
     },
     "handoff": {
@@ -123,5 +125,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/mingw-wine-619.json"
+  ]
 }

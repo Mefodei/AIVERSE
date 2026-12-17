@@ -1,5 +1,9 @@
 // First executable native SpectraFX contract checks: presentation-only,
 // no RHI device, editor, network, or GPU requirements.
+#include "apps/client/ClientFxEvents.h"
+#include "apps/client/NoticeEvents.h"
+#include "engine/fx/SpectraFxGraphCollector.h"
+#include "engine/fx/SpectraSceneCollision.h"
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -25,9 +29,119 @@ void expect(bool value,const char* test) {
         ++failures;
     }
 }
+class FxEventsFixture final {
+public:
+    Entity source{};
+    std::string name() const { return "fx-events"; }
+    void setup(Simulation& sim,const Json&,const Json&) {
+        source=sim.world().create();
+        sim.world().add<game::Unit>(source).type=37;
+        sim.addSystem(SystemAccess::named("emit").hasOrderedEffects(),[this](Simulation& frame){
+            SimEvent e;
+            e.a=source;e.player=1;e.type=game::kEvAttackReleased;
+            frame.emit(e);
+            e.player=2;e.type=game::kEvMessage;
+            frame.emit(e);
+        });
+    }
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) {return 0;}
+};
+
+void checkCollectors(){
+    auto fixture=std::make_unique<FxEventsFixture>();
+    auto* gameFixture=fixture.get();
+    ParticleSystem particles;
+    SpectraGraphAssets assets(particles,{});
+    SpectraFxGraphPlayback graph(particles,assets);
+    SpectraFxCueBridge bridge;
+    SpectraFxCommandQueue commands;
+    bridge.bind(7,{"smoke"});
+    Simulation sim(SimConfig{},std::move(fixture));
+    sim.setup(Json::object(),Json::object());
+    sim.setAccessAudit(true);
+    const auto first=sim.systemCount();
+    auto entity=std::make_shared<client::EntityEventInbox>();
+    entity->active=true;
+    auto gpu=std::make_shared<client::GpuEventInbox>();
+    gpu->active=true;gpu->viewer=1;
+    gpu->permitted={game::kEvAttackReleased,game::kEvMessage};
+    client::collectEntityFxEvents(sim,entity);
+    client::collectGpuFxEvents(sim,gpu);
+    auto notices=client::collectNoticeEvents(sim,false);
+    auto translate=[](const SimEvent& event,SpectraFxCue& out){
+        out.id=7;
+        return event.type==game::kEvAttackReleased;
+    };
+    installSpectraFxCollector(sim,bridge,commands,translate);
+    installSpectraFxGraphCollector(sim,graph,translate);
+    expect(sim.systemCount()==first+5,"five FX and notice collectors");
+    for(size_t i=first;i<sim.systemCount();++i){
+        const auto& a=sim.systemAccess(i);
+        expect(sim.systemDeclared(i)&&a.stageName=="presentation.collect"&&a.orderedSideEffects&&
+               a.writes.empty()&&a.resourceWrites.empty()&&a.resourceReads.empty()&&!a.structural,
+               "ordered collectors do not mutate simulation");
+        expect(i==first ? a.reads.size()==1&&a.mayRead(accessId<game::Unit>()) : a.reads.empty(),
+               "only entity effects read unit type");
+    }
+    sim.step();
+    expect(sim.accessViolations().empty(),"collector access audit");
+    expect(entity->pending.size()==1&&entity->pending.front().unitType==37&&
+           entity->pending.front().type==game::kEvAttack,"release uses the source type");
+    expect(gpu->pending.size()==1&&notices->drain().size()==1,"viewer and notice filters");
+    expect(commands.pending()==1&&graph.stats().received==1,"queue and graph translation");
+    const auto old=gameFixture->source;
+    sim.world().destroy(old);
+    const auto fresh=sim.world().create();
+    sim.world().add<game::Unit>(fresh).type=41;
+    SimEvent mirrored;mirrored.type=game::kEvAttackReleased;mirrored.a=old;mirrored.player=1;
+    WorldAccessAudit mirror;
+    sim.world().setAccessAudit(&mirror);
+    sim.present({mirrored});
+    sim.world().setAccessAudit(nullptr);
+    expect(entity->pending.size()==2&&entity->pending.back().unitType==-1,"stale mirror generation");
+    expect(mirror.components.empty()&&mirror.resources.empty()&&!mirror.structural,"read-only mirror");
+    entity.reset();gpu.reset();notices.reset();
+    sim.step();
+    expect(sim.accessViolations().empty()&&commands.pending()==3,"expired client owners ignored");
+}
+
+void checkSourceSlots(){
+    view::SceneSlotRows<int,size_t> bindings;
+    const auto full=~uint64_t{0};
+    bindings[{full,2}]=21;
+    bindings[{full,1}]=19;
+    bindings[{0,1}]=17;
+    expect(bindings.size()==3&&bindings.begin()->first.first==0,"full-width source and ordered slots");
+    const auto retired=bindings.find({full,1}).entity();
+    bindings.erase({full,1});
+    bindings[{full,1}]=23;
+    expect(bindings.find({full,1}).entity()!=retired&&bindings.at({full,2})==21&&bindings.at({0,1})==17,
+           "slot reuse keeps independent sources");
+    bindings.clear();
+    expect(bindings.empty(),"slot reset");
+}
+
+void checkProviders(){
+    SceneCollisionRegistry registry;
+    const auto plane=[](const SceneCollisionQuery&,SceneCollisionHit& hit){
+        hit.fraction=.5f;hit.normal={0,1,0};return true;
+    };
+    for(size_t i=SceneCollisionRegistry::kMaxProviders;i>0;--i)expect(registry.bind(i,plane),"provider slot");
+    expect(!registry.bind(99,plane)&&registry.bind(2,plane),"capacity and replacement");
+    SceneCollisionStats stats;
+    SceneCollisionHit hit;
+    expect(registry.sweep({},hit,stats)&&hit.provider==1,"provider tie order");
+    expect(registry.unbind(1)&&!registry.unbind(1)&&registry.bind(99,plane)&&
+           registry.sweep({},hit,stats)&&hit.provider==2,"ordered provider reuse");
+}
 } // namespace
 
 int main() {
+    checkCollectors();
+    checkProviders();
+    checkSourceSlots();
     std::string error;
     SpectraFxHybridEmitter::Config emitter;
     expect(SpectraFxGpuEmitterAsset::readText(

@@ -1,6 +1,7 @@
 // Same flight component/system + collision policy in two independent genre
 // modules, with canonical impact events, COW snapshot and replay parity.
 // No GameCore, actor::ActorHost or genre-specific Actor dependency.
+#include "tests/RuntimeAccess.h"
 #include "engine/mechanics/EcsProjectileSystems.h"
 #include "tests/AlwaysCheck.h"
 #include <cstdint>
@@ -103,11 +104,11 @@ struct ImpactLog {
 };
 
 template<class Source>
-class Host final : public GameModule {
+class Host final {
     world::SpatialWorld collision_;
 public:
-    std::string name() const override {return "cross-genre-projectiles";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const {return "cross-genre-projectiles";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         World& w=sim.world();
         // The same collision provider is used by either genre.
         AIVERSE_TEST_CHECK(collision_.add({42,{{-2_fx,0_fx,5_fx},{2_fx,3_fx,6_fx}}}));
@@ -134,10 +135,10 @@ public:
                 AIVERSE_TEST_CHECK(log);
                 log->shots.push_back(event.shotId);
                 log->walls.push_back(event.contact.collider);
-            });
+            }, {}, SystemAccess{}.writeResource<ImpactLog>());
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation& sim,Hasher& h) override {
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation& sim,Hasher& h) {
         const World& w=sim.world();
         w.eachExistingConst<lg::ProjectileFlightComponent>(
             [&](Entity e,const lg::ProjectileFlightComponent& v) {
@@ -157,13 +158,14 @@ public:
             h.u32(log->walls[i]);
         }
     }
-    int result(Simulation&) override{return 0;}
+    int result(Simulation&){return 0;}
 };
 
 template<class Source>
 uint64_t test(bool cow) {
     Simulation sim(SimConfig{71,20,0,true},std::make_unique<Host<Source>>());
     sim.setup(Json::object(),Json::object());
+    aiverse::runtime_test::traceAccess(sim);
     if(cow)sim.world().enableCowSnapshots(true);
     for(int i=0;i<3;++i)sim.step();
     SimSnapshot checkpoint;
@@ -177,6 +179,7 @@ uint64_t test(bool cow) {
     sim.loadState(checkpoint);
     for(int i=0;i<7;++i)sim.step();
     AIVERSE_TEST_CHECK(sim.checksum()==expected);
+    aiverse::runtime_test::checkAccess(sim, {"universal.projectile.flight"});
     return expected;
 }
 int main(){

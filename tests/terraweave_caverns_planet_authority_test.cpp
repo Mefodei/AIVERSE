@@ -36,15 +36,15 @@ static Json regions(bool overlap=false){
     out.set("activeRegionId",Json::string("9"));out.set("nextRegionId",Json::string("10"));
     out.set("regions",std::move(list));return out;
 }
-struct NativeHost final:GameModule {
-    std::string name()const override{return "planet-cave-authority-test";}
-    void setup(Simulation& sim,const Json&,const Json& map)override{
+struct NativeHost final {
+    std::string name()const {return "planet-cave-authority-test";}
+    void setup(Simulation& sim,const Json&,const Json& map) {
         registerPlanetCaveMap(sim,map[kPlanetCaveMapKey],makeSurface());
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) {return 0;}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
 };
 static std::unique_ptr<Simulation> make(Json doc){
     auto sim=std::make_unique<Simulation>(SimConfig{},std::make_unique<NativeHost>());
@@ -294,12 +294,12 @@ static void checkEnvironmentEpoch(const std::shared_ptr<const game::Surface>& su
 }
 // Exercise the actual fixed-tick installer and persistence; the test motor
 // is a read-only consumer (physical traversal is tested in the Box3D suite).
-struct CanonicalTickHost final:GameModule {
+struct CanonicalTickHost final {
     Entity actor{};
     bool sawIntent=false;
     std::shared_ptr<CavePlanetCanonicalNavigationSources> sources;
-    std::string name()const override{return "planet-cave-canonical-tick";}
-    void setup(Simulation& sim,const Json&,const Json& map)override{
+    std::string name()const {return "planet-cave-canonical-tick";}
+    void setup(Simulation& sim,const Json&,const Json& map) {
         auto surface=makeSurface();
         registerPlanetCaveMap(sim,map[kPlanetCaveMapKey],surface);
         physis::InstallOptions options;
@@ -315,7 +315,9 @@ struct CanonicalTickHost final:GameModule {
         auto router=std::make_shared<CavePathRouter>();
         CaveGraphSolverSettings cfg;cfg.cellCm=10;cfg.regionMarginCells=2;
         registerCaveSharedGraphSolvers(*router,cfg);
-        sim.addSystem("fixture.motor",[this](Simulation& s){
+        sim.addSystem(SystemAccess::named("fixture.motor")
+            .read<nav::CaveRouteFollower, nav::CaveRouteIntent, nav::CaveSteeringRequest, nav::CaveRouteScope>()
+            .readResource<CavePlanetAuthoritySet, CavePlanetEnvironmentEpoch>().hasOrderedEffects(),[this](Simulation& s){
             const auto provider=sources->get(s.world(),2);
             sawIntent=provider&&nav::caveMotorRequest(s.world(),actor,*provider);
         });
@@ -327,10 +329,10 @@ struct CanonicalTickHost final:GameModule {
         check(assignCavePlanetMotorGoal(sim.world(),actor,surface,2,
             frame.toSimulation(CavePlanetFrame::metres({-250,-275,0})),agent),"canonical goal");
     }
-    void applyCommand(Simulation&,const Command&)override{}
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& a)override{return a.ok();}
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) {return 0;}
+    bool serializeState(Simulation&,Archive& a) {return a.ok();}
 };
 static void checkCanonicalTick(){
     auto item=region(2,0);
@@ -344,6 +346,8 @@ static void checkCanonicalTick(){
     Json map=Json::object();map.set(kPlanetCaveMapKey,std::move(doc));
     auto owner=std::make_unique<CanonicalTickHost>();auto* host=owner.get();
     Simulation sim(SimConfig{},std::move(owner));sim.setup(Json::object(),map);
+    sim.setAccessAudit(true);
+    sim.setAccessDiscovery(true);
     std::vector<std::string> names;
     for(size_t i=0;i<sim.systemCount();++i)names.push_back(sim.systemName(i));
     const auto capture=std::find(names.begin(),names.end(),"caverns.navigation.capture");
@@ -370,6 +374,17 @@ static void checkCanonicalTick(){
     check(nav::caveRouteScope(sim.world(),host->actor)==2,"saved scope");
     check(sim.world().resourceConst<CavePlanetEnvironmentEpoch>()->revision==epoch,"saved epoch");
     sim.step();check(host->sawIntent,"loaded route steering");
+    check(sim.accessViolations().empty(),"canonical access audit");
+    check(SystemAccess::contains(sim.discoveredAccess().at("caverns.navigation.intent").writes,
+                                 accessId<nav::CaveSteeringRequest>()),"steering write discovery");
+    for(size_t i=size_t(capture-names.begin());i<size_t(capture-names.begin())+4;++i){
+        const auto& used=sim.discoveredAccess().at(names[i]);
+        const auto& declared=sim.systemAccess(i);
+        check(used.declared && used.runs==4,"canonical systems declared and replayed");
+        for(auto id:used.reads)check(declared.mayRead(id),"canonical component read");
+        for(auto id:used.resourceReads)
+            check(declared.mayWriteResource(id)||SystemAccess::contains(declared.resourceReads,id),"canonical resource read");
+    }
 }
 int main(){
     checkCanonicalTick();

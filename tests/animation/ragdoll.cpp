@@ -1,4 +1,7 @@
 #include <aiverselib/animation/RagdollAsset.h>
+#ifdef AIVERSE_TEST_RAGDOLL_PHYSICS
+#include <aiverselib/animation/PhysicsRagdollBridge.h>
+#endif
 #include "../AlwaysCheck.h"
 using namespace aiverse;
 using namespace aiverse::render;
@@ -24,6 +27,35 @@ int main(){
         if(bind.role==HumanoidBone::Head)bodies.push_back({bind.id,{0,3,0},{}});
     rag.applyBodyPoses(bodies,target);
     AIVERSE_TEST_CHECK(target.size()==5);
+#ifdef AIVERSE_TEST_RAGDOLL_PHYSICS
+    RagdollPhysicsBridge bridge(rag);
+    const auto& world=bridge.world();
+    const auto head=world.bodyEntity(2);
+    AIVERSE_TEST_CHECK(world.ecs().countExisting<RagdollBone>()==3);
+    const auto binding=world.ecs().tryGetConst<RagdollBone>(head)->binding;
+    AIVERSE_TEST_CHECK(rag.bindings().at(binding).id==world.objects()[2].id);
+    WorldAccessAudit audit;
+    bridge.setAccessAudit(&audit);
+    bridge.step();
+    AIVERSE_TEST_CHECK(!audit.structural&&audit.components.empty()&&!audit.resources.empty());
+    for(auto id:audit.resources)AIVERSE_TEST_CHECK(physics::World::stepAccess().mayWriteResource(id));
+    bridge.setAccessAudit(nullptr);
+    const auto seed=bridge.save();
+    audit.clear();
+    bridge.setAccessAudit(&audit);
+    bridge.sample(target);
+    bridge.setAccessAudit(nullptr);
+    AIVERSE_TEST_CHECK(!audit.structural&&audit.components.empty()&&audit.resources.empty()&&!audit.reads.empty());
+    for(auto id:audit.reads)AIVERSE_TEST_CHECK(bridge.sampleAccess().mayRead(id));
+    const auto savedY=target[1].t.y;
+    bridge.step();
+    AIVERSE_TEST_CHECK(!bridge.restore("bad")&&bridge.tick()==2);
+    AIVERSE_TEST_CHECK(bridge.restore(seed)&&bridge.tick()==1);
+    AIVERSE_TEST_CHECK(world.bodyEntity(2)==head&&world.ecs().has<RagdollBone>(head));
+    Pose restored;bindPose(m,restored);
+    bridge.sample(restored);
+    AIVERSE_TEST_CHECK(restored[1].t.y==savedY);
+#endif
     auto sparse=avatar;
     sparse.nodes[size_t(HumanoidBone::Neck)]=-1;
     const auto sparseRag=RagdollAsset::compile(sparse);

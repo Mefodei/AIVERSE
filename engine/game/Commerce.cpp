@@ -33,13 +33,13 @@ static int businessIndex(const CommerceRules& R, const std::string& id);
 static int offerIndex(const CommerceRules& R, const std::string& id);
 static Real cashOf(Simulation& sim, uint16_t rec);
 static Real limitOf(const CommerceRules& R, const CommerceStore& st, uint16_t rec);
-static void liquidate(Simulation& sim, GameHost& m, CommerceStore& st, uint16_t rec);
-static void pay(Simulation& sim, GameHost& m, uint16_t rec, Real amount);
+static void liquidate(Simulation& sim, GameCore& m, CommerceStore& st, uint16_t rec);
+static void pay(Simulation& sim, GameCore& m, uint16_t rec, Real amount);
 static void closeBusiness(Premise& p);
-static void vacate(Simulation& sim, GameHost& m, Premise& p, uint16_t who);
+static void vacate(Simulation& sim, GameCore& m, Premise& p, uint16_t who);
 static Real expected(const CommerceRules& R, const Premise& p);
-static void endDay(Simulation& sim, GameHost& m, CommerceStore& st);
-static void endWeek(Simulation& sim, GameHost& m, CommerceStore& st);
+static void endDay(Simulation& sim, GameCore& m, CommerceStore& st);
+static void endWeek(Simulation& sim, GameCore& m, CommerceStore& st);
 
 
 CommerceRules parseCommerce(const Json& j, const std::vector<std::string>& res, uint32_t tickRate, const std::vector<std::string>& types) {
@@ -128,7 +128,7 @@ const CommerceRules* commerceRules(const World& w) { return w.resourceConst<Comm
 CommerceStore* commerceStore(Simulation& sim) { return commerceRules(sim.world()) ? sim.world().resource<CommerceStore>() : nullptr; }
 const CommerceStore* commerceStore(const World& w) { return commerceRules(w) ? w.resourceConst<CommerceStore>() : nullptr; }
 
-void setupCommerce(Simulation& sim, GameHost& m, const Json& rulesJson, const Json& map) {
+void setupCommerce(Simulation& sim, GameCore& m, const Json& rulesJson, const Json& map) {
     std::vector<std::string> res;
     for (auto& r : m.rules().resources) res.push_back(r.id);
     std::vector<std::string> types;
@@ -346,7 +346,7 @@ bool commerceImportAccount(Simulation& sim, uint64_t id, const Json& data) {
     return true;
 }
 
-static void liquidate(Simulation& sim, GameHost& m, CommerceStore& st, uint16_t rec) {
+static void liquidate(Simulation& sim, GameCore& m, CommerceStore& st, uint16_t rec) {
     const CommerceRules& R = rulesOf(sim.world());
     CommerceAccount& a = st.accounts[rec];
     for (auto& p : st.premises) {
@@ -362,7 +362,7 @@ static void liquidate(Simulation& sim, GameHost& m, CommerceStore& st, uint16_t 
     a.cars.clear();
 }
 
-bool commerceSellOut(Simulation& sim, GameHost& m, uint64_t id) {
+bool commerceSellOut(Simulation& sim, GameCore& m, uint64_t id) {
     auto* st = commerceStore(sim);
     if (!st || id == 0) return false;
     for (size_t i = 1; i < st->accounts.size(); ++i)
@@ -411,7 +411,7 @@ void ioCommerce(Simulation& sim, Archive& a) {
 
 // ================================================================= deals
 
-static void pay(Simulation& sim, GameHost& m, uint16_t rec, Real amount) {
+static void pay(Simulation& sim, GameCore& m, uint16_t rec, Real amount) {
     const CommerceRules& R = rulesOf(sim.world());
     auto* st = commerceStore(sim);
     if (!st || rec == 0 || rec >= st->accounts.size() || amount == Real{}) return;
@@ -426,14 +426,14 @@ static void pay(Simulation& sim, GameHost& m, uint16_t rec, Real amount) {
     a.debt += need - taken;   // what he could not cover is owed to the bank
 }
 
-void commerceFine(Simulation& sim, GameHost& m, uint8_t player, Real amount) {
+void commerceFine(Simulation& sim, GameCore& m, uint8_t player, Real amount) {
     auto* st = commerceStore(sim);
     if (st && amount > Real{}) pay(sim, m, recOf(*st, player), Real{} - amount);
 }
 
 static void closeBusiness(Premise& p) { p.business = -1; p.lastNet = {}; p.total = {}; p.staff = 0; p.manager = false; p.served = {}; p.attendance = Real::fromInt(1); }
 
-static void vacate(Simulation& sim, GameHost& m, Premise& p, uint16_t who) {
+static void vacate(Simulation& sim, GameCore& m, Premise& p, uint16_t who) {
     pay(sim, m, who, p.stashCash);
     p.stashCash = {};
     p.stashAmmo.clear();
@@ -448,7 +448,7 @@ static Real expected(const CommerceRules& R, const Premise& p) {
     return income;
 }
 
-bool commerceVisit(Simulation& sim, GameHost& m, int premise) {
+bool commerceVisit(Simulation& sim, GameCore& m, int premise) {
     const CommerceRules& R = rulesOf(sim.world());
     auto* st = commerceStore(sim);
     if (!st || premise < 0 || premise >= int(st->premises.size())) return false;
@@ -462,7 +462,7 @@ bool commerceVisit(Simulation& sim, GameHost& m, int premise) {
     return true;
 }
 
-const char* commerceRefusal(Simulation& sim, GameHost&, uint8_t slot, CommerceOp op, int premise, int64_t value) {
+const char* commerceRefusal(Simulation& sim, GameCore&, uint8_t slot, CommerceOp op, int premise, int64_t value) {
     const CommerceRules& R = rulesOf(sim.world());
     auto* st = commerceStore(sim);
     if (!st) return "no commerce in this game";
@@ -556,7 +556,7 @@ const char* commerceRefusal(Simulation& sim, GameHost&, uint8_t slot, CommerceOp
     }
 }
 
-bool commerceAct(Simulation& sim, GameHost& m, uint8_t slot, CommerceOp op, int premise, int64_t value) {
+bool commerceAct(Simulation& sim, GameCore& m, uint8_t slot, CommerceOp op, int premise, int64_t value) {
     const CommerceRules& R = rulesOf(sim.world());
     if (commerceRefusal(sim, m, slot, op, premise, value)) return false;
     auto& st = *commerceStore(sim);
@@ -636,7 +636,7 @@ bool commerceAct(Simulation& sim, GameHost& m, uint8_t slot, CommerceOp op, int 
     return true;
 }
 
-bool commerceCommand(Simulation& sim, GameHost& m, const Command& cmd) {
+bool commerceCommand(Simulation& sim, GameCore& m, const Command& cmd) {
     if (cmd.type != kCmdCommerce) return false;
     if (!commerceRules(sim.world()) || cmd.param < 0) return true;
     commerceAct(sim, m, cmd.player, CommerceOp(cmd.param & 0xFF), int((cmd.param >> 8) & 0xFFFF), cmd.param >> 24);
@@ -645,7 +645,7 @@ bool commerceCommand(Simulation& sim, GameHost& m, const Command& cmd) {
 
 // ================================================================= the clock
 
-void tickCommerce(Simulation& sim, GameHost& m) {
+void tickCommerce(Simulation& sim, GameCore& m) {
     const CommerceRules& R = rulesOf(sim.world());
     auto* st = commerceStore(sim);
     if (!st) return;
@@ -668,7 +668,7 @@ void tickCommerce(Simulation& sim, GameHost& m) {
     if (commerceDay(sim) % uint32_t(R.weekDays) == 0) endWeek(sim, m, *st);
 }
 
-static void endDay(Simulation& sim, GameHost& m, CommerceStore& st) {
+static void endDay(Simulation& sim, GameCore& m, CommerceStore& st) {
     const CommerceRules& R = rulesOf(sim.world());
     for (auto& a : st.accounts) a.dayNet = {};
     for (auto& p : st.premises) {
@@ -696,7 +696,7 @@ static void endDay(Simulation& sim, GameHost& m, CommerceStore& st) {
         }
 }
 
-static void endWeek(Simulation& sim, GameHost& m, CommerceStore& st) {
+static void endWeek(Simulation& sim, GameCore& m, CommerceStore& st) {
     const CommerceRules& R = rulesOf(sim.world());
     for (size_t pl = 1; pl < st.accounts.size(); ++pl) {
         CommerceAccount& a = st.accounts[pl];

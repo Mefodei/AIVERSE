@@ -6,8 +6,8 @@
 #include "MotionWeaveScenePublication.h"
 #include "engine/render/SceneModelProviderRetirement.h"
 #include "engine/render/SceneModelProviderResidency.h"
+#include "SceneHistory.h"
 #include <cstdint>
-#include <map>
 #include <memory>
 #include <set>
 #include <span>
@@ -37,7 +37,7 @@ public:
         // unresolved provider owners until native device teardown. This is
         // a diagnosed orphan rather than freeing GPU-visible resources.
         visuals_.clear();
-        for(auto& [id,slot]:slots_) {
+        for(auto [id,slot]:slots_) {
             (void)id;
             if(slot.live) { (void)slot.live.release();++orphanedLive_; }
             if(slot.staged){(void)slot.staged.release();++orphanedLive_;}
@@ -74,7 +74,7 @@ public:
             // even if the allocator reused the gfx::Device address.
             incoming->setGpuDeviceLease(deviceLease_);
             incoming->resources().bindResourceDevice(device,deviceLease_);
-            auto [it,inserted]=slots_.try_emplace(sceneId);
+            auto [it,inserted]=slots_.emplace(sceneId);
             (void)inserted;
             // Discard a prior uncommitted candidate FIRST. It cannot be
             // destroyed directly because it may contain uploaded GPU data.
@@ -85,7 +85,7 @@ public:
                 retirement_.retire(device,incoming);
                 return false;
             }
-            // Move is noexcept. The map slot was reserved before any
+            // Move is noexcept. The provider component was reserved before any
             // appearance graph publication.
             it->second.staged=std::move(incoming);
             return true;
@@ -134,7 +134,7 @@ public:
             }
             // Reserve the slot before acquiring ownership, but do not
             // drop the OLD staged ref until a NEW shared ref is held.
-            auto [it,inserted]=slots_.try_emplace(sceneId);
+            auto [it,inserted]=slots_.emplace(sceneId);
             (void)inserted;
             if(incoming) {
                 incoming->setGpuDeviceLease(deviceLease_);
@@ -249,7 +249,7 @@ public:
     // is read or modified by this operation.
     void resetAfterRollback(gfx::Device& device) {
         visuals_.resetAfterRollback();
-        for(auto& [id,slot]:slots_) {
+        for(auto [id,slot]:slots_) {
             (void)id;
             releaseStaged(device,slot);
             releaseLive(device,slot);
@@ -343,7 +343,7 @@ private:
         shared_.release(device,slot.liveShared);
     }
     Publisher visuals_;
-    std::map<uint64_t,Slot> slots_;
+    SceneRows<Slot, true> slots_;
     render::RenderDeviceLifetime::Lease deviceLease_;
     render::SceneModelProviderRetirement retirement_;
     // Must be destroyed BEFORE retirement_ (destruction order reversed).

@@ -151,6 +151,59 @@
       "contentPackages": []
     },
     {
+      "id": "aiverse-anatomy-damage",
+      "package": "anatomy-damage",
+      "path": "skills/gameplay/aiverse-anatomy-damage/SKILL.md",
+      "domain": "gameplay",
+      "summary": "Deterministic layered anatomical damage, fractures, cascading limb severing, overkill gibbing, capability loss, CombatShape ray-penetration/blast resolution, wounds-disease bridge and optional ECS persistence",
+      "side": "simulation",
+      "runtime": "header",
+      "target": "AIVERSE::lib_anatomy_damage",
+      "dependencies": [
+        "aiverse-combat-actions",
+        "aiverse-wounds-disease",
+        "aiverse-spatial-queries"
+      ],
+      "backendDependencies": [
+        "aiverse_engine"
+      ],
+      "requiresOwner": null,
+      "source": "libraries/include/aiverselib/mechanics/anatomy/Anatomy.h",
+      "keywords": [
+        "anatomy",
+        "dismemberment",
+        "gore",
+        "flesh",
+        "limb",
+        "sever",
+        "amputation",
+        "fracture",
+        "gib",
+        "torso",
+        "head",
+        "arm",
+        "leg",
+        "hitzone",
+        "tissue",
+        "layer",
+        "capability",
+        "loss",
+        "crawling",
+        "disarm",
+        "stump",
+        "расчленение",
+        "конечности",
+        "ткани",
+        "перелом",
+        "отсечение",
+        "анатомия",
+        "ранение",
+        "ползание",
+        "обезоруживание"
+      ],
+      "contentPackages": []
+    },
+    {
       "id": "aiverse-animation-ecs",
       "package": null,
       "path": "skills/gameplay/aiverse-animation-ecs/SKILL.md",
@@ -728,7 +781,7 @@
       "target": null,
       "dependencies": [],
       "backendDependencies": [],
-      "source": "engine/systems/BridgeGenerator.h",
+      "source": "engine/toolkit/BridgeGenerator.h",
       "keywords": [
         "bridge",
         "bridges",
@@ -921,7 +974,7 @@
         "aiverse_engine"
       ],
       "requiresOwner": null,
-      "source": "engine/systems/BuildingGen.h",
+      "source": "engine/toolkit/BuildingGen.h",
       "keywords": [
         "building",
         "house",
@@ -1169,7 +1222,7 @@
         "aiverse_engine"
       ],
       "requiresOwner": null,
-      "source": "engine/systems/BuildingStyle.h",
+      "source": "engine/toolkit/BuildingStyle.h",
       "keywords": [
         "building",
         "style",
@@ -3277,7 +3330,7 @@
         "aiverse_engine"
       ],
       "requiresOwner": null,
-      "source": "engine/systems/Gear.h",
+      "source": "engine/toolkit/Gear.h",
       "keywords": [
         "gear",
         "armor",
@@ -4503,6 +4556,50 @@
       "requiresOwner": null,
       "source": "engine/mechanics/Melee.h",
       "keywords": [],
+      "contentPackages": []
+    },
+    {
+      "id": "aiverse-mesh-fracture",
+      "package": "mesh-fracture",
+      "path": "skills/core/aiverse-mesh-fracture/SKILL.md",
+      "domain": "gameplay",
+      "summary": "Engine-agnostic runtime mesh plane slicing, closed-loop cap triangulation with holes, connected island splitting, 2D radial glass shatter and 3D Voronoi fracture backed by SPATIUM",
+      "side": "presentation",
+      "runtime": "header",
+      "target": "AIVERSE::lib_mesh_fracture",
+      "dependencies": [
+        "aiverse-spatial-queries"
+      ],
+      "backendDependencies": [],
+      "requiresOwner": null,
+      "source": "engine/geometry/fracture/MeshFracture.h",
+      "keywords": [
+        "mesh",
+        "fracture",
+        "slice",
+        "cut",
+        "plane",
+        "voronoi",
+        "shatter",
+        "glass",
+        "concrete",
+        "cap",
+        "triangulation",
+        "island",
+        "split",
+        "obb",
+        "hull",
+        "разрушение",
+        "раскол",
+        "разрез",
+        "меша",
+        "плоскостью",
+        "вороной",
+        "стекло",
+        "осколки",
+        "триангуляция",
+        "крышки"
+      ],
       "contentPackages": []
     },
     {
@@ -5981,7 +6078,7 @@
       "dependencies": [],
       "backendDependencies": [],
       "requiresOwner": null,
-      "source": "engine/systems/Curves.h",
+      "source": "engine/toolkit/Curves.h",
       "keywords": [],
       "contentPackages": []
     },
@@ -6493,7 +6590,7 @@
       "dependencies": [],
       "backendDependencies": [],
       "requiresOwner": null,
-      "source": "engine/systems/Reservations.h",
+      "source": "engine/toolkit/Reservations.h",
       "keywords": [],
       "contentPackages": []
     },
@@ -7785,7 +7882,7 @@
       "dependencies": [],
       "backendDependencies": [],
       "requiresOwner": null,
-      "source": "engine/systems/Tags.h",
+      "source": "engine/toolkit/Tags.h",
       "keywords": [],
       "contentPackages": []
     },
@@ -8718,7 +8815,7 @@
         "aiverse_engine"
       ],
       "requiresOwner": null,
-      "source": "engine/systems/voxelgen/VoxelGen.h",
+      "source": "engine/toolkit/voxelgen/VoxelGen.h",
       "keywords": [
         "voxel",
         "worldgen",
@@ -8756,7 +8853,7 @@
         "aiverse_engine"
       ],
       "requiresOwner": null,
-      "source": "engine/systems/voxellight/VoxelLight.h",
+      "source": "engine/toolkit/voxellight/VoxelLight.h",
       "keywords": [
         "voxel",
         "light",
@@ -8787,7 +8884,7 @@
       ],
       "backendDependencies": [],
       "requiresOwner": null,
-      "source": "engine/systems/voxelmesh/VoxelMesh.h",
+      "source": "engine/toolkit/voxelmesh/VoxelMesh.h",
       "keywords": [
         "voxel",
         "mesh",
@@ -8886,7 +8983,7 @@
         "aiverse_engine"
       ],
       "requiresOwner": null,
-      "source": "engine/systems/voxelticks/VoxelTicks.h",
+      "source": "engine/toolkit/voxelticks/VoxelTicks.h",
       "keywords": [
         "voxel",
         "fluid",
@@ -8920,7 +9017,7 @@
         "aiverse_engine"
       ],
       "requiresOwner": null,
-      "source": "engine/systems/voxel/VoxelWorld.h",
+      "source": "engine/toolkit/voxel/VoxelWorld.h",
       "keywords": [
         "voxel",
         "voxels",

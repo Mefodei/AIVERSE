@@ -74,7 +74,11 @@
     "apps/editor/windows/AttachmentAuthoringWindow.cpp",
     "apps/editor/windows/LuaCustomInspector.h",
     "tests/editor/lua_inspector_sandbox_tests.cpp",
-    "docs/agent-handoffs/agent-tooling-2026-12-05.md"
+    "docs/agent-handoffs/agent-tooling-2026-12-05.md",
+    "tools/agent_bridge/audit_markup.py",
+    "docs/agent-handoffs/feature-gate-mcp-owners-2026-12-17.md",
+    "docs/evidence/markup5-mcp-owners.json",
+    "docs/evidence/markup5-mcp-owners.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -92,9 +96,14 @@
       ]
     },
     "architecture": {
-      "status": "not_run",
-      "note": "Pending actual execution and integration review.",
-      "evidence": []
+      "status": "pass",
+      "note": "Reviewed the integrated report reader and Studio routing. Workspace owns the read-only snapshot and bounded queries. The editor labels freshness unverified, the fixed refresh job delegates to feature_policy and no project or simulation authority is added. Contracts, layer guard, numeric mode, ECS baseline and 26 feature gate tests passed. This does not certify individual features.",
+      "evidence": [
+        "apps/editor/core/FeatureGateOps.h",
+        "apps/editor/core/Workspace.cpp",
+        "apps/studio-native/StudioTools.h",
+        "docs/evidence/combined50-recheck.json"
+      ]
     },
     "native_api": {
       "status": "pass",
@@ -117,11 +126,13 @@
     },
     "mcp": {
       "status": "pass",
-      "note": "All four native readiness operations worked over stdio without a loaded project: generation, completion, snapshot readback and a bounded feature page.",
+      "note": "All four native readiness operations worked over stdio without a loaded project: generation, completion, snapshot readback and a bounded feature page. On ce041fb55a the audit compared all 25 declared references in three manifests with their actual owners. The 729 Workspace names and 19 scoped Agent Bridge names were checked separately. Missing SDK returned 2.",
       "evidence": [
         "docs/evidence/feature-readiness-stdio-b954cd47a.json",
         "docs/evidence/integration-tools-b954cd47a.json",
-        "docs/evidence/integration-ad5786f5a-graphs.log.txt"
+        "docs/evidence/integration-ad5786f5a-graphs.log.txt",
+        "docs/evidence/markup5-mcp-owners.json",
+        "docs/evidence/markup5-mcp-owners.log.txt"
       ]
     },
     "studio": {
@@ -184,14 +195,16 @@
     },
     "tests": {
       "status": "pass",
-      "note": "20 feature-gate tests passed. Registry, contracts and all four readiness MCP operations were verified against the native implementation. The integrated source 460ce965c passed all 22 Feature Gate tests and the separate reused-cache native-project fixture.\n2026-12-05 squash-aware provenance (T-1): GateTest 14/14 on d298efd79 incl. the squashed-branch fixture (ancestor, origin branch, local-only, recorded SHA, too-short prefix, fabricated, unlinked and stale cases). The e0b95cf24 reports stay listed; their logs are the feature-gate-a4a078735-*.log.txt files the reports name (digests match). Not rerun on this branch: native-project build, Studio web/typecheck and the McpAuditTest cases (two of those fail on origin/main b5e75e426 too).",
+      "note": "20 feature-gate tests passed. Registry, contracts and all four readiness MCP operations were verified against the native implementation. The integrated source 460ce965c passed all 22 Feature Gate tests and the separate reused-cache native-project fixture.\n2026-12-05 squash-aware provenance (T-1): GateTest 14/14 on d298efd79 incl. the squashed-branch fixture (ancestor, origin branch, local-only, recorded SHA, too-short prefix, fabricated, unlinked and stale cases). The e0b95cf24 reports stay listed; their logs are the feature-gate-a4a078735-*.log.txt files the reports name (digests match). Not rerun on this branch: native-project build, Studio web/typecheck and the McpAuditTest cases (two of those fail on origin/main b5e75e426 too). The 2026-12-17 owner repair passed 26 tests before commit. Repeated all five McpAuditTest cases on ce041fb55a with the mixed live registry audit. Coverage includes wrong owner, missing name, malformed answers, timeout and missing SDK. The integrated repeat on 4191498559 passed all 26 tests including provenance, 77 Studio contract tests, native project configuration, skill and architecture guards. Historical records are preserved in docs/evidence.",
       "evidence": [
         "docs/evidence/integration-tools-b954cd47a.json",
         "docs/evidence/feature-readiness-stdio-b954cd47a.json",
         "docs/evidence/feature-gate-e0b95cf24-feature-suite.log.txt",
         "docs/evidence/feature-gate-a4a078735-native-project.log.txt",
         "docs/evidence/feature-gate-a4a078735-contracts.log.txt",
-        "docs/evidence/feature-gate-squash-provenance-d298efd79.log.txt"
+        "docs/evidence/feature-gate-squash-provenance-d298efd79.log.txt",
+        "docs/evidence/markup5-mcp-owners.json",
+        "docs/evidence/markup5-mcp-owners.log.txt"
       ]
     },
     "handoff": {
@@ -201,7 +214,8 @@
         "docs/agent-handoffs/building-caverns-integration-stage27-2026-11-25.md",
         "docs/agent-handoffs/building-caverns-integration-stage19-2026-11-25.md",
         "docs/evidence/integrated-acceptance-3e2a609f0.json",
-        "docs/agent-handoffs/agent-tooling-2026-12-05.md"
+        "docs/agent-handoffs/agent-tooling-2026-12-05.md",
+        "docs/agent-handoffs/feature-gate-mcp-owners-2026-12-17.md"
       ]
     },
     "documentation": {
@@ -238,16 +252,8 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/feature-gate-e0b95cf24-contracts.json",
-    "docs/evidence/feature-gate-e0b95cf24-catalog.json",
-    "docs/evidence/feature-gate-e0b95cf24-skill-audit.json",
-    "docs/evidence/feature-gate-e0b95cf24-feature-suite.json",
-    "docs/evidence/feature-gate-e0b95cf24-native-project.json",
-    "docs/evidence/feature-gate-e0b95cf24-web.json",
-    "docs/evidence/feature-gate-e0b95cf24-studio-contracts.json",
-    "docs/evidence/feature-gate-e0b95cf24-typecheck.json",
-    "docs/evidence/feature-gate-squash-provenance-d298efd79.json",
-    "docs/evidence/feature-gate-contracts-d298efd79.json",
-    "docs/evidence/feature-gate-skill-catalog-d298efd79.json"
+    "docs/evidence/release50-web-lockstep-final.json",
+    "docs/evidence/markup-mcp-bridge-50.json",
+    "docs/evidence/site-tooling-rc-toolkit.json"
   ]
 }

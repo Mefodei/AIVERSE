@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "id": "vulkan-geometry-bindings",
+  "owner": "render",
+  "changed_paths": [
+    "docs/agent-handoffs/vulkan-geometry-bindings-643.md",
+    "docs/agent-handoffs/vulkan-geometry-bindings-initial.md",
+    "docs/evidence/vulkan-geometry-643.json",
+    "docs/evidence/vulkan-geometry-643.log.txt",
+    "docs/features/vulkan-geometry-bindings.json",
+    "docs/luma-native-lighting.md",
+    "docs/terrain/geometry-clipmap.md",
+    "docs/vulkan.md",
+    "engine/gfx/vulkan/VkCompute.cpp",
+    "engine/render/LumaWeaveHybridAoAlphaGather.h",
+    "engine/render/LumaWeaveHybridAoGpuBuild.h",
+    "engine/render/RtDeform.cpp",
+    "tests/render/lumaweave_hybrid_ao_gpu_layout.cpp",
+    "tests/render/rt_deform_visibility_vulkan.cpp"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Vulkan checks type, usage and range at binding and submission. Opaque and cutout gathers and storage-backed poses use the explicit geometry read path.",
+      "evidence": [
+        "engine/gfx/vulkan/VkCompute.cpp",
+        "engine/render/LumaWeaveHybridAoGpuBuild.h",
+        "engine/render/LumaWeaveHybridAoAlphaGather.h",
+        "engine/render/RtDeform.cpp"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Existing RHI and trusted readonly shader inputs only. No added resource owner, GPU algorithm, simulation state or draw path.",
+      "evidence": [
+        "engine/gfx/Gfx.h",
+        "engine/gfx/vulkan/VkCompute.cpp",
+        "docs/vulkan.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "The existing setComputeBuffer and bindComputeGeometryRead interface is unchanged. Dedicated Vulkan Vertex and Index inputs require the latter.",
+      "evidence": [
+        "engine/gfx/Gfx.h",
+        "docs/vulkan.md",
+        "tests/render/rt_deform_visibility_vulkan.cpp"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "Internal Vulkan binding validation introduces no authoring operation or developer-facing workflow.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "This binding correction adds no editable property, new content, serialized format, graph operation or visible feature.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "This binding correction adds no editable property, new content, serialized format, graph operation or visible feature.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "This binding correction adds no editable property, new content, serialized format, graph operation or visible feature.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "This binding correction adds no editable property, new content, serialized format, graph operation or visible feature.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "This binding correction adds no editable property, new content, serialized format, graph operation or visible feature.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Fixed-size admission checks reuse existing descriptors and memory. Each recorded opaque and cutout gather dispatched once after admission and zero times when either input failed. No additional pass, upload or readback. No frame-rate claim.",
+      "evidence": [
+        "tests/render/lumaweave_hybrid_ao_gpu_layout.cpp",
+        "engine/gfx/vulkan/VkCompute.cpp",
+        "docs/evidence/vulkan-geometry-643.log.txt"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Galaxy A05s Vulkan reproduced the original failure at line 142. Release arm64 passed three checked runs at 028d35bc20 with both invalid bindings and the real pose, indexed expansion and ray positive controls. Mac recording and syntax checks passed. The reported Windows RTX 4080 configuration remains unverified.",
+      "evidence": [
+        "docs/evidence/vulkan-geometry-643.log.txt",
+        "tests/render/rt_deform_visibility_vulkan.cpp",
+        "docs/evidence/vulkan-643-integrated.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Only existing RHI calls, shaders and tests changed. Build dependencies, package inventory and licenses are unchanged.",
+      "evidence": [
+        "engine/gfx/vulkan/VkCompute.cpp",
+        "docs/agent-handoffs/vulkan-geometry-bindings-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Recording tests exercise binding refusal, successful dispatch and the caster without a window or physical GPU.",
+      "evidence": [
+        "tests/render/lumaweave_hybrid_ao_gpu_layout.cpp",
+        "docs/evidence/vulkan-geometry-643.log.txt"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "The checked caster and both gather variants show how to read dedicated inputs and write ordinary Storage outputs.",
+      "evidence": [
+        "tests/render/rt_deform_visibility_vulkan.cpp",
+        "tests/render/lumaweave_hybrid_ao_gpu_layout.cpp"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Hybrid AO recorded 12477/12477 checks in Debug and NDEBUG. The caster passed with a private relink and Clang accepted both Vulkan translation units. The physical Vulkan regression passed three times with --require-device on the A05s.",
+      "evidence": [
+        "docs/evidence/vulkan-geometry-643.json",
+        "docs/evidence/vulkan-geometry-643.log.txt",
+        "docs/evidence/vulkan-643-integrated.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Implementation scope and follow-up are recorded in the rendering handoff.",
+      "evidence": [
+        "docs/agent-handoffs/vulkan-geometry-bindings-643.md",
+        "docs/agent-handoffs/vulkan-geometry-bindings-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The Vulkan API and both visibility documents explain dedicated read-only access and supported writable types.",
+      "evidence": [
+        "docs/vulkan.md",
+        "docs/luma-native-lighting.md",
+        "docs/terrain/geometry-clipmap.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "This binding correction adds no editable property, new content, serialized format, graph operation or visible feature.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/vulkan-geometry-643.json",
+    "docs/evidence/vulkan-643-integrated.json"
+  ]
+}

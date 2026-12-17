@@ -1,0 +1,50 @@
+Configured Mac checkout 6f68ffd7d4d8fb3865b80a0326f1ef39665cfd6a
+Mac native targets at 6f68ffd7d4d8fb3865b80a0326f1ef39665cfd6a
+aiverse_sun_vsm_clipmap_test linked inputs checked 1 sha256 a65b7e78f38095fbe262fbbb03170aa57b731c29ed8eebf7fee137e525e1d74e
+Sun VSM clipmap geometry, shared VT feedback/residency and invalidation: OK
+aiverse_sun_vsm_receiver_feedback_test linked inputs checked 1 sha256 5dca87767ceb6a5e90f0aca472feffd51883491f7197cd8d51d7a59efa6d7154
+Sun VSM stable projection and receiver selection contract OK
+aiverse_sun_vsm_caster_roster_test linked inputs checked 1 sha256 371f9a99a0861acff7565e093f4b9a590456c56c0b7cb09c8b7c0216663281a6
+Sun VSM exact caster roster, old/new invalidation and coverage refusal OK
+aiverse_sun_vsm_sampling_test linked inputs checked 1 sha256 8a5ad131cd3e1314013d388ca1ae7ba5c96cee066b77cac1da2ff2af387c83d5
+Sun VSM sampling: signed addressing, PCF boundary, slope, coarse and conventional fallback OK
+aiverse_sun_vsm_depth_atlas_test linked inputs checked 1 sha256 7db40571d1372489053ffe10e728c75738d0221c9dad48401c54344be8cc705e
+Sun VSM atlas mock contract: OK
+aiverse_sun_shadow_cascade_settings_test linked inputs checked 2 sha256 01c2ae7bffb0778c3872ea911529aaad56b9363c53e7665678eec1bf1ee3e35c
+sun shadow cascade and VSM settings PASS
+aiverse_strata_portable_tests linked inputs checked 14 sha256 b6a986f8b87a58c61a24aa615fe02602d950cca19a0fd91a3152618b1dab5e6e
+PASS aiverse_strata_portable_tests exit 0 output SHA-256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+aiverse_gpu_timing_router_test linked inputs checked 1 sha256 f5a402648656e5ee3d21d675262e3f72725d332a1231bf632a2c92f7fa8195e7
+PASS aiverse_gpu_timing_router_test exit 0 output SHA-256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+aiverse_lighting_lumaweave_direct_reference_test linked inputs checked 2 sha256 a5729fc93644eca77e8fcc608957ca227cedb59afde9107e83e56b6ed47efa7c
+PASS aiverse_lighting_lumaweave_direct_reference_test exit 0 output SHA-256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+Studio lighting validation PASS
+✔ lighting schema exposes exactly the native allowlisted keys (1.095708ms)
+✔ lighting defaults are safe, bounded numeric properties (0.155417ms)
+✔ VSM authoring modes and budget are bounded (0.085708ms)
+✔ project lighting values override defaults without mutating source (0.065084ms)
+✔ light properties match the native API key allowlist (0.149125ms)
+✔ enum options reject unsupported modes (0.073875ms)
+✔ numeric fields reject invalid values (0.138ms)
+✔ legacy angle selects spot fields and pattern frequency follows the renderer (0.286333ms)
+✔ point and legacy spot light defaults match the renderer, including boolean halos (0.162625ms)
+✔ hybrid AO edits carry only changed fields, or an explicit reset (1.702292ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.4855
+Validated 342 skills, 27 intents and isolated library mappings
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+compute_twin_catalog: OK, 248 algorithms (62 bit-exact, 59 tolerance/conservative, 127 exempt), 40 support headers
+Studio actor lighting serialization PASS
+aiverse-lighting example {"sunVsmMode":"auto","sunVsmPageJobs":16} parsed as auto, combined policy and 16 jobs PASS
+Configured Mac checkout 6f68ffd7d4d8fb3865b80a0326f1ef39665cfd6a
+Mac native targets at 6f68ffd7d4d8fb3865b80a0326f1ef39665cfd6a
+aiverse_tests linked inputs checked 170 sha256 b6a81e92e3f68f1872ecc37ed59d609ec29f9ebce9c998d40e135305f77bef36
+PASS lighting_quality_governor_sun_vsm_budget: 35 checks, 0 failed

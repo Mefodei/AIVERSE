@@ -22,11 +22,11 @@ static void require(bool b,const char* msg) {
 }
 
 // Same production persistent-ECS registry, no mock serializer.
-class CombinedNatureHost final : public GameModule {
+class CombinedNatureHost final {
 public:
     Entity tree = kNullEntity;
-    std::string name() const override { return "physis-terraweave-native-falls"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "physis-terraweave-native-falls"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         pn::InstallOptions settings;
         settings.climate.width=settings.climate.height=1;
         settings.enableForces=true;
@@ -59,10 +59,10 @@ public:
         sim.world().add<pn::NatureFractureOutboxComponent>(tree,out);
         sim.world().resource<pn::State>()->tick=4;
     }
-    void applyCommand(Simulation&,const Command&) override {}
-    void hashState(Simulation&,Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&,Archive& archive) override {
+    void applyCommand(Simulation&,const Command&) {}
+    void hashState(Simulation&,Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&,Archive& archive) {
         return archive.ok();
     }
 };

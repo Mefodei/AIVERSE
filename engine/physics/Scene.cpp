@@ -51,23 +51,24 @@ b3Vec3 vec(const Json& j, b3Vec3 fallback, float limit, const std::string& what)
 }
 }
 
-Scene::Scene(const SceneConfig& config) : config_(config) {
-    config_.tickRate = std::clamp(config_.tickRate, 10, 240);
-    config_.substeps = std::clamp(config_.substeps, 1, 16);
-    config_.workers = std::clamp(config_.workers, 1, 8);
+Scene::Scene(const SceneConfig& config) {
+    auto settings = config;
+    settings.tickRate = std::clamp(settings.tickRate, 10, 240);
+    settings.substeps = std::clamp(settings.substeps, 1, 16);
+    settings.workers = std::clamp(settings.workers, 1, 8);
 #ifdef __EMSCRIPTEN__
-    config_.workers = 1;
+    settings.workers = 1;
 #endif
-    config_.maxBodies = std::clamp<uint32_t>(config_.maxBodies, 1, 65535);
-    if (!finite(config_.gravity, 1000)) config_.gravity = {0, -9.81f, 0};
+    maxBodies_ = std::clamp<uint32_t>(settings.maxBodies, 1, 65535);
+    if (!finite(settings.gravity, 1000)) settings.gravity = {0, -9.81f, 0};
     auto def = b3DefaultWorldDef();
-    def.workerCount = uint32_t(config_.workers);
-    def.gravity = config_.gravity;
-    world_ = b3CreateWorld(&def);
+    def.workerCount = uint32_t(settings.workers);
+    def.gravity = settings.gravity;
+    ecs_.setResource<Box3DBackend>(Box3DBackend{b3CreateWorld(&def), 0, settings.tickRate, settings.substeps});
 }
 
 Scene::~Scene() {
-    if (b3World_IsValid(world_)) b3DestroyWorld(world_); // owns bodies and shapes
+    if (b3World_IsValid(world())) b3DestroyWorld(world()); // owns bodies and shapes
     for (auto& s : slots_) if (s.mesh) b3DestroyMesh(s.mesh);
 }
 
@@ -94,8 +95,9 @@ std::unique_ptr<Scene> Scene::fromJson(const Json& scene, Load load, int workers
 void Scene::load(const Json& scene, Load load) {
     check(scene.isObject(), "scene must be an object");
     const auto& bodies = scene["bodies"];
-    check(bodies.isNull() || (bodies.isArray() && bodies.size() <= config_.maxBodies), "bodies must be an array of at most maxBodies objects");
+    check(bodies.isNull() || (bodies.isArray() && bodies.size() <= maxBodies_), "bodies must be an array of at most maxBodies objects");
     std::vector<BodyHandle> created;
+    std::vector<std::pair<Entity, b3JointId>> connected;
     try {
         for (size_t i = 0; i < bodies.size(); ++i) {
             const auto& j = bodies[i];
@@ -156,7 +158,7 @@ void Scene::load(const Json& scene, Load load) {
                 fail(where + "unsupported shape '" + shape + "'");
             }
             BodyHandle h = create(d);
-            check(h != kNoBody, where + (live_ >= config_.maxBodies ? "body limit reached" : "rejected by Box3D (degenerate geometry?)"));
+            check(h != kNoBody, where + (bodyCount() >= maxBodies_ ? "body limit reached" : "rejected by Box3D (degenerate geometry?)"));
             created.push_back(h);
             slot(h)->name = id;
             names_[id] = h;
@@ -170,10 +172,19 @@ void Scene::load(const Json& scene, Load load) {
                 auto a = native(find(j.getStr("a"))), b = native(find(j.getStr("b")));
                 check(b3Body_IsValid(a) && b3Body_IsValid(b) && !B3_ID_EQUALS(a, b), where + "a and b must name two different bodies");
                 JointInfo info;
-                createJsonJoint(world_, j, a, b, info, [&](const std::string& m) { fail(where + m); });
+                auto id = createJsonJoint(world(), j, a, b, info, [&](const std::string& m) { fail(where + m); });
+                auto e = ecs_.create();
+                connected.emplace_back(e, id);
+                ecs_.add<Joint>(e, entity(handleOf(a)), entity(handleOf(b)));
+                ecs_.add<JointInfo>(e, std::move(info));
             }
         }
     } catch (...) {
+        // Both endpoints can predate this import.
+        for (auto [e, id] : connected) {
+            b3DestroyJoint(id, false);
+            ecs_.destroy(e);
+        }
         for (auto h : created) destroy(h); // load is all or nothing
         throw;
     }
@@ -184,11 +195,11 @@ BodyHandle Scene::find(const std::string& id) const {
     return it == names_.end() || !valid(it->second) ? kNoBody : it->second;
 }
 
-const Scene::Slot* Scene::slot(BodyHandle h) const {
+Entity Scene::entity(BodyHandle h) const {
     uint32_t index = (h & 0xFFFFu);
-    if (index == 0 || index > slots_.size()) return nullptr;
+    if (index == 0 || index > slots_.size()) return {};
     const Slot& s = slots_[index - 1];
-    return s.live && s.generation == (h >> 16) ? &s : nullptr;
+    return s.generation == (h >> 16) ? s.entity : kNullEntity;
 }
 
 bool Scene::valid(BodyHandle h) const { return slot(h) != nullptr; }
@@ -199,7 +210,7 @@ BodyHandle Scene::handleOf(b3BodyId body) {
 }
 
 BodyHandle Scene::create(const BodyDesc& d) {
-    if (live_ >= config_.maxBodies) return kNoBody;
+    if (bodyCount() >= maxBodies_) return kNoBody;
     if (!finite(d.position, kMaxCoord) || !finite(d.linearVelocity, kMaxSpeed) || !finite(d.angularVelocity, kMaxSpeed)) return kNoBody;
     b3Quat q = d.rotation;
     if (!normalizeQuat(q)) return kNoBody;
@@ -226,7 +237,7 @@ BodyHandle Scene::create(const BodyDesc& d) {
     }
 
     uint32_t index;
-    if (!free_.empty() && (free_.size() >= kReuseAfter || slots_.size() >= config_.maxBodies)) {
+    if (!free_.empty() && (free_.size() >= kReuseAfter || slots_.size() >= maxBodies_)) {
         index = free_.front();
         free_.pop_front();
     } else {
@@ -248,7 +259,7 @@ BodyHandle Scene::create(const BodyDesc& d) {
     bd.enableSleep = d.sleep;
     bd.isBullet = d.bullet;
     bd.userData = reinterpret_cast<void*>(uintptr_t(h));
-    b3BodyId body = b3CreateBody(world_, &bd);
+    b3BodyId body = b3CreateBody(world(), &bd);
     if (!b3Body_IsValid(body)) { free_.push_front(index); return kNoBody; }
 
     auto sd = b3DefaultShapeDef();
@@ -299,38 +310,44 @@ BodyHandle Scene::create(const BodyDesc& d) {
     if (!b3Shape_IsValid(shape)) {
         b3DestroyBody(body);
         if (mesh) b3DestroyMesh(mesh);
-        if (index + 1 == slots_.size() && free_.empty()) slots_.pop_back(); else free_.push_front(index);
+        // This may be a recycled last slot. Popping it would reset its
+        // generation on the next allocation and revive a dead wire handle.
+        free_.push_front(index);
         return kNoBody;
     }
-    s.id = body;
     s.mesh = mesh;
-    s.user = d.userData;
-    s.motion = d.motion;
-    s.live = true;
-    s.name.clear();
-    ++live_;
+    s.entity = ecs_.create();
+    ecs_.add<SceneBody>(s.entity, SceneBody{body, d.userData, d.motion, {}});
+    ecs_.add<Collider>(s.entity, shape);
     return h;
 }
 
 void Scene::release(Slot& s) {
-    b3DestroyBody(s.id);
-    if (s.mesh) b3DestroyMesh(s.mesh); // after its shape is gone
-    if (!s.name.empty()) names_.erase(s.name);
+    // Box3D removes incident joints with the body. Retire their ECS endpoints too.
+    if (auto* joints = ecs_.readPool<Joint>()) {
+        for (size_t i = joints->size(); i-- > 0;) {
+            const auto& j = joints->dataAt(i);
+            if (j.a == s.entity || j.b == s.entity) ecs_.destroy(joints->entityAt(i));
+        }
+    }
+    const auto& body = ecs_.get<SceneBody>(s.entity);
+    b3DestroyBody(body.id);
+    if (s.mesh) b3DestroyMesh(s.mesh);
+    if (!body.name.empty()) names_.erase(body.name);
+    ecs_.destroy(s.entity);
     uint16_t next = uint16_t(s.generation + 1);
     s = Slot{};
     s.generation = next ? next : 1; // 0 never appears in a handle
-    --live_;
 }
 
 bool Scene::destroy(BodyHandle h) {
-    Slot* s = slot(h);
-    if (!s) return false;
+    if (!valid(h)) return false;
     for (auto it = sensorPairs_.begin(); it != sensorPairs_.end();) {
         if (it->first != h && it->second != h) { ++it; continue; }
         pendingEnds_.push_back({it->first, it->second, false});
         it = sensorPairs_.erase(it);
     }
-    release(*s);
+    release(slots_[(h & 0xFFFFu) - 1]);
     free_.push_back((h & 0xFFFFu) - 1);
     return true;
 }
@@ -407,14 +424,15 @@ BodyHandle Scene::bodyOfShape(b3ShapeId shape) const {
 }
 
 void Scene::step() {
-    b3World_Step(world_, dt(), config_.substeps);
-    ++tick_;
+    auto& solver = *ecs_.resource<Box3DBackend>();
+    b3World_Step(solver.world, dt(), solver.substeps);
+    ++solver.tick;
     contactBegins_.clear();
     sensorEvents_.clear();
     sensorEvents_.swap(pendingEnds_);   // overlaps ended by destroy() since the last step
     moved_.clear();
     // Copy the transient Box3D events now: ids may die with the next mutation.
-    auto contacts = b3World_GetContactEvents(world_);
+    auto contacts = b3World_GetContactEvents(world());
     for (int i = 0; i < contacts.beginCount; ++i) {
         const auto& e = contacts.beginEvents[i];
         ContactEvent c{bodyOfShape(e.shapeIdA), bodyOfShape(e.shapeIdB), {0, 0, 0}, {0, 0, 0}};
@@ -428,7 +446,7 @@ void Scene::step() {
         }
         contactBegins_.push_back(c);
     }
-    auto sensors = b3World_GetSensorEvents(world_);
+    auto sensors = b3World_GetSensorEvents(world());
     for (int i = 0; i < sensors.beginCount; ++i) {
         SensorEvent e{bodyOfShape(sensors.beginEvents[i].sensorShapeId), bodyOfShape(sensors.beginEvents[i].visitorShapeId), true};
         if (e.sensor && e.visitor) { sensorPairs_.insert({e.sensor, e.visitor}); sensorEvents_.push_back(e); }
@@ -438,7 +456,7 @@ void Scene::step() {
         SensorEvent e{bodyOfShape(sensors.endEvents[i].sensorShapeId), bodyOfShape(sensors.endEvents[i].visitorShapeId), false};
         if (e.sensor && e.visitor && sensorPairs_.erase({e.sensor, e.visitor})) sensorEvents_.push_back(e);
     }
-    auto bodies = b3World_GetBodyEvents(world_);
+    auto bodies = b3World_GetBodyEvents(world());
     for (int i = 0; i < bodies.moveCount; ++i) {
         BodyHandle h = BodyHandle(uintptr_t(bodies.moveEvents[i].userData) & 0xFFFFFFFFu);
         if (valid(h)) moved_.push_back({h, bodies.moveEvents[i].fellAsleep});
@@ -464,7 +482,7 @@ RayHit Scene::raycast(b3Vec3 origin, b3Vec3 translation, const QueryFilter& filt
             *x->best = {h, point, normal, fraction};
         return fraction; // clip the ray
     };
-    b3World_CastRay(world_, origin, translation, queryFilter(filter.mask), fcn, &ctx);
+    b3World_CastRay(world(), origin, translation, queryFilter(filter.mask), fcn, &ctx);
     return best;
 }
 
@@ -486,7 +504,7 @@ RayHit Scene::sphereCast(b3Vec3 origin,b3Vec3 translation,float radius,const Que
             *x->best={h,point,normal,fraction};
         return x->best->fraction;
     };
-    b3World_CastShape(world_,origin,&proxy,translation,queryFilter(filter.mask),fcn,&ctx);
+    b3World_CastShape(world(),origin,&proxy,translation,queryFilter(filter.mask),fcn,&ctx);
     return best;
 }
 
@@ -499,7 +517,7 @@ std::vector<RayHit> Scene::raycastAll(b3Vec3 origin, b3Vec3 translation, const Q
         if (x->scene->acceptShape(shape, *x->filter)) x->hits->push_back({x->scene->bodyOfShape(shape), point, normal, fraction});
         return 1; // all hits
     };
-    b3World_CastRay(world_, origin, translation, queryFilter(filter.mask), fcn, &ctx);
+    b3World_CastRay(world(), origin, translation, queryFilter(filter.mask), fcn, &ctx);
     std::sort(hits.begin(), hits.end(), [](const RayHit& a, const RayHit& b) { return a.fraction != b.fraction ? a.fraction < b.fraction : a.body < b.body; });
     // One hit per body (compound / mesh shapes can report several)
     std::vector<RayHit> unique;
@@ -517,7 +535,7 @@ std::vector<BodyHandle> Scene::overlap(b3Vec3 origin, const b3Vec3* points, int 
         if (x->scene->acceptShape(shape, *x->filter)) x->out->push_back(x->scene->bodyOfShape(shape));
         return true;
     };
-    b3World_OverlapShape(world_, origin, &proxy, queryFilter(filter.mask), fcn, &ctx);
+    b3World_OverlapShape(world(), origin, &proxy, queryFilter(filter.mask), fcn, &ctx);
     std::sort(out.begin(), out.end());
     out.erase(std::unique(out.begin(), out.end()), out.end());
     return out;
@@ -544,7 +562,7 @@ std::vector<BodyHandle> Scene::overlapCapsule(b3Vec3 a, b3Vec3 b, float r, const
 }
 
 BodyHandle Scene::createCharacter(const CharacterParams& p, b3Vec3 feet, uint32_t userData) {
-    if (!validParams(p) || !finite(feet, kMaxCoord) || live_ >= config_.maxBodies) return kNoBody;
+    if (!validParams(p) || !finite(feet, kMaxCoord) || bodyCount() >= maxBodies_) return kNoBody;
     BodyDesc d;
     d.motion = Motion::Kinematic;
     d.shape = ShapeKind::Capsule;

@@ -57,9 +57,8 @@ bool readParams(const GameCore& game, const Json& config, NativeState& out, std:
     return true;
 }
 
-class PulseModule final : public NativeModule {
-public:
-    void setup(GameCore& game, Simulation& sim, NativeState& state, const Json& config) const override {
+struct PulseModule {
+    static void setup(GameCore& game, Simulation& sim, NativeState& state, const Json& config) {
         std::string why;
         NativeState params;
         if (!readParams(game, config, params, &why)) throw std::runtime_error("native module 'pulse': " + why);
@@ -69,7 +68,7 @@ public:
         state.values["pulse"] = 0;
         // LOGIC-SETUP-END
     }
-    void tick(GameCore& game, Simulation& sim, NativeState& state) const override {
+    static void tick(GameCore& game, Simulation& sim, NativeState& state) {
         (void)game; (void)sim; (void)state;
         // LOGIC-TICK-BEGIN (agent-written; kept on regeneration)
         const int64_t period = state.values.at("cfg.period");
@@ -78,9 +77,8 @@ public:
     }
     // LivePatch Stage 33: config reload at a paused tick boundary (also during replay). Validate everything first;
     // on success only the cfg.* values change, logic state is kept.
-    bool liveConfigSupported() const override { return true; }
-    bool liveConfig(GameCore& game, Simulation&, NativeState& state, const Json&, const Json& next,
-                    bool migrate) const override {
+    static bool liveConfig(GameCore& game, Simulation&, NativeState& state, const Json&, const Json& next,
+                    bool migrate) {
         NativeState params;
         if (!readParams(game, next, params, nullptr)) return false;
         if (migrate)
@@ -90,7 +88,7 @@ public:
 };
 } // namespace
 
-std::unique_ptr<NativeModule> createPulseModule() { return std::make_unique<PulseModule>(); }
+std::unique_ptr<NativeModule> createPulseModule() { return NativeModule::bind<PulseModule>(); }
 
 #if defined(AIVERSE_NATIVE_HOT)   // desktop Debug hot-reload library (docs/livepatch.md Stage 35)
 #include "engine/game/NativeAbi.h"

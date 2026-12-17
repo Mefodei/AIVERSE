@@ -1,0 +1,40 @@
+6 changed translation units compiled against current GameView header
+PASS structure_upgrade_appearance_projects_only_active_production 6 checks
+PASS appearance history, generation, variants, placement, rollback, lifetime and capacity
+PASS E7.1 combined view history
+PASS 20000 mixed history operations against 3 independent control maps, 320 full source identities
+PASS ecs_only_engine: 304 known debt hit(s) in 141 files, none new
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+310 entries, 0 errors
+Shared Renderer3D.h unchanged outside three private pose stores and one include
+Fresh Renderer3D objects for all ten passes
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=10 pipelines=14 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+Metal RGBA8 96x96: 6 frames, 400 edge pixels, depth unchanged, occlusion and repeat OK
+Metal RGBA16F 128x128: 6 frames, 528 edge pixels, depth unchanged, occlusion and repeat OK
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=10 pipelines=14 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+Metal RGBA8 96x96: 6 frames, 400 edge pixels, depth unchanged, occlusion and repeat OK
+Metal RGBA16F 128x128: 6 frames, 528 edge pixels, depth unchanged, occlusion and repeat OK
+12 identical color and depth pairs
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=20 pipelines=24 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+Metal moving skinned pixels 28819
+Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=20 pipelines=24 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+Metal moving skinned pixels 28819
+Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278
+4 identical drawable pairs
+Skinned movement after camera cut matches the original motion output
+78a2a1bab6a87ddbeba536cdf02b67d2b0a999a3576d9c3e05709ff51ab35ebc
+1/5 Test #223: rt_scene_contract ................   Passed    0.02 sec
+2/5 Test #599: additive_blend_frame .............   Passed    0.92 sec
+3/5 Test #753: lumaweave_hybrid_ao_gpu_layout ...   Passed    0.19 sec
+4/5 Test #922: selection_window_metal ...........   Passed    1.16 sec
+5/5 Test #923: selection_outline_metal ..........   Passed    0.55 sec
+100% tests passed, 0 tests failed out of 5
+Total Test time (real) =   3.13 sec

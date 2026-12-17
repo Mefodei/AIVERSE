@@ -1,0 +1,11 @@
+{
+  "sha": "84865262f9b209ba955e7761a49a9987b6c7dc9b",
+  "argv": [
+    "bash",
+    "-ec",
+    "for project in \"$OLDLUA\" .;do \"$PARITY_EXE\" \"$project\" --expect tests/lua_port/baseline.txt;done"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-original-lua-parity.log.txt",
+  "sha256": "0927265832b89d1b395554e73762540d070fb6ec2825c1a41f90de22fc156ec8"
+}

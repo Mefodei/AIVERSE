@@ -1,0 +1,6 @@
+joints: lid 1.20018 drawer 0.500031 wheel -0.178741
+physics: collision, joint, ray, impulse, worker replay, snapshot continuation and validation passed
+PASS old seed at tick 180 and 120 additional trajectory hashes
+300 17136918449143546010
+PASS ecs_only_engine: 310 known debt hit(s) in 140 files, none new
+310 entries, 0 errors

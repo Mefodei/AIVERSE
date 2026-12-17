@@ -26,6 +26,7 @@
 //
 // Presentation only: reads poses, never writes gameplay state.
 #pragma once
+#include "engine/core/SceneRows.h"
 
 #include <algorithm>
 #include <cmath>
@@ -283,8 +284,8 @@ public:
     void entity(uint64_t id, int rule, const Pose& pose, bool alive = true,
                 float health = -1) {
         if (!enabled() || rule < 0) return;
-        auto [it, inserted] = entities_.try_emplace(id);
-        Entity& e = it->second;
+        auto [it, inserted] = entities_.emplace(id);
+        EffectState& e = it->second;
         const bool sameRule = !inserted && e.rule == rule;
         if (!inserted && !sameRule) stopAll(e, true);
         const auto& resolved = table_.resolved(rule);
@@ -315,7 +316,7 @@ public:
         if (!enabled()) return;
         const auto it = entities_.find(id);
         if (it == entities_.end()) return;
-        Entity& e = it->second;
+        EffectState& e = it->second;
         if (name == "died") {
             if (e.alive) kill(e, pose);
             e.alive = false;
@@ -347,7 +348,7 @@ public:
     void endFrame() {
         for (auto it = entities_.begin(); it != entities_.end();) {
             if (it->second.seen == frame_) { ++it; continue; }
-            Entity& e = it->second;
+            EffectState& e = it->second;
             if (e.alive) {
                 play(table_.resolved(e.rule), "despawned", e.pose);
                 ++stats_.despawned;
@@ -372,7 +373,7 @@ public:
     // New match / rollback / floating origin: forget entities. kill=true
     // removes CPU particles at once; GPU instances get Kill cues.
     void reset(bool killParticles = true) {
-        for (auto& [_, e] : entities_) stopAll(e, killParticles);
+        for (auto [_, e] : entities_) stopAll(e, killParticles);
         entities_.clear();
     }
     const Stats& stats() const { return stats_; }
@@ -384,7 +385,7 @@ private:
         FxHandle cpu{};
         uint64_t key = 0;
     };
-    struct Entity {
+    struct EffectState {
         int rule = -1;
         Pose pose;
         float speed = 0, health = -1;
@@ -481,18 +482,18 @@ private:
         inst = {};
         ++stats_.attachedStopped;
     }
-    void stopAll(Entity& e, bool killParticles) {
+    void stopAll(EffectState& e, bool killParticles) {
         if (e.rule < 0) return;
         const auto& resolved = table_.resolved(e.rule);
         for (size_t i = 0; i < e.attached.size(); ++i)
             stop(e.attached[i], killParticles || (i < resolved.attach.size() && resolved.attach[i].kill));
     }
-    void kill(Entity& e, const Pose& pose) {
+    void kill(EffectState& e, const Pose& pose) {
         stopAll(e, false);
         play(table_.resolved(e.rule), "died", pose);
         ++stats_.died;
     }
-    bool wanted(const Entity& e, const SpectraFxEffectRef& ref) const {
+    bool wanted(const EffectState& e, const SpectraFxEffectRef& ref) const {
         if (!e.alive) return false;
         constexpr float kMoving = 0.25f; // m/s, smoothed
         switch (ref.when) {
@@ -502,7 +503,7 @@ private:
         default: return true;
         }
     }
-    void updateAttachment(Entity& e, const SpectraFxEffectRef& ref, Instance& inst) {
+    void updateAttachment(EffectState& e, const SpectraFxEffectRef& ref, Instance& inst) {
         const bool want = wanted(e, ref);
         if (want && !inst.active) {
             inst = start(ref, e.pose, true);
@@ -519,7 +520,7 @@ private:
 
     SpectraFxEntityTable table_;
     Backend backend_;
-    std::unordered_map<uint64_t, Entity> entities_;
+    view::SceneRows<EffectState> entities_;
     std::unordered_map<std::string, Kind> kinds_;
     std::unordered_map<std::string, uint32_t> routes_;
     std::vector<SpectraFxCue> pendingGpu_;

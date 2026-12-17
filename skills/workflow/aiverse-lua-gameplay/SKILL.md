@@ -20,8 +20,13 @@ Lua API that remains): `docs/lua-coverage.md`.
 2. Player commands with a button / hotkey / map click / HUD `send`: rules `"commands"` with `"native": "<module id>"`,
    handled by `NativeModule::scriptCommand` (arguments via `scriptArgIndex`).
 3. Actions: `GameCore::unitsOf`, `orderUnits`, `declareVictory`, `setVar`, `addBuff`, `transformUnit`,
-   `setUnitOwner`, `postMessage`, `applyCommand`; events from `sim.events()` in `tick`. State only in `NativeState`
-   (or registered persistent components): Fixed / integer math, `sim.rng()`, stable order.
+   `setUnitOwner`, `postMessage`, `applyCommand`; events from `sim.events()` in `tick`. For new typed state use
+   `NativeSystem::create<Logic>` with registered resource IO, tickAccess and commandAccess
+   (tests/game/native_system.cpp). Preserve ordered v1 scalar streams with NativeSystem::ported
+   and bounded counter fields. For existing array codecs use NativeSystem::encoded and verify
+   byte parity, malformed input handling and checksum cost. Use NativeSystem::installer when setup already registers ECS systems.
+   Legacy twins use NativeState. Use the project's numeric mode,
+   `sim.rng()` and stable order.
 4. Build a host with the project's modules (`native_status`, `native_build`, Studio **Build -> Project C++ modules**);
    generic hosts report `missing_native_modules` with `reportMissingNativeModules: true`.
 
@@ -31,7 +36,7 @@ Lua API that remains): `docs/lua-coverage.md`.
 2. Port each handler; keep the Lua order inside a tick (`every` before events, events in emission order;
    `on_start` = a started flag; `game.after` = a stored tick).
 3. Replace `"scripts"` with `"nativeModules"`, add `"native"` to the rules commands, delete the Lua.
-4. Rerun the harness: same outcome (the full `Simulation::checksum` differs by design: ScriptStore vs NativeStore).
+4. Rerun the harness: same outcome (the full `Simulation::checksum` differs by design: ScriptStore vs native ECS resources).
    Save/restore mid-match must continue identically.
 5. `python3 tools/agent_bridge/lua_policy.py <project>`: no errors.
 
@@ -40,7 +45,7 @@ Runtime library: none. Workflow over the native module API, the headless harness
 ## Reading existing Lua data from native systems
 
 For an existing script fixture or preview, include `engine/game/Script.h` and declare `.read<game::ScriptData>()`.
-After scripts, use `game::hasScriptDataKey(world, entity, "marked")` with a const World.
+After `scripts.flush`, use `game::hasScriptDataKey(world, entity, "marked")` with a const World.
 A false value is present. A stale entity is absent. Check the script_data CTest for same-tick reads and rollback.
 
 ## Reading seats

@@ -1,0 +1,11 @@
+{
+  "sha": "f214f6857e7d459130128eeba7c2e53137248aba",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_NO_FOCUS=1\nX=\"$TMPDIR\"\nset -u\nd=\"$TMPDIR/markup-values\"\ncommon=(-arch arm64 -std=c++20 -Wall -Wextra -Werror -I. -Iengine -Ithird_party -Ithird_party/lua -Ithird_party/imgui -Ilibraries/include -Ithird_party/rmlui/Include -DNDEBUG \"-ffile-prefix-map=$PWD=.\" \"-ffile-prefix-map=$TMPDIR=.\")\nfor mode in 0 1;do\n echo \"AIVERSE_NUMERIC_FLOAT=$mode\"\n clang++ \"${common[@]}\" -DAIVERSE_NUMERIC_FLOAT=\"$mode\" tests/simulation_profile_test.cpp \"$d/\"*.\"$mode\".o -o \"$d/profile-$mode\"\n \"$d/profile-$mode\"\n clang++ \"${common[@]}\" -DAIVERSE_NUMERIC_FLOAT=\"$mode\" -fsyntax-only tests/livepatch/generated/PulseModule.cpp tests/livepatch/generated/v2/PulseModule.cpp tests/markup/markup_causes_game.cpp\n echo \"PASS simulation profile and PULSE and Lua syntax\"\ndone\nclang++ \"${common[@]}\" -Wno-overlength-strings -fobjc-arc -DAIVERSE_NUMERIC_FLOAT=0 -DAIVERSE_CAUSES_METAL=1 tests/markup/markup_causes.cpp tests/markup/markup_causes_metal.mm engine/render/ImGuiLayer.cpp engine/gfx/metal/GfxMetal.mm \"$d/\"*.0.o \"$d\"/imgui*.o -framework Metal -framework QuartzCore -framework Foundation -o \"$X/metal\"\n\"$X/metal\"\necho 'PASS MARKUP causes Metal'\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-toolkit-metal-1217.log.txt",
+  "sha256": "ea1372703fdc290ac89fc18e58c1ff239bbe99dc8b0fc2ae298ebf720f6555cc"
+}

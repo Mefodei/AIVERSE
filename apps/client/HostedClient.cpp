@@ -329,6 +329,9 @@ bool HostedClient::loading() const { return client_ && (step_ < kSteps || client
 std::string HostedClient::errorText() const { return client_ ? client_->errorText() : std::string(); }
 bool HostedClient::canControl() const { return client_ && currentEpochValid() && step_ >= kSteps && client_->hostCanControl(); }
 bool HostedClient::canDebug() const { return canControl() && client_->hostCanDebug(); }
+bool HostedClient::uiReadsScreen() const {
+    return client_ && currentEpochValid() && step_ >= kSteps && client_->ui_.linearBlending();
+}
 #if !defined(NDEBUG) || defined(AIVERSE_MARKUP_RELEASE)
 bool HostedClient::studioObjectPatchLocked() const noexcept {
     return client_&&client_->studioObjectAuthority_.locked();

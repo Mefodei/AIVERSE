@@ -196,7 +196,9 @@ inline void clearFuelOnWater(Simulation& sim, const Json& physisBlock) {
 // matches (so saves / replays need no extra state). No system when empty.
 inline void addIgnitionSystem(Simulation& sim, const std::vector<AuthoredIgnition>& ignitions) {
     if (ignitions.empty()) return;
-    sim.addSystem("physis.ignitions", [ignitions](Simulation& s) {
+    sim.addSystem(SystemAccess::named("physis.ignitions")
+        .write<HazardCell>()
+        .readResource<State, DisasterState>(), [ignitions](Simulation& s) {
         const auto* st = s.world().resourceConst<State>();
         if (!st) return;
         for (const auto& g : ignitions)

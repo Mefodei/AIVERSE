@@ -564,7 +564,7 @@ public:
         stream_->update({},std::span<const world::Cell>(&desired,1),
             1,1,[&](world::Cell cell,const world::AsyncChunkStream::Payload& payload) {
                 if(!(cell==cell_))return false;
-                auto prepared=std::static_pointer_cast<Prepared>(payload);
+                auto prepared=payload.get<Prepared>();
                 if(prepared->sourceRevision!=sourceRevision_)
                     return false; // stale worker from previous terrain revision
                 // If the next region is empty (e.g. ocean and terrain
@@ -1330,7 +1330,7 @@ private:
         std::shared_ptr<const HorizonBake> bake;
         uint64_t revision=0, stamp=0;
     };
-    struct Prepared final : world::AsyncChunkStream::Resource {
+    struct Prepared final {
         std::shared_ptr<const HorizonBake> bake;
         std::unique_ptr<render::Model> model;
         HorizonModelBuildStats clipStats;

@@ -83,7 +83,9 @@ inline void registerNpcTriggerPersistence(Simulation& sim){
     sim.registerPersistentComponent<NpcTrigger>("society.npc_trigger",1);
 }
 inline void installNpcTriggers(Simulation& sim){
-    sim.addSystem("society.npc_reactions",[](Simulation& s){
+    sim.addSystem(SystemAccess::named("society.npc_reactions")
+        .read<Person>()
+        .write<NpcTrigger>().stage("society.reaction"), [](Simulation& s){
         (void)updateNpcTriggers(s.world(),s.tick());
     });
 }

@@ -303,16 +303,16 @@ int bakedRow(const Model& m, int clip, float time, bool loop) {
 
 // ---------------------------------------------------------------- Animator
 
-void Animator::setModel(const Model* m) {
-    if (m == model_) return;
-    model_ = m;
-    for (auto& l : layers_) l = Layer{};
+void Animator::setModel(AnimatorPlayback& playback, const Model* m) {
+    if (m == playback.model_) return;
+    playback.model_ = m;
+    for (auto& l : playback.layers_) l = Layer{};
 }
 
-void Animator::play(int layer, int clip, const Play& p) {
-    if (!valid(layer) || !model_) return;
-    if (clip >= int(model_->clips.size())) clip = -1;
-    Layer& L = layers_[layer];
+void Animator::play(AnimatorPlayback& playback, int layer, int clip, const Play& p) {
+    if (!valid(layer) || !playback.model_) return;
+    if (clip >= int(playback.model_->clips.size())) clip = -1;
+    Layer& L = playback.layers_[layer];
     L.target = 1;
     L.weightRate = p.fade > 0 ? 1.0f / p.fade : 1000.0f;
     if (layer == 0) L.weight = 1;
@@ -325,14 +325,14 @@ void Animator::play(int layer, int clip, const Play& p) {
     if (p.fade <= 0) L.fade = 1;
     L.cur = Track{clip, 0, p.speed, p.loop};
     if(clip>=0 && std::isfinite(p.startTime)) {
-        const float duration=model_->clips[size_t(clip)].duration;
+        const float duration=playback.model_->clips[size_t(clip)].duration;
         if(duration>0)L.cur.time=p.loop?std::fmod(std::max(0.f,p.startTime),duration):std::clamp(p.startTime,0.f,duration);
     }
 }
 
-void Animator::stop(int layer, float fade) {
+void Animator::stop(AnimatorPlayback& playback, int layer, float fade) {
     if (!valid(layer)) return;
-    Layer& L = layers_[layer];
+    Layer& L = playback.layers_[layer];
     if (layer == 0) { // base layer: fade back to the bind pose
         if (L.cur.clip >= 0) { L.prev = L.cur; L.fade = 0; L.fadeDur = fade; if (fade <= 0) L.fade = 1; }
         L.cur = Track{};
@@ -342,17 +342,17 @@ void Animator::stop(int layer, float fade) {
     L.weightRate = fade > 0 ? 1.0f / fade : 1000.0f;
 }
 
-void Animator::setMask(int layer, int rootNode) {
-    if (!valid(layer) || !model_) return;
-    layers_[layer].mask = rootNode < 0 ? std::vector<uint8_t>{} : subtreeMask(*model_, rootNode);
+void Animator::setMask(AnimatorPlayback& playback, int layer, int rootNode) {
+    if (!valid(layer) || !playback.model_) return;
+    playback.layers_[layer].mask = rootNode < 0 ? std::vector<uint8_t>{} : subtreeMask(*playback.model_, rootNode);
 }
 
-void Animator::advance(Track& t, float dt) const {
+void Animator::advance(const AnimatorPlayback& playback, Track& t, float dt) {
     if (t.clip < 0) return;
-    const float dur = model_->clips[size_t(t.clip)].duration;
+    const float dur = playback.model_->clips[size_t(t.clip)].duration;
     float rate = 1;
     if (t.clip2 >= 0 && t.w2 > 0 && dur > 0) { // phase-synchronized blend: the mixed cycle length drives both
-        const float d2 = model_->clips[size_t(t.clip2)].duration;
+        const float d2 = playback.model_->clips[size_t(t.clip2)].duration;
         const float mixed = dur + (d2 - dur) * t.w2;
         if (mixed > 0) rate = dur / mixed;
     }
@@ -362,11 +362,11 @@ void Animator::advance(Track& t, float dt) const {
     else t.time = std::clamp(t.time, 0.0f, dur);
 }
 
-bool Animator::seek(int layer,float seconds) {
-    if(!valid(layer) || !model_ || !std::isfinite(seconds))return false;
-    Layer& L=layers_[layer];
-    if(L.cur.clip<0 || L.cur.clip>=int(model_->clips.size()))return false;
-    const float duration=model_->clips[size_t(L.cur.clip)].duration;
+bool Animator::seek(AnimatorPlayback& playback, int layer,float seconds) {
+    if(!valid(layer) || !playback.model_ || !std::isfinite(seconds))return false;
+    Layer& L=playback.layers_[layer];
+    if(L.cur.clip<0 || L.cur.clip>=int(playback.model_->clips.size()))return false;
+    const float duration=playback.model_->clips[size_t(L.cur.clip)].duration;
     if(duration<=0)return false;
     L.cur.time=L.cur.loop?
         std::fmod(std::max(seconds,0.f),duration):
@@ -375,27 +375,27 @@ bool Animator::seek(int layer,float seconds) {
     return true;
 }
 
-void Animator::setBlend(int layer, int clip2, float weight) {
-    if (!valid(layer) || !model_) return;
-    Track& t = layers_[layer].cur;
-    t.clip2 = clip2 >= 0 && clip2 < int(model_->clips.size()) ? clip2 : -1;
+void Animator::setBlend(AnimatorPlayback& playback, int layer, int clip2, float weight) {
+    if (!valid(layer) || !playback.model_) return;
+    Track& t = playback.layers_[layer].cur;
+    t.clip2 = clip2 >= 0 && clip2 < int(playback.model_->clips.size()) ? clip2 : -1;
     t.w2 = std::clamp(weight, 0.0f, 1.0f);
 }
 
-void Animator::setAdditive(int slot, int clip, float weight, float fade) {
-    if (slot < 0 || !model_) return;
-    if (int(additive_.size()) <= slot) additive_.resize(size_t(slot) + 1);
-    Additive& a = additive_[size_t(slot)];
-    if (a.clip != clip) { a.clip = clip >= 0 && clip < int(model_->clips.size()) ? clip : -1; a.time = 0; }
+void Animator::setAdditive(AnimatorPlayback& playback, int slot, int clip, float weight, float fade) {
+    if (slot < 0 || !playback.model_) return;
+    if (int(playback.additive_.size()) <= slot) playback.additive_.resize(size_t(slot) + 1);
+    Additive& a = playback.additive_[size_t(slot)];
+    if (a.clip != clip) { a.clip = clip >= 0 && clip < int(playback.model_->clips.size()) ? clip : -1; a.time = 0; }
     a.target = weight;
     a.rate = fade > 0 ? 1.0f / fade : 1000.0f;
 }
 
-Animator::BaseSample Animator::baseSample() const {
+Animator::BaseSample Animator::baseSample(const AnimatorPlayback& playback) {
     BaseSample s;
-    const Layer& L = layers_[0];
+    const Layer& L = playback.layers_[0];
     auto t2 = [&](const Track& t) { // time in clip2 at the same phase
-        const float d1 = model_->clips[size_t(t.clip)].duration, d2 = model_->clips[size_t(t.clip2)].duration;
+        const float d1 = playback.model_->clips[size_t(t.clip)].duration, d2 = playback.model_->clips[size_t(t.clip2)].duration;
         return d1 > 0 ? t.time / d1 * d2 : 0.0f;
     };
     if (L.prev.clip >= 0 && L.fade < 1) {
@@ -409,29 +409,29 @@ Animator::BaseSample Animator::baseSample() const {
     return s;
 }
 
-void Animator::sampleTrack(const Track& t, Pose& pose, float w, const std::vector<uint8_t>* mask) const {
+void Animator::sampleTrack(const AnimatorPlayback& playback, const Track& t, Pose& pose, float w, const std::vector<uint8_t>* mask) {
     if (t.clip < 0) return;
-    sampleClip(model_->clips[size_t(t.clip)], t.time, pose, w, mask);
+    sampleClip(playback.model_->clips[size_t(t.clip)], t.time, pose, w, mask);
     if (t.clip2 >= 0 && t.w2 > 0) {
-        const float d1 = model_->clips[size_t(t.clip)].duration, d2 = model_->clips[size_t(t.clip2)].duration;
-        sampleClip(model_->clips[size_t(t.clip2)], d1 > 0 ? t.time / d1 * d2 : 0.0f, pose, w * t.w2, mask);
+        const float d1 = playback.model_->clips[size_t(t.clip)].duration, d2 = playback.model_->clips[size_t(t.clip2)].duration;
+        sampleClip(playback.model_->clips[size_t(t.clip2)], d1 > 0 ? t.time / d1 * d2 : 0.0f, pose, w * t.w2, mask);
     }
 }
 
-void Animator::update(float dt) {
-    if (!model_) return;
-    for (auto& a : additive_) {
+void Animator::update(AnimatorPlayback& playback, float dt) {
+    if (!playback.model_) return;
+    for (auto& a : playback.additive_) {
         if (a.clip >= 0) {
-            const float dur = model_->clips[size_t(a.clip)].duration;
+            const float dur = playback.model_->clips[size_t(a.clip)].duration;
             a.time = dur > 0 ? std::fmod(a.time + dt, dur) : 0;
         }
         const float d = a.target - a.weight, step = dt * a.rate;
         a.weight = std::fabs(d) <= step ? a.target : a.weight + (d > 0 ? step : -step);
     }
     for (int i = 0; i < kLayers; ++i) {
-        Layer& L = layers_[i];
-        advance(L.cur, dt);
-        advance(L.prev, dt);
+        Layer& L = playback.layers_[i];
+        advance(playback, L.cur, dt);
+        advance(playback, L.prev, dt);
         if (L.fade < 1) {
             L.fade = L.fadeDur > 0 ? std::min(1.0f, L.fade + dt / L.fadeDur) : 1.0f;
             if (L.fade >= 1) L.prev = Track{};
@@ -444,24 +444,24 @@ void Animator::update(float dt) {
     }
 }
 
-void Animator::evaluate(Pose& pose) const {
-    if (!model_) return;
-    bindPose(*model_, pose);
+void Animator::evaluate(const AnimatorPlayback& playback, Pose& pose) {
+    if (!playback.model_) return;
+    bindPose(*playback.model_, pose);
     for (int i = 0; i < kLayers; ++i) {
-        const Layer& L = layers_[i];
+        const Layer& L = playback.layers_[i];
         const float w = i == 0 ? 1.0f : L.weight;
         if (w <= 0.001f) continue;
         const std::vector<uint8_t>* mask = L.mask.empty() ? nullptr : &L.mask;
         if (L.prev.clip >= 0 && L.fade < 1) {
-            sampleTrack(L.prev, pose, i == 0 ? 1.0f : w * (1 - L.fade), mask);
-            sampleTrack(L.cur, pose, w * L.fade, mask);
+            sampleTrack(playback, L.prev, pose, i == 0 ? 1.0f : w * (1 - L.fade), mask);
+            sampleTrack(playback, L.cur, pose, w * L.fade, mask);
         } else {
-            sampleTrack(L.cur, pose, w, mask);
+            sampleTrack(playback, L.cur, pose, w, mask);
         }
         if (i == 0 && L.cur.clip < 0 && L.prev.clip >= 0 && L.fade < 1) {
             // fading out to bind: blend the bind values back in
             Pose bind;
-            bindPose(*model_, bind);
+            bindPose(*playback.model_, bind);
             for (size_t n = 0; n < pose.size(); ++n) {
                 pose[n].t = lerp3(pose[n].t, bind[n].t, L.fade);
                 pose[n].s = lerp3(pose[n].s, bind[n].s, L.fade);
@@ -469,15 +469,15 @@ void Animator::evaluate(Pose& pose) const {
             }
         }
     }
-    for (const auto& a : additive_)
-        if (a.clip >= 0 && a.weight > 0.001f) sampleClipAdditive(model_->clips[size_t(a.clip)], a.time, pose, a.weight);
+    for (const auto& a : playback.additive_)
+        if (a.clip >= 0 && a.weight > 0.001f) sampleClipAdditive(playback.model_->clips[size_t(a.clip)], a.time, pose, a.weight);
 }
 
-bool Animator::finished(int layer) const {
-    if (!valid(layer) || !model_) return true;
-    const Track& t = layers_[layer].cur;
+bool Animator::finished(const AnimatorPlayback& playback, int layer) {
+    if (!valid(layer) || !playback.model_) return true;
+    const Track& t = playback.layers_[layer].cur;
     if (t.clip < 0) return true;
-    return !t.loop && t.time >= model_->clips[size_t(t.clip)].duration - 1e-4f;
+    return !t.loop && t.time >= playback.model_->clips[size_t(t.clip)].duration - 1e-4f;
 }
 
 // ---------------------------------------------------------------- procedural

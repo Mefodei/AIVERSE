@@ -1,0 +1,12 @@
+Rejected undeclared_system
+Rejected component_object
+Rejected entity_store
+Rejected entity_map
+Rejected virtual_sim
+PASS strict ECS gate
+PASS ecs_only_engine: zero findings
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+Feature gate: 3 manifest(s), 0 error(s)

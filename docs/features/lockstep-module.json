@@ -72,7 +72,20 @@
     "tests/net_tests.cpp",
     "tools/aiversebuild/main.cpp",
     "tools/mcp/audit_registry.py",
-    "tools/skills/catalog.py"
+    "tools/skills/catalog.py",
+    "docs/devlog/live/site.json",
+    "docs/agent-handoffs/network-pong-rtt.md",
+    "engine/net/NetClient.h",
+    "docs/agent-handoffs/network-match-view.md",
+    "engine/view/game/GameViewScript.cpp",
+    "engine/view/game/GameViewScript.h",
+    "tests/tests_script_commands.cpp",
+    "docs/evidence/network-pong-50.json",
+    "docs/evidence/network-pong-50.log.txt",
+    "docs/evidence/network-repeat-50.json",
+    "docs/evidence/network-repeat-50.log.txt",
+    "apps/studio-native/StudioSession.cpp",
+    "apps/studio-native/tests/StudioSessionTests.cpp"
   ],
   "traits": {
     "editable": true,
@@ -83,14 +96,21 @@
   "checks": {
     "implementation": {
       "status": "pass",
-      "note": "L1-L5: numeric-mode guard (RollbackSession/NetClient/Server refuse a float build, compatibility key, Replay v2), per-section state hashes and desync reports, client match recording, replay keyframes, in-client desync diagnosis, Lockstep.h facade, AIVERSE::lockstep, game.json multiplayer.mode check, MCP, Studio panel. Existing session/server/replay code reused, not rewritten.",
+      "note": "L1-L5: numeric-mode guard (RollbackSession/NetClient/Server refuse a float build, compatibility key, Replay v3), per-section state hashes and desync reports, client match recording, replay keyframes, in-client desync diagnosis, Lockstep.h facade, AIVERSE::lockstep, game.json multiplayer.mode check, MCP, Studio panel. Existing session/server/replay code reused, not rewritten. The lockstep client falls back to smoothed application ping replies when the transport does not provide RTT. Live and queued timing samples use the same estimate. Local and network match startup now use the same view script and lighting setup. The network slot identifies the player or spectator. Ending a network match releases the Lua state, UI and pending canvas batches. The lockstep client falls back to smoothed application ping replies when the transport does not provide RTT. Live and queued timing samples use the same estimate.",
       "evidence": [
         "engine/net/lockstep/Lockstep.h",
         "engine/net/LockstepMode.h",
         "engine/net/lockstep/Desync.h",
         "engine/net/lockstep/MatchRecord.h",
         "engine/sim/ReplayKeyframes.h",
-        "docs/evidence/lockstep-module-net-2026-12-12.json"
+        "docs/evidence/lockstep-module-net-2026-12-12.json",
+        "engine/net/NetClient.cpp",
+        "engine/net/NetClient.h",
+        "apps/client/GameClient.h",
+        "apps/client/GameClientMatch.cpp",
+        "apps/client/Lobby.cpp",
+        "engine/view/game/GameViewScript.cpp",
+        "engine/view/game/GameViewScript.h"
       ]
     },
     "architecture": {
@@ -127,11 +147,15 @@
       ]
     },
     "studio": {
-      "status": "not_run",
-      "note": "Lockstep tool panel (gameplay group) over the ops; tsc and Studio web unit tests pass. NOT RUN: native Studio on macOS (real window capture) - requested through the coordinator's Mac gate.",
+      "status": "pass",
+      "note": "Native macOS WKWebView with the actual floating Lockstep panel, bridge and StudioSession. Rejected an implicit mode, enabled deterministic lockstep, checked undo/redo and a fresh process, verified 1200 ticks and 60 checkpoints, wrote and compared desync reports. Report export now shows Apply without invalidating the open document.",
       "evidence": [
         "apps/studio-web/src/panels/toolPanels.ts",
-        "docs/evidence/lockstep-module-studio-web-2026-12-12.json"
+        "docs/evidence/lockstep-module-studio-web-2026-12-12.json",
+        "docs/evidence/lockstep-wk-1217.json",
+        "docs/evidence/lockstep-wk-replay-1217.png",
+        "docs/evidence/lockstep-wk-report-1217.png",
+        "docs/agent-handoffs/lockstep-wk-1217.md"
       ]
     },
     "inspector": {
@@ -140,7 +164,9 @@
       "evidence": [
         "apps/studio-web/src/panels/ProjectSettingsEditor.tsx",
         "apps/editor/core/LockstepOps.cpp",
-        "docs/evidence/lockstep-module-mcp-2026-12-12.json"
+        "docs/evidence/lockstep-module-mcp-2026-12-12.json",
+        "docs/evidence/lockstep-wk-1217.json",
+        "docs/evidence/lockstep-wk-report-1217.png"
       ]
     },
     "persistence": {
@@ -148,7 +174,8 @@
       "note": "game.json multiplayer.mode via set_manifest (undoable, read back in lockstep_mcp); Replay v2 with numeric mode and build id, v1 files decode and re-encode byte for byte; DesyncReport file format with round-trip test. Save-state mode marks belong to numeric-mode.",
       "evidence": [
         "docs/evidence/lockstep-module-net-2026-12-12.json",
-        "docs/evidence/lockstep-module-mcp-2026-12-12.json"
+        "docs/evidence/lockstep-module-mcp-2026-12-12.json",
+        "docs/evidence/lockstep-wk-1217.json"
       ]
     },
     "graphs": {
@@ -196,23 +223,32 @@
     },
     "tests": {
       "status": "pass",
-      "note": "aiverse_net_tests new/affected cases, ecs_cow_rollback_session_test, aiverse_tests 279648 checks 0 failed, lockstep_mcp, Studio web tests. Full aiverse_net_tests has one container-only failure (transport_udp_survives_packet_loss IPv6 echo; no IPv6 in the cloud container), unrelated and unchanged.",
+      "note": "aiverse_net_tests new/affected cases, ecs_cow_rollback_session_test, aiverse_tests 279648 checks 0 failed, lockstep_mcp, Studio web tests. Full aiverse_net_tests has one container-only failure (transport_udp_survives_packet_loss IPv6 echo; no IPv6 in the cloud container), unrelated and unchanged. For #631 the simulated RTT, clock and reconnect cases passed 55 checks. See network-pong-rtt for browser limits. For #630 the view script lifecycle, local order, selection and lighting cases passed 54 checks. Both GameClient translation units passed syntax checks. For #631 the simulated RTT, clock and reconnect cases passed 55 checks. See network-pong-rtt for browser limits. On 0de9830107 the six focused cases including both interpolation cases passed 184 checks on Mac. A real two-browser latency test remains outstanding. The initial full 5.0 run failed one replay assertion after two matches received identical file timestamps. Repeat after isolating test artifacts. At 908b913722 the replay case passed. The first run failed the separate LAN discovery case. It passed three isolated runs and the same complete suite then passed 1175 checks on Mac. Browser and wider Lockstep readiness are still pending.",
       "evidence": [
         "docs/evidence/lockstep-module-net-2026-12-12.json",
         "docs/evidence/lockstep-module-mcp-2026-12-12.json",
         "docs/evidence/lockstep-module-studio-web-2026-12-12.json",
         "docs/evidence/lockstep-module-guards-2026-12-12.json",
-        "docs/evidence/lockstep-module-aiverse-tests-2026-12-12.json"
+        "docs/evidence/lockstep-module-aiverse-tests-2026-12-12.json",
+        "docs/evidence/network-regression-631.json",
+        "docs/evidence/network-regression-630.json",
+        "docs/evidence/network-pong-50.json",
+        "docs/evidence/network-repeat-50.json",
+        "docs/evidence/lockstep-wk-1217.json"
       ]
     },
     "handoff": {
       "status": "pass",
-      "note": "Stage handoffs L1, L2, L3 and final.",
+      "note": "Stage handoffs L1, L2, L3 and final. Follow-up for #631, network-pong-rtt. Follow-up for #630, network-match-view. Follow-up for #631, network-pong-rtt.",
       "evidence": [
         "docs/agent-handoffs/lockstep-module-L1-2026-12-12.md",
         "docs/agent-handoffs/lockstep-module-L2-2026-12-12.md",
         "docs/agent-handoffs/lockstep-module-L3-2026-12-12.md",
-        "docs/agent-handoffs/lockstep-module-L4-L5-2026-12-12.md"
+        "docs/agent-handoffs/lockstep-module-L4-L5-2026-12-12.md",
+        "docs/agent-handoffs/network-pong-rtt.md",
+        "docs/agent-handoffs/network-match-view.md",
+        "docs/agent-handoffs/lockstep-wk-1217.md",
+        "docs/handoff/studio-html5/lockstep-wk-1217.md"
       ]
     },
     "documentation": {
@@ -224,8 +260,11 @@
     },
     "publishing": {
       "status": "not_run",
-      "note": "Devlog entry and roadmap done after the squash into main (site update rule); Studio panel capture from the Mac gate.",
-      "evidence": []
+      "note": "Two inspected WKWebView panel captures are available. Site entry, integration and publication remain with the release queue.",
+      "evidence": [
+        "docs/evidence/lockstep-wk-replay-1217.png",
+        "docs/evidence/lockstep-wk-report-1217.png"
+      ]
     }
   },
   "integrations": {
@@ -248,10 +287,9 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/lockstep-module-net-2026-12-12.json",
-    "docs/evidence/lockstep-module-mcp-2026-12-12.json",
-    "docs/evidence/lockstep-module-studio-web-2026-12-12.json",
-    "docs/evidence/lockstep-module-guards-2026-12-12.json",
-    "docs/evidence/lockstep-module-aiverse-tests-2026-12-12.json"
+    "docs/evidence/release50-mac-quick-4412.json",
+    "docs/evidence/ecs-issues-world-50.json",
+    "docs/evidence/native-lockstep-render-50.json",
+    "docs/evidence/site-tooling-rc-toolkit.json"
   ]
 }

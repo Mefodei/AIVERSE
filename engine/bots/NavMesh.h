@@ -58,16 +58,16 @@ inline bool connection(const world::SpatialWorld& world,Vec3 from,Vec3 to,const 
 }
 }
 // Spans of the sampled columns: supported floors under a clear body, as nav::Source for the engine mesh.
-struct NavColumns final : nav::Source {
+struct NavColumns final {
     const world::SpatialWorld& world;const NavBuildConfig& c;int32_t nx=0,nz=0;std::vector<std::vector<Real>> levels;
     NavColumns(const world::SpatialWorld& w,const NavBuildConfig& config):world(w),c(config){}
     Vec3 center(int32_t x,int32_t z,uint32_t i) const {
         return {c.bounds.min.x+c.cellSize*x+c.cellSize/2,levels[size_t(z*nx+x)][i]+navDetail::skin,c.bounds.min.z+c.cellSize*z+c.cellSize/2};
     }
-    void spans(int32_t x,int32_t z,std::vector<nav::Span>& out) const override {
+    void spans(int32_t x,int32_t z,std::vector<nav::Span>& out) const {
         for(auto level:levels[size_t(z*nx+x)])out.push_back({level+navDetail::skin,0});
     }
-    bool link(int32_t x0,int32_t z0,uint32_t i,int32_t x1,int32_t z1,uint32_t j) const override {
+    bool link(int32_t x0,int32_t z0,uint32_t i,int32_t x1,int32_t z1,uint32_t j) const {
         return navDetail::connection(world,center(x0,z0,i),center(x1,z1,j),c);
     }
 };

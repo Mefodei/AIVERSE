@@ -1,0 +1,26 @@
+PASS 46 headers, 103 C++ files unchanged except path substitutions
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+Validated 166 catalog entries
+Validated 342 skills, 27 intents and isolated library mappings
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 293 files / 1476 Q16 bridge uses (q16/fromQ16/kQ16One))
+PASS ecs_only_engine: zero findings
+Agent contract routing: 0 error(s)
+Feature gate: 12 manifest(s), 0 error(s)
+START gear
+gear-tiers tests passed
+PASS gear
+START systems
+Gameplay systems checks passed
+PASS systems
+START voxel
+voxel tests passed
+PASS voxel
+START building_style
+building-style: sci-fi house 5110 triangles, 15 materials
+building-style tests passed
+PASS building_style
+START bridge_generator
+bridge-generator tests passed (all 16 schemes x 5 materials + LOD + STRATA)
+PASS bridge_generator

@@ -229,7 +229,7 @@
       "title": "Procedural building generator — graph support not established",
       "owner": "world",
       "kind": "investigate",
-      "source": "engine/systems/BuildingGen.h",
+      "source": "engine/toolkit/BuildingGen.h",
       "skill": "aiverse-building-gen",
       "mcp_candidates": [],
       "studio_candidates": []

@@ -1,0 +1,11 @@
+{
+  "sha": "f234ce4e5316f502de81a1b043c1a84b7db0bcef",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport re,subprocess\nassert 'project(AIVERSE VERSION 5.0.0 LANGUAGES C CXX)' in Path('CMakeLists.txt').read_text()\nassert 'kNativeModuleAbi = 3;' in Path('engine/game/NativeAbi.h').read_text()\nassert not Path('tools/ecs/ecs_debt.json').exists()\ns=Path('engine/game/GameCore.cpp').read_text()\ndef names(src):return re.findall(r'sim\\.(?:addSystem|insertSystem)\\((?:0, )?coreSystemAccess\\(\"([^\"]+)\"\\)',src)\nbaseline=subprocess.check_output(['git','show','336ef9d4c2:engine/game/GameCore.cpp'],text=True)\nassert names(s)==names(baseline) and len(names(s))>30\nbefore=subprocess.check_output(['git','show','336ef9d4c2:engine/game/GameCore.h'],text=True)\nold=set(re.findall(r'^    void (sys[A-Z]\\w+)\\(',before,re.M))\nsources='\\n'.join(p.read_text() for p in Path('engine/game').glob('*.cpp'))\nassert len(old)==30\nfor n in sorted(old):\n assert not re.search('GameCore::'+n+r'\\(',sources),n\n assert len(re.findall(r'^(?:static )?void '+n+r'\\(',sources,re.M))==1,n\nprint('Version 5.0.0, ABI 3, 30 former GameCore sys methods have one free definition each')\nprint('Registration order unchanged for',len(names(s)),'core systems. Runtime gate required separately.')\nPY\npython3.12 -B tools/ecs/check_ecs.py\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/numeric/check_numeric_mode.py\npython3.12 -B tests/game/script_queries.py\npython3.12 -B tools/genre/check_registry.py\npython3.12 -B tools/genre/check_engine_genre_free.py\npython3.12 -B tools/compute/check_twin_catalog.py\npython3.12 -B tools/skills/catalog.py check\npython3.12 -B tools/skills/audit.py --strict\npython3.12 -B tools/site/build.py check"
+  ],
+  "exit_code": 1,
+  "log": "docs/evidence/ecs-50-core-order-42a1.log.txt",
+  "sha256": "20bbcbfe17a6d7ce4eaa5e448ff52284ab00aefc0ef9c2839085bfb0c4e859fc"
+}

@@ -1,0 +1,13 @@
+compiled engine/game/Economy.cpp
+compiled engine/game/World.cpp
+compiled engine/game/GameCore.cpp
+compiled engine/game/GameCoreAccess.cpp
+compiled tests/game/ecs_derived.cpp
+ecs_derived: gather limit, generation reuse, flat/sphere vision, drift access, snapshot and disk resume OK
+PASS Lua control seed 1 through eight seconds
+PASS Lua control seed 2 through eight seconds
+PASS Lua control seed 3 through eight seconds
+PASS ecs_only_engine: zero findings
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK

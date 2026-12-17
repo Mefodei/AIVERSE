@@ -1,6 +1,7 @@
 #include "CompositeMesh.h"
 #include "Renderer3D.h"
 #include "RtScene.h"
+#include "StaticModelCachePolicy.h"
 #include "SunShadowReceiverFeedback.h"
 #include "VirtualShadowLocalFeedback.h"
 #include "SunShadowCasterPages.h"
@@ -12,6 +13,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <iterator>
+#include <limits>
 #include <span>
 #include <stdexcept>
 #include <utility>
@@ -21,7 +23,413 @@ namespace aiverse::render {
 
 namespace {
 constexpr float kPi = 3.14159265358979f;
+
+// Freeze exactly the sampled Mask state of the actual selected
+// Renderer3D material, with no borrowed Material pointers in provenance.
+void fillModelMaskProvenance(
+        Renderer3D::ModelViewPrimitive& result,
+        const Model& model,const Material& material) {
+    result.maskedMaterial=material.alpha==AlphaMode::Mask;
+    if(!result.maskedMaterial)return;
+    result.maskBaseTexture=resolvedMaterialTexture(model,material,&Material::baseTex);
+    result.maskAlpha=material.baseColor.w;
+    result.maskCutoff=material.alphaCutoff;
+    result.maskUvOffset=material.uvOffset;
+    result.maskUvScale=material.uvScale;
+    result.maskUvRotation=material.uvRotation;
+    result.maskVertexColors=material.vertexColors;
+}
 } // namespace
+
+// A view records the primitives it selected and the commands it actually encoded.
+// Both snapshots expire with the submission queue at beginScene.
+// GPU-TWIN: exempt — optional command diagnostics and sparse cache ownership.
+// SIMD: exempt — per-draw metadata and resource lifetime checks.
+Renderer3D::ModelViewProvenance Renderer3D::modelViewProvenance(
+        const Model& source) const {
+    ModelViewProvenance snapshot;
+    snapshot.frameSerial=dev_?dev_->frameSerial():0;
+    snapshot.complete=snapshot.frameSerial!=0;
+    for(const auto& it:modelItems_) {
+        if(it.model!=&source)continue;
+        snapshot.hasModel=true;
+        // Provenance is built from Renderer3D's own selected ModelItems,
+        // after its actual per-node LOD/culling/material batching choices,
+        // not from a duplicate simulation of those algorithms.
+        const bool candidate=it.inView && it.tint.w>0.f &&
+                             it.shadowRole!=2 && it.materialRole!=1;
+        if(!candidate)continue;
+        ModelViewPrimitive primitive;
+        primitive.model=&source;
+        primitive.nodeIndex=it.nodeIndex;
+        primitive.meshIndex=it.meshIndex;
+        primitive.drawInvocation=it.drawInvocation;
+        primitive.primitiveIndex=it.primitiveIndex;
+        primitive.firstIndex=it.firstIndex;
+        primitive.indexCount=it.indexCount;
+        primitive.vertexOverride=it.vertexOverride;
+        primitive.vertexOverrideCount=it.vertexOverrideCount;
+        primitive.visible=it.inView;
+        primitive.colourCandidate=candidate;
+        primitive.gpuLodConditional=it.gpuLodAvailable;
+        primitive.lodFade=it.lodThreshold<1.f || it.lodInvert;
+        primitive.alternativeMeshLod=
+            it.nodeIndex>=source.nodes.size() ||
+            source.nodes[it.nodeIndex].mesh!=int(it.meshIndex);
+        primitive.batched=it.materialRole!=0 ||
+                          it.primitiveIndex==UINT32_MAX;
+        primitive.skinning=it.joints>=0;
+        primitive.baked=it.baked;
+        primitive.shaderVertexOffset=it.displacedVertexSource;
+        primitive.translucent=alphaBlended(it.mat->alpha) ||
+            it.mat->transparent || it.tint.w<0.99f ||
+            (it.flags & kDrawTransparent) != 0;
+        primitive.customGpuStream=it.vertexOverride.valid();
+        fillModelMaskProvenance(primitive,*it.model,*it.mat);
+        primitive.world=it.world;
+        if(primitive.gpuLodConditional || primitive.lodFade ||
+           primitive.alternativeMeshLod || primitive.batched ||
+           primitive.shaderVertexOffset || primitive.baked ||
+           primitive.translucent)
+            snapshot.complete=false;
+        snapshot.primitives.push_back(primitive);
+    }
+    if(snapshot.primitives.empty())snapshot.complete=false;
+    return snapshot;
+}
+
+Renderer3D::ModelSubmissionProvenance Renderer3D::modelSubmissionProvenance(
+        const Model& source) const {
+    ModelSubmissionProvenance result;
+    result.frameSerial=dev_?dev_->frameSerial():0;
+    bool tracked=false;
+    for(std::size_t i=0;i<trackedModelCount_;++i)
+        tracked |= trackedModels_[i]==&source;
+    if(!tracked || !result.frameSerial)return result;
+    result.mainPassEncoded=modelSubmissionMainEncoded_;
+    result.truncated=modelSubmissionTruncated_;
+    for(const auto& command:modelSubmitted_)
+        if(command.source.model==&source)
+            result.commands.push_back(command);
+    return result;
+}
+
+void Renderer3D::recordModelSubmission(
+        const ModelItem& it,int phase,ModelSubmissionKind kind,
+        gfx::PipelineHandle pipeline) {
+    bool tracked=false;
+    for(std::size_t i=0;i<trackedModelCount_;++i)
+        tracked |= trackedModels_[i]==it.model;
+    if(!tracked || !geometryMainView_ ||
+       (phase!=1 && phase!=2 && phase!=4))return;
+    if(modelSubmitted_.size()>=4096u) {
+        modelSubmissionTruncated_=true;
+        return;
+    }
+    ModelSubmittedPrimitive out;
+    auto& p=out.source;
+    p.model=it.model;
+    p.nodeIndex=it.nodeIndex;
+    p.meshIndex=it.meshIndex;
+    p.primitiveIndex=it.primitiveIndex;
+    p.drawInvocation=it.drawInvocation;
+    p.firstIndex=it.firstIndex;
+    p.indexCount=it.indexCount;
+    p.vertexOverride=it.vertexOverride;
+    p.vertexOverrideCount=it.vertexOverrideCount;
+    p.visible=it.inView;
+    p.colourCandidate=phase==1 && it.inView;
+    p.gpuLodConditional=it.gpuLodAvailable;
+    p.lodFade=it.lodThreshold<1.f || it.lodInvert;
+    p.alternativeMeshLod=
+        it.nodeIndex>=it.model->nodes.size() ||
+        it.model->nodes[it.nodeIndex].mesh!=int(it.meshIndex);
+    p.batched=it.materialRole!=0 || it.primitiveIndex==UINT32_MAX;
+    p.skinning=it.joints>=0;
+    p.baked=it.baked;
+    p.shaderVertexOffset=it.displacedVertexSource;
+    p.translucent=alphaBlended(it.mat->alpha) ||
+        it.mat->transparent || it.tint.w<0.99f ||
+        (it.flags & kDrawTransparent) != 0;
+    p.customGpuStream=it.vertexOverride.valid();
+    fillModelMaskProvenance(p,*it.model,*it.mat);
+    p.world=it.world;
+    out.phase=uint8_t(phase);
+    out.kind=kind;
+    out.pipeline=pipeline;
+    modelSubmitted_.push_back(std::move(out));
+}
+
+// Cache entries and persistent GPU handles outlive a view. Only their
+// existing revision, invalidation and retirement rules may release them.
+void Renderer3D::recordPersistentModel(const ModelDraw& d) {
+    if (!persistentSceneEnabled_ || !d.persistentId || !d.model) return;
+    GpuSceneRecord record{};
+    std::memcpy(record.world, d.world.m, sizeof(record.world));
+    const auto& lo = d.model->boundsMin;
+    const auto& hi = d.model->boundsMax;
+    const float offset=std::isfinite(d.maxVertexOffsetMetres) ?
+        std::clamp(d.maxVertexOffsetMetres,0.0f,10.0f) : 0.0f;
+    record.boundsMin[0] = lo.x-offset; record.boundsMin[1] = lo.y-offset; record.boundsMin[2] = lo.z-offset;
+    record.boundsMax[0] = hi.x+offset; record.boundsMax[1] = hi.y+offset; record.boundsMax[2] = hi.z+offset;
+    record.geometry = d.model->vb.id;
+    record.material = d.model->ib.id;
+    record.flags = d.flags;
+    auto it = persistentIds_.find(d.persistentId);
+    if (it == persistentIds_.end()) {
+        const auto handle = persistentScene_.insert(record);
+        if (handle.valid())
+            persistentIds_.emplace(d.persistentId, PersistentEntry{handle, persistentSceneEpoch_});
+    } else {
+        it->second.seen = persistentSceneEpoch_;
+        persistentScene_.update(it->second.handle, record);
+    }
+}
+
+void Renderer3D::syncPersistentModels() {
+    if (!persistentSceneEnabled_ || !dev_) return;
+    // Tolerate an entity being absent from an occasional Scene/Game viewport.
+    // Stale handles are retired before its GPU slot is synchronized.
+    for (auto it = persistentIds_.begin(); it != persistentIds_.end();) {
+        if (persistentSceneEpoch_ > it->second.seen + 3) {
+            persistentScene_.erase(it->second.handle);
+            it = persistentIds_.erase(it);
+        } else ++it;
+    }
+    persistentStats_.live = persistentScene_.liveCount();
+    persistentStats_.ranges = persistentStats_.records = 0;
+    persistentStats_.bytes = 0;
+    persistentStats_.gpuFrustumDispatched = false;
+    const uint64_t frame = dev_->frameSerial();
+    if (!frame) return;
+    if (!persistentUpload_)
+        persistentUpload_ = std::make_unique<PersistentGpuSceneUpload>(*dev_);
+    const auto changed = persistentUpload_->sync(persistentScene_, frame);
+    persistentStats_.ranges = changed.ranges;
+    persistentStats_.records = changed.records;
+    persistentStats_.bytes = changed.bytes;
+    static const bool gpuCull = [] {
+        const char* setting = std::getenv("AIVERSE_GPU_SCENE_CULL");
+        return setting && std::strcmp(setting, "1") == 0;
+    }();
+    if (gpuCull && persistentScene_.capacity() <= UINT32_MAX)
+        persistentStats_.gpuFrustumDispatched = persistentCull_.dispatch(
+            *dev_, persistentUpload_->buffer(frame),
+            uint32_t(persistentScene_.capacity()), frame, viewProj_);
+}
+
+const Renderer3D::SharedMaterialEntry* Renderer3D::cachedSharedMaterialState(
+    const Model& model, const ModelDraw& draw,
+    const std::vector<Material>& materials) {
+    if (!draw.materialOwnerKey || !draw.materialOwnerRevision ||
+        !draw.staticPacketRevision || !draw.persistentId ||
+        !(draw.flags & kDrawStatic) || materials.empty())
+        return nullptr;
+    // Large unique/streamed material sets use exact per-packet validation.
+    // Cap owner count and the actual retained signature payload separately.
+    constexpr size_t kMaxMaterialEntries = 4096;
+    constexpr size_t kMaxMaterialBytes = 8u * 1024u * 1024u;
+    constexpr size_t kMaxMaterialsPerOwner = 512;
+    if (materials.size() > kMaxMaterialsPerOwner) return nullptr;
+    const MaterialOwnerKey key{&model, draw.materialOwnerKey};
+    auto it = staticMaterialOwners_.find(key);
+    if (it != staticMaterialOwners_.end()) {
+        SharedMaterialEntry& state = it->second;
+        if (state.ownerRevision == draw.materialOwnerRevision &&
+            state.modelMaterialRevision == model.materialRevision &&
+            state.geometryRevision == model.geometryRevision &&
+            state.count == materials.size()) {
+            state.seen = staticMaterialOwnerEpoch_;
+            ++sharedMaterialStateStats_.hits;
+            return &state;
+        }
+    }
+    ++sharedMaterialStateStats_.misses;
+    const size_t newBytes = materials.size() * sizeof(uint64_t);
+    const size_t replacedBytes = it == staticMaterialOwners_.end()
+        ? 0 : it->second.hashes.size() * sizeof(uint64_t);
+    if ((it == staticMaterialOwners_.end() &&
+         staticMaterialOwners_.size() >= kMaxMaterialEntries) ||
+        newBytes > kMaxMaterialBytes ||
+        newBytes > kMaxMaterialBytes - (staticMaterialOwnerBytes_ - replacedBytes))
+        return nullptr;
+    // Every new owner revision receives a different serial, so packets
+    // referencing an earlier signature can never accidentally hot-replay.
+    // The cache is effectively bounded far below the 64-bit wrap interval.
+    SharedMaterialEntry& state = staticMaterialOwners_[key];
+    state.hashes = staticPacketMaterialHashes(model, materials);
+    state.minVertexOffsetQuality = std::numeric_limits<int>::max();
+    for (const Material& material : materials)
+        if (material.shaderGraph &&
+            material.shaderGraph->outputs.count("vertexOffset"))
+            state.minVertexOffsetQuality = std::min(
+                state.minVertexOffsetQuality, int(material.shaderGraph->minQuality));
+    state.ownerRevision = draw.materialOwnerRevision;
+    state.modelMaterialRevision = model.materialRevision;
+    state.geometryRevision = model.geometryRevision;
+    state.count = materials.size();
+    state.seen = staticMaterialOwnerEpoch_;
+    // A wrap can only occur after 2^64 signature changes; treat it as
+    // a global packet invalidation rather than reusing an old serial.
+    if (++staticMaterialOwnerSerial_ == 0) {
+        staticRenderPackets_.clear();
+        staticRenderPacketBytes_ = 0;
+        staticMaterialOwnerSerial_ = 1;
+    }
+    state.serial = staticMaterialOwnerSerial_;
+    staticMaterialOwnerBytes_ = staticMaterialOwnerBytes_ - replacedBytes + newBytes;
+    return &state;
+}
+
+Renderer3D::CpuMdiPageEntry* Renderer3D::cpuMdiPageEntry(const Model& model) {
+    const auto page = model.geometryPoolPage;
+    if (!page || !model.vb.valid() || !model.ib.valid()) return nullptr;
+    const CpuMdiPageKey key{
+        page.get(), model.vb.id, model.ib.id, cpuMdiAdaptiveScope_};
+    auto it = cpuMdiPages_.find(key);
+    if (it != cpuMdiPages_.end()) {
+        // An allocator can recycle the raw pointer and even GPU handle IDs.
+        // A weak reference to the actual shared arena detects that case.
+        const auto retained = it->second.lifetime.lock();
+        if (retained == page) {
+            ++cpuMdiPageStats_.reused;
+            it->second.seen = cpuMdiPageEpoch_;
+            return &it->second;
+        }
+        cpuMdiPages_.erase(it);
+        ++cpuMdiPageStats_.evicted;
+    }
+    constexpr size_t kMaxTrackedPages = 256;
+    if (cpuMdiPages_.size() >= kMaxTrackedPages) {
+        // No tracked feedback means "allow original CPU MDI", not an unsafe
+        // inferred decision or a new unbounded allocation.
+        ++cpuMdiPageStats_.untracked;
+        return nullptr;
+    }
+    CpuMdiPageEntry entry{};
+    entry.lifetime = page;
+    entry.seen = cpuMdiPageEpoch_;
+    ++cpuMdiPageStats_.created;
+    return &cpuMdiPages_.emplace(key, std::move(entry)).first->second;
+}
+
+ModelStaticEligibility Renderer3D::cachedStaticModelEligibility(const Model& source) {
+    // Model* is a lookup key, not proof of identity or unchanged content.
+    // Revision, GPU allocation, public cardinalities and geometry attachment
+    // are checked on every hit; asset owners must invalidate before destruction.
+    auto it = staticModelEligibility_.find(&source);
+    if (it != staticModelEligibility_.end()) {
+        const auto& entry = it->second;
+        if (entry.geometryRevision == source.geometryRevision &&
+            entry.vb == source.vb.id && entry.ib == source.ib.id &&
+            entry.nodes == source.nodes.size() &&
+            entry.meshes == source.meshes.size() &&
+            entry.bindNodes == source.bindWorld.size() &&
+            entry.skins == source.skins.size() &&
+            entry.materials == source.materials.size() &&
+            entry.geometry == source.geometry.get()) {
+            it->second.seen = staticEligibilityEpoch_;
+            ++staticEligibilityStats_.hits;
+            return entry.eligibility;
+        }
+    }
+    ++staticEligibilityStats_.misses;
+    const ModelStaticEligibility result = classifyModelStaticEligibility(source);
+    // Retain the hottest assets without unbounded growth from procedural or
+    // streamed one-shot models. At capacity, unmatched models are evaluated
+    // directly until the next epoch sweep or an explicit asset invalidation.
+    constexpr size_t kMaximumModelEntries = 8192;
+    if (it != staticModelEligibility_.end() ||
+        staticModelEligibility_.size() < kMaximumModelEntries) {
+        StaticEligibilityEntry entry{};
+        entry.eligibility = result;
+        entry.geometryRevision = source.geometryRevision;
+        entry.seen = staticEligibilityEpoch_;
+        entry.vb = source.vb.id;
+        entry.ib = source.ib.id;
+        entry.nodes = source.nodes.size();
+        entry.meshes = source.meshes.size();
+        entry.bindNodes = source.bindWorld.size();
+        entry.skins = source.skins.size();
+        entry.materials = source.materials.size();
+        entry.geometry = source.geometry.get();
+        staticModelEligibility_[&source] = entry;
+    }
+    return result;
+}
+
+void Renderer3D::clearIndirectLayoutCaches() {
+    // Call between render passes, never while drawModelIndirectBatch borrows
+    // entry.commands for its synchronous GPU upload/submission.
+    for (size_t phase = 0; phase < 5; ++phase) {
+        indirectLayoutsRetired_ += indirectLayoutCache_[phase].size();
+        std::vector<IndirectLayoutEntry>().swap(indirectLayoutCache_[phase]);
+        indirectLayoutCursor_[phase] = 0;
+    }
+}
+
+void Renderer3D::retireIndirectLayoutsFor(const Model* model) {
+    if (!model) return;
+    // Compare borrowed pointer identity only: never inspect an unloaded Model.
+    // A mixed-model indirect layout must be retired if ANY source unloads.
+    for (size_t phase = 0; phase < 5; ++phase) {
+        auto& entries = indirectLayoutCache_[phase];
+        const size_t before = entries.size();
+        entries.erase(std::remove_if(entries.begin(), entries.end(),
+            [model](const IndirectLayoutEntry& entry) {
+                return std::any_of(entry.signature.begin(), entry.signature.end(),
+                    [model](const IndirectLayoutItem& item) {
+                        return item.model == model;
+                    });
+            }), entries.end());
+        indirectLayoutsRetired_ += before - entries.size();
+        if (entries.size() != before) {
+            indirectLayoutCursor_[phase] = 0;
+            if (entries.size() * 2 < entries.capacity())
+                entries.shrink_to_fit();
+        }
+    }
+}
+
+void Renderer3D::maintainIndirectLayoutCaches() {
+    // No renderModels call is needed to age out a scene's old layouts:
+    // empty scenes and changed viewports also release inactive entries.
+    if (++indirectLayoutSceneEpoch_ == 0) {
+        clearIndirectLayoutCaches();
+        indirectLayoutSceneEpoch_ = 1;
+    }
+    if (indirectLayoutSceneEpoch_ <= kMdiLayoutIdleScenes) return;
+    const uint64_t cutoff = indirectLayoutSceneEpoch_ - kMdiLayoutIdleScenes;
+    for (size_t phase = 0; phase < 5; ++phase) {
+        auto& entries = indirectLayoutCache_[phase];
+        const size_t before = entries.size();
+        entries.erase(std::remove_if(entries.begin(), entries.end(),
+            [cutoff](const IndirectLayoutEntry& entry) {
+                return entry.lastUsedScene < cutoff;
+            }), entries.end());
+        indirectLayoutsRetired_ += before - entries.size();
+        if (entries.size() != before) {
+            indirectLayoutCursor_[phase] = 0;
+            if (entries.size() * 2 < entries.capacity())
+                entries.shrink_to_fit();
+        }
+    }
+}
+
+Renderer3D::IndirectLayoutCacheStats Renderer3D::indirectLayoutCacheStats() const {
+    IndirectLayoutCacheStats stats{};
+    stats.retired = indirectLayoutsRetired_;
+    for (const auto& entries : indirectLayoutCache_) {
+        stats.entries += entries.size();
+        stats.retainedBytes += entries.capacity() * sizeof(IndirectLayoutEntry);
+        for (const auto& entry : entries) {
+            stats.retainedBytes += entry.signature.capacity() * sizeof(IndirectLayoutItem);
+            stats.retainedBytes += entry.commands.capacity() *
+                sizeof(gfx::DrawIndexedIndirectCommand);
+        }
+    }
+    return stats;
+}
 
 // Static cache entries hold borrowed Model/Primitive pointers only. Remove
 // them before the owner unloads an asset or reuses a persistent draw identity.

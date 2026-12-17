@@ -11,6 +11,158 @@
 using namespace aiverse;
 
 namespace {
+struct NativeBodies {
+    using Body = game::NativeModule::Body;
+    static void setup(game::GameCore&, Simulation&, game::NativeState&, const Json&) {}
+    static void sceneBodies(game::GameCore&, Simulation&, const game::NativeState&, std::vector<Body>& bodies) {
+        for (int x : {3, 5}) {
+            Body b;
+            b.pos.x = Real::fromInt(x);
+            bodies.push_back(b);
+        }
+    }
+};
+
+void sequentialAppend() {
+    struct Value {
+        int n;
+        explicit Value(int v) : n(v) {}
+        Value(const Value& other) : n(other.n) {
+            if (n < 0) throw std::runtime_error("throwing copy");
+        }
+        Value& operator=(const Value&) = default;
+    };
+    Pool<Value> pool;
+    const Entity first{0, 7}, next{1, 21};
+    pool.appendSequential(first, Value(42));
+    const auto rejects = [&](Entity e) {
+        try { pool.appendSequential(e, Value(41)); }
+        catch (const std::logic_error&) { return true; }
+        return false;
+    };
+    AIVERSE_TEST_CHECK(rejects(first) && rejects(kNullEntity) && rejects(Entity{2, 0}));
+    pool.setPaged(true);
+    AIVERSE_TEST_CHECK(rejects(next));
+    pool.setPaged(false);
+    bool threw = false;
+    try { pool.appendSequential(next, Value(-1)); }
+    catch (const std::runtime_error&) { threw = true; }
+    AIVERSE_TEST_CHECK(threw && pool.size() == 1 && pool.hasEntity(first) && !pool.hasEntity(next));
+    pool.appendSequential(next, pool.dataAt(0));
+    AIVERSE_TEST_CHECK(pool.hasEntity(next) && pool.get(1).n == 42);
+    pool.remove(first.index);
+    AIVERSE_TEST_CHECK(rejects(next) && pool.hasEntity(next) && !pool.hasEntity(first));
+    pool.clear();
+    pool.appendSequential(first, Value(7));
+    AIVERSE_TEST_CHECK(pool.hasEntity(first) && pool.size() == 1 && pool.get(0).n == 7);
+}
+
+void presentationEntities() {
+    std::vector<game::NativeDefinition> defs{{"bodies", 1, []() -> std::unique_ptr<game::NativeModule> {
+        return game::NativeModule::bind<NativeBodies>();
+    }}};
+    Simulation sim(SimConfig{}, std::make_unique<game::GameCore>(std::move(defs)));
+    sim.setup(Json::parse(R"({"types":{"pawn":{"move":{"speed":1}}},"nativeModules":[{"id":"bodies"}],
+        "victory":{"mode":"survive","seconds":600}})"),
+        Json::parse(R"({"size":[8,8],"players":[{},{}],"entities":[{"type":"pawn","owner":1,"pos":[1,1]}]})"));
+    const auto source = sim.world().pool<game::Unit>().entityAt(0);
+    const auto saved = sim.serialize();
+    const auto checksum = sim.checksum();
+    game::GameScene scene;
+    game::sceneFromSim(sim, scene, 0.5f, 0);
+    auto& rows = scene.objects;
+    AIVERSE_TEST_CHECK(rows.size() == 3 && rows[0].entity == source);
+    AIVERSE_TEST_CHECK(!rows[1].entity.valid() && !rows[2].entity.valid());
+    AIVERSE_TEST_CHECK(rows[1].pos.x == 3 && rows[2].pos.x == 5);
+    const auto old = rows.entityAt(1);
+    game::sceneFromSim(sim, scene, 0.5f, 0);
+    AIVERSE_TEST_CHECK(rows.size() == 3 && rows.entityAt(1).index == old.index);
+    AIVERSE_TEST_CHECK(rows.entityAt(1).gen != old.gen && !rows.find(old));
+    AIVERSE_TEST_CHECK(rows[0].entity == source && scene.visibleObject(source) == &rows[0]);
+    AIVERSE_TEST_CHECK(!saved.empty() && sim.serialize() == saved && sim.checksum() == checksum);
+
+    game::SceneObject preview;
+    preview.persistentKey = 17;
+    preview.heldWeapon = "preview weapon with a non-inline name";
+    rows.push_back(preview);
+    rows.push_back(preview);
+    rows.push_back(rows[0]);
+    game::SceneObject remembered;
+    remembered.remembered = true;
+    remembered.entity = Entity{source.index, source.gen + 1};
+    rows.push_back(std::move(remembered));
+    AIVERSE_TEST_CHECK(!rows[3].entity.valid() && rows[4].persistentKey == 17);
+    AIVERSE_TEST_CHECK(rows[5].entity == source && rows[6].entity.gen == source.gen + 1);
+    AIVERSE_TEST_CHECK(!rows.find(kNullEntity));
+    size_t i = 0;
+    for (auto& row : rows) {
+        const auto local = rows.entityAt(i);
+        AIVERSE_TEST_CHECK(local.valid() && local.index == i && rows.find(local) == &row);
+        AIVERSE_TEST_CHECK(&rows.values()[i] == &row && &row == &rows[i]);
+        ++i;
+    }
+    AIVERSE_TEST_CHECK(i == 7);
+    using Events = game::EventObjects;
+    const Events first(rows, Events::Duplicate::First), last(rows, Events::Duplicate::Last);
+    AIVERSE_TEST_CHECK(first.find(source.packed()) == &rows[0] && last.find(source.packed()) == &rows[5]);
+    AIVERSE_TEST_CHECK(first.find(rows[6].entity.packed()) == &rows[6]);
+    const Entity handle = rows.entityAt(3);
+    auto copy = scene;
+    copy.objects[3].heldWeapon.clear();
+    AIVERSE_TEST_CHECK(copy.objects.find(handle) == &copy.objects[3] && rows[3].heldWeapon == preview.heldWeapon);
+    auto moved = std::move(copy);
+    AIVERSE_TEST_CHECK(copy.objects.empty() && moved.objects.find(handle) == &moved.objects[3]);
+    copy.objects = {preview, preview, preview, preview};
+    AIVERSE_TEST_CHECK(!copy.objects.find(handle));
+    copy = scene;
+    moved = std::move(copy);
+    AIVERSE_TEST_CHECK(moved.objects[3].heldWeapon == preview.heldWeapon && copy.objects.empty());
+    moved.objects.clear();
+    AIVERSE_TEST_CHECK(!moved.objects.find(handle) && rows.find(handle) == &rows[3]);
+    std::puts("scene_history: native, preview, duplicate, generation, simulation isolation and snapshot checks passed");
+}
+
+void frameBenchmark() {
+    constexpr uint32_t count = 8192;
+    std::array<long long, 9> legacy{}, current{};
+    const auto fill = [](auto& rows, uint32_t tick) {
+        rows.clear();
+        for (uint32_t i = 0; i < count; ++i) {
+            game::SceneObject o;
+            if (i % 5) o.entity = Entity{i, tick};
+            o.pos.x = float(i + tick);
+            rows.push_back(std::move(o));
+        }
+    };
+    const auto run = [&](auto& rows, long long& us) {
+        fill(rows, 0);
+        const auto* address = &rows.front();
+        uint64_t sum = 0;
+        const auto start = std::chrono::steady_clock::now();
+        for (uint32_t tick = 1; tick <= 64; ++tick) {
+            fill(rows, tick);
+            for (const auto& o : rows) sum += uint64_t(o.pos.x) + o.entity.gen;
+            AIVERSE_TEST_CHECK(&rows.front() == address && rows.size() == count);
+        }
+        us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count();
+        return sum;
+    };
+    for (size_t pair = 0; pair < legacy.size(); ++pair) {
+        std::vector<game::SceneObject> vector;
+        view::SceneComponents<game::SceneObject> components;
+        uint64_t a = 0, b = 0;
+        for (int pass = 0; pass < 2; ++pass) {
+            if ((pair + pass) % 2) a = run(vector, legacy[pair]);
+            else b = run(components, current[pair]);
+        }
+        AIVERSE_TEST_CHECK(a == b && b != 0);
+    }
+    std::sort(legacy.begin(), legacy.end());
+    std::sort(current.begin(), current.end());
+    std::printf("scene_objects 8192 rows x 64 refills, 9 pairs, median us vector=%lld components=%lld\n",
+                legacy[4], current[4]);
+}
+
 void sparseLifetime() {
     Pool<view::SceneSample<int>> rows;
     Pool<view::SceneSample<view::VehicleBodyPose>> vehicles;
@@ -127,6 +279,9 @@ void benchmark() {
 } // namespace
 
 int aiverseMain(int, char**) {
+    sequentialAppend();
+    presentationEntities();
+    frameBenchmark();
     sparseLifetime();
     sceneRollback(false);
     sceneRollback(true);

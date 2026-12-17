@@ -1,0 +1,11 @@
+{
+  "sha": "6fe475e3218aab29ed0a01aa51af3751136315ee",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3 tools/studio/test_design_system.py\nshasum -a256 \"$F/native\" |cut -c1-64\necho \"Isolated native aiversemcp, no-editor port 0. Existing helper from the Studio bundle, not relinked for this stage.\"\necho \"QA bundle SHA256 (Chrome EffectsPanel with native MCP adapter)\"\nshasum -a256 \"$F/browser.cjs\" \"$F/apps/studio-web/probe.tsx\"|cut -c1-64\nmkdir -p \"$F/apps/studio-native\";cp apps/studio-native/{StudioHumanCreator,StudioHost,StudioSession}.cpp apps/studio-native/StudioSession.h \"$F/apps/studio-native/\";mkdir -p \"$F/engine/assets/branding\";cp engine/assets/branding/mark.png \"$F/engine/assets/branding/\";mkdir -p \"$F/apps/editor/core\" \"$F/apps/studio-web\"; cp apps/editor/core/type-blocks.json \"$F/apps/editor/core/\";cp -R \"$S\"/{src,tests,index.html,vite.config.ts,tsconfig.json,package.json} \"$F/apps/studio-web/\";cd \"$F/apps/studio-web\";\nnode --version\nnode --experimental-strip-types --test tests/effectModules.test.mjs\nnpm run typecheck\nnpm run build > \"$F/buildlog\" 2>&1 || { tail -12 \"$F/buildlog\"|cut -c1-120;exit 1; }\ntail -4 \"$F/buildlog\"\nnpm run test:web > \"$F/testlog\" 2>&1 || { grep -E '^not ok|error:' \"$F/testlog\"|head;exit 1; }\npython3 -c 'import re,os; log=open(os.environ[\"F\"]+\"/testlog\").read(); print(\"test:web\",sum(map(int,re.findall(r\"# pass (\\d+)\",log))),\"passed\",sum(map(int,re.findall(r\"# fail (\\d+)\",log))),\"failed\")'\necho \"Browser UI test with temporary skirmish project, native fx_get and fx_set, no GPU viewport\"\nnode \"$F/browser.cjs\"\nshasum -a256 \"$F/noise.png\" \"$F/trail.png\" |cut -c1-64"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-effects-modules-50-mac.log.txt",
+  "sha256": "50a35cfa160c2bf3e841b24e9439c81dcbd8bb6d1840b4a85f27a1ef7f7fbec2"
+}

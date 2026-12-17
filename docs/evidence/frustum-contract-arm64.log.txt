@@ -1,0 +1,14 @@
+tests/view/frustum.cpp fp-contract=on passed
+SPATIUM migration CPU parity PASS integerQueries=2025 planeQueries=51005
+tests/libraries/spatium_migration.cpp fp-contract=on passed
+spatial_query_simd: widest=neon checked=40104 failures=0
+tests/simd/spatial_query_simd_tests.cpp fp-contract=on passed
+tests/view/frustum.cpp fp-contract=off passed
+SPATIUM migration CPU parity PASS integerQueries=2025 planeQueries=51005
+tests/libraries/spatium_migration.cpp fp-contract=off passed
+spatial_query_simd: widest=neon checked=40104 failures=0
+tests/simd/spatial_query_simd_tests.cpp fp-contract=off passed
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+298 entries, 0 errors

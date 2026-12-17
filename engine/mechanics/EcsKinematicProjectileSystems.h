@@ -83,8 +83,10 @@ struct KeepKinematicDestination {
 template<class ArrivalSink,class DestinationResolver=KeepKinematicDestination>
 void addKinematicProjectileSystem(Simulation& sim,std::string name,
                                   ArrivalSink onArrival,
-                                  DestinationResolver resolveDestination={}) {
-    sim.addSystem(std::move(name),
+                                  DestinationResolver resolveDestination={}, SystemAccess callbackAccess = {}) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .write<KinematicProjectileComponent>().changesStructure().hasOrderedEffects()
+        .include(callbackAccess),
         [onArrival=std::move(onArrival),
          resolveDestination=std::move(resolveDestination)](Simulation& current) mutable {
             std::vector<KinematicArrivalEvent> arrivals;

@@ -68,8 +68,12 @@ inline void registerAiEnvironmentComponents(Simulation& sim) {
 // -> optional<vector<AiQueryCandidate>>. Read-only and deterministic. It must
 // honor the candidate budget before performing spatial/path/LOS work.
 template<class Provider>
-void addAiEnvironmentSystem(Simulation& sim,std::string name,Provider provider) {
-    sim.addSystem(std::move(name),[provider=std::move(provider)](Simulation& current) {
+void addAiEnvironmentSystem(Simulation& sim,SystemAccess providerAccess,Provider provider) {
+    sim.addSystem(SystemAccess::named(providerAccess.name)
+        .read<AiEnvironmentQueryComponent, AiBudgetParticipant>()
+        .write<AiEnvironmentResultComponent>()
+        .writeResource<AiSharedBudget>()
+        .include(providerAccess).stage("ai.decision"), [provider=std::move(provider)](Simulation& current) {
         auto& world=current.world();
         auto* outputs=world.prepareExistingWrite<AiEnvironmentResultComponent>();
         if (!outputs) return;
@@ -100,8 +104,12 @@ void addAiEnvironmentSystem(Simulation& sim,std::string name,Provider provider) 
 // -> optional<AiInfluenceSample>. Reuse the owner's per-scope field cache for
 // many observers; no second mutable navigation or faction ownership here.
 template<class Provider>
-void addAiInfluenceSystem(Simulation& sim,std::string name,Provider provider) {
-    sim.addSystem(std::move(name),[provider=std::move(provider)](Simulation& current) {
+void addAiInfluenceSystem(Simulation& sim,SystemAccess providerAccess,Provider provider) {
+    sim.addSystem(SystemAccess::named(providerAccess.name)
+        .read<AiInfluenceQueryComponent, AiBudgetParticipant>()
+        .write<AiInfluenceResultComponent>()
+        .writeResource<AiSharedBudget>()
+        .include(providerAccess).stage("ai.decision"), [provider=std::move(provider)](Simulation& current) {
         auto& world=current.world();
         auto* outputs=world.prepareExistingWrite<AiInfluenceResultComponent>();
         if (!outputs) return;

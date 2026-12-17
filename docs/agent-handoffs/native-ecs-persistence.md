@@ -224,3 +224,29 @@ residual cubic millimetres. The NEREID grid remains `nereid.flood` v2.
 `tests/fluid/liqua_nereid_test.cpp` resumes a partial transfer and compares
 checksums through the return path. Hosts without installLiquaFlood keep
 their existing component catalog.
+
+## 2026-12-16 · typed native lifecycle
+
+Code 040ed3fc8a33bda5774609e703621ba230d66266. NativeSystem uses the existing registry, per-load
+validation and typed command writes. ScriptCooldowns has a v19 stream only when native commands
+lack a Lua stream. See ecs-only-migration-native-system.md for code paths, rejected state, save byte
+parity, same-tick rollback, typed/legacy tests, benchmark and remaining work.
+
+### E5.1 · 2026-12-16
+
+e9574d4d1212ee3631e86e315976f547bf788cca adds the built-in MapRegion pool
+on maps with regions, v19. No native registry schema change. Legacy allocator
+collision and rollback checks in docs/agent-handoffs/ecs-only-migration-e5.md.
+
+### E5.2 · 2026-12-17
+
+Save v20 supersedes the local E5.1 draft. MapRegion and MapZone belong to
+the built-in stream. The native registry schema is unchanged. Keep v19 for
+native command cooldowns and select v20 first if either scene pool is used.
+See docs/agent-handoffs/ecs-only-migration-e5.md.
+
+### E5.3 · 2026-12-17
+
+Select v21 for scripted waves before v20 for painted regions or trigger
+rectangles and v19 for native command cooldowns. The built-in MapWave pool
+requires no native registry change. See the E5 handoff.

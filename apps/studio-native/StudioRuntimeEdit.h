@@ -11,7 +11,7 @@ namespace aiverse::studio {
 class StudioRuntimeEdit {
     struct Values {Real hp,energy,maxHp,maxEnergy;};
     static bool values(Simulation& sim,Entity e,Values& result){
-        auto* core=dynamic_cast<game::GameCore*>(&sim.module());
+        auto* core=sim.module().getIf<game::GameCore>();
         const World& w=sim.world();
         const auto* unit=w.tryGetConst<game::Unit>(e);
         if(!core||!unit||!w.tryGetConst<Transform>(e)||
@@ -65,7 +65,7 @@ public:
         const Real next=decimal(value);
         if(maximum <= Real{}||q16(next)<(hp?1:0)||next>maximum)
             throw std::runtime_error("Value outside the current domain bounds");
-        auto& core=static_cast<game::GameCore&>(sim.module());
+        auto& core=sim.module().as<game::GameCore>();
         if(!(hp?game::setUnitHp(core,sim,e,next):game::setUnitEnergy(core,sim,e,next)))
             throw std::runtime_error("Owning domain refused the value");
         const auto* after=sim.world().tryGetConst<game::Unit>(e);

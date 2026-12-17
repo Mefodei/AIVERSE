@@ -49,39 +49,8 @@ bool prepareAnimationBake(Model& m, float fps = 30, int maxRows = 2048); // CPU 
 bool bakeAnimations(gfx::Device& dev, Model& m, float fps = 30, int maxRows = 2048);
 // Row of the baked texture for clip / time (clip -1 = bind pose).
 int bakedRow(const Model& m, int clip, float time, bool loop = true);
-class Animator {
-public:
+struct AnimatorPlayback {
     static constexpr int kLayers = 3;
-    struct Play {
-        bool loop = true;
-        float speed = 1;
-        float fade = 0.2f;      // cross-fade seconds
-        bool restart = false;   // restart even if this clip is already playing
-        float startTime = 0;    // initial clip seconds; preserves the outgoing fade track
-    };
-    void setModel(const Model* m);
-    const Model* model() const { return model_; }
-    void play(int layer, int clip, const Play& p);
-    void stop(int layer, float fade = 0.2f);
-    void setSpeed(int layer, float speed) { if (valid(layer)) layers_[layer].cur.speed = speed; }
-    void setMask(int layer, int rootNode);   // -1: whole model
-    // Blend space: mix a second clip into the layer's current clip at the same phase (walk -> run).
-    void setBlend(int layer, int clip2, float weight);
-    // Additive clips on top of everything (index = slot, weight fades towards `weight`).
-    void setAdditive(int slot, int clip, float weight, float fade = 0.3f);
-    // What the base layer shows as two clips and a mix (for baked skinning): A -> B by w.
-    struct BaseSample { int clipA = -1, clipB = -1; float timeA = 0, timeB = 0, w = 1; bool loopA = true, loopB = true; };
-    BaseSample baseSample() const;
-    void update(float dt);
-    void evaluate(Pose& pose) const;         // bind pose + all layers
-    int clip(int layer) const { return valid(layer) ? layers_[layer].cur.clip : -1; }
-    float time(int layer) const { return valid(layer) ? layers_[layer].cur.time : 0; }
-    // Cosmetic phase migration when switching between baked crowd and Graph.
-    // Seeks the current layer without emitting notifies or changing any gameplay.
-    bool seek(int layer,float seconds);
-    bool finished(int layer) const;          // non-looping clip reached its end (or nothing playing)
-
-private:
     struct Track { int clip = -1; float time = 0, speed = 1; bool loop = true; int clip2 = -1; float w2 = 0; };
     struct Additive { int clip = -1; float time = 0, weight = 0, target = 0, rate = 3; };
     struct Layer {
@@ -90,12 +59,65 @@ private:
         float weight = 0, target = 0, weightRate = 5; // layer weight (overlays fade in/out)
         std::vector<uint8_t> mask;
     };
-    bool valid(int l) const { return l >= 0 && l < kLayers; }
-    void advance(Track& t, float dt) const;
-    void sampleTrack(const Track& t, Pose& pose, float w, const std::vector<uint8_t>* mask) const;
     const Model* model_ = nullptr;
     Layer layers_[kLayers];
     std::vector<Additive> additive_;
+};
+
+class Animator {
+    AnimatorPlayback playback_;
+    using Track = AnimatorPlayback::Track;
+    using Layer = AnimatorPlayback::Layer;
+    using Additive = AnimatorPlayback::Additive;
+public:
+    static constexpr int kLayers = AnimatorPlayback::kLayers;
+    struct Play {
+        bool loop = true;
+        float speed = 1;
+        float fade = 0.2f;      // cross-fade seconds
+        bool restart = false;   // restart even if this clip is already playing
+        float startTime = 0;    // initial clip seconds; preserves the outgoing fade track
+    };
+    void setModel(const Model* m) { setModel(playback_, m); }
+    const Model* model() const { return playback_.model_; }
+    void play(int layer, int clip, const Play& p) { play(playback_, layer, clip, p); }
+    void stop(int layer, float fade = 0.2f) { stop(playback_, layer, fade); }
+    void setSpeed(int layer, float speed) { setSpeed(playback_, layer, speed); }
+    void setMask(int layer, int rootNode) { setMask(playback_, layer, rootNode); }   // -1: whole model
+    // Blend space: mix a second clip into the layer's current clip at the same phase (walk -> run).
+    void setBlend(int layer, int clip2, float weight) { setBlend(playback_, layer, clip2, weight); }
+    // Additive clips on top of everything (index = slot, weight fades towards `weight`).
+    void setAdditive(int slot, int clip, float weight, float fade = 0.3f) { setAdditive(playback_, slot, clip, weight, fade); }
+    // What the base layer shows as two clips and a mix (for baked skinning): A -> B by w.
+    struct BaseSample { int clipA = -1, clipB = -1; float timeA = 0, timeB = 0, w = 1; bool loopA = true, loopB = true; };
+    BaseSample baseSample() const { return baseSample(playback_); }
+    void update(float dt) { update(playback_, dt); }
+    void evaluate(Pose& pose) const { evaluate(playback_, pose); }         // bind pose + all layers
+    int clip(int layer) const { return valid(layer) ? playback_.layers_[layer].cur.clip : -1; }
+    float time(int layer) const { return valid(layer) ? playback_.layers_[layer].cur.time : 0; }
+    // Cosmetic phase migration when switching between baked crowd and Graph.
+    // Seeks the current layer without emitting notifies or changing any gameplay.
+    bool seek(int layer,float seconds) { return seek(playback_, layer, seconds); }
+    bool finished(int layer) const { return finished(playback_, layer); }          // non-looping clip reached its end (or nothing playing)
+
+    static void setSpeed(AnimatorPlayback& playback, int layer, float speed) {
+        if (valid(layer)) playback.layers_[layer].cur.speed = speed;
+    }
+    static void setModel(AnimatorPlayback&, const Model* m);
+    static void play(AnimatorPlayback&, int layer, int clip, const Play& p);
+    static void stop(AnimatorPlayback&, int layer, float fade = 0.2f);
+    static void setMask(AnimatorPlayback&, int layer, int rootNode);   // -1: whole model
+    static void setBlend(AnimatorPlayback&, int layer, int clip2, float weight);
+    static void setAdditive(AnimatorPlayback&, int slot, int clip, float weight, float fade = 0.3f);
+    static BaseSample baseSample(const AnimatorPlayback&);
+    static void update(AnimatorPlayback&, float dt);
+    static void evaluate(const AnimatorPlayback&, Pose& pose);         // bind pose + all layers
+    static bool seek(AnimatorPlayback&, int layer,float seconds);
+    static bool finished(const AnimatorPlayback&, int layer);          // non-looping clip reached its end (or nothing playing)
+private:
+    static bool valid(int l) { return l >= 0 && l < kLayers; }
+    static void advance(const AnimatorPlayback&, Track& t, float dt);
+    static void sampleTrack(const AnimatorPlayback&, const Track& t, Pose& pose, float w, const std::vector<uint8_t>* mask);
 };
 
 // ---------------------------------------------------------------- procedural

@@ -33,7 +33,7 @@ std::string readFile(const std::string& path) {
     return ss.str();
 }
 int64_t pulse(Simulation& sim) { return sim.world().resource<game::NativeStore>()->modules.at(0).values.at("pulse"); }
-const game::NativeModules& native(Simulation& sim) { return static_cast<game::GameCore&>(sim.module()).native(); }
+const game::NativeModules& native(Simulation& sim) { return sim.module().as<game::GameCore>().native(); }
 }
 
 int main() {

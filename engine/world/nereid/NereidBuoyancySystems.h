@@ -50,7 +50,9 @@ inline WaterForceComponent computeWaterForces(const WaterSample& sample,
 // Stage order: input/physics -> water probe -> water contact -> buoyancy force
 // -> host physics integration. Missing inputs or stale contacts produce zero.
 inline void addWaterBuoyancySystem(Simulation& sim,std::string name) {
-    sim.addSystem(std::move(name),[](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<WaterBuoyancyComponent, WaterContactComponent, WaterVelocityInputComponent>()
+        .write<WaterForceComponent>(),[](Simulation& current) {
         World& world=current.world();
         auto* forces=world.prepareExistingWrite<WaterForceComponent>();
         if(!forces)return;
@@ -61,6 +63,7 @@ inline void addWaterBuoyancySystem(Simulation& sim,std::string name) {
             const auto* sample=read.tryGetConst<WaterContactComponent>(entity);
             const auto* params=read.tryGetConst<WaterBuoyancyComponent>(entity);
             const auto* velocity=read.tryGetConst<WaterVelocityInputComponent>(entity);
+            world.notifyComponentChange<WaterForceComponent>(entity);
             auto& force=forces->dataAt(i);
             force=sample && params && velocity && sample->sampledTick==current.tick()
                 ?computeWaterForces(sample->sample,*params,velocity->velocity)

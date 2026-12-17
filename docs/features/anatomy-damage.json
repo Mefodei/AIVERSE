@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "id": "anatomy-damage",
+  "owner": "gameplay",
+  "changed_paths": [
+    "CMakeLists.txt",
+    "README.de.md",
+    "README.es.md",
+    "README.fr.md",
+    "README.ja.md",
+    "README.ko.md",
+    "README.md",
+    "README.pt-BR.md",
+    "README.ru.md",
+    "README.zh-CN.md",
+    "demos/anatomy-fps-spas/ActorHitboxSync.h",
+    "demos/anatomy-fps-spas/ArchetypeRigBuilders.h",
+    "demos/anatomy-fps-spas/ArenaLocomotionEnv.h",
+    "demos/anatomy-fps-spas/ArticulatedRagdoll.h",
+    "demos/anatomy-fps-spas/CombatMechActor.h",
+    "demos/anatomy-fps-spas/DemoSceneRenderer.h",
+    "demos/anatomy-fps-spas/DemoSceneState.h",
+    "demos/anatomy-fps-spas/DestructiblePropActor.h",
+    "demos/anatomy-fps-spas/DestructiblePropColliderSync.h",
+    "demos/anatomy-fps-spas/EmbeddedAnatomyPresets.h",
+    "demos/anatomy-fps-spas/FractureMeshAdapter.h",
+    "demos/anatomy-fps-spas/IRangeTarget.h",
+    "demos/anatomy-fps-spas/MechArmorFractureHelper.h",
+    "demos/anatomy-fps-spas/MechPoseController.h",
+    "demos/anatomy-fps-spas/OrganicGoreDecals.h",
+    "demos/anatomy-fps-spas/OrganicGoreMeshes.h",
+    "demos/anatomy-fps-spas/ProceduralPbrTextureUtil.h",
+    "demos/anatomy-fps-spas/ProjectedSplatterBuffer.h",
+    "demos/anatomy-fps-spas/README.md",
+    "demos/anatomy-fps-spas/RagdollArchetypeSpecs.h",
+    "demos/anatomy-fps-spas/RagdollBox3dHelpers.h",
+    "demos/anatomy-fps-spas/RangeTargetSpawner.h",
+    "demos/anatomy-fps-spas/SchismDomainTextures.h",
+    "demos/anatomy-fps-spas/SchismMaterialBank.h",
+    "demos/anatomy-fps-spas/SchismPhysicsTypes.h",
+    "demos/anatomy-fps-spas/SchismPhysicsWorld.h",
+    "demos/anatomy-fps-spas/SchismProceduralTextures.h",
+    "demos/anatomy-fps-spas/SchismShardPhysicsPool.h",
+    "demos/anatomy-fps-spas/ShatterPropBridge.h",
+    "demos/anatomy-fps-spas/SofArenaBayStructures.h",
+    "demos/anatomy-fps-spas/SofArenaBuilder.h",
+    "demos/anatomy-fps-spas/SofArenaLevel.h",
+    "demos/anatomy-fps-spas/SofArenaTextures.h",
+    "demos/anatomy-fps-spas/SpasArmoryController.h",
+    "demos/anatomy-fps-spas/SpasArmoryTypes.h",
+    "demos/anatomy-fps-spas/SpasAudioSynths.h",
+    "demos/anatomy-fps-spas/SpasAudioSystem.h",
+    "demos/anatomy-fps-spas/SpasBallistics.h",
+    "demos/anatomy-fps-spas/SpasDemoHud.h",
+    "demos/anatomy-fps-spas/SpasDemoPaths.h",
+    "demos/anatomy-fps-spas/SpasInputController.h",
+    "demos/anatomy-fps-spas/SpasProjectileSim.h",
+    "demos/anatomy-fps-spas/SpasSmokeRunner.h",
+    "demos/anatomy-fps-spas/SpiderArachnidActor.h",
+    "demos/anatomy-fps-spas/SpiderLocomotionAdapter.h",
+    "demos/anatomy-fps-spas/VividActorLoader.h",
+    "demos/anatomy-fps-spas/VividEnemyActor.h",
+    "demos/anatomy-fps-spas/VividEnemyAiLocomotion.h",
+    "demos/anatomy-fps-spas/VividEnemyOutcomeHandler.h",
+    "demos/anatomy-fps-spas/VividEnemyPose.h",
+    "demos/anatomy-fps-spas/VividEnemyTypes.h",
+    "demos/anatomy-fps-spas/VividGoreSpawner.h",
+    "demos/anatomy-fps-spas/VividMeshSlicer.h",
+    "demos/anatomy-fps-spas/VividWoundDeformer.h",
+    "demos/anatomy-fps-spas/VividWoundMeshBrush.h",
+    "demos/anatomy-fps-spas/VividWoundOverlayRenderer.h",
+    "demos/anatomy-fps-spas/WeaponMeshFactory.h",
+    "demos/anatomy-fps-spas/WeaponPbrMaterialUtil.h",
+    "demos/anatomy-fps-spas/main.cpp",
+    "demos/anatomy-fps-spas/run_windows.cmd",
+    "docs/agent-handoffs/anatomy-damage-initial.md",
+    "docs/agent-handoffs/anatomy-damage-stage1.md",
+    "docs/agent-handoffs/anatomy-damage-stage10-spas-mocap-gore.md",
+    "docs/agent-handoffs/anatomy-damage-stage11-grok-fixes.md",
+    "docs/agent-handoffs/anatomy-damage-stage12-wounds-ragdoll.md",
+    "docs/agent-handoffs/anatomy-damage-stage13-schism-mesh-fracture.md",
+    "docs/agent-handoffs/anatomy-damage-stage14-1-mumo-fixes-twins.md",
+    "docs/agent-handoffs/anatomy-damage-stage14-csharp-refactor-sync.md",
+    "docs/agent-handoffs/anatomy-damage-stage15-shatter-integration.md",
+    "docs/agent-handoffs/anatomy-damage-stage2.md",
+    "docs/agent-handoffs/anatomy-damage-stage3.md",
+    "docs/agent-handoffs/anatomy-damage-stage4.md",
+    "docs/agent-handoffs/anatomy-damage-stage5-review.md",
+    "docs/agent-handoffs/anatomy-damage-stage6-demo-upgrade.md",
+    "docs/agent-handoffs/anatomy-damage-stage7-polish.md",
+    "docs/agent-handoffs/anatomy-damage-stage8-torso-gib.md",
+    "docs/agent-handoffs/anatomy-damage-stage9-vivid-actors.md",
+    "docs/agents/feature-policy.json",
+    "docs/capability-status.json",
+    "docs/devlog/live/site.json",
+    "docs/devlog/systems.json",
+    "docs/ecs-mechanic-composition.md",
+    "docs/evidence/anatomy-damage-msvc-runtime.json",
+    "docs/evidence/anatomy-damage-msvc-runtime.log.txt",
+    "docs/evidence/anatomy-damage-repo-audits.json",
+    "docs/evidence/anatomy-damage-repo-audits.log.txt",
+    "docs/evidence/anatomy-damage-stage10-msvc-runtime.json",
+    "docs/evidence/anatomy-damage-stage10-msvc-runtime.log.txt",
+    "docs/evidence/anatomy-damage-stage11-msvc-runtime.json",
+    "docs/evidence/anatomy-damage-stage11-msvc-runtime.log.txt",
+    "docs/evidence/anatomy-damage-stage11-repo-audits.json",
+    "docs/evidence/anatomy-damage-stage11-repo-audits.log.txt",
+    "docs/evidence/anatomy-damage-stage12-msvc-runtime.json",
+    "docs/evidence/anatomy-damage-stage12-msvc-runtime.log.txt",
+    "docs/evidence/anatomy-damage-stage12-repo-audits.json",
+    "docs/evidence/anatomy-damage-stage12-repo-audits.log.txt",
+    "docs/evidence/anatomy-damage-stage13-msvc-runtime.json",
+    "docs/evidence/anatomy-damage-stage13-msvc-runtime.log.txt",
+    "docs/evidence/anatomy-damage-stage13-repo-audits.json",
+    "docs/evidence/anatomy-damage-stage13-repo-audits.log.txt",
+    "docs/evidence/anatomy-damage-stage14-1-msvc-runtime.json",
+    "docs/evidence/anatomy-damage-stage14-1-msvc-runtime.log.txt",
+    "docs/evidence/anatomy-damage-stage14-1-repo-audits.json",
+    "docs/evidence/anatomy-damage-stage14-1-repo-audits.log.txt",
+    "docs/evidence/anatomy-damage-stage14-msvc-runtime.json",
+    "docs/evidence/anatomy-damage-stage14-msvc-runtime.log.txt",
+    "docs/evidence/anatomy-damage-stage14-repo-audits.json",
+    "docs/evidence/anatomy-damage-stage14-repo-audits.log.txt",
+    "docs/evidence/anatomy-damage-stage15-msvc-runtime.json",
+    "docs/evidence/anatomy-damage-stage15-msvc-runtime.log.txt",
+    "docs/evidence/anatomy-damage-stage15-repo-audits.json",
+    "docs/evidence/anatomy-damage-stage15-repo-audits.log.txt",
+    "docs/evidence/anatomy-damage-stage6-msvc-runtime.json",
+    "docs/evidence/anatomy-damage-stage6-msvc-runtime.log.txt",
+    "docs/evidence/anatomy-damage-stage6-repo-audits.json",
+    "docs/evidence/anatomy-damage-stage6-repo-audits.log.txt",
+    "docs/evidence/anatomy-damage-stage7-msvc-runtime.json",
+    "docs/evidence/anatomy-damage-stage7-msvc-runtime.log.txt",
+    "docs/evidence/anatomy-damage-stage7-repo-audits.json",
+    "docs/evidence/anatomy-damage-stage7-repo-audits.log.txt",
+    "docs/evidence/anatomy-damage-stage8-msvc-runtime.json",
+    "docs/evidence/anatomy-damage-stage8-msvc-runtime.log.txt",
+    "docs/evidence/anatomy-damage-stage9-msvc-runtime.json",
+    "docs/evidence/anatomy-damage-stage9-msvc-runtime.log.txt",
+    "docs/features/anatomy-damage.json",
+    "docs/mechanics-packages.md",
+    "engine/compute/ComputeTwinCatalog.h",
+    "engine/geometry/fracture/MeshCapTriangulator.h",
+    "engine/geometry/fracture/MeshConnectivity.h",
+    "engine/geometry/fracture/MeshFracture.h",
+    "engine/geometry/fracture/MeshFractureTypes.h",
+    "engine/geometry/fracture/MeshPlaneSlicer.h",
+    "engine/geometry/fracture/MeshPolygon2D.h",
+    "engine/geometry/fracture/MeshSliceHelpers.h",
+    "engine/geometry/fracture/ShardProperties.h",
+    "engine/geometry/fracture/VoronoiFracture.h",
+    "engine/physics/CMakeLists.txt",
+    "engine/render/SurfaceLocomotion.cpp",
+    "engine/render/SurfaceLocomotion.h",
+    "examples/libraries/mechanics/anatomy/AnatomyExample.cpp",
+    "examples/libraries/mechanics/anatomy/combat_mech.json",
+    "examples/libraries/mechanics/anatomy/humanoid_flesh.json",
+    "examples/libraries/mechanics/anatomy/humanoid_sof.json",
+    "examples/libraries/mechanics/anatomy/spider_arachnid.json",
+    "libraries/catalog.json",
+    "libraries/include/aiverselib/mechanics/anatomy/Anatomy.h",
+    "libraries/include/aiverselib/mechanics/anatomy/AnatomyBuilder.h",
+    "libraries/include/aiverselib/mechanics/anatomy/AnatomyContext.h",
+    "libraries/include/aiverselib/mechanics/anatomy/AnatomyDamagePolicy.h",
+    "libraries/include/aiverselib/mechanics/anatomy/AnatomyData.h",
+    "libraries/include/aiverselib/mechanics/anatomy/AnatomyEcs.h",
+    "libraries/include/aiverselib/mechanics/anatomy/AnatomyGeometry.h",
+    "libraries/include/aiverselib/mechanics/anatomy/AnatomyPasses.h",
+    "libraries/include/aiverselib/mechanics/anatomy/AnatomyPersistence.h",
+    "libraries/include/aiverselib/mechanics/anatomy/AnatomyPipeline.h",
+    "libraries/include/aiverselib/mechanics/anatomy/AnatomyRepair.h",
+    "libraries/include/aiverselib/mechanics/anatomy/AnatomySpatialIndex.h",
+    "libraries/include/aiverselib/mechanics/anatomy/AnatomyTypes.h",
+    "libraries/include/aiverselib/mechanics/anatomy/AnatomyWoundAndSupport.h",
+    "libraries/include/aiverselib/mechanics/anatomy/AnatomyWoundsBridge.h",
+    "skills/catalog.json",
+    "skills/core/aiverse-mesh-fracture/SKILL.md",
+    "skills/gameplay/aiverse-anatomy-damage/SKILL.md",
+    "tests/animation/climbing.inc",
+    "tests/ecs_cross_genre_anatomy_test.cpp",
+    "tests/libraries/CMakeLists.txt",
+    "tests/libraries/anatomy_tests.cpp",
+    "tests/libraries/mesh_fracture_tests.cpp",
+    "tools/layers/engine_tiers.json",
+    "tools/skills/catalog.py",
+    "docs/agent-handoffs/anatomy-damage-565-mac-integration.md",
+    "docs/agent-handoffs/anatomy-damage-stage15-1-perf-cleanup.md",
+    "docs/evidence/anatomy-damage-565-mac-sanitizers.json",
+    "docs/evidence/anatomy-damage-565-mac-sanitizers.log.txt",
+    "docs/evidence/anatomy-damage-565-serial.json",
+    "docs/evidence/anatomy-damage-565-serial.log.txt",
+    "docs/evidence/anatomy-damage-stage15-1-msvc-runtime.json",
+    "docs/evidence/anatomy-damage-stage15-1-msvc-runtime.log.txt",
+    "docs/evidence/anatomy-damage-stage15-1-repo-audits.json",
+    "docs/evidence/anatomy-damage-stage15-1-repo-audits.log.txt",
+    "docs/evidence/anatomy-damage-stage15-2-msvc-runtime.json",
+    "docs/evidence/anatomy-damage-stage15-2-msvc-runtime.log.txt",
+    "docs/evidence/anatomy-damage-stage15-2-repo-audits.json",
+    "docs/evidence/anatomy-damage-stage15-2-repo-audits.log.txt",
+    "docs/evidence/anatomy-damage-565-validator.json",
+    "docs/evidence/anatomy-damage-565-validator.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": true,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Stage 15 synced origin/main and migrated Bay B demo glass/concrete props onto SHATTER (docs/agents/destruction.md) and aligned anatomy library with the ECS-only gate. Stage 15.1 (on top of integrator commits through 902be9a4c) eliminated per-tick heap std::set allocations in AnatomyProfileValidator (AnatomyBuilder.h), removed the redundant per-tick AnatomyBodyState deep copy and empty-tick duplicate computeCapabilitySlots() pass in AnatomyPipeline.h/AnatomyPasses.h, and converted hot zone/support loops in AnatomyContext.h and AnatomyWoundAndSupport.h to stack arrays and lockstep sorted-map scans, preserving the <= 2.0 ms benchmark ceiling, public API, save formats and bit-identical golden hashes. The #565 follow-up resolves parent indices once per validation and uses a bounded prefix check for disarm slots.",
+      "evidence": [
+        "docs/evidence/anatomy-damage-stage15-1-msvc-runtime.json",
+        "docs/agent-handoffs/anatomy-damage-stage15-1-perf-cleanup.md",
+        "docs/agents/destruction.md",
+        "docs/evidence/anatomy-damage-565-validator.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "No genre split, single-owner boundaries respected under docs/agents/destruction.md: SHATTER (engine/destruction/ + engine/physics/DestructionDebris.h) is the sole structural destruction owner; AIVERSE::lib_mesh_fracture (engine/geometry/fracture/) stays on the float/presentation mesh layer (caps/interior faces/UVs for SHATTER D6); AIVERSE::lib_anatomy_damage covers character wounds and dismemberment. Zero layer/genre/numeric/ecs-only violations in Schism files, all 7 Schism core algorithms explicitly registered as GPU-TWIN: exempt in engine/compute/ComputeTwinCatalog.h (212/212 OK).",
+      "evidence": [
+        "docs/agents/destruction.md",
+        "docs/evidence/anatomy-damage-stage15-1-repo-audits.json",
+        "docs/agent-handoffs/anatomy-damage-stage15-1-perf-cleanup.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Public C++20 headers under libraries/include/aiverselib/mechanics/anatomy/ (AIVERSE::lib_anatomy_damage) and engine/geometry/fracture/ (AIVERSE::lib_mesh_fracture); backward-compatible SurfaceLocomotion leg-enable/sag/tilt parameters.",
+      "evidence": [
+        "libraries/include/aiverselib/mechanics/anatomy/Anatomy.h",
+        "libraries/include/aiverselib/mechanics/anatomy/AnatomyEcs.h",
+        "engine/geometry/fracture/MeshFracture.h",
+        "docs/evidence/anatomy-damage-stage15-1-msvc-runtime.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "English-only aiverse-anatomy-damage and aiverse-mesh-fracture skills registered in skills/catalog.json (341 skills, 26 intents); catalog.py check, catalog_test.py and strict audit pass with 0 errors / 0 warnings.",
+      "evidence": [
+        "skills/gameplay/aiverse-anatomy-damage/SKILL.md",
+        "skills/core/aiverse-mesh-fracture/SKILL.md",
+        "docs/evidence/anatomy-damage-stage15-1-repo-audits.json"
+      ]
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Pure gameplay mechanics library (editable: false); no dedicated MCP editor operations required.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "Pure gameplay mechanics library (editable: false); no dedicated Studio editor panel required.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Pure gameplay mechanics library (editable: false); no dedicated Inspector widget required.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Binary save/load/hash/store/restore (v1 golden_hash=4687937066034402219 preserved when maxPersistentWounds==0, v2_golden_hash=993920601994720978 persistent wounds round-trip verified; reserved record kinds 136..143), corruption rejection, ECS save v10 (32+ mixed entities, mid-tick queued-command round-trip) and COW rollback verified.",
+      "evidence": [
+        "libraries/include/aiverselib/mechanics/anatomy/AnatomyPersistence.h",
+        "docs/evidence/anatomy-damage-stage15-1-msvc-runtime.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "Pure gameplay mechanics library (editable: false); no node graph editor surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Stage 15.1 Windows MSVC Release benchmarks recorded via tools/agents/evidence.py at f3c8356f328f: 256-body x 100-tick anatomy sim dropped from 0.946-1.444 ms/tick to 0.3144 ms/tick (root) and 0.3265 ms/tick (standalone) — ~3.5x speedup under the unchanged <= 2.0 ms/tick budget with bit-identical checksum=2310924867478234056; 5120-tri plane cut 0.721-0.7634 ms median, 16-shard 1536-tri Voronoi 11.0553-12.0016 ms median. Stage 15 Vulkan GPU smoke scenarios (8/8 including SHATTER prop-mesh-split) ran 0.43-0.62 ms steady-state CPU median. AppleClang arm64 Release at c6ab4926ba: 0.22048 ms per tick compared with 0.27656 ms on the PR tip (medians of six runs each), same 2 ms limit and checksum. The MSVC measurements above predate this change. Integrated AppleClang Release on 6a473adbeb measured 0.216875 ms per tick across 256 bodies and 100 ticks, checksum 2310924867478234056. The current Windows build still needs timing.",
+      "evidence": [
+        "docs/evidence/anatomy-damage-stage15-1-msvc-runtime.json",
+        "docs/agent-handoffs/anatomy-damage-565-mac-integration.md",
+        "docs/evidence/anatomy-damage-stage15-2-msvc-runtime.json",
+        "docs/evidence/anatomy-damage-565-validator.json",
+        "docs/evidence/release50-schism-local.json"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Windows x64 MSVC Release (standalone /W4 /WX and root) and Debug -DAIVERSE_FORCE_PORTABLE_MUL=1 PASSED at Stage 15.1 (f3c8356f328f). Prior macOS integration reran standalone library tests with AppleClang arm64 ASan+UBSan (3/3 passed) and arm64 Release at c240e125f3; full merged-tree Mac quick gate on Stage 15.1 remains pending. The follow-up passed AppleClang Release and ASan/UBSan. MinGW compiled the x64 test object. Windows runtime verification of this delta remains pending.",
+      "evidence": [
+        "docs/evidence/anatomy-damage-stage15-1-msvc-runtime.json",
+        "docs/evidence/anatomy-damage-565-mac-sanitizers.json",
+        "docs/evidence/anatomy-damage-565-serial.json",
+        "docs/evidence/anatomy-damage-565-validator.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "AIVERSE::lib_anatomy_damage isolates on aiverse_engine + combat-actions + wounds-disease; AIVERSE::lib_mesh_fracture is header-only over AIVERSE::lib_spatial with zero engine/render deps; validated by libraries/catalog.py check (166 entries).",
+      "evidence": [
+        "libraries/catalog.json",
+        "docs/evidence/anatomy-damage-stage15-1-repo-audits.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Pure headless library tests, headless AnatomyExample and 2-host ECS simulation tests run without renderer, audio or UI.",
+      "evidence": [
+        "docs/evidence/anatomy-damage-stage15-1-msvc-runtime.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "4 JSON presets (humanoid_sof, humanoid_flesh, combat_mech, spider_arachnid), headless AnatomyExample.cpp and opt-in 4-bay / 5-weapon 3D Schism SPAS-12 FPS showcase demo.",
+      "evidence": [
+        "examples/libraries/mechanics/anatomy/AnatomyExample.cpp",
+        "examples/libraries/mechanics/anatomy/spider_arachnid.json",
+        "demos/anatomy-fps-spas/main.cpp",
+        "docs/evidence/anatomy-damage-stage15-1-msvc-runtime.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Stage 15.1 Windows MSVC Release (standalone + root) and Debug -DAIVERSE_FORCE_PORTABLE_MUL=1 suites (10/10 commands) PASSED at f3c8356f328f with bit-identical hashes (v1=4687937066034402219, v2=993920601994720978, bench checksum=2310924867478234056, glass=14331296498155710334, wall3d=2788727662083777602) plus 11/11 Python repo and ECS-only governance audits. Follow-up checked the validator against the PR on 524288 profiles, including equality of diagnostic messages. Historical Windows and repository reports refer to the unmodified PR.",
+      "evidence": [
+        "docs/evidence/anatomy-damage-stage15-1-msvc-runtime.json",
+        "docs/evidence/anatomy-damage-stage15-1-repo-audits.json",
+        "docs/evidence/anatomy-damage-565-mac-sanitizers.json",
+        "docs/evidence/anatomy-damage-stage15-2-repo-audits.json",
+        "docs/evidence/anatomy-damage-565-validator.json",
+        "docs/evidence/release50-schism-local.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Complete stage handoff chain recorded (initial + Stages 1..15.1 + integrator Mac handoff) with exact 40-char SHAs, SHATTER owner contract reference (docs/agents/destruction.md), real evidence and honest platform status.",
+      "evidence": [
+        "docs/agent-handoffs/anatomy-damage-stage15-1-perf-cleanup.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Updated docs/mechanics-packages.md, docs/capability-status.json, docs/ecs-mechanic-composition.md, docs/devlog/systems.json, skills/gameplay/aiverse-anatomy-damage/SKILL.md, skills/core/aiverse-mesh-fracture/SKILL.md and all 9 README translations (readme-check 0 problems, site-check 298 entries 0 errors).",
+      "evidence": [
+        "docs/mechanics-packages.md",
+        "docs/ecs-mechanic-composition.md",
+        "docs/evidence/anatomy-damage-stage15-1-repo-audits.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Opt-in interactive 3D SPAS-12 demo passed live Vulkan GPU smoke locally at Stage 15; site captures and web demo publication remain pending release integration.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-anatomy-damage",
+      "aiverse-mesh-fracture"
+    ],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/site-tooling-rc-toolkit.json"
+  ]
+}

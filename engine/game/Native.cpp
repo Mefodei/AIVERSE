@@ -8,6 +8,13 @@
 
 namespace aiverse::game {
 namespace {
+// Shared by registration, offer and replay. Do not construct the broad
+// legacy fallback for a module that supplied a declaration.
+SystemAccess tickDependencies(const NativeModule& module) {
+    SystemAccess access = module.tickAccess() ? *module.tickAccess() : nativeOpsAccess(NativeOps::All);
+    access.writeResource<NativeStore>().hasOrderedEffects();
+    return access;
+}
 void hashState(Hasher& h, const NativeState& s) {
     h.u32(uint32_t(s.values.size()));
     for (const auto& [key, value] : s.values) { h.str(key); h.i64(value); }
@@ -68,18 +75,27 @@ void NativeModules::load(GameCore& rts, Simulation& sim, const Json& rules,
             throw std::runtime_error("native module '" + id + "': duplicate command");
         auto instance = def->create();
         if (!instance) throw std::runtime_error("native module '" + id + "': factory returned null");
+        if (!instance->typed() && !instance->setup)
+            throw std::runtime_error("native module '" + id + "': no setup registered");
         entries_.push_back({id, config.dump(-1), def->version, uint16_t(command), std::move(instance)});
     }
     if (entries_.empty()) return;
     hooks_ = 0;
     for (auto& e : entries_) hooks_ |= e.instance->hooks();
-    auto& store = sim.world().setResource<NativeStore>();
-    store.modules.resize(entries_.size());
+    // Keep legacy indices stable in mixed matches. A typed-only match has no NativeStore.
+    NativeStore* legacy = nullptr;
+    for (const auto& e : entries_) if (!e.instance->typed()) {
+        legacy = &sim.world().setResource<NativeStore>();
+        legacy->modules.resize(entries_.size());
+        break;
+    }
     for (size_t i = 0; i < entries_.size(); ++i) {
-        entries_[i].instance->setup(rts, sim, store.modules[i], Json::parse(entries_[i].config));
+        const auto& e = entries_[i];
+        const Json config = Json::parse(e.config);
+        if (const auto* system = e.instance->typed()) system->init_(sim, config);
+        else e.instance->setup(rts, sim, legacy->modules[i], config);
         sim.world().flush();
     }
-    for (auto& e : entries_) hooks_ |= e.instance->hooks();   // read once, after every setup
     // LivePatch field writers declared by the modules (built-in GameCore fields were registered first and win).
     for (size_t i = 0; i < entries_.size(); ++i) {
         std::vector<NativeModule::LiveEditDecl> fields;
@@ -140,6 +156,7 @@ void NativeModules::load(GameCore& rts, Simulation& sim, const Json& rules,
     }
     // Stage 35: code:<id> — swap the module's code version (desktop Debug hot reload; elsewhere only "static" exists).
     for (size_t i = 0; i < entries_.size(); ++i) {
+        if (entries_[i].instance->typed()) continue;
         entries_[i].code["static"] = entries_[i].instance;
         LiveDataOwner owner;
         owner.target = "code:" + entries_[i].id;
@@ -156,7 +173,7 @@ void NativeModules::load(GameCore& rts, Simulation& sim, const Json& rules,
             const auto it = entries_[i].code.find(hash);
             if (it == entries_[i].code.end()) return fail("code version " + hash + " is not loaded in this build");
             if (entries_[i].luaSource != "static") return fail("the Lua twin is active: send lua:" + entries_[i].id + " static first");
-            if (!compatibleCode(*entries_[i].code.at("static"), *it->second)) return fail("code version changes hooks, live edit fields or config reload support");
+            if (!compatibleNativeCode(*entries_[i].code.at("static"), *it->second)) return fail("code version changes tick access, hooks, live edit fields or config reload support");
             const auto* store = s.world().resourceConst<NativeStore>();
             if (!store || i >= store->modules.size()) return fail("module state missing");
             NativeState probe = store->modules[i];
@@ -185,6 +202,7 @@ void NativeModules::load(GameCore& rts, Simulation& sim, const Json& rules,
     // Payload: the whole twin source, or "static" for the C++ hooks again. The source travels in the reload command,
     // so replays and save states carry it.
     for (size_t i = 0; i < entries_.size(); ++i) {
+        if (entries_[i].instance->typed()) continue;
         LiveDataOwner owner;
         owner.target = "lua:" + entries_[i].id;
         owner.title = "Native module " + entries_[i].id + " Lua twin";
@@ -233,6 +251,10 @@ void NativeModules::load(GameCore& rts, Simulation& sim, const Json& rules,
             std::fprintf(stderr, "[mods] native module '%s': this build has no simulation Lua, the mod's logic is ignored\n", id.c_str());
 #else
             std::string why;
+            if (entries_[i].instance->typed()) {
+                std::fprintf(stderr, "[mods] native system '%s' uses typed ECS state, legacy twin skipped\n", id.c_str());
+                break;
+            }
             auto twin = luaTwinFor(i, source, &why);
             NativeState probe = sim.world().resourceConst<NativeStore>()->modules[i];
             if (twin && !twin->adoptState(rts, sim, probe)) { twin = nullptr; why = "the twin refuses the module's state"; }
@@ -247,13 +269,19 @@ void NativeModules::load(GameCore& rts, Simulation& sim, const Json& rules,
     // One system per module, in rules.json order (the same order tick() used): declared when the module declares
     // tickAccess(). The instance is looked up at run time, so a code or Lua twin swap (relink) needs no new system.
     for (size_t i = 0; i < entries_.size(); ++i) {
+        if (const auto* system = entries_[i].instance->typed()) {
+            if (!system->step_) continue;
+            auto access = *entries_[i].instance->tickAccess();
+            access.name = "native." + entries_[i].id;
+            sim.addSystem(std::move(access), system->step_);
+            continue;
+        }
         const auto run = [this, &rts, i](Simulation& s) {
             entries_[i].instance->tick(rts, s, s.world().resource<NativeStore>()->modules[i]);
         };
         // Declared at load: a code version or Lua twin swapped in later keeps this declaration (twins copy it).
-        SystemAccess access = entries_[i].instance->tickAccess().value_or(nativeOpsAccess(NativeOps::All));
+        auto access = tickDependencies(*entries_[i].instance);
         access.name = "native." + entries_[i].id;
-        access.writeResource<NativeStore>().hasOrderedEffects();
         sim.addSystem(std::move(access), run);
     }
 }
@@ -300,11 +328,12 @@ uint64_t NativeModules::luaTwinErrors(const std::string& id, std::string* last) 
         }
     return 0;
 }
-bool NativeModules::compatibleCode(const NativeModule& a, const NativeModule& b) {
+bool compatibleNativeCode(const NativeModule& a, const NativeModule& b) {
     std::vector<NativeModule::LiveEditDecl> fa, fb;
     a.liveEditFields(fa);
     b.liveEditFields(fb);
-    return a.hooks() == b.hooks() && a.liveConfigSupported() == b.liveConfigSupported() && fa == fb;
+    return a.hooks() == b.hooks() && a.liveConfigSupported() == b.liveConfigSupported() && fa == fb &&
+           tickDependencies(a).sameDependencies(tickDependencies(b));
 }
 bool NativeModules::offerCode(const std::string& id, const std::string& hash, std::shared_ptr<NativeModule> instance,
                               std::string* why) {
@@ -314,7 +343,9 @@ bool NativeModules::offerCode(const std::string& id, const std::string& hash, st
     if (!hex || !instance) return fail("code hash must be 64 lowercase hex digits");
     for (auto& e : entries_) {
         if (e.id != id) continue;
-        if (!compatibleCode(*e.code.at("static"), *instance)) return fail("code version changes hooks, live edit fields or config reload support");
+        if (e.instance->typed() || instance->typed())
+            return fail("typed ECS systems require a rebuild, legacy code swaps use NativeState");
+        if (!compatibleNativeCode(*e.code.at("static"), *instance)) return fail("code version changes tick access, hooks, live edit fields or config reload support");
         const auto [it, added] = e.code.emplace(hash, std::move(instance));
         (void)it;
         return added || fail("code version already offered");
@@ -323,15 +354,22 @@ bool NativeModules::offerCode(const std::string& id, const std::string& hash, st
 }
 void NativeModules::command(GameCore& rts, Simulation& sim, const Command& cmd) const {
     for (size_t i = 0; i < entries_.size(); ++i) if (entries_[i].command && entries_[i].command == cmd.type) {
-        entries_[i].instance->command(rts, sim, sim.world().resource<NativeStore>()->modules[i], cmd);
+        if (const auto* system = entries_[i].instance->typed()) {
+            if (system->command_) system->command_(sim, cmd);
+        } else entries_[i].instance->command(rts, sim, sim.world().resource<NativeStore>()->modules[i], cmd);
         return;
     }
 }
 bool NativeModules::scriptCommand(GameCore& rts, Simulation& sim, const std::string& module, const ScriptCommandDef& def,
                                   const Command& cmd) const {
-    auto* store = sim.world().resource<NativeStore>();
-    for (size_t i = 0; store && i < entries_.size() && i < store->modules.size(); ++i)
-        if (entries_[i].id == module) return entries_[i].instance->scriptCommand(rts, sim, store->modules[i], def, cmd);
+    for (size_t i = 0; i < entries_.size(); ++i) {
+        const auto& e = entries_[i];
+        if (e.id != module) continue;
+        if (const auto* system = e.instance->typed())
+            return system->scriptCommand_ && system->scriptCommand_(sim, def, cmd);
+        auto* store = sim.world().resource<NativeStore>();
+        return store && i < store->modules.size() && e.instance->scriptCommand(rts, sim, store->modules[i], def, cmd);
+    }
     return false;
 }
 bool NativeModules::filterCommand(GameCore& rts, Simulation& sim, Command& cmd) const {
@@ -419,7 +457,10 @@ void NativeModules::hash(Simulation& sim, Hasher& h) const {
     for (size_t i = 0; i < entries_.size(); ++i) {
         const auto& e = entries_[i];
         h.str(e.id); h.u32(e.version); h.str(e.config); h.u32(e.command);
-        hashState(h, sim.world().resource<NativeStore>()->modules[i]);
+        if (const auto* system = e.instance->typed()) {
+            if (system->hash_) system->hash_(sim.world(), h);
+            else if (system->project_) hashState(h, system->project_(sim.world()));
+        } else hashState(h, sim.world().resourceConst<NativeStore>()->modules[i]);
     }
 }
 bool NativeModules::serialize(Simulation& sim, Archive& a) const {
@@ -439,6 +480,27 @@ bool NativeModules::serialize(Simulation& sim, Archive& a) const {
         const bool reloadedConfig = !a.writing() && config != e.config && e.instance->liveConfigSupported();
         if (id != e.id || version != e.version || (config != e.config && !reloadedConfig) || command != e.command) {
             a.fail(); return false;
+        }
+        if (const auto* system = e.instance->typed()) {
+            if (!system->project_) continue; // persistent ECS owns the payload
+            if (a.writing()) {
+                auto projected = system->project_(sim.world());
+                a(projected.values, projected.arrays);
+            } else {
+                NativeState saved;
+                a(saved.values, saved.arrays);
+                if (!a.ok()) return false;
+                if (system->restore_) {
+                    if (!system->restore_(sim.world(), saved)) { a.fail(); return false; }
+                    continue;
+                }
+                const auto settings = system->project_(sim.world());
+                if (saved.values != settings.values || saved.arrays != settings.arrays) {
+                    a.fail();
+                    return false;
+                }
+            }
+            continue;
         }
         auto& s = sim.world().resource<NativeStore>()->modules[i];
         a(s.values, s.arrays);

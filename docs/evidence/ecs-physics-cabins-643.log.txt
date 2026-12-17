@@ -1,0 +1,10 @@
+PASS ['animation_ragdoll_asset', 'cloth_lod', 'cloth_runtime', 'cloth_sleep', 'physics_runtime', 'physics_scene']
+PASS ['building_authored_world', 'building_lift_authored_ecs', 'building_lift_collision_fixture']
+PASS occupied pre-cabin RTSV rejected without changing the live trip
+PASS incomplete AVS5 schema rejected with transactional rollback
+PASS authored world occupied save, restore, deterministic resume, unload
+PASS x64 focused seed rejected by arm64 Release
+PASS old tick 180 seed and all 120 continuation hashes 485fac914589843e6499aacf0a92d596c1d7ae8f9dd2e24dc936027938d0b0bb
+PASS ecs_only_engine: 69 known debt hit(s) in 5 files, none new
+313 entries, 0 errors
+Feature gate: 1 manifest(s), 0 error(s)

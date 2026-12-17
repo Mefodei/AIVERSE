@@ -394,7 +394,7 @@ void registerMocapOps(Workspace& ws) {
             c.track = live.stopRecording();
             c.meta.set("origin", Json::string("camera"));
             c.meta.set("device", Json::string(device.empty() ? backend : device));
-            c.meta.set("estimator", Json::string(std::string(est->name()) + " / camera " + backend));
+            c.meta.set("estimator", Json::string(std::string(est->backend) + " / camera " + backend));
             std::lock_guard lock(fileMutex());
             saveCapture(ws, name, c);
             Json out = Json::object();
@@ -484,23 +484,23 @@ void registerMocapOps(Workspace& ws) {
                 it = sessions.end() - 1;
             }
             it->used = ++clock;
-            if (p.getBool("reset")) it->estimator->reset();
+            if (p.getBool("reset")) it->estimator->next = {};
             std::vector<uint32_t> pixels(size_t(picture.width) * size_t(picture.height));
             std::memcpy(pixels.data(), picture.rgba.data(), picture.rgba.size());
             const cap::ImageView img{pixels.data(), picture.width, picture.height, 0, 0};
             cap::EstimateResult e;
             std::string err;
-            require(it->estimator->estimate(img, e, &err), err);
+            require(cap::estimatePose(*it->estimator, img, e, &err), err);
             Json r = Json::object(), pts = Json::array();
             r.set("person", Json::fromBool(e.person));
             r.set("width", Json::number(int64_t(picture.width)));
             r.set("height", Json::number(int64_t(picture.height)));
-            r.set("backend", Json::string(std::string(it->estimator->name())));
-            r.set("set", Json::string(it->estimator->landmarkSet().id));
+            r.set("backend", Json::string(std::string(it->estimator->backend)));
+            r.set("set", Json::string(it->estimator->set.id));
             if (e.person) {
                 cap::LandmarkBasis keep;
                 keep.flipY = false;
-                const cap::CaptureFrame f = cap::toCaptureFrame(it->estimator->landmarkSet(), e.body, cap::CaptureSpace::Image, picture.height, keep);
+                const cap::CaptureFrame f = cap::toCaptureFrame(it->estimator->set, e.body, cap::CaptureSpace::Image, picture.height, keep);
                 for (size_t j = 0; j < cap::kCaptureJointCount; ++j) {
                     Json q = Json::array();
                     q.push(num(f.position[j].x)); q.push(num(f.position[j].y)); q.push(Json::number(double(f.confidence[j]), 3));

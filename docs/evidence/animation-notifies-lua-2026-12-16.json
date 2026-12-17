@@ -1,0 +1,11 @@
+{
+  "sha": "46a8fadaaf5553ce96bbbda8e105ec8cb782bb6e",
+  "argv": [
+    "$BUILD_ROOT/AiverseGame",
+    "--map",
+    "0"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/animation-notifies-lua-2026-12-16.log.txt",
+  "sha256": "c014a7ede64c3c83bad949e21270c12a71e37032435d7c3d21d3785321fcf522"
+}

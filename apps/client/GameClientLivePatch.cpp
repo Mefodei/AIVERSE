@@ -250,7 +250,7 @@ std::unique_ptr<livepatch::Adapter> GameClient::makeLivePatchMaterialAdapter(liv
             [this,owner](std::uint64_t tick,std::uint64_t checksum,const std::string& target){
                 livePatchObjectExpected_.emplace(tick,checksum);livePatchObjectSceneDirty_=true;
                 if(target=="rules"&&sim_.get()==owner)
-                    game::copyRulesTuning(static_cast<GameCore&>(owner->module()).rules(),rules_);
+                    game::copyRulesTuning(owner->module().as<GameCore>().rules(),rules_);
             },
             [this,owner](const std::string& target){
 #if AIVERSE_NATIVE_HOT_RELOAD
@@ -259,10 +259,10 @@ std::unique_ptr<livepatch::Adapter> GameClient::makeLivePatchMaterialAdapter(liv
                 if(target.rfind("code:",0)!=0||sim_.get()!=owner)return;
                 // Web dynamic flavour: MARKUP staged the side module fetched from the bridge by hash into the same folder.
                 std::string why;
-                (void)game::offerNativeCodeFolder(static_cast<GameCore&>(owner->module()).native(),
+                (void)game::offerNativeCodeFolder(owner->module().as<GameCore>().native(),
                     game::nativeCodeFolder(),target.substr(5),&why);
 #else
-                (void)target;(void)owner;
+                (void)target;(void)owner;(void)this;
 #endif
             }}));
     }
@@ -432,7 +432,7 @@ std::unique_ptr<livepatch::Adapter> GameClient::makeLivePatchMaterialAdapter(liv
             return owner->world().alive(e)&&owner->world().has<Unit>(e);
         },
         [this](const std::string& id){return rules_.findType(id);},
-        [this,owner](livepatch::EntityLookHost::Address a)->std::optional<livepatch::EntityLookValue>{
+        [this](livepatch::EntityLookHost::Address a)->std::optional<livepatch::EntityLookValue>{
             const Entity e{a.first,a.second};
             auto l=view_->entityLook(e.packed());
             if(!l)return std::nullopt;
@@ -865,7 +865,7 @@ std::unique_ptr<livepatch::PreparedPatch> GameClient::prepareLivePatchTypes(cons
     MatchFile paused;
     paused.map=maps_[mapIndex_].file;paused.setup=matchSetup_.dump();paused.contentHash=matchContentHash_;
     paused.seed=sim_->config().seed;paused.simulation=sim_->serialize();
-    for(const auto& bot:bots_)paused.bots.emplace_back(bot.player(),bot.saveState());
+    for(const auto& bot:bots_)paused.bots.emplace_back(bot.player(),bot.saveState(*sim_));
     if(paused.simulation.empty())return fail("this match cannot be saved");
     const auto tick=sim_->tick();
     const auto state=sim_->stateChecksum();
@@ -1412,7 +1412,7 @@ std::string GameClient::livePatchMaterialContext(const markup::Annotation& a,con
 #if !defined(NDEBUG) || defined(AIVERSE_MARKUP_RELEASE)   // declared with the other MARKUP hooks (GameClient.h)
 std::string GameClient::livePatchLogicContext() const {
     if(!sim_)return {};
-    auto* core=dynamic_cast<game::GameCore*>(&sim_->module());
+    auto* core=sim_->module().getIf<game::GameCore>();
     if(!core)return {};
     const auto ids=core->native().ids();
 #if AIVERSE_NATIVE_HOT_RELOAD && defined(__EMSCRIPTEN__)

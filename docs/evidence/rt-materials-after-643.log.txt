@@ -1,0 +1,4 @@
+rt_material_tables: PASS
+packing/validation: 21 checks
+deforming: distance rate refits 9 over 8 changed frames (near 8 + far 1)
+rt_scene_contract: 144 checks, 0 failures

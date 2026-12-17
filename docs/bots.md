@@ -56,11 +56,13 @@ in every game's data. Scripted AI remains the owner when the rules request it.
 The existing RTS AI's knowledge policy is unchanged: this wrapper does **not** certify fog-fair
 competitive behavior. FPS LOS/FOV guarantees below do not apply to ComputerPlayer. Tests cover actual RTS
 command production and restoration rather than claiming human-level play or competitive strength.
-ComputerPlayer retains its existing seeded host RNG, saved by its own serializer; the adapter adds no RNG.
+The player entity owns the seeded RNG, decisions and terrain cache in `ComputerPlayerState`.
+Copying a host descriptor leaves the seat untouched. Deep and copy-on-write snapshots rewind it.
 
-`CommanderBot::save/load` binds player, seed and exact settings JSON. Load is transactional through a
-candidate AI object. Save/restore the simulation and every bot together. The terrain-cache snapshot
-fix preserves its saved walkability mask if a loaded bot is immediately saved before thinking.
+In `bots-commander` 0.2.0, use `bot.save(sim)` alongside `sim.serialize()` and
+`bot.load(sim, bytes)` after deserialization. The envelope still binds player, seed and exact settings
+JSON. A rejected payload leaves the current seat unchanged. A second save before the next decision
+preserves the original walkability mask. See `docs/ai-controllers.md` for network corrections.
 
 ## FPS profiles and decision state
 

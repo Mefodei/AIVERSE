@@ -1,4 +1,5 @@
 // ECHO: native ECS propagation, two independent module types, rollback and save proof.
+#include "tests/ecs_library_access_check.h"
 #include "aiverselib/world/EchoEcs.h"
 #include "tests/AlwaysCheck.h"
 #include <cstdint>
@@ -9,13 +10,13 @@ using namespace aiverse;
 namespace ea=aiverse::echo;
 
 template<int HostId>
-struct EchoHost final : GameModule {
+struct EchoHost final {
     Entity hall=kNullEntity,room=kNullEntity,exit=kNullEntity;
     Entity firstPortal=kNullEntity,secondPortal=kNullEntity;
     Entity emitter=kNullEntity,receiver=kNullEntity;
-    std::string name()const override{return "echo-native";}
+    std::string name()const{return "echo-native";}
 
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    void setup(Simulation& sim,const Json&,const Json&) {
         ea::install(sim);
         auto& world=sim.world();
         hall=world.create();world.add<ea::AcousticZone>(hall);
@@ -31,11 +32,11 @@ struct EchoHost final : GameModule {
         world.add<ea::AcousticReceiver>(receiver,ea::AcousticReceiver{exit,30,true});
         world.add<ea::AcousticHearing>(receiver);
     }
-    void applyCommand(Simulation&,const Command&)override{}
+    void applyCommand(Simulation&,const Command&){}
     // Registered ECS components are the authoritative state: do not hash twice.
-    void hashState(Simulation&,Hasher&)override{}
-    int result(Simulation&)override{return 0;}
-    bool serializeState(Simulation&,Archive& archive)override{return archive.ok();}
+    void hashState(Simulation&,Hasher&){}
+    int result(Simulation&){return 0;}
+    bool serializeState(Simulation&,Archive& archive){return archive.ok();}
 };
 
 template<int N>
@@ -48,7 +49,7 @@ std::unique_ptr<Simulation> make(bool cow=false){
 }
 template<int N>
 const ea::AcousticHearing& hearing(const Simulation& sim){
-    const auto& host=static_cast<const EchoHost<N>&>(sim.module());
+    const auto& host=sim.module().as<EchoHost<N>>();
     const auto* output=sim.world().tryGetConst<ea::AcousticHearing>(host.receiver);
     AIVERSE_TEST_CHECK(output);
     return *output;
@@ -148,10 +149,10 @@ int main(){
     checkDirectedCutoff();
     auto a=make<1>();
     auto b=make<2>(true);
-    for(int i=0;i<4;++i){a->step();b->step();}
+    for(int i=0;i<4;++i){aiverse::test::auditedLibraryStep(*a);aiverse::test::auditedLibraryStep(*b);}
     AIVERSE_TEST_CHECK(hearing<1>(*a).valid && hearing<1>(*a).audible);
     AIVERSE_TEST_CHECK(hearing<1>(*a).intensity==55);
-    AIVERSE_TEST_CHECK(hearing<1>(*a).source==static_cast<EchoHost<1>&>(a->module()).emitter);
+    AIVERSE_TEST_CHECK(hearing<1>(*a).source==a->module().as<EchoHost<1>>().emitter);
     AIVERSE_TEST_CHECK(hearing<2>(*b).intensity==55);
     AIVERSE_TEST_CHECK(a->checksum()==b->checksum());
 
@@ -164,40 +165,40 @@ int main(){
     SimSnapshot snapshot;
     b->saveState(snapshot);
     const auto previous=b->checksum();
-    auto& h=static_cast<EchoHost<2>&>(b->module());
+    auto& h=b->module().as<EchoHost<2>>();
     b->world().get<ea::AcousticPortal>(h.secondPortal).enabled=false;
-    b->step();
+    aiverse::test::auditedLibraryStep(*b);
     AIVERSE_TEST_CHECK(hearing<2>(*b).valid&&!hearing<2>(*b).audible);
     b->loadState(snapshot);
     AIVERSE_TEST_CHECK(b->checksum()==previous);
-    b->step();
-    a->step();
+    aiverse::test::auditedLibraryStep(*b);
+    aiverse::test::auditedLibraryStep(*a);
     AIVERSE_TEST_CHECK(a->checksum()==b->checksum());
 
-    auto& h1=static_cast<EchoHost<1>&>(a->module());
+    auto& h1=a->module().as<EchoHost<1>>();
     // A newer generation at the same index must not reconnect an old portal.
     Entity stale=h1.room;
     a->world().destroy(stale);
     Entity reused=a->world().create();
     AIVERSE_TEST_CHECK(reused.index==stale.index&&reused.gen!=stale.gen);
     a->world().add<ea::AcousticZone>(reused);
-    a->step();
+    aiverse::test::auditedLibraryStep(*a);
     AIVERSE_TEST_CHECK(!hearing<1>(*a).audible&&hearing<1>(*a).valid);
 
     auto tie=make<1>();
-    auto& th=static_cast<EchoHost<1>&>(tie->module());
+    auto& th=tie->module().as<EchoHost<1>>();
     Entity second=tie->world().create();
     tie->world().add<ea::AcousticEmitter>(second,ea::AcousticEmitter{th.exit,55,true});
-    tie->step();
+    aiverse::test::auditedLibraryStep(*tie);
     AIVERSE_TEST_CHECK(hearing<1>(*tie).source==th.emitter);
     AIVERSE_TEST_CHECK(hearing<1>(*tie).intensity==55);
     tie->world().get<ea::AcousticReceiver>(th.receiver).threshold=56;
-    tie->step();
+    aiverse::test::auditedLibraryStep(*tie);
     AIVERSE_TEST_CHECK(!hearing<1>(*tie).audible);
 
     // Fail closed if the graph would exceed a bounded planning budget.
     auto huge=make<1>();
-    auto& hh=static_cast<EchoHost<1>&>(huge->module());
+    auto& hh=huge->module().as<EchoHost<1>>();
     for(std::size_t i=0;i<ea::kMaxZones;++i){
         auto e=huge->world().create();huge->world().add<ea::AcousticZone>(e);
     }

@@ -1,0 +1,8 @@
+Hierarchy group edits, dynamic flags, atomic failure, undo/redo and reopen PASS
+1/2 Test #1083: studio_panel_input ...............   Passed    0.68 sec
+2/2 Test #1089: studio_session ...................   Passed   28.96 sec
+100% tests passed, 0 tests failed out of 2
+Total Test time (real) =  29.81 sec
+PASS Studio linked-only metadata and standalone refusal
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+FEATURE {"agent_bridge": [], "declared_status": "not_run", "id": "studio-hierarchy-groups-50", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["editor_select", "entity_update"], "workspace": ["editor_select", "entity_update"]}

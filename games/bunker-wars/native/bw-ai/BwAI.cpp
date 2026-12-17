@@ -584,8 +584,8 @@ void BwImpl::actionDetector(Ctx& c) {
         const Command& cmd = cmds[size_t(ai.cmdCursor_)];
         if (cmd.player == c.me() || (cmd.type != kCmdSend && cmd.type != kCmdUpgrade)) continue;
         if (std::find(c.cfg.botSlots.begin(), c.cfg.botSlots.end(), int(cmd.player)) != c.cfg.botSlots.end()) continue;
-        const auto& bots = c.m.botSlots();   // the other BW bots of this process (BW counts player.isBot == false only)
-        if (std::find(bots.begin(), bots.end(), cmd.player) != bots.end()) continue;
+        // The local host drives these seats. Remote input arrives only as commands.
+        if (c.sim.world().has<ComputerPlayerState>(c.sim.playerEntity(cmd.player))) continue;
         ++ai.actionCounts_[cmd.player];
     }
     const Real period = Real::fromInt(15);
@@ -724,45 +724,43 @@ void BwImpl::resetBot(Ctx& c) {
     ai.ashleyTimer_ = Real{}; ai.activeTargets_.clear();
 }
 
-void BwAI::update(Simulation& sim) {
-    GameCore& m = static_cast<GameCore&>(sim.module());
-    cfg_ = std::dynamic_pointer_cast<const BwAIConfig>(m.aiConfig());
-    if (!cfg_) return;
-    const BwProfile& prof = cfg_->profileFor(player_);
+static void updateBwAI(Simulation& sim, BwAI& ai) {
+    GameCore& m = sim.module().as<GameCore>();
+    const auto& cfg = *sim.world().resourceConst<BwAIConfig>();
+    const BwProfile& prof = cfg.profileFor(ai.player_);
     const uint32_t now = sim.tick();
-    if (init_ && now <= lastTick_) return;   // once per tick
-    const Real dt = init_ ? Real::fromInt(int64_t(now - lastTick_)) / int64_t(sim.tickRate()) : sim.dt();
-    lastTick_ = now;
-    Ctx c(sim, m, *this, *cfg_, prof, dt);
-    m.registerBotSlot(player_);
-    pending_.erase(std::remove_if(pending_.begin(), pending_.end(), [&](const Pending& p) { return p.until < now; }), pending_.end());
-    if (!init_) {
-        init_ = true;
-        timeout_ = kOne + rng_.unit() * 2;
+    if (ai.init_ && now <= ai.lastTick_) return;   // once per tick
+    const Real dt = ai.init_ ? Real::fromInt(int64_t(now - ai.lastTick_)) / int64_t(sim.tickRate()) : sim.dt();
+    ai.lastTick_ = now;
+    BwAI::Ctx c(sim, m, ai, cfg, prof, dt);
+    ai.pending_.erase(std::remove_if(ai.pending_.begin(), ai.pending_.end(), [&](const BwAI::Pending& p) { return p.until < now; }), ai.pending_.end());
+    if (!ai.init_) {
+        ai.init_ = true;
+        ai.timeout_ = kOne + ai.rng_.unit() * 2;
         BwImpl::initCasters(c);
         BwImpl::initDebut(c);
-        trigGroupOn_.clear();
-        for (auto& g : cfg_->triggers.groups) trigGroupOn_.push_back(g.enabled ? 1 : 0);
+        ai.trigGroupOn_.clear();
+        for (auto& g : cfg.triggers.groups) ai.trigGroupOn_.push_back(g.enabled ? 1 : 0);
         BwImpl::updateMapState(c);
         if (prof.algorithm == BwAlgo::Bishop) {
-            bAttack_ = prof.attack.delay; bDefense_ = prof.defense.delay; bUpgrade_ = prof.upgradePeriod; bScan_ = prof.analyzePeriod;
-            bAwait_ = fxMax(prof.firstActionDelay, Real{});
+            ai.bAttack_ = prof.attack.delay; ai.bDefense_ = prof.defense.delay; ai.bUpgrade_ = prof.upgradePeriod; ai.bScan_ = prof.analyzePeriod;
+            ai.bAwait_ = fxMax(prof.firstActionDelay, Real{});
         }
     }
-    auto* pi = sim.player(player_);
+    auto* pi = sim.player(ai.player_);
     if (!pi || !pi->alive || sim.result() != 0 || prof.algorithm == BwAlgo::None) return;
     const bool played = BwImpl::debut(c);   // AIDebutModule.AdvanceTick + AIBase.Update's ValidateDebut
-    if (!disabled_ && !played) {
+    if (!ai.disabled_ && !played) {
         // AIBase.Update
-        if (timeout_ <= Real{}) timeout_ = BwImpl::calcTimeout(c);
-        timeout_ -= dt;
-        if (timeout_ <= Real{}) BwImpl::updateMapState(c);
+        if (ai.timeout_ <= Real{}) ai.timeout_ = BwImpl::calcTimeout(c);
+        ai.timeout_ -= dt;
+        if (ai.timeout_ <= Real{}) BwImpl::updateMapState(c);
         if (prof.useSkills) BwImpl::skills(c);
         switch (prof.algorithm) {
             case BwAlgo::AI6:
                 BwImpl::actionDetector(c);
                 BwImpl::ai6Worker(c);
-                if (timeout_ <= Real{}) BwImpl::ai6(c);
+                if (ai.timeout_ <= Real{}) BwImpl::ai6(c);
                 BwImpl::checkDefeat(c);
                 break;
             case BwAlgo::Ashley: BwImpl::ashley(c); break;
@@ -787,50 +785,51 @@ template <class T, class F> void ioVec(Archive& a, std::vector<T>& v, F&& f) {
 }
 } // namespace
 
-void BwAI::stateIo(Archive& a) {
+static void archiveBwAI(Archive& a, BwAI& ai, uint8_t player) {
     using aiverse::io;
     uint32_t version = 2;
     io(a, version);
     if (version < 1 || version > 2) { a.fail(); return; }
-    uint64_t rs = rng_.state(), ri = rng_.inc();
+    uint64_t rs = ai.rng_.state(), ri = ai.rng_.inc();
     io(a, rs); io(a, ri);
-    if (!a.writing()) rng_.restore(rs, ri);
-    io(a, player_); io(a, init_); io(a, lastTick_); io(a, timeout_);
-    io(a, disabled_); io(a, useAllUnitsForAttack_); io(a, attackTesting_);
-    io(a, enableAttack_); io(a, enableRelocation_); io(a, enableDefense_); io(a, enableUpgrade_);
-    io(a, objSources_); io(a, objTargets_); io(a, ignore_); io(a, objCount_); io(a, hasObjSources_); io(a, hasObjTargets_); io(a, hasIgnore_);
-    io(a, reserved_);
-    ioVec(a, pending_, [&](Pending& p) { io(a, p.e); io(a, p.units); io(a, p.until); io(a, p.upgrade); });
-    io(a, attackStrategy_);
-    ioVec(a, deferred_, [&](Deferred& d) { io(a, d.batch); io(a, d.from); io(a, d.to); io(a, d.units); io(a, d.left); io(a, d.dead); });
-    io(a, actionCounts_); io(a, actionClock_); io(a, avgActionTime_); io(a, lastAvgActionTime_); io(a, cmdCursor_);
-    io(a, defeatClock_); io(a, customState_); io(a, customFlags_);
-    ioVec(a, casters_, [&](Caster& k) { io(a, k.ability); io(a, k.slot); io(a, k.kind); io(a, k.timer); io(a, k.heat); io(a, k.a); io(a, k.b); io(a, k.n); });
-    ioVec(a, moveTasks_, [&](MoveTask& t) { io(a, t.from); io(a, t.owner); io(a, t.timer); io(a, t.duration); io(a, t.percent); });
-    io(a, lastGroupId_);
-    ioVec(a, ms_, [&](PS& p) { ioPs(a, p); });
-    io(a, ownPoints_);
-    io(a, debut_); io(a, debutPlaying_); io(a, debutCursor_);
-    io(a, trigGroupOn_); io(a, trigArrived_);
-    io(a, trigTimers_); io(a, trigValues_); io(a, lastOwners_); io(a, prevOwners_);
-    io(a, ashleyTimer_); io(a, activeTargets_); io(a, ashleyNeed_);
-    io(a, bScan_); io(a, bAttack_); io(a, bDefense_); io(a, bUpgrade_); io(a, bAwait_); io(a, bError_); io(a, bReady_);
-    ioVec(a, tasks_, [&](Task& t) {
+    if (!a.writing()) ai.rng_.restore(rs, ri);
+    io(a, ai.player_);
+    if (!a.ok() || ai.player_ != player) { a.fail(); return; }
+    io(a, ai.init_); io(a, ai.lastTick_); io(a, ai.timeout_);
+    io(a, ai.disabled_); io(a, ai.useAllUnitsForAttack_); io(a, ai.attackTesting_);
+    io(a, ai.enableAttack_); io(a, ai.enableRelocation_); io(a, ai.enableDefense_); io(a, ai.enableUpgrade_);
+    io(a, ai.objSources_); io(a, ai.objTargets_); io(a, ai.ignore_); io(a, ai.objCount_); io(a, ai.hasObjSources_); io(a, ai.hasObjTargets_); io(a, ai.hasIgnore_);
+    io(a, ai.reserved_);
+    ioVec(a, ai.pending_, [&](BwAI::Pending& p) { io(a, p.e); io(a, p.units); io(a, p.until); io(a, p.upgrade); });
+    io(a, ai.attackStrategy_);
+    ioVec(a, ai.deferred_, [&](BwAI::Deferred& d) { io(a, d.batch); io(a, d.from); io(a, d.to); io(a, d.units); io(a, d.left); io(a, d.dead); });
+    io(a, ai.actionCounts_); io(a, ai.actionClock_); io(a, ai.avgActionTime_); io(a, ai.lastAvgActionTime_); io(a, ai.cmdCursor_);
+    io(a, ai.defeatClock_); io(a, ai.customState_); io(a, ai.customFlags_);
+    ioVec(a, ai.casters_, [&](BwAI::Caster& k) { io(a, k.ability); io(a, k.slot); io(a, k.kind); io(a, k.timer); io(a, k.heat); io(a, k.a); io(a, k.b); io(a, k.n); });
+    ioVec(a, ai.moveTasks_, [&](BwAI::MoveTask& t) { io(a, t.from); io(a, t.owner); io(a, t.timer); io(a, t.duration); io(a, t.percent); });
+    io(a, ai.lastGroupId_);
+    ioVec(a, ai.ms_, [&](BwAI::PS& p) { ioPs(a, p); });
+    io(a, ai.ownPoints_);
+    io(a, ai.debut_); io(a, ai.debutPlaying_); io(a, ai.debutCursor_);
+    io(a, ai.trigGroupOn_); io(a, ai.trigArrived_);
+    io(a, ai.trigTimers_); io(a, ai.trigValues_); io(a, ai.lastOwners_); io(a, ai.prevOwners_);
+    io(a, ai.ashleyTimer_); io(a, ai.activeTargets_); io(a, ai.ashleyNeed_);
+    io(a, ai.bScan_); io(a, ai.bAttack_); io(a, ai.bDefense_); io(a, ai.bUpgrade_); io(a, ai.bAwait_); io(a, ai.bError_); io(a, ai.bReady_);
+    ioVec(a, ai.tasks_, [&](BwAI::Task& t) {
         io(a, t.type); io(a, t.target);
-        ioVec(a, t.src, [&](TaskSrc& s) { io(a, s.from); io(a, s.count); io(a, s.timer); });
+        ioVec(a, t.src, [&](BwAI::TaskSrc& s) { io(a, s.from); io(a, s.count); io(a, s.timer); });
     });
-    io(a, bAttacks_);
-    if (version >= 2) io(a, screenSince_);   // stage 2: multiscreen time of the points
-    if (!a.writing()) routes_ = BwRoutes{};   // derived: rebuilt from the lanes on the next think
+    io(a, ai.bAttacks_);
+    if (version >= 2) io(a, ai.screenSince_);   // stage 2: multiscreen time of the points
+    if (!a.writing()) ai.routes_ = BwRoutes{};   // derived: rebuilt from the lanes on the next think
 }
 
 AIControllerKind bwAIControllerKind() {
-    AIControllerKind k;
-    k.name = "bw";
-    k.load = [](const Json& rulesAi, const Json& map, const Rules& r) -> std::shared_ptr<const AIControllerConfig> {
-        return loadBwAIConfig(rulesAi, map, r);
+    auto k = makeAIController<BwAI, updateBwAI, archiveBwAI>("bw");
+    k.load = [](World* world, const Json& rulesAi, const Json& map, const Rules& rules) {
+        const auto config = loadBwAIConfig(rulesAi, map, rules);
+        if (world) world->setResource<BwAIConfig>(*config);
     };
-    k.create = [](uint8_t player, uint64_t seed) -> std::unique_ptr<AIController> { return std::make_unique<BwAI>(player, seed); };
     k.pointStats = true;   // the bots read per point produced / kill counters
     return k;
 }

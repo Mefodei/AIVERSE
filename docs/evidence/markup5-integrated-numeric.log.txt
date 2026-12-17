@@ -1,0 +1,22 @@
+AIVERSE_NUMERIC_FLOAT=0
+601 ticks, two systems, one field, watch off: 14 us
+601 ticks, two systems, one field, watch on: 66 us
+node bytes 128, retained 512, report bytes 46661
+markup_causes: all checks passed
+markup_causes.cpp passed
+markup_repro: all checks passed
+markup_repro.cpp passed
+simulation_profile_test.cpp passed
+Pulse and Lua regression syntax passed
+AIVERSE_NUMERIC_FLOAT=1
+601 ticks, two systems, one field, watch off: 45 us
+601 ticks, two systems, one field, watch on: 231 us
+node bytes 128, retained 512, report bytes 46661
+markup_causes: all checks passed
+markup_causes.cpp passed
+markup_repro: all checks passed
+markup_repro.cpp passed
+simulation_profile_test.cpp passed
+Pulse and Lua regression syntax passed
+918: markup_causes: all checks passed
+100% tests passed, 0 tests failed out of 1

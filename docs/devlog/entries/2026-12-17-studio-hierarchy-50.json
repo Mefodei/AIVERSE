@@ -1,0 +1,46 @@
+{
+  "id": "2026-12-17-studio-hierarchy-50",
+  "date": "2026-12-17",
+  "system": "studio",
+  "title": "Групповое редактирование в иерархии Studio",
+  "summary": "В Hierarchy можно сменить владельца или тип сразу у нескольких объектов и отменить правку одним действием.",
+  "body": [
+    "Выберите группировку Owner → type. Глаз скрывает всю группу, а замок защищает её от случайного выделения. В меню строки можно выбрать все объекты того же типа на карте.",
+    "На Road Circuit назначьте двум машинам владельца Neutral. Обе перейдут в новую группу и выйдут из-под блокировки прежнего владельца.",
+    "Длинные списки прокручиваются внутри панелей. Исправили лишнюю полосу прокрутки окна Studio, из-за которой строка состояния уезжала вверх."
+  ],
+  "status": "in-progress",
+  "verified": "В Road Circuit на macOS и Linux проверили групповые действия и прокрутку панели Project. Снимки сделаны на Mac.",
+  "limits": "Видимость и блокировка группы действуют до открытия другой карты. Проверка на Windows ещё впереди.",
+  "branch": "codex/terrain-season-hardware-50-1217",
+  "commit": "39e9f57e78",
+  "media": [
+    {
+      "src": "docs/devlog/media/2026-12-17-studio-hierarchy-50/mac-hierarchy50-menu.png",
+      "caption": "Меню группы в иерархии Road Circuit.",
+      "captionEn": "Group menu in the Road Circuit hierarchy."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-17-studio-hierarchy-50/mac-hierarchy50-multiselect.png",
+      "caption": "Два грузовика одного типа выделены на карте Road Circuit.",
+      "captionEn": "Two trucks of the same type selected in Road Circuit."
+    }
+  ],
+  "links": [
+    {
+      "href": "docs/studio-light-entities.md",
+      "title": "Выбор источников света в Studio",
+      "titleEn": "Selecting lights in Studio"
+    }
+  ],
+  "author": "studio",
+  "titleEn": "Editing groups in Studio Hierarchy",
+  "summaryEn": "Change the owner or type of several objects in Hierarchy and undo the edit in one step.",
+  "bodyEn": [
+    "Choose Owner → type. The eye hides a group and the lock prevents accidental picking. Use the row menu to select every object of the same type on the map.",
+    "In Road Circuit, assign two cars to Neutral. Both move to the new group and the previous owner's lock no longer applies.",
+    "Long lists scroll inside their panels. We fixed an extra scrollbar that let the status bar slide up inside the Studio window."
+  ],
+  "verifiedEn": "Group actions and Project panel scrolling were checked in Road Circuit on macOS and Linux. The captures are from macOS.",
+  "limitsEn": "Group visibility and locks reset when another map opens. Windows verification is pending."
+}

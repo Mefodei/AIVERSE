@@ -1,3 +1,4 @@
+import { keyLabels } from '../keyboard';
 import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { nativeWindowAction, onNativeEvent } from '../bridge';
@@ -25,7 +26,7 @@ const TIPS = [
   'The Agent panel edits the project with the same tools as the panels; every change is one undo step',
   '⌘K finds any command, panel, object or asset',
   'Drag a tab out of the window to float it, onto another screen too',
-];
+].map(tip => keyLabels(tip));
 
 /** Full-window splash while a project opens: the game's art and name, staged progress, a rotating tip. */
 export default function ProjectSplash({ state, onClose, onHub }: { state: ProjectLoadState | null; onClose: () => void; onHub: () => void }) {

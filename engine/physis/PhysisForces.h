@@ -82,6 +82,7 @@ inline void advanceForces(World& world) {
     for (std::size_t i = 0; i < outputs->size(); ++i) {
         const Entity entity = outputs->entityAt(i);
         if (!world.alive(entity)) continue;
+        world.notifyComponentChange<ForceOutput>(entity);
         auto& output = outputs->dataAt(i);
         const auto* receiver = read.tryGetConst<ForceReceiver>(entity);
         output.result = receiver ? evaluateForces(read, *receiver) : ForceResult{};

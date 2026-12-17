@@ -320,3 +320,47 @@ The 7 runner unit tests, actual Metal --liqua-5, the strict skill audit,
 the 299 site entries and the pinned demo copy passed. No edits to
 the shared Compute Profiler tests, history, implementation or shader pack.
 Next confirm the real pools map with the new client and recheck the branch.
+
+### 2026-12-16 · F30 · pools and authoring
+
+Branch `claude/project-thread-tf8bqe`, test tree
+0f6259213206b77ce80d189b7c8889188847e7ef. Capture and test record
+73b40971df7089cf144f71e598fedcb4d81e8b8e. The two PNGs and
+`docs/evidence/liqua-session-f30.{json,log.txt}` add evidence only.
+Public APIs, simulation, serialization, shader pack and site unchanged.
+
+Reused the Debug cache on the build volume. Built `aiverse_client`,
+`aiverse_liqua_render_metal`, `aiverse_liqua_game_view_tests`,
+`aiverse_studio_liqua_session_tests` and `aiversemcp` with CMake.
+Ran the Apple M3 Ultra Metal client with `--project demos/liqua-pools
+--map 0 --spectate`, `AIVERSE_CAM=1.95,1.27,8.6,32,28`, frame trace,
+uncapped and no splash, saving frames 75 and 245 in separate runs with
+`AIVERSE_LIQUA_MESH=1` and `0`. The active mesh reported 121 particles,
+26 × 29 × 26 samples and 588,120 index slots. Both controls reproduced
+the F23 splat PNGs byte for byte. At threshold 16 the new mesh changed
+50,161 and 55,222 pixels against splats and 68,817 and 81,170 against
+the F23 opaque surface. All RGB bytes outside x=370..850, y=95..620
+matched the controls at 1280 × 760.
+
+Looked: OBSERVED - A narrow column bends the dark rear post through the
+water. The crest spreads across the tank and the bright streaks shift by
+frame 245. The foreground rail stays in front of the liquid.
+See `docs/evidence/liqua-optical-f30-metal-75.png` and
+`docs/evidence/liqua-optical-f30-metal-245.png`.
+
+`./run-tests.sh --no-build --build-dir "$L/mac" --ctest-jobs 2 --filter
+"^(liqua_render_metal|liqua_mcp|studio_liqua_session)$"` passed 3/3.
+`python3 tools/mcp/audit_registry.py "$L/mac/aiversemcp" --engine .`
+passed for 726 registrations and 36 required families. This completes the focused set of 14 CTests across the three
+F30 reports. The six-manifest ready check and strict branch audit on
+the test tree both passed. The native indexed path remains opt-in for
+one bounded water tank. WebGPU verifies extraction. The browser demo
+uses the CPU mesh in Wasm and WebGL2 optics.
+
+The integrator's d43151bdffd221e29178d9a7059c2a99e1f1d7a2 already
+contains the LIQUA sources, demo, site pins and six matching manifests.
+Renderer submission moved to Renderer3DSubmission.cpp there. The results
+above describe this branch's build. Mac quick NOT RUN here, reserved
+for the integrator. CI, phone and publication NOT RUN here by request.
+Next use the evidence delta only when collecting these captures. Keep the
+first demo deployment instructions above and check the merged-tree gate.

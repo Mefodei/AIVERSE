@@ -207,7 +207,11 @@ struct ReactiveTargetCandidates { std::vector<ReactiveTargetCandidate> items; };
 inline void addReactiveRangeSystems(Simulation& sim, const std::string& prefix) {
     sim.world().setResource<ReactiveRangeSession>();
     sim.world().setResource<ReactiveTargetCandidates>();
-    sim.addSystem(prefix + ".gate", [](Simulation& current) {
+    sim.addSystem(SystemAccess::named(prefix + ".gate")
+        .write<RangeStationInputComponent, StationItemComponent, WeaponStateComponent,
+               WeaponReloadComponent, HitscanIntentComponent>()
+        .read<WeaponParametersComponent>().writeResource<ReactiveRangeSession>()
+        .changesStructure().hasOrderedEffects(), [](Simulation& current) {
         World& world = current.world();
         auto* session = world.resource<ReactiveRangeSession>();
         if (!session) return;
@@ -247,7 +251,8 @@ inline void addReactiveRangeSystems(Simulation& sim, const std::string& prefix) 
             else world.add<HitscanIntentComponent>(firer, intent);
         }
     });
-    sim.addSystem(prefix + ".candidates", [](Simulation& current) {
+    sim.addSystem(SystemAccess::named(prefix + ".candidates")
+        .read<ReactiveTargetComponent>().writeResource<ReactiveTargetCandidates>(), [](Simulation& current) {
         World& world = current.world();
         auto* cache = world.resource<ReactiveTargetCandidates>();
         if (!cache) return;
@@ -279,8 +284,9 @@ inline void addReactiveRangeSystems(Simulation& sim, const std::string& prefix) 
                     e.hit = true; e.target = hit.target; e.point = hit.point;
                     e.localX = localX; e.localY = localY; e.score = score; e.reaction = reaction;
                 }
-        });
-    sim.addSystem(prefix + ".targets", [](Simulation& current) {
+        }, SystemAccess{}.readResource<ReactiveTargetCandidates>()
+            .write<ReactiveTargetComponent>().writeResource<ReactiveRangeSession>());
+    sim.addSystem(SystemAccess::named(prefix + ".targets").write<ReactiveTargetComponent>(), [](Simulation& current) {
         World& world = current.world();
         auto* targets = world.prepareExistingWrite<ReactiveTargetComponent>();
         if (!targets) return;

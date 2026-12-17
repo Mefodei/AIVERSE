@@ -1,0 +1,128 @@
+Verified native test sources and headers against the recorded revision
+Linux ARM64 software Mesa. No physical GPU.
+Linux aarch64
+g++ (GCC) 13.5.0
+libegl-mesa0:arm64	22.3.6-1+deb12u2
+libgl1-mesa-dri:arm64	22.3.6-1+deb12u2
+mesa-vulkan-drivers:arm64	22.3.6-1+deb12u2
+ca942675a4be19c962526039a4a635931d9f6c6bd3a3fb48776d892716cd5e21  libSPIRV-Tools-opt.a
+46b21e01771745160eb7971056f61ffcf41627130be9ce74cb0da16ee7cf5be1  libSPIRV-Tools.a
+4b66d0c0ed308e5bc4a897758f9402b696fb4b9666ba888d792a4c5902a2181a  libaiverse_glslang.a
+3c24c74d5a34dabaf37b95a24e400052cbe4b6d4180820faacc079ba63ab2311  gles
+36d11cdb2201f6294580a6df4d13c8e73dc9a31b96fab6acbc22c0be47f095e8  vulkan
+Completed full gles fixture, same binaries as the focused repeat below
+Confirmed software driver swrast_dri.so loaded
+COMPUTE GPU integer noise parity PASS (79872 points, 55449 valid, all bit-identical)
+COMPUTE GPU grid fields parity PASS
+COMPUTE GPU BC encoder parity PASS
+COMPUTE GPU map generation PASS (22784 noise points)
+COMPUTE GPU SDF bake PASS (tolerance 2e-6 x extent; worst 0.144738 of it)
+COMPUTE GPU flat vision PASS
+COMPUTE GPU caves PASS (8534 tie vertices finished on the CPU)
+COMPUTE GPU modeling volume mesh PASS
+COMPUTE GPU modeling mesh ops PASS
+COMPUTE GPU modeling generators PASS
+COMPUTE GPU modeling field parity PASS (260924 nodes, max error 1.22096e-06)
+COMPUTE GPU modeling texture bake PASS
+COMPUTE GPU terrain brush PASS (max 0 height step, 0 of 100104 samples differ)
+COMPUTE GPU modeling image/text PASS
+COMPUTE GPU speech PASS (max error 5.33462e-06, min PSNR 129.06 dB)
+audio note render: worst max err 0.000457, worst PSNR 106.4 dB (bound 2e-3, 70 dB)
+COMPUTE GPU neural dense PASS: 5 steps, 231 outputs, max err 4.76837e-07
+COMPUTE GPU neural conv PASS: 8 steps, 10640 outputs, max err 2.38419e-07
+COMPUTE GPU neural norms PASS: 19 steps, 507 outputs, max err 4.76837e-07
+COMPUTE GPU neural layout PASS: 19 steps, 10538 outputs, max err 2.98023e-08
+COMPUTE GPU neural pointwise PASS: 55 steps, 4116 outputs, max err 2.08616e-06
+COMPUTE GPU neural spectral PASS: 2 steps, 968 outputs, max err 0
+COMPUTE GPU neural recurrent PASS: 47 steps, 612 outputs, max err 2.38419e-07
+COMPUTE GPU neural scatter PASS: 9 steps, 430 outputs, max err 3.84636e-07
+COMPUTE GPU neural dynamic shapes PASS: 8 steps, 18 outputs, max err 0
+COMPUTE GPU neural conv (split dispatch) PASS: 8 steps, 10640 outputs, max err 2.38419e-07
+COMPUTE GPU neural quantized (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+COMPUTE GPU neural quantized (split dispatch) (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+COMPUTE GPU neural profiler PASS: 3 kernel family runs per model run, neural.gemm 8 GPU calls in 4 frames (0 timed, 8 untimed), upload 4992 B, read-back 3728 B
+SHATTER GPU destruction twins parity PASS (area damage, load paths, debris tick with rotation, contacts and toppling, runtime split: bit-exact)
+COMPUTE GPU voice denoise parity PASS (Tolerance: gain <= 1e-4, state <= 1e-3)
+LIQUA flood fixed 385 exact masks
+LIQUA flood float 385 exact masks
+D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+LIQUA mesh 184 edges, exact topology, max error 1.95191e-06
+FLIP 12 steps, 288 particles, bit-exact, max error 0
+APIC 12 steps, 288 particles, bit-exact, max error 0
+FLIP 4 steps, 288 particles, float, max error 3.79945e-07
+APIC 4 steps, 288 particles, float, max error 5.66253e-07
+COMPUTE GPU liqua PASS
+COMPUTE GPU modeling sculpt PASS
+COMPUTE GPU modeling joint sweep PASS items=7200 inside=70 flagsDiffer=0 maxDistanceError=1.19209e-07
+gi GPU twin: SKIP (no Metal/Vulkan/WebGPU compute)
+COMPUTE GPU twins PASS
+Repeating LIQUA on gles
+LIQUA flood fixed 385 exact masks
+LIQUA flood float 385 exact masks
+D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+LIQUA mesh 184 edges, exact topology, max error 1.95191e-06
+FLIP 12 steps, 288 particles, bit-exact, max error 0
+APIC 12 steps, 288 particles, bit-exact, max error 0
+FLIP 4 steps, 288 particles, float, max error 3.79945e-07
+APIC 4 steps, 288 particles, float, max error 5.66253e-07
+COMPUTE GPU liqua-5 PASS gles
+Completed full vulkan fixture, same binaries as the focused repeat below
+Confirmed software driver libvulkan_lvp.so loaded
+COMPUTE GPU integer noise parity PASS (79872 points, 55449 valid, all bit-identical)
+COMPUTE GPU grid fields parity PASS
+COMPUTE GPU BC encoder parity PASS
+COMPUTE GPU map generation PASS (22784 noise points)
+COMPUTE GPU SDF bake PASS (tolerance 2e-6 x extent; worst 0.144738 of it)
+COMPUTE GPU flat vision PASS
+COMPUTE GPU caves PASS (8534 tie vertices finished on the CPU)
+COMPUTE GPU modeling volume mesh PASS
+COMPUTE GPU modeling mesh ops PASS
+COMPUTE GPU modeling generators PASS
+COMPUTE GPU modeling field parity PASS (260924 nodes, max error 1.22096e-06)
+COMPUTE GPU modeling texture bake PASS
+COMPUTE GPU terrain brush PASS (max 0 height step, 0 of 100104 samples differ)
+COMPUTE GPU modeling image/text PASS
+COMPUTE GPU speech PASS (max error 5.33462e-06, min PSNR 129.06 dB)
+audio note render: worst max err 0.000457, worst PSNR 106.4 dB (bound 2e-3, 70 dB)
+COMPUTE GPU neural dense PASS: 5 steps, 231 outputs, max err 4.76837e-07
+COMPUTE GPU neural conv PASS: 8 steps, 10640 outputs, max err 2.38419e-07
+COMPUTE GPU neural norms PASS: 19 steps, 507 outputs, max err 4.76837e-07
+COMPUTE GPU neural layout PASS: 19 steps, 10538 outputs, max err 2.98023e-08
+COMPUTE GPU neural pointwise PASS: 55 steps, 4116 outputs, max err 2.08616e-06
+COMPUTE GPU neural spectral PASS: 2 steps, 968 outputs, max err 0
+COMPUTE GPU neural recurrent PASS: 47 steps, 612 outputs, max err 2.38419e-07
+COMPUTE GPU neural scatter PASS: 9 steps, 430 outputs, max err 3.84636e-07
+COMPUTE GPU neural dynamic shapes PASS: 8 steps, 18 outputs, max err 0
+COMPUTE GPU neural conv (split dispatch) PASS: 8 steps, 10640 outputs, max err 2.38419e-07
+COMPUTE GPU neural quantized (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+COMPUTE GPU neural quantized (split dispatch) (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+COMPUTE GPU neural profiler PASS: 3 kernel family runs per model run, neural.gemm 8 GPU calls in 4 frames (8 timed, 0 untimed), upload 4992 B, read-back 3728 B
+SHATTER GPU destruction twins parity PASS (area damage, load paths, debris tick with rotation, contacts and toppling, runtime split: bit-exact)
+COMPUTE GPU voice denoise parity PASS (Tolerance: gain <= 1e-4, state <= 1e-3)
+LIQUA flood fixed 385 exact masks
+LIQUA flood float 385 exact masks
+D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+LIQUA mesh 184 edges, exact topology, max error 2.49897e-07
+FLIP 12 steps, 288 particles, bit-exact, max error 0
+APIC 12 steps, 288 particles, bit-exact, max error 0
+FLIP 4 steps, 288 particles, float, max error 3.79945e-07
+APIC 4 steps, 288 particles, float, max error 5.66253e-07
+COMPUTE GPU liqua PASS
+COMPUTE GPU modeling sculpt PASS
+COMPUTE GPU modeling joint sweep PASS items=7200 inside=70 flagsDiffer=0 maxDistanceError=0
+gi GPU twin: 24 probes, 48 samples, 14 triangles, 2 lights + sun + sky, peak 0.659573, max error 0.000431478 (0.0654178% of peak, probe 9)
+COMPUTE GPU twins PASS
+Repeating LIQUA on vulkan
+LIQUA flood fixed 385 exact masks
+LIQUA flood float 385 exact masks
+D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+LIQUA mesh 184 edges, exact topology, max error 2.49897e-07
+FLIP 12 steps, 288 particles, bit-exact, max error 0
+APIC 12 steps, 288 particles, bit-exact, max error 0
+FLIP 4 steps, 288 particles, float, max error 3.79945e-07
+APIC 4 steps, 288 particles, float, max error 5.66253e-07
+COMPUTE GPU liqua-5 PASS vulkan

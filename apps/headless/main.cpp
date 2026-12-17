@@ -33,7 +33,7 @@
 using namespace aiverse;
 namespace fs = std::filesystem;
 
-static std::unique_ptr<GameModule> makeModule(const std::string& name) {
+static std::unique_ptr<game::GameCore> makeModule(const std::string& name) {
     if (name == "game" || name == "voxel") return std::make_unique<game::GameCore>();   // voxel worlds run on GameCore (HostSystems.h)
     throw std::runtime_error("unknown module " + name);
 }
@@ -68,7 +68,7 @@ static Json loadRules(const std::string& rulesPath, const Json& map, const std::
 
 // Script log lines (errors always, prints unless --quiet).
 static void attachScriptLog(Simulation& sim, bool quiet) {
-    auto* m = sim.module().name() == "game" ? static_cast<game::GameCore*>(&sim.module()) : nullptr;
+    auto* m = sim.module().getIf<game::GameCore>();
     if (!m || !m->scripts()) return;
     for (auto& e : m->scripts()->log()) if (e.error || !quiet) std::printf("[script%s] %s\n", e.error ? " error" : "", e.text.c_str());
     m->scripts()->onLog = [quiet](const game::ScriptLogEntry& e) {
@@ -111,7 +111,7 @@ struct Args {
 };
 
 static void dumpTypes(Simulation& sim) {
-    auto* m = dynamic_cast<game::GameCore*>(&sim.module());
+    auto* m = sim.module().getIf<game::GameCore>();
     if (m->systems()) { std::printf("  --dump: no unit list, voxel projects run without the grid state\n"); return; }
     for (auto& p : sim.players()) {
         std::map<std::string, int> n;
@@ -140,7 +140,7 @@ static void dumpTypes(Simulation& sim) {
 }
 
 static void status(Simulation& sim) {
-    auto* m = dynamic_cast<game::GameCore*>(&sim.module());
+    auto* m = sim.module().getIf<game::GameCore>();
     if (m->systems()) return;   // host systems (voxel) run without the grid state
     std::printf("  t=%4us", sim.tick() / sim.tickRate());
     for (auto& p : sim.players()) {
@@ -163,7 +163,7 @@ static void status(Simulation& sim) {
 // Path query benchmark: random start/goal pairs on passable ground cells (fixed seed), the same queries with
 // the map's pathing mode (HPA* on big maps) and with plain A* (any length, node limit as in the game).
 static int benchPaths(Simulation& sim, const Args& a) {
-    auto* m = dynamic_cast<game::GameCore*>(&sim.module());
+    auto* m = sim.module().getIf<game::GameCore>();
     game::MapGrid& g = m->state(sim).grid;
     const uint8_t layer = game::kLayerGround;
     Random rng(a.seed);
@@ -222,7 +222,7 @@ static int benchPaths(Simulation& sim, const Args& a) {
 static int benchNav(Simulation& sim, const Args& a) {
     using clk = std::chrono::steady_clock;
     auto ms = [](clk::time_point t) { return std::chrono::duration<double, std::milli>(clk::now() - t).count(); };
-    auto* m = dynamic_cast<game::GameCore*>(&sim.module());
+    auto* m = sim.module().getIf<game::GameCore>();
     game::MapGrid& g = m->state(sim).grid;
     if (g.surf) { std::printf("--bench-nav: flat maps only (planets keep the grid / HPA*)\n"); return 2; }
     const uint8_t layer = game::kLayerGround;
@@ -269,11 +269,11 @@ static int benchNav(Simulation& sim, const Args& a) {
     // per tile: grid A* vs navmesh inside the tile (no classification), by rectangles per cell
     g.setPathMode(game::MapGrid::kPathNavMesh);
     nav::Mesh tiles;
-    struct GroundSource final : nav::Source {
+    struct GroundSource final {
         const game::MapGrid& g;
         explicit GroundSource(const game::MapGrid& grid) : g(grid) {}
-        void spans(int32_t x, int32_t z, std::vector<nav::Span>& out) const override { if (g.passable(x, z, game::kLayerGround)) out.push_back({}); }
-        bool link(int32_t x0, int32_t z0, uint32_t, int32_t x1, int32_t z1, uint32_t) const override {
+        void spans(int32_t x, int32_t z, std::vector<nav::Span>& out) const { if (g.passable(x, z, game::kLayerGround)) out.push_back({}); }
+        bool link(int32_t x0, int32_t z0, uint32_t, int32_t x1, int32_t z1, uint32_t) const {
             return g.canStep(x0, z0, x1, z1, game::kLayerGround) && g.canStep(x1, z1, x0, z0, game::kLayerGround);
         }
     } src(g);
@@ -341,7 +341,7 @@ static void printProfile(Simulation& sim) {
 // Group movement benchmark: N units of the first mobile combat type of player 1 spread over a block, one move order to
 // the far corner (flat) / the antipode (planet). Reports ticks/s, path ms per tick, arrivals and the field cache size.
 static int benchGroup(Simulation& sim, const Args& a) {
-    auto* m = dynamic_cast<game::GameCore*>(&sim.module());
+    auto* m = sim.module().getIf<game::GameCore>();
     auto& gs = m->state(sim);
     game::MapGrid& g = gs.grid;
     int type = -1;
@@ -427,13 +427,15 @@ static int benchGroup(Simulation& sim, const Args& a) {
     return 0;
 }
 
-// External input producers are not part of SimSnapshot. Copy them so both
-// continuations submit identical inputs rather than restarting bot decisions.
-static bool verifyRestore(Simulation& sim, std::vector<game::ComputerPlayer>& bots,
+// Snapshots include seat memory. Disk continuations also need the host sidecar.
+static bool verifyRestore(Simulation& sim, const std::vector<game::ComputerPlayer>& bots,
                           const SimSnapshot& snapshot, const std::string& bytes,
-                          const std::vector<game::ComputerPlayer>& savedBots, uint64_t initialHash,
+                          const std::vector<std::string>& savedBots, uint64_t initialHash,
                           const std::vector<uint64_t>& expected, const SimConfig& cfg,
                           const Json& rules, const Json& map) {
+    const auto commands = sim.executedCommands();
+    std::vector<std::string> finalBots;
+    for (const auto& bot : bots) finalBots.push_back(bot.saveState(sim));
     for (int mode=0;mode<3;++mode) {
         const char* name=mode==0 ? "snapshot" : mode==1 ? "serialized" : "fresh serialized";
         std::unique_ptr<Simulation> fresh;
@@ -446,15 +448,28 @@ static bool verifyRestore(Simulation& sim, std::vector<game::ComputerPlayer>& bo
         else {
             std::string error;
             if (!target->deserialize(bytes,&error)) { std::printf("Restore FAILED (%s): %s\n",name,error.c_str());return false; }
+            for (size_t i = 0; i < bots.size(); ++i)
+                if (!bots[i].loadState(*target, savedBots[i])) {
+                    std::printf("Restore FAILED (%s): bot %u state\n",name,unsigned(bots[i].player()));
+                    return false;
+                }
         }
-        bots=savedBots;
         if (target->checksum()!=initialHash) { std::printf("Restore FAILED (%s): initial checksum\n",name);return false; }
         for (uint64_t checksum:expected) {
             for (auto& bot:bots) bot.update(*target);
             target->step();
             if (target->checksum()!=checksum) { std::printf("Restore DESYNC (%s) at tick %u\n",name,target->tick());return false; }
         }
-        auto* rm=dynamic_cast<game::GameCore*>(&target->module());
+        if (target->executedCommands() != commands) {
+            std::printf("Restore DESYNC (%s): command stream\n",name);
+            return false;
+        }
+        for (size_t i = 0; i < bots.size(); ++i)
+            if (bots[i].saveState(*target) != finalBots[i]) {
+                std::printf("Restore DESYNC (%s): bot %u state\n",name,unsigned(bots[i].player()));
+                return false;
+            }
+        auto* rm=target->module().getIf<game::GameCore>();
         if (rm && rm->scripts() && rm->scripts()->errorCount()>0) { std::printf("Restore FAILED (%s): script errors\n",name);return false; }
         std::printf("Restore OK (%s): %zu per-tick checks, from tick %u\n",name,expected.size(),snapshot.tick);
     }
@@ -579,7 +594,7 @@ static int play(const Args& a) {
     attachScriptLog(sim, a.quiet);
     if (!a.quiet && (a.benchPaths > 0 || mapJson["world"].isObject()))   // planets / benchmarks: setup cost incl. the HPA* graphs
         std::printf("Setup: %.0f ms\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - setupT0).count());
-    if (auto* rm = dynamic_cast<game::GameCore*>(&sim.module()); rm && rm->generatedMap()) {
+    if (auto* rm = sim.module().getIf<game::GameCore>(); rm && rm->generatedMap()) {
         const Json& gm = *rm->generatedMap();
         if (!a.quiet) {
             const Json& gi = gm["generated"];
@@ -600,7 +615,7 @@ static int play(const Args& a) {
     if (a.maxSeconds == 0) return 0;   // --max-seconds 0: set up (and generate) only
 
     if (a.profile) sim.setProfileClock([] { return int64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count()); });
-    if ((a.benchPaths > 0 || a.benchNav > 0 || a.benchGroup > 0) && dynamic_cast<game::GameCore&>(sim.module()).systems()) {
+    if ((a.benchPaths > 0 || a.benchNav > 0 || a.benchGroup > 0) && sim.module().as<game::GameCore>().systems()) {
         std::fprintf(stderr, "--bench-paths/--bench-nav/--bench-group: not supported on voxel projects (no grid state)\n");
         return 2;
     }
@@ -627,8 +642,12 @@ static int play(const Args& a) {
             for (auto& b : bots) {
                 const std::string hex = st.getStr(std::to_string(b.player()), "");
                 std::string raw;
+                if (hex.size() % 2 || hex.find_first_not_of("0123456789abcdefABCDEF") != std::string::npos) {
+                    std::printf("Load failed: bot %u encoding\n", unsigned(b.player()));
+                    return 2;
+                }
                 for (size_t i = 0; i + 1 < hex.size(); i += 2) raw.push_back(char(std::stoi(hex.substr(i, 2), nullptr, 16)));
-                if (!hex.empty() && !b.loadState(raw)) { std::printf("Load failed: bot %d state\n", int(b.player())); return 2; }
+                if (!hex.empty() && !b.loadState(sim,raw)) { std::printf("Load failed: bot %d state\n", int(b.player())); return 2; }
             }
         }
     }
@@ -638,7 +657,7 @@ static int play(const Args& a) {
         std::fprintf(stderr,"restore verification requires 1..100000 ticks within the match interval\n");return 2;
     }
     SimSnapshot restoreSnapshot;
-    std::vector<game::ComputerPlayer> restoreBots;
+    std::vector<std::string> restoreBots;
     std::vector<uint64_t> restoreChecks;
     std::string restoreBytes;
     uint64_t restoreHash=0;
@@ -648,7 +667,8 @@ static int play(const Args& a) {
     if (!a.quiet) std::printf("Match: %s  seed=%llu\n", mapPath.c_str(), (unsigned long long)a.seed);
     while (sim.result() == 0 && sim.tick() < maxTicks) {
         if (a.verifyRestore && !restoreSaved && sim.tick()==uint64_t(a.restoreAt)*sim.tickRate()) {
-            sim.saveState(restoreSnapshot);restoreBytes=sim.serialize();restoreHash=sim.checksum();restoreBots=bots;restoreSaved=true;
+            sim.saveState(restoreSnapshot);restoreBytes=sim.serialize();restoreHash=sim.checksum();restoreSaved=true;
+            for (const auto& bot : bots) restoreBots.push_back(bot.saveState(sim));
         }
         for (auto& b : bots) b.update(sim);
         if (!a.tickTimes.empty() || game::luaProfileEnabled()) {
@@ -674,7 +694,7 @@ static int play(const Args& a) {
             std::ofstream(a.saveFile, std::ios::binary) << bytes;
             Json st = Json::object();
             for (auto& b : bots) {
-                const std::string raw = b.saveState();
+                const std::string raw = b.saveState(sim);
                 std::string hex;
                 static const char* d = "0123456789abcdef";
                 for (unsigned char ch : raw) { hex.push_back(d[ch >> 4]); hex.push_back(d[ch & 15]); }
@@ -686,7 +706,7 @@ static int play(const Args& a) {
     }
     if (a.verifyRestore) {
         if (!restoreVerified) { std::fprintf(stderr,"restore verification interval was not reached\n");return 2; }
-        auto* rm=dynamic_cast<game::GameCore*>(&sim.module());
+        auto* rm=sim.module().getIf<game::GameCore>();
         if (rm && rm->scripts() && rm->scripts()->errorCount()>0) { std::fprintf(stderr,"restore verification encountered script errors\n");return 1; }
     }
     double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
@@ -708,11 +728,11 @@ static int play(const Args& a) {
     std::printf("Events: spawned=%d died=%d attacks=%d trained=%d built=%d gathered=%d captured=%d\n",
                 ev[game::kEvSpawned], ev[game::kEvDied], ev[game::kEvAttack], ev[game::kEvTrainDone], ev[game::kEvBuildDone],
                 ev[game::kEvGathered], ev[game::kEvCaptured]);
-    if (auto* rm = dynamic_cast<game::GameCore*>(&sim.module()); rm && game::raidActive(sim.world()))   // extraction raids
+    if (auto* rm = sim.module().getIf<game::GameCore>(); rm && game::raidActive(sim.world()))   // extraction raids
         if (game::raidStore(sim))
             for (const auto& p : game::sidesWith<game::RaidPlayer>(static_cast<const World&>(sim.world())))
                 std::printf("Raid receipt: %s\n", p.receipt.empty() ? game::raidReceiptJson(sim, *rm, p).c_str() : p.receipt.c_str());
-    if (auto* rm = dynamic_cast<game::GameCore*>(&sim.module()); rm && game::progressionConfig(sim.world()))   // in-match progression
+    if (auto* rm = sim.module().getIf<game::GameCore>(); rm && game::progressionConfig(sim.world()))   // in-match progression
         if (auto* ps = game::progressionStore(sim))
             for (auto& [player, p] : ps->perks.players) {
                 std::string perks;

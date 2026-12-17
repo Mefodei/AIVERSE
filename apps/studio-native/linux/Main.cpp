@@ -321,10 +321,12 @@ int aiverseMain(int argc,char** argv) {
             if (static_cast<GtkStudio*>(data)->host().confirmWindowClose()) gtk_main_quit();
             return TRUE;
         }),&studio);
-        const auto timer=g_timeout_add(16,+[](gpointer data)->gboolean{
+        // A software Vulkan frame can take longer than the timer interval.
+        // Leave GTK paint and WebKit message delivery runnable between ticks.
+        const auto timer=g_timeout_add_full(G_PRIORITY_DEFAULT_IDLE,16,+[](gpointer data)->gboolean{
             static_cast<GtkStudio*>(data)->tick();
             return G_SOURCE_CONTINUE;
-        },&studio);
+        },&studio,nullptr);
         webkit_web_view_load_uri(web,"aiverse-studio://shell/index.html");
         gtk_main();
         g_source_remove(timer);

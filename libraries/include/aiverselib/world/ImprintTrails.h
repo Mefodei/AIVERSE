@@ -104,7 +104,8 @@ inline bool stampMotion(World& world,std::uint32_t tick){
 inline void installTrails(Simulation& sim,
                           std::string name="imprint.motion_trails"){
     sim.registerPersistentComponent<Tracker>("imprint.tracker",1);
-    sim.addSystem(std::move(name),[](Simulation& s){
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .write<Tracker, Cell>().stage("imprint.trails"), [](Simulation& s){
         (void)stampMotion(s.world(),s.tick());
     });
 }

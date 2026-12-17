@@ -1,0 +1,11 @@
+{
+  "sha": "0a54db9c42c128635879bc77e4801d0975f0f0ea",
+  "argv": [
+    "bash",
+    "-c",
+    "set -eo pipefail\npython3 tools/flags/runtime_flags.py\npython3 tools/layers/check_layers.py\npython3 tools/skills/catalog.py check\npython3.12 tools/site/build.py check\nfor header in engine/core/simd/Simd.h aiverselib/algorithms/GridSimd.h aiverselib/algorithms/GridFields.h engine/spatial/SpatialSimd.h; do\n printf '#include <%s>\\n' \"$header\"|clang++ -std=c++20 -Wall -Wextra -Werror -pedantic -I. -Ilibraries/include -Ithird_party/box3d/include -x c++ -fsyntax-only -\n echo \"Standalone header passed: $header\"\ndone\nclang++ -std=c++20 -I. -x c++ - -o \"$TMPDIR/simd-cap\" <<'CPP'\n#include \"engine/core/simd/Simd.h\"\n#include <cstdio>\nint main() {\n using namespace aiverse::simd;\n std::puts(simdBackendName(simdResolve(SimdBackend::Auto)));\n}\nCPP\ncap=$(AIVERSE_SIMD=scalar \"$TMPDIR/simd-cap\")\ntest \"$cap\" = scalar\necho \"Scalar cap: $cap\"\n\"$TMPDIR/simd-cap\"\nem++ --version | head -1\nfor compiler in clang++ em++; do\n  for mode in native scalar; do\n    flags=\"\"\n    if test \"$mode\" = scalar; then flags=\"-DAIVERSE_SIMD_DISABLE\"; elif test \"$compiler\" = em++; then flags=\"-msimd128\"; fi\n    \"$compiler\" -std=c++20 -O3 -Wall -Wextra -Wpedantic -Werror $flags -I. -fsyntax-only tests/simd/nav_step_mask_tests.cpp\n    echo \"$compiler $mode nav_step_mask_tests.cpp passed strict syntax\"\n  done\ndone\nem++ -std=c++20 -O3 -Wall -Wextra -Wpedantic -Werror -I. -fsyntax-only tests/simd/nav_step_mask_tests.cpp\necho \"em++ default WebAssembly scalar passed strict syntax\"\ncmake \"-DOUT=$TMPDIR/StdLua.h\" \"-DSRC=$PWD/engine/game/lua\" -P engine/game/lua/embed.cmake\nfor compiler in clang++ em++;do\n for flags in '' '-DAIVERSE_GAME_NO_USER_SCRIPTS=1 -DAIVERSE_GAME_NO_ACTOR_SYSTEMS=1 -DAIVERSE_GAME_NO_VOXEL_SYSTEMS=1';do\n  \"$compiler\" -std=c++20 -O3 -Wall -Wextra -Wpedantic -Werror -I. -I\"$TMPDIR\" -Ilibraries/include -Ithird_party/lua $flags -fsyntax-only engine/game/ScriptEngine.cpp\n  echo \"$compiler ScriptEngine.cpp passed strict syntax ${flags:-default}\"\n done\ndone\nsh tools/simd/run_parity.sh"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/simd-scalar-header-50.log.txt",
+  "sha256": "fe0b1bf494ccc8d3ba63556efcee288e4146a69769baba8ebe9d9af5b40d26d5"
+}

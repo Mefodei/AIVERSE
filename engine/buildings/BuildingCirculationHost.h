@@ -6,8 +6,8 @@
 #include "engine/buildings/BuildingNavMeshBridge.h"
 #include "engine/buildings/BuildingLiftAuthoredPose.h"
 #include "engine/core/ECS.h"
-#include <engine/systems/BuildingRouteExecutor.h>
-#include <engine/systems/RuntimeBuildingGenerator.h>
+#include <engine/toolkit/BuildingRouteExecutor.h>
+#include <engine/toolkit/RuntimeBuildingGenerator.h>
 #include <map>
 #include <set>
 #include <string>
@@ -32,8 +32,44 @@ struct BuildingCirculationCheckpoint {
     std::map<uint64_t,uint32_t> riders;
     bool operator==(const BuildingCirculationCheckpoint&)const=default;
 };
+// Derived from validated passenger markers at attach. Store the ordered
+// scene index on the lowest feature, so a World rollback also rewinds it.
+struct BuildingLiftRiderIndex { std::map<uint64_t,uint32_t> byActor; };
 class BuildingCirculationHost {
 public:
+    bool bindCabins(World& world,uint64_t sceneId,bool restoring){
+        if(boundWorld_)return false;
+        std::map<uint32_t,Entity> existing;
+        bool valid=true;
+        world.eachExistingConst<BuildingLiftCabin>([&](Entity e,const BuildingLiftCabin& c){
+            if(c.sceneId!=sceneId)return;
+            if(!restoring||!lifts_.contains(c.state.featureIndex)||
+               !existing.emplace(c.state.featureIndex,e).second)valid=false;
+        });
+        if(!valid||(!existing.empty()&&existing.size()!=lifts_.size()))return false;
+        for(auto& [feature,lift]:lifts_)
+            lift.bind(world,existing.empty()?world.create():existing.at(feature),sceneId);
+        if(!lifts_.empty()){
+            const auto first=lifts_.begin()->second.entity();
+            if(auto* index=world.tryGet<BuildingLiftRiderIndex>(first))*index=std::move(stagedIndex_);
+            else world.add<BuildingLiftRiderIndex>(first,std::move(stagedIndex_));
+            boundWorld_=&world;
+        }
+        return true;
+    }
+    bool cabinsValid(const World& world,uint64_t sceneId)const{
+        for(const auto& [feature,lift]:lifts_){
+            const auto* c=world.tryGetConst<BuildingLiftCabin>(lift.entity());
+            if(!c||c->sceneId!=sceneId||c->state.featureIndex!=feature)return false;
+        }
+        return lifts_.empty()||world.has<BuildingLiftRiderIndex>(lifts_.begin()->second.entity());
+    }
+    void retireCabins(World& world,uint64_t sceneId){
+        for(const auto& [feature,lift]:lifts_){
+            const auto* c=world.tryGetConst<BuildingLiftCabin>(lift.entity());
+            if(c&&c->sceneId==sceneId&&c->state.featureIndex==feature)world.destroy(lift.entity());
+        }
+    }
     bool initialize(const RuntimeBuildingResult& generated,
                     Vec3 origin,uint32_t yaw,
                     std::string* error=nullptr){
@@ -41,7 +77,7 @@ public:
             if(error)*error=msg;
             return false;
         };
-        if(!generated||!generated.structureGraph||yaw>3)
+        if(boundWorld_||!generated||!generated.structureGraph||yaw>3)
             return fail("Runtime-generated building has no valid circulation graph");
         BuildingStructureGraph staged=generated.structureGraph;
         std::map<uint32_t,BuildingLiftController> lifts;
@@ -63,7 +99,7 @@ public:
         lifts_=std::move(lifts);
         width_=width;depth_=depth;origin_=origin;yaw_=yaw;
         navLinks_={};
-        riders_.clear();
+        riders().clear();
         ++graphRevision_;
         if(error)error->clear();
         return true;
@@ -74,7 +110,7 @@ public:
     // until imported landing/passenger geometry is wired.
     bool initializeAuthored(const BuildingLiftAuthoredLayout& layout,uint32_t feature,
                             std::string* error=nullptr){
-        if(!lifts_.empty()||!riders_.empty()||!graph_.rooms.empty()||!graph_.sockets.empty()){
+        if(!lifts_.empty()||!riders().empty()||!graph_.rooms.empty()||!graph_.sockets.empty()){
             if(error)*error="Authored lift requires a fresh circulation host";return false;
         }
         BuildingLiftController lift;
@@ -88,9 +124,9 @@ public:
     // A staged copy prevents partial restore of a malformed checkpoint.
     bool captureCheckpoint(BuildingCirculationCheckpoint& out)const{
         BuildingCirculationCheckpoint staged;
-        staged.riders=riders_;
+        staged.riders=riders();
         std::map<uint32_t,uint32_t> counts;
-        for(const auto& [actor,feature]:riders_){
+        for(const auto& [actor,feature]:riders()){
             if(!Entity::fromPacked(actor).valid()||!lifts_.contains(feature))return false;
             ++counts[feature];
         }
@@ -116,16 +152,18 @@ public:
             if(it==saved.lifts.end()||it->second.state.passengerCount!=counts[feature]||
                !lift.restoreCheckpoint(it->second))return false;
         }
-        lifts_=std::move(staged);riders_=saved.riders;navLinks_={};
+        for(auto& [feature,lift]:lifts_)lift=staged.at(feature);
+        riders()=saved.riders;navLinks_={};
         return true;
     }
     void clear(){
-        graph_={};lifts_.clear();navLinks_={};riders_.clear();
+        boundWorld_=nullptr;
+        graph_={};lifts_.clear();navLinks_={};riders().clear();
         ++graphRevision_;
     }
     const BuildingStructureGraph& graph()const noexcept{return graph_;}
     const std::map<uint32_t,BuildingLiftController>& lifts()const noexcept{return lifts_;}
-    const std::map<uint64_t,uint32_t>& riderBindings()const noexcept{return riders_;}
+    const std::map<uint64_t,uint32_t>& riderBindings()const{return riders();}
     const BuildingNavLinkBatch& navLinks()const noexcept{return navLinks_;}
     uint64_t graphRevision()const noexcept{return graphRevision_;}
     bool rebuildNavigation(const nav::Mesh& mesh,std::string* error=nullptr){
@@ -217,32 +255,32 @@ public:
     // circulation tick as the cabin platform and must be applied by the
     // existing ECS/physics actor owner after collider publication succeeds.
     bool boardRider(uint64_t actorId,uint32_t feature,uint32_t floor){
-        if(!Entity::fromPacked(actorId).valid()||riders_.count(actorId))return false;
+        if(!Entity::fromPacked(actorId).valid()||riders().count(actorId))return false;
         auto it=lifts_.find(feature);
         if(it==lifts_.end()||!it->second.board(floor))return false;
-        riders_[actorId]=feature;return true;
+        riders()[actorId]=feature;return true;
     }
     bool exitRider(uint64_t actorId,uint32_t feature,uint32_t floor){
-        auto it=riders_.find(actorId);
-        if(it==riders_.end()||it->second!=feature)return false;
+        auto it=riders().find(actorId);
+        if(it==riders().end()||it->second!=feature)return false;
         auto lift=lifts_.find(feature);
         if(lift==lifts_.end()||!lift->second.disembark(floor))return false;
-        riders_.erase(it);return true;
+        riders().erase(it);return true;
     }
     bool isRider(uint64_t actorId,uint32_t feature)const {
-        auto it=riders_.find(actorId);
-        return it!=riders_.end()&&it->second==feature;
+        auto it=riders().find(actorId);
+        return it!=riders().end()&&it->second==feature;
     }
     // Actor-aware variants prevent two route executors from silently
     // counting one actor twice. Old count-based APIs remain for scripted
     // non-actor cargo/passenger interactions.
     bool acknowledgeAgentBoarded(BuildingRouteExecutor& executor,
                                  uint64_t actorId,uint32_t feature){
-        if(!Entity::fromPacked(actorId).valid()||riders_.count(actorId))return false;
+        if(!Entity::fromPacked(actorId).valid()||riders().count(actorId))return false;
         auto it=lifts_.find(feature);
         if(it==lifts_.end()||!executor.acknowledgeBoarded(it->second))
             return false;
-        riders_[actorId]=feature;
+        riders()[actorId]=feature;
         return true;
     }
     bool acknowledgeAgentDisembarked(BuildingRouteExecutor& executor,
@@ -253,7 +291,7 @@ public:
         if(it==lifts_.end()||
            !executor.acknowledgeDisembarked(it->second,actualRoom))
             return false;
-        riders_.erase(actorId);return true;
+        riders().erase(actorId);return true;
     }
     bool callLift(uint32_t feature,uint32_t targetFloor){
         auto it=lifts_.find(feature);
@@ -297,7 +335,7 @@ public:
             controller.advance(elapsedMs,&out.events);
             if(auto movement=controller.takePlatformMotion()){
                 out.platformMovements.push_back(*movement);
-                for(const auto& [actorId,riderFeature]:riders_)
+                for(const auto& [actorId,riderFeature]:riders())
                     if(riderFeature==feature)
                         out.riderMovements.push_back({
                             actorId,feature,movement->oldYmm,
@@ -318,7 +356,21 @@ public:
 private:
     BuildingStructureGraph graph_;
     std::map<uint32_t,BuildingLiftController> lifts_;
-    std::map<uint64_t,uint32_t> riders_; // authoritative actor IDs => lift features
+    World* boundWorld_=nullptr;
+    BuildingLiftRiderIndex stagedIndex_;
+    const std::map<uint64_t,uint32_t>& riders()const{
+        if(!boundWorld_)return stagedIndex_.byActor;
+        const auto* index=boundWorld_->tryGetConst<BuildingLiftRiderIndex>(lifts_.begin()->second.entity());
+        if(!index)throw std::logic_error("Stale lift passenger index");
+        return index->byActor;
+    }
+    std::map<uint64_t,uint32_t>& riders(){
+        if(!boundWorld_)return stagedIndex_.byActor;
+        const auto e=lifts_.begin()->second.entity();
+        auto* index=boundWorld_->tryGet<BuildingLiftRiderIndex>(e);
+        if(!index)throw std::logic_error("Stale lift passenger index");
+        return index->byActor;
+    }
     BuildingNavLinkBatch navLinks_;
     Vec3 origin_{};
     float width_=0,depth_=0;

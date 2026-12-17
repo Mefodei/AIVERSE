@@ -1,0 +1,4 @@
+1/2 Test #1037: studio_metal_lighting ............   Passed   26.69 sec
+2/2 Test #1038: studio_scene_utf8_labels .........   Passed    1.43 sec
+100% tests passed, 0 tests failed out of 2
+Total Test time (real) =  28.18 sec

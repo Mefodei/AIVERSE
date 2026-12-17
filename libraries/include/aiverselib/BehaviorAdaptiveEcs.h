@@ -71,7 +71,10 @@ inline void registerAiAdaptiveComponents(Simulation& sim) {
 // Observation -> director -> validated cue consumer. A missing/stale sample
 // never repeats a prior cue. Cooldown throttles proposals, not spawns.
 inline void addAiDirectorSystem(Simulation& sim,std::string name) {
-    sim.addSystem(std::move(name),[](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<AiDirectorInputComponent, AiBudgetParticipant>()
+        .write<AiDirectorComponent, AiDirectorIntentComponent>()
+        .writeResource<AiSharedBudget>().stage("ai.decision"), [](Simulation& current) {
         auto& world=current.world();
         auto* states=world.prepareExistingWrite<AiDirectorComponent>();
         auto* outputs=world.prepareExistingWrite<AiDirectorIntentComponent>();
@@ -96,7 +99,10 @@ inline void addAiDirectorSystem(Simulation& sim,std::string name) {
 // Mask bit i admits the i-th sorted action in the exact referenced model.
 // The command owner must still revalidate all action permissions on dispatch.
 inline void addAiLearnedSystem(Simulation& sim,std::string name) {
-    sim.addSystem(std::move(name),[](Simulation& current) {
+    sim.addSystem(SystemAccess::named(std::move(name))
+        .read<AiLearnedInputComponent, AiOnlineLearningComponent, AiFrozenPolicyComponent, AiBudgetParticipant>()
+        .write<AiLearnedIntentComponent>()
+        .writeResource<AiSharedBudget>().stage("ai.decision"), [](Simulation& current) {
         auto& world=current.world();
         auto* outputs=world.prepareExistingWrite<AiLearnedIntentComponent>();
         if (!outputs) return;

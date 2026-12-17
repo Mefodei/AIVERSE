@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use AIVERSE, or software built on it such as the GENESIS SDK, please cite it as below."
+title: "AIVERSE"
+abstract: "A C++ game engine with deterministic fixed-point and float numeric modes, an ECS runtime, the PRISMA renderer and a plugin SDK; GENESIS (planet-conditioned life and exoplanet climate) is one of its SDKs."
+type: software
+authors:
+  - given-names: Alex
+    family-names: Silaev
+repository-code: "https://github.com/chromealex/AIVERSE"
+license: MIT
+keywords:
+  - game engine
+  - deterministic simulation
+  - entity component system
+  - procedural generation

@@ -56,7 +56,17 @@ static void registry() {
     check(list.size() == 1 && list[0].id == "director.stub", "built-in registry holds the stub provider");
     check(list[0].capabilities.effectors && list[0].capabilities.rootPath && !list[0].capabilities.prompts, "stub capabilities");
     MotionProviderRegistry local;
-    check(local.add(std::make_shared<StubMotionProvider>()) && !local.add(std::make_shared<StubMotionProvider>()), "duplicate id rejected");
+    check(local.add(StubMotionProvider::info(), StubMotionProvider::generate) && !local.add(StubMotionProvider::info(), StubMotionProvider::generate), "duplicate id rejected");
+    auto info = StubMotionProvider::info();
+    info.id = "test.once";
+    check(!local.add(info, {}), "empty operation rejected");
+    check(local.add(info, [&](const MotionRequest&, MotionProgress*) {
+        MotionResult result;
+        result.ok = local.remove(info.id);
+        return result;
+    }), "register a one-shot operation");
+    auto once = local.find(info.id);
+    check(once && once({}, nullptr).ok && !local.find(info.id), "dispatch releases registry lock");
     check(local.remove("director.stub") && !local.find("director.stub"), "provider removal");
 }
 

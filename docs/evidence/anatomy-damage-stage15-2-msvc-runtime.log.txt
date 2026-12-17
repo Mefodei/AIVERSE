@@ -1,0 +1,41 @@
+=== standalone-release-mesh-fracture ===
+mesh_fracture hashes: glass=14331296498155710334 wall3d=2788727662083777602
+mesh_fracture_bench: plane_cut_5120tri_median_ms=0.7638 voronoi16_1536tri_median_ms=11.3619
+mesh_fracture_tests: ALL PASSED
+=== standalone-release-anatomy ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests v2_golden_hash=993920601994720978
+anatomy_bench: bodies=256 ticks=100 median_ms_per_tick=0.2807 checksum=2310924867478234056
+anatomy_tests: ALL PASSED
+=== standalone-release-example ===
+[SoF] crawling=1 hidden_zones=2 hash=6953300818127879270
+[FLESH] fractures=1 severed_children=3 fatal=1 hash=7863772845122544070
+[Mech] reattached_slot10=1000 hash=11870731563531158407
+=== standalone-portable-mul-mesh-fracture ===
+mesh_fracture hashes: glass=14331296498155710334 wall3d=2788727662083777602
+mesh_fracture_bench: plane_cut_5120tri_median_ms=9.6571 voronoi16_1536tri_median_ms=144.627
+mesh_fracture_tests: ALL PASSED
+=== standalone-portable-mul-anatomy ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests v2_golden_hash=993920601994720978
+anatomy_bench: bodies=256 ticks=100 median_ms_per_tick=7.3407 checksum=2310924867478234056
+anatomy_tests: ALL PASSED
+=== standalone-portable-mul-example ===
+[SoF] crawling=1 hidden_zones=2 hash=6953300818127879270
+[FLESH] fractures=1 severed_children=3 fatal=1 hash=7863772845122544070
+[Mech] reattached_slot10=1000 hash=11870731563531158407
+=== root-release-mesh-fracture ===
+mesh_fracture hashes: glass=14331296498155710334 wall3d=2788727662083777602
+mesh_fracture_bench: plane_cut_5120tri_median_ms=0.6869 voronoi16_1536tri_median_ms=11.1631
+mesh_fracture_tests: ALL PASSED
+=== root-release-anatomy ===
+anatomy_tests golden_hash=4687937066034402219
+anatomy_tests v2_golden_hash=993920601994720978
+anatomy_bench: bodies=256 ticks=100 median_ms_per_tick=0.2813 checksum=2310924867478234056
+anatomy_tests: ALL PASSED
+=== root-release-example ===
+[SoF] crawling=1 hidden_zones=2 hash=6953300818127879270
+[FLESH] fractures=1 severed_children=3 fatal=1 hash=7863772845122544070
+[Mech] reattached_slot10=1000 hash=11870731563531158407
+=== root-release-ecs ===
+ecs_cross_genre_anatomy_test: ALL PASSED

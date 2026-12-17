@@ -1,6 +1,6 @@
 // AIVERSE XR stage X9b: the WebXR host glue end to end in a real browser (headless Chromium) with a mocked
 // navigator.xr — EM_JS install, isSessionSupported, session start pausing the window loop, XR frames copied into
-// the heap, decoded into XrInput / InputFlow and WebXrArBackend, views and the layer framebuffer name, present(),
+// the heap, decoded into XrInput / InputFlow and ArBackend, views and the layer framebuffer name, present(),
 // session end resuming the window loop. Built with Emscripten by tests/xr/web/build.sh; driven by run.mjs.
 #include "engine/xr/WebXrHost.h"
 #include "engine/platform/InputFlow.h"
@@ -14,7 +14,7 @@ namespace wx = aiverse::platform::webxr;
 namespace {
 ei::InputFlow g_input;
 ei::XrInput* g_xr = nullptr;
-aiverse::xr::WebXrArBackend g_ar;
+aiverse::xr::ArBackend g_ar;
 int g_windowFrames = 0, g_xrFrames = 0, g_views = 0, g_framebuffer = -1, g_presentOk = 0, g_useRight = 0, g_screen = 0, g_planes = 0;
 int g_blits = 0;
 }
@@ -37,7 +37,7 @@ void runWebFrame() {
     g_views = int(wx::views().size());
     g_screen = int(wx::decoded().screen.size());
     aiverse::xr::ArFrame f;
-    if (g_ar.poll(0, f)) g_planes = int(f.planes.size());
+    if (aiverse::xr::pollAr(g_ar, 0, f)) g_planes = int(f.planes.size());
     std::vector<aiverse::gfx::TextureHandle> targets(wx::views().size());
     g_presentOk = wx::present(*reinterpret_cast<aiverse::gfx::Device*>(&g_input), targets) ? 1 : 0;  // device unused by the stub
 }
@@ -80,7 +80,6 @@ int main() {
     g_xr = new ei::XrInput(g_input);
     wx::attachInput(g_xr);
     wx::attachAr(&g_ar);
-    g_ar.start({});
     wx::available();  // installs the JS host and queries support
     emscripten_set_main_loop(windowFrame, 0, false);
     return 0;

@@ -1,0 +1,11 @@
+{
+  "sha": "9e4a9fc6e2bac5a62e3c61f14c7ed7a37d36e55d",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_NO_FOCUS=1\ngit diff --exit-code e07795a57e HEAD -- engine/game engine/sim engine/core tests/game >/dev/null\npython3 -B tests/game/map_wave_compat.py \"$READY_E/build5/aiverse_headless\" \"$C/aiverse_headless\" \"$READY_E\"\n\"$C/aiverse_native_system_test\"\n\"$C/aiverse_map_regions_test\"\n\"$C/aiverse_map_waves_test\"\n\"$C/aiverse_script_data_test\"\npython3 -B tests/game/script_queries.py\npython3 -B tools/ecs/check_ecs.py\npython3 -B tools/agents/check_feature.py docs/features/ecs-only-migration.json\npython3.12 -B tools/site/build.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/avs5-wave-upgrade-645.log.txt",
+  "sha256": "61c80962af2454bdf735c27b7f578a94f4f280eabb1398ed2f78e21da3f01803"
+}

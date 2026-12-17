@@ -1,0 +1,11 @@
+{
+  "sha": "653d89297158248b40ed0e70fbb8697de5637718",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nB=\"$T/hierarchy50\"\nmkdir -p \"$B\"\nexport TMPDIR=\"$B\" CLANG_MODULE_CACHE_PATH=\"$B/cc\" PYTHONDONTWRITEBYTECODE=1\nexport AIVERSE_AUDIO=off AIVERSE_NO_FOCUS=1 AIVERSE_PACKAGES_OFFLINE=1\ncmake --build \"$T/build\" --parallel 2 --target aiverse_studio_metal_lighting_tests >\"$B/metal-build.log\" 2>&1\nctest --test-dir \"$T/build\" -R '^studio_(metal_lighting|scene_utf8_labels)$' --no-tests=error --output-on-failure >\"$B/metal-tests.log\" 2>&1\ngrep -E 'Test #|tests passed|Total Test time' \"$B/metal-tests.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-hierarchy-50-metal-utf8.log.txt",
+  "sha256": "2bf3cd0a873b87fd02d000b97a38032a9eed915b711dd48065a8f36579e02c3d"
+}

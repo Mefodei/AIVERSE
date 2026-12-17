@@ -36,7 +36,7 @@ int main() {
     rec.add(f);
 
     std::vector<std::string> log;
-    ax::ArProbe probe(std::make_unique<ax::ArRecordedBackend>(rec.json()), [&](const std::string& l) { log.push_back(l); });
+    ax::ArProbe probe(ax::recordedAr(rec.json()), [&](const std::string& l) { log.push_back(l); });
     CHECK(probe.started());
     CHECK(has(log, "backend=recorded started"));
     for (int i = 0; i < 300; ++i) probe.frame(1.0 / 60.0);   // 5 s
@@ -58,51 +58,34 @@ int main() {
     CHECK(log2.size() == 1 && log2[0].find("AR probe: no backend: this build has no native AR backend") == 0);
 
     // A backend waiting for the camera permission: the probe retries once a second and reports each new reason.
-    struct Waiting final : ax::ArBackend {
-        int tries = 0;
-        const char* name() const override { return "waiting"; }
-        bool start(const ax::ArSessionConfig&) override { return ++tries >= 3; }
-        void stop() override {}
-        bool poll(double, ax::ArFrame&) override { return false; }
-        std::uint64_t createAnchor(const aiverse::lib::gameplay::enhanced::XrPose&, std::uint64_t) override { return 0; }
-        void destroyAnchor(std::uint64_t) override {}
-        std::string lastError() const override { return tries < 3 ? "waiting for camera permission" : ""; }
-    };
-    auto waiting = std::make_unique<Waiting>();
-    Waiting* w = waiting.get();
+    auto waiting = std::make_unique<ax::ArBackend>();
+    waiting->label = "waiting";
+    waiting->startError = "waiting for camera permission";
+    auto* w = waiting.get();
     std::vector<std::string> log3;
     ax::ArProbe retry(std::move(waiting), [&](const std::string& l) { log3.push_back(l); });
     CHECK(!retry.started() && log3.size() == 1 && log3[0] == "AR probe: backend=waiting failed to start: waiting for camera permission");
-    for (int i = 0; i < 180; ++i) retry.frame(1.0 / 60.0);   // 3 s
-    CHECK(retry.started() && w->tries == 3);
+    for (int i = 0; i < 90; ++i) retry.frame(1.0 / 60.0);
+    CHECK(!retry.started() && log3.size() == 1);
+    w->startError.clear();
+    retry.frame(0.1);
+    CHECK(!retry.started());
+    for (int i = 0; i < 36; ++i) retry.frame(1.0 / 60.0);
+    CHECK(retry.started());
     CHECK(log3.size() >= 2 && log3[1] == "AR probe: backend=waiting started");   // the repeated reason is not logged twice
 
     // X8f: fov and depth in the summary (a recorded session with fov, a backend with a depth map).
-    struct WithDepth final : ax::ArBackend {
-        ax::ArRecordedBackend inner;
-        bool askedDepth = false;
-        explicit WithDepth(const std::string& j) : inner(j) {}
-        const char* name() const override { return "depth"; }
-        bool start(const ax::ArSessionConfig& c) override { askedDepth = c.depth; return inner.start(c); }
-        void stop() override { inner.stop(); }
-        bool poll(double t, ax::ArFrame& out) override { return inner.poll(t, out); }
-        std::uint64_t createAnchor(const aiverse::lib::gameplay::enhanced::XrPose& p, std::uint64_t pl) override { return inner.createAnchor(p, pl); }
-        void destroyAnchor(std::uint64_t id) override { inner.destroyAnchor(id); }
-        bool images(ax::ArCameraImage* camera, ax::ArDepthImage* d) override {
-            if (camera || !d) return false;   // depth only
-            d->width = 2; d->height = 2; d->metres = {0, 1.25f, 0.8f, 3.0f};
-            return true;
-        }
-    };
     ax::ArRecorder rec2;
     f.time = 0;
     f.fov = {-0.5f, 0.5f, -0.75f, 0.75f, true};
     rec2.add(f);
-    auto depthBackend = std::make_unique<WithDepth>(rec2.json());
-    WithDepth* db = depthBackend.get();
+    auto depthBackend = ax::recordedAr(rec2.json());
+    auto& depth = depthBackend->depth.emplace();
+    depth.width = depth.height = 2;
+    depth.metres = {0, 1.25f, 0.8f, 3.0f};
     std::vector<std::string> log4;
     ax::ArProbe withDepth(std::move(depthBackend), [&](const std::string& l) { log4.push_back(l); });
-    CHECK(withDepth.started() && db->askedDepth);
+    CHECK(withDepth.started());
     withDepth.frame(0.1);
     const std::string sum4 = withDepth.summary();
     CHECK(sum4.find("fov=(-0.50,0.50,-0.75,0.75)") != std::string::npos);

@@ -24,8 +24,9 @@ public:
             try {
                 auto rules=Json::parse(rules_),map=Json::parse(map_);
                 auto kind=ws.project.manifest.getStr("module");map.set("module",Json::string(kind));
-                std::unique_ptr<GameModule> module;
-                if(kind=="board")module=std::make_unique<genres::BoardModule>();else module=std::make_unique<genres::MotionModule>();
+                GameModule module = kind == "board"
+                    ? GameModule(std::make_unique<genres::BoardModule>())
+                    : GameModule(std::make_unique<genres::MotionModule>());
                 Simulation check({17,60,0},std::move(module));check.setup(rules,map);
                 std::string error;
                 // Both documents are validated before either live document changes.

@@ -424,11 +424,13 @@ inline void advanceAuthoredBuildingAgent(Simulation& sim,BuildingWorldRuntime& r
 }
 inline bool installAuthoredBuildingAgentNavigation(Simulation& sim,
          std::weak_ptr<BuildingWorldRuntime> runtime,BuildingAgentMotor motor,
-         BuildingAuthoredExitLease lease,size_t agentsPerTick=256){
+         BuildingAuthoredExitLease lease,size_t agentsPerTick=256, SystemAccess callbackAccess = {}){
     if(sim.setupComplete()||runtime.expired()||!motor.move||!motor.stop||!lease||
        !agentsPerTick||agentsPerTick>4096)return false;
     sim.registerPersistentComponent<BuildingAuthoredAgentRoute>("building.ai.authored-route",1);
-    sim.addSystem("building.ai.authored-routes",[runtime,motor=std::move(motor),lease=std::move(lease),agentsPerTick](Simulation& current){
+    sim.addSystem(SystemAccess::named("building.ai.authored-routes")
+        .write<BuildingAuthoredAgentRoute>().include(BuildingCirculationEcsScene<Transform>::advanceAccess())
+        .writeResource<BuildingAuthoredLiftWorldCheckpoints>().changesStructure().include(callbackAccess),[runtime,motor=std::move(motor),lease=std::move(lease),agentsPerTick](Simulation& current){
         auto active=runtime.lock();if(!active)return;
         auto& ecs=current.world();
         std::vector<Entity> actors;
@@ -454,10 +456,12 @@ inline bool installAuthoredBuildingAgentNavigation(Simulation& sim,
 // runs later, after the authoritative motion owner.
 inline bool installBuildingAgentNavigation(Simulation& sim,
          std::weak_ptr<BuildingWorldRuntime> runtime,BuildingAgentMotor motor,
-         size_t agentsPerTick=256){
+         size_t agentsPerTick=256, SystemAccess callbackAccess = {}){
     if(sim.setupComplete()||runtime.expired()||!motor.move||!motor.stop||!agentsPerTick)return false;
     sim.registerPersistentComponent<BuildingAgentRoute>("building.ai.route",1);
-    sim.addSystem("building.ai.routes",[runtime,motor=std::move(motor),agentsPerTick](Simulation& current){
+    sim.addSystem(SystemAccess::named("building.ai.routes")
+        .read<Owner, Transform, BuildingLiftPassenger>().write<BuildingAgentRoute>()
+        .hasOrderedEffects().include(callbackAccess),[runtime,motor=std::move(motor),agentsPerTick](Simulation& current){
         auto active=runtime.lock();if(!active)return;
         auto& ecs=current.world();
         std::vector<Entity> actors;

@@ -1,4 +1,4 @@
-// Encounter ground marks (EncounterDecals.h): telegraphs from EncounterStore casts, status rings from Statuses.
+// Encounter ground marks (EncounterDecals.h): telegraphs from EncounterCasts, status rings from Statuses.
 #include "EncounterDecals.h"
 #include "GameView.h"
 #include "../../game/GameCore.h"
@@ -33,15 +33,16 @@ uint32_t statusColor(EncStatusKind k) {
 
 void appendEncounterDecals(Simulation& sim, GameCore& m, const GameView& view, uint8_t viewer, std::vector<ViewGroundBatch>& out) {
     const EncounterConfig* enc = encounterConfig(sim.world());
-    EncounterStore* st = enc ? encounterStore(sim) : nullptr;
-    if (!st) return;
+    const auto* casts = enc ? sim.world().resourceConst<EncounterCasts>() : nullptr;
+    if (!casts) return;
     World& w = sim.world();
     const MapGrid& grid = m.state(sim).grid;
     const uint8_t viewerTeam = viewer ? m.teamOf(sim, viewer) : 0;
     ViewGroundBatch b;
     b.layer = -1;   // under the view scripts' own marks
     const uint32_t tick = sim.tick();
-    for (auto& c : st->casts) {
+    for (Entity id : casts->order) {
+        const auto& c = *casts->world.tryGetConst<EncCast>(id);
         const lib::mechanics::TelegraphView v = encView(w, c, tick);
         if (!v.live || (c.attack < enc->rules.attacks.size() && !enc->rules.attacks[c.attack].decal)) continue;   // "decal": false
         const Vec3 o{v.pose.origin.x, Real{}, v.pose.origin.y};

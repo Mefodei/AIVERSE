@@ -3,7 +3,7 @@
 // queue and Renderer3D instancing. No secondary GPU resource owner.
 // Caller must supply a globally unique persistent ID per submitted shell
 // and keep the returned frame object alive through renderer consumption.
-#include "engine/systems/BuildingInstances.h"
+#include "engine/toolkit/BuildingInstances.h"
 #include "engine/buildings/BuildingMaterialAssets.h"
 #include "engine/render/ModelResourceCache.h"
 #include "engine/render/Renderer3D.h"

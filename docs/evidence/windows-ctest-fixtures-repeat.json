@@ -1,0 +1,11 @@
+{
+  "sha": "72f0f912f5bb62e83340b3b04f1ce63ae24bf355",
+  "argv": [
+    "bash",
+    "-c",
+    "set -eo pipefail\npython3 -B - <<'PY'\nimport ast,sys,json\nfrom pathlib import Path\nfrom unittest.mock import patch\nsys.path.insert(0,\"tools/mcp\")\nimport workspace_stdio\nfor path in json.load(open(\"docs/features/windows-ctest-fixtures.json\"))[\"changed_paths\"]:\n if path.endswith(\".py\"):compile(Path(path).read_bytes(),path,\"exec\")\ntree=ast.parse(Path(\"tests/video/video_clip_ops.py\").read_text())\nbatch=next(n for n in ast.walk(tree) if isinstance(n,ast.Call) and ast.unparse(n.func)==\"workspace_stdio.run\")\nassert len(ast.literal_eval(batch.args[2]))==4\ntimeout=next(ast.literal_eval(kw.value) for kw in batch.keywords if kw.arg==\"timeout\")\nassert timeout==540\nwith patch.object(workspace_stdio.subprocess,\"run\") as run:\n run.return_value.stdout=json.dumps(dict(id=2,result=dict(content=[dict(type=\"text\",text=\"{}\")])))\n for args,want in [({},60),({\"timeout\":timeout},540)]:\n  assert workspace_stdio.run(\"dummy\",Path(\".\"),[],**args)==[]\n  assert run.call_args.kwargs[\"timeout\"]==want\nprint(\"7 Python files compiled, 4 clip calls, default and clip batch timeouts passed\")\nPY\n\npython3 -B tests/online/online_backend_test.py --client \"$TEST_BIN/aiverse_online_tests\" --battle \"$TEST_BIN/aiverse_battle\" --server \"$TEST_BIN/aiverse_server\" --meta \"$TEST_BIN/aiverse_meta_service\" --voice \"$TEST_BIN/aiverse_voicerelay\" | grep -E \"ok$|online_backend:\"\npython3 -B tools/mcp/audit_registry.py \"$MCP_TEST_BIN\" --engine . | tail -4\nPYTHONIOENCODING=cp1252 python3 -B tests/speech/speech_mcp.py \"$MCP_TEST_BIN\" .\npython3 -B tests/online_mcp.py \"$MCP_TEST_BIN\" .\npython3 -B tools/skills/audit.py --strict | tail -2"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/windows-ctest-fixtures-repeat.log.txt",
+  "sha256": "35dd6efd6df0bdcc46d4b9f5c4372567dc14d9037bea6ccf5a6fb0aa4172204a"
+}

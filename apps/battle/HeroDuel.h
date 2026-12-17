@@ -26,12 +26,12 @@ struct Hero {
 };
 struct Bullet { uint8_t owner = 0, team = 0; Vec2 pos{}, vel{}; int32_t ttl = 0; };
 
-class HeroDuelModule final : public GameModule {
+class HeroDuelModule final {
 public:
     explicit HeroDuelModule(std::map<uint8_t, std::pair<int32_t, int32_t>> loadouts = {}) : loadouts_(std::move(loadouts)) {}
-    std::string name() const override { return "heroduel"; }
+    std::string name() const { return "heroduel"; }
 
-    void setup(Simulation& sim, const Json&, const Json& map) override {
+    void setup(Simulation& sim, const Json&, const Json& map) {
         const Json& cfg = map["heroDuel"];
         size_ = Real::fromInt(cfg.getInt("size", 30));
         killsToWin_ = int32_t(cfg.getInt("killsToWin", 10));
@@ -51,7 +51,7 @@ public:
         sim.addSystem("heroes", [this](Simulation& s) { step(s); });
     }
 
-    void applyCommand(Simulation& sim, const Command& c) override {
+    void applyCommand(Simulation& sim, const Command& c) {
         Hero* h = hero(sim, c.player);
         if (!h) return;
         if (c.type == net::kCmdHeroInput) {
@@ -67,7 +67,7 @@ public:
         }
     }
 
-    void hashState(Simulation& sim, Hasher& hs) override {
+    void hashState(Simulation& sim, Hasher& hs) {
         sim.world().each<Hero>([&](Entity, Hero& h) {
             hs.u32(h.slot); hs.fx(h.pos.x); hs.fx(h.pos.y); hs.i32(h.hp); hs.i32(h.cooldown); hs.i32(h.respawn);
             hs.i32(h.dashCooldown); hs.i32(h.kills); hs.i32(h.deaths); hs.i64(direct_control::pack(h.input));
@@ -75,7 +75,7 @@ public:
         sim.world().each<Bullet>([&](Entity, Bullet& b) { hs.u32(b.owner); hs.fx(b.pos.x); hs.fx(b.pos.y); hs.fx(b.vel.x); hs.fx(b.vel.y); hs.i32(b.ttl); });
     }
 
-    int result(Simulation& sim) override {
+    int result(Simulation& sim) {
         std::map<uint8_t, int32_t> kills;
         sim.world().each<Hero>([&](Entity, Hero& h) { kills[h.team] += h.kills; });
         int best = 0; int32_t top = -1; bool tie = false;

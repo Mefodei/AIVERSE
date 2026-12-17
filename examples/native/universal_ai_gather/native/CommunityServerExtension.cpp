@@ -58,7 +58,7 @@ class CommunityInput final:public net::ConfirmedSystemInput {
     std::unique_ptr<Simulation> sim_;
     Entity base_{kNullEntity},speaker_{kNullEntity},listener_{kNullEntity};
     AiLlmSpoolTransport transport_;
-    AiLlmHostPump pump_;
+    AiLlmHostPump<AiLlmSpoolTransport> pump_;
     std::optional<Command> pending_;
     std::map<std::uint32_t,std::uint64_t> checks_;
     std::uint32_t interval_;
@@ -101,7 +101,7 @@ public:
             checks_[sim_->tick()]=sim_->checksum();
             while(checks_.size()>256)checks_.erase(checks_.begin());
         }
-        auto& game=static_cast<g::GameCore&>(sim_->module());
+        auto& game=sim_->module().as<g::GameCore>();
         if(sim_->result()!=0||!communityWorker(game,*sim_,base_,speaker_))return false;
         const std::array actors{speaker_};
         (void)pump_.pump(*sim_,actors,communityLlmReplyCommand,sim_->tick()+1,true,false,

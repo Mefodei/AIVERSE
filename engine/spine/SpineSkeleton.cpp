@@ -30,7 +30,8 @@ float animationTime(const Animation& a, float t, bool loop) {
 
 // ---------------------------------------------------------------- Skeleton
 
-Skeleton::Skeleton(std::shared_ptr<const SkeletonData> data) : data_(std::move(data)) {
+Skeleton::Skeleton(std::shared_ptr<const SkeletonData> data) {
+    data_ = std::move(data);
     const SkeletonData& d = *data_;
     bones.resize(d.bones.size());
     slots.resize(d.slots.size());
@@ -976,7 +977,9 @@ void Skeleton::buildDrawList(DrawList& out) const {
 
 // ---------------------------------------------------------------- AnimationState
 
-AnimationState::AnimationState(std::shared_ptr<const SkeletonData> data) : data_(std::move(data)) {}
+AnimationState::AnimationState(std::shared_ptr<const SkeletonData> data) {
+    data_ = std::move(data);
+}
 
 void AnimationState::setMix(const std::string& from, const std::string& to, float seconds) {
     int a = data_->findAnimation(from), b = data_->findAnimation(to);

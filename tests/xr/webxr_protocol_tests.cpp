@@ -1,6 +1,6 @@
 // AIVERSE XR stage X9a: decodes the frames packed by engine/platform/web/webxr.js (fixture written by
 // tests/xr/webxr_pack.mjs) — controller mapping, hand joints in OpenXR order with a synthesized palm, gaze and
-// screen pointers, AR planes and light — then drives XrInput/InputFlow and ArSession through WebXrArBackend,
+// screen pointers, AR planes and light — then drives XrInput/InputFlow and ArSession through ArBackend,
 // and rejects malformed buffers.
 #include "engine/xr/WebXrProtocol.h"
 #include "engine/platform/InputFlow.h"
@@ -78,12 +78,12 @@ int main(int argc, char** argv) {
     CHECK(arOut.planes[1].kind == ax::ArPlaneKind::Vertical && near(arOut.planes[1].pose.position.z, -3));
 
     // ArSession through the WebXR backend: hit test the floor along the tap ray (45° down from 1.4 m).
-    auto backendOwned = std::make_unique<ax::WebXrArBackend>();
+    auto backendOwned = std::make_unique<ax::ArBackend>();
     auto* backend = backendOwned.get();
     ax::ArSession session(std::move(backendOwned));
     CHECK(session.start());
     CHECK(session.update(0).empty());  // nothing pushed yet
-    backend->push(arOut);
+    backend->pending = arOut;
     const auto ch = session.update(0);
     CHECK(ch.planesAdded.size() == 2 && session.update(0).empty());
     const auto& ray = info.screen[0].ray;
@@ -91,10 +91,10 @@ int main(int argc, char** argv) {
     const auto hits = session.hitTest(ray.position, dir);
     CHECK(!hits.empty() && hits[0].plane == 1 && near(hits[0].pose.position.z, -1.4, 1e-3));
     const auto anchor = session.createAnchor(hits[0]);
-    CHECK(anchor && backend->takeAnchorRequests() == std::vector<std::uint64_t>{anchor} && backend->takeAnchorRequests().empty());
+    CHECK(anchor && ax::takeAnchorRequests(*backend) == std::vector<std::uint64_t>{anchor} && ax::takeAnchorRequests(*backend).empty());
     ei::XrPose refined = hits[0].pose; refined.position.x = 0.01f;
-    backend->pushAnchorPose(anchor, refined, ax::ArTracking::Tracking);
-    backend->push(arOut);
+    ax::pushAnchorPose(*backend, anchor, refined, ax::ArTracking::Tracking);
+    backend->pending = arOut;
     const auto ch2 = session.update(0.1);
     CHECK(ch2.anchorsUpdated == std::vector<std::uint64_t>{anchor} && near(session.anchor(anchor)->pose.position.x, 0.01));
 

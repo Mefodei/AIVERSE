@@ -1,0 +1,11 @@
+{
+  "sha": "f214f6857e7d459130128eeba7c2e53137248aba",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_NO_FOCUS=1\nX=\"$TMPDIR\"\nset -e\nexport PYTHONPATH=\"$SDK\"\npython3.12 -B tools/agent_bridge/audit_markup.py\nexport PYTHONPATH=\"\"\ncommon=(-std=c++20 -I. -Ilibraries/include -Ithird_party/box3d/include -Ithird_party/imgui \"-ffile-prefix-map=$PWD=.\" \"-ffile-prefix-map=$TMPDIR=.\")\nclang++ \"${common[@]}\" -c engine/pack/Sha256.cpp -o \"$X/sha.o\"\ncount=0\nfor name in session ui_coverage alpha_stats reactive_stats post_execution agent_journal fresh_recheck shortcut_input drawing_input view agent_review history frame_delivery native_identity reviewed_draft object_authority object_outcome object_transaction refresh scene_capture edits redact perf clip;do\n extra=()\n case \"$name\" in history|native_identity|object_transaction) extra+=(\"$X/sha.o\");;esac\n clang++ \"${common[@]}\" \"tests/markup/markup_$name.cpp\" \"${extra[@]}\" -o \"$X/case\"\n \"$X/case\"\n echo \"PASS markup_$name\"\n count=$((count+1))\ndone\ntest \"$count\" = 24\necho \"PASS $count standalone C++ cases\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-toolkit-standalone-1217.log.txt",
+  "sha256": "fd37dccbad219fcc2bbb3775f442ae3de21b0447e477554d1caa33d576ec9a04"
+}

@@ -70,10 +70,12 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Fork CI build of aiverse_motionweave_locomotion_review only; the tool has no CTest entry. See the handoff.",
+      "status": "pass",
+      "note": "Mac CPU review tool. No Windows execution or GPU claim.",
       "evidence": [
-        "docs/agent-handoffs/motionweave-review-metrics-open-initial.md"
+        "docs/agent-handoffs/motionweave-review-metrics-open-initial.md",
+        "docs/evidence/motion-metrics-mac-619.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
       ]
     },
     "dependencies": {
@@ -94,17 +96,20 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "No regression test: the tool has no CTest entry or test harness and is built only with AIVERSE_BUILD_TOOLS on desktop. Build evidence in the handoff. No test report file is recorded.",
+      "status": "pass",
+      "note": "The Mac review tool identified a directory at metrics.json and returned 1. A writable path produced valid JSON and three nonempty CSVs.",
       "evidence": [
-        "docs/agent-handoffs/motionweave-review-metrics-open-initial.md"
+        "docs/agent-handoffs/motionweave-review-metrics-open-initial.md",
+        "docs/evidence/motion-metrics-mac-619.json",
+        "docs/evidence/release50-noise-619-mac-1217.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Branch commits, changed paths, CI runs and verification limits are recorded.",
       "evidence": [
-        "docs/agent-handoffs/motionweave-review-metrics-open-initial.md"
+        "docs/agent-handoffs/motionweave-review-metrics-open-initial.md",
+        "docs/agent-handoffs/release50-noise-619-mac-1217.md"
       ]
     },
     "documentation": {
@@ -126,5 +131,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/release50-noise-619-mac-1217.json"
+  ]
 }

@@ -15,18 +15,18 @@ static world::Bounds box(int x0, int y0, int x1, int y1) {
     return {{Real::fromInt(x0), Real::fromInt(y0), Real{}}, {Real::fromInt(x1), Real::fromInt(y1), Real::fromInt(1)}};
 }
 
-struct Host final : GameModule {
+struct Host final {
     std::function<void(Simulation&)> build;
-    std::string name() const override { return "destruction-adapters-host"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "destruction-adapters-host"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         ds::install(sim);
         sim.registerPersistentComponent<physis::NatureFractureOutboxComponent>("test.physis_outbox", 1);
         if (build) build(sim);
     }
-    void applyCommand(Simulation&, const Command&) override {}
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
-    bool serializeState(Simulation&, Archive& ar) override { return ar.ok(); }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
+    bool serializeState(Simulation&, Archive& ar) { return ar.ok(); }
 };
 static std::unique_ptr<Simulation> make(std::function<void(Simulation&)> build) {
     auto host = std::make_unique<Host>();

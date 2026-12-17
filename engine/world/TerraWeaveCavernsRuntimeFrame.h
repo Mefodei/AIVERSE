@@ -268,8 +268,10 @@ public:
     void installMotorNavigationInSimulation(
         Simulation& sim,nav::CaveWorldPositionSource position,
         const std::string& motorSystem,
-        uint32_t maxRepairsPerTick=8,uint32_t maxSteeredPerTick=65536) {
+        uint32_t maxRepairsPerTick=8,uint32_t maxSteeredPerTick=65536,
+        SystemAccess positionAccess={}) {
         nav::CaveSimulationNavigationHooks hooks;
+        hooks.providerAccess=std::move(positionAccess);
         hooks.publishedSource=[this]{return gameplayNavigationSource();};
         hooks.search=[this](const std::string& algorithm,const CavePathQuery& q){
             return findPath(algorithm,q);

@@ -2,7 +2,7 @@
 #include "VoxelSession.h"
 #include "engine/core/Hash.h"
 #include "engine/core/FixedMath.h"
-#include <engine/systems/voxellight/VoxelLight.h>
+#include <engine/toolkit/voxellight/VoxelLight.h>
 namespace aiverse::voxelgame {
 using namespace lib::systems;
 namespace {

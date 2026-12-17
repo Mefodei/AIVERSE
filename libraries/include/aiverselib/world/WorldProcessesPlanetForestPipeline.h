@@ -342,7 +342,14 @@ inline PlanetForestPipelineConfig installPlanetForestPipeline(game::GameCore& co
     world.setResource<PlanetForestPipelineState>();
     if(!setPlanetRootBindings(world,*surface,bindings)||!initializePlanetDeadwood(world,*surface,baseline))
         throw std::invalid_argument("planetForest authority setup");
-    sim.addSystem("worldprocess.planet_forest_pipeline",[cfg](Simulation& current){
+    sim.addSystem(SystemAccess::named("worldprocess.planet_forest_pipeline")
+        .read<physis::Cell, physis::Atmosphere, physis::Surface, physis::GravityField, nereid::WaterSphereComponent>()
+        .readResource<game::GameState, physis::State, physis::GravitySettings>()
+        .readResource<terraweave::ForestDeadwoodResource, terraweave::ForestHarvestResource>()
+        .writeResource<PlanetForestPipelineState, terraweave::ForestEcologyResource, evolve::PlanetDeadwoodResource>()
+        .writeResource<terraweave::TerraWeaveAuthorityResource, evolve::PlanetRootDeliveryResource, PlanetConsequenceResource>()
+        .hasOrderedEffects().stage("planet.forest"), // publishes the entire staged World
+        [cfg](Simulation& current){
         const auto* state=current.world().resourceConst<game::GameState>();
         if(!state||!state->surface)return;
         const auto surface=state->surface;

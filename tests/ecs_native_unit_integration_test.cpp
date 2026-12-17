@@ -15,10 +15,9 @@ struct Ledger { int64_t processed=11; };
 struct Rogue { int value=7; };
 void io(Archive& a,Counter& v){a(v.ticks,v.bonus);}
 void io(Archive& a,Ledger& v){a(v.processed);}
-class Native final:public g::NativeModule {
-public:
-    Native(){ tickAccess_=g::nativeOpsAccess(g::NativeOps::None).write<Counter>().writeResource<Ledger>(); }
-    void setup(g::GameCore&,Simulation& s,g::NativeState& state,const Json&)const override {
+struct Native {
+    static aiverse::SystemAccess tickAccess() { return g::nativeOpsAccess(g::NativeOps::None).write<Counter>().writeResource<Ledger>(); }
+    static void setup(g::GameCore&,Simulation& s,g::NativeState& state,const Json&) {
         s.registerPersistentComponent<Counter>("test.native.counter",1);
         s.registerPersistentResource<Ledger>("test.native.ledger",1);
         const Entity entity=s.world().create();
@@ -26,7 +25,7 @@ public:
         s.world().setResource<Ledger>();
         state.values["entity"]=int64_t(entity.packed());
     }
-    void tick(g::GameCore&,Simulation& s,g::NativeState& state)const override {
+    static void tick(g::GameCore&,Simulation& s,g::NativeState& state) {
         Entity e=Entity::fromPacked(uint64_t(state.values.at("entity")));
         auto* component=s.world().tryGet<Counter>(e);
         auto* resource=s.world().resource<Ledger>();
@@ -38,7 +37,7 @@ public:
 };
 }
 static std::unique_ptr<g::NativeModule> factory(){
-    return std::make_unique<fixture::Native>();
+    return g::NativeModule::bind<fixture::Native>();
 }
 static void check(bool yes,const std::string& error){
     if(!yes)throw std::runtime_error(error);

@@ -171,7 +171,24 @@
     "docs/evidence/markup5-workload.json",
     "docs/evidence/markup5-workload.log.txt",
     "docs/evidence/markup5-probe.json",
-    "docs/evidence/markup5-probe.log.txt"
+    "docs/evidence/markup5-probe.log.txt",
+    "docs/evidence/markup5-integrated-bridge.json",
+    "docs/evidence/markup5-integrated-bridge.log.txt",
+    "docs/evidence/markup5-e43-local.json",
+    "docs/evidence/markup5-e43-local.log.txt",
+    "docs/evidence/markup5-integrated-numeric.json",
+    "docs/evidence/markup5-integrated-numeric.log.txt",
+    "docs/evidence/markup5-integrated-game.json",
+    "docs/evidence/markup5-integrated-game.log.txt",
+    "tests/markup/markup_causes_game.cpp",
+    "docs/evidence/markup5-native.json",
+    "docs/evidence/markup5-native.log.txt",
+    "docs/evidence/markup5-accept-1217.json",
+    "docs/evidence/markup5-accept-1217.log.txt",
+    "docs/evidence/markup5-mcp-owners.json",
+    "docs/evidence/markup5-mcp-owners.log.txt",
+    "docs/evidence/markup5-studio-metal.json",
+    "docs/evidence/markup5-studio-metal.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -182,18 +199,32 @@
   "checks": {
     "implementation": {
       "status": "not_run",
-      "note": "Verified packaged overlay, same-tick refresh, retention of prior pause, historical redaction and local export. Active transactions, Studio and platform-specific operations remain open. Prior stages are documented in docs/markup.md and the staged handoffs.",
+      "note": "The integrated 436bba4ec1 packed Debug fixture passed original and rebound controls, blocked historical navigation while an HTTPS request was pending, resumed browsing on disconnect, redacted local export, paused refresh and prior pause restoration. Two pauses captured actual script writes and both images passed the local MCP roundtrip. The earlier Studio Metal mismatch was fixed in a private two-object relink. Production Studio interaction and packaged Release exclusion remain open.",
       "evidence": [
         "docs/evidence/markup-stage12ic5e-mac.json",
         "docs/evidence/markup-stage12ic5e-mac.log.txt",
         "docs/evidence/markup/stage12ic5g-surface-audit.md",
         "docs/evidence/markup5-workload.json",
-        "docs/evidence/markup5-workload.log.txt"
+        "docs/evidence/markup5-workload.log.txt",
+        "docs/evidence/markup5-native.json",
+        "docs/evidence/markup5-native.log.txt",
+        "docs/evidence/markup5-accept-1217.json",
+        "docs/evidence/markup5-accept-1217.log.txt",
+        "docs/agent-handoffs/markup-5-acceptance.md",
+        "apps/studio-native/StudioGameSurface.cpp",
+        "docs/evidence/markup5-studio-metal.json",
+        "docs/evidence/markup5-studio-metal.log.txt",
+        "tests/markup/host_acceptance.py",
+        "tests/markup/trace_host.py",
+        "docs/evidence/markup5-integration-436b.json",
+        "docs/evidence/markup5-integration-436b.log.txt",
+        "docs/evidence/markup5-studio-4412.json",
+        "docs/evidence/markup5-studio-4412.log.txt"
       ]
     },
     "architecture": {
-      "status": "fail",
-      "note": "The earlier direct shortcut and pointer dispatch was migrated to owner-scoped InputFlow. Verified both packaged profiles through platform events, focus and resize cancellation, modal isolation, asynchronous close, repeated pause, same-tick redraw and clip switching. Studio web transport tests passed. Integrated native Game and Scene gesture acceptance and outstanding feedback transaction interaction are still open.",
+      "status": "not_run",
+      "note": "Debug Studio previously exercised Game and Scene drawing owners, cancellation and stale identities. On 436bba4ec1 the packed host exercised InputFlow focus loss, resize and rebound controls. A real DeviceClient send to a loopback listener waiting at TLS blocked clip navigation without changing the live annotation, redaction, pause or tick. After disconnect both directions worked. This covers an outstanding transport request. It does not establish physical Studio focus transitions or a pending remote proposal after server acceptance.",
       "evidence": [
         "docs/evidence/markup/stage12ic5g-surface-audit.md",
         "apps/client/MarkupDebugHost.h",
@@ -201,12 +232,29 @@
         "docs/enhanced-input.md",
         "docs/evidence/markup/stage12ic10e-carry-over-mac.log",
         "docs/evidence/markup5-workload.json",
-        "docs/evidence/markup5-workload.log.txt"
+        "docs/evidence/markup5-workload.log.txt",
+        "apps/studio-native/StudioHost.cpp",
+        "apps/studio-native/StudioPanelInputHost.h",
+        "apps/studio-native/tests/StudioPanelInputTests.cpp",
+        "tests/markup/markup_shortcut_input.cpp",
+        "docs/markup-interactive-acceptance.md",
+        "docs/evidence/markup5-accept-1217.json",
+        "docs/evidence/markup5-accept-1217.log.txt",
+        "docs/agent-handoffs/markup-5-acceptance.md",
+        "apps/studio-native/StudioGameSurface.cpp",
+        "docs/evidence/markup5-studio-metal.json",
+        "docs/evidence/markup5-studio-metal.log.txt",
+        "engine/agent_bridge/DeviceClient.h",
+        "tests/markup/trace_host.inc",
+        "docs/evidence/markup5-integration-436b.json",
+        "docs/evidence/markup5-integration-436b.log.txt",
+        "docs/evidence/markup5-studio-4412.json",
+        "docs/evidence/markup5-studio-4412.log.txt"
       ]
     },
     "native_api": {
-      "status": "not_run",
-      "note": "Pending implementation and verification. Stage 12I-C2B source: explicit user-confirmed GitHub issue/pull/full commit URL associations on submitted/exited local runs, project/feedback/run scope revalidation, bounded journal v2 with v1 read compatibility, strict lexical validation, case-insensitive duplicate suppression, native review and typed History UI. No external fetch, issue creation, agent-text inference or visual acceptance. Integrated tests NOT RUN. Stage 12I-C3A source: independent user-confirmed archived-frame comparison after recorded process exit (any exit code), exact source/candidate content IDs and focused view/project/run-bound one-use preview, v3 journal with up to eight append-only per-capture verdicts, v1/v2 read compatibility. No automatic chronology/replay equivalence proof, provider inference or defect closure; integration not run. Stage 12I-C3B source: explicit native-confirmed intent after recorded process exit; matching focused capture view, project/surface/lease/native frame and redacted preview save consume it once. Journal v4 persists bounded capture receipts and differentiates user verdict provenance; v1/v2/v3 preserved. Isolated journal v4 fixture passed; native/HTML integration NOT RUN. Stage 12I-C4 source: explicit per-run reference/verdict/receipt/run removal, native confirmation bound to exact snapshot, tracked-process and fresh-intent protection, receipt dependency guard, project-wide archive dependency scan, orphaned run recovery, and single confirmed archive deletion path. No remote deletion, automatic cascade/eviction or cross-process lock; integrated verification pending. Stage 12I-C5F: owner-published formal report at 7a14105dd26a8d3a1c84cd7db5e032dfe78dd437 identifies tested source fdbea60ed0d41fcfe5baba4387ec51d09a2247a0, exit_code 0. Independently fetched original base64 log bytes (93745 bytes), computed SHA256 2923b8fda7ad65e1d08340fdd1161fcbb982fdd16396789f4860228aa6915ddd matching report, and confirmed the report commit has tested SHA as direct parent and changes only the two evidence files. Full TypeScript, Vite, 399/399 Node tests in 13 suites, Studio and aiversemcp Debug build, 24/24 focused CTest including Metal (0.16 s), catalog 315 skills. Automated-only; no interactive native capture/agent/retention, live MCP registry audit, other device/platform acceptance, full merged-tree quick suite or strict readiness claimed. Stage 12I-C5G: Reviewed the genre-independent FrameKey/Session/PauseGate, one-device capture slot, generational inspector gate, native LivePatch Object transaction and exact native Game/Scene/History method declarations/dispatch. The recorded Mac Debug Studio build and focused CTest exercise these native API contracts. This dimension records API implementation and automated verification, not real operator interaction, packaged Release exclusion or device transport, which remain separate blockers. Stage 12I-C6A: native shortcut consumer changed; previous Mac API verification is historical until the new integrated run. Added typed drawingInput branches to the existing Game/Scene methods; full build NOT RUN.",
+      "status": "pass",
+      "note": "The integrated Mac Debug build passed 37 focused tests, including MARKUP shortcut and drawing input, Studio panel and scene capture, journal and review, object transaction, LivePatch, GameCore replay and both Metal probes. LivePatch used its normal template macro with a relative fixture directory. This checks automated API contracts. Interactive Studio acceptance and a versioned packaged build remain open.",
       "evidence": [
         "docs/evidence/markup-stage12ic5e-mac.json",
         "docs/evidence/markup-stage12ic5e-mac.log.txt",
@@ -214,7 +262,9 @@
         "engine/markup/MarkupSession.h",
         "apps/studio-native/StudioMarkupCapture.h",
         "apps/studio-native/StudioMarkupObjectTransaction.h",
-        "apps/studio-web/src/types.ts"
+        "apps/studio-web/src/types.ts",
+        "docs/evidence/markup5-native.json",
+        "docs/evidence/markup5-native.log.txt"
       ]
     },
     "skill": {
@@ -228,12 +278,14 @@
         "docs/evidence/markup/stage12ic9e-user-reported-mac.log",
         "docs/agent-handoffs/markup-5-acceptance.md",
         "docs/evidence/markup5-local.json",
-        "docs/evidence/markup5-local.log.txt"
+        "docs/evidence/markup5-local.log.txt",
+        "docs/evidence/markup5-integrated-bridge.json",
+        "docs/evidence/markup5-integrated-bridge.log.txt"
       ]
     },
     "mcp": {
-      "status": "not_run",
-      "note": "The five Agent Bridge tools passed local scoped SDK testing. Packaged task, epoch, tick, serial and both PNGs matched after a duplicate submission. The private causal trace stayed local. Workspace build_start registration must be verified separately on the current aiversemcp binary.",
+      "status": "pass",
+      "note": "The initial 2a6189b520 audit failed because it queried Workspace for five scoped Agent Bridge operations. After the owner fix ce041fb55a, the full manifest audit registered all six tools. Workspace build_start advertised MARKUP and refused two incompatible Release settings. The pinned Agent Bridge SDK executed list, wait, read, PNG and history against synthetic feedback and refused other sessions and roles. No successful packaging, remote deployment or interactive Studio claims. The 4412f941cb integration binary passed all 25 owner references across MARKUP, Bridge and LivePatch, including refusal with the Bridge SDK absent.",
       "evidence": [
         "docs/evidence/markup/stage12ic5g-surface-audit.md",
         "tools/agent_bridge/server.py",
@@ -243,28 +295,61 @@
         "docs/evidence/markup/stage12ic10e-carry-over-mac.log",
         "docs/evidence/markup5-probe.json",
         "docs/evidence/markup5-probe.log.txt",
-        "docs/evidence/markup5-local.json"
+        "docs/evidence/markup5-local.json",
+        "docs/evidence/markup5-integrated-bridge.json",
+        "docs/evidence/markup5-integrated-bridge.log.txt",
+        "tools/agent_bridge/audit_markup.py",
+        "docs/agent-handoffs/markup-stage12ic9d-dual-mcp-audit.md",
+        "docs/evidence/markup5-accept-1217.json",
+        "docs/evidence/markup5-accept-1217.log.txt",
+        "docs/evidence/markup5-mcp-owners.json",
+        "docs/evidence/markup5-mcp-owners.log.txt",
+        "docs/evidence/markup5-mcp-4412.json",
+        "docs/evidence/markup5-mcp-4412.log.txt"
       ]
     },
     "studio": {
       "status": "not_run",
-      "note": "Pending implementation and verification. Stage 12I-B3 source: standalone dockable MARKUP History in the Scene workspace and window menu; typed project-bound archive list/open/delete/copy/export without an active game or capture, summary/ID search and Game/Scene/comparison/damaged filters, read-only paired-frame display, native confirmed deletion and explicit local JSON feedback bundle export. No agent dispatch, task assignment or world mutation. New filter fixture 4/4 and isolated strict TypeScript check passed; full native/HTML integration and export dialog acceptance not run. Stage 12I-C1 source: standalone MARKUP History prepares a bounded native text request carrying the archived feedback content ID. A focused trusted WebView receives an exact preview and one-use native review; explicit native confirmation rechecks project and immutable archive before delegating to the existing studio.agentStart/AgentRun (Codex or Claude Code). Only reviewed archived text is included; PNGs require separate explicit bundle export. Existing Agent panel shows live output; submission is not verified completion. Durable issue/PR/run links, automatic image attachment, external task status and repeat visual acceptance remain pending. Stage 12I-C2A source: bounded persistent per-project MARKUP run journal with local 128-bit run ID, original feedback ID, client, prepared/submitted/refused/exited transitions and native exit code. Journal admission precedes existing AgentRun launch. StudioSession binds the observed launch serial and records terminal exit only for that launch; unfinished persisted records remain explicitly unresolved after restart. History exposes read-only runs with explicit refresh and live running state from the active native owner. No result or visual acceptance is inferred from exit zero. External issue/commit/PR associations and independent visual recheck remain pending. Stage 12I-C2B source: explicit user-confirmed GitHub issue/pull/full commit URL associations on submitted/exited local runs, project/feedback/run scope revalidation, bounded journal v2 with v1 read compatibility, strict lexical validation, case-insensitive duplicate suppression, native review and typed History UI. No external fetch, issue creation, agent-text inference or visual acceptance. Integrated tests NOT RUN. Stage 12I-C3A source: independent user-confirmed archived-frame comparison after recorded process exit (any exit code), exact source/candidate content IDs and focused view/project/run-bound one-use preview, v3 journal with up to eight append-only per-capture verdicts, v1/v2 read compatibility. No automatic chronology/replay equivalence proof, provider inference or defect closure; integration not run. Stage 12I-C3B source: explicit native-confirmed intent after recorded process exit; matching focused capture view, project/surface/lease/native frame and redacted preview save consume it once. Journal v4 persists bounded capture receipts and differentiates user verdict provenance; v1/v2/v3 preserved. Isolated journal v4 fixture passed; native/HTML integration NOT RUN. Stage 12I-C4 source: explicit per-run reference/verdict/receipt/run removal, native confirmation bound to exact snapshot, tracked-process and fresh-intent protection, receipt dependency guard, project-wide archive dependency scan, orphaned run recovery, and single confirmed archive deletion path. No remote deletion, automatic cascade/eviction or cross-process lock; integrated verification pending. Stage 12I-C5D user-supplied macOS runner output reports 24/24 focused CTest passed, including markup_opaque_metal (2.30 s), studio_scene_capture_generation, and six LIVEPATCH-labeled cases; CTest total 6.92 s, 315 skills validated. The runner reached its focused automated pass message; final --ready invocation rejected unclean checkout. Expected tested revision 3774b98f (not printed in this excerpt); exact HEAD and full JUnit still needed. This is reported focused automated acceptance, not independently executed or complete feature readiness. Stage 12I-C5F: owner-published formal report at 7a14105dd26a8d3a1c84cd7db5e032dfe78dd437 identifies tested source fdbea60ed0d41fcfe5baba4387ec51d09a2247a0, exit_code 0. Independently fetched original base64 log bytes (93745 bytes), computed SHA256 2923b8fda7ad65e1d08340fdd1161fcbb982fdd16396789f4860228aa6915ddd matching report, and confirmed the report commit has tested SHA as direct parent and changes only the two evidence files. Full TypeScript, Vite, 399/399 Node tests in 13 suites, Studio and aiversemcp Debug build, 24/24 focused CTest including Metal (0.16 s), catalog 315 skills. Automated-only; no interactive native capture/agent/retention, live MCP registry audit, other device/platform acceptance, full merged-tree quick suite or strict readiness claimed. Stage 12I-C5G: Registered all three typed existing native methods; History panel render and dock registration observed. Build and web suite passed, but native focus/confirmation, Game/Scene pause/readback, real agent launch/exit, fresh capture and retention UI must be exercised interactively.",
+      "note": "On 436bba4ec1 all 50 web checks and targeted native capture, frame, history, review, journal and recheck fixtures passed. In an earlier isolated Studio Debug relink WebKit exercised Scene and Game delivery, cancellation, redaction, History reopen and text-only review. Current production panel interaction, human confirmation, a real agent, fresh recheck and retention still need acceptance. The 4412f941cb capture test passed 80 checks each in Debug and NDEBUG. Interactive checks repeated on the same earlier 78c8b6609456 Studio relink. Only the four capture overlay files were confirmed identical.",
       "evidence": [
         "docs/evidence/markup/stage12ib3-standalone-history.log",
         "docs/evidence/markup/stage12ic1-agent-review.log",
         "docs/evidence/markup/stage12ic5d-mac-user-reported.log",
         "docs/evidence/markup-stage12ic5e-mac.json",
         "docs/evidence/markup-stage12ic5e-mac.log.txt",
-        "docs/evidence/markup/stage12ic5g-surface-audit.md"
+        "docs/evidence/markup/stage12ic5g-surface-audit.md",
+        "docs/evidence/markup5-integrated-bridge.json",
+        "docs/evidence/markup5-integrated-bridge.log.txt",
+        "docs/markup-interactive-acceptance.md",
+        "docs/evidence/markup5-accept-1217.json",
+        "docs/evidence/markup5-accept-1217.log.txt",
+        "docs/agent-handoffs/markup-5-acceptance.md",
+        "apps/studio-native/StudioGameSurface.cpp",
+        "docs/evidence/markup5-studio-metal.json",
+        "docs/evidence/markup5-studio-metal.log.txt",
+        "docs/evidence/markup5-integration-436b.json",
+        "docs/evidence/markup5-integration-436b.log.txt",
+        "docs/evidence/markup5-studio-4412.json",
+        "docs/evidence/markup5-studio-4412.log.txt"
       ]
     },
     "inspector": {
       "status": "not_run",
-      "note": "Pending implementation and verification. Stage 12I-C5G: The reviewed native gate limits entity references to matching frame and complete conservative opaque ownership; draft and Object authority fixtures passed. Actual marked-pixel selection and live Inspector/LivePatch readback/rollback on a real scene not yet observed.",
+      "note": "Reviewed draft, frame identity, authority, transaction, outcome and LivePatch Object fixtures passed. A real marked pixel still needs a matching opaque owner in the Inspector, a verified edit on a paused frame, rollback readback and explicit acceptance on a fresh draft. In the Controls fixture the current capture reported marked-pixel ownership unavailable for the visible scout. Inspect rejected the uncertified reference. O1 to O3 remain blocked. The repeated Controls run again returned zero certified candidates and refused inspection.",
       "evidence": [
         "docs/evidence/markup/stage12ic5g-surface-audit.md",
         "apps/studio-native/StudioMarkupInspectorGate.h",
-        "apps/studio-native/StudioMarkupObjectDraft.h"
+        "apps/studio-native/StudioMarkupObjectDraft.h",
+        "tests/markup/markup_object_transaction.cpp",
+        "docs/markup-interactive-acceptance.md",
+        "docs/evidence/markup5-accept-1217.json",
+        "docs/evidence/markup5-accept-1217.log.txt",
+        "docs/agent-handoffs/markup-5-acceptance.md",
+        "apps/studio-native/StudioGameSurface.cpp",
+        "docs/evidence/markup5-studio-metal.json",
+        "docs/evidence/markup5-studio-metal.log.txt",
+        "docs/evidence/markup5-studio-4412.json",
+        "docs/evidence/markup5-studio-4412.log.txt"
       ]
     },
     "persistence": {
@@ -290,36 +375,50 @@
     },
     "graphs": {
       "status": "not_run",
-      "note": "Pending implementation and verification. Stage 12I-C5G: MARKUP adds no independent graph authoring format or evaluator. Existing PRISMA/particle/ShaderGraph proposals are delegated to existing owners and post-execution/reactive diagnostic fixtures passed. Verify the applicable live graph preview/rollback paths or document reviewed scope exclusion; no blanket graph PASS.",
+      "note": "On 436bba4ec1 the material, effect, PRISMA graph and PRISMA volume fixtures passed. These include synthetic publication and rollback, particle candidate parsing, stale versions, incomplete encoding and restore receipts. Rendered graph preview and rollback through a live MARKUP proposal still need verification.",
       "evidence": [
-        "docs/evidence/markup/stage12ic5g-surface-audit.md"
+        "docs/evidence/markup/stage12ic5g-surface-audit.md",
+        "apps/client/MarkupDebugHost.h",
+        "tests/livepatch/material_patch.cpp",
+        "tests/livepatch/effect_patch.cpp",
+        "tests/render/prisma_volume.cpp",
+        "docs/evidence/markup5-accept-1217.json",
+        "docs/evidence/markup5-accept-1217.log.txt",
+        "docs/evidence/markup5-integration-436b.json",
+        "docs/evidence/markup5-integration-436b.log.txt"
       ]
     },
     "performance": {
       "status": "not_run",
-      "note": "Three measured 30 s off/on pairs on Mac Metal under concurrent compilation. All 438 requests retained initially, peak RGBA payload 14.89 MiB within 48 MiB, zero timeouts. Recording increased wall frame time by 13.955, 30.214 and 35.100 ms. Last readback reached 4233.673 ms. Repeat under stable load with separate production baseline before a performance verdict.",
+      "note": "Three measured 30 s off/on pairs on Mac Metal under concurrent compilation. All 438 requests retained initially, peak RGBA payload 14.89 MiB within 48 MiB, zero timeouts. Recording increased wall frame time by 13.955, 30.214 and 35.100 ms. Last readback reached 4233.673 ms. Repeat under stable load with separate production baseline before a performance verdict. The 2a6189b520 markup_perf fixture checks accounting only.",
       "evidence": [
         "docs/evidence/markup/stage12ic5g-surface-audit.md",
         "engine/markup/MarkupPerf.h",
         "docs/markup-interactive-acceptance.md",
         "docs/evidence/markup5-workload.json",
-        "docs/evidence/markup5-workload.log.txt"
+        "docs/evidence/markup5-workload.log.txt",
+        "docs/evidence/markup5-accept-1217.json",
+        "docs/evidence/markup5-accept-1217.log.txt"
       ]
     },
     "platforms": {
       "status": "not_run",
-      "note": "Native opaque replay verified headless on macOS Metal (Apple M3 Ultra) only. PNG clipboard adapters macOS/iOS/Windows/Android source only; Linux/Web fallback. Vulkan desktop variant registered (markup_opaque_vulkan) but not run; Android A05s pending. No packaged acceptance. User-supplied Stage 12I-C5D output reports real macOS Metal focused opaque replay case passed (2.30 s); exact HEAD and full report pending. No broader packaged/device acceptance inferred. Stage 12I-C5F: owner-published formal report at 7a14105dd26a8d3a1c84cd7db5e032dfe78dd437 identifies tested source fdbea60ed0d41fcfe5baba4387ec51d09a2247a0, exit_code 0. Independently fetched original base64 log bytes (93745 bytes), computed SHA256 2923b8fda7ad65e1d08340fdd1161fcbb982fdd16396789f4860228aa6915ddd matching report, and confirmed the report commit has tested SHA as direct parent and changes only the two evidence files. Full TypeScript, Vite, 399/399 Node tests in 13 suites, Studio and aiversemcp Debug build, 24/24 focused CTest including Metal (0.16 s), catalog 315 skills. Automated-only; no interactive native capture/agent/retention, live MCP registry audit, other device/platform acceptance, full merged-tree quick suite or strict readiness claimed. Stage 12I-C5G: Mac Debug Metal evidence confirmed. Vulkan, actual device bridge/clipboard, packaged Debug/Release and other supported backend acceptance remain open. Stage 12I-C9E: user reports successful regular standalone macOS arm64 Release client link and 3/3 portable Release fixtures. Packaged runtime exclusion and other platforms unverified. Stage 12I-C11: integrated main candidate; PR Web, Android, Linux x64 GCC jobs succeeded, Windows and ARM failures plus cancellations remain. Do not equate release-mode CI with full Debug MARKUP device acceptance.",
+      "note": "Native opaque replay verified headless on macOS Metal (Apple M3 Ultra) only. PNG clipboard adapters macOS/iOS/Windows/Android source only; Linux/Web fallback. Vulkan desktop variant registered (markup_opaque_vulkan) but not run; Android A05s pending. User-supplied Stage 12I-C5D output reports real macOS Metal focused opaque replay case passed (2.30 s); exact HEAD and full report pending. No broader packaged/device acceptance inferred. Stage 12I-C5F: owner-published formal report at 7a14105dd26a8d3a1c84cd7db5e032dfe78dd437 identifies tested source fdbea60ed0d41fcfe5baba4387ec51d09a2247a0, exit_code 0. Independently fetched original base64 log bytes (93745 bytes), computed SHA256 2923b8fda7ad65e1d08340fdd1161fcbb982fdd16396789f4860228aa6915ddd matching report, and confirmed the report commit has tested SHA as direct parent and changes only the two evidence files. Full TypeScript, Vite, 399/399 Node tests in 13 suites, Studio and aiversemcp Debug build, 24/24 focused CTest including Metal (0.16 s), catalog 315 skills. Automated-only; no interactive native capture/agent/retention, live MCP registry audit, other device/platform acceptance, full merged-tree quick suite or strict readiness claimed. Stage 12I-C5G: Mac Debug Metal evidence confirmed. On 436bba4ec1 a private Mac Debug client with bundled test content passed the interactive host and trace fixtures. Release, native clipboard, real device Bridge, Vulkan and other supported backends remain open. Stage 12I-C9E: user reports successful regular standalone macOS arm64 Release client link and 3/3 portable Release fixtures. Packaged runtime exclusion and other platforms unverified. Stage 12I-C11: integrated main candidate; PR Web, Android, Linux x64 GCC jobs succeeded, Windows and ARM failures plus cancellations remain. Do not equate release-mode CI with full Debug MARKUP device acceptance. The 2a6189b520 pass reran host fixtures only. No new graphics backend or device coverage.",
       "evidence": [
         "docs/evidence/markup/stage12ic5d-mac-user-reported.log",
         "docs/evidence/markup-stage12ic5e-mac.json",
         "docs/evidence/markup-stage12ic5e-mac.log.txt",
         "docs/evidence/markup/stage12ic5g-surface-audit.md",
-        "docs/evidence/markup/stage12ic9e-user-reported-mac.log"
+        "docs/evidence/markup/stage12ic9e-user-reported-mac.log",
+        "docs/evidence/markup5-native.json",
+        "docs/evidence/markup5-native.log.txt",
+        "docs/evidence/markup5-integration-436b.json",
+        "docs/evidence/markup5-integration-436b.log.txt"
       ]
     },
     "dependencies": {
       "status": "not_run",
-      "note": "No mandatory feature prerequisite in policy. Validated the opt-in Python 3.12 SDK graph, versions and license files on arm64 macOS. No SDK bundled with the game. Distribution notice review and platform-specific dependency coverage remain open. Local Object and device workflows depend on separate LivePatch and Agent Bridge owners.",
+      "note": "The 28 macOS CPython 3.12 SDK pins and license digests match. Linux markers selected the same metadata. Windows added pywin32>=311. Verified PyPI's CPython 3.12 x64 wheel for 311 by SHA-256 without executing it. Four license files include LGPL 2.1 text for adodbapi and redistribution terms for three other components. The portable plugin contains two JSON files and one skill. Five notices tests passed for bundled components. Actual Windows and Linux host installs, selected wheel versions and their delivered notices remain unverified.",
       "evidence": [
         "docs/evidence/markup/stage12ic5g-surface-audit.md",
         "tools/agent_bridge/requirements.txt",
@@ -327,7 +426,14 @@
         "docs/evidence/markup/stage12ic9g-agent-bridge-mcp.log",
         "docs/evidence/markup5-bridge-mac-py312.txt",
         "docs/evidence/markup5-local.json",
-        "docs/evidence/markup5-local.log.txt"
+        "docs/evidence/markup5-local.log.txt",
+        "tests/notices/notices_test.py",
+        "docs/evidence/markup5-accept-1217.json",
+        "docs/evidence/markup5-accept-1217.log.txt",
+        "tools/agent_bridge/package_plugin.py",
+        "tests/agent_bridge/test_store.py",
+        "docs/evidence/markup5-integration-436b.json",
+        "docs/evidence/markup5-integration-436b.log.txt"
       ]
     },
     "headless": {
@@ -338,7 +444,11 @@
         "docs/evidence/markup-stage12ic5e-mac.json",
         "docs/evidence/markup-stage12ic5e-mac.log.txt",
         "tests/markup/markup_repro.cpp",
-        "engine/markup/MarkupRepro.h"
+        "engine/markup/MarkupRepro.h",
+        "docs/evidence/markup5-integrated-numeric.json",
+        "docs/evidence/markup5-integrated-numeric.log.txt",
+        "docs/evidence/markup5-integrated-game.json",
+        "docs/evidence/markup5-integrated-game.log.txt"
       ]
     },
     "examples": {
@@ -355,7 +465,7 @@
     },
     "tests": {
       "status": "not_run",
-      "note": "Mac (M3 Ultra, Debug arm64, bridge identity) at a523568bec: markup_session, markup_edits, markup_redact, markup_clip, markup_repro, markup_opaque_metal passed (6/6), Debug aiverse_client with bridge built. Earlier: 895b6da742 (5/5), 20cc1cb53. Not run: interactive packaged Debug/Release client, Android/Vulkan device, clipboard, on-device edit/repro/clip flows. Stage 10 not run. Stage 10A extended markup_edits with current-value bounds and arity; compilation and tests NOT RUN. Stage 10B: Linux x86_64 GCC 14.2 portable markup_edits compiled with -Wall -Wextra -Werror and passed at f2f027fa (exact source blobs verified). Debug host/DeviceClient compile, live bridge, Mac merged-tree gate and devices NOT RUN. Stage 11A: fixture added for frame matching, overlap, transform/overflow fallback, offscreen and malformed bounds. NOT RUN; client compile and interactive acceptance pending. Stage 11A portable markup_ui_coverage fixture: 15/15 checks in both default and -DNDEBUG -O2 GCC 14.2 builds, exact source blobs checked. CTest registration added, full CMake and native client build NOT RUN. Stage 11B: standalone markup_alpha_stats 18/18 checks passed both default and -DNDEBUG -O2 GCC 14.2 builds, exact Git blob hashes checked. Updated frame snapshot tests in markup_ui_coverage and CTest registration NOT RUN. Native GPU parity, full client and merged-tree gates NOT RUN. Stage 11C: exact Git blob standalone markup_reactive_stats 14/14 checks passed on GCC 14.2 in default and -DNDEBUG -O2 builds; added frame identity, pending/failed and arrow-tip regression assertions to markup_ui_coverage (NOT RUN). Integrated native build, GPU acceptance and Mac merged-tree gate NOT RUN. Stage 11D: exact Git blob standalone markup_post_execution 20/20 checks passed on GCC 14.2 both default and -DNDEBUG -O2. Full CTest and integrated client/Prisma compile, GPU capture, device and Mac merged-tree gates NOT RUN. Stage 12A: exact Git blobs standalone markup_studio_capture 23/23 checks passed both default and -DNDEBUG -O2 on Linux GCC 14.2. StudioGameSurface/StudioHost integration compile, CMake/CTest, real native pause/readback, Mac quick gate and devices NOT RUN. Stage 12B: exact Git blobs portable gameMarkupGeometry.test.mjs 3/3 Node 22.16, isolated tsc 5.8.3 --strict --noEmit PASS; native StudioGameSurfaceTests draft assertions authored, full native/HTML build, real interaction and Mac gate NOT RUN. Stage 12C: five exact Git blob sources, standalone markup_scene_capture 18/18 checks passed both default and -DNDEBUG -O2 GCC 14.2. Integrated native and web builds, CTest, real GPU capture, clipboard and Mac merged-tree gate NOT RUN. Stage 12D: six additional selection-context fixture checks authored; execution NOT RUN. Stage 12D portable markup_scene_capture: 24/24 checks in both ordinary and -DNDEBUG -O2 builds with GCC 14.2.0 Linux x86_64; five source blob hashes match e8b57a207a3469f1bad197a933506bdcf5ad12be. StudioHost native compile, full CTest, real Scene capture and Mac quick gate NOT RUN. Stage 12D independently re-executed from five matching Git blobs on Linux GCC 14.2.0: 24/24 both configurations; no integrated test. Stage 12E: ten portable frame/world/generation validation checks authored; execution NOT RUN. Stage 12E: exact six Git source blobs reconstructed and verified, Linux GCC 14.2.0 standalone C++20 with -Wall -Wextra -Werror -pthread, markup_studio_capture 33/33 and markup_scene_capture 24/24 in ordinary and -DNDEBUG -O2 builds. Integrated GameClient/HostedClient/StudioHost/StudioGameSurface, CTest, catalog, strict gate, actual GPU readback, Mac quick gate NOT RUN. Stage 12F: nine portable roster/frame checks authored; execution NOT RUN. Stage 12F domain separation assertions added to markup_session (NOT RUN). Stage 12F: portable shared owner identity validation factored into MarkupPixelIdentity.h, nine additional checks in markup_scene_capture; complete region-report fixture remains pending. Stage 12F: actual isolated C++20 build from six matching Git blobs at 1f9aedcc7727adf78f0b0c6ca4b491c226d01d40, Linux x86_64 GCC 14.2.0, -Wall -Wextra -Werror -pthread ordinary and -DNDEBUG -O2: markup_scene_capture 42/42 each. Also independently executed exact Stage 12D Scene 24/24 and Stage 12E Game 33/33 / Scene 24/24 fixtures in both configurations during this stage. Full markup_session, integrated renderer/Studio build, CTest, catalog, strict gate, actual GPU readback, Mac quick gate NOT RUN. Stage 12G: 15 new portable inspector gate assertions authored; execution NOT RUN. Stage 12G: four exact source blobs reconstructed and matched using git hash-object; Linux x86_64 GCC 14.2.0 standalone C++20 with -Wall -Wextra -Werror -pthread, default and -DNDEBUG -O2: markup_studio_capture 48/48 each. Integrated native GameClient/Studio/HTML, full CTest, actual RmlUi/GPU capture and inspector interaction, catalog, strict feature/evidence gate and Mac quick gate NOT RUN. Stage 12H-A: portable current-value and decimal lexical checks added; execution NOT RUN. Stage 12H-A: actual isolated C++20 build from five reconstructed Git blobs verified by git hash-object at b9288dbb4bccf863cb7fca44312a4134a6e945f1; Linux GCC 14.2.0, -Wall -Wextra -Werror -pthread default and -DNDEBUG -O2: markup_studio_capture 70/70 each (22 added checks). Native Object parser/field adapter, integrated Studio/HTML, CTest, catalog, strict gate and Mac quick gate NOT RUN. No hosted publication attempted. Stage 12H-B1 portable refresh fixture authored; execution NOT RUN. Stage 12H-B1: actual standalone Linux x86_64 GCC 14.2.0 C++20 with -Wall -Wextra -Werror, default and -DNDEBUG -O2: markup_refresh 31/31 each, three exact Git blobs checked by git hash-object (unchanged in 470b4737deca05e2b48c82be754f1ef9343cb48c). Integrated HostedClient/GameClient/Studio/HTML, GPU readback, serialized-state runtime verification, full CTest, catalog, strict feature/evidence and Mac quick gate NOT RUN. Stage 12H-B2-A portable mock-owner fixture authored; execution NOT RUN. Stage 12H-B2-A extended tests for stale callbacks and checksum changes after submission; execution NOT RUN. Stage 12H-B2-A: actual isolated portable C++20 fixture, eight exact Git blobs verified by git hash-object; Linux x86_64 GCC 14.2.0, -Wall -Wextra -Werror ordinary and -DNDEBUG -O2: initial 56/56 each, final 64/64 each after submission receipt hardening, unchanged in ed3c00266e164eed1cc9c2639cef15f557d81bca. Uses real Session and SHA256 with a fake owner, not actual Simulation or GPU. Full native/HTML builds, actual ObjectPatchAdapter, CTest, catalog, strict feature/evidence and Mac quick gate NOT RUN. Stage 12H-B2-B portable authority and actual Simulation/ObjectPatchAdapter regression authored; execution NOT RUN. Real Simulation fixture now includes exact rollback log/field checks and retained accepted command replay parity; authored, NOT RUN. Stage 12H-B2-B: actual portable authority fixture, two final source blobs reconstructed and matched using git hash-object; Linux x86_64 GCC 14.2.0 C++20 -Wall -Wextra -Werror ordinary and -DNDEBUG -O2: 23/23 each, plus compile-time noncopyable/nonmovable assertions. Integrated real ObjectPatchAdapter/Simulation fixture authored but NOT RUN; native Studio/HostedClient/GameClient, GPU/HTML, full CTest, catalog, strict feature/evidence and Mac quick gate NOT RUN due unavailable full checkout. Stage 12H-B2-C1 previous 42/42 execution claim has no independently verifiable command output in this session; treat as unverified. Stage 12H-B2-C2 portable fixture authored, NOT RUN. Stage 12H-B2-C2: independently re-executed C1 42/42 ordinary and optimized from three exact Git blobs, GCC 14.2.0 Linux. Final CMake build identity script exact blob, CMake 3.31.6 -Werror=dev, 5/5 fixture checks. C2 C++ identity and integrated native/GPU tests NOT RUN. Stage 12H-B2-C3 portable frame-delivery policy fixture: actual isolated C++20 GCC 14.2.0 -Wall -Wextra -Werror, default and -DNDEBUG -O2: 16/16 each, three matching Git blobs; integrated native Studio/HTML, ObjectPatchAdapter, GPU/Metal, catalog and full CTest NOT RUN. Stage 12H-B2-C4: configuration default changed; full configure/build/CTest and native/Metal acceptance NOT RUN. Stage 12I-A: isolated C++20 feedback history fixture, GCC 14.2.0 Linux x86_64, -Wall -Wextra -Werror, default and -DNDEBUG -O2: 24/24 each from five exact Git blobs. Integrated builds and GPU acceptance NOT RUN. Stage 12I-B1: actual standalone outcome format fixture 15/15 each in default and -DNDEBUG -O2 GCC 14.2.0 Linux, three exact Git blobs. Expanded transaction regression authored, not run; native/HTML/GPU and persistence integration not run. Stage 12I-B2: actual standalone history fixture 38/38 in both ordinary and -DNDEBUG -O2 builds with GCC 14.2.0 -Wall -Wextra -Werror, five reconstructed exact Git blobs verified by git hash-object; native host, TypeScript, actual GPU images and CTest NOT RUN. Stage 12I-B3: four Node 22.16.0 tests passed using two exact Git blobs, standalone TypeScript 5.8.3 strict noEmit check passed. Updated dock/workspace and C++ archive listing assertions authored, NOT RUN; native/HTML, export and GPU integration NOT RUN. Stage 12I-C1: actual isolated C++20 agent review fixture 24/24 each in default and -DNDEBUG -O2 builds with GCC 14.2.0 -Wall -Wextra -Werror, two reconstructed exact Git blobs verified by git hash-object. Integrated native Studio/HTML, TypeScript, actual CLI submission and owner approval tests NOT RUN. Stage 12I-C2A: actual isolated C++20 journal fixture 21/21 each in default and -DNDEBUG -O2 builds with GCC 14.2.0 -Wall -Wextra -Werror, four exact Git source blobs verified. Corrected invalid streamsize spelling before final blob creation. Full native/HTML/TS, live CLI lifecycle, CTest and GPU integration NOT RUN. Stage 12I-C2B extended existing portable journal fixture with reference validation, legacy format, scope, provenance, cap, duplicate and exit-transition preservation; execution NOT RUN. Stage 12I-C2B actual isolated Linux GCC 14.2.0 C++20 with -Wall -Wextra -Werror: 62/62 in default and -DNDEBUG -O2 builds; four source blob identities matched implementation a55281d2707a23859e74b9a3d6449633e107a80c. Full checkout failed DNS; integrated native/HTML/TS, CTest, catalog, strict feature gate and Mac/Metal acceptance NOT RUN. Stage 12I-C3A expanded the existing journal fixture for v3 codec, older formats, scope, invalid verdicts, conflicting/duplicate reviews, cap, reference preservation and nonzero process exit; execution NOT RUN. Stage 12I-C3A actual isolated GCC 14.2.0 Linux C++20 with -Wall -Wextra -Werror, default and -DNDEBUG -O2: 94/94 each, four exact Git source blobs matched implementation fced8e123321fe0fab8a02f8fd0840361edd3cbd. Full repository clone DNS failure; integrated native/HTML/TS, CTest, catalog, strict gate and Mac/Metal acceptance NOT RUN. Stage 12I-C3B1 standalone fresh correlation gate actually passed 46/46 in default and -DNDEBUG -O2 GCC 14.2.0 with -Wall -Wextra -Werror, three exact Git blob hashes. Stage 12I-C3B journal v4 fixture 135/135 default and -DNDEBUG -O2 GCC 14.2.0, -Wall -Wextra -Werror, from five exact Git source blobs at 6d61366dd82a34047dc4fa55785d33170c988001. Full checkout DNS failure; integrated tests NOT RUN. Stage 12I-C4 actual isolated Linux GCC 14.2.0 C++20 with -Wall -Wextra -Werror, default and -DNDEBUG -O2: journal 164/164 and fresh intent 55/55 each; seven exact Git source blobs at da8b3c3705d6ed51fda805955f595d9991ec8bc3 verified. Full checkout failed DNS; integrated native Studio/HTML/TS, CMake/CTest, catalog, strict gate and Mac/Metal acceptance NOT RUN. Stage 12I-C5A independent isolated recheck at ef3966d7279de2fce1f72209790b065a743e2e41: fresh intent 55/55 in default and -DNDEBUG -O2 GCC 14.2.0 C++20 with -Wall -Wextra -Werror; Node 22.16.0 markupHistoryFilter and gameMarkupGeometry 7/7 combined; TypeScript 5.8.3 strict noEmit for both standalone modules passed. Seven reconstructed source blobs hash-matched. Full clone failed DNS. CI 47814167616 not complete at observation. Focused Mac runner authored, bash syntax and non-Darwin refusal checked; actual macOS run, full native/HTML, catalog, strict gate and interactive acceptance NOT RUN. Stage 12I-C5B runner fix: actual user macOS invocation at c7f131683 stopped at npm typecheck with TS2307 for apps/editor/core/type-blocks.json and three consequent TS18046 diagnostics; the selective git archive omitted the tracked shared schema. Include the exact committed schema at its original relative path, validate presence before npm. Corrected full macOS build/typecheck/CTest NOT RUN. Stage 12I-C5C actual macOS log at e685f95b: full studio-web tsc --noEmit PASS, test:dock 40/42; two failures because the independent on-demand test allowlist omitted ai_graph registered by 983f830a. Add ai_graph to that list without altering factory layout or weakening equality/reopen assertions; static registry/default/on-demand partition check passed. Corrected Node suite and full acceptance NOT RUN. Stage 12I-C5D user-supplied macOS runner output reports 24/24 focused CTest passed, including markup_opaque_metal (2.30 s), studio_scene_capture_generation, and six LIVEPATCH-labeled cases; CTest total 6.92 s, 315 skills validated. The runner reached its focused automated pass message; final --ready invocation rejected unclean checkout. Expected tested revision 3774b98f (not printed in this excerpt); exact HEAD and full JUnit still needed. This is reported focused automated acceptance, not independently executed or complete feature readiness. Stage 12I-C5E: owner confirmed the focused Mac run source SHA 3774b98fb6330e5733fc7a677b70421e5fbd3b23. Strict gate on 7037a1bc reports 18 unverified dimensions and 11 historical reports each with stale tested feature paths and log digest mismatch (40 errors total). Retired those 11 entries from active test_reports, retaining all original files and exact index in the C5E handoff; no old hashes rewritten. Fresh automated-only evidence recording via the repository evidence.py is required; tests remain not_run until the fresh formal report and remaining acceptance are reviewed. Stage 12I-C5F: owner-published formal report at 7a14105dd26a8d3a1c84cd7db5e032dfe78dd437 identifies tested source fdbea60ed0d41fcfe5baba4387ec51d09a2247a0, exit_code 0. Independently fetched original base64 log bytes (93745 bytes), computed SHA256 2923b8fda7ad65e1d08340fdd1161fcbb982fdd16396789f4860228aa6915ddd matching report, and confirmed the report commit has tested SHA as direct parent and changes only the two evidence files. Full TypeScript, Vite, 399/399 Node tests in 13 suites, Studio and aiversemcp Debug build, 24/24 focused CTest including Metal (0.16 s), catalog 315 skills. Automated-only; no interactive native capture/agent/retention, live MCP registry audit, other device/platform acceptance, full merged-tree quick suite or strict readiness claimed. Pass applies to the recorded focused automated MARKUP suite and full Studio web unit suite; outstanding interactive/device/merged-tree checks are tracked separately and continue to block feature readiness. Stage 12I-C6A: previous formal Mac report (fdbea60e) remains historical; source changed and active report index retired until a fresh run. Added markup_shortcut_input regression fixture and focused runner target; execution NOT RUN. Stage 12I-C6B1 native drawing fixture added to focused Mac runner (26 cases); execution NOT RUN. Stage 12I-C6B2 extended StudioPanelInput fixture and focused Mac runner to 27 required CTest names; NOT RUN. Stage 12I-C6B2 added web transport regression tests for late reply, focus refusal and stale lease. Execution NOT RUN. Stage 12I-C6B2 initial isolated Node 22.16.0 test on exact Git blobs failed module parsing (existing TypeScript constructor parameter properties unsupported by strip-types). Replaced both constructors with equivalent explicit fields and assignments; retest pending. Stage 12I-C6B2 follow-up: scoped DOM pointercancel/lostpointercapture to the admitted pointer; added transport regression for foreign pointer cancellation, normal release, delayed capture loss, owner cancellation and global blur. Test authored; execution NOT RUN in this session. Stage 12I-C6B2 actual isolated Node 22.16.0 strip-types transport tests: 2/2 at 084d81e6 after constructor compatibility correction, then 3/3 (0 skipped) at 9b43457594051b4a27ee8bc47ed0ff5f1032849d including admitted-pointer cancellation. TypeScript 5.8.3 strict noEmit on panelInput.ts passed at both revisions; exact transport and fixture Git blob IDs verified. Full native/HTML5, 27-case CTest, catalog, actual pointer and Metal acceptance NOT RUN on this changed tree. Full checkout failed DNS. Stage 12I-C6C: release DOM capture on local cancellation/rejection/detach, ignore recursive capture loss, require neutral keyboard and pointer levels after native profile/focus/frame changes unless explicit reset handshake. New web/native regression assertions authored; execution NOT RUN. Stage 12I-C7A: foreground RPC fences pending status/frame reads; full epoch/serial frame identity for poll and local transaction verification; reset frame-bound review on replacement. Isolated fence/frame identity regressions authored, execution NOT RUN. Stage 12I-C7B/C7C/C8A: History submission readback warning and independent archive eligibility; native fresh clock guard; clip partial edge preservation, timestamp/dimension/disabled ring guard. Added web and C++ assertions; execution NOT RUN. Integrated acceptance pending. Stage 12I-C8B/C9A: local clip request/accept/discard/timeout counters, observed readback latency, CPU downscale and RGBA payload peaks; pre-eviction ring budget; portable markup_perf registered and focused runner now builds standalone Debug client plus optional Release client and three Release fixtures. New tests and runner execution NOT RUN. Stage 12I-C9B: user-reported Mac arm64 build on the C9A runner reached successful Studio, aiversemcp, markup_opaque_metal and studio_scene_capture_generation target builds; studio_panel_input failed to link due to missing editor::speech::cancel(). No CTest pass inferred. Fixed target to use real macOS speech backend and Foundation/AVFoundation/Speech frameworks, existing unsupported-platform stub elsewhere. Rebuild and tests NOT RUN. Stage 12I-C9C: user-reported focused Debug run after C9B passed 28/28, zero failures, 9.75 s total, real Metal 3.78 s and studio_panel_input 0.30 s. Required JUnit gate passed all 28. Runner then stopped before Release due to malformed shell quoting and duplicated finalization in Release regex line. Exact tested SHA not shown in supplied excerpt. Repaired script and added early bash -n preflight; Release, catalog and fresh formal evidence remain pending. Stage 12I-C9D: optional --with-mcp adds two existing Workspace CTest checks and synthetic Agent Bridge MCP stdio audit using pre-installed pinned SDK. No execution performed. Stage 12I-C9E: user-reported successful Release client link, Release CTest 3/3 (0.89 s), catalog 315 skills and focused automated runner completion. Together with earlier reported Debug 28/28, 31 focused cases passed across two configurations. Exact tested SHA/full logs not in supplied excerpts; no current-tree formal report or runtime Release, MCP, interactive, performance workload, other platform or strict readiness inferred. Stage 12I-C9F: terminal transition from c6606d1c to fff2f226 correlates prior Release run with c6606d1c (full Tested source SHA line unavailable). Workspace MCP 2/2 PASS in existing build, 4.69 s. Combined reported Debug 28, Release 3, Workspace 2 = 33/33. Git comparison shows only runner, audit and documentation changes since c6606d1c. No full-log evidence index or strict readiness inferred. Stage 12I-C9G: operator reports synthetic Agent Bridge MCP stdio audit PASS after isolated SDK install. Existing 33/33 CTest plus separate MCP audit pass; no additional CTest counted. Exact checkout fff2f226 shown, no independently executed full-log digest or strict readiness claimed. Stage 12I-C10B: native clip switching clears frame-local masks/comment/preview and retains text scrub terms, refuses clip browsing during outstanding live feedback/patch scope; historical clip disables bridge send/edits and material/perf context, shutdown retires live texture and clears clip payload. Redaction regression extended; new source not compiled or tested here. Stage 12I-C10C: optional --with-bridge-build builds standalone Debug with conditional Agent Bridge code in a separate cache using a reserved invalid origin and synthetic hash, compile only. --with-mcp also runs existing Agent Bridge unittest suite. No execution here. Stage 12I-C10D: operator reported conditional Bridge Debug build and both MCP audits passed, but Python suite failed (35/37 at 02ad81fb, 34/38 at 5d0bafd1). First fix made patch paths project-relative from Git root and enforced exact staged path scope. Follow-up log exposed LF/CRLF checkout mismatch; reproduced Git --index behavior on a synthetic repository. Manifest now hashes exact indexed bytes, admits only identity or complete LF-to-CRLF working representation plus Git diff consistency. Added autocrlf true/false/input, explicit eol attribute and tamper regressions. Full revised suite not run in this session. Stage 12I-C10E: operator explicitly checked out c4430357 and ran full Agent Bridge unittest discovery: 40/40 OK in 13.355 s, including carry-over and EOL/scope regressions. Prior runner at 02ad81fb reached successful Bridge-enabled Debug compile and both MCP audits. Git comparison confirms no C++/web/runner changes since that revision. Full merged-tree, interactive and platform acceptance remain outstanding; no formal full-log report indexed. Stage 12I-C11: PR CI 47870557040 failed. Actual merge candidate d0372496 parents are main 466bbd7b and MARKUP 88e7af51 (PR metadata base had been stale). Actual main CI 47782280357 confirms identical Windows MinGW/MSVC missing GL_MAX_TEXTURE_IMAGE_UNITS and Linux arm64 spectrafx_functional_volume abort. PR additionally failed aiverse_tests (roadTypes alley.props[0].spacing exceptions) and Linux clang runner shutdown; macOS 688 tests passed before iOS job cancellation. Integrated actual main candidate into feature and added guarded Windows GL enum compatibility definition. Windows compile and complete merged-tree verification NOT RUN after fix; ARM road failure not explained; no strict readiness or main merge. 5.0 follow-up covers the packaged client, InputFlow, clip, local replay, feedback and Studio. See the acceptance handoff for current scope. 5.0 local SDK, numeric, web and validation results recorded. Packed CMake clients and native fixtures under verification.",
+      "note": "On 436bba4ec1, matching the 4412f941cb code, 24 native executables, 50 web tests, six Bridge store tests and five notices tests passed. The private packed Debug host passed default and rebound input, pending send, export, same-tick refresh, script tracing and local MCP retry/readback. Earlier reports retain the fixed dual MCP registry failure and private Studio relink. Packaged Release, current interactive Studio, live graph proposals, remaining platforms and production performance still need acceptance.",
       "evidence": [
         "docs/evidence/markup/stage4a-mac-20cc1cb53.log",
         "docs/evidence/markup/stage5-8-mac-895b6da742.log",
@@ -402,7 +512,25 @@
         "docs/evidence/markup5-workload.json",
         "docs/evidence/markup5-workload.log.txt",
         "docs/evidence/markup5-probe.json",
-        "docs/evidence/markup5-probe.log.txt"
+        "docs/evidence/markup5-probe.log.txt",
+        "docs/evidence/markup5-integrated-bridge.json",
+        "docs/evidence/markup5-integrated-bridge.log.txt",
+        "docs/evidence/markup5-integrated-numeric.json",
+        "docs/evidence/markup5-integrated-numeric.log.txt",
+        "docs/evidence/markup5-integrated-game.json",
+        "docs/evidence/markup5-integrated-game.log.txt",
+        "docs/evidence/markup5-native.json",
+        "docs/evidence/markup5-native.log.txt",
+        "docs/evidence/markup5-accept-1217.json",
+        "docs/evidence/markup5-accept-1217.log.txt",
+        "docs/evidence/markup5-mcp-owners.json",
+        "docs/evidence/markup5-mcp-owners.log.txt",
+        "docs/evidence/markup5-studio-metal.json",
+        "docs/evidence/markup5-studio-metal.log.txt",
+        "docs/evidence/markup5-integration-436b.json",
+        "docs/evidence/markup5-integration-436b.log.txt",
+        "docs/evidence/markup5-studio-4412.json",
+        "docs/evidence/markup5-studio-4412.log.txt"
       ]
     },
     "handoff": {
@@ -459,7 +587,9 @@
         "docs/devlog/media/2026-12-16-markup-causal-chains/history.png",
         "docs/agent-handoffs/markup-5-acceptance.md",
         "docs/evidence/markup5-local.json",
-        "docs/evidence/markup5-local.log.txt"
+        "docs/evidence/markup5-local.log.txt",
+        "docs/evidence/markup5-integrated-bridge.json",
+        "docs/evidence/markup5-integrated-bridge.log.txt"
       ]
     }
   },
@@ -490,8 +620,16 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/markup5-local.json",
-    "docs/evidence/markup5-workload.json",
-    "docs/evidence/markup5-probe.json"
+    "docs/evidence/markup-toolkit-modes-1217.json",
+    "docs/evidence/markup-toolkit-mcp-1217.json",
+    "docs/evidence/markup-toolkit-bridge-1217.json",
+    "docs/evidence/markup-toolkit-standalone-1217.json",
+    "docs/evidence/markup-toolkit-portable-1217.json",
+    "docs/evidence/markup-toolkit-metal-1217.json",
+    "docs/evidence/markup-toolkit-optimized-1217.json",
+    "docs/evidence/markup-toolkit-deps-1217.json",
+    "docs/evidence/markup-studio-current-50.json",
+    "docs/evidence/markup-integration-50.json",
+    "docs/evidence/markup-native-modes-50.json"
   ]
 }

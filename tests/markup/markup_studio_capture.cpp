@@ -30,6 +30,37 @@ int main() {
     check(!StudioMarkupFrame::validKey({4,12,4096,4096}));
     check(!StudioMarkupFrame::validKey({4,12,0,4}));
     const std::vector<std::uint8_t> bytes(8*4*4,17);
+    // Model drawable acquisition: a late read request can only return the
+    // next serial. Guard both the initial capture and a verified refresh.
+    struct Device {
+        bool readable=false;
+        unsigned changes=0;
+        void setScreenReadable(bool on){readable=on;++changes;}
+    } device;
+    struct Host {
+        bool linear=false;
+        bool uiReadsScreen()const{return linear;}
+    } host;
+    for(const auto serial:{12u,13u}) {
+        const FrameKey expected{4,serial,8,4};
+        StudioMarkupReadback capture(expected,40);
+        {
+            StudioMarkupDrawable prepared(device,host,true);
+            const auto actual=device.readable?serial:serial+1;
+            capture.finish(actual,8,4,bytes);
+        }
+        const auto received=capture.take(4,40,true);
+        check(!device.readable&&received&&received->key==expected);
+    }
+    check(device.changes==4);
+    {StudioMarkupDrawable idle(device,host,false);check(!device.readable);}
+    check(device.changes==4);
+    {StudioMarkupDrawable cancelled(device,host,true);check(device.readable);}
+    check(!device.readable&&device.changes==6);
+    {StudioMarkupDrawable handingOff(device,host,true);host.linear=true;}
+    check(device.readable&&device.changes==8);
+    {StudioMarkupDrawable alreadyReadable(device,host,true);check(device.readable);}
+    check(device.readable&&device.changes==8);
     StudioMarkupReadback good(key,40);
     check(!good.ready()&&!good.take(4,40,true));
     good.finish(12,8,4,bytes);

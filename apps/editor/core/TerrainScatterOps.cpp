@@ -75,9 +75,7 @@ void registerTerrainScatterOps(Workspace& ws) {
                 if (!kill.empty()) {
                     w->map.beginEdit();
                     for (int i : kill) {   // descending: indices stay valid; roads re-indexed like entity_delete
-                        std::vector<std::pair<int, int>> roads;
-                        for (auto [a, b] : d.roads) if (a != i && b != i) roads.emplace_back(a > i ? a - 1 : a, b > i ? b - 1 : b);
-                        d.roads = roads;
+                        d.removeRoadEndpoint(i);
                         d.entities.erase(d.entities.begin() + i);
                         ++removed;
                     }

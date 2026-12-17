@@ -1,0 +1,11 @@
+{
+  "sha": "98a9ad8cb9d18e17ca6d828a836b456a9c194990",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport tempfile,subprocess\nwith tempfile.TemporaryDirectory() as work:\n    src=Path('engine/game/lua').resolve()\n    out=Path(work)/'StdLua.h'\n    subprocess.run(['cmake','-DOUT='+str(out),'-DSRC='+str(src),'-P',src/'embed.cmake'],check=True)\n    for compiler in ['clang++','em++']:\n        version=subprocess.check_output([compiler,'--version'],text=True).splitlines()[0]\n        print(version)\n        for switches in [[],['-DAIVERSE_GAME_NO_USER_SCRIPTS=1','-DAIVERSE_GAME_NO_ACTOR_SYSTEMS=1','-DAIVERSE_GAME_NO_VOXEL_SYSTEMS=1']]:\n            subprocess.run([compiler,'-std=c++20','-O3','-Wall','-Wextra','-Wpedantic','-Werror','-I.','-I'+work,'-Ilibraries/include','-Ithird_party/lua',*switches,'-fsyntax-only','engine/game/ScriptEngine.cpp'],check=True)\n            print('ScriptEngine.cpp passed syntax and warning checks',switches or 'default')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/optional-user-scripts-619.log.txt",
+  "sha256": "9f7b9230051174964006dbbca6d1c0c17d5611dec7cb0a88570fb6b347ae3942"
+}

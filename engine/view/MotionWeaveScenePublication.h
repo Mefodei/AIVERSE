@@ -4,6 +4,7 @@
 // at the presentation owner barrier, and unload() at its unload barrier.
 #pragma once
 #include "AnimatedSceneAttachmentSources.h"
+#include "SceneHistory.h"
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -59,7 +60,7 @@ public:
                       const render::ModelResourceCache& cache,
                       Statistics& stats,std::string* error=nullptr) {
         if(error)error->clear();
-        pending_.erase(sceneId);
+        discardStaged(sceneId);
         try {
             if(!sceneId)
                 throw std::invalid_argument("presentation scene ID must be nonzero");
@@ -125,12 +126,12 @@ public:
             // scene/object/stable child ID and copied rig hierarchy qualify.
             size_t playbackQueued=0,playbackDeclined=0;
             if(const auto previous=scenes_.find(sceneId);
-               previous!=scenes_.end() && previous->second) {
+               previous!=scenes_.end() && previous->second.live) {
                 for(const auto& [key,children]:next->childSnapshots)
                     for(const auto& [childId,appearance]:children) {
                         const ChildSources::Key child{sceneId,key,childId};
                         const auto snapshot=
-                            previous->second->animated.capturePlayback(child);
+                            previous->second.live->animated.capturePlayback(child);
                         if(!snapshot) {++playbackDeclined;continue;}
                         if(next->animated.queuePlayback(
                                 child,*snapshot,*appearance->model))
@@ -166,13 +167,10 @@ public:
                         allocateDrawId());
                 }
 
-            // Allocate the committed map slot here, BEFORE the host's
-            // authoritative SceneLoadCoordinator::commit. This makes
-            // phase-2 publication a move of unique_ptr with no map insert.
-            // An empty slot is not reported as a published scene.
-            (void)scenes_.try_emplace(sceneId);
+            // Reserve both generation fields before the authoritative
+            // commit. Promotion must not allocate or destroy a World entity.
             const size_t objectCount=next->parents.size();
-            pending_.insert_or_assign(sceneId,std::move(next));
+            scenes_[sceneId].staged=std::move(next);
             stats={objectCount,inputs.size(),
                    playbackQueued,playbackDeclined,initial};
             return true;
@@ -184,18 +182,18 @@ public:
 
     // Phase 2: call immediately AFTER a successful authoritative commit.
     // This swaps the prevalidated visual generation without importing,
-    // compiling or allocating map slots after gameplay activation.
+    // compiling or allocating scene slots after gameplay activation.
     bool commitStaged(uint64_t sceneId) {
-        const auto prepared=pending_.find(sceneId);
-        const auto current=scenes_.find(sceneId);
-        if(prepared==pending_.end() || current==scenes_.end())
-            return false;
-        current->second=std::move(prepared->second);
-        pending_.erase(prepared);
+        auto* slot=scenes_.get(sceneId);
+        if(!slot || !slot->staged)return false;
+        slot->live=std::move(slot->staged);
         return true;
     }
     bool discardStaged(uint64_t sceneId) {
-        return pending_.erase(sceneId)!=0;
+        auto* slot=scenes_.get(sceneId);
+        if(!slot || !slot->staged)return false;
+        slot->staged.reset();
+        return true;
     }
     // Convenience for hosts without a separate authoritative scene
     // commit transaction (eg. Studio authoring/model preview).
@@ -213,13 +211,13 @@ public:
               std::string* error=nullptr) {
         if(error)error->clear();
         const auto it=scenes_.find(sceneId);
-        if(it==scenes_.end() || !it->second) {
+        if(it==scenes_.end() || !it->second.live) {
             if(error)*error="presentation scene not published";
             return false;
         }
-        const auto inputs=collectInputs(sceneId,*it->second);
-        return it->second->animated.sync(
-            it->second->attachments,cache,inputs,dt,stats,error);
+        const auto inputs=collectInputs(sceneId,*it->second.live);
+        return it->second.live->animated.sync(
+            it->second.live->attachments,cache,inputs,dt,stats,error);
     }
 
     // Prepare the existing host-precomputed parent pose, without advancing
@@ -232,16 +230,16 @@ public:
                        std::string* error=nullptr) const {
         if(error)error->clear();
         const auto it=scenes_.find(sceneId);
-        if(it==scenes_.end() || !it->second) {
+        if(it==scenes_.end() || !it->second.live) {
             if(error)*error="presentation scene not published";
             return false;
         }
         StaticPrepared staged;
-        if(!it->second->attachments.prepare(
+        if(!it->second.live->attachments.prepare(
                sceneId,objectKey,cache,world,staged,error))
             return false;
-        const auto id=it->second->parentDrawIds.find(objectKey);
-        if(id==it->second->parentDrawIds.end()) {
+        const auto id=it->second.live->parentDrawIds.find(objectKey);
+        if(id==it->second.live->parentDrawIds.end()) {
             if(error)*error="presentation parent render ID unavailable";
             return false;
         }
@@ -261,19 +259,19 @@ public:
                       std::string* error=nullptr) const {
         if(error)error->clear();
         const auto it=scenes_.find(sceneId);
-        if(it==scenes_.end() || !it->second) {
+        if(it==scenes_.end() || !it->second.live) {
             if(error)*error="presentation scene not published";
             return false;
         }
         const ChildSources::Key key{sceneId,objectKey,childId};
-        const auto id=it->second->childDrawIds.find(key);
-        if(id==it->second->childDrawIds.end()) {
+        const auto id=it->second.live->childDrawIds.find(key);
+        if(id==it->second.live->childDrawIds.end()) {
             if(error)*error="independent child render ID unavailable";
             return false;
         }
         ChildSources::Prepared staged;
-        if(!it->second->animated.prepare(
-               it->second->attachments,cache,key,parentDraw,
+        if(!it->second.live->animated.prepare(
+               it->second.live->attachments,cache,key,parentDraw,
                parentNodeMatrices,staged,error))
             return false;
         staged.object.id=id->second;
@@ -286,10 +284,10 @@ public:
     // Model/Graph CPU owners are retired. The asset host separately proves
     // GPU completion; CPU ModelReadLease is NOT a GPU fence.
     bool unload(uint64_t sceneId) {
-        pending_.erase(sceneId);
+        discardStaged(sceneId);
         const auto it=scenes_.find(sceneId);
         if(it==scenes_.end())return false;
-        const bool published=bool(it->second);
+        const bool published=bool(it->second.live);
         scenes_.erase(it);
         return published;
     }
@@ -307,14 +305,12 @@ public:
                 throw std::invalid_argument(
                     "active scene list contains zero or duplicate IDs");
         }
-        for(auto it=pending_.begin();it!=pending_.end();) {
-            if(keep.count(it->first)) {++it;continue;}
-            it=pending_.erase(it);
-        }
+        for(auto [id,slot]:scenes_)
+            if(!keep.count(id))slot.staged.reset();
         size_t removed=0;
         for(auto it=scenes_.begin();it!=scenes_.end();) {
             if(keep.count(it->first)) {++it;continue;}
-            const bool wasPublished=bool(it->second);
+            const bool wasPublished=bool(it->second.live);
             it=scenes_.erase(it);
             removed+=wasPublished;
         }
@@ -326,26 +322,26 @@ public:
     // invalid. Clear them before queueing new scene residency restore.
     void resetAfterRollback() {clear();}
     void clear() {
-        pending_.clear();
+        for(auto [id,slot]:scenes_) { (void)id; slot.staged.reset(); }
         scenes_.clear();
     }
     bool contains(uint64_t sceneId) const noexcept {
         const auto it=scenes_.find(sceneId);
-        return it!=scenes_.end() && bool(it->second);
+        return it!=scenes_.end() && bool(it->second.live);
     }
     size_t sceneCount() const noexcept {
         size_t count=0;
         for(const auto& [id,scene]:scenes_) {
             (void)id;
-            count+=bool(scene);
+            count+=bool(scene.live);
         }
         return count;
     }
     Json saveScene(uint64_t sceneId) const {
         const auto it=scenes_.find(sceneId);
-        if(it==scenes_.end() || !it->second)
+        if(it==scenes_.end() || !it->second.live)
             throw std::out_of_range("presentation scene not published");
-        return it->second->attachments.saveScene(sceneId);
+        return it->second.live->attachments.saveScene(sceneId);
     }
 
 private:
@@ -385,8 +381,11 @@ private:
         return nextDrawId_++;
     }
     uint64_t nextDrawId_=1; // global to this host; never reused
-    std::map<uint64_t,std::unique_ptr<Generation>> scenes_;
-    std::map<uint64_t,std::unique_ptr<Generation>> pending_;
+    struct SceneGenerations {
+        std::unique_ptr<Generation> live;
+        std::unique_ptr<Generation> staged;
+    };
+    SceneRows<SceneGenerations, true> scenes_;
 };
 
 } // namespace aiverse::view

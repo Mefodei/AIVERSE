@@ -1,3 +1,4 @@
+#include "../CollectEvents.h"
 #include "engine/audio/GameAudio.h"
 #include <algorithm>
 #include <cmath>
@@ -55,6 +56,7 @@ SoundId GameAudio::resolve(const Json& name, const std::string& where) {
 
 bool GameAudio::init(audio::AudioEngine& engine, const Rules& rules, const Json& bank, std::string* error) {
     stopConstructionLoops();
+    lastWeapon_.clear();
     hasConstructionLoops_ = false;
     engine_ = &engine;
     rules_ = &rules;
@@ -190,11 +192,13 @@ void GameAudio::attach(Simulation& sim, uint8_t viewer, const std::string& map) 
     viewer_ = viewer;
     collector_ = std::make_shared<Collector>();
     std::weak_ptr<Collector> weak = collector_;
+    restoreSerial_ = sim.stateRestoreSerial();
+    sim.addStateRestoredHook([weak](Simulation&) {
+        if (auto c = weak.lock()) c->events.clear();
+    });
     // Runs last in every tick and only copies events out: nothing is written into the simulation,
     // so checksums and replays are unaffected (covered by a determinism test).
-    sim.addSystem("audio.collect", [weak](Simulation& s) {
-        if (auto c = weak.lock(); c && c->enabled) c->events.insert(c->events.end(), s.events().begin(), s.events().end());
-    });
+    view::collectEvents(sim, "audio.collect", weak);
     resetSelectionClicks();
     time_ = 0;
     lastAlert_ = -1e9;
@@ -209,28 +213,34 @@ void GameAudio::attach(Simulation& sim, uint8_t viewer, const std::string& map) 
     if (!engine_->playMusic(musicName("match"))) engine_->stopMusic(1.0f);
 }
 
+size_t GameAudio::pendingEvents() const {
+    return collector_ ? collector_->events.size() : 0;
+}
+
 void GameAudio::stopConstructionLoops() {
-    for (const auto& entry : constructionVoices_) engine_->stop(entry.second.voice, 0.15f);
+    for (size_t i = 0; i < constructionVoices_.size(); ++i)
+        engine_->stop(constructionVoices_.dataAt(i).voice, 0.15f);
     constructionVoices_.clear();
 }
 
 void GameAudio::detach() {
     stopConstructionLoops();
+    lastWeapon_.clear();
     if (collector_) collector_->enabled = false;
     collector_.reset();
 }
 
 void GameAudio::handle(Simulation& sim, const SimEvent& ev, bool worldSounds) {
-    auto* mod = dynamic_cast<GameCore*>(&sim.module());
+    auto* mod = sim.module().getIf<GameCore>();
     if (!mod) return;
     World& w = sim.world();
     const bool mine = viewer_ != 0 && ev.player == viewer_;
     auto typeOf = [&](Entity e) -> int {
-        auto* u = w.alive(e) ? w.tryGet<Unit>(e) : nullptr;
+        auto* u = w.alive(e) ? w.tryGetConst<Unit>(e) : nullptr;
         return u ? int(u->type) : -1;
     };
     auto ownerOf = [&](Entity e) -> int {
-        auto* o = w.alive(e) ? w.tryGet<Owner>(e) : nullptr;
+        auto* o = w.alive(e) ? w.tryGetConst<Owner>(e) : nullptr;
         return o ? int(o->player) : -1;
     };
     auto seen = [&](const Vec3& p) { return viewer_ == 0 || mine || mod->isVisible(sim, viewer_, p); };
@@ -247,7 +257,11 @@ void GameAudio::handle(Simulation& sim, const SimEvent& ev, bool worldSounds) {
         const int t = typeOf(ev.a);
         SoundId s = kNoSound;
         if (t >= 0 && ev.value >= 0 && size_t(ev.value) < types_[size_t(t)].weapons.size()) s = types_[size_t(t)].weapons[size_t(ev.value)].attack;
-        if (ev.a.valid() && ev.value >= 0 && ev.value < 255) { if (lastWeapon_.size() > 4096) lastWeapon_.clear(); lastWeapon_[ev.a.packed()] = uint8_t(ev.value); }
+        if (t >= 0 && ev.value >= 0 && ev.value < 255) {
+            if (lastWeapon_.size() > 4096) lastWeapon_.clear();
+            if (lastWeapon_.has(ev.a.index) && !lastWeapon_.hasEntity(ev.a)) lastWeapon_.remove(ev.a.index);
+            lastWeapon_.emplace(ev.a, uint8_t(ev.value));
+        }
         world(s != kNoSound ? s : cueFor(t, Cue::Attack));
         break;
     }
@@ -260,8 +274,9 @@ void GameAudio::handle(Simulation& sim, const SimEvent& ev, bool worldSounds) {
         const int src = typeOf(ev.b);
         SoundId s = kNoSound;
         if (src >= 0) {
-            auto last = lastWeapon_.find(ev.b.packed());   // the weapon it fired last, else the first one that has a sound
-            if (last != lastWeapon_.end() && last->second < types_[size_t(src)].weapons.size() && types_[size_t(src)].weapons[last->second].hit != kNoSound) s = types_[size_t(src)].weapons[last->second].hit;
+            const auto& cues = types_[size_t(src)].weapons;
+            const size_t last = lastWeapon_.hasEntity(ev.b) ? lastWeapon_.get(ev.b.index) : cues.size();
+            if (last < cues.size() && cues[last].hit != kNoSound) s = cues[last].hit;
             else for (auto& ws : types_[size_t(src)].weapons) if (ws.hit != kNoSound) { s = ws.hit; break; }
         }
         world(s != kNoSound ? s : cueFor(src, Cue::Hit));
@@ -324,42 +339,29 @@ void GameAudio::handle(Simulation& sim, const SimEvent& ev, bool worldSounds) {
 }
 
 void GameAudio::updateConstructionLoops(Simulation& sim) {
-    auto* core = dynamic_cast<GameCore*>(&sim.module());
+    auto* core = sim.module().getIf<GameCore>();
     if (!hasConstructionLoops_ || !core) return;
-    for (auto& entry : constructionVoices_) entry.second.seen = false;
-    sim.world().each<Unit, Transform, Owner>([&](Entity e, Unit& unit, Transform& tr, Owner& owner) {
+    const World& world = sim.world();
+    world.eachExistingConst<Unit>([&](Entity e, const Unit& unit) {
         if (!(unit.flags & kUnitUnderConstruction) || unit.hp <= Real{} || unit.type >= types_.size()) return;
         const SoundId sound = types_[unit.type].constructionLoop;
-        if (sound == kNoSound || (viewer_ && owner.player != viewer_ && !core->isVisible(sim, viewer_, tr.pos))) return;
-        const float x = fl(tr.pos.x), y = fl(tr.pos.y), z = fl(tr.pos.z);
-        auto it = constructionVoices_.find(e.packed());
-        if (it != constructionVoices_.end()) {
-            if (it->second.sound == sound && engine_->voiceState(it->second.voice).playing) {
-                if (it->second.position.x != tr.pos.x || it->second.position.y != tr.pos.y || it->second.position.z != tr.pos.z) {
-                    engine_->setVoicePosition(it->second.voice, x, y, z);
-                    it->second.position = tr.pos;
-                }
-                it->second.seen = true;
-                return;
-            }
-            engine_->stop(it->second.voice, 0.15f);
-            constructionVoices_.erase(it);
-        }
-        audio::PlayParams params;
-        params.positional = true; params.x = x; params.y = y; params.z = z; params.loop = 1;
-        const auto voice = engine_->play(sound, params);
-        if (voice != audio::kNoVoice) constructionVoices_.emplace(e.packed(), ConstructionVoice{voice, sound, tr.pos, true});
+        const auto* tr = world.tryGetConst<Transform>(e);
+        const auto* owner = world.tryGetConst<Owner>(e);
+        if (!tr || !owner || sound == kNoSound ||
+            (viewer_ && owner->player != viewer_ && !core->isVisible(sim, viewer_, tr->pos))) return;
+        audio::refreshEmitter(constructionVoices_, *engine_, e, sound, tr->pos);
     });
-    for (auto it = constructionVoices_.begin(); it != constructionVoices_.end();) {
-        if (it->second.seen) { ++it; continue; }
-        engine_->stop(it->second.voice, 0.15f);
-        it = constructionVoices_.erase(it);
-    }
+    audio::finishEmitters(constructionVoices_, *engine_);
 }
 
 void GameAudio::update(Simulation& sim, double dt) {
     time_ += dt;
     if (!collector_ || !engine_) return;
+    if (restoreSerial_ != sim.stateRestoreSerial()) {
+        restoreSerial_ = sim.stateRestoreSerial();
+        stopConstructionLoops();
+        lastWeapon_.clear();
+    }
     updateConstructionLoops(sim);
     std::vector<SimEvent> events;
     events.swap(collector_->events);

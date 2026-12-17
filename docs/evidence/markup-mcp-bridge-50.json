@@ -1,0 +1,11 @@
+{
+  "sha": "916f0a4f8a709392cf7fe2cefed1b0fe0e56fd9a",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport MBUILD=\"$C\" AIVERSE_NO_FOCUS=1\nexport SDK=\"$(python3.12 -B -c 'from pathlib import Path;import os;p,=Path(os.environ[\"S\"]).parent.glob(\"*/bridge-sdk\");print(p)')\"\nexport b=\"$(dirname \"$SDK\")\" PYBRIDGE=\"$(python3.12 -B -c 'from pathlib import Path;import os;p,=Path(os.environ[\"SDK\"]).parent.glob(\"*/*/bin/python3\");print(p)')\" PYTHONPATH=\"$SDK\"\nexport m=\"$S/markup-recheck-50\" D=\"$S/markup-recheck-50/mcp\" h=\"$S/markup-recheck-50/host\"\nexport web=\"$m/web/apps/studio-web\"\nmkdir -p \"$web\" \"$D\" \"$h\"\nif ! test -e \"$web/node_modules\";then ln -s \"$X/node_modules\" \"$web/node_modules\";fi\ngit diff --quiet eeff66fedc HEAD -- engine tools/mcp tests/markup apps/client\ntest \"$(git -C \"$R\" rev-parse --short=10 HEAD)\" = eeff66fedc\npython3.12 -B - <<'PY'\nimport json,subprocess\nfor case in ['markup5-mcp-4412','markup-50-bridge-host-643']:\n args=json.load(open('docs/evidence/'+case+'.json'))['argv']\n if case.startswith('markup5'):\n  s=args[-1].splitlines()\n  assert s[1].startswith('git diff') and s[2].startswith('echo ')\n  args[-1]='\\n'.join([s[0]]+s[3:]).replace('c7478e80e92273ecfad48d02410a2b9da0c4e7ea4b340fc92eef72f63f0c1b0c','41b5ae2d356adbcae6e514a29762a40decd3c04b3c74fb798cbfc9a46df08c47')\n print('Current integrated tree, native MCP built from eeff66fedc:',case,flush=True)\n result=subprocess.run(args)\n if result.returncode:raise SystemExit(result.returncode)\nPY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-mcp-bridge-50.log.txt",
+  "sha256": "5c72272c05d10b7a3cf507021633de5c1d45c2eae986d8b3344f61a7c677650f"
+}

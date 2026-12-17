@@ -75,10 +75,11 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Header-only change checked with g++ -std=c++20 -Wall -Wextra -Werror -fsyntax-only on Linux; other platforms run in main CI.",
+      "status": "pass",
+      "note": "AppleClang on macOS passed the header and layer probes. The original handoff records the Linux GCC check. No new Windows, mobile or web builds.",
       "evidence": [
-        "docs/agent-handoffs/engine-tiers-voice-fluid-2026-12-13.md"
+        "docs/agent-handoffs/engine-tiers-voice-fluid-2026-12-13.md",
+        "docs/evidence/release50-layer-genre.json"
       ]
     },
     "dependencies": {
@@ -99,17 +100,19 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "python3 tools/layers/check_layers.py: layers OK, 72 inversions (debt 72); before: two tier problems and one new inversion (73).",
+      "status": "pass",
+      "note": "The layer audit found zero inversions. A C++20 translation unit included both the forwarding and compute headers with warnings as errors.",
       "evidence": [
-        "docs/agent-handoffs/engine-tiers-voice-fluid-2026-12-13.md"
+        "docs/agent-handoffs/engine-tiers-voice-fluid-2026-12-13.md",
+        "docs/evidence/release50-layer-genre.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Branch commits, changed paths, runs and verification limits are recorded.",
       "evidence": [
-        "docs/agent-handoffs/engine-tiers-voice-fluid-2026-12-13.md"
+        "docs/agent-handoffs/engine-tiers-voice-fluid-2026-12-13.md",
+        "docs/agent-handoffs/verification-records-2026-12-16.md"
       ]
     },
     "documentation": {
@@ -131,5 +134,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/release50-layer-genre.json"
+  ]
 }

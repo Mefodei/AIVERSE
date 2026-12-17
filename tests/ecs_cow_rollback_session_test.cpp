@@ -12,10 +12,10 @@ using namespace aiverse::net;
 struct Position {int64_t x=0;};
 struct Velocity {int64_t v=1;};
 struct Score {int64_t points=0;};
-class Toy : public GameModule {
+class Toy {
 public:
-    std::string name() const override{return "cow-rollback";}
-    void setup(Simulation& sim,const Json&,const Json&) override {
+    std::string name() const{return "cow-rollback";}
+    void setup(Simulation& sim,const Json&,const Json&) {
         for(uint32_t i=0;i<1024;++i) {
             auto e=sim.world().create();
             sim.world().add<Position>(e,Position{int64_t(i)});
@@ -28,16 +28,16 @@ public:
             w.resource<Score>()->points+=1;
         });
     }
-    void applyCommand(Simulation& sim,const Command& cmd) override {
+    void applyCommand(Simulation& sim,const Command& cmd) {
         sim.world().resource<Score>()->points+=cmd.param;
     }
-    void hashState(Simulation& sim,Hasher& h) override {
+    void hashState(Simulation& sim,Hasher& h) {
         sim.world().each<Position,Velocity>([&](Entity e,Position& p,Velocity& v){
             h.u64(e.packed());h.i64(p.x);h.i64(v.v);
         });
         h.i64(sim.world().resource<Score>()->points);
     }
-    int result(Simulation&) override{return 0;}
+    int result(Simulation&){return 0;}
 };
 struct Result {uint64_t hash;uint32_t tick,rollbacks;};
 static void checkPresentation(bool incremental) {
@@ -108,6 +108,22 @@ static Result run(bool incremental) {
     }
 }
 int main(){
+    static_assert(!std::is_polymorphic_v<GameModule>);
+    static_assert(!std::is_copy_constructible_v<GameModule>);
+    auto installer = std::make_unique<Toy>();
+    auto* original = installer.get();
+    Simulation registered(SimConfig{}, std::move(installer));
+    AIVERSE_TEST_CHECK(&registered.module().as<Toy>() == original);
+    AIVERSE_TEST_CHECK(std::as_const(registered).module().getIf<Toy>() == original);
+    AIVERSE_TEST_CHECK(!registered.module().getIf<Score>());
+    bool rejected = false;
+    try { (void)registered.module().as<Score>(); }
+    catch (const std::bad_cast&) { rejected = true; }
+    AIVERSE_TEST_CHECK(rejected);
+    rejected = false;
+    try { Simulation invalid(SimConfig{}, std::unique_ptr<Toy>{}); }
+    catch (const std::invalid_argument&) { rejected = true; }
+    AIVERSE_TEST_CHECK(rejected);
     checkPresentation(false);
     checkPresentation(true);
     const auto deep=run(false),cow=run(true);

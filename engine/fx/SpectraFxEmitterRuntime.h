@@ -3,6 +3,7 @@
 // collision, subemitters, sorting, budgets and RHI drawing. This layer controls
 // instance start/stop/move and stage configuration, not a second particle solver.
 #pragma once
+#include "engine/core/SceneRows.h"
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -144,7 +145,7 @@ public:
     void resetStats() { stats_ = {}; }
 
 private:
-    std::unordered_map<uint64_t,FxHandle> active_;
+    view::SceneRows<FxHandle> active_;
     Stats stats_{};
 };
 

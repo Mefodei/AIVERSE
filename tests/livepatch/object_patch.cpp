@@ -25,10 +25,10 @@ struct Score { Real value{}; };
 
 // Minimal deterministic module: entities with Transform + Score drift each tick; a field writer for Score.value
 // and Transform.pos, spawn and remove handlers. Proves the simulation path knows no component.
-class ToyModule final : public GameModule {
+class ToyModule final {
 public:
-    std::string name() const override { return "toy"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "toy"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         World& w = sim.world();
         for (int i = 0; i < 3; ++i) {
             const Entity e = w.create();
@@ -74,13 +74,13 @@ public:
             return true;
         }), "register remove");
     }
-    void applyCommand(Simulation&, const Command& c) override { if (c.type == kLiveEditCommand) ++leaked; }
-    void hashState(Simulation& sim, Hasher& h) override {
+    void applyCommand(Simulation&, const Command& c) { if (c.type == kLiveEditCommand) ++leaked; }
+    void hashState(Simulation& sim, Hasher& h) {
         sim.world().each<Transform, Score>([&](Entity e, Transform& t, Score& sc) {
             h.u32(e.index); h.u32(e.gen); h.v3(t.pos); h.fx(sc.value);
         });
     }
-    int result(Simulation&) override { return 0; }
+    int result(Simulation&) { return 0; }
     int leaked = 0;
 };
 
@@ -201,7 +201,7 @@ void toyTests() {
     for (const auto& cmd : c->executedCommands()) if (cmd.type == kLiveEditCommand) d->inject(cmd);
     for (int i = 0; i < 11; ++i) d->step();
     check(d->checksum() == c->checksum(), "replay of the command stream reproduces the post-edit state");
-    check(static_cast<ToyModule&>(d->module()).leaked == 0, "edit never reaches the module");
+    check(d->module().as<ToyModule>().leaked == 0, "edit never reaches the module");
 
     // Spawn on the world target; events dropped; remove; refused after a remove in the same patch.
     auto s = toy();
@@ -328,7 +328,7 @@ void gameCoreTests() {
     for (int i = 0; i < 10; ++i) { a->step(); b->step(); }
     check(a->liveEditField("Transform", "pos") && a->liveEditField("Unit", "hp") && a->liveEditCanSpawn() &&
           a->liveEditCanRemove(), "GameCore registers built-in writers");
-    auto& core = static_cast<game::GameCore&>(a->module());
+    auto& core = a->module().as<game::GameCore>();
     Entity unit = kNullEntity, structure = kNullEntity;
     a->world().each<game::Unit>([&](Entity e, game::Unit&) {
         if (a->world().has<game::Footprint>(e)) { if (!structure.valid()) structure = e; }

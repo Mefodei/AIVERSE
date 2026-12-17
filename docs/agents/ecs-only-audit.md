@@ -68,24 +68,24 @@
 |---|---|---|---|
 | 3.1 | S1 | **`NativeModule`** — около 25 виртуальных хуков (`tick`, `damage`, `unitDied`, `unitSpeed`, `allowSend`, `upgradeOrder`…), все принимают `GameCore&`, а состояние модуля — `NativeState{map<string,int64>, map<string,vector<int64>>}`. Нативная фича игры пишется как объект с колбэками, а не как компоненты и системы. Это главный путь, который тиражирует нарушение. | `Native.h:17-135` |
 | 3.2 | S2 | Lua: `ScriptStore` держит сериализованную таблицу `state`, таймеры и «кто внутри зоны» по обработчикам, а данные по сущностям живут в VM и пишутся в World лениво (`prepareSnapshot`). По правилу скрипты читают и пишут компоненты через системы. | `Script.h:56-66`, `Simulation.h:92` |
-| 3.3 | S3 | `AIController` / `AIControllerConfig` — виртуальная иерархия контроллеров. | `AIControllers.h:20-49` |
+| 3.3 | E4.4 | Виртуальная иерархия удалена. Настройки контроллера читает система из мира, состояние хранится на месте игрока. | `AIControllers.h`, `ComputerPlayerHost.cpp` |
 
-### 4. Транспорт и игровые хосты (`engine/vehicles`, `engine/buildings`, `engine/systems`)
+### 4. Транспорт и игровые хосты (`engine/vehicles`, `engine/buildings`, `engine/toolkit`)
 
 | # | Серьёзность | Что | Где |
 |---|---|---|---|
 | 4.1 | S3 | `VehicleHost` / `VehicleImpacts` — система машин вызывает виртуальные колбэки хоста (`driverPedals`, `ground`, `sweep`). Ввод и контакты должны приходить компонентами (`VehicleInput`, `VehicleContacts`). | `vehicles/Vehicles.h:124-141` |
-| 4.2 | S2 | Лифты и пассажиры зданий: `BuildingLiftController` (объект с состоянием и логикой) лежит в `lifts_` / `riders_` хоста и в `scenes_` у `BuildingWorldRuntime`. Чекпоинты есть, но авторитет — объект, а не компоненты кабины. | `BuildingCirculationHost.h:52-82`, `BuildingWorldRuntime.h:291,341` |
-| 4.3 | S3 | Воксели: `VoxelWorld` (чанки в `std::map`) живёт полем объекта игры `VoxelGame`, вне World. Чанки как ресурс мира — допустимо, но поле объекта — нет. | `systems/voxel/VoxelWorld.h`, `games/voxel-sandbox/native/VoxelGame.h:59` |
-| 4.4 | S4 | Папка `engine/systems` содержит генераторы и библиотеки (BuildingGen, Voxel*), а не ECS-системы. Имя путает. | `engine/systems` |
+| 4.2 | E6.5 | В подключённом мире состояние кабины хранит BuildingLiftCabin. BuildingLiftPassenger связан с сущностью пассажира. Индекс для обхода пассажиров находится в том же мире. | engine/buildings/BuildingCirculationEcsScene.h, tests/building_lift_authored_ecs.cpp |
+| 4.3 | E6.1 | В актуальном хосте ресурс `voxelgame::State` владеет `VoxelWorld`, очередью обновлений, игроками и мобами. Команды и такт объявляют запись в этот ресурс. `Client::mirror_` получает реплики для отображения и предсказания. | `games/voxel-sandbox/native/VoxelGame.cpp`, `VoxelSession.cpp`, `games/voxel-sandbox/tests/game_tests.cpp` |
+| 4.4 | E6.4.4 | Общие генераторы и библиотеки размещены в toolkit. Состав и пространства имён сохранены. | `engine/toolkit` |
 
 ### 5. Физика, ткань, анимация
 
 | # | Серьёзность | Что | Где |
 |---|---|---|---|
-| 5.1 | S2 | **Динамические тела — не компоненты.** `physics::World` хранит `objects_` и `joints_` из JSON-сцены, ECS-привязки есть только для статических коробок (`StaticBoxEcsBindings`). Рэгдолл-мост держит собственный `physics::World`. Нужны компоненты `RigidBody`, `Collider`, `Joint`, а Box3D остаётся бэкендом-ресурсом. | `physics/World.h:20-60`, `aiverselib/animation/PhysicsRagdollBridge.h:31` |
+| 5.1 | E6.3–4 | World и Scene используют компоненты для тел, коллайдеров и соединений. Box3DBackend содержит решатель и часы. RagdollBone связан с тем же телом и переживает восстановление решателя. | engine/physics/Scene.cpp, tests/animation/ragdoll.cpp |
 | 5.2 | S2 | **Компоненты с объектами внутри:** `AnimationPlayerComponent` (`shared_ptr<AnimationGraphInstance>`), `AnimationMontageSlotsComponent` (`vector<MontagePlayer>`), `AnimationRecoveryComponent` (`PoseInertializer`), `AnimationCrowdComponent` (`render::Animator`). Это объекты со своим состоянием и методами `play/update`. Ссылки на неизменяемые ассеты (`shared_ptr<const AnimationGraph>`, `FacialControlRig`) допустимы. | `animation/EcsAnimationSystems.h:27-90`, `aiverselib/animation/AnimationCrowdSystems.h:12` |
-| 5.3 | S3 | Ткань `cloth::Cloth` — самостоятельный объект с состоянием сна, ветра и капсул, к сущностям не привязан: вне `engine/cloth` его никто не создаёт. | `cloth/Cloth.h:39` |
+| 5.3 | E6.6 | ClothState в мире отображения и ClothSystem используют общий шаг XPBD. Отдельный пакетный интерфейс сохранён для GPU и LOD. | engine/cloth/Cloth.h, tests/cloth/tests.cpp |
 | 5.4 | S3 | Spine: `SpinePlayer` в `apps/client/ClientSpine.h` — объект на портрет, вне ECS. | `ClientSpine.h:59` |
 
 ### 6. Представление: вид, свет, VFX, звук (`engine/view`, `engine/fx`, `engine/audio`, `apps/client`)
@@ -96,7 +96,7 @@
 |---|---|---|---|
 | 6.1 | S2 | `GameView` держит 11 карт по entity: `entityLooks_`, `entityMaterials_`, `entityScreens_`, `anims_`, `facingTracks`, `vehicleBodyTracks`, `reloadPlayback_`, `streamingChoices_`, `planetLast_`… Всего 46 таких карт в `engine/view`, `engine/fx`, `engine/audio`, `apps/client`. Это «менеджер с объектами по сущностям». | `view/game/GameView.h:189-1412` |
 | 6.2 | S2 | Свет не компонент: `GameLights` строит списки ламп из правил типа («view.light») и `map.lights` (`mapLights_`), а частицы добавляют свет через `ClientFx::addLights`. Нужен компонент `Light` (point/spot) на сущности. | `view/game/GameLights.h:71-148` |
-| 6.3 | S3 | VFX: ECS-путь `SpectraSourceComponent` уже есть, но клиентский `ClientFx` (менеджер в `apps/client`) ведёт эффекты по таблицам правил и событиям (`entityRules_`, `scriptEmitters_`). Путей два. | `apps/client/ClientFx.h:256-301`, `aiverselib/mechanics/EcsVfxPresentation.h:24` |
+| 6.3 | S3 | В ClientFx удалён второй кэш правил по составному числу. Правила разрешает SpectraFxEntityTable. Эмиттеры скрипта и состояние эффектов живут в ECS представления. Маршруты проектов и SpectraSourceComponent остаются разными входами, их унификация здесь не проверялась. | `apps/client/ClientFx.h`, `engine/fx/SpectraFxEntityEffects.h`, `aiverselib/mechanics/EcsVfxPresentation.h` |
 | 6.4 | S3 | Звук: компонента источника звука нет (кроме `AcousticEmitter` в ECHO). `GameAudio` проигрывает по событиям и держит `constructionVoices_` по entity. | `audio/GameAudio.h:39-89` |
 | 6.5 | S4 | Рендер-бэкенд (GeometryScene, RtScene, PersistentGpuScene, реестры света и теней) — это сервисы, их правило разрешает. Важно лишь, чтобы источником были компоненты, а не прямые вызовы игры (см. 6.2). | `engine/render` |
 
@@ -146,7 +146,7 @@
 | **E3. Разобрать GameCore** | `sys*` → свободные системы над компонентами с `SystemDesc`; правила → неизменяемый ресурс `Rules`; интерфейс `GameHost` → ресурсы и функции-запросы; 14 классов подсистем → наборы систем с ресурсом конфигурации; убрать `dynamic_cast<GameCore*>`, кэши 2.5 → компоненты или ресурсы с хуком пересборки. | 2.1, 2.2, 2.5, 2.6, 1.3 | Высокий, XL, по подсистеме за раз |
 | **E4. Нативный и Lua API** | Нативная игра регистрирует свои компоненты и системы (как `lib_ecs_*`); хуки `damage`, `unitDied` и др. → события и буферы команд, читаемые системами; `NativeState` → типизированные компоненты. Lua пишет компоненты через системы, состояние по сущностям — в компонентах (основа: `ScriptData`). Перевести `games/bunker-wars`. | 3.1, 3.2, 3.3 | Высокий (API игр), L |
 | **E5. Объекты сцены — сущности** | Зоны, регионы, волны, триггеры, дороги, тела планет, лампы карты → сущности с компонентами; виды выбора в редакторе сводятся к Entity; документ карты = сериализованные сущности. | 7.1, 7.2, 2.8, 6.2 | Высокий (формат карт, Studio), L |
-| **E6. Физика, здания, воксели, ткань** | `RigidBody`, `Collider`, `Joint` и Box3D как ресурс-бэкенд; рэгдолл на тех же компонентах; кабины лифтов и пассажиры → компоненты; `VoxelWorld` → ресурс мира; `Cloth` → компонент и система. Переименовать `engine/systems`. | 5.1, 5.3, 4.2, 4.3, 4.4 | Средний, L |
+| **E6. Физика, здания, воксели, ткань** | `RigidBody`, `Collider`, `Joint` и Box3D как ресурс-бэкенд; рэгдолл на тех же компонентах; кабины лифтов и пассажиры → компоненты; владение `VoxelWorld` проверяется в E6.1 (4.3); `Cloth` → компонент и система. Генераторы и библиотеки размещены в `engine/toolkit`. | 5.1, 5.3, 4.2, 4.3, 4.4 | Средний, L |
 | **E7. Анимация и представление** | `MontagePlayer`, `PoseInertializer`, `AnimationGraphInstance`, `Animator` → состояние данными в компонентах плюс чистые функции шага. Карты `GameView` → компоненты представления (не хэшируются). Свет — компонент `Light`. Один путь VFX через `SpectraSourceComponent`; `AudioEmitter`; Spine-компонент. `VehicleHost` → компоненты ввода и контактов. | 5.2, 5.4, 6.1-6.4, 4.1 | Средний, XL |
 | **E8. ИИ-игроки** | Состояние `ComputerPlayer` → компоненты контроллера на сущности игрока, общий путь с `Behavior*Ecs`. | 2.7 | Средний, M |
 | **E9. SDK** | Перевести модели Hospital и Simulation SDK на сущности и компоненты движка — если решите, что правило к ним относится. | 9.1, 9.2 | M |
@@ -186,9 +186,92 @@
 | E4.1 | tick каждого нативного модуля — своя система `native.<id>` с объявленным доступом (`NativeModule::tickAccess()`, `nativeOpsAccess(NativeOps)`); модуль без объявления получает самый широкий доступ; аудит доступа в `lua_port_parity`. Долг ECS 322 → 321. |
 | E4.2 | Игровые хуки нативных модулей стали данными и событиями: `SpeedModifier`, `SendGate`, `DamageTaken`, `DefeatGuard`, `GarrisonGrowthMod`, `UpgradeModifier` (сохраняются с версии 18, в хэше), гибель и штурм — события `kEvDied`/`kEvRemoved`/`kEvAssault`; Lua `game.set_*` для тех же данных; Lua-двойник со старым хуком отклоняется. Остались хук сцены (E7) и фильтр команд (E4.2b). Долг ECS 321 → 313. |
 | E4.2b | Фаза команд (приказы игроков, команды правил, фильтры команд модулей, правки LivePatch) выполняется как система `commands` с объявленным доступом (`Simulation::setCommandAccess`), под аудитом и замером доступа, как остальные системы. |
-| E4.3a | Данные game.data попадают в ScriptData до выхода из scripts. Таймеры и наборы зон перенесены на следующем этапе. |
+| E4.3a | Lua-таблица `state` и данные сущностей (`game.data`) пишутся в `ScriptStore` / `ScriptData` в конце каждого тика системой `scripts.flush`, а не только когда мир читают снаружи: компоненты стали источником истины, таблицы VM — кэш. |
 | E4.3b | ScriptTimers и ScriptAreaMembership хранят очередь и наборы зон на постоянной сущности первого места, а в матче без мест — в ресурсах мира. Порядок полей сохранения и хэша сохраняется. |
 | E7.1 | История поворотов и положения кузова перенесена в два пула компонентов представления вне сохраняемого мира. Проверяются поколение сущности и ревизия восстановления. В GameView.h осталось девять карт по сущностям. |
-| E4.1b, E4.4–E6, E7 далее, E8–E9 | Открыты. E4.1b — типизированное состояние модулей, ждёт выбора пользователя. |
+| E8 | У локального ИИ одна запись `ComputerPlayerState` на существующей сущности игрока. Снимок мира сохраняет её вместе с остальными компонентами. В файле матча остаётся блок бота v4. Коррекция по сети повторяет уже отправленные команды. Виртуальный API подключаемых контроллеров из п. 3.3 сохраняется. |
+| E6.1 | Воксельный мир и доступ систем. См. `docs/agent-handoffs/ecs-only-migration-e6-voxel.md`. |
+| E4.3c | Время готовности команд хранит ScriptCooldowns на местах игроков. Версия 19 сохраняет его для нативных игр без пользовательского Lua. |
+| E4.1b | NativeSystem регистрирует типизированный ресурс, принимает команды и обрабатывает тики. Четыре модуля победы по запасам ресурсов читают типизированные настройки. |
+| E4.4 | Регистрация типизированного контроллера через `makeAIController`. Порядок полей локального блока v4 сохранён. |
+| E4.5 | Восемь жанровых примеров и четыре демо используют типизированные ресурсы. Модули регистрации ИИ обходятся без пустой таблицы. |
+| E4–E9 | Продолжаются перенос и проверка на объединённой версии. |
 
 Счёт долга: `python3 tools/ecs/check_ecs.py --report`. Манифест: `docs/features/ecs-only-migration.json`.
+
+## E5 · 2026-12-16
+
+First move region names, neighbours, centres and ownership into one component
+per map region. Keep tile-to-region lookup as a grid field. Preserve authored
+entity placement order and the existing commands. Verify saves, rollback,
+claim rules, UI readers and the Lua boundary. Area callbacks and timers
+remain with their E4 owner. See ecs-only-migration-e5.md in agent-handoffs.
+
+E5.1 now uses MapRegion for painted regions. Loading rebuilds the slot index
+from components. The map editor still authors painted rows. Named trigger
+areas, wave definitions and the remaining scene object classes are separate
+work. This closes only the painted-region runtime portion of E5.
+
+### E5.2 · 2026-12-17
+
+Move named and inline trigger rectangles to permanent MapZone components.
+Keep the immutable source TriggerSet for name lookup and validation. Route
+simulation queries, overlay and callbacks through the entity. Check archive
+restore, legacy migration and the unchanged Lua area membership behavior.
+
+E5.2 uses MapZone and MapZoneIndex for rectangles. Named and inline areas
+round-trip with and without painted regions. Map rows and rectangle JSON
+remain authoring inputs. Waves, trigger state, roads, bodies and lights
+still require separate migrations.
+
+### E5.3 · 2026-12-17
+
+Move scripted map waves and completion counters from GameState to components.
+Keep authored order, lane-wave rules and Lua scheduling unchanged. Exercise
+repeated spawns, route ownership, replay from snapshot and disk continuation.
+
+E5.3 gives scripted wave entries and progress their own entities. Lane
+spawners stay attached to existing structures. Trigger runtime flags,
+roads, planet bodies, map lights and authoring selection still need work.
+
+### E5.4 · 2026-12-17
+
+Use generation-checked ECS pools for derived per-node harvest occupancy
+and observer visibility. Preserve cell and tile fields, restore invalidation
+and the archive layout. Declare the real dependencies of planet drift.
+
+E5.4 removes exactly the GameCore.h and Vision.cpp entity_store entries
+and the Planets.cpp undeclared_system entry. The reference line-of-sight
+comparison, generation reuse and measured drift access are exercised
+by ecs_derived. Other baseline limits and the checker are unchanged.
+
+### E7.7 · View migration · 2026-12-17
+
+Finish entity_map and undeclared_system in engine/view. Cover source identity,
+ordered native frames, scene publication, camera LOD and measured access for
+the three ordered event sinks. Keep simulation storage and checksum untouched.
+
+## Runtime access and navigation, 2026-12-17
+
+The runtime stage covers 32 registrations in actor, buildings, destruction, fluid, mechanics, neural and physics.
+Check declared access against live ticks, including dynamically selected region payloads and host callbacks.
+Then remove virtual dispatch from stream delivery, composite routing and mesh input. Keep tick order, save
+formats and navigation results. Track both stages in the runtime strict handoff. The combined gate stays open.
+
+Runtime migration uses a C++20 concept for mesh sources, plain configuration records and a shared leg solver
+for composite navigation. AsyncChunkStream transports shared data with a checked type at publication.
+Hosts return a shared pointer from preparation and use Payload::get<T>() at publication. An empty pointer
+fails preparation. No new entity store, solver, persistence schema, GPU kernel or scheduling order.
+
+### World and PHYSIS · 2026-12-17
+
+Declare the actual reads, writes, structural edits and ordered effects of
+all 43 registration sites in engine/world and engine/physis. Replace the
+three virtual cell executor methods with direct shared WorkerPool calls.
+Retain cell math, system order, ownership, replay and archive contracts.
+
+### E7.8 · Native Caverns position reads · 2026-12-17
+
+Forward the caller's positionAccess metadata from the native view installer
+to both canonical navigation systems. Exercise component and resource reads
+through access discovery before and after restoring a simulation snapshot.

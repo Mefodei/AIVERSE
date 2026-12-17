@@ -46,6 +46,8 @@ using namespace aiverse::render;   // as from this point of the former single te
 #ifdef AIVERSE_TESTS_EDITOR_CORE
 #include "apps/editor/core/SimTools.h"
 #include "apps/editor/core/WorldInspect.h"
+#include "engine/game/Save.h"
+#include "engine/game/MapZone.h"
 namespace {
 std::filesystem::path worldTreeCopy(const char* tmpl) {
     namespace fs = std::filesystem;
@@ -133,14 +135,36 @@ TEST(world_tree_describes_every_component_pool) {
     World described;
     const size_t n = editor::touchWorldComponentPools(described);
     CHECK(described.poolCount() == n);
-    // Three general-purpose hierarchy pools (Parent, LocalTransform,
-    // WorldTransform) are exposed by the editor but remain opt-in: ordinary
-    // RTS v9 saves intentionally touch only the kPools (65 legacy, the two vehicle-system pools, the six gameplay data pools).
+    // Hierarchy is opt-in. Seat, module and script state use the same
+    // non-scene pool inventory as the archive's completeness check.
     constexpr size_t kOptInHierarchyComponents = 3;
-    // The Simulation's own player seat pool (PlayerInfo, ECS-only E1) is not an editor world component.
-    CHECK(pv.sim()->world().poolCount() + kOptInHierarchyComponents == n + Simulation::kCorePools + game::kSideComponentCount + game::kModuleComponentCount + game::kScriptComponentCount);   // per-side and per-unit module components (ECS-only E1/E2), script timers / area membership
+    CHECK(pv.sim()->world().poolCount() + kOptInHierarchyComponents == n + game::nonSceneSavePoolCount());
     CHECK(editor::worldComponents().size() == n && editor::findWorldComponent("unit") >= 0 && editor::findWorldComponent("Гарнизон") >= 0);
     fs::remove_all(root);
+}
+
+TEST(world_tree_map_scene_rows) {
+    auto sim = makeSimJson(R"({"types":{"hall":{"structure":{"footprint":[2,2]}}}})",
+        flatMap(8, 8, R"(,"waves":[{"player":2,"at":[6,4],"time":10,"spawn":[{"type":"hall"}]}],"areas":{"Gate":[2,1,2,4]},"regions":{"names":{"B":"Central pass"},"rows":["........","..BBBB..","..BBBB.."]})"));
+    const auto& gs = mod(*sim).state(*sim);
+    CHECK(gs.regions.size() == 1);
+    const int id = editor::findWorldComponent("MapRegion");
+    CHECK(id >= 0 && editor::worldComponentFields("MapRegion").size() == 4);
+    editor::WorldRow row;
+    CHECK(editor::readWorldRow(*sim, mod(*sim), {}, gs.regions.front(), row));
+    CHECK(row.hasPos && row.x == 4 && row.z == 2 && row.runtimeName == "Central pass");
+    CHECK(row.region == 0 && row.owner == 0 && row.comps.test(size_t(id)));
+    const auto* zones = sim->world().resourceConst<game::MapZoneIndex>();
+    CHECK(zones && zones->bySlot.size() == 1);
+    CHECK(editor::readWorldRow(*sim, mod(*sim), {}, zones->bySlot.front(), row));
+    CHECK(row.hasPos && row.x == 3 && row.z == 3 && row.runtimeName == "Gate");
+    const int zone = editor::findWorldComponent("MapZone");
+    CHECK(zone >= 0 && row.comps.test(size_t(zone)));
+    CHECK(gs.waves.size() == 1);
+    CHECK(editor::readWorldRow(*sim, mod(*sim), {}, gs.waves.front(), row));
+    CHECK(row.hasPos && row.x == 6 && row.z == 4 && row.owner == 2 && row.runtimeName == "Wave #1");
+    const int wave = editor::findWorldComponent("MapWave");
+    CHECK(wave >= 0 && row.comps.test(size_t(wave)));
 }
 
 TEST(world_tree_script_objects_labels_and_groupings) {
@@ -795,7 +819,7 @@ TEST(ai_bot_state_survives_save_load) {
         std::string simBytes;
         std::vector<std::string> botBytes;
         for (uint32_t t = 0; t < 20 * 150 && a->result() == 0; ++t) {
-            if (t == 20 * 90) { simBytes = a->serialize(); for (auto& b : botsA) botBytes.push_back(b.saveState()); }
+            if (t == 20 * 90) { simBytes = a->serialize(); for (auto& b : botsA) botBytes.push_back(b.saveState(*a)); }
             for (auto& b : botsA) b.update(*a);
             a->step();
         }
@@ -803,10 +827,10 @@ TEST(ai_bot_state_survives_save_load) {
         CHECK(b->deserialize(simBytes));
         std::vector<game::ComputerPlayer> botsB;
         for (auto& p : b->players()) botsB.emplace_back(p.slot, 99);   // other seed: everything comes from the state
-        for (size_t i = 0; i < botsB.size(); ++i) CHECK(botsB[i].loadState(botBytes[i]));
+        for (size_t i = 0; i < botsB.size(); ++i) CHECK(botsB[i].loadState(*b,botBytes[i]));
         while (b->tick() < a->tick() && b->result() == 0) { for (auto& bt : botsB) bt.update(*b); b->step(); }
         CHECK(b->checksum() == a->checksum());
-        CHECK(!botsB[0].loadState("garbage"));
+        CHECK(!botsB[0].loadState(*b,"garbage"));
     }
 }
 

@@ -5,6 +5,10 @@
 #include "engine/buildings/BuildingCirculationEcsScene.h"
 #include "engine/sim/Simulation.h"
 namespace aiverse::lib::systems {
+inline void io(Archive& a,BuildingLiftCabin& c){
+    a(c.sceneId,c.state.featureIndex);
+    if(!c.sceneId)a.fail();
+}
 inline void io(Archive& a,BuildingLiftCheckpoint& c){
     auto& s=c.state;
     a(s.featureIndex,s.phase,s.currentFloor,s.targetFloor,s.platformYmm,
@@ -31,6 +35,12 @@ inline void io(Archive& a,BuildingLiftWorldCheckpoints& c){
 inline bool validateBuildingLiftCheckpoints(const World& world,std::string& error){
     const auto* all=world.resourceConst<BuildingLiftWorldCheckpoints>();
     if(!all){error="Missing lift checkpoint resource";return false;}
+    std::set<std::pair<uint64_t,uint32_t>> cabins;
+    bool unique=true;
+    world.eachExistingConst<BuildingLiftCabin>([&](Entity,const BuildingLiftCabin& c){
+        if(!cabins.emplace(c.sceneId,c.state.featureIndex).second)unique=false;
+    });
+    if(!unique){error="Duplicate ECS cabin identity";return false;}
     std::map<uint64_t,std::pair<uint64_t,uint32_t>> bindings;
     for(const auto& [scene,cp]:all->scenes){
         std::map<uint32_t,uint32_t> counts;
@@ -47,10 +57,11 @@ inline bool validateBuildingLiftCheckpoints(const World& world,std::string& erro
             ++counts[feature];
         }
         for(const auto& [feature,lift]:cp.lifts)
-            if(lift.state.featureIndex!=feature||lift.state.passengerCount!=counts[feature]){
+            if(!cabins.erase({scene,feature})||lift.state.featureIndex!=feature||lift.state.passengerCount!=counts[feature]){
                 error="Lift passenger count or feature mismatch";return false;
             }
     }
+    if(!cabins.empty()){error="Orphaned ECS cabin";return false;}
     bool valid=true;
     world.eachExistingConst<BuildingLiftPassenger>([&](Entity e,const BuildingLiftPassenger& marker){
         if(!marker.attached)return;
@@ -126,6 +137,7 @@ inline void registerBuildingAuthoredLiftCheckpointPersistence(Simulation& sim){
     sim.addPersistentLoadValidator("building.lift.authored.checkpoints",validateBuildingAuthoredLiftCheckpoints);
 }
 inline void registerBuildingLiftCheckpointPersistence(Simulation& sim){
+    sim.registerPersistentComponent<BuildingLiftCabin>("building.lift.cabin",1);
     sim.registerPersistentComponent<BuildingLiftPassenger>("building.lift.passenger",1);
     sim.registerPersistentResource<BuildingLiftWorldCheckpoints>("building.lift.checkpoints",1);
     sim.world().setResource<BuildingLiftWorldCheckpoints>();

@@ -1,0 +1,55 @@
+native_system: v1 goal checksums, byte equality, bidirectional load and mismatched settings passed
+native_system: mutable scalar v1 cross-load, identical bytes and five malformed payloads passed
+native_system: array compatibility, canonical projection and failed decoder isolation passed
+native_system: typed and mixed modules, direct and rules commands, v19, v20 and Lua saves, validator, deep/COW rewind passed
+External native strategy module: ten simulation libraries and host admission, routed commands, pending reactions and 200-tick restore OK
+PASS v4 COW=0 320 ticks, cross-load/rewind/rejection. step us 103346/87434 hash us 16476/29994
+PASS v4 COW=1 320 ticks, cross-load/rewind/rejection. step us 97922/79950 hash us 15670/26521
+PASS v8 COW=0 320 ticks, cross-load/rewind/rejection. step us 97913/71154 hash us 62587/67158
+PASS v8 COW=1 320 ticks, cross-load/rewind/rejection. step us 93475/64974 hash us 58969/64153
+PASS v4 COW=0 320 ticks, cross-load/rewind/rejection. step us 93235/75695 hash us 15267/26349
+PASS v4 COW=1 320 ticks, cross-load/rewind/rejection. step us 93167/75651 hash us 15246/25311
+PASS v8 COW=0 320 ticks, cross-load/rewind/rejection. step us 91060/64144 hash us 59988/64887
+PASS v8 COW=1 320 ticks, cross-load/rewind/rejection. step us 93891/67683 hash us 59885/67035
+PASS v4 COW=0 320 ticks, cross-load/rewind/rejection. step us 89789/75916 hash us 14447/25157
+PASS v4 COW=1 320 ticks, cross-load/rewind/rejection. step us 86586/71670 hash us 14119/22133
+PASS v8 COW=0 320 ticks, cross-load/rewind/rejection. step us 89044/62618 hash us 56661/62605
+PASS v8 COW=1 320 ticks, cross-load/rewind/rejection. step us 87758/61550 hash us 56477/62415
+Seat memory, archive v1-4, deep/COW snapshots and registered controller: OK
+Late network corrections, takeover and release: OK
+RTS bot presets, command production and 300-tick fresh restore: OK
+[ OK ] bwai_typed_seat_rewind
+16 checks, 0 failed
+PASS actual GameCore waypoint orders, three planners and learned policy, deterministic peers, save and COW replay
+PASS Gather Lab contention, actual deposits, save/load and COW
+PASS actual encounter director gate, events, save/load and COW
+queries: shared public API version, simulation and view VM without a module pointer, equal archives passed
+scripts.flush: global and entity writes during gameplay pause passed
+players: const seat lookup, defeated player, invalid slots and recycled handles passed
+same-tick rollback: cached, dirty and rejected-load callbacks passed
+schedule: equal-tick FIFO, nested timer, area transitions, seatless, rollback and archive checks passed
+script_data: native/Lua key parity, recycled handles, tick visibility, access audit, deep/COW rollback and save continuation passed
+PASS lua_port_parity: 33 outcome(s) compared with the Lua baseline
+v1 cross-load: 8 old and typed module pairs, 420 ticks, three bidirectional saves each, 0 errors\nChecksum: fb4eba5b78b09493
+lua_lab 1 fb4eba5b78b09493
+seed 1 matches control and golden
+Checksum: b137b821323ec7e4
+lua_lab 2 b137b821323ec7e4
+seed 2 matches control and golden
+Checksum: 9e268bd3d0da00af
+lua_lab 3 9e268bd3d0da00af
+seed 3 matches control and golden
+Restore OK (snapshot): 100 per-tick checks, from tick 40
+Restore OK (serialized): 100 per-tick checks, from tick 40
+Restore OK (fresh serialized): 100 per-tick checks, from tick 40
+Checksum: fb4eba5b78b09493
+Replay OK: 9221 ticks, 396 commands, 461 checkpoints
+113 bindQ registrations without direct GameCore access
+PASS ecs_only_engine: 300 known debt hit(s) in 139 files, none new
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+0 error(s), 0 warning(s)
+311 entries, 0 errors
+Feature compliance: 3 manifest(s), 0 error(s)

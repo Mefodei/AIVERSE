@@ -152,65 +152,65 @@ size_t MotionDatabase::search(std::span<const float> query,int continuing,float 
     }
     return best;
 }
-void MotionPlayer::reset(std::shared_ptr<const MotionDatabase> db){db_=std::move(db);clip_=-1;time_=untilSearch_=fade_=cost_=0;source_.clear();query_.clear();}
-void MotionPlayer::update(float dt,const AnimationParameters& parameters){
-  if (!db_ || !std::isfinite(dt) || dt < 0)
+void MotionPlayer::reset(MotionPlayback& playback, std::shared_ptr<const MotionDatabase> db) {playback.db_=std::move(db);playback.clip_=-1;playback.time_=playback.untilSearch_=playback.fade_=playback.cost_=0;playback.source_.clear();playback.query_.clear();}
+void MotionPlayer::update(MotionPlayback& playback, float dt,const AnimationParameters& parameters) {
+  if (!playback.db_ || !std::isfinite(dt) || dt < 0)
     return;
   dt = std::min(dt, 1.f);
-  fade_ += dt;
-  untilSearch_ -= dt;
-  if (clip_ >= 0) {
-    const float duration = db_->model->clips[size_t(clip_)].duration;
-    if (db_->loops(clip_))
-      time_ = std::fmod(time_ + dt, duration);
+  playback.fade_ += dt;
+  playback.untilSearch_ -= dt;
+  if (playback.clip_ >= 0) {
+    const float duration = playback.db_->model->clips[size_t(playback.clip_)].duration;
+    if (playback.db_->loops(playback.clip_))
+      playback.time_ = std::fmod(playback.time_ + dt, duration);
     else {
       // One-shot clips hold their last frame and search immediately on arrival.
-      const bool arriving = time_ < duration;
-      time_ = std::min(time_ + dt, duration);
-      if (arriving && time_ >= duration) untilSearch_ = 0;
+      const bool arriving = playback.time_ < duration;
+      playback.time_ = std::min(playback.time_ + dt, duration);
+      if (arriving && playback.time_ >= duration) playback.untilSearch_ = 0;
     }
   }
-  if (clip_ < 0 || untilSearch_ <= 0) {
-    int featureClip = clip_ < 0 ? db_->frames[0].clip : clip_;
-    db_->poseFeatures(featureClip, time_, query_);
-    query_.resize(db_->weights.size());
-    size_t at = db_->bones.size() * 6;
-    for (const auto &tr : db_->trajectory) {
+  if (playback.clip_ < 0 || playback.untilSearch_ <= 0) {
+    int featureClip = playback.clip_ < 0 ? playback.db_->frames[0].clip : playback.clip_;
+    playback.db_->poseFeatures(featureClip, playback.time_, playback.query_);
+    playback.query_.resize(playback.db_->weights.size());
+    size_t at = playback.db_->bones.size() * 6;
+    for (const auto &tr : playback.db_->trajectory) {
       auto it = parameters.vectors.find(tr.parameter);
       float3 v = it == parameters.vectors.end() ? float3{} : it->second;
-      query_[at++] = v.x;
-      query_[at++] = v.y;
-      query_[at++] = v.z;
+      playback.query_[at++] = v.x;
+      playback.query_[at++] = v.y;
+      playback.query_[at++] = v.z;
       if (!tr.facing.empty()) {
         auto f = parameters.vectors.find(tr.facing);
-        float3 d = f == parameters.vectors.end() ? db_->facingAxis : f->second;
+        float3 d = f == parameters.vectors.end() ? playback.db_->facingAxis : f->second;
         d.y = 0;
         const float l = length(d);
-        d = l > 1e-6f && std::isfinite(l) ? d * (1 / l) : db_->facingAxis;
-        query_[at++] = d.x;
-        query_[at++] = d.y;
-        query_[at++] = d.z;
+        d = l > 1e-6f && std::isfinite(l) ? d * (1 / l) : playback.db_->facingAxis;
+        playback.query_[at++] = d.x;
+        playback.query_[at++] = d.y;
+        playback.query_[at++] = d.z;
       }
     }
-    size_t selected = db_->search(query_, clip_, time_, cost_);
-    const auto &f = db_->frames[selected];
-    if (std::isfinite(cost_) && (clip_ < 0 || f.clip != clip_ || std::abs(f.time - time_) > 2 / db_->fps)) {
-      if (clip_ >= 0) {
+    size_t selected = playback.db_->search(playback.query_, playback.clip_, playback.time_, playback.cost_);
+    const auto &f = playback.db_->frames[selected];
+    if (std::isfinite(playback.cost_) && (playback.clip_ < 0 || f.clip != playback.clip_ || std::abs(f.time - playback.time_) > 2 / playback.db_->fps)) {
+      if (playback.clip_ >= 0) {
         Pose frozen;  // crossfade from the pose shown this frame (may itself be mid-fade)
-        evaluate(frozen);
-        source_ = std::move(frozen);
-      } else source_.clear();  // first selection: start on the match, never fade in from the bind pose
-      clip_ = f.clip;
-      time_ = f.time;
-      fade_ = 0;
+        evaluate(playback, frozen);
+        playback.source_ = std::move(frozen);
+      } else playback.source_.clear();  // first selection: start on the match, never fade in from the bind pose
+      playback.clip_ = f.clip;
+      playback.time_ = f.time;
+      playback.fade_ = 0;
     }
-    untilSearch_ = db_->interval;
+    playback.untilSearch_ = playback.db_->interval;
     }
 }
-void MotionPlayer::evaluate(Pose& out)const{
-    if(!db_){out.clear();return;}bindPose(*db_->model,out);
-    if(clip_>=0)sampleClip(db_->model->clips[size_t(clip_)],time_,out);
-    if(db_->stripRoot){const auto& n=db_->model->nodes[size_t(db_->root)];out[size_t(db_->root)].t=n.t;out[size_t(db_->root)].r=n.r;}
-    if(source_.size()==out.size()&&db_->blend>0&&fade_<db_->blend){float w=std::clamp(fade_/db_->blend,0.f,1.f);for(size_t i=0;i<out.size();++i){out[i].t=lerp(source_[i].t,out[i].t,w);out[i].s=lerp(source_[i].s,out[i].s,w);out[i].r=nlerp(source_[i].r,out[i].r,w);if(!db_->morphFree)for(int k=0;k<kMaxMorphTargets;++k)out[i].w[k]=source_[i].w[k]+(out[i].w[k]-source_[i].w[k])*w;}}
+void MotionPlayer::evaluate(const MotionPlayback& playback, Pose& out) {
+    if(!playback.db_){out.clear();return;}bindPose(*playback.db_->model,out);
+    if(playback.clip_>=0)sampleClip(playback.db_->model->clips[size_t(playback.clip_)],playback.time_,out);
+    if(playback.db_->stripRoot){const auto& n=playback.db_->model->nodes[size_t(playback.db_->root)];out[size_t(playback.db_->root)].t=n.t;out[size_t(playback.db_->root)].r=n.r;}
+    if(playback.source_.size()==out.size()&&playback.db_->blend>0&&playback.fade_<playback.db_->blend){float w=std::clamp(playback.fade_/playback.db_->blend,0.f,1.f);for(size_t i=0;i<out.size();++i){out[i].t=lerp(playback.source_[i].t,out[i].t,w);out[i].s=lerp(playback.source_[i].s,out[i].s,w);out[i].r=nlerp(playback.source_[i].r,out[i].r,w);if(!playback.db_->morphFree)for(int k=0;k<kMaxMorphTargets;++k)out[i].w[k]=playback.source_[i].w[k]+(out[i].w[k]-playback.source_[i].w[k])*w;}}
 }
 }

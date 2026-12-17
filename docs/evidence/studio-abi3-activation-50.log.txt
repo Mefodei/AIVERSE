@@ -1,0 +1,28 @@
+WKWebView integration on native hierarchy host c39e73f47a and the integrated web bundle. Native host predates the subsequent E3, Spine and UTF-8 changes.
+52
+PASS FpsWindow -> actor
+PASS Studio panel activation, authored project files unchanged
+hierarchy
+PASS Road Circuit owner group, hide and lock 2/5, assign both to neutral, release previous group flags
+PASS changed driver to truck_red, Inspector refresh, select all 2 matching rows
+fx
+PASS paused Game tick 9 -> 10
+PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop
+harbor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+fps_survival
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+perk_arena
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+road_race
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+topdown_arena
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+boss_arena
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only

@@ -1,7 +1,7 @@
 // Engineering verification for all 16 ARCHON bridge schemes x 5 material systems,
 // unified semantic LOD0..LOD3 packing, adaptive STRATA targetTriangles,
 // NEREID pier/pontoon metadata, and movable drawbridge traffic passability.
-#include <engine/systems/BridgeGenerator.h>
+#include <engine/toolkit/BridgeGenerator.h>
 #include <engine/buildings/BuildingGlbWriter.h>
 #include <cmath>
 #include <cstdio>

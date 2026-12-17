@@ -31,10 +31,10 @@ struct Drift {
 
 // Module knows nothing of live edits: it only registers the persistent component and a validator, and reads Glow
 // every tick so that an added component changes the simulation from then on.
-class GlowModule final : public GameModule {
+class GlowModule final {
 public:
-    std::string name() const override { return "glow"; }
-    void setup(Simulation& sim, const Json&, const Json&) override {
+    std::string name() const { return "glow"; }
+    void setup(Simulation& sim, const Json&, const Json&) {
         World& w = sim.world();
         for (int i = 0; i < 3; ++i) {
             const Entity e = w.create();
@@ -56,9 +56,9 @@ public:
             });
         });
     }
-    void applyCommand(Simulation&, const Command& c) override { if (c.type == kLiveEditCommand) ++leaked; }
-    void hashState(Simulation&, Hasher&) override {}
-    int result(Simulation&) override { return 0; }
+    void applyCommand(Simulation&, const Command& c) { if (c.type == kLiveEditCommand) ++leaked; }
+    void hashState(Simulation&, Hasher&) {}
+    int result(Simulation&) { return 0; }
     int leaked = 0;
 };
 }
@@ -215,7 +215,7 @@ void sessionTests() {
     for (const auto& cmd : c->executedCommands()) if (cmd.type == kLiveEditCommand) d->inject(cmd);
     for (int i = 0; i < 10; ++i) d->step();
     check(d->checksum() == c->checksum(), "replay reproduces the post-edit state");
-    check(static_cast<GlowModule&>(d->module()).leaked == 0, "edit never reaches the module");
+    check(d->module().as<GlowModule>().leaked == 0, "edit never reaches the module");
     check(d->world().get<Drift>(plain).v == c->world().get<Drift>(plain).v, "replayed drift matches");
 
     // Save/load round trip keeps the edited components.
