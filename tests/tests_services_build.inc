@@ -138,6 +138,11 @@ TEST(aiversebuild_export_sources_folders_exist) {
         CHECK(fs::is_directory(engine / dir));
     }
     CHECK(dirs >= 4);
+    const auto end = code.find("// Native plugins", at);
+    const auto body = code.substr(at, end - at);
+    CHECK(body.find("tools/ecs/check_ecs.py") != std::string::npos);
+    CHECK(body.find("copyFile(o.engine / ecsCheck, dst / ecsCheck)") != std::string::npos);
+    CHECK(fs::is_regular_file(engine / "tools/ecs/check_ecs.py"));
 }
 
 // The Visual Studio build of a game compiles in parallel: MultiToolTask with a global cl.exe cap, -j, and no

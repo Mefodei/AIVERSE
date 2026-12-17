@@ -48,6 +48,8 @@ for directory in re.findall(r'"([^"]+)"',match.group(1)):shutil.copytree(ROOT/di
 shutil.copytree(ROOT/'apps/client',exported/'apps/client')
 # The single tool sources exportSources copies (the root CMakeLists adds their targets unconditionally).
 shutil.copytree(ROOT/'tools/migrate',exported/'tools/migrate')
+(exported/'tools/ecs').mkdir(parents=True)
+shutil.copy2(ROOT/'tools/ecs/check_ecs.py',exported/'tools/ecs/check_ecs.py')
 (exported/'tools/speech').mkdir(parents=True)
 shutil.copy2(ROOT/'tools/speech/say.cpp',exported/'tools/speech/say.cpp')
 shutil.copy2(ROOT/'CMakeLists.txt',exported/'CMakeLists.txt')

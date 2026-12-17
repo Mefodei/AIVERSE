@@ -1251,6 +1251,9 @@ void exportSources(const Options& o, const fs::path& dst) {
     if (fs::exists(o.engine / "tools" / "migrate")) copyDir(o.engine / "tools" / "migrate", dst / "tools" / "migrate");
     // Desktop exports also get aiverse_speech_say (root CMakeLists, editor-time voice line provider).
     if (fs::exists(o.engine / "tools" / "speech" / "say.cpp")) copyFile(o.engine / "tools" / "speech" / "say.cpp", dst / "tools" / "speech" / "say.cpp");
+    // Every exported aiverse_engine runs the same strict check, even with tests disabled.
+    const fs::path ecsCheck = "tools/ecs/check_ecs.py";
+    copyFile(o.engine / ecsCheck, dst / ecsCheck);
     copyFile(o.engine / "CMakeLists.txt", dst / "CMakeLists.txt");
     copyFile(o.engine / "LICENSE", dst / "LICENSE");
     copyFile(tempDir(o) / "project-notices.txt", dst / "project-notices.txt");
