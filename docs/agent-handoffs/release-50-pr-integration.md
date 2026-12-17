@@ -965,3 +965,19 @@ historical artifacts only. Strict readiness passed for 10 of 23 records.
 The remaining 53 diagnostics include 34 pending checks, 17 stale references
 and two dependency findings. Refresh the full Mac and underlying MARKUP
 reports and retain the outstanding device and Windows requirements.
+
+### Mac quick after the catalog test correction
+
+Stage `4a5976b33d392e314f11504fb0b337590c04300a` refreshed the 15
+affected records in docs/features with docs/evidence/release50-quick-mac-928f408a,
+release50-render-six-7ba7833c and seven markup-*-7ba7833c pairs.
+The quick run on 928f408a completed in 2695.10 seconds with 1093 passed,
+six opt-in skips and no failures. All six passed separately with the three
+museum models, BSP and opt-in frame checks. studio_session passed in 58.58 s.
+The original MARKUP observer refused a concurrent run. Repeating after
+CTest passed with no map or executable change. Supplying the Bridge SDK
+fixed the standalone test harness. Debug sampling retained 989 requests
+across three runs with no discards or timeouts. No shortcut injection
+or external submission. Of 22 strict findings across 16 manifests,
+19 are open checks and three refer to older tests. Re-run the two
+Windows fixture reports. A current phone run is still needed separately.
