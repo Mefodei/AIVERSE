@@ -1,0 +1,11 @@
+{
+  "sha": "387a4d7c70697c83053e43e685641571d0ef4716",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nset -euo pipefail\npython3.12 -B - <<'PY'\nimport subprocess as sp,re,json\ndef api(endpoint):\n for i in range(3):\n  r=sp.run(['gh','api','--allow-escape-sequences','repos/chromealex/AIVERSE/actions/'+endpoint],capture_output=True)\n  if r.returncode==0:return r.stdout\n raise RuntimeError([endpoint,re.findall(rb'HTTP [0-9]+|timeout|not found|Forbidden|TLS handshake|connection refused|connection reset|unexpected EOF|redirect|expired',r.stderr)])\nsha='387a4d7c70697c83053e43e685641571d0ef4716'\nnames='aiverse_ui_viewport_tests view_appearance_prepared view_appearance_registry view_appearance_packet view_appearance_choice ecs_strict_gate ecs_only_engine lua_port_parity project_migrate studio_plugin_loader studio_plugin_manager studio_plugin_op_calls'.split()\nprint('main',sha,'run',50133761483,flush=True)\nfor id in [154587705377,154587705692,154587705726,154587705212]:\n j=json.loads(api('jobs/'+str(id)))\n assert j['head_sha']==sha and j['run_id']==50133761483 and j['conclusion']=='success'\n s=api('jobs/'+str(id)+'/logs').decode('utf-8','replace')\n passed=re.findall(r'Test\\s+#\\d+:\\s+([\\w.-]+)\\s*\\.+\\s*Passed',s)\n print(j['name'],id,'Passed lines',len(passed),flush=True)\n for name in names:\n  assert name in passed,name\n  print('PASS',name)\nPY\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-ci-contracts-387a4d7c.log.txt",
+  "sha256": "9257d63342423b3228033aee5518e43b9c8b153a4ca3dbb6f7f3d51292f3ffa9"
+}

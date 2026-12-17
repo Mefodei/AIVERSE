@@ -1,0 +1,53 @@
+main 387a4d7c70697c83053e43e685641571d0ef4716 run 50133761483
+macOS + iOS 154587705377 Passed lines 1003
+PASS aiverse_ui_viewport_tests
+PASS view_appearance_prepared
+PASS view_appearance_registry
+PASS view_appearance_packet
+PASS view_appearance_choice
+PASS ecs_strict_gate
+PASS ecs_only_engine
+PASS lua_port_parity
+PASS project_migrate
+PASS studio_plugin_loader
+PASS studio_plugin_manager
+PASS studio_plugin_op_calls
+Linux arm64 gcc 154587705692 Passed lines 1020
+PASS aiverse_ui_viewport_tests
+PASS view_appearance_prepared
+PASS view_appearance_registry
+PASS view_appearance_packet
+PASS view_appearance_choice
+PASS ecs_strict_gate
+PASS ecs_only_engine
+PASS lua_port_parity
+PASS project_migrate
+PASS studio_plugin_loader
+PASS studio_plugin_manager
+PASS studio_plugin_op_calls
+Linux x64 clang 154587705726 Passed lines 1029
+PASS aiverse_ui_viewport_tests
+PASS view_appearance_prepared
+PASS view_appearance_registry
+PASS view_appearance_packet
+PASS view_appearance_choice
+PASS ecs_strict_gate
+PASS ecs_only_engine
+PASS lua_port_parity
+PASS project_migrate
+PASS studio_plugin_loader
+PASS studio_plugin_manager
+PASS studio_plugin_op_calls
+Linux x64 gcc 154587705212 Passed lines 1029
+PASS aiverse_ui_viewport_tests
+PASS view_appearance_prepared
+PASS view_appearance_registry
+PASS view_appearance_packet
+PASS view_appearance_choice
+PASS ecs_strict_gate
+PASS ecs_only_engine
+PASS lua_port_parity
+PASS project_migrate
+PASS studio_plugin_loader
+PASS studio_plugin_manager
+PASS studio_plugin_op_calls

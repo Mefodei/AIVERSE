@@ -82,8 +82,11 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "The focused Mac x86_64 rerun used the RmlUi test device. Earlier Windows, Linux and Android checks covered the original lazy initialization only. Other platforms and the merged Mac gate remain open.",
-      "evidence": []
+      "note": "The viewport test passed on main 387a4d7c in the macOS job, Linux ARM64 GCC and Linux x64 GCC and Clang. Current Windows execution remains open.",
+      "evidence": [
+        "docs/evidence/release50-ci-contracts-387a4d7c.json",
+        "docs/evidence/ui-debugger-907c3db8.json"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -104,9 +107,9 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Focused Mac ui_viewport passed remapping, capture, focus, failed debugger setup, retry and secondary layer checks. Full merged-tree testing remains pending.",
+      "note": "The current Mac x86_64 build passed viewport, debugger owner, capture, retry, screen reader and touch tests. Compiling UiLayer from d53ed77c5b against the same tests reproduced the ownership and lifetime failures.",
       "evidence": [
-        "docs/evidence/ui-debugger-inputflow-638.json"
+        "docs/evidence/ui-debugger-907c3db8.json"
       ]
     },
     "handoff": {
@@ -138,6 +141,7 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/ui-debugger-inputflow-638.json"
+    "docs/evidence/ui-debugger-907c3db8.json",
+    "docs/evidence/release50-ci-contracts-387a4d7c.json"
   ]
 }

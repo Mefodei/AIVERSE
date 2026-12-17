@@ -1,0 +1,21 @@
+client-check ok
+ui_viewport ok
+ui_font_effects ok
+ui_screen_reader ok
+ui_touch_scroll ok
+before ok
+before-link ok
+current ok
+current-link ok
+FAIL: initialisation failure leaves foreign debugger hidden
+FAIL: F8 creates debugger after failure
+FAIL: hidden debugger stays allocated
+FAIL: owner debugger visible
+FAIL: secondary layer cannot open owner debugger
+FAIL: secondary layer cannot hide owner debugger
+Baseline owner checks failed with the expected lifetime assertion
+screen reader: 0 failures
+touch scroll: 0 failures
+embedded UI: 0 failures
+No RmlUi assertions on the corrected code
+PASS site check
