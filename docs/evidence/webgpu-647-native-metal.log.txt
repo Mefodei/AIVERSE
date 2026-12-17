@@ -1,0 +1,244 @@
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+  noise value N=2: 4096 points bit-identical (3571 valid)
+  noise value N=3: 4096 points bit-identical (3340 valid)
+  noise value periodic N=2: 2048 points bit-identical (1813 valid)
+  noise value periodic N=3: 2048 points bit-identical (1716 valid)
+  noise gradient N=2: 4096 points bit-identical (3571 valid)
+  noise gradient N=3: 4096 points bit-identical (3340 valid)
+  noise gradient periodic N=2: 2048 points bit-identical (1813 valid)
+  noise gradient periodic N=3: 2048 points bit-identical (1716 valid)
+  noise simplex N=2: 4096 points bit-identical (3571 valid)
+  noise simplex N=3: 4096 points bit-identical (3340 valid)
+  noise simplex skew N=2: 2048 points bit-identical (1813 valid)
+  noise simplex skew N=3: 2048 points bit-identical (1716 valid)
+  noise simplex skew periodic N=2: 2048 points bit-identical (1813 valid)
+  noise simplex skew periodic N=3: 2048 points bit-identical (1716 valid)
+  noise cellular N=2: 1024 points bit-identical (915 valid)
+  noise cellular N=3: 1024 points bit-identical (852 valid)
+  noise cellular periodic N=2: 512 points bit-identical (447 valid)
+  noise cellular periodic N=3: 512 points bit-identical (417 valid)
+  noise fractal N=2: 1024 points bit-identical (595 valid)
+  noise fractal N=3: 1024 points bit-identical (432 valid)
+  noise fractal N=2: 1024 points bit-identical (595 valid)
+  noise fractal N=3: 1024 points bit-identical (432 valid)
+  noise fractal N=2: 1024 points bit-identical (595 valid)
+  noise fractal N=3: 1024 points bit-identical (432 valid)
+  noise fractal N=2: 1024 points bit-identical (595 valid)
+  noise fractal N=3: 1024 points bit-identical (432 valid)
+  noise fractal N=2: 1024 points bit-identical (595 valid)
+  noise fractal N=3: 1024 points bit-identical (432 valid)
+  noise fractal N=2: 1024 points bit-identical (595 valid)
+  noise fractal N=3: 1024 points bit-identical (432 valid)
+  noise fractal N=2: 1024 points bit-identical (595 valid)
+  noise fractal N=3: 1024 points bit-identical (432 valid)
+  noise fractal N=2: 1024 points bit-identical (595 valid)
+  noise fractal N=3: 1024 points bit-identical (432 valid)
+  noise fractal N=2: 1024 points bit-identical (595 valid)
+  noise fractal N=3: 1024 points bit-identical (432 valid)
+  noise fractal N=2: 1024 points bit-identical (595 valid)
+  noise fractal N=3: 1024 points bit-identical (432 valid)
+  noise fractal N=2: 1024 points bit-identical (595 valid)
+  noise fractal N=3: 1024 points bit-identical (432 valid)
+  noise fractal N=2: 1024 points bit-identical (595 valid)
+  noise fractal N=3: 1024 points bit-identical (432 valid)
+  noise fractal periodic lac3 N=2: 1024 points bit-identical (595 valid)
+  noise fractal periodic lac3 N=3: 1024 points bit-identical (432 valid)
+  noise curl N=2: 1024 points bit-identical (595 valid)
+  noise curl N=3: 1024 points bit-identical (432 valid)
+  noise vector N=2: 1024 points bit-identical (595 valid)
+  noise vector N=3: 1024 points bit-identical (432 valid)
+  noise domain warp N=2: 1024 points bit-identical (595 valid)
+  noise domain warp N=3: 1024 points bit-identical (432 valid)
+  noise domain warp simplex N=2: 1024 points bit-identical (595 valid)
+  noise domain warp simplex N=3: 1024 points bit-identical (432 valid)
+  noise domain warp zero N=2: 512 points bit-identical (294 valid)
+  noise domain warp zero N=3: 512 points bit-identical (216 valid)
+COMPUTE GPU integer noise parity PASS (79872 points, 55449 valid, all bit-identical)
+  grid EDT 1x1 density 500: distance and signed distance bit-identical
+  grid EDT 37x1 density 100: distance and signed distance bit-identical
+  grid EDT 1x53 density 100: distance and signed distance bit-identical
+  grid EDT 64x48 density 2: distance and signed distance bit-identical
+  grid EDT 257x129 density 30: distance and signed distance bit-identical
+  grid EDT 512x512 density 1: distance and signed distance bit-identical
+  grid EDT 300x200 density 0: distance and signed distance bit-identical
+  grid EDT 4096x64 density 5: distance and signed distance bit-identical
+  grid propagate 128x96 loss 7 passes 40 4-conn: bit-identical
+  grid propagate 200x150 loss 3 passes 255 8-conn: bit-identical
+  grid propagate 64x64 loss 0 passes 1 4-conn: bit-identical
+  grid propagate 33x17 loss 50 passes 0 8-conn: bit-identical
+  volume 24x20x16 conn 0: distance (32 passes), flood fill and components (64 passes) bit-identical
+  volume 24x20x16 conn 1: distance (32 passes), flood fill and components (32 passes) bit-identical
+  volume 24x20x16 conn 2: distance (32 passes), flood fill and components (32 passes) bit-identical
+  volume 64x48x1 conn 0: distance (32 passes), flood fill and components (160 passes) bit-identical
+  volume 64x48x1 conn 1: distance (64 passes), flood fill and components (96 passes) bit-identical
+  volume 64x48x1 conn 2: distance (64 passes), flood fill and components (96 passes) bit-identical
+  grid components 64x48: 4- and 8-connected bit-identical
+  volume 9x7x30 conn 0: distance (64 passes), flood fill and components (96 passes) bit-identical
+  volume 9x7x30 conn 1: distance (32 passes), flood fill and components (32 passes) bit-identical
+  volume 9x7x30 conn 2: distance (32 passes), flood fill and components (32 passes) bit-identical
+COMPUTE GPU grid fields parity PASS
+  BC1/BC3/BC4/BC5 encodeLevel: 71104 blocks bit-identical over 9 sizes
+  nextMip (tolerance, max error 2, PSNR >= 50 dB): 212049 pixels, max error 1, 848192/848196 channels exact, PSNR 101.395166 dB
+COMPUTE GPU BC encoder parity PASS
+  gen noise value2: 4096 points bit-identical
+  gen noise gradient2: 4096 points bit-identical
+  gen noise gradient3: 4096 points bit-identical
+  gen noise fbm2 default: 2048 points bit-identical
+  gen noise fbm2 value: 2048 points bit-identical
+  gen noise fbm2 ridged warp: 1024 points bit-identical
+  gen noise fbm2 value ridged warp: 1024 points bit-identical
+  gen noise fbm2 30 octaves gain 1: 256 points bit-identical
+  gen noise fbm2 no octaves: 256 points bit-identical
+  gen noise fbm2 negative gain: 256 points bit-identical
+  gen noise fbm2 ridged over 1: 512 points bit-identical
+  gen noise fbm3 default: 2048 points bit-identical
+  gen noise fbm3 ridged warp: 512 points bit-identical
+  gen noise fbm3 seed max: 512 points bit-identical
+  gen distance 64x64 cap 16 (193 sources): bit-identical
+  gen distance 257x129 cap 16 (139 sources): bit-identical
+  gen distance 96x200 cap 7 (25 sources): bit-identical
+  gen distance 40x30 cap 0 (289 sources): bit-identical
+  gen distance 1x50 cap 5 (24 sources): bit-identical
+  gen distance 128x128 cap 33 (18 sources): bit-identical
+COMPUTE GPU map generation PASS (22784 noise points)
+  bake cube 7^3: max error 0 (0 of extent), 343/343 samples exact, 0 sign flips
+  bake cube 32^3: max error 2.01053e-07 (9.40408e-08 of extent), 12147/32768 samples exact, 0 sign flips
+  bake nested reversed shell 11^3: max error 0 (0 of extent), 1331/1331 samples exact, 0 sign flips
+  bake nested reversed shell 40^3: max error 1.93715e-07 (9.18905e-08 of extent), 5296/64000 samples exact, 82 sign flips
+  bake 64 cubes 32^3: max error 2.38419e-07 (3.27995e-08 of extent), 24868/32768 samples exact, 0 sign flips
+  bake torus 48^3: max error 4.76837e-07 (8.77973e-08 of extent), 32074/110592 samples exact, 0 sign flips
+  bake transformed sphere (welded seam) 40^3: max error 1.13249e-06 (2.97299e-07 of extent), 8178/64000 samples exact, 0 sign flips
+  bake transformed torus 64^3: max error 1.43051e-06 (1.24425e-07 of extent), 78979/262144 samples exact, 0 sign flips
+COMPUTE GPU SDF bake PASS (tolerance 2e-6 x extent; worst 0.148649 of it)
+  vision 96x80 circles: 300 viewers, 253690 box cells (72637 seen), bit-identical
+  vision 96x80 ellipse e=2: 200 viewers, 257078 box cells (38100 seen), bit-identical
+  vision 257x129 steep: 120 viewers, 412733 box cells (63962 seen), bit-identical
+  vision 1x64 strip: 40 viewers, 10158 box cells (303 seen), bit-identical
+  vision 64x64 huge heights: 60 viewers, 29929 box cells (6346 seen), bit-identical
+COMPUTE GPU flat vision PASS
+  cave field default: 4096 points bit-identical (189 in a cave)
+  cave field dense: 4096 points bit-identical (2325 in a cave)
+  cave mesh dense 16^3: 4913 samples, 2308 edge vertices (2 passes), 4104 triangles bit-identical (187 tie vertices finished on the CPU), 171.825 ms
+  cave mesh dense 16^3: 4913 samples, 2856 edge vertices (2 passes), 5122 triangles bit-identical (189 tie vertices finished on the CPU), 199.947 ms
+  cave mesh dense 16^3: 4913 samples, 2600 edge vertices (2 passes), 4604 triangles bit-identical (207 tie vertices finished on the CPU), 180.918 ms
+  cave mesh dense 16^3: 4913 samples, 2300 edge vertices (2 passes), 4099 triangles bit-identical (175 tie vertices finished on the CPU), 170.415 ms
+  cave mesh dense 32^3: 35937 samples, 17377 edge vertices (9 passes), 32478 triangles bit-identical (4157 tie vertices finished on the CPU), 1222.54 ms
+  cave mesh default 24^3: 15625 samples, 1612 edge vertices (1 passes), 3125 triangles bit-identical (56 tie vertices finished on the CPU), 128.603 ms
+  cave mesh default band edge: empty chunk, 4913 samples bit-identical
+  cave mesh dense 32^3 {1,0,-1} one dispatch: 35937 samples, 15064 edge vertices (1 passes), 27795 triangles bit-identical (3563 tie vertices finished on the CPU), 1017.6 ms
+COMPUTE GPU caves PASS (8534 tie vertices finished on the CPU)
+  modeling field legacy booleans: 65231 nodes within tolerance
+  modeling field exact primitives + smooth: 65231 nodes within tolerance
+  modeling field frames: 65231 nodes within tolerance
+  modeling field density + mesh + noise: 65231 nodes within tolerance
+  modeling volume mesh dense 48 smooth key (0,0,0): 117649 samples bit-identical, 17980 triangles, position error 0 cells (0 ties), normal error 2.40766e-05; whole GPU volume area error 0
+  modeling volume mesh dense 64 frames key (0,0,0): 274625 samples bit-identical, 44012 triangles, position error 0 cells (5 ties), normal error 2.75224e-05; whole GPU volume area error 8.40259e-10
+  modeling volume mesh dense 40 density+mesh+noise key (0,0,0): 68921 samples bit-identical, 296905 triangles, position error 0 cells (186 ties), normal error 0.000135213; whole GPU volume area error 1.76322e-06
+  modeling volume mesh brick (2,3,2) of 96 key (1,1,3): 4913 samples bit-identical, 1544 triangles, position error 0 cells (0 ties), normal error 0; whole GPU volume area error 0
+  modeling volume mesh brick (3,4,4) of 128 key (3,4,4): 4913 samples bit-identical, 1472 triangles, position error 0 cells (0 ties), normal error 0; whole GPU volume area error 0
+COMPUTE GPU modeling volume mesh PASS
+  modeling mesh displace noise: 6050 vertices, max error 1.19209e-07
+  modeling mesh displace 1 octave: 6050 vertices, max error 1.19209e-07
+  modeling mesh solidify offset: 6050 vertices, max error 1.19209e-07
+  modeling mesh Taubin smooth: 6050 vertices, max error 8.34465e-07
+COMPUTE GPU modeling mesh ops PASS
+  modeling generator boxes: 9600 vertices, max position error 1.90735e-06, normal/uv 2.98023e-07
+  modeling generator tubes: 4800 vertices, max position error 1.90735e-06, normal/uv 4.76837e-07
+  modeling generator tubes: 9600 vertices, max position error 1.90735e-06, normal/uv 4.76837e-07
+  modeling generator tubes: 20400 vertices, max position error 1.90735e-06, normal/uv 4.76837e-07
+  modeling generator cards: 12000 vertices, max position error 9.53674e-07, normal/uv 1.78814e-07
+COMPUTE GPU modeling generators PASS
+COMPUTE GPU modeling field parity PASS (260924 nodes, max error 1.22096e-06)
+FUR GPU 90112 texels, max absolute error 4.20362e-05
+  modeling texture bake: 24000 texels, 25280 source triangles, normal error mean 7.24155e-06 max 0.171182 (1 off), occlusion mean |delta| 1.6369e-05 (1 off), curvature off 1, hit flips 1; wear 0 off (edges 3301, dirt 12464, chips 1596)
+COMPUTE GPU modeling texture bake PASS
+  terrain sculpt raise: max error 0 step(s)
+  terrain sculpt lower: max error 0 step(s)
+  terrain sculpt set: max error 0 step(s)
+  terrain sculpt flatten: max error 0 step(s)
+  terrain sculpt noise: max error 0 step(s)
+  terrain sculpt smooth: max error 0 step(s)
+  terrain sculpt erode: max error 0 step(s)
+  terrain sculpt stamp: max error 0 step(s)
+  terrain splat paint: max error 1 step(s)
+COMPUTE GPU terrain brush PASS (max 0 height step, 0 of 100104 samples differ)
+  modeling view raster: 1314 triangles, 18989 covered pixels, 0 edge ids differ, depth error 2.95043e-06
+  modeling silhouette match: classify x3 and compare (3383 both, 1778 model only, 3489 picture only) bit-identical
+  modeling outline rings: 64 vertices x 9 rings, position error 2.38419e-07, normal error 1.78814e-07
+COMPUTE GPU modeling image/text PASS
+fx particle evolution: 3000 particles x 90 steps, max error 3.8147e-06, components over tolerance 0, impact flag differences 0 OK
+  video color: NV12/I420 -> RGBA and RGBA -> NV12, RGBA halving, 4 color spaces x 5 sizes + one sliced 2688x1600 frame, bit-identical
+  speech male: 92904 samples, max error 4.87873e-06, PSNR 131.874 dB
+  speech female: 67451 samples, max error 2.15322e-06, PSNR 131.554 dB
+  speech child: 32596 samples, max error 1.51619e-06, PSNR 133.192 dB
+  speech elder: 68145 samples, max error 5.34952e-06, PSNR 129.281 dB
+  speech robot: 34319 samples, max error 4.78419e-06, PSNR 130.715 dB
+  speech giant: 54105 samples, max error 4.50574e-06, PSNR 129.684 dB
+  speech whisper: 37123 samples, max error 8.9407e-08, PSNR 155.312 dB
+COMPUTE GPU speech PASS (max error 5.34952e-06, min PSNR 129.281 dB)
+audio note render happy adventure/pad          frames   336000 notes    24  max err 5.96e-08  PSNR 153.2 dB
+audio note render happy adventure/bass         frames   336000 notes    16  max err 1.19e-07  PSNR 152.3 dB
+audio note render happy adventure/melody       frames   336000 notes    24  max err 7.45e-08  PSNR 152.0 dB
+audio note render happy adventure/drums        frames   336000 notes    49  max err 2.34e-06  PSNR 134.9 dB
+audio note render tense battle elect/pad       frames   284800 notes    12  max err 4.47e-08  PSNR 151.5 dB
+audio note render tense battle elect/bass      frames   284800 notes    32  max err 8.94e-08  PSNR 151.1 dB
+audio note render tense battle elect/melody    frames   284800 notes    18  max err 6.04e-07  PSNR 144.3 dB
+audio note render tense battle elect/drums     frames   284800 notes    42  max err 2.26e-06  PSNR 134.8 dB
+audio note render calm retro waltz/pad         frames   400000 notes    12  max err 4.47e-08  PSNR 150.9 dB
+audio note render calm retro waltz/bass        frames   400000 notes     4  max err 8.94e-08  PSNR 147.8 dB
+audio note render calm retro waltz/melody      frames   400000 notes    10  max err 6.78e-07  PSNR 138.4 dB
+audio note render calm retro waltz/drums       frames   400000 notes    20  max err 1.83e-06  PSNR 138.7 dB
+audio note render epic orchestral/pad          frames   429091 notes    12  max err 2.61e-07  PSNR 148.6 dB
+audio note render epic orchestral/bass         frames   429091 notes    16  max err 1.19e-07  PSNR 149.8 dB
+audio note render epic orchestral/melody       frames   429091 notes    18  max err 4.69e-07  PSNR 144.3 dB
+audio note render epic orchestral/drums        frames   429091 notes    25  max err 3.61e-06  PSNR 138.7 dB
+audio note render sad lofi/pad                 frames   518857 notes    32  max err 7.45e-08  PSNR 153.5 dB
+audio note render sad lofi/bass                frames   518857 notes     4  max err 1.19e-07  PSNR 152.2 dB
+audio note render sad lofi/melody              frames   518857 notes    16  max err 7.45e-08  PSNR 154.6 dB
+audio note render sad lofi/drums               frames   518857 notes    24  max err 1.82e-06  PSNR 139.9 dB
+audio note render mysterious ambient/pad       frames   464000 notes    16  max err 1.58e-06  PSNR 140.6 dB
+audio note render mysterious ambient/bass      frames   464000 notes    16  max err 1.19e-07  PSNR 150.4 dB
+audio note render mysterious ambient/melody    frames   464000 notes    18  max err 5.96e-08  PSNR 151.6 dB
+audio note render long/chunked                 frames   288000 notes     1  max err 2.09e-07  PSNR 146.9 dB
+audio note render synthetic/chunked            frames   144000 notes   400  max err 0.000271  PSNR 108.6 dB
+audio note render: worst max err 0.000271, worst PSNR 108.6 dB (bound 2e-3, 70 dB)
+COMPUTE GPU neural dense PASS: 5 steps, 231 outputs, max err 9.53674e-07
+COMPUTE GPU n[metal-assets] libraries=0 sourceMisses=0 pipelines=0 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+eural conv PASS: 8 steps, 10640 outputs, max err 7.15256e-07
+COMPUTE GPU neural norms PASS: 19 steps, 507 outputs, max err 9.53674e-07
+COMPUTE GPU neural layout PASS: 19 steps, 10538 outputs, max err 1.19209e-07
+COMPUTE GPU neural pointwise PASS: 55 steps, 4116 outputs, max err 2.38419e-07
+COMPUTE GPU neural spectral PASS: 2 steps, 968 outputs, max err 4.76837e-07
+COMPUTE GPU neural recurrent PASS: 47 steps, 612 outputs, max err 2.08616e-07
+COMPUTE GPU neural scatter PASS: 9 steps, 430 outputs, max err 1.19209e-07
+COMPUTE GPU neural dynamic shapes PASS: 8 steps, 18 outputs, max err 0
+COMPUTE GPU neural conv (split dispatch) PASS: 8 steps, 10640 outputs, max err 7.15256e-07
+COMPUTE GPU neural quantized (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+COMPUTE GPU neural quantized (split dispatch) (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+COMPUTE GPU neural profiler PASS: 3 kernel family runs per model run, neural.gemm 8 GPU calls in 4 frames (8 timed, 0 untimed), upload 4992 B, read-back 3728 B
+SHATTER GPU destruction twins parity PASS (area damage, load paths, debris tick with rotation, contacts and toppling, runtime split: bit-exact)
+  voice denoise default: 64 streams x 513 bins x 64 hops, max gain err 7.45058e-07, max rel state err 1.72462e-06, CPU ref 31.8416 ms
+  voice denoise strong: 16 streams x 513 bins x 48 hops, max gain err 3.57628e-07, max rel state err 2.40062e-06, CPU ref 5.47562 ms
+  voice denoise single hop: 8 streams x 513 bins x 1 hops, max gain err 5.96046e-08, max rel state err 1.9774e-07, CPU ref 0.03825 ms
+COMPUTE GPU voice denoise parity PASS (Tolerance: gain <= 1e-4, state <= 1e-3)
+LIQUA flood fixed 385 exact masks
+LIQUA flood float 385 exact masks
+D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+LIQUA mesh 184 edges, exact topology, max error 5.32227e-06
+FLIP 12 steps, 288 particles, bit-exact, max error 0
+APIC 12 steps, 288 particles, bit-exact, max error 0
+FLIP 4 steps, 288 particles, float, max error 3.79945e-07
+APIC 4 steps, 288 particles, float, max error 5.66253e-07
+  liqua fixed: 564 particles (120 touching the SDF bowl, 898 body contacts, 36 frozen lava), 40 substeps, positions, velocities, temperatures and body impulses bit-identical
+  liqua stepper: 48 live substeps, 367..564 particles (emitted 115, drained 312), state hash and body impulses bit-identical
+  liqua batched: 12 ticks x 4 substeps, 11 GPU frames, 1 reserve retries, 406 particles (emitted 115, drained 273), state hash bit-identical
+  liqua open: hashed grid, 30 ticks x 4 substeps, 29 GPU frames, 1 reserve retries, 180 -> 235 particles (emitted 220, removed at the limit 165), state hash bit-identical
+  liqua zone: 20 ticks x 2 substeps, zone moved 0.8 m, 620 -> 557 particles (spawned 1100, given back 543), state hash bit-identical
+  liqua float: 564 particles, one substep, max error x 7.92718e-07 v 9.11137e-05 T 6.78288e-05 (tolerance 1e-4 / 1e-2 / 0.05)
+COMPUTE GPU liqua PASS
+  modeling sculpt: 6050 vertices, 475 dabs, 1293 moved, max error 2.38419e-07, mask error 0
+COMPUTE GPU modeling sculpt PASS
+COMPUTE GPU modeling joint sweep PASS items=7200 inside=70 flagsDiffer=0 maxDistanceError=2.38419e-07
+gi GPU twin: 24 probes, 48 samples, 14 triangles, 2 lights + sun + sky, peak 0.659573, max error 0.000431478 (0.0654178% of peak, probe 9)
+COMPUTE GPU twins PASS

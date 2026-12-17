@@ -159,9 +159,8 @@
   "test_reports": [
     "docs/evidence/webgpu-647-chrome-metal.json",
     "docs/evidence/webgpu-647-skirmish.json",
-    "docs/evidence/webgpu-twins-50-93b620.json",
-    "docs/evidence/webgpu-skirmish-50-65d3.json",
-    "docs/evidence/webgpu-fix-metal-chrome-965387.json",
+    "docs/evidence/webgpu-647-native-metal.json",
+    "docs/evidence/webgpu-647-contracts.json",
     "docs/evidence/webgpu-fix-mesa-965387.json"
   ]
 }

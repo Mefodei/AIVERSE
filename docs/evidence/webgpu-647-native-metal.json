@@ -1,0 +1,9 @@
+{
+  "sha": "2e637dacc697dcd2fecf6e49f842f3b5bc3be539",
+  "argv": [
+    "$G647/aiverse_compute_gpu_metal"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/webgpu-647-native-metal.log.txt",
+  "sha256": "227768ada9de660dd07de88979d67d7f9cac0ced81456eac4bc0aae955b0fb16"
+}

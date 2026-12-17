@@ -68,3 +68,25 @@ PY
 ## Model snow Linux evidence
 
 At e4ba49ebeccd525c64f910c29f39f64b8913edbd the two sky-dome-snow-coat-linux reports for GLES and Vulkan supersede the original Taiga report for batch grouping on 2e637dacc6. Both Mesa software runs matched the independent draws in both orders. The manifest still requires platform and publication checks.
+
+## Native and packaging checks
+
+At 5d91009d6de78b0f582c46bcb8015e8aebdb83df the integrated Skirmish report covers the six browser cases above. At 25104e421c428fb465923524d0c57b210fe3e3bd the fresh Metal forest report covers sky and both mixed snow draw orders. Both used code at 2e637dacc6.
+
+At the same code revision, a separate Release build with AIVERSE_SPATIUM_METAL_GPU_TESTS enabled ran aiverse_compute_gpu_metal on Apple M3 Ultra, exit 0. No skips or failures. D3Q19, FLIP and APIC had zero deterministic error. Native graphics settings, the pack reader, content staging exclusion, test result validation, catalog, Python selection and the reproducible pack extension passed. Run the following as bash "$G647/contracts.sh".
+
+```bash
+set -eo pipefail
+export PYTHONDONTWRITEBYTECODE=1
+python3.12 -B tests/web/webgpu_pack_extend_test.py
+python3.12 -B tests/web/webgpu_record_pack_python_test.py
+node tests/web/webgpu_twin_results_test.mjs
+node tests/web/webgpu_chrome_flags_test.mjs
+python3.12 -B tools/compute/check_twin_catalog.py
+python3.12 -B tests/build/content_pack_wgslpack_test.py "$C/aiversebuild"
+"$G647/aiverse_wgsl_pack_test"
+"$G647/aiverse_web_graphics_settings_test"
+python3.12 -B tools/webgpu/wgsl_pack.py --wgsl "$WEBNEW/wgsl-4" --base-pack "$WEBNEW/current.wgslpack" --out "$WEBNEW/reproduced.pack"
+cmp "$WEBNEW/twins/shaders.wgslpack" "$WEBNEW/reproduced.pack"
+echo "Rebuilt identical compute extension"
+```

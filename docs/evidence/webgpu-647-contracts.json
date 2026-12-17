@@ -1,0 +1,10 @@
+{
+  "sha": "2e637dacc697dcd2fecf6e49f842f3b5bc3be539",
+  "argv": [
+    "bash",
+    "$G647/contracts.sh"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/webgpu-647-contracts.log.txt",
+  "sha256": "32fbbaa47f38ef85f4c4f50570644cce50384b92640df49c4596d5b89af69588"
+}

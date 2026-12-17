@@ -1,0 +1,14 @@
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.453s
+
+OK
+webgpu record_pack python: ok
+WebGPU twin result checks passed
+webgpu chrome flags: ok
+compute_twin_catalog: OK, 252 algorithms (62 bit-exact, 59 tolerance/conservative, 131 exempt), 40 support headers
+content pack wgslpack: ok
+wgsl_pack: ok
+PASS web graphics settings
+Extended pack: 276 programs, 251 modules, 3063903 bytes
+Rebuilt identical compute extension
