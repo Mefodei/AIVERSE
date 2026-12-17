@@ -686,3 +686,20 @@ Strict readiness still requires remaining platform coverage. Windows
 results and checks of packaged modules are separate from these probes.
 The previous 11-manifest repeat at e109dc095ddd30ab6abecc1a9215951ec4283718
 had zero evidence errors and 17 open checks across three manifests.
+
+### Studio evidence 111599798f02046d449502e926005f511d2893ea
+
+The studio-web, studio-native, studio-effects and studio-versioned report
+pairs ending in 739e19f0 cover the current frontend and the 26c351b2 arm64
+host with unchanged Mac sources. See docs/features/studio-hierarchy-groups-50.json
+and docs/features/studio-effects-modules-50.json. Staging used an isolated
+ad hoc signature for QA. It has no distribution signature or notarization.
+
+Passed 552 web, 10 history, 85 tooling and 73 Studio tests. WKWebView
+preserved the draft and external edits on conflict. All seven effects
+forms survived save and reload. All 52 panel routes opened, including
+the alias. The group workflow included a real Road Circuit edit and undo
+has separate native timing evidence up to 10000 rows. Published English
+and Russian entries each reference the verified pair of Studio frames.
+The strict gate left only platforms open on both records. Collect the
+Linux and Windows action results before reviewing ImGui retirement.
