@@ -143,9 +143,11 @@
       ]
     },
     "tests": {
-      "status": "not_run",
-      "note": "Mac TypeScript, Vite, design checks 8/8, JSONC 5/5, Chrome with native MCP and WKWebView in Studio. test:web 540 passed and 5 skipped initially, 545/545 with the isolated Collab helper. At 739e19f00f all 552 web tests passed. Seven module forms, save and reload, validation and external changes passed again in WKWebView with a private copy of the current production assets. Camera input routing requires a separate regression run across native owners and the focused WebView.",
+      "status": "pass",
+      "note": "Mac TypeScript, Vite, design checks 8/8, JSONC 5/5, Chrome with native MCP and WKWebView in Studio. test:web 540 passed and 5 skipped initially, 545/545 with the isolated Collab helper. At 739e19f00f all 552 web tests passed. Seven module forms, save and reload, validation and external changes passed again in WKWebView with a private copy of the current production assets. At 52875697, Mac and Linux preview input tests passed. Linux GTK with XTest verified drag, wheel, reset, arrow keys, zoom, blur and unchanged effect source. Web suite passed 552 tests without skips. This does not certify Windows interactions.",
       "evidence": [
+        "docs/evidence/studio-web-52875697.json",
+        "docs/evidence/studio-effects-input-52875697.json",
         "docs/evidence/studio-web-739e19f0.json",
         "docs/evidence/studio-effects-739e19f0.json"
       ]

@@ -1,0 +1,9 @@
+PASS typecheck
+PASS test:history
+10 passed, no skipped tests
+PASS test:web
+552 passed, no skipped tests
+PASS build
+Ran 85 tests in 0.316s
+OK
+PASS Studio history registry
