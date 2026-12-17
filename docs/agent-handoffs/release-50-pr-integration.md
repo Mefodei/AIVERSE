@@ -838,3 +838,14 @@ frames matched exactly. All four PNGs were visually inspected and pixel
 checked against the client PPMs. The documentation edit invalidated three
 reports. Recheck the host, Studio controls and game frames at this commit
 before replacing their manifest references.
+
+### Committed scan fixtures verified
+
+Stage d595fca37606ebda6a59534b54aab04388bd803e refreshes the report list
+in docs/features/gaussian-splat-scenes.json with docs/evidence/scan-{ambient,host,webview}-9348a651
+and the accompanying logs. Rebuilt the isolated observer, passed both
+Studio save and reopen cases with hierarchy assertions, and compared the
+four new game captures against the committed PNGs. All decoded pixels
+matched. The strict check has no stale reports. Implementation, performance,
+platforms and publishing remain open. Next address mobile measurements,
+web delivery, camera-dependent residency and mesh shadows.
