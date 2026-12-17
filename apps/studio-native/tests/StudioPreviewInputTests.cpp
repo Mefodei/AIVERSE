@@ -4,6 +4,37 @@
 using namespace aiverse::studio;
 int main(){
     using I=StudioPreviewInput;
+    {
+        I fx,other;
+        I::Sample event;
+        event.dx=17;event.dy=-8;
+        AIVERSE_TEST_CHECK(fx.orbitStep(event).x==0);
+        for(unsigned mask:{1u,2u,4u,3u,7u}){
+            event.buttons=mask;
+            const auto drag=fx.orbitStep(event);
+            AIVERSE_TEST_CHECK(drag.x==17&&drag.y==-8&&drag.zoom==0);
+        }
+        event.buttons=0;
+        AIVERSE_TEST_CHECK(fx.orbitStep(event).x==0);
+        event={};event.wheel=-.25;
+        AIVERSE_TEST_CHECK(fx.orbitStep(event).zoom==-.25);
+        auto key=[](I& owner,I::Key k){
+            I::Sample input;input.keys[size_t(k)]=true;return owner.orbitStep(input);
+        };
+        AIVERSE_TEST_CHECK(key(fx,I::Key::Left).x==-12&&key(fx,I::Key::Right).x==12);
+        AIVERSE_TEST_CHECK(key(fx,I::Key::Up).y==12&&key(fx,I::Key::Down).y==-12);
+        AIVERSE_TEST_CHECK(key(fx,I::Key::Equal).zoom==1&&key(fx,I::Key::Minus).zoom==-1);
+        auto bindings=I::keyboardDefaults;
+        bindings[0]=I::Key::G;
+        AIVERSE_TEST_CHECK(fx.applyKeyboardProfile(I::keyboardProfile(bindings)));
+        AIVERSE_TEST_CHECK(key(fx,I::Key::G).zoom==1&&key(fx,I::Key::W).zoom==0);
+        AIVERSE_TEST_CHECK(key(other,I::Key::G).zoom==0&&key(other,I::Key::W).zoom==1);
+        event.cancel=true;
+        AIVERSE_TEST_CHECK(fx.orbitStep(event).zoom==0&&fx.orbitStep({}).zoom==0);
+        AIVERSE_TEST_CHECK(key(fx,I::Key::Right).x==12);
+        AIVERSE_TEST_CHECK(other.apply(I::Camera{},{}).camera==I::Camera{});
+        std::cout<<"FX orbit, zoom, cancel and owner remap PASS\n";
+    }
     I a,b;I::Camera c{},plan=c;plan.ortho=true;
     I::Sample s;s.buttons=1;s.dx=20;s.dy=10;s.height=400;
     const auto orbit=a.apply(c,{s}).camera;

@@ -152,8 +152,7 @@ public:
     void humanOrbit(StudioSurface surface,double dx,double dy);
     void humanZoom(StudioSurface surface,double amount);
     void natureClick(double x,double y,double width,double height);
-    void fxCameraOrbit(StudioSurface surface,double dx,double dy);
-    void fxCameraZoom(StudioSurface surface,double wheel);
+    void fxPointerSample(StudioSurface surface,unsigned buttons,double dx,double dy,double wheel);
     bool projectLoading() const { return projectLoading_; }
     bool htmlComposite() const { return htmlComposite_; }
 
@@ -301,6 +300,9 @@ private:
     void tickAnimationPreview(StudioSurface surface);
     void tickCharacterPreview(StudioSurface surface);
     StudioScene* activeHumanRenderer();
+    std::map<StudioSurface,StudioPreviewInput> fxInputs_;
+    void fxCameraOrbit(StudioSurface surface,double dx,double dy);
+    void fxCameraZoom(StudioSurface surface,double wheel);
     void tickAssetPreview(StudioSurface surface);
     void ensureScene();
     void ensurePreviewRenderer();

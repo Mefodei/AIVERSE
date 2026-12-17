@@ -1149,7 +1149,7 @@ export interface StudioParams {
   'studio.shaderGraphSave': { name: string; graph: StudioShaderGraphDocument['graph']; expected?: string | StudioShaderGraphDocument['graph']; expectedProject?: string; expectedDocumentEpoch?:string };
   'studio.placementGhost': {placeType:string;x?:number;z?:number;expectedDocumentEpoch:string;expectedDocumentRevision:string};
   'studio.gpuEmitterPreview': {project:string;source?:string;restart?:boolean;paused?:boolean;step?:boolean;orbitX?:number;orbitY?:number;zoom?:number;resetCamera?:boolean;close?:boolean};
-  'studio.effectFilePreview': {project:string;source?:string;speed?:number;loop?:boolean;moving?:boolean;quality?:number;orbitX?:number;orbitY?:number;zoom?:number;resetCamera?:boolean;close?:boolean};
+  'studio.effectFilePreview': {project:string;inputCode?:string;source?:string;speed?:number;loop?:boolean;moving?:boolean;quality?:number;orbitX?:number;orbitY?:number;zoom?:number;resetCamera?:boolean;close?:boolean};
   'studio.lightingPreview': {key:'weather';value:StudioPreviewWeather;expectedDocumentEpoch:string};
   'studio.renderLighting': Record<string, never>;
   'studio.renderLightingSet': { patch: RenderLightingPatch };

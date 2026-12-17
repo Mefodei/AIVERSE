@@ -11,6 +11,7 @@
 #include <vector>
 #include <optional>
 #include <stdexcept>
+#include <string_view>
 namespace aiverse::studio {
 namespace pi = aiverse::lib::gameplay::inputflow;
 // One InputFlow owner per private preview; no game or main Scene input.
@@ -100,6 +101,24 @@ public:
             }
             install(std::move(ctx));
         }
+        // The small FX camera has no pan, fly or selection. Drags on any
+        // supported button orbit, with the shared navigation profile as keys.
+        def({"OrbitStep",ValueType::Axis2D});
+        InputContext fx{"PreviewOrbitOnly"};
+        for(const auto* button:{"Left","Right","Middle"}){
+            std::vector<Trigger> gates{Trigger::chord(button)};
+            if(button!=std::string_view("Left"))gates.push_back(Trigger::notChord("Left"));
+            if(button==std::string_view("Middle"))gates.push_back(Trigger::notChord("Right"));
+            fx.bind("Orbit",{Device::MouseAxis,0},{},gates,false);
+            fx.bind("Orbit",{Device::MouseAxis,1},{Modifier::swapXY()},gates,false);
+        }
+        fx.bind("OrbitStep",{Device::Keyboard,int(Key::Left)},{Modifier::negate()});
+        fx.bind("OrbitStep",{Device::Keyboard,int(Key::Right)});
+        fx.bind("OrbitStep",{Device::Keyboard,int(Key::Up)},{Modifier::swapXY()});
+        fx.bind("OrbitStep",{Device::Keyboard,int(Key::Down)},{Modifier::negate(),Modifier::swapXY()});
+        fx.bind("Zoom",{Device::Keyboard,int(Key::Equal)});
+        fx.bind("Zoom",{Device::Keyboard,int(Key::Minus)},{Modifier::negate()});
+        install(std::move(fx));
         flow_->activateContext("PreviewControls");
     }
     StudioPreviewInput(StudioPreviewInput&&)=default;
@@ -167,6 +186,29 @@ public:
                 for(auto button:s.pad->buttons)if(!std::isfinite(button)||button<0||button>1)throw std::invalid_argument("Invalid preview pad button");
             }
         }
+    }
+    // Each FX surface uses a separate owner. The host samples only while
+    // captured or focused. A sample is a complete impulse, never a held key.
+    struct OrbitStep { double x=0,y=0,zoom=0; };
+    OrbitStep orbitStep(const Sample& s) {
+        using namespace pi;
+        validateSamples({s});
+        if(s.cancel){cancel();return {};}
+        flow_->activateContext("PreviewOrbitOnly");
+        for(size_t i=1;i<s.keys.size();++i)
+            flow_->setControl({Device::Keyboard,int(i)},s.keys[i]?1.f:0.f);
+        for(int i=0;i<3;++i)
+            flow_->setControl({Device::MouseButton,i},(s.buttons&(1u<<i))?1.f:0.f);
+        flow_->addDelta({Device::MouseAxis,0},float(s.dx));
+        flow_->addDelta({Device::MouseAxis,1},float(s.dy));
+        flow_->addDelta({Device::MouseWheel,1},float(s.wheel));
+        flow_->update(0.f);
+        const auto drag=value("Orbit"),step=value("OrbitStep"),move=value("Move");
+        const OrbitStep out{drag.x+12.*(step.x+move.x),drag.y+12.*(step.y+move.y),
+                            value("Zoom").x+move.z};
+        cancel();
+        flow_->deactivateContext("PreviewOrbitOnly");
+        return out;
     }
     Result apply(Camera c,const std::vector<Sample>& samples){
         using namespace pi;

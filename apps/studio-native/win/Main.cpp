@@ -832,7 +832,7 @@ public:
                 const POINT now{GET_X_LPARAM(lp),GET_Y_LPARAM(lp)};
                 if(natureClickPending_ && std::abs(now.x-fxLast_.x)<3 && std::abs(now.y-fxLast_.y)<3)return 0;
                 natureClickPending_=false;
-                core_->fxCameraOrbit(surface,now.x-fxLast_.x,now.y-fxLast_.y);
+                core_->fxPointerSample(surface,(wp&MK_LBUTTON?1u:0u)|(wp&MK_RBUTTON?2u:0u),now.x-fxLast_.x,now.y-fxLast_.y,0);
                 fxLast_=now;
             }
             return 0;
@@ -847,7 +847,7 @@ public:
             if(GetCapture()==h)ReleaseCapture();
             return 0;
         case WM_MOUSEWHEEL:
-            core_->fxCameraZoom(surface,double(GET_WHEEL_DELTA_WPARAM(wp))/120.0*2.0);
+            core_->fxPointerSample(surface,0,0,0,double(GET_WHEEL_DELTA_WPARAM(wp))/120.0*2.0);
             return 0;
         case WM_KEYDOWN:
         case WM_KEYUP:

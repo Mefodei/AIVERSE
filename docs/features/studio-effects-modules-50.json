@@ -9,7 +9,16 @@
     "apps/studio-web/src/panels/EffectRangeEditor.tsx",
     "apps/studio-web/src/panels/effectModuleEdit.ts",
     "apps/studio-web/tests/effectModules.test.mjs",
-    "apps/studio-web/package.json"
+    "apps/studio-web/package.json",
+    "apps/studio-native/StudioPreviewInput.h",
+    "apps/studio-native/StudioHost.cpp",
+    "apps/studio-native/StudioHost.h",
+    "apps/studio-native/linux/StudioPreviewPointer.h",
+    "apps/studio-native/win/Main.cpp",
+    "apps/studio-native/mac/Main.mm",
+    "apps/studio-native/tests/StudioPreviewInputTests.cpp",
+    "apps/studio-web/src/panels/EffectPlayback.tsx",
+    "apps/studio-web/src/types.ts"
   ],
   "traits": {
     "editable": true,
@@ -134,8 +143,8 @@
       ]
     },
     "tests": {
-      "status": "pass",
-      "note": "Mac TypeScript, Vite, design checks 8/8, JSONC 5/5, Chrome with native MCP and WKWebView in Studio. test:web 540 passed and 5 skipped initially, 545/545 with the isolated Collab helper. At 739e19f00f all 552 web tests passed. Seven module forms, save and reload, validation and external changes passed again in WKWebView with a private copy of the current production assets.",
+      "status": "not_run",
+      "note": "Mac TypeScript, Vite, design checks 8/8, JSONC 5/5, Chrome with native MCP and WKWebView in Studio. test:web 540 passed and 5 skipped initially, 545/545 with the isolated Collab helper. At 739e19f00f all 552 web tests passed. Seven module forms, save and reload, validation and external changes passed again in WKWebView with a private copy of the current production assets. Camera input routing requires a separate regression run across native owners and the focused WebView.",
       "evidence": [
         "docs/evidence/studio-web-739e19f0.json",
         "docs/evidence/studio-effects-739e19f0.json"

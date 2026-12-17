@@ -798,17 +798,17 @@ static NSString* studioDraggedAsset(id<NSDraggingInfo> sender) {
 - (void)mouseDragged:(NSEvent*)event {
     if(self.clickPending && hypot(event.locationInWindow.x-self.pressPoint.x,event.locationInWindow.y-self.pressPoint.y)<3)return;
     self.clickPending=NO;
-    if (auto* core=[self core])core->fxCameraOrbit(self.surface,event.deltaX,event.deltaY);
+    if (auto* core=[self core])core->fxPointerSample(self.surface,1,event.deltaX,event.deltaY,0);
 }
 - (void)rightMouseDragged:(NSEvent*)event {
-    if (auto* core=[self core])core->fxCameraOrbit(self.surface,event.deltaX,event.deltaY);
+    if (auto* core=[self core])core->fxPointerSample(self.surface,2,event.deltaX,event.deltaY,0);
 }
 - (void)otherMouseDragged:(NSEvent*)event {
-    if (auto* core=[self core])core->fxCameraOrbit(self.surface,event.deltaX,event.deltaY);
+    if (auto* core=[self core])core->fxPointerSample(self.surface,4,event.deltaX,event.deltaY,0);
 }
 - (void)scrollWheel:(NSEvent*)event {
     const CGFloat wheel=event.scrollingDeltaY*(event.hasPreciseScrollingDeltas?.12:1.0);
-    if(auto* core=[self core])core->fxCameraZoom(self.surface,wheel);
+    if(auto* core=[self core])core->fxPointerSample(self.surface,0,0,0,wheel);
 }
 - (void)mouseMoved:(NSEvent*)event {(void)event;}
 - (void)mouseExited:(NSEvent*)event {(void)event;}

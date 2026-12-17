@@ -333,6 +333,10 @@ StudioHost::StudioHost(StudioHostPlatform& platform, const std::string& engineRo
     if(!loadPreviewInputProfile(navigationDefaults))platform_.log("Invalid Studio navigation profile; using defaults");
     if(!sceneNavigation_.applyNavigationBindings(navigationDefaults.keyboardBindings(),navigationDefaults.deviceBindings()))
         throw std::logic_error("Invalid Scene navigation defaults");
+    for(auto surface:{StudioSurface::EffectFile,StudioSurface::GpuEmitter,StudioSurface::Fx,StudioSurface::Nature}){
+        if(!fxInputs_[surface].applyKeyboardProfile(StudioPreviewInput::keyboardProfile(navigationDefaults.keyboardBindings())))
+            throw std::logic_error("Invalid effect navigation defaults");
+    }
     // The project opens asynchronously after the UI loads (splash and progress).
     session_ = std::make_unique<StudioSession>(engineRoot, std::string());
     session_->workspace().registerOp({"view_wind","Control forest and nature in the private PHYSIS viewport.",
@@ -2046,6 +2050,17 @@ void StudioHost::natureClick(double x,double y,double width,double height) {
     picked.set("cellX",Json::number(int64_t(std::floor(hit->x/meters))));
     picked.set("cellZ",Json::number(int64_t(std::floor(hit->z/meters))));
     sendEventPayload("nature.ignition",picked);
+}
+void StudioHost::fxPointerSample(StudioSurface surface,unsigned buttons,double dx,double dy,double wheel) {
+    if(projectLoading_||!finite({dx,dy,wheel})||std::abs(dx)>250||std::abs(dy)>250||
+       std::abs(wheel)>250||buttons>7)return;
+    StudioPreviewInput::Sample sample;
+    sample.buttons=buttons;sample.dx=dx;sample.dy=dy;sample.wheel=wheel;
+    const auto owner=fxInputs_.find(surface);
+    if(owner==fxInputs_.end())return;
+    const auto step=owner->second.orbitStep(sample);
+    if(step.x||step.y)fxCameraOrbit(surface,step.x,step.y);
+    if(step.zoom)fxCameraZoom(surface,step.zoom);
 }
 void StudioHost::fxCameraOrbit(StudioSurface surface,double dx,double dy) {
     if(!finite({dx,dy})||std::abs(dx)>250||std::abs(dy)>250)return;
@@ -8309,7 +8324,24 @@ void StudioHost::handleMessage(const std::string& json,StudioPreviewWebOwners::V
             if (project.empty() || params.getStr("project") != project)
                 throw std::runtime_error("Project changed");
             Json result = Json::object();
-            if (lens && params.getBool("capture")) {
+            if (effectFile && params.has("inputCode")) {
+                if (!sender || !senderFocused || platform_.gameFocused() || projectLoading_ ||
+                    !asset.placement.visible || !asset.renderer || ownerProject!=project)
+                    throw std::runtime_error("Effect preview is not focused");
+                const auto code=params.getStr("inputCode");
+                auto key=previewDomKey(code);
+                if(key==platform::Key::Unknown)key=studioGameKey(code);
+                if(code=="Equal"||code=="NumpadAdd"||code=="+")key=platform::Key::Equal;
+                if(code=="Minus"||code=="NumpadSubtract")key=platform::Key::Minus;
+                StudioPreviewInput::Sample sample;
+                if(key!=platform::Key::Unknown)sample.keys[size_t(key)]=true;
+                const auto step=fxInputs_.at(surface).orbitStep(sample);
+                Json command=Json::object();
+                if(step.x)command.set("orbitX",Json::number(step.x));
+                if(step.y)command.set("orbitY",Json::number(step.y));
+                if(step.zoom)command.set("zoom",Json::number(step.zoom));
+                result=onScene([&]{return asset.renderer->effectFileCommand(project,command);});
+            } else if (lens && params.getBool("capture")) {
                 captureLensFrame(params.getInt("id"));
             } else if (lens && params.getBool("useInScene")) {
                 ensureScene();

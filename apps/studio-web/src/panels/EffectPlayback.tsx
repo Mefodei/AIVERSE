@@ -4,10 +4,6 @@ import type {StudioParams} from '../types';
 import {StudioAlert,StudioButton,StudioSelect} from '../ui';
 import SpectraDockViewport from './SpectraDockViewport';
 
-const cameraKeys:Record<string,{orbitX?:number;orbitY?:number;zoom?:number}> = {
-  ArrowLeft:{orbitX:-12},ArrowRight:{orbitX:12},ArrowUp:{orbitY:12},ArrowDown:{orbitY:-12},
-  '+':{zoom:1},'=':{zoom:1},'-':{zoom:-1}
-};
 export default function EffectPlayback({project,source}:{project:string;source:string}){
   const [open,setOpen]=useState(false),[busy,setBusy]=useState(false);
   const [speed,setSpeed]=useState(1),[loop,setLoop]=useState(true);
@@ -46,8 +42,13 @@ export default function EffectPlayback({project,source}:{project:string;source:s
       <StudioButton disabled={busy||!nativeConnected()} onClick={()=>void replay()}>{open?'Replay':'Preview effect'}</StudioButton>
       {open&&<StudioButton onClick={()=>{setOpen(false);void command({close:true}).catch(e=>setError(String(e)));}}>Close preview</StudioButton>}
       {open&&<StudioButton onClick={()=>change({resetCamera:true})} onKeyDown={event=>{
-        const step=cameraKeys[event.key];
-        if(step){event.preventDefault();change(step);}
+        if(event.defaultPrevented||event.nativeEvent.isComposing||event.altKey||event.metaKey||event.ctrlKey)return;
+        // Only capture navigation samples on this focused widget. Native InputFlow
+        // resolves bindings. Tab, Space and Enter keep their usual button behavior.
+        const inputCode=event.code||event.key;
+        if(!/^(Key[A-Z]|Arrow(Left|Right|Up|Down)|Equal|Minus|NumpadAdd|NumpadSubtract|[+=-])$/.test(inputCode))return;
+        event.preventDefault();event.stopPropagation();
+        change({inputCode});
       }} title="Drag to orbit, scroll to zoom. With this button focused, use arrow keys and + or −.">Reset camera</StudioButton>}
       {open&&<span>{stats}</span>}
     </div>

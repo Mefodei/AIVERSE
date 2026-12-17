@@ -40,7 +40,7 @@ private:
             natureClick_ = false;
             if (human) {
                 if (button_ != 1 || !host_.humanPick(surface_, x, y, w, h)) host_.humanOrbit(surface_, dx, dy);
-            } else host_.fxCameraOrbit(surface_, dx, dy);
+            } else host_.fxPointerSample(surface_, button_==1?1u:2u, dx, dy, 0);
             lastX_ = x;
             lastY_ = y;
             return true;
@@ -57,7 +57,7 @@ private:
             else if (event->scroll.direction == GDK_SCROLL_DOWN) steps = -1;
             else if (event->scroll.direction == GDK_SCROLL_SMOOTH) steps = -event->scroll.delta_y;
             if (steps && human) host_.humanZoom(surface_, steps*2);
-            else if (steps) host_.fxCameraZoom(surface_, steps*2);
+            else if (steps) host_.fxPointerSample(surface_, 0, 0, 0, steps*2);
             return true;
         }
         case GDK_GRAB_BROKEN:
