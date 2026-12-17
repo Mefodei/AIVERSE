@@ -625,3 +625,9 @@ for the corrected source contract and 85 tools checks.
   336d4b37 failed two MSVC assertions in GameView.cpp, the layer check on
   three Linux configurations and standalone, and the Apple linker.
   Verify the fresh main and Site workflows before closing #647 or publishing.
+
+The strict check on 8f861eb7063510bb4e34ef89b284a07bd224be5f found three
+historical reports still active on the shared difficulty-curve dependency.
+The same current tuning, quick and Metal reports cover that dependency and
+the PULSE manifests. All 18 PULSE cases in the quick suite passed. This does
+not supply in-game Galaxy A05s GPU timestamps. Those remain open.
