@@ -2,7 +2,7 @@
   "id": "2026-12-16-liqua-optics",
   "date": "2026-12-16",
   "system": "physics",
-  "status": "in-progress",
+  "status": "done",
   "title": "Как вода в LIQUA преломляет свет",
   "titleEn": "Refraction through a LIQUA water mesh",
   "summary": "В закрытом резервуаре теперь можно построить поверхность воды из треугольников. На плитке за водой видно, как изгибается изображение.",

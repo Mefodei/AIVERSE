@@ -2,7 +2,7 @@
   "id": "2026-12-17-network-match",
   "date": "2026-12-17",
   "system": "network",
-  "status": "in-progress",
+  "status": "done",
   "branch": "codex/land-50-all-stages",
   "commit": "2a6189b520",
   "author": "network",

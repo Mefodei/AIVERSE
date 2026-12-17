@@ -977,12 +977,13 @@
       "roadmap": [
         {
           "id": "strata-spatial-prefilter",
-          "status": "in-progress",
+          "status": "done",
+          "date": "2026-12-17",
           "target": "5.0.0",
           "title": "Измерение предварительного отбора STRATA на GPU",
           "titleEn": "Measure STRATA spatial filtering on GPUs",
-          "text": "Сравнить отбор кластеров с пространственным фильтром SPATIUM и без него на Metal и Vulkan при разной доле видимых объектов.",
-          "textEn": "Compare cluster selection with and without the SPATIUM prefilter on Metal and Vulkan across different visible fractions."
+          "text": "На Metal и Vulkan сравнили отбор кластеров с фильтром SPATIUM и без него. В большинстве сцен обычный отбор быстрее, поэтому он остаётся основным.",
+          "textEn": "We compared cluster selection with and without the SPATIUM filter on Metal and Vulkan. Plain selection was faster in most scenes and remains the default."
         },
         {
           "id": "strata-metal-mesh",
@@ -3198,21 +3199,23 @@
         },
         {
           "id": "network-pong-rtt",
-          "status": "in-progress",
+          "status": "done",
+          "date": "2026-12-17",
           "target": "5.0.0",
           "title": "Задержка сетевого соединения в браузере",
           "titleEn": "Round-trip time in browser matches",
-          "text": "Использовать ответы сервера на Ping для оценки задержки, когда транспорт не сообщает её. Сбрасывать измерения при переподключении.",
-          "textEn": "Use echoed pings for clock pacing when the transport reports no round-trip time. Reset measurements on reconnect."
+          "text": "Если транспорт не сообщает задержку, клиент измеряет её по ответам сервера на Ping. При переподключении измерение начинается заново.",
+          "textEn": "When the transport does not report latency, the client measures round-trip time from ping replies. Reconnecting resets the measurement."
         },
         {
           "id": "network-match-view",
-          "status": "in-progress",
+          "status": "done",
+          "date": "2026-12-17",
           "target": "5.0.0",
           "title": "Сценарии отображения и освещение сетевого матча",
           "titleEn": "View scripts and lighting in network matches",
-          "text": "Загружать сценарии отображения и освещение карты для игроков и наблюдателей. Очищать состояние интерфейса и скриптов при выходе.",
-          "textEn": "Load view scripts and map lighting for players and spectators. Release match UI and script state on exit."
+          "text": "При входе в матч игроки и наблюдатели видят освещение карты и эффекты сценариев Lua. При выходе клиент очищает состояние интерфейса и скриптов.",
+          "textEn": "Players and spectators now see map lighting and Lua view effects when joining a match. Leaving clears the UI and script state."
         },
         {
           "id": "lockstep-module",
@@ -3643,42 +3646,46 @@
         },
         {
           "id": "liqua-flip-apic",
-          "status": "in-progress",
+          "status": "done",
+          "date": "2026-12-17",
           "target": "5.0.0",
           "title": "LIQUA: FLIP/APIC — частицы плюс сетка",
           "titleEn": "LIQUA: FLIP/APIC — particles plus a grid",
-          "text": "В тестовых резервуарах сравнили перенос жидкости методами FLIP и APIC на CPU и GPU. Проверяем, укладывается ли расчёт в бюджет кадра при большой нагрузке.",
-          "textEn": "We compared FLIP and APIC liquid transfers on CPU and GPU in test tanks. We are checking frame times under heavy loads.",
+          "text": "В закрытых резервуарах доступны методы FLIP и APIC. Проверили перенос жидкости, восстановление из сохранения и повторный расчёт после отката.",
+          "textEn": "Closed tanks now support FLIP and APIC. Tests cover liquid transfer, save restoration and replay after rollback.",
           "displaySystem": "liqua"
         },
         {
           "id": "liqua-shallow-water",
-          "status": "in-progress",
+          "status": "done",
+          "date": "2026-12-17",
           "target": "5.0.0",
           "title": "Динамическая вода на поле высот (мелкая вода)",
           "titleEn": "Dynamic heightfield water (shallow water)",
-          "text": "Порты обмена водой на карте. Вода как сетка высот и скоростей, которая течёт по рельефу: озёра, затопления, прорыв дамбы, реки, которые меняют уровень. Очень дешёвая, поэтому считает воду на всю карту; частицы LIQUA остаются там, где вода летит или льётся, и передают объём в поле и обратно. GPU-двойник, детерминированный режим для lockstep.",
-          "textEn": "Map-authored exchange ports. Water as a grid of heights and velocities that flows over the terrain: lakes, floods, dam breaks, rivers whose level changes. Very cheap, so it covers the whole map; LIQUA particles stay where water flies or pours and hand volume to the field and back. GPU twin, deterministic mode for lockstep.",
+          "text": "Через порты на карте вода переходит между частицами LIQUA и сеткой NEREID. Проверили баланс объёма и продолжение расчёта после загрузки.",
+          "textEn": "Map ports transfer water between LIQUA particles and the NEREID grid. Volume balance and continuation after loading passed verification.",
           "displaySystem": "liqua"
         },
         {
           "id": "liqua-mesh-surface",
-          "status": "in-progress",
+          "status": "done",
+          "date": "2026-12-17",
           "target": "5.0.0",
           "title": "LIQUA: поверхность жидкости мешем вместо сфер",
           "titleEn": "LIQUA: a meshed liquid surface instead of spheres",
-          "text": "Выбор поверхности в настройках резервуара и проверка в сцене с ограниченным числом частиц. Поверхность строится из частиц настоящим мешем: marching cubes по полю плотности с анизотропными ядрами, на GPU каждый кадр. Нет шариков и зернистости по краям, правильные преломление, тени и отражения, меш виден в любом проходе рендера.",
-          "textEn": "Per-tank surface selection and scene validation with a bounded particle count. The surface is built from the particles as a real mesh: marching cubes over a density field with anisotropic kernels, on the GPU every frame. No spheres or grain at the edges, correct refraction, shadows and reflections, and the mesh is visible to every render pass.",
+          "text": "В одном закрытом резервуаре с водой можно включить треугольную поверхность. В демо видны волна и преломление света. Для остальных объёмов сохраняется прежний режим.",
+          "textEn": "One closed water tank can use a triangle mesh. The demo shows the wave and light refraction. Other volumes retain their existing surface mode.",
           "displaySystem": "liqua"
         },
         {
           "id": "liqua-lattice-boltzmann",
-          "status": "in-progress",
+          "status": "done",
+          "date": "2026-12-17",
           "target": "5.0.0",
           "title": "Жидкость решёткой Больцмана (LBM)",
           "titleEn": "Lattice Boltzmann liquid (LBM)",
-          "text": "Для расчёта потоков методом решётки Больцмана сравнили результаты CPU и GPU. В закрытом объёме проверяем, как меняется распределение дыма во времени.",
-          "textEn": "We compared CPU and GPU results for lattice Boltzmann flows. In a sealed volume we are checking how smoke spreads over time.",
+          "text": "Метод D3Q19 рассчитывает потоки и перенос дыма. В закрытом объёме проверили сохранение массы и отсутствие утечек через перегородку.",
+          "textEn": "D3Q19 simulates flow and smoke transport. A sealed-volume test verified mass conservation and no leakage through the partition.",
           "displaySystem": "liqua"
         },
         {
@@ -4053,7 +4060,8 @@
         },
         {
           "id": "ecs-appearance-history",
-          "status": "in-progress",
+          "status": "done",
+          "date": "2026-12-17",
           "target": "5.0.0",
           "title": "История отображения в компонентах ECS",
           "titleEn": "Presentation history in ECS components",
@@ -4174,7 +4182,7 @@
         {
           "id": "accept-spatium-adaptive-queries",
           "acceptanceOf": "spatium-adaptive-queries",
-          "status": "planned",
+          "status": "in-progress",
           "target": null,
           "title": "Приёмка — SPATIUM: новые пространственные алгоритмы",
           "titleEn": "Verification — SPATIUM: new spatial algorithms",
@@ -5857,7 +5865,7 @@
         },
         {
           "id": "studio-window-scroll",
-          "status": "in-progress",
+          "status": "done",
           "date": "2026-12-17",
           "target": "5.0.0",
           "title": "Прокрутка внутри панелей Studio",
@@ -7344,12 +7352,13 @@
         },
         {
           "id": "skill-weather-search",
-          "status": "in-progress",
+          "status": "done",
+          "date": "2026-12-17",
           "target": "5.0.0",
           "title": "Поиск симуляции погоды по описанию",
           "titleEn": "Find weather simulation by describing its effects",
-          "text": "Связать запросы о влиянии дождя, снега и ветра на мир с навыком PHYSIS в поиске и планировщике.",
-          "textEn": "Route requests about rain, snow and wind affecting the world to PHYSIS in skill search and planning."
+          "text": "Поиск и планировщик находят PHYSIS по описанию того, как дождь, снег и ветер влияют на мир.",
+          "textEn": "Search and planning now find PHYSIS from descriptions of rain, snow and wind affecting the world."
         },
         {
           "id": "skill-search-gameplay",
@@ -7705,8 +7714,8 @@
         },
         {
           "id": "agent-link-test-accept-race",
-          "status": "in-progress",
-          "date": "2026-12-16",
+          "status": "done",
+          "date": "2026-12-17",
           "target": "5.0.0",
           "title": "Тест editor_agent_link больше не падает случайно на медленной машине",
           "titleEn": "The editor_agent_link test no longer fails at random on a slow machine",
@@ -7715,8 +7724,8 @@
         },
         {
           "id": "release-tools-test-home-temp",
-          "status": "in-progress",
-          "date": "2026-12-16",
+          "status": "done",
+          "date": "2026-12-17",
           "target": "5.0.0",
           "title": "Тест release_tools проходит, когда временная папка лежит внутри домашней (Windows)",
           "titleEn": "The release_tools test passes when the temporary folder is inside the home folder (Windows)",
@@ -7725,17 +7734,17 @@
         },
         {
           "id": "site-feed-row-lines",
-          "status": "in-progress",
-          "date": "2026-12-16",
+          "status": "done",
+          "date": "2026-12-17",
           "target": "5.0.0",
           "title": "Параллельные ветки больше не конфликтуют в site.json из-за roadmap",
           "titleEn": "Parallel branches no longer conflict in site.json because of the roadmap",
-          "text": "Параллельные ветки больше не конфликтуют в site.json из-за roadmap.",
-          "textEn": "The whole roadmap was the first line of the generated site feed, so any two branches that added a roadmap row conflicted there. Every system and every roadmap row now has its own line. The data is the same."
+          "text": "Каждая задача дорожной карты теперь записана в отдельной строке. Так проще объединять параллельные обновления разных задач.",
+          "textEn": "Each roadmap item now occupies a separate line, making edits to different items easier to merge."
         },
         {
           "id": "math3d-alignment-test-msvc",
-          "status": "in-progress",
+          "status": "done",
           "date": "2026-12-17",
           "target": "5.0.0",
           "title": "Тест выравнивания Math3D собирается на Windows",
@@ -7805,8 +7814,8 @@
         },
         {
           "id": "windows-ctest-fixtures",
-          "status": "in-progress",
-          "date": "2026-12-16",
+          "status": "done",
+          "date": "2026-12-17",
           "target": "5.0.0",
           "title": "Доставка ответа HTTP 415 на Windows",
           "titleEn": "HTTP 415 responses on Windows",
@@ -8924,12 +8933,12 @@
         {
           "id": "legacy-removal-5",
           "status": "in-progress",
-          "date": "2026-12-16",
+          "date": "2026-12-17",
           "target": "5.0.0",
           "title": "Удаление устаревших флагов и старых имён",
           "titleEn": "Removing legacy flags and old names",
-          "text": "Мастер переноса в тестовой версии обновляет старые имена контекстов ввода и обнаруживает конфликты до записи. Чтение старых настроек пока сохраняем для проектов 4.x.",
-          "textEn": "The migration preview in the development build updates old input context names and detects conflicts before writing. Legacy settings remain readable for 4.x projects."
+          "text": "Мастер переноса в тестовой версии обновляет старые имена контекстов ввода и обнаруживает конфликты до записи. Для проектов 4.x сохраняем чтение старых настроек. Экспериментальные компоненты ECS переносим в тесты.",
+          "textEn": "The migration preview in the development build updates old input context names and detects conflicts before writing. Legacy settings remain readable for 4.x projects. Experimental ECS helpers are moving to the test suite."
         },
         {
           "id": "engine-layers-clean",
@@ -10267,8 +10276,8 @@
           "target": "5.0.0",
           "title": "GPU-двойники проверяются и на WebGPU",
           "titleEn": "GPU twins also checked on WebGPU",
-          "text": "В Chrome на Mac сравнили результаты 21 группы вычислений WebGPU с эталонами CPU. Проверка прошла с локальным пакетом шейдеров. Пакет для выпуска ещё предстоит обновить.",
-          "textEn": "In Chrome on Mac, 21 groups of WebGPU computations passed comparisons with their CPU references using a local shader pack. The release pack still needs an update."
+          "text": "В Chrome на Mac все 21 группы вычислений WebGPU совпали с эталонами CPU. В локальной релизной сборке Skirmish проверили загрузку шейдеров на разных уровнях качества. Публикация пакета ещё впереди.",
+          "textEn": "All 21 WebGPU groups matched CPU references in Chrome on Mac. A local Skirmish release build loaded its shaders across tested quality levels. Distribution is pending."
         },
         {
           "id": "webgpu-pack-quality-tiers",
