@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-17-sky-dome-snow",
+  "date": "2026-12-17",
+  "system": "lighting",
+  "title": "Снег на хвое и цвет неба у горизонта",
+  "titleEn": "Snow on pine needles and colour at the horizon",
+  "summary": "У горизонта небо принимает цвет тумана. Снег ложится на хвою и верхние грани моделей.",
+  "summaryEn": "The horizon takes on the fog colour. Snow settles on pine needles and upward-facing surfaces.",
+  "body": [
+    "В lighting.skyDome можно задать цвет зенита и сияние вокруг солнца. Зимой параметр snowFog меняет оттенок воздуха у горизонта.",
+    "Даже если две сосны используют одинаковую модель и материал, снег можно исключить для одной из них. Раньше при совместной отрисовке обе сосны могли получить один и тот же покров."
+  ],
+  "bodyEn": [
+    "Use lighting.skyDome to set the zenith colour and sun glow. In winter, snowFog changes the tint of the air at the horizon.",
+    "Two pines sharing a model and material can have different snow settings. Previously, drawing them together could give both trees the same snow cover."
+  ],
+  "status": "in-progress",
+  "verified": "На Metal сравнили парную и раздельную отрисовку в обоих порядках. После исправления кадры совпали попиксельно.",
+  "verifiedEn": "On Metal, the instanced and individual draws matched pixel for pixel in both orders after the fix.",
+  "limits": "На кадрах тестовый лес с заданными вручную освещением и покровом. Проверка смены сезонов на других платформах продолжается.",
+  "limitsEn": "These forest test frames use manually set lighting and snow cover. Seasonal transitions on other platforms still need verification.",
+  "branch": "main",
+  "commit": "2e637dacc6",
+  "author": "lighting",
+  "media": [
+    {
+      "src": "docs/devlog/media/2026-12-17-sky-dome-snow/pine-summer.png",
+      "caption": "Сосны без снега в тёплом свете.",
+      "captionEn": "Bare pines in warm light."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-17-sky-dome-snow/pine-winter.png",
+      "caption": "Тот же лес со снегом и зимним туманом.",
+      "captionEn": "The same forest with snow and winter fog."
+    }
+  ],
+  "links": []
+}

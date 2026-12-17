@@ -570,3 +570,9 @@ The native StudioSession, Scene, Host, InputFlow panel adapter, Hierarchy and Lu
 The Mac Studio checks in tests/studio_plugins/project_compatibility.py and apps/studio-native/tests/StudioMetalLightingTests.mm covered the Lua inspector, external edit protection, project panel scrolling within a stationary document at 1440 × 900 and generated models. See docs/handoff/studio-html5/lua-inspector-50.md and docs/handoff/studio-html5/window-scroll-645.md. Windows interaction checks remain open. The Studio web suite at 336d4b37e874347a9f4dff92b8ccdd59a9cd5268 passed all 552 cases (docs/evidence/studio-release-checks-336d.json). The separate mobile sky browser run passed 12 cases including cold and repeat visits. Physical mobile measurements remain separate.
 
 Provenance for #628: source 569c558a3e7912bdf33e343996bbad9781206f80 is an ancestor of 59200e0c1a. Verified docs/evidence/direct-control-action-buttons-2026-12-17.log.txt SHA-256 3710fd0ba573cc15ae7de4e644234f9a247cd3b07d241672da7a753b063dcfa7. This identifies the original test tree only.
+
+### Sky and snow integration 2e637dacc697dcd2fecf6e49f842f3b5bc3be539
+
+Squashed #647 at 04df26f43a4eef38556cf4cbbf38891ba6e93b8a with the mixed Metal regression documented in sky-dome-snow-coat-metal.md. Both corrected files match the tested SHA-256 values there. Skill catalog and structural feature checks passed. The original Linux commit 7bb7539160f104c3b6a3c96e9ff0c8eb42246d48 was fetched separately. Its SkyDomeShaders.h, ModelShaders.h, Renderer3DSkyDome.cpp and GameLightsData.cpp match the PR tip. The Linux log digest is bbc4097894e3efe1560d09c0bd475444e1e6ce3540a32cdaf144e2a0a0423529. That run predates the mixed batch correction.
+
+The Mac quick run at ae10f3f9b64a1e49daecce1262afcdaaef357afd finished with 1032 tests passed, zero failures in 2661.81 s. A separate integrated Mac run started at 2e637dacc6. Platform verification and live publication remain open.
