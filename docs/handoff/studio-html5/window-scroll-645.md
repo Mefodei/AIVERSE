@@ -40,3 +40,7 @@ preview, conflict, confirmation and second plan passed. See the baseline
 and final logs in docs/evidence/studio-native-{scroll-baseline,window}-645.log.txt.
 One intermediate activation timed out. Native Windows and Linux window checks
 remain outstanding.
+
+On 336d4b37e8, native Mac Road Circuit at 1440 by 900 passed two signed host checks. The hidden plugin frame had zero height. The document stayed at (0,0), the bar bottom stayed at 900 and Project moved 42 of 84 pixels. Linux ARM64 on f37fff2d97 at 1280 by 800 passed with 42 of 295 pixels and zero document scroll. Windows is pending. The --rules test now checks the same boundaries before migration.
+
+docs/evidence/studio-release-checks-336d.json records the independent check on clean main. D is an empty build folder, DEPS is the compatible Studio Web dependency tree, PW the Chromium executable and C the Mac CMake cache. The first isolated export lacked type-blocks.json and the second lacked native handler sources. The final git archive includes both, the shared branding mark and Studio Web. All 552 web tests passed without skips. The mobile sky browser test was skipped in this combined script and passed separately with the freshly built demo.

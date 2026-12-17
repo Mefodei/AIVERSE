@@ -3,6 +3,7 @@
   "id": "legacy-removal-5",
   "owner": "build",
   "changed_paths": [
+    "tests/studio_plugins/lua_inspector_workflow.py",
     "apps/studio-native/StudioSession.h",
     "apps/studio-native/StudioLuaInspector.h",
     "apps/studio-native/StudioLuaInspector.inc",

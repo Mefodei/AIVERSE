@@ -51,6 +51,24 @@ WIDGETS = """
     if (args.command && state.accepted) target.click();
     return state;
   }
+  if (args.action === 'scroll') {
+    const panel = q('[data-panel="project"] .au-panel__body');
+    const bar = q('.studio-statusbar');
+    const bootstrap = q('body > iframe.plugin-window__frame[hidden]');
+    if (!panel || !bar || !bootstrap || !panel.clientHeight) return {ready:false};
+    const top = panel.scrollTop;
+    const max = panel.scrollHeight - panel.clientHeight;
+    panel.scrollTop = Math.min(42, max);
+    window.scrollTo(120, 120);
+    const root = document.scrollingElement;
+    const result = {ready:true, width:innerWidth, height:innerHeight,
+      docWidth:root.scrollWidth, docHeight:root.scrollHeight,
+      x:window.scrollX, y:window.scrollY, bottom:bar.getBoundingClientRect().bottom,
+      max, offset:panel.scrollTop, hidden:getComputedStyle(bootstrap).display === 'none' && !bootstrap.offsetHeight};
+    panel.scrollTop = top;
+    window.scrollTo(0, 0);
+    return result;
+  }
   if (args.action === 'game') {
     const buttons = [...document.querySelectorAll('.header-game-controls button')];
     const button = name => buttons.find(b => b.getAttribute('aria-label') === name);
@@ -180,6 +198,9 @@ def run(args, work, stack):
     before = snapshot()
     conflict = project / 'district.json'
     widgets = WIDGETS
+    if args.lua_inspector:
+        import lua_inspector_workflow
+        widgets = lua_inspector_workflow.WIDGETS + widgets
     if args.rules:
         import rules_workflow
         widgets = rules_workflow.WIDGETS + widgets
@@ -308,11 +329,24 @@ def run(args, work, stack):
             assert before == after, 'Studio panel activation changed authored project files'
             print('PASS Studio panel activation, authored project files unchanged', flush=True)
             return
+        if args.lua_inspector:
+            lua_inspector_workflow.check(call, until, frame, project)
+            return
         if args.hierarchy:
             hierarchy_groups.check(call, until, frame)
             return
         call('editor_ui', panel='project')
         until(lambda: controls()['canReopen'], 'Project panel')
+        if args.rules:
+            def scroll_probe():
+                state = controls('scroll')
+                return state if state['ready'] else None
+            scroll = until(scroll_probe, 'Project panel and hidden plugin bootstrap')
+            assert scroll['hidden'] and scroll['x'] == scroll['y'] == 0, scroll
+            assert scroll['docWidth'] == scroll['width'] and scroll['docHeight'] == scroll['height'], scroll
+            assert abs(scroll['bottom'] - scroll['height']) < 1, scroll
+            assert scroll['max'] <= 0 or scroll['offset'] > 0, scroll
+            print('PASS Studio document bounds, status bar and Project scroll', scroll, flush=True)
         controls('reopen')
         until(lambda: controls()['checkbox'], 'reopen from Project panel')
 
@@ -541,7 +575,11 @@ if __name__ == '__main__':
     parser.add_argument('--fx', action='store_true', help='Verify native GPU readback in SpectraFX Graph')
     parser.add_argument('--rules', action='store_true', help='Verify Rules editing in a migrated Road Circuit copy')
     parser.add_argument('--hierarchy', action='store_true', help='Exercise owner and type groups on Road Circuit only')
+    parser.add_argument('--lua-inspector', action='store_true', help='Author a custom Lua inspector in Road Circuit')
     options = parser.parse_args()
+    if options.lua_inspector and (not options.studio or not options.template or options.template.name != 'road_race'
+                                  or options.hierarchy or options.window_inventory or options.play or options.fx or options.rules):
+        parser.error('--lua-inspector requires --studio and road_race as a separate scenario')
     if options.window_inventory and (not options.studio or not options.template or options.play or options.fx):
         parser.error('--window-inventory requires --studio and --template, without --play or --fx')
     if options.rules and (not options.studio or not options.template or options.template.name != 'road_race'

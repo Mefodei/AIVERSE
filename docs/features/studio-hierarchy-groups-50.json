@@ -3,6 +3,7 @@
   "id": "studio-hierarchy-groups-50",
   "owner": "studio",
   "changed_paths": [
+    "apps/studio-native/tests/StudioMetalLightingTests.mm",
     "apps/studio-native/StudioSession.cpp",
     "apps/studio-native/StudioPanelInput.h",
     "apps/studio-native/StudioPanelInputHost.h",

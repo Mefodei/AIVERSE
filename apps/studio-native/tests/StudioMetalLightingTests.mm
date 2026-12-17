@@ -202,6 +202,37 @@ int aiverseMain(int argc,char** argv) { @autoreleasepool {
             for(size_t i=0;i<std::min(baked.size(),realtime.size());i+=4)
                 if(std::abs(int(baked[i+2])-int(realtime[i+2]))>6)++changed;
             if(changed<100 || scene.bakedSceneStatus().getBool("loaded"))throw std::runtime_error("Scene bake toggle had no visible effect");
+            // Generated ECS rows use the normal renderer without becoming document
+            // entities. Compare to the same camera and verify that stale frames drop.
+            const auto prior=doc.toJson();
+            auto generated=std::make_shared<studio::StudioHierarchyFrame>();
+            generated->document={project.string(),doc.path,doc.historyEpoch(),1,doc.revision};
+            generated->items.push_back({"preview:901","column",1,4,4});
+            scene.setHierarchyFrame(generated);
+            const auto shown=capture("hierarchy-visible.ppm");
+            if(doc.toJson()!=prior)
+                throw std::runtime_error("Generated Hierarchy model missing or map changed");
+            scene.setHierarchyFrame(nullptr);
+            const auto hidden=capture("hierarchy-hidden.ppm");
+            if(doc.toJson()!=prior || hidden.size()!=shown.size())
+                throw std::runtime_error("Generated Hierarchy model survived visibility change");
+            size_t generatedPixels=0;
+            for(size_t i=0;i<hidden.size();i+=4)
+                if(std::max({std::abs(int(shown[i])-int(hidden[i])),std::abs(int(shown[i+1])-int(hidden[i+1])),
+                             std::abs(int(shown[i+2])-int(hidden[i+2]))})>12)++generatedPixels;
+            if(generatedPixels<32)throw std::runtime_error("Generated Hierarchy model did not change framebuffer");
+            auto stale=std::make_shared<studio::StudioHierarchyFrame>(*generated);
+            ++stale->document.revision;
+            scene.setHierarchyFrame(stale);draw();
+            const auto stalePixels=capture("hierarchy-stale.ppm");
+            if(stalePixels.size()!=hidden.size())throw std::runtime_error("Inconsistent captured dimensions");
+            size_t staleChanges=0;
+            for(size_t i=0;i<hidden.size();i+=4)
+                if(std::max({std::abs(int(stalePixels[i])-int(hidden[i])),std::abs(int(stalePixels[i+1])-int(hidden[i+1])),
+                             std::abs(int(stalePixels[i+2])-int(hidden[i+2]))})>12)++staleChanges;
+            if(staleChanges>generatedPixels/4)throw std::runtime_error("Stale Hierarchy row leaked into Scene");
+            scene.setHierarchyFrame(nullptr);
+            std::cout<<"Hierarchy Metal visibility, stale frame and authored map PASS: "<<generatedPixels<<" pixels; stale "<<staleChanges<<" pixels\n";
             scene.setBakedSceneEnabled(true);
             doc.path=(project/"other.json").string();draw();
             if(scene.bakedSceneStatus().getBool("loaded"))throw std::runtime_error("Scene leak across maps");

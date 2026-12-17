@@ -37,6 +37,7 @@ if ($SoftwareGL) {
         @{ Template = 'road_race'; Scenario = '--window-inventory' }
         @{ Template = 'road_race'; Scenario = '--hierarchy' }
         @{ Template = 'road_race'; Scenario = '--rules' }
+        @{ Template = 'road_race'; Scenario = '--lua-inspector' }
         @{ Template = 'topdown_arena'; Scenario = '--play' }
     )) {
         $template = Join-Path $env:AIVERSE_TEMPLATES_DIR $case.Template

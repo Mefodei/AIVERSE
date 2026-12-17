@@ -3,6 +3,7 @@
   "id": "ci-windows-5",
   "owner": "build",
   "changed_paths": [
+    "tests/studio_plugins/lua_inspector_workflow.py",
     ".github/workflows/ci.yml",
     ".github/workflows/studio-html5-web.yml",
     "apps/studio-native/tests/stage_windows_launch.ps1",

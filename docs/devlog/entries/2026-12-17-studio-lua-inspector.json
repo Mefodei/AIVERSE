@@ -1,0 +1,40 @@
+{
+  "id": "2026-12-17-studio-lua-inspector",
+  "date": "2026-12-17",
+  "system": "studio",
+  "title": "Свои поля в инспекторе Studio",
+  "titleEn": "Custom fields in the Studio Inspector",
+  "summary": "В HTML5 Studio можно написать Lua-инспектор для типа объекта и сразу проверить его на карте.",
+  "summaryEn": "Write a Lua inspector for an object type in HTML5 Studio and try it directly on the map.",
+  "body": [
+    "Выберите объект в Hierarchy и откройте Edit Lua в Inspector. Если у типа ещё нет скрипта, Studio предложит шаблон. Сохраните его, чтобы увидеть поля рядом со свойствами объекта.",
+    "В примере на Road Circuit у водителя появились ползунок здоровья и выбор цвета. Кнопка Reset Health возвращает значение 100. Групповую правку объектов одного типа можно отменить одним действием.",
+    "Если скрипт изменился в другом редакторе, Studio сохранит черновик на экране и предупредит о конфликте. Файл на диске останется без изменений."
+  ],
+  "bodyEn": [
+    "Select an object in Hierarchy and open Edit Lua in the Inspector. Studio offers a template if the type has no script. Save it to see the new controls next to the object properties.",
+    "In Road Circuit, the driver gets a health slider and a color picker. Reset Health restores 100. Undo reverts a group edit on objects of the same type in one step.",
+    "If the script changes in another editor, Studio keeps your draft open and reports a conflict. The file on disk stays intact."
+  ],
+  "status": "done",
+  "verified": "На Mac проверили создание скрипта из шаблона, сохранение, ползунок, цвет, сброс здоровья и конфликт с внешней правкой. Снимки сделаны в Road Circuit.",
+  "verifiedEn": "On Mac we tested template creation, saving, the slider, color picker, health reset and conflicting external edits. Both frames show Road Circuit.",
+  "limits": "Скрипт работает в изолированной среде. На время игры редактирование отключено. Проверка интерфейса на Windows ещё впереди.",
+  "limitsEn": "The script runs in a sandbox. Editing is disabled during play. Windows interaction checks are pending.",
+  "branch": "main",
+  "commit": "092e7d590b",
+  "media": [
+    {
+      "src": "docs/devlog/media/2026-12-17-studio-lua-inspector/lua-controls.png",
+      "caption": "Цвет и здоровье водителя в пользовательской панели.",
+      "captionEn": "Driver tint and health in the custom panel."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-17-studio-lua-inspector/lua-template.png",
+      "caption": "Шаблон инспектора для типа driver.",
+      "captionEn": "Inspector template for the driver type."
+    }
+  ],
+  "links": [],
+  "author": "studio"
+}

@@ -143,3 +143,5 @@ both the full shared StudioSession run and the focused hierarchy case exited 0.
 The combined WKWebView recheck passed the Rules workflow, 52 window activations
 without authored file changes, Play and FX on topdown_arena, pausing and stepping
 from tick 13 to tick 14, device profiles, live selection, resume and stop.
+
+The integrated 336d4b37e8 Metal test captured a 160 by 160 frame with generated rows visible and hidden. 346 pixels changed by over 12 in an RGB channel. The stale revision changed zero pixels and authored JSON stayed unchanged. The full StudioMetalLightingTests executable passed on the test copy.

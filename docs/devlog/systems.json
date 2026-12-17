@@ -5865,7 +5865,7 @@
         },
         {
           "id": "studio-window-scroll",
-          "status": "done",
+          "status": "in-progress",
           "date": "2026-12-17",
           "target": "5.0.0",
           "title": "Прокрутка внутри панелей Studio",
@@ -6813,8 +6813,8 @@
           "date": "2026-12-17",
           "title": "Только HTML5 Studio: старый редактор уходит",
           "titleEn": "HTML5 Studio only: the old editor goes",
-          "text": "На macOS и Linux в HTML5 Studio открываются все 51 окно старого редактора. На Mac проверили групповые операции в Hierarchy, работу с зонами и триггерами, правку правил и смену ориентации экрана в Game. Проверяем пользовательские Lua-инспекторы. Впереди проверка на Windows. Релиз 5.0.0 выйдет после полного переноса инструментов и удаления редактора ImGui.",
-          "textEn": "All 51 legacy windows open in HTML5 Studio on macOS and Linux. On Mac we verified Hierarchy group operations, area and trigger editing, Rules edits and Game orientation changes. Custom Lua inspector checks are underway. Windows verification is pending. Version 5.0.0 will ship once the tools are fully migrated and the ImGui editor is removed."
+          "text": "На macOS и Linux в HTML5 Studio открываются все 51 окно старого редактора. На Mac проверили групповые операции в Hierarchy, работу с зонами и триггерами, правку правил и смену ориентации экрана в Game. В Lua-инспекторе проверили сохранение шаблона, ползунок, выбор цвета и защиту от перезаписи чужих изменений. Впереди проверка на Windows. Релиз 5.0.0 выйдет после полного переноса инструментов и удаления редактора ImGui.",
+          "textEn": "All 51 legacy windows open in HTML5 Studio on macOS and Linux. On Mac we verified Hierarchy group operations, area and trigger editing, Rules edits and Game orientation changes. Lua inspector tests covered template saving, slider edits, color selection and protection against overwriting external edits. Windows verification is pending. Version 5.0.0 will ship once the tools are fully migrated and the ImGui editor is removed."
         },
         {
           "id": "modeling-fur",

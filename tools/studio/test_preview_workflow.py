@@ -52,7 +52,8 @@ class PreviewWorkflowTests(unittest.TestCase):
             self.assertIn("Join-Path $launch '" + exe + "'", checks)
         self.assertIn("Join-Path $env:AIVERSE_TEMPLATES_DIR", checks)
         for name, flag in (("road_race", "--window-inventory"), ("road_race", "--hierarchy"),
-                           ("road_race", "--rules"), ("topdown_arena", "--play")):
+                           ("road_race", "--rules"), ("road_race", "--lua-inspector"),
+                           ("topdown_arena", "--play")):
             self.assertIn(f"Template = '{name}'; Scenario = '{flag}'", checks)
         self.assertIn("project_compatibility.py --packaged --studio $studio --mcp $mcp --template $template $scenario", checks)
         self.assertIn("if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }", checks)

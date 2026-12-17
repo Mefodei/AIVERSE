@@ -1,0 +1,51 @@
+PASS ecs_only_engine: zero findings
+Rejected undeclared_system
+Rejected component_object
+Rejected entity_store
+Rejected entity_map
+Rejected virtual_sim
+PASS strict ECS gate
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 293 files / 1476 Q16 bridge uses (q16/fromQ16/kQ16One))
+Validated 342 skills, 27 intents and isolated library mappings
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+Skill intent glossary passed
+Skill plan threshold passed
+Skill short list passed
+Skill intent corpus v2 passed
+Weather simulation routing passed
+Agent contract routing: 0 error(s)
+genre-free engine: 1 files with debt, ident 0, game 0, word 5
+.s..........
+----------------------------------------------------------------------
+Ran 12 tests in 0.478s
+
+OK (skipped=1)
+317 entries, 0 errors
+index.json: ok
+macOS architectures: ok
+release workflow helpers: ok
+5.0.0
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.067s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
+9 README files checked, 0 problem(s)
+tests 552
+fail 0
+skipped 0
+pass 552
+PASS 1440 900
+PASS 960 620
+PASS 600 400
+PASS 1440 900
+PASS fresh web build and scroll regression

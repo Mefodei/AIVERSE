@@ -1,0 +1,11 @@
+{
+  "sha": "336d4b37e874347a9f4dff92b8ccdd59a9cd5268",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$D/tmp\" SITE_TMP=\"$D/tmp\" PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=\"$PW\" AIVERSE_COLLAB_WEB_HOST=\"$C/aiverse_collab_web_host\"\nmkdir -p \"$TMPDIR\" \"$D/source\"\ntest -x \"$PW\";test -x \"$AIVERSE_COLLAB_WEB_HOST\"\ngit archive HEAD apps/studio-web apps/editor/core apps/studio-native engine/assets/branding | tar -xf - -C \"$D/source\"\nexport X=\"$D/source/apps/studio-web\"\ncmp \"$DEPS/package.json\" \"$X/package.json\"\nif [[ -f \"$X/package-lock.json\" ]]; then cmp \"$DEPS/package-lock.json\" \"$X/package-lock.json\"; fi\nif [[ ! -L \"$X/node_modules\" ]]; then ln -s \"$DEPS/node_modules\" \"$X/node_modules\";fi\npython3.12 -B tools/ecs/check_ecs.py .\npython3.12 -B tests/ecs/strict_gate.py\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/numeric/check_numeric_mode.py\npython3.12 -B tools/skills/catalog.py check\npython3.12 -B tests/skills/catalog_test.py\npython3.12 -B tools/agents/check_contracts.py\npython3.12 -B tools/genre/check_engine_genre_free.py\npython3.12 -B tests/site_web_demos.py\npython3.12 -B tools/site/build.py check\npython3.12 -B tools/release/test_release.py\npython3.12 -B tools/release/release_assets.py version --tag v5.0.0\npython3.12 -B tools/studio/test_migration_audit.py\npython3.12 -B tools/studio/test_preview_workflow.py\npython3.12 -B tools/readme/check.py\ncd \"$X\"\nnpm run typecheck >\"$D/type.log\" 2>&1\nnpm run test:web >\"$D/web.log\" 2>&1\nawk '/^# (pass|tests|fail|skipped) /{s[$2]+=$3}END{for(k in s)print k,s[k];if(s[\"tests\"]<552 || s[\"tests\"]!=s[\"pass\"] || s[\"fail\"] || s[\"skipped\"])exit 1}' \"$D/web.log\"\nnpm run build >\"$D/build.log\" 2>&1\nnode tests/windowScroll.mjs\necho \"PASS fresh web build and scroll regression\"\n"
+  ],
+  "log": "docs/evidence/studio-release-checks-336d.log.txt",
+  "exit_code": 0,
+  "sha256": "5c1c31a16b5b633ec9af74b5a798cb5556629add608461829d653c08cfc63f54"
+}

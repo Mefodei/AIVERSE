@@ -87,3 +87,9 @@ context_menus.lua VMs. Asset fields use the shared AssetReferencePicker plus
 a text input. External changes require Reload. Stale source edits are refused.
 No Mac quick, native screenshots, CI, packaging or cross-platform validation by
 this agent. Rebuild all StudioSession consumers after the private layout change.
+
+## Native integration on 336d4b37e874347a9f4dff92b8ccdd59a9cd5268
+
+The isolated Mac application was relinked with the current Session and editor core, and its signature verified. The native WKWebView and MCP reviewer on a Road Circuit copy saved the template, reset health to 100 and changed it to 43. The new tint picker produced [0, 0.502, 1, 1]. A concurrent external edit blocked saving and the draft remained open. No document overflow at 1280 by 800. The committed test uses the same controls via project_compatibility.py --lua-inspector. This was an incremental host build. Repeat on Windows and Linux.
+
+Looked: OBSERVED — the right Inspector shows the driver color channels, health slider at 43 and reset action. In the template frame the code area scrolls inside the panel. Images in docs/devlog/media/2026-12-17-studio-lua-inspector.

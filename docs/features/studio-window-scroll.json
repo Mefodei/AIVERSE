@@ -133,6 +133,7 @@
     "studio_methods": []
   },
   "test_reports": [
+    "docs/evidence/studio-release-checks-336d.json",
     "docs/evidence/studio-full-web-abi3-50.json",
     "docs/evidence/studio-scroll-plugin-645.json",
     "docs/evidence/studio-native-window-645.json",
