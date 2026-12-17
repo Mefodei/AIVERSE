@@ -176,10 +176,12 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "Apple Clang and E7.5 Metal checks cover Mac. MSVC run 50075251269 failed two nonthrowing swap assertions in the prepared animation lease. Windows verification of the repair is pending.",
+      "note": "The earlier nonthrowing swap build failure is resolved. MSVC built and passed view_appearance_prepared, registry, packet and choice at 387a4d7c, as did macOS and all three Linux jobs. The Windows job failed in Studio recovery. Full release gate pending.",
       "evidence": [
         "docs/evidence/ecs-appearance-history-mac.log.txt",
-        "docs/agent-handoffs/ecs-appearance-history.md"
+        "docs/agent-handoffs/ecs-appearance-history.md",
+        "docs/evidence/release50-ci-contracts-387a4d7c.json",
+        "docs/evidence/release50-msvc-contracts-387a4d7c.json"
       ]
     },
     "dependencies": {

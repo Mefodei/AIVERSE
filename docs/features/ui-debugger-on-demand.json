@@ -82,10 +82,11 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "The viewport test passed on main 387a4d7c in the macOS job, Linux ARM64 GCC and Linux x64 GCC and Clang. Current Windows execution remains open.",
+      "note": "The viewport test passed on main 387a4d7c in all five desktop jobs, including MSVC. The Windows job failed separately in Studio recovery. Android coverage of the updated owner test remains open.",
       "evidence": [
         "docs/evidence/release50-ci-contracts-387a4d7c.json",
-        "docs/evidence/ui-debugger-907c3db8.json"
+        "docs/evidence/ui-debugger-907c3db8.json",
+        "docs/evidence/release50-msvc-contracts-387a4d7c.json"
       ]
     },
     "dependencies": {

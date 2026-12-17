@@ -1,0 +1,77 @@
+Rebuilt StudioSessionTests.cpp in ARM64 Release with unchanged production objects and packaged Studio from 26c351b2
+studio session contract PASS
+ 1/73 Test  #209: studio_telemetry .....................   Passed    0.01 sec
+ 2/73 Test  #468: studio_plugin_manager ................   Passed    0.70 sec
+ 3/73 Test  #469: studio_bundle_tools ..................   Passed    1.06 sec
+ 4/73 Test  #472: studio_plugin_op_calls ...............   Passed    0.02 sec
+ 5/73 Test  #473: studio_frame_policy ..................   Passed    0.01 sec
+ 6/73 Test  #539: studio_template_kits .................   Passed    0.22 sec
+ 7/73 Test  #718: studio_animation_preview .............   Passed    0.38 sec
+ 8/73 Test #1033: studio_image_codecs ..................   Passed    0.01 sec
+ 9/73 Test #1035: studio_building_topology .............   Passed    0.09 sec
+10/73 Test #1036: studio_building_preview ..............   Passed    1.58 sec
+11/73 Test  #471: studio_plugin_loader .................   Passed    2.77 sec
+12/73 Test #1038: studio_scene_utf8_labels .............   Passed    1.46 sec
+13/73 Test #1039: studio_spectrafx_preview .............   Passed    1.20 sec
+14/73 Test #1040: studio_spectrafx_fire_smoke ..........   Passed    3.21 sec
+15/73 Test #1041: studio_render_lighting ...............   Passed    0.35 sec
+16/73 Test #1042: studio_human_appearance_session ......   Passed    0.31 sec
+17/73 Test #1043: studio_liqua_session .................   Passed    0.45 sec
+18/73 Test #1044: studio_human_creator .................   Passed    0.03 sec
+19/73 Test #1045: studio_content_directory .............   Passed    0.01 sec
+20/73 Test #1037: studio_metal_lighting ................   Passed   10.01 sec
+21/73 Test #1047: studio_move_journal ..................   Passed    8.26 sec
+22/73 Test #1048: studio_asset_catalog .................   Passed    0.66 sec
+23/73 Test #1049: studio_fps_lighting_contract .........   Passed    0.01 sec
+24/73 Test #1050: studio_fps_lighting_document .........   Passed    0.08 sec
+25/73 Test #1051: studio_light_preview_math ............   Passed    0.23 sec
+26/73 Test #1052: studio_authored_lights ...............   Passed    0.07 sec
+27/73 Test #1053: studio_pbr_adapter ...................   Passed    0.13 sec
+28/73 Test #1054: studio_facial_preview_binding ........   Passed    0.08 sec
+29/73 Test #1055: studio_facial_runtime ................   Passed    0.02 sec
+30/73 Test #1056: studio_facial_gpu ....................   Passed    0.49 sec
+31/73 Test #1057: studio_facial_rig_document ...........   Passed    0.02 sec
+32/73 Test #1058: studio_shader_graph_draft ............   Passed    0.01 sec
+33/73 Test #1059: studio_shader_graph_name .............   Passed    0.00 sec
+34/73 Test #1060: studio_material_validation ...........   Passed    0.00 sec
+35/73 Test #1061: studio_macro_material_patch ..........   Passed    0.02 sec
+36/73 Test #1062: studio_bridge ........................   Passed    0.23 sec
+37/73 Test #1063: studio_material_schema ...............   Passed    0.20 sec
+38/73 Test #1064: studio_lighting_validation ...........   Passed    0.00 sec
+39/73 Test #1065: studio_model_picking .................   Passed    0.01 sec
+40/73 Test #1066: studio_visual_picking ................   Passed    0.01 sec
+41/73 Test #1067: studio_document_visuals ..............   Passed    0.31 sec
+42/73 Test #1068: studio_scene_nodes ...................   Passed    0.11 sec
+43/73 Test #1069: studio_terrain_geometry ..............   Passed    0.10 sec
+44/73 Test #1070: studio_spectra_transfer ..............   Passed    0.01 sec
+45/73 Test #1071: studio_spectra_error_report ..........   Passed    0.10 sec
+46/73 Test #1072: studio_viewport_layout ...............   Passed    0.01 sec
+47/73 Test #1073: studio_preview_asset_versions ........   Passed    0.10 sec
+48/73 Test #1074: studio_preview_asset_audit ...........   Passed    0.04 sec
+49/73 Test #1075: studio_preview_map_scope .............   Passed    0.05 sec
+50/73 Test #1076: studio_preview_installed_package .....   Passed    0.10 sec
+51/73 Test #1077: studio_preview_package_scopes ........   Passed    0.05 sec
+52/73 Test #1078: studio_preview_web_owners ............   Passed    0.05 sec
+53/73 Test #1079: studio_scene_shortcut_input ..........   Passed    0.01 sec
+54/73 Test #1080: studio_scene_edit_input ..............   Passed    0.05 sec
+55/73 Test #1081: studio_scene_navigation_input ........   Passed    0.09 sec
+56/73 Test #1082: studio_preview_input .................   Passed    0.05 sec
+57/73 Test #1083: studio_background_pointer ............   Passed    0.03 sec
+58/73 Test #1084: studio_panel_input ...................   Passed    0.10 sec
+59/73 Test #1085: studio_preview_sessions ..............   Passed    0.01 sec
+60/73 Test #1086: studio_preview_readback ..............   Passed    0.01 sec
+61/73 Test #1087: studio_render_thread .................   Passed    0.06 sec
+62/73 Test #1046: studio_asset_transfers ...............   Passed   22.52 sec
+63/73 Test #1091: studio_scene_input_queue .............   Passed    0.24 sec
+64/73 Test #1092: studio_scene_capture_generation ......   Passed    0.00 sec
+65/73 Test #1093: studio_wizard_dictation ..............   Passed    0.01 sec
+66/73 Test #1094: studio_owner_history .................   Passed    0.01 sec
+67/73 Test #1095: studio_scene_input_source_contract ...   Passed    0.28 sec
+68/73 Test #1096: studio_standalone_bundle .............   Passed    0.31 sec
+69/73 Test #1097: studio_wizard_art_download ...........   Passed    0.41 sec
+70/73 Test #1098: studio_building_bridge ...............   Passed   16.19 sec
+71/73 Test #1099: studio_mcp_registry ..................   Passed    0.45 sec
+72/73 Test #1090: studio_session .......................   Passed   40.58 sec
+73/73 Test #1034: studio_preview_gpu ...................   Passed    0.82 sec
+100% tests passed, 0 tests failed out of 73
+Total Test time (real) =  67.07 sec
