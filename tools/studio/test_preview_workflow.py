@@ -113,6 +113,20 @@ class PreviewWorkflowTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             island(852, 393, True)
 
+    def test_windows_camera_uses_hosted_desktop_and_scaled_client_points(self):
+        import runpy
+        script = (ROOT / 'apps/studio-native/tests/stage_windows_launch.ps1').read_text()
+        block = script.split("if ($env:RUNNER_ENVIRONMENT -eq 'github-hosted') {")[-1].split('\n    }')[0]
+        self.assertIn('--panel-batch camera --windows-physical', block)
+        camera = runpy.run_path(str(ROOT / 'tests/studio_plugins/windows_batch_camera.py'))
+        state = {'width': 1440, 'height': 900, 'surface': [1142, 274]}
+        self.assertEqual(camera['point'](state, 'surface', 2160, 1350), (1713, 411))
+        with self.assertRaises(AssertionError):
+            camera['point'](state, 'surface', 1440, 540)
+        state['surface'] = [-1, 274]
+        with self.assertRaises(AssertionError):
+            camera['point'](state, 'surface', 1440, 900)
+
     def test_vulkan_stage_rejects_leaks_and_wgl_fallback(self):
         import tempfile
         from validate_staged_vulkan import check_host, clean_package, verify, LOADER, DRIVER, ICD

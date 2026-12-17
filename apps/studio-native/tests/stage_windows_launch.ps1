@@ -69,6 +69,11 @@ if ($SoftwareGL) {
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
 
+    if ($env:RUNNER_ENVIRONMENT -eq 'github-hosted') {
+        python -B -u tests/studio_plugins/project_compatibility.py --packaged --studio $studio --mcp $mcp --template $road --panel-batch camera --windows-physical
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
+
     # Store only synthetic GPU viewport pixels in runner temp. No desktop or project-path capture.
     $arena = Join-Path $env:AIVERSE_TEMPLATES_DIR 'topdown_arena'
     $frames = Join-Path $env:RUNNER_TEMP 'Studio FX frames'

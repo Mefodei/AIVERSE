@@ -151,9 +151,14 @@ class Desktop:
         finally:
             self.send(Input(0, Payload(mouse=Mouse(flags=4))))
 
+    def wheel_up(self, xy):
+        self.move(self.root, xy)
+        self.guard()
+        self.send(Input(0, Payload(mouse=Mouse(data=120, flags=0x0800))))
+
     def key(self, code):
         self.guard()
-        assert code in (0x71, 0x1B)
+        assert code in (0x71, 0x1B, 0x27, 0x26, 0xBB, 0x09)
         self.send(Input(1, Payload(key=Key(vk=code))), Input(1, Payload(key=Key(vk=code, flags=2))))
 
     def hierarchy(self, call):

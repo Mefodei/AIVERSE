@@ -344,6 +344,10 @@ def run(args, work, stack):
         if args.windows_physical:
             desktop = windows_physical.Desktop(host, until)
         if args.panel_batch:
+            if args.panel_batch == 'camera':
+                batch.check(call, until, desktop, project)
+                assert snapshot() == before, 'Effect preview changed the project'
+                return
             batch.check(call, until, frame, project)
             return
         if args.window_inventory:
@@ -631,17 +635,18 @@ if __name__ == '__main__':
     parser.add_argument('--lua-inspector', action='store_true', help='Author a custom Lua inspector in Road Circuit')
     parser.add_argument('--windows-physical', action='store_true',
                         help='Use real Windows input on a disposable GitHub-hosted desktop only')
-    parser.add_argument('--panel-batch', choices=('one', 'two', 'three'),
+    parser.add_argument('--panel-batch', choices=('one', 'two', 'three', 'camera'),
                         help='Exercise Windows panel workflows on a disposable Road Circuit copy')
     options = parser.parse_args()
     if options.panel_batch and (not options.studio or not options.template or options.template.name != 'road_race'
                                 or options.lua_inspector or options.hierarchy or options.window_inventory
-                                or options.play or options.fx or options.rules or options.windows_physical):
+                                or options.play or options.fx or options.rules
+                                or options.windows_physical != (options.panel_batch == 'camera')):
         parser.error('--panel-batch requires --studio and road_race as a separate scenario')
     if options.windows_physical:
         import windows_physical
-        if not windows_physical.allowed() or not options.packaged or not (options.play or options.hierarchy):
-            parser.error('--windows-physical requires packaged --play or --hierarchy on hosted Windows')
+        if not windows_physical.allowed() or not options.packaged or not (options.play or options.hierarchy or options.panel_batch == 'camera'):
+            parser.error('--windows-physical requires packaged --play, --hierarchy or --panel-batch camera on hosted Windows')
     if options.lua_inspector and (not options.studio or not options.template or options.template.name != 'road_race'
                                   or options.hierarchy or options.window_inventory or options.play or options.fx or options.rules):
         parser.error('--lua-inspector requires --studio and road_race as a separate scenario')
