@@ -741,3 +741,16 @@ assertion literals. The dependency-aware audit still reports the larger
 aiverse-markup prerequisite with 9 pending checks and 11 stale reports.
 The field rename remains pending on platforms. Next gather the remaining
 native, device and interaction evidence without changing those statuses.
+
+### MARKUP local acceptance on 2026-12-17
+
+Stage 806d02938076ad3c7796b5a8be1a54456fdef9d3 updates
+docs/features/aiverse-markup.json and docs/evidence/markup-{native,junit,studio}-a90879f0
+(report and log pairs). The native run passed 24 standalone cases and
+the JUnit runs passed 35 plus 2 plus 1. The Release probe failed its
+same-tick expectation with refresh disabled. StudioGameSurface gates it
+on Debug. With the Debug target rebuilt, the same WebKit fixture passed
+redaction on both surfaces, same-tick refresh, pause and restart checks,
+and history without submission. No certified selection was available.
+The strict manifest check still fails on nine pending checks and two
+stale reports. Recheck dependencies and packed integration next.
