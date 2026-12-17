@@ -981,3 +981,14 @@ across three runs with no discards or timeouts. No shortcut injection
 or external submission. Of 22 strict findings across 16 manifests,
 19 are open checks and three refer to older tests. Re-run the two
 Windows fixture reports. A current phone run is still needed separately.
+
+### Windows workflow evidence before main
+
+Stage `031ff6b57df4ea4d2bf7fb1135009b11b04afe68` refreshed
+docs/features/ci-windows-5.json and the two docs/evidence pairs
+release50-windows-fixtures-4a5976b3 and release50-history-web-4a5976b3.
+Mac passed four cp1252 cases, workflow syntax, isolated bundle imports,
+typecheck, ten history tests, 552 web tests, build, 85 Studio tooling
+tests and the history registry. Strict readiness now reports only the
+platform check. Next inspect the automatic Windows job after pushing
+main. Neither the release nor the editor removal is approved by these tests.
