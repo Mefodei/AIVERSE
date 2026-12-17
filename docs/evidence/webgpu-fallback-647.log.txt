@@ -1,0 +1,13 @@
+WebKit 27.2 [ true, false ]
+AIVERSE: WebGPU is not available in this browser; using WebGL2
+[quality] down: shadows 1 lights 1 materials 0 resolution 1.000 (window 56.7 ms, best 43.3 ms, previous step +0%) screen=playing
+Firefox 159.0 [ true, true ]
+AIVERSE: no WebGPU adapter: WebGPU not available on this browser (requestAdapter returned null); using WebGL2
+[quality] down: shadows 1 lights 1 materials 0 resolution 1.000 (window 44.2 ms, best 42.4 ms, previous step +0%) screen=playing
+Safari 18.6
+cold [True, False]
+AIVERSE: WebGPU is not available in this browser; using WebGL2
+[quality] down: shadows 1 lights 1 materials 0 resolution 1.000 (window 56.7 ms, best 44.2 ms, previous step +0%) screen=playing
+repeat [True, False]
+AIVERSE: WebGPU is not available in this browser; using WebGL2
+[quality] down: shadows 1 lights 1 materials 0 resolution 1.000 (window 56.7 ms, best 44.6 ms, previous step +0%) screen=playing

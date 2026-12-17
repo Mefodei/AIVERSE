@@ -158,9 +158,10 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "Chrome on Mac (Metal) passed 21/21 groups and ran Skirmish on desktop and emulated touch profiles. Safari, Firefox and physical Android Chrome remain pending.",
+      "note": "Chrome on Mac (Metal) passed 21/21 groups and ran Skirmish on desktop and emulated touch profiles. Safari 18.6, WebKit 27.2 and Firefox 159 reached gameplay via WebGL2 fallback. Physical Android Chrome remains pending.",
       "evidence": [
-        "docs/agent-handoffs/webgpu-web-w4.md"
+        "docs/agent-handoffs/webgpu-web-w4.md",
+        "docs/evidence/webgpu-fallback-647.log.txt"
       ]
     },
     "dependencies": {
