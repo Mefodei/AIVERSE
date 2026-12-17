@@ -45,6 +45,7 @@
     "studio_methods": []
   },
   "test_reports": [
+    "docs/evidence/sky-dome-snow-coat-metal-647.json",
     "docs/evidence/sky-dome-snow-coat-linux-gl-1217.json",
     "docs/evidence/sky-dome-snow-coat-linux-vk-1217.json"
   ],
@@ -118,7 +119,7 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "Apple M3 Ultra Metal passed the isolated integration. Linux ARM64 Mesa llvmpipe GLES 3.2 and lavapipe Vulkan passed on 2e637dacc6. Focused WebGL 2 shader probes passed. Mobile hardware and integrated web coverage remain open.",
+      "note": "Apple M3 Ultra Metal passed the rebuilt forest test on 2e637dacc6. Linux ARM64 Mesa llvmpipe GLES 3.2 and lavapipe Vulkan passed on 2e637dacc6. Focused WebGL 2 shader probes passed. Mobile hardware and integrated web coverage remain open.",
       "evidence": [
         "docs/evidence/sky-dome-snow-coat-metal-1217.log.txt"
       ]
