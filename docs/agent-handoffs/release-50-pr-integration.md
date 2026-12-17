@@ -672,3 +672,17 @@ process exit status. See docs/evidence/session-refresh-8f53227e.json.
 
 Next check the remaining device matrix, Windows test results and publishing
 evidence. Keep the ImGui editor until replacement workflows pass.
+
+### Native ABI verification 66a6d3678bee4bc1bd3045443d104759b7a42fa4
+
+See docs/features/native-module-abi-bump.json and the report pair
+docs/evidence/native-abi3-e109dc09. The initial Linux archive guard
+rejected working copies with CRLF. Verified the four inputs against Git
+blobs and archive bytes, with newline normalization of working copies
+only. Repeated all seven registration CTests, eleven generator cases,
+syntax checks and 120 warm loads per ABI per host. Mac and Linux ARM64
+rejected ABI 1 and 2, accepted ABI 3 and completed 41 registration batches.
+Strict readiness still requires remaining platform coverage. Windows
+results and checks of packaged modules are separate from these probes.
+The previous 11-manifest repeat at e109dc095ddd30ab6abecc1a9215951ec4283718
+had zero evidence errors and 17 open checks across three manifests.
