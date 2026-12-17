@@ -115,7 +115,8 @@
         "docs/agent-handoffs/skill-weather-search-initial.md",
         "docs/evidence/weather-simd-617.json",
         "docs/evidence/weather-50-617.json",
-        "docs/evidence/integrated-weather-simd-617.json"
+        "docs/evidence/integrated-weather-simd-617.json",
+        "docs/evidence/site-tooling-14bc1acc.json"
       ]
     },
     "handoff": {
@@ -148,6 +149,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/site-tooling-387a4d7c.json"
+    "docs/evidence/site-tooling-14bc1acc.json"
   ]
 }

@@ -1,0 +1,14 @@
+current Metal RGBA8 96x96: 6 frames, 400 edge pixels, depth unchanged, occlusion and repeat OK
+current Metal RGBA16F 128x128: 6 frames, 528 edge pixels, depth unchanged, occlusion and repeat OK
+current Metal moving skinned pixels 28819
+current Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278
+persistent Metal RGBA8 96x96: 6 frames, 400 edge pixels, depth unchanged, occlusion and repeat OK
+persistent Metal RGBA16F 128x128: 6 frames, 528 edge pixels, depth unchanged, occlusion and repeat OK
+persistent Metal moving skinned pixels 28819
+persistent Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278
+Both modes identical .raw 1622016 cd1b2390b357e08efec0dc4a14cbceca5ad00f495b73ea676213da674e44d3db historic match True
+Both modes identical 0.png 2458493 f4992c5f65a40c6d5ae3337d0284afcb236fa0a4123f7ade06ad6d03a0a42003 historic match True
+Both modes identical 1.png 2458493 00796f2964e4b2e77bc0448249723a7f7436bc479e628c0045bb6bcb6d00720c historic match True
+Both modes identical 2.png 2458493 3bd40a1ee2f65798d8310a1c18094cc90a44a46b04ebf588bd76f4ce1ff8d65d historic match True
+Both modes identical 3.png 2458493 9a2db204c8ef46f052ee89d3bb191811172581cb6be386f591ca913adc39473d historic match True
+Both modes identical .velocity 4915200 8697f0d5e671c6b8adb5387d6a46e24300c85d0787798ff83b8d3db7089e620d historic match True

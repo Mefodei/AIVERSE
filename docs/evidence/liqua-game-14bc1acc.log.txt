@@ -1,0 +1,39 @@
+metal LIQUA flood fixed 385 exact masks
+metal LIQUA flood float 385 exact masks
+metal D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+metal D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+metal LIQUA mesh 184 edges, exact topology, max error 5.32227e-06
+metal FLIP 12 steps, 288 particles, bit-exact, max error 0
+metal APIC 12 steps, 288 particles, bit-exact, max error 0
+metal FLIP 4 steps, 288 particles, float, max error 3.79945e-07
+metal APIC 4 steps, 288 particles, float, max error 5.66253e-07
+metal COMPUTE GPU liqua-5 PASS metal
+1/1 Test #1044: liqua_render_metal ...............   Passed    7.46 sec
+100% tests passed, 0 tests failed out of 1
+ 1/10 Test  #732: liqua_mcp ........................   Passed   19.15 sec
+ 2/10 Test #1024: liqua_cpu ........................   Passed   90.12 sec
+ 3/10 Test #1025: liqua_mesh .......................   Passed    0.16 sec
+ 4/10 Test #1026: liqua_lattice ....................   Passed    3.97 sec
+ 5/10 Test #1027: liqua_flip .......................   Passed    2.83 sec
+ 6/10 Test #1028: liqua_ecs ........................   Passed    3.11 sec
+ 7/10 Test #1029: liqua_nereid .....................   Passed    2.20 sec
+ 8/10 Test #1030: liqua_data .......................   Passed   24.82 sec
+ 9/10 Test #1031: liqua_gamecore ...................   Passed   22.40 sec
+10/10 Test #1032: liqua_game_view ..................   Passed   13.02 sec
+100% tests passed, 0 tests failed out of 10
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+LIQUA resident mesh: 294 particles, 22x22x22 samples, 319440 index slots
+[metal-assets] libraries=0 sourceMisses=16 pipelines=20 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+LIQUA passes sun depth 4539 changed samples, planar reflection 5467 changed pixels, camera triangles 12/12
+test_complete (__main__.GateTest.test_complete) ... ok
+test_device_evidence (__main__.GateTest.test_device_evidence) ... ok
+test_each_row_required (__main__.GateTest.test_each_row_required) ... ok
+test_linux_runs_both_even_on_failure (__main__.GateTest.test_linux_runs_both_even_on_failure) ... ok
+test_private_diagnostics_not_printed (__main__.GateTest.test_private_diagnostics_not_printed) ... ok
+test_reject_invalid_or_out_of_tolerance (__main__.GateTest.test_reject_invalid_or_out_of_tolerance) ... ok
+test_wrong_backend_repetitions_or_generic_pass (__main__.GateTest.test_wrong_backend_repetitions_or_generic_pass) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.004s
+
+OK

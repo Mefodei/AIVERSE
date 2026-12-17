@@ -1,0 +1,11 @@
+{
+  "sha": "14bc1acc97f9927569ace085772f937a58ca45c1",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nset -eo pipefail\nexport TMPDIR=\"$W\"\npython3.12 -B - <<'PY'\nimport os,json,subprocess,hashlib\nfrom pathlib import Path\nsrc=Path('docs/evidence/mimic-files-50-final.json').read_bytes()\nassert hashlib.sha256(src).hexdigest()=='a118a8dd2b8c715b9842414223d840e5694ba28a907b2511366fa491a869bef8'\nargs=json.loads(src)['argv']\nargs[-1]=args[-1].replace('export M=\"$S/mimic50-combined\"','export M=\"$W/mimic\"').replace('$(dirname \"$S\")/terrain-season-50-1217/mimic/','$S/mimic50-combined/')\nraise SystemExit(subprocess.run(args).returncode)\nPY\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/mimic-files-14bc1acc.log.txt",
+  "sha256": "c40154d92500730c884ea0526e574516cd4e60a851a3232456a70e4bb0bcd42d"
+}

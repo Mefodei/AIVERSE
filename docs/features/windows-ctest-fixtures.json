@@ -108,7 +108,8 @@
         "docs/evidence/windows-main-622.json",
         "docs/evidence/windows-http-415-622.json",
         "docs/evidence/windows-415-simd-622.json",
-        "docs/evidence/windows-415-50.json"
+        "docs/evidence/windows-415-50.json",
+        "docs/evidence/site-tooling-14bc1acc.json"
       ]
     },
     "handoff": {
@@ -138,6 +139,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/site-tooling-387a4d7c.json"
+    "docs/evidence/site-tooling-14bc1acc.json"
   ]
 }

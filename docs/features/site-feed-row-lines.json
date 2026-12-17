@@ -107,7 +107,9 @@
       "note": "Focused feed checks on Mac at 06bd31f150. All 11 Python tests and 42 browser checks passed. The two independent roadmap changes merged cleanly and both parsed rows survived. Full Mac quick is a separate pending integration requirement. On b6ed88ddd9 the site check passed 310 entries, 11 Python cases passed and one optional mobile sky case was skipped. Chromium passed in nine languages. A three-way merge preserved both independent changes across 64 systems.",
       "evidence": [
         "docs/evidence/site-feed-634-mac.json",
-        "docs/evidence/site-feed-634-50.json"
+        "docs/evidence/site-feed-634-50.json",
+        "docs/evidence/site-tooling-14bc1acc.json",
+        "docs/evidence/mobile-sky-web-14bc1acc.json"
       ]
     },
     "handoff": {
@@ -139,7 +141,7 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/site-tooling-387a4d7c.json",
-    "docs/evidence/mobile-sky-web-387a4d7c.json"
+    "docs/evidence/site-tooling-14bc1acc.json",
+    "docs/evidence/mobile-sky-web-14bc1acc.json"
   ]
 }

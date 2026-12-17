@@ -1,0 +1,11 @@
+{
+  "sha": "14bc1acc97f9927569ace085772f937a58ca45c1",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport CHECK_BUILD=\"$W/isolated\"\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,shutil\nb=Path(os.environ['C']);w=Path(os.environ['CHECK_BUILD'])\nfor f in b.rglob('CTestTestfile.cmake'):\n d=w/f.relative_to(b)\n d.parent.mkdir(parents=True,exist_ok=True)\n shutil.copyfile(f,d)\n assert f.read_bytes()==d.read_bytes()\nPY\nset -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_NO_FOCUS=1 AIVERSE_BACKGROUND=1 PYTHONDONTWRITEBYTECODE=1\ngit diff --quiet 387a4d7c HEAD -- ':!docs' ':!apps/studio-native/tests/StudioSessionTests.cpp'\ngit diff --quiet 928f408a HEAD -- apps/studio-native/tests/StudioSessionTests.cpp\ntest ! -e tools/ecs/ecs_debt.json\npython3.12 -B tools/ecs/check_ecs.py\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/compute/check_twin_catalog.py .\npython3.12 -B tools/genre/check_registry.py\nfor case in model_shadow_batches_preserve_visible_geometry model_shadow_batches_material_overrides model_material_additive_policy view_entity_parent_frames structure_upgrade_appearance_projects_only_active_production; do\n \"$C/aiverse_tests\" \"$case\" >\"$W/$case.log\" 2>&1\n grep -F \"$case\" \"$W/$case.log\"\n grep -E '[1-9][0-9]* checks, 0 failed' \"$W/$case.log\"\ndone\nctest --test-dir \"$CHECK_BUILD\" --no-tests=error --output-on-failure -j1 -R '^(selection_window_metal|selection_outline_metal|additive_blend_frame|sun_vsm_renderer_casters_metal|rt_deform_visibility_caster|markup_opaque_metal|aiverse_deferred_loading_tests|rt_scene_contract|lumaweave_hybrid_ao_gpu_layout|model_batching_policy|gpu_icb_material_contract)$' >\"$W/ctest.log\" 2>&1\ngrep -E 'Test +#|tests passed|Total Test time' \"$W/ctest.log\"\ngrep -q '100% tests passed, 0 tests failed out of 11' \"$W/ctest.log\"\nif grep -Eq 'Skipped|Not Run' \"$W/ctest.log\";then exit 1;fi\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/renderer-model-tests-14bc1acc.log.txt",
+  "sha256": "7df3a039701f2265dcbfbbddac22ae2b479856705fb70f1cade568346739a403"
+}

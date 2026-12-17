@@ -1,0 +1,11 @@
+{
+  "sha": "14bc1acc97f9927569ace085772f937a58ca45c1",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\npython3.12 -B -m venv --without-pip \"$W/host-python\"\nexport PYBRIDGE=\"$W/host-python/bin/python\"\n\"$PYBRIDGE\" -I -B - <<'PY'\nimport os,site\nfrom pathlib import Path\nsdk=Path(os.environ['SDK'])\nassert (sdk/'mcp').is_dir()\nPath(site.getsitepackages()[0],'host-sdk.pth').write_text(str(sdk)+'\\n')\nPY\n\"$PYBRIDGE\" -I -B -c 'import mcp'\nset -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_AGENT_LINK_DIR=\"$W/link\" AIVERSE_NO_FOCUS=1 AIVERSE_BACKGROUND=1 AIVERSE_AUDIO=off PYTHONDONTWRITEBYTECODE=1\nexport MBUILD=\"$C\" PYTHONPATH=\"$SDK\" b=\"$(dirname \"$SDK\")\"\nexport m=\"$W\" D=\"$W/mcp\" h=\"$W/host\" web=\"$W/web/apps/studio-web\" npm_config_offline=true npm_config_cache=\"$W/npm\"\nmkdir -p \"$W/link\" \"$web\" \"$D\" \"$h\"\nln -s \"$WEB_MODULES\" \"$web/node_modules\"\ngit diff --quiet 4e1b95a0 HEAD -- engine tools/mcp tests/markup apps/client\npython3.12 -B - <<'PY'\nimport os,json,hashlib,subprocess\nfrom pathlib import Path\nfor name,digest in [('markup5-mcp-4412','ffc0447e0c89237267849569ba6faaa2490bc4c6c49e3e81c8084abb97757308'),('markup-50-bridge-host-643','db51a5f52a2013b957f782d85a297b4609642787296d26b63ab93e2080133450')]:\n raw=Path('docs/evidence/'+name+'.json').read_bytes()\n assert hashlib.sha256(raw).hexdigest()==digest\n s=json.loads(raw)['argv'][-1]\n if name.startswith('markup5'):\n  s=s.replace('4412f941cb HEAD -- \\':!docs\\'','4e1b95a0 HEAD -- engine tools/mcp tests/markup apps/client').replace('Matching 4412f941cb integration outside documentation','Matching 4e1b95a0 engine, tools/mcp, tests/markup and client')\n  s=s.replace('c7478e80e92273ecfad48d02410a2b9da0c4e7ea4b340fc92eef72f63f0c1b0c','c678d46ef622c83e1a05ab9349d54817017752c7f2f1f6f386b042078b2d1ab2')\n (Path(os.environ['W'])/(name+'.sh')).write_text(s)\n subprocess.run(['bash','-ec',s],check=True)\nPY\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-bridge-14bc1acc.log.txt",
+  "sha256": "2708eb6309090d084dc55daf5e053346ce26321bac1800073b4e4579d1dd8f39"
+}

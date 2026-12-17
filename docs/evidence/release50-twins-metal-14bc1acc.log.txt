@@ -1,0 +1,13 @@
+ 1/11 Test   #68: audio_sound_gen_core .............   Passed    1.56 sec
+ 2/11 Test  #517: compute_profile ..................   Passed    0.15 sec
+ 3/11 Test  #518: compute_policy ...................   Passed    0.16 sec
+ 4/11 Test  #536: compute_twin_catalog .............   Passed    0.43 sec
+ 5/11 Test  #867: twin_bench_metal .................   Passed    7.71 sec
+ 6/11 Test  #869: game_orca_gpu_metal ..............   Passed   22.90 sec
+ 7/11 Test  #870: compute_gpu_metal ................   Passed   25.49 sec
+ 8/11 Test #1031: cloth_runtime ....................   Passed    1.95 sec
+ 9/11 Test #1032: cloth_sleep ......................   Passed    0.22 sec
+10/11 Test #1034: cloth_gpu ........................   Passed    0.31 sec
+11/11 Test #1036: cloth_gpu_parity_metal ...........   Passed    3.26 sec
+100% tests passed, 0 tests failed out of 11
+Total Test time (real) =  64.29 sec

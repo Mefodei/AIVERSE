@@ -1,0 +1,11 @@
+{
+  "sha": "14bc1acc97f9927569ace085772f937a58ca45c1",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nset -eo pipefail\nsed -e 's/\"compute_gpu_fixture.h\"/\"tests\\/render\\/compute_gpu_liqua_fixture.h\"/' -e 's/int main(int argc, char\\*\\* argv)/int main()/' -e 's/return aiverse::computegpu::test::run(\\*d, argc, argv);/aiverse::computegpu::test::runLiqua(*d);return 0;/' tests/render/compute_gpu_metal.mm > \"$W/pbf.mm\"\ngrep -q 'runLiqua' \"$W/pbf.mm\"\nobjs=\"$NATIVE_BUILD/CMakeFiles/aiverse_compute_gpu_metal.dir/engine\"\nclang++ -arch x86_64 -O2 -std=c++20 -I. -mmacosx-version-min=15.6 -Wall -Wextra -Werror -fno-fast-math -fobjc-arc \"$W/pbf.mm\" \"$objs/gfx/metal/GfxMetal.mm.o\" \"$NATIVE_BUILD/libaiverse_engine.a\" -framework Metal -framework QuartzCore -framework Foundation -o \"$W/pbf\" >\"$W/build.log\" 2>&1\n\"$W/pbf\" >\"$W/pbf.log\" 2>&1\ngrep -E 'liqua|D3Q19|LIQUA|FLIP|APIC' \"$W/pbf.log\"\ngrep -q '^COMPUTE GPU liqua PASS' \"$W/pbf.log\"\n\"$NATIVE_BUILD/engine/fluid/aiverse_liqua_render_metal\" \"$W\" >\"$W/render.log\" 2>&1\ngrep -E 'occlusion:|^LIQUA ' \"$W/render.log\"\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/liqua-solver-14bc1acc.log.txt",
+  "sha256": "92d5797a8805e3f1c63806af261fb54a2d588470d2e23c6ce3afbf21b0a8b09e"
+}

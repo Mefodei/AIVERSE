@@ -1,0 +1,37 @@
+ 1/18 Test #215: pulse_recorder ...................   Passed    0.04 sec
+ 2/18 Test #216: pulse_client .....................   Passed    0.17 sec
+ 3/18 Test #217: pulse_route ......................   Passed    0.18 sec
+ 4/18 Test #218: pulse_recovery ...................   Passed    0.18 sec
+ 5/18 Test #220: pulse_match ......................   Passed    0.41 sec
+ 6/18 Test #219: pulse_source .....................   Passed    0.42 sec
+ 7/18 Test #221: pulse_survey .....................   Passed    0.64 sec
+ 8/18 Test #222: pulse_regression .................   Passed    0.29 sec
+ 9/18 Test #223: pulse_reproduce ..................   Passed    0.76 sec
+10/18 Test #224: pulse_resolve ....................   Passed    1.02 sec
+11/18 Test #225: pulse_diagnose ...................   Passed    1.21 sec
+12/18 Test #228: pulse_autotune ...................   Passed    0.72 sec
+13/18 Test #227: pulse_overhead ...................   Passed    1.41 sec
+14/18 Test #229: pulse_experiment .................   Passed    0.68 sec
+15/18 Test #230: pulse_analysis ...................   Passed    0.78 sec
+16/18 Test #226: pulse_baseline ...................   Passed    3.72 sec
+17/18 Test #231: pulse_pipeline ...................   Passed    2.68 sec
+18/18 Test #232: pulse_mcp ........................   Passed    5.92 sec
+100% tests passed, 0 tests failed out of 18
+Total Test time (real) =  10.05 sec
+1/1 Test #1089: pulse_studio .....................   Passed    0.55 sec
+100% tests passed, 0 tests failed out of 1
+Total Test time (real) =   0.60 sec
+............................................................................
+----------------------------------------------------------------------
+Ran 76 tests in 1.830s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 3.662s
+
+OK
+# tests 9
+# pass 9
+# fail 0
+# skipped 0

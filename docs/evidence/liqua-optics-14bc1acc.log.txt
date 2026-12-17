@@ -1,0 +1,35 @@
+index.wasm 175216 30d4363b33d1dbc5fd1759827dbd7a45e28d5aa9a3f499f978bf676f6c57c6ba
+index.js 43086 e1b647cc597bfc928cc2dacf21b24752fef15a69379d546045f2e8c331a70527
+index.html 3385 67c6fe3a7c3e281f130c7397d39fac9e6e9b94f752134711513821c2fd8281e0
+LIQUA pinned site copy and portability PASS
+LIQUA WebGL2 1000 particles 3296 triangles tick 36 refraction 18
+mesh 126831 PNG bytes 889 ms
+LIQUA WebGL2 1000 particles 3296 triangles tick 36 refraction 18
+repeat 126831 PNG bytes 885 ms
+LIQUA WebGL2 1000 particles 3296 triangles tick 36 refraction 0
+straight 125025 PNG bytes 706 ms
+LIQUA WebGL2 1000 particles 0 triangles tick 36 refraction 18
+splats 133028 PNG bytes 497 ms
+LIQUA WebGL2 1000 particles 4640 triangles tick 90 refraction 18
+spread 154332 PNG bytes 1320 ms
+LIQUA WebGL2 1000 particles 3296 triangles tick 36 refraction 18
+reset 126831 PNG bytes 716 ms
+LIQUA WebGL2 cold/repeat/refraction/splats/tick/reset PASS
+All six frames match saved reference bytes, including published wave PASS
+Separate WebGPU repeat using archived focused F29 fixture, current browser runner
+3599e94dd8a1070441998601b8c01c2b3be2c9de3694808811e6eccf39f41d8a
+753d3c2e9c21a6bdb5734eb5534baa3f3993cc5d2aea68e11ac1a0a6ce773233
+b7f4af15ea8665ac12def30b82481bb66df1f9a283969420bc2c0d52292ecfee
+misses this run: 0, new pairs written: 0
+TWINS device: WebGPU apple metal-3
+TWIN liqua PASS 1084 ms
+TWIN liqua   LIQUA flood fixed 385 exact masks
+TWIN liqua   LIQUA flood float 385 exact masks
+TWIN liqua   D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+TWIN liqua   D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+TWIN liqua   LIQUA mesh 184 edges, exact topology, max error 3.09008e-06
+TWIN liqua   FLIP 12 steps, 288 particles, bit-exact, max error 0
+TWIN liqua   APIC 12 steps, 288 particles, bit-exact, max error 0
+TWIN liqua   FLIP 4 steps, 288 particles, float, max error 4.74656e-07
+TWIN liqua   APIC 4 steps, 288 particles, float, max error 6.50114e-07
+TWINS 1/1 passed, 0 skipped

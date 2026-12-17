@@ -152,7 +152,8 @@
         "tests/render/physical_sky.cpp",
         "docs/agent-handoffs/physical-sky-mobile-limit-initial.md",
         "tests/render/physical_sky_web.cjs",
-        "tests/site_web_demos.py"
+        "tests/site_web_demos.py",
+        "docs/evidence/physical-sky-android-web-5-14bc1acc.json"
       ]
     },
     "handoff": {
@@ -195,6 +196,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/physical-sky-android-web-5.json"
+    "docs/evidence/physical-sky-android-web-5-14bc1acc.json"
   ]
 }

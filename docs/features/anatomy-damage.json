@@ -328,7 +328,8 @@
         "docs/evidence/anatomy-damage-565-mac-sanitizers.json",
         "docs/evidence/anatomy-damage-stage15-2-repo-audits.json",
         "docs/evidence/anatomy-damage-565-validator.json",
-        "docs/evidence/release50-schism-local.json"
+        "docs/evidence/release50-schism-local.json",
+        "docs/evidence/site-tooling-14bc1acc.json"
       ]
     },
     "handoff": {
@@ -363,6 +364,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/site-tooling-387a4d7c.json"
+    "docs/evidence/site-tooling-14bc1acc.json"
   ]
 }

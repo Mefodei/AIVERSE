@@ -1,0 +1,11 @@
+{
+  "sha": "14bc1acc97f9927569ace085772f937a58ca45c1",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nset -eo pipefail\nexport AIVERSE_SKY_WEB_DIR=\"$SKY_DEMO\" PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=\"$PW\"\npython3.12 -B tests/site_web_demos.py -v\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/mobile-sky-web-14bc1acc.log.txt",
+  "sha256": "007b0da77786ff4236d2dbc28c793ebd98904257e5e731cf9adf7e564cff3446"
+}

@@ -1,0 +1,11 @@
+{
+  "sha": "14bc1acc97f9927569ace085772f937a58ca45c1",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport B=\"$TWIN28\"\nset -euo pipefail\nexport PYTHONDONTWRITEBYTECODE=1 AIVERSE_NO_FOCUS=1\ncmake --build \"$B\" --config Release --target aiverse_sound_gen_core_tests aiverse_compute_profile_test aiverse_compute_policy_test aiverse_cloth_tests aiverse_cloth_sleep_tests aiverse_cloth_gpu_tests aiverse_cloth_gpu_parity_metal aiverse_compute_gpu_metal aiverse_twin_bench_metal aiverse_game_orca_gpu_metal --parallel 3 >\"$W/twin4-build.log\" 2>&1\nctest --test-dir \"$B\" -C Release --output-on-failure --no-tests=error -R \"^(audio_sound_gen_core|compute_twin_catalog|compute_profile|compute_policy|cloth_runtime|cloth_gpu|cloth_sleep|cloth_gpu_parity_metal|compute_gpu_metal|game_orca_gpu_metal|twin_bench_metal)$\" >\"$W/twin4-ctest.log\" 2>&1\ngrep -E \"Test +#|tests passed|Total Test time\" \"$W/twin4-ctest.log\"\ngrep -q \"100% tests passed, 0 tests failed out of 11\" \"$W/twin4-ctest.log\"\nif grep -Eq 'Skipped|Not Run' \"$W/twin4-ctest.log\";then exit 1;fi\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-twins-metal-14bc1acc.log.txt",
+  "sha256": "9bcab3768fc0886c1ce95d83b3d5c0a45fd1ba4c106a8b0db8147be816cbbb6c"
+}

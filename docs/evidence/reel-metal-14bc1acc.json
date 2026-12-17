@@ -1,0 +1,11 @@
+{
+  "sha": "14bc1acc97f9927569ace085772f937a58ca45c1",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nset -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_ENGINE_DIR=\"$PWD\" AIVERSE_NO_FOCUS=1 AIVERSE_BACKGROUND=1 AIVERSE_AUDIO=null PYTHONDONTWRITEBYTECODE=1\ngit diff --quiet 26c351b2 HEAD -- engine apps/client apps/editor/core/VideoOps.cpp tests/video demos/video-screen CMakeLists.txt\nmkdir -p \"$W/home\" \"$W/reel\"\nexport HOME=\"$W/home\" CFFIXED_USER_HOME=\"$W/home\"\nfor mode in 0 1;do\n export AIVERSE_METAL_LATE_DRAWABLE=$mode\n echo \"Metal late drawable $mode\"\n python3.12 -B tests/video/video_clip_ops.py \"$B/aiversemcp\" \"$PWD\" >\"$W/ops-$mode.log\" 2>&1\n grep -E 'pictures|ffprobe|REEL clip ops' \"$W/ops-$mode.log\"\ndone\nmkdir -p \"$W/case/tests/video\" \"$W/case/demos\"\ncp tests/video/video_demo_frames.py \"$W/case/tests/video/\"\nditto demos/video-screen \"$W/case/demos/video-screen\"\ncmp tests/video/video_demo_frames.py \"$W/case/tests/video/video_demo_frames.py\"\ndiff -qr demos/video-screen \"$W/case/demos/video-screen\"\npython3.12 -B \"$W/case/tests/video/video_demo_frames.py\" \"$B/AiverseGame.app/Contents/MacOS/AiverseGame\" --gfx metal --out \"$W/screens\" >\"$W/frames.log\" 2>&1\ngrep -E 'screen mean|mix rms|intro:|^REEL' \"$W/frames.log\"\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/reel-metal-14bc1acc.log.txt",
+  "sha256": "d83244d6966078a8732fb42ec6c80e967392c8922b039934e574536f5eace04c"
+}

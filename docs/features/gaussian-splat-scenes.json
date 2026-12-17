@@ -337,7 +337,10 @@
         "docs/evidence/scan-webview-9348a651.json",
         "docs/evidence/scan-webview-9348a651.log.txt",
         "docs/evidence/scan-ambient-9348a651.json",
-        "docs/evidence/scan-ambient-9348a651.log.txt"
+        "docs/evidence/scan-ambient-9348a651.log.txt",
+        "docs/evidence/scan-host-14bc1acc.json",
+        "docs/evidence/scan-webview-14bc1acc.json",
+        "docs/evidence/scan-ambient-14bc1acc.json"
       ]
     },
     "handoff": {
@@ -389,8 +392,8 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/scan-host-9348a651.json",
-    "docs/evidence/scan-webview-9348a651.json",
-    "docs/evidence/scan-ambient-9348a651.json"
+    "docs/evidence/scan-host-14bc1acc.json",
+    "docs/evidence/scan-webview-14bc1acc.json",
+    "docs/evidence/scan-ambient-14bc1acc.json"
   ]
 }

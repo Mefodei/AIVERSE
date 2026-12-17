@@ -1,0 +1,11 @@
+{
+  "sha": "14bc1acc97f9927569ace085772f937a58ca45c1",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport CHECK_BUILD=\"$W/isolated\"\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,shutil\nb=Path(os.environ['C']);w=Path(os.environ['CHECK_BUILD'])\nfor f in b.rglob('CTestTestfile.cmake'):\n d=w/f.relative_to(b)\n d.parent.mkdir(parents=True,exist_ok=True)\n shutil.copyfile(f,d)\n assert f.read_bytes()==d.read_bytes()\nPY\nset -eo pipefail\nexport B=\"$NATIVE_BUILD\"\ncmake --build \"$B\" --target aiverse_compute_gpu_metal aiverse_liqua_render_metal -j 4 >\"$W/build.log\" 2>&1\npython3.12 -B tools/compute/check_liqua_gpu.py \"$B\" --metal\nctest --test-dir \"$B\" -R '^liqua_render_metal$' --no-tests=error --output-on-failure |grep -E 'Passed|failed|Skipped'\nctest --test-dir \"$CHECK_BUILD\" -R '^liqua_' --no-tests=error --output-on-failure |grep -E 'Passed|failed|Skipped'\n\"$C/engine/fluid/aiverse_liqua_game_view_tests\" --metal-passes\npython3.12 -B tests/fluid/liqua_gpu_runner_test.py -v\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/liqua-game-14bc1acc.log.txt",
+  "sha256": "05aadc4cca4662629b4edc46647db96a22aa68b7153606a6706d87c61c0d256f"
+}

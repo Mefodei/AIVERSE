@@ -1,0 +1,11 @@
+{
+  "sha": "14bc1acc97f9927569ace085772f937a58ca45c1",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nset -eo pipefail\npython3.12 -B - <<'PY'\nimport json,subprocess,hashlib,sys,concurrent.futures\nsys.path.insert(0,'tools/site')\nfrom web_demos import unversioned_index\nd=json.load(open(\"site/manifest.json\"))[\"webDemos\"]\ndef check(x):\n a,b=x\n raw=subprocess.check_output(['curl','-fsSL','--max-time','90','--retry','2','https://chromealex.github.io/AIVERSE/demos/'+a+'/'+b])\n if b=='index.html':raw=unversioned_index(raw)\n digest=hashlib.sha256(raw).hexdigest()\n assert digest==d[a][b],(a,b)\n print(a,b,len(raw),digest,'PASS',flush=True)\nwith concurrent.futures.ThreadPoolExecutor(4) as exe:list(exe.map(check,[(a,b) for a in ('liqua-optics','liqua-pools') for b in d[a]]))\nPY\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/liqua-live-14bc1acc.log.txt",
+  "sha256": "9cf7121fab4f43cc1ddaae34f31c463dced973231f3b0eadc26138d7394333ef"
+}

@@ -1,0 +1,11 @@
+{
+  "sha": "14bc1acc97f9927569ace085772f937a58ca45c1",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport CHECK_BUILD=\"$W/isolated\"\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,shutil\nb=Path(os.environ['C']);w=Path(os.environ['CHECK_BUILD'])\nfor f in b.rglob('CTestTestfile.cmake'):\n d=w/f.relative_to(b)\n d.parent.mkdir(parents=True,exist_ok=True)\n shutil.copyfile(f,d)\n assert f.read_bytes()==d.read_bytes()\nPY\nset -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_AGENT_LINK_DIR=\"$W/link\" AIVERSE_NO_FOCUS=1 AIVERSE_BACKGROUND=1 AIVERSE_AUDIO=off PYTHONDONTWRITEBYTECODE=1\nmkdir \"$W/link\"\nctest --test-dir \"$CHECK_BUILD\" -C Debug --output-on-failure --no-tests=error -R 'markup_' >\"$W/ctest.log\" 2>&1\ngrep -E 'Test +#|tests passed|Total Test time' \"$W/ctest.log\"\ntest \"$(grep -cE 'Test +#.*Passed' \"$W/ctest.log\")\" -ge 28\nif grep -E 'Skipped|Not Run' \"$W/ctest.log\";then exit 1;fi\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport json,hashlib,subprocess\nraw=Path('docs/evidence/markup-fixed-float-abi3-50.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='6de989f3f244316203dfe2de448922e47fa5fe52b6c042cdfcb97d4e3f1cbdcf'\ns=json.loads(raw)['argv'][-1]\nsubprocess.run(['bash','-ec',s],check=True)\nPY\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-numeric-14bc1acc.log.txt",
+  "sha256": "fa4e4008b05e79d8083e112f5136e71c689552410bcbdce27f48a26a3e82ef20"
+}

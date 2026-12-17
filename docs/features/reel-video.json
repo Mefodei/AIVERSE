@@ -335,7 +335,10 @@
         "docs/evidence/reel-metal-ecb4a5db.json",
         "docs/evidence/reel-metal-ecb4a5db.log.txt",
         "docs/evidence/reel-mingw-ecb4a5db.json",
-        "docs/evidence/reel-mingw-ecb4a5db.log.txt"
+        "docs/evidence/reel-mingw-ecb4a5db.log.txt",
+        "docs/evidence/reel-interop-14bc1acc.json",
+        "docs/evidence/reel-metal-14bc1acc.json",
+        "docs/evidence/reel-mingw-14bc1acc.json"
       ]
     },
     "handoff": {
@@ -387,8 +390,8 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/reel-interop-ecb4a5db.json",
-    "docs/evidence/reel-metal-ecb4a5db.json",
-    "docs/evidence/reel-mingw-ecb4a5db.json"
+    "docs/evidence/reel-interop-14bc1acc.json",
+    "docs/evidence/reel-metal-14bc1acc.json",
+    "docs/evidence/reel-mingw-14bc1acc.json"
   ]
 }

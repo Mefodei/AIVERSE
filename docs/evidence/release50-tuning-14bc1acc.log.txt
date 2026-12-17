@@ -1,0 +1,45 @@
+Validated link inputs aiversemcp
+Validated link inputs aiverse_meta_tests
+Validated link inputs aiverse_pulse_recorder_test
+PASS native Meta to Workspace snapshot, 400 players, repeated reads, scope and freshness
+PASS campaign forecast, aggregate validation, A/B, ranked exclusion, promotion and both rollbacks
+PASS curve and rules, 1024 levels, validation, save, undo/redo, stale and external conflicts
+PASS mirrored opponent timing, wave count, bounty and isolated control
+PASS native Meta to Workspace snapshot, 400 players, repeated reads, scope and freshness
+PASS campaign forecast, aggregate validation, A/B, ranked exclusion, promotion and both rollbacks
+PASS curve and rules, 1024 levels, validation, save, undo/redo, stale and external conflicts
+PASS mirrored opponent timing, wave count, bounty and isolated control
+behavior adaptive and social policies passed
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.017s
+
+OK
+............................................................................
+----------------------------------------------------------------------
+Ran 76 tests in 3.788s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 4.019s
+
+OK
+PASS Studio difficulty
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 121.236166
+PASS Studio pulse
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115.685792

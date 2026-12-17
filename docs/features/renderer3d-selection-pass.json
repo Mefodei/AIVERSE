@@ -221,7 +221,10 @@
         "docs/evidence/renderer-model-metal-029ee254.json",
         "docs/evidence/renderer-model-metal-029ee254.log.txt",
         "docs/evidence/renderer-model-sources-029ee254.json",
-        "docs/evidence/renderer-model-sources-029ee254.log.txt"
+        "docs/evidence/renderer-model-sources-029ee254.log.txt",
+        "docs/evidence/renderer-model-tests-14bc1acc.json",
+        "docs/evidence/renderer-model-metal-14bc1acc.json",
+        "docs/evidence/renderer-model-sources-14bc1acc.json"
       ]
     },
     "handoff": {
@@ -257,8 +260,8 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/renderer-model-tests-029ee254.json",
-    "docs/evidence/renderer-model-metal-029ee254.json",
-    "docs/evidence/renderer-model-sources-029ee254.json"
+    "docs/evidence/renderer-model-tests-14bc1acc.json",
+    "docs/evidence/renderer-model-metal-14bc1acc.json",
+    "docs/evidence/renderer-model-sources-14bc1acc.json"
   ]
 }

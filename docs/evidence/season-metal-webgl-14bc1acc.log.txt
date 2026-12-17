@@ -1,0 +1,15 @@
+CPU rebuild 1024x1024 amount bytes=1048576 us=64336
+snow changes land=28800 lake=0
+frozen changes land=0 lake=28800
+flood changes shore=14933 ridge=0
+PASS season cover
+Metal phases 11, fixture matches season.json
+Chromium 160.0.8195.19 loopback
+cold {"counts":[28800,0,0,28800,15101,0],"readyMs":88,"verifiedMs":1319,"pass":true,"android":false,"renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)","bytes":135220,"dataTransfers":[40901,5751,80176]}
+repeat {"counts":[28800,0,0,28800,15101,0],"readyMs":15,"verifiedMs":1140,"pass":true,"android":false,"renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)","bytes":0,"dataTransfers":[0,0,0]}
+PASS WebGL2 seasonal replay, cached revisit and automatic RU/EN demo
+41 checks, 0 failed
+PASS aiverse_physis_core_test
+PASS aiverse_physis_integration_test
+PASS aiverse_ecs_nereid_legacy_raster_test
+PASS seasonal bindings, seven rejected edits, history, paint, reopen and unbind

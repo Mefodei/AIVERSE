@@ -1,0 +1,11 @@
+{
+  "sha": "14bc1acc97f9927569ace085772f937a58ca45c1",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport B=\"$C\" N=\"$W\" TMPDIR=\"$W\" SEASON_CHROMIUM=\"$PW\"\nset -euo pipefail\nmkdir -p \"$N/frames\" \"$N/glsl\"\ntest -x \"$B/aiverse_terrain_webgl_glsl_test\"\n\"$B/aiverse_terrain_webgl_glsl_test\" --dump \"$N/glsl\" > \"$N/shaders.log\" 2>&1\nAIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1 AIVERSE_SEASON_CAPTURE=\"$N/frames\" AIVERSE_SEASON_WEB=\"$N/season.json\" \"$B/aiverse_season_cover_frame\" > \"$N/metal.log\" 2>&1\ngrep -E '^(CPU rebuild|snow changes|frozen changes|flood changes|PASS season cover)' \"$N/metal.log\"\npython3 -B - <<'PY'\nimport os,json,pathlib\nN=pathlib.Path(os.environ['N'])\nassert json.loads((N/'season.json').read_text())==json.load(open('docs/evidence/terrain-season-frames/season.json'))\nassert len(list((N/'frames').glob('*.png')))==11\nprint('Metal phases 11, fixture matches season.json')\nPY\ncp tests/render/season_webgl.html \"$W/index.html\"\ncp \"$W\"/glsl/es300-terrain-t0-nogrid.{vert,frag} \"$W/\"\nnode tests/render/season_webgl.mjs \"$W\" \"$W/browser\" >\"$W/browser.log\" 2>&1\ngrep -E '^(Chromium|cold |repeat |PASS WebGL2)' \"$W/browser.log\"\n\"$B/aiverse_tests\" game_season_cover >\"$N/view.log\" 2>&1\ngrep 'checks, 0 failed' \"$N/view.log\"\nfor test in aiverse_physis_core_test aiverse_physis_integration_test aiverse_ecs_nereid_legacy_raster_test; do\n  \"$B/$test\" > \"$N/$test.log\" 2>&1 && echo \"PASS $test\" || exit 1\ndone\npython3 -B tests/terrain_season_mcp.py \"$B/aiversemcp\" \"$PWD\" > \"$N/mcp.log\" 2>&1\ngrep '^PASS seasonal' \"$N/mcp.log\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/season-metal-webgl-14bc1acc.log.txt",
+  "sha256": "a300ddd86404e175035c09fb7e27a6bb7ae07c09d423c4ab7a2f125da7336d8d"
+}

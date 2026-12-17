@@ -1,0 +1,17 @@
+Standalone MCP registry passed
+view_entity_fx_script_api 15 checks, 0 failed
+animation_notifies_lua_drain 6 checks, 0 failed
+world_tree_describes_every_component_pool 6 checks, 0 failed
+world_tree_map_scene_rows 13 checks, 0 failed
+view_match_script_lifetime 16 checks, 0 failed
+view_visual_position_follows_presented_unit 17 checks, 0 failed
+Test #730: difficulty_curve_mcp .............   Passed   12.50 sec
+Test #537: compute_twin_catalog .............   Passed    0.43 sec
+Test #538: numeric_mode_debt ................   Passed    3.09 sec
+Test #941: markup_causes ....................   Passed    0.52 sec
+Test #942: markup_causes_game ...............   Passed    2.45 sec
+current ECS fixture with original field 1460053 6dbb1605ffea53ee70a9010d1198b54014c5f9972cdf2ca16f7401b17a1a36d9
+diagnostic strings 2
+HEAD 1460081 7c456a634d370089ba411b786e99d55d63eddc0f947f7820530be526fcfb4c24
+diagnostic strings 2
+Trace regression assembly identical except two assertion strings at -O2 without debug data
