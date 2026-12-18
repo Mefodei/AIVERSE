@@ -188,14 +188,17 @@
     },
     "tests": {
       "status": "pass",
-      "note": "CTest webgpu_glsl_prepare, webgpu_wgsl_pack, webgpu_web_graphics_settings; graphics_setting test; MCP stdio; studio-web node tests; browser smoke PASS x3; twin page. The host and web settings rerun on 4e1b95a0 passed. Physical Android browser checks remain open.",
+      "note": "CTest webgpu_glsl_prepare, webgpu_wgsl_pack, webgpu_web_graphics_settings; graphics_setting test; MCP stdio; studio-web node tests; browser smoke PASS x3; twin page. The host and web settings rerun on 4e1b95a0 passed. Physical Android browser checks remain open. On 212e07e5 Chrome on Apple Metal passed 21/21 groups with SIMD, zero skips and no misses using the previously extended 276-program pack. The separate smoke build uses four test WGSL modules. Linux ARM64 required explicit selection of Chromium SwiftShader.",
       "evidence": [
         "docs/agent-handoffs/webgpu-web-w3.md",
         "docs/agent-handoffs/webgpu-web-w4.md",
         "docs/agent-handoffs/webgpu-web-w5.md",
         "docs/agent-handoffs/webgpu-web-w7.md",
         "docs/evidence/webgpu-host-083bf04.json",
-        "docs/evidence/webgpu-host-5ef184d0.json"
+        "docs/evidence/webgpu-host-5ef184d0.json",
+        "docs/evidence/webgpu-twins-metal-212e07e5.json",
+        "docs/evidence/webgpu-relative-mac-48f56a0e.json",
+        "docs/evidence/webgpu-relative-linux-48f56a0e.json"
       ]
     },
     "handoff": {
@@ -240,6 +243,7 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/webgpu-host-5ef184d0.json"
+    "docs/evidence/webgpu-host-5ef184d0.json",
+    "docs/evidence/webgpu-twins-metal-212e07e5.json"
   ]
 }

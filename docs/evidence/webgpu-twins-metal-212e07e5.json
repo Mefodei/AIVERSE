@@ -1,0 +1,11 @@
+{
+  "sha": "212e07e5e2cc37ba7f1806c97785a9435319a672",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eu\nexport R=\"$PWD\" W=\"$BUILD_ROOT/browser-twins\"\nmkdir -p \"$W/twins\"\nemcmake cmake -S . -B \"$W/web\" -DCMAKE_BUILD_TYPE=Release -DAIVERSE_BUILD_TESTS=OFF -DAIVERSE_BUILD_CLIENT=ON -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_TOOLS=OFF -DAIVERSE_FETCH_TEMPLATES=OFF -DAIVERSE_WEBGPU=ON -DAIVERSE_WEB_SIMD=ON\ncmake --build \"$W/web\" --target aiverse_compute_gpu_web --parallel 4\ncp \"$W/web\"/compute-gpu-web.{html,js,wasm} \"$W/twins/\"\ncp \"$EXTENDED_WGSL_PACK\" \"$W/twins/shaders.wgslpack\"\ncd \"$W/twins\"\nshasum -a 256 shaders.wgslpack compute-gpu-web.wasm\ntest \"$(shasum -a 256 shaders.wgslpack | cut -d' ' -f1)\" = 523781d314dea2bf786e1d63a4aa1ad678c52c73290cfc4ff518ab45d8bae029\ncd \"$R\"\nnode tools/webgpu/record_misses.mjs --dir \"$W/twins\" --corpus \"$W/misses\" --channel chrome --check-twins 21 --require-adapter metal --query '&log=1' --until \"^TWINS [0-9]|pageerror\" --seconds 240 >\"$W/check.log\" 2>&1\ngrep -E '^(TWIN |TWINS |settled: |misses this run: )' \"$W/check.log\"\ngrep -q 'TWINS 21/21 passed, 0 skipped' \"$W/check.log\"\ngrep -q 'misses this run: 0,' \"$W/check.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/webgpu-twins-metal-212e07e5.log.txt",
+  "sha256": "efe9259afa30155b39a65fad96b37fb59e5c1c4d5ec6428fddf0f5e91460254c"
+}

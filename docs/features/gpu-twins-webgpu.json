@@ -114,7 +114,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "The Release test page failed with JS v128 arguments under size LTO, then neural execution failed with the default stack. The corrected test-only link retained SIMD. Five pack cases, launcher, flags and verdict tests, content exclusion, native pack reader and settings, Metal and 21 Chrome families passed. Repeated the 21 on the staged 270-program pack. Older combined reports remain historical. At 965387a577 repeated Metal, Chrome (276-program pack) and both software Mesa backends after SDF, SHATTER and APIC repairs.",
+      "note": "The Release test page failed with JS v128 arguments under size LTO, then neural execution failed with the default stack. The corrected test-only link retained SIMD. Five pack cases, launcher, flags and verdict tests, content exclusion, native pack reader and settings, Metal and 21 Chrome families passed. Repeated the 21 on the staged 270-program pack. Older combined reports remain historical. At 965387a577 repeated Metal, Chrome (276-program pack) and both software Mesa backends after SDF, SHATTER and APIC repairs. On 212e07e5 Chrome on Apple Metal passed 21/21 groups with SIMD, zero skips and no misses using the previously extended 276-program pack.",
       "evidence": [
         "docs/evidence/webgpu-twin-checks.json",
         "docs/evidence/webgpu-pack-extend.json",
@@ -126,7 +126,8 @@
         "docs/evidence/webgpu-twins-50-93b620.json",
         "docs/evidence/webgpu-skirmish-50-65d3.json",
         "docs/evidence/webgpu-fix-metal-chrome-965387.json",
-        "docs/evidence/webgpu-fix-mesa-965387.json"
+        "docs/evidence/webgpu-fix-mesa-965387.json",
+        "docs/evidence/webgpu-twins-metal-212e07e5.json"
       ]
     },
     "handoff": {
@@ -161,6 +162,7 @@
     "docs/evidence/webgpu-647-skirmish.json",
     "docs/evidence/webgpu-647-native-metal.json",
     "docs/evidence/webgpu-647-contracts.json",
-    "docs/evidence/webgpu-fix-mesa-2e637dac.json"
+    "docs/evidence/webgpu-fix-mesa-2e637dac.json",
+    "docs/evidence/webgpu-twins-metal-212e07e5.json"
   ]
 }

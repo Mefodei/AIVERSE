@@ -1,0 +1,266 @@
+523781d314dea2bf786e1d63a4aa1ad678c52c73290cfc4ff518ab45d8bae029  shaders.wgslpack
+56ea44ac39492721d51db9a97c96e1fea7d74123d9c846a604723d0add767956  compute-gpu-web.wasm
+misses this run: 0, new pairs written: 0
+settled: webgpu
+TWINS device: WebGPU apple metal-3
+TWIN noise PASS 1067 ms
+TWIN noise     noise value N=2: 4096 points bit-identical (3571 valid)
+TWIN noise     noise value N=3: 4096 points bit-identical (3340 valid)
+TWIN noise     noise value periodic N=2: 2048 points bit-identical (1813 valid)
+TWIN noise     noise value periodic N=3: 2048 points bit-identical (1716 valid)
+TWIN noise     noise gradient N=2: 4096 points bit-identical (3571 valid)
+TWIN noise     noise gradient N=3: 4096 points bit-identical (3340 valid)
+TWIN noise     noise gradient periodic N=2: 2048 points bit-identical (1813 valid)
+TWIN noise     noise gradient periodic N=3: 2048 points bit-identical (1716 valid)
+TWIN noise     noise simplex N=2: 4096 points bit-identical (3571 valid)
+TWIN noise     noise simplex N=3: 4096 points bit-identical (3340 valid)
+TWIN noise     noise simplex skew N=2: 2048 points bit-identical (1813 valid)
+TWIN noise     noise simplex skew N=3: 2048 points bit-identical (1716 valid)
+TWIN noise     noise simplex skew periodic N=2: 2048 points bit-identical (1813 valid)
+TWIN noise     noise simplex skew periodic N=3: 2048 points bit-identical (1716 valid)
+TWIN noise     noise cellular N=2: 1024 points bit-identical (915 valid)
+TWIN noise     noise cellular N=3: 1024 points bit-identical (852 valid)
+TWIN noise     noise cellular periodic N=2: 512 points bit-identical (447 valid)
+TWIN noise     noise cellular periodic N=3: 512 points bit-identical (417 valid)
+TWIN noise     noise fractal N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise fractal N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise fractal N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise fractal N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise fractal N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise fractal N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise fractal N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise fractal N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise fractal N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise fractal N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise fractal N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise fractal N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise fractal N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise fractal N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise fractal N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise fractal N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise fractal N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise fractal N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise fractal N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise fractal N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise fractal N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise fractal N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise fractal N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise fractal N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise fractal periodic lac3 N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise fractal periodic lac3 N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise curl N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise curl N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise vector N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise vector N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise domain warp N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise domain warp N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise domain warp simplex N=2: 1024 points bit-identical (595 valid)
+TWIN noise     noise domain warp simplex N=3: 1024 points bit-identical (432 valid)
+TWIN noise     noise domain warp zero N=2: 512 points bit-identical (294 valid)
+TWIN noise     noise domain warp zero N=3: 512 points bit-identical (216 valid)
+TWIN noise   COMPUTE GPU integer noise parity PASS (79872 points, 55449 valid, all bit-identical)
+TWIN grid-fields PASS 1223 ms
+TWIN grid-fields     grid EDT 1x1 density 500: distance and signed distance bit-identical
+TWIN grid-fields     grid EDT 37x1 density 100: distance and signed distance bit-identical
+TWIN grid-fields     grid EDT 1x53 density 100: distance and signed distance bit-identical
+TWIN grid-fields     grid EDT 64x48 density 2: distance and signed distance bit-identical
+TWIN grid-fields     grid EDT 257x129 density 30: distance and signed distance bit-identical
+TWIN grid-fields     grid EDT 512x512 density 1: distance and signed distance bit-identical
+TWIN grid-fields     grid EDT 300x200 density 0: distance and signed distance bit-identical
+TWIN grid-fields     grid EDT 4096x64 density 5: distance and signed distance bit-identical
+TWIN grid-fields     grid propagate 128x96 loss 7 passes 40 4-conn: bit-identical
+TWIN grid-fields     grid propagate 200x150 loss 3 passes 255 8-conn: bit-identical
+TWIN grid-fields     grid propagate 64x64 loss 0 passes 1 4-conn: bit-identical
+TWIN grid-fields     grid propagate 33x17 loss 50 passes 0 8-conn: bit-identical
+TWIN grid-fields     volume 24x20x16 conn 0: distance (32 passes), flood fill and components (64 passes) bit-identical
+TWIN grid-fields     volume 24x20x16 conn 1: distance (32 passes), flood fill and components (32 passes) bit-identical
+TWIN grid-fields     volume 24x20x16 conn 2: distance (32 passes), flood fill and components (32 passes) bit-identical
+TWIN grid-fields     volume 64x48x1 conn 0: distance (32 passes), flood fill and components (160 passes) bit-identical
+TWIN grid-fields     volume 64x48x1 conn 1: distance (64 passes), flood fill and components (96 passes) bit-identical
+TWIN grid-fields     volume 64x48x1 conn 2: distance (64 passes), flood fill and components (96 passes) bit-identical
+TWIN grid-fields     grid components 64x48: 4- and 8-connected bit-identical
+TWIN grid-fields     volume 9x7x30 conn 0: distance (64 passes), flood fill and components (96 passes) bit-identical
+TWIN grid-fields     volume 9x7x30 conn 1: distance (32 passes), flood fill and components (32 passes) bit-identical
+TWIN grid-fields     volume 9x7x30 conn 2: distance (32 passes), flood fill and components (32 passes) bit-identical
+TWIN grid-fields   COMPUTE GPU grid fields parity PASS
+TWIN bc PASS 746 ms
+TWIN bc     BC1/BC3/BC4/BC5 encodeLevel: 71104 blocks bit-identical over 9 sizes
+TWIN bc     nextMip (tolerance, max error 2, PSNR >= 50 dB): 212049 pixels, max error 1, 848068/848196 channels exact, PSNR 86.343666 dB
+TWIN bc   COMPUTE GPU BC encoder parity PASS
+TWIN gen PASS 378 ms
+TWIN gen     gen noise value2: 4096 points bit-identical
+TWIN gen     gen noise gradient2: 4096 points bit-identical
+TWIN gen     gen noise gradient3: 4096 points bit-identical
+TWIN gen     gen noise fbm2 default: 2048 points bit-identical
+TWIN gen     gen noise fbm2 value: 2048 points bit-identical
+TWIN gen     gen noise fbm2 ridged warp: 1024 points bit-identical
+TWIN gen     gen noise fbm2 value ridged warp: 1024 points bit-identical
+TWIN gen     gen noise fbm2 30 octaves gain 1: 256 points bit-identical
+TWIN gen     gen noise fbm2 no octaves: 256 points bit-identical
+TWIN gen     gen noise fbm2 negative gain: 256 points bit-identical
+TWIN gen     gen noise fbm2 ridged over 1: 512 points bit-identical
+TWIN gen     gen noise fbm3 default: 2048 points bit-identical
+TWIN gen     gen noise fbm3 ridged warp: 512 points bit-identical
+TWIN gen     gen noise fbm3 seed max: 512 points bit-identical
+TWIN gen     gen distance 64x64 cap 16 (193 sources): bit-identical
+TWIN gen     gen distance 257x129 cap 16 (139 sources): bit-identical
+TWIN gen     gen distance 96x200 cap 7 (25 sources): bit-identical
+TWIN gen     gen distance 40x30 cap 0 (289 sources): bit-identical
+TWIN gen     gen distance 1x50 cap 5 (24 sources): bit-identical
+TWIN gen     gen distance 128x128 cap 33 (18 sources): bit-identical
+TWIN gen   COMPUTE GPU map generation PASS (22784 noise points)
+TWIN bake-sdf PASS 1784 ms
+TWIN bake-sdf     bake cube 7^3: max error 0 (0 of extent), 343/343 samples exact, 0 sign flips
+TWIN bake-sdf     bake cube 32^3: max error 2.15107e-07 (1.00615e-07 of extent), 14118/32768 samples exact, 82 sign flips
+TWIN bake-sdf     bake nested reversed shell 11^3: max error 0 (0 of extent), 1331/1331 samples exact, 0 sign flips
+TWIN bake-sdf     bake nested reversed shell 40^3: max error 2.66075e-07 (1.26215e-07 of extent), 7533/64000 samples exact, 0 sign flips
+TWIN bake-sdf     bake 64 cubes 32^3: max error 2.38419e-07 (3.27995e-08 of extent), 24881/32768 samples exact, 0 sign flips
+TWIN bake-sdf     bake torus 48^3: max error 4.76837e-07 (8.77973e-08 of extent), 43967/110592 samples exact, 0 sign flips
+TWIN bake-sdf     bake transformed sphere (welded seam) 40^3: max error 1.13249e-06 (2.97299e-07 of extent), 8537/64000 samples exact, 0 sign flips
+TWIN bake-sdf     bake transformed torus 64^3: max error 1.13994e-06 (9.91514e-08 of extent), 111187/262144 samples exact, 0 sign flips
+TWIN bake-sdf   COMPUTE GPU SDF bake PASS (tolerance 2e-6 x extent; worst 0.148649 of it)
+TWIN vision PASS 109 ms
+TWIN vision     vision 96x80 circles: 300 viewers, 253690 box cells (72637 seen), bit-identical
+TWIN vision     vision 96x80 ellipse e=2: 200 viewers, 257078 box cells (38100 seen), bit-identical
+TWIN vision     vision 257x129 steep: 120 viewers, 412733 box cells (63962 seen), bit-identical
+TWIN vision     vision 1x64 strip: 40 viewers, 10158 box cells (303 seen), bit-identical
+TWIN vision     vision 64x64 huge heights: 60 viewers, 29929 box cells (6346 seen), bit-identical
+TWIN vision   COMPUTE GPU flat vision PASS
+TWIN caves PASS 7366 ms
+TWIN caves     cave field default: 4096 points bit-identical (189 in a cave)
+TWIN caves     cave field dense: 4096 points bit-identical (2325 in a cave)
+TWIN caves     cave mesh dense 16^3: 4913 samples, 2308 edge vertices (2 passes), 4104 triangles bit-identical (187 tie vertices finished on the CPU), 565.935 ms
+TWIN caves     cave mesh dense 16^3: 4913 samples, 2856 edge vertices (2 passes), 5122 triangles bit-identical (189 tie vertices finished on the CPU), 427.41 ms
+TWIN caves     cave mesh dense 16^3: 4913 samples, 2600 edge vertices (2 passes), 4604 triangles bit-identical (207 tie vertices finished on the CPU), 394.7 ms
+TWIN caves     cave mesh dense 16^3: 4913 samples, 2300 edge vertices (2 passes), 4099 triangles bit-identical (175 tie vertices finished on the CPU), 371.41 ms
+TWIN caves     cave mesh dense 32^3: 35937 samples, 17377 edge vertices (9 passes), 32478 triangles bit-identical (4157 tie vertices finished on the CPU), 2720.24 ms
+TWIN caves     cave mesh default 24^3: 15625 samples, 1612 edge vertices (1 passes), 3125 triangles bit-identical (56 tie vertices finished on the CPU), 296.43 ms
+TWIN caves     cave mesh default band edge: empty chunk, 4913 samples bit-identical
+TWIN caves     cave mesh dense 32^3 {1,0,-1} one dispatch: 35937 samples, 15064 edge vertices (1 passes), 27795 triangles bit-identical (3563 tie vertices finished on the CPU), 2399.55 ms
+TWIN caves   COMPUTE GPU caves PASS (8534 tie vertices finished on the CPU)
+TWIN modeling-sdf PASS 5335 ms
+TWIN modeling-sdf     modeling field legacy booleans: 65231 nodes within tolerance
+TWIN modeling-sdf     modeling field exact primitives + smooth: 65231 nodes within tolerance
+TWIN modeling-sdf     modeling field frames: 65231 nodes within tolerance
+TWIN modeling-sdf     modeling field density + mesh + noise: 65231 nodes within tolerance
+TWIN modeling-sdf     modeling volume mesh dense 48 smooth key (0,0,0): 117649 samples bit-identical, 17980 triangles, position error 0 cells (0 ties), normal error 2.22474e-05; whole GPU volume area error 0
+TWIN modeling-sdf     modeling volume mesh dense 64 frames key (0,0,0): 274625 samples bit-identical, 44012 triangles, position error 0 cells (5 ties), normal error 3.94359e-05; whole GPU volume area error 2.4377e-07
+TWIN modeling-sdf     modeling volume mesh dense 40 density+mesh+noise key (0,0,0): 68921 samples bit-identical, 296905 triangles, position error 0 cells (186 ties), normal error 0.000226051; whole GPU volume area error 1.76322e-06
+TWIN modeling-sdf     modeling volume mesh brick (2,3,2) of 96 key (1,1,3): 4913 samples bit-identical, 1544 triangles, position error 0 cells (0 ties), normal error 0; whole GPU volume area error 0
+TWIN modeling-sdf     modeling volume mesh brick (3,4,4) of 128 key (3,4,4): 4913 samples bit-identical, 1472 triangles, position error 0 cells (0 ties), normal error 0; whole GPU volume area error 0
+TWIN modeling-sdf   COMPUTE GPU modeling volume mesh PASS
+TWIN modeling-sdf     modeling mesh displace noise: 6050 vertices, max error 1.19209e-07
+TWIN modeling-sdf     modeling mesh displace 1 octave: 6050 vertices, max error 1.19209e-07
+TWIN modeling-sdf     modeling mesh solidify offset: 6050 vertices, max error 1.19209e-07
+TWIN modeling-sdf     modeling mesh Taubin smooth: 6050 vertices, max error 8.34465e-07
+TWIN modeling-sdf   COMPUTE GPU modeling mesh ops PASS
+TWIN modeling-sdf     modeling generator boxes: 9600 vertices, max position error 1.90735e-06, normal/uv 3.27826e-07
+TWIN modeling-sdf     modeling generator tubes: 4800 vertices, max position error 1.90735e-06, normal/uv 4.76837e-07
+TWIN modeling-sdf     modeling generator tubes: 9600 vertices, max position error 1.90735e-06, normal/uv 5.66244e-07
+TWIN modeling-sdf     modeling generator tubes: 20400 vertices, max position error 1.90735e-06, normal/uv 4.76837e-07
+TWIN modeling-sdf     modeling generator cards: 12000 vertices, max position error 9.53674e-07, normal/uv 1.78814e-07
+TWIN modeling-sdf   COMPUTE GPU modeling generators PASS
+TWIN modeling-sdf   COMPUTE GPU modeling field parity PASS (260924 nodes, max error 1.22096e-06)
+TWIN modeling-bake PASS 800 ms
+TWIN modeling-bake   FUR GPU 90112 texels, max absolute error 0.000104196
+TWIN modeling-bake     modeling texture bake: 24000 texels, 25280 source triangles, normal error mean 2.97479e-05 max 0.54014 (2 off), occlusion mean |delta| 2.44338e-05 (2 off), curvature off 2, hit flips 2; wear 0 off (edges 3301, dirt 12464, chips 1596)
+TWIN modeling-bake   COMPUTE GPU modeling texture bake PASS
+TWIN terrain-brush PASS 395 ms
+TWIN terrain-brush     terrain sculpt raise: max error 0 step(s)
+TWIN terrain-brush     terrain sculpt lower: max error 0 step(s)
+TWIN terrain-brush     terrain sculpt set: max error 0 step(s)
+TWIN terrain-brush     terrain sculpt flatten: max error 0 step(s)
+TWIN terrain-brush     terrain sculpt noise: max error 0 step(s)
+TWIN terrain-brush     terrain sculpt smooth: max error 0 step(s)
+TWIN terrain-brush     terrain sculpt erode: max error 0 step(s)
+TWIN terrain-brush     terrain sculpt stamp: max error 0 step(s)
+TWIN terrain-brush     terrain splat paint: max error 1 step(s)
+TWIN terrain-brush   COMPUTE GPU terrain brush PASS (max 0 height step, 0 of 100104 samples differ)
+TWIN modeling-image PASS 149 ms
+TWIN modeling-image     modeling view raster: 1314 triangles, 18989 covered pixels, 0 edge ids differ, depth error 2.98023e-06
+TWIN modeling-image     modeling silhouette match: classify x3 and compare (3383 both, 1778 model only, 3489 picture only) bit-identical
+TWIN modeling-image     modeling outline rings: 64 vertices x 9 rings, position error 2.38419e-07, normal error 1.19209e-07
+TWIN modeling-image   COMPUTE GPU modeling image/text PASS
+TWIN fx-evolution PASS 607 ms
+TWIN fx-evolution   fx particle evolution: 3000 particles x 90 steps, max error 3.8147e-06, components over tolerance 0, impact flag differences 0 OK
+TWIN video-color PASS 1195 ms
+TWIN video-color     video color: NV12/I420 -> RGBA and RGBA -> NV12, RGBA halving, 4 color spaces x 5 sizes + one sliced 2688x1600 frame, bit-identical
+TWIN speech PASS 353 ms
+TWIN speech     speech male: 92904 samples, max error 4.87873e-06, PSNR 131.868 dB
+TWIN speech     speech female: 67451 samples, max error 2.15322e-06, PSNR 131.552 dB
+TWIN speech     speech child: 32596 samples, max error 1.51619e-06, PSNR 133.194 dB
+TWIN speech     speech elder: 68145 samples, max error 5.34952e-06, PSNR 129.276 dB
+TWIN speech     speech robot: 34319 samples, max error 4.78419e-06, PSNR 130.713 dB
+TWIN speech     speech giant: 54105 samples, max error 4.50574e-06, PSNR 129.685 dB
+TWIN speech     speech whisper: 37123 samples, max error 8.9407e-08, PSNR 155.317 dB
+TWIN speech   COMPUTE GPU speech PASS (max error 5.34952e-06, min PSNR 129.276 dB)
+TWIN audio-notes PASS 2378 ms
+TWIN audio-notes   audio note render happy adventure/pad          frames   336000 notes    24  max err 8.94e-08  PSNR 150.5 dB
+TWIN audio-notes   audio note render happy adventure/bass         frames   336000 notes    16  max err 1.49e-07  PSNR 148.5 dB
+TWIN audio-notes   audio note render happy adventure/melody       frames   336000 notes    24  max err 7.45e-08  PSNR 149.3 dB
+TWIN audio-notes   audio note render happy adventure/drums        frames   336000 notes    49  max err 3.31e-06  PSNR 135.0 dB
+TWIN audio-notes   audio note render tense battle elect/pad       frames   284800 notes    12  max err 6.71e-08  PSNR 149.0 dB
+TWIN audio-notes   audio note render tense battle elect/bass      frames   284800 notes    32  max err 1.04e-07  PSNR 147.0 dB
+TWIN audio-notes   audio note render tense battle elect/melody    frames   284800 notes    18  max err 1.74e-06  PSNR 129.4 dB
+TWIN audio-notes   audio note render tense battle elect/drums     frames   284800 notes    42  max err 3.19e-06  PSNR 134.9 dB
+TWIN audio-notes   audio note render calm retro waltz/pad         frames   400000 notes    12  max err 6.11e-07  PSNR 138.1 dB
+TWIN audio-notes   audio note render calm retro waltz/bass        frames   400000 notes     4  max err 2.89e-06  PSNR 129.4 dB
+TWIN audio-notes   audio note render calm retro waltz/melody      frames   400000 notes    10  max err 6.03e-06  PSNR 117.5 dB
+TWIN audio-notes   audio note render calm retro waltz/drums       frames   400000 notes    20  max err 2.53e-06  PSNR 138.8 dB
+TWIN audio-notes   audio note render epic orchestral/pad          frames   429091 notes    12  max err 1.48e-06  PSNR 132.0 dB
+TWIN audio-notes   audio note render epic orchestral/bass         frames   429091 notes    16  max err 1.49e-07  PSNR 145.9 dB
+TWIN audio-notes   audio note render epic orchestral/melody       frames   429091 notes    18  max err 2.16e-06  PSNR 129.3 dB
+TWIN audio-notes   audio note render epic orchestral/drums        frames   429091 notes    25  max err 4.2e-06  PSNR 138.3 dB
+TWIN audio-notes   audio note render sad lofi/pad                 frames   518857 notes    32  max err 1.04e-07  PSNR 150.9 dB
+TWIN audio-notes   audio note render sad lofi/bass                frames   518857 notes     4  max err 4.32e-07  PSNR 143.1 dB
+TWIN audio-notes   audio note render sad lofi/melody              frames   518857 notes    16  max err 8.2e-08  PSNR 150.9 dB
+TWIN audio-notes   audio note render sad lofi/drums               frames   518857 notes    24  max err 2.59e-06  PSNR 140.1 dB
+TWIN audio-notes   audio note render mysterious ambient/pad       frames   464000 notes    16  max err 2.08e-06  PSNR 130.9 dB
+TWIN audio-notes   audio note render mysterious ambient/bass      frames   464000 notes    16  max err 1.49e-07  PSNR 144.7 dB
+TWIN audio-notes   audio note render mysterious ambient/melody    frames   464000 notes    18  max err 7.45e-08  PSNR 148.3 dB
+TWIN audio-notes   audio note render long/chunked                 frames   288000 notes     1  max err 2.09e-07  PSNR 146.9 dB
+TWIN audio-notes   audio note render synthetic/chunked            frames   144000 notes   400  max err 0.000357  PSNR 108.7 dB
+TWIN audio-notes   audio note render: worst max err 0.000357, worst PSNR 108.7 dB (bound 2e-3, 70 dB)
+TWIN neural PASS 713 ms
+TWIN neural   COMPUTE GPU neural dense PASS: 5 steps, 231 outputs, max err 9.53674e-07
+TWIN neural   COMPUTE GPU neural conv PASS: 8 steps, 10640 outputs, max err 7.15256e-07
+TWIN neural   COMPUTE GPU neural norms PASS: 19 steps, 507 outputs, max err 9.53674e-07
+TWIN neural   COMPUTE GPU neural layout PASS: 19 steps, 10538 outputs, max err 4.17233e-07
+TWIN neural   COMPUTE GPU neural pointwise PASS: 55 steps, 4116 outputs, max err 4.76837e-07
+TWIN neural   COMPUTE GPU neural spectral PASS: 2 steps, 968 outputs, max err 4.76837e-07
+TWIN neural   COMPUTE GPU neural recurrent PASS: 47 steps, 612 outputs, max err 2.38419e-07
+TWIN neural   COMPUTE GPU neural scatter PASS: 9 steps, 430 outputs, max err 1.19209e-07
+TWIN neural   COMPUTE GPU neural dynamic shapes PASS: 8 steps, 18 outputs, max err 0
+TWIN neural   COMPUTE GPU neural conv (split dispatch) PASS: 8 steps, 10640 outputs, max err 7.15256e-07
+TWIN neural   COMPUTE GPU neural quantized (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+TWIN neural   COMPUTE GPU neural quantized (split dispatch) (deterministic, bit-exact) PASS: 9 steps, 2298 outputs, max err 0
+TWIN neural   COMPUTE GPU neural profiler PASS: 3 kernel family runs per model run, neural.gemm 8 GPU calls in 4 frames (0 timed, 8 untimed), upload 4992 B, read-back 3728 B
+TWIN destruction PASS 1135 ms
+TWIN destruction   SHATTER GPU destruction twins parity PASS (area damage, load paths, debris tick with rotation, contacts and toppling, runtime split: bit-exact)
+TWIN voice-denoise PASS 150 ms
+TWIN voice-denoise     voice denoise default: 64 streams x 513 bins x 64 hops, max gain err 7.7486e-07, max rel state err 1.77407e-06, CPU ref 32.815 ms
+TWIN voice-denoise     voice denoise strong: 16 streams x 513 bins x 48 hops, max gain err 5.36442e-07, max rel state err 3.1784e-06, CPU ref 3.59 ms
+TWIN voice-denoise     voice denoise single hop: 8 streams x 513 bins x 1 hops, max gain err 1.78814e-07, max rel state err 2.45011e-07, CPU ref 0.045 ms
+TWIN voice-denoise   COMPUTE GPU voice denoise parity PASS (Tolerance: gain <= 1e-4, state <= 1e-3)
+TWIN liqua PASS 5176 ms
+TWIN liqua   LIQUA flood fixed 385 exact masks
+TWIN liqua   LIQUA flood float 385 exact masks
+TWIN liqua   D3Q19 24 steps, 105 cells with smoke, bit-exact, max error 0
+TWIN liqua   D3Q19 6 steps, 105 cells with smoke, float, max error 2.48455e-07
+TWIN liqua   LIQUA mesh 184 edges, exact topology, max error 3.09008e-06
+TWIN liqua   FLIP 12 steps, 288 particles, bit-exact, max error 0
+TWIN liqua   APIC 12 steps, 288 particles, bit-exact, max error 0
+TWIN liqua   FLIP 4 steps, 288 particles, float, max error 4.74656e-07
+TWIN liqua   APIC 4 steps, 288 particles, float, max error 6.50114e-07
+TWIN liqua     liqua fixed: 564 particles (120 touching the SDF bowl, 898 body contacts, 36 frozen lava), 40 substeps, positions, velocities, temperatures and body impulses bit-identical
+TWIN liqua     liqua stepper: 48 live substeps, 367..564 particles (emitted 115, drained 312), state hash and body impulses bit-identical
+TWIN liqua     liqua batched: 12 ticks x 4 substeps, 11 GPU frames, 1 reserve retries, 406 particles (emitted 115, drained 273), state hash bit-identical
+TWIN liqua     liqua open: hashed grid, 30 ticks x 4 substeps, 29 GPU frames, 1 reserve retries, 180 -> 235 particles (emitted 220, removed at the limit 165), state hash bit-identical
+TWIN liqua     liqua zone: 20 ticks x 2 substeps, zone moved 0.8 m, 620 -> 557 particles (spawned 1100, given back 543), state hash bit-identical
+TWIN liqua     liqua float: 564 particles, one substep, max error x 7.92718e-07 v 9.11137e-05 T 6.78288e-05 (tolerance 1e-4 / 1e-2 / 0.05)
+TWIN liqua   COMPUTE GPU liqua PASS
+TWIN gi PASS 175 ms
+TWIN gi   gi GPU twin: 24 probes, 48 samples, 14 triangles, 2 lights + sun + sky, peak 0.659573, max error 0.000431478 (0.0654178% of peak, probe 9)
+TWIN orca PASS 113 ms
+TWIN orca   NAV GPU ORCA parity PASS (2616 agents, 304 infeasible -> lp3; fixed-point velocities bit-identical)
+TWINS 21/21 passed, 0 skipped
