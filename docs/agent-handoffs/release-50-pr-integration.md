@@ -1070,3 +1070,16 @@ verified before committing. No status was promoted by the refresh.
   pending statuses for unverified acceptance. Next verify the complete
   merged tree, inspect Windows MSVC and keep the ImGui editor until
   transfer and functional parity are demonstrated. No tag or release.
+
+### 2026-12-18 STRATA evidence scope
+
+`158fd912bb066cd1811a0c580d884e8ff02a2f1d` corrects the overly broad
+platform reset in `docs/features/strata-spatial-prefilter.json`.
+`docs/evidence/strata-scope-699261a5.json` verifies the historical log
+digests and unchanged CMake benchmark registration and selection sources.
+The current Metal run had 24 measurements. The Galaxy A05s measurement
+is historical and a new one is explicitly skipped. Strict checks for
+STRATA, LIQUA FLIP/APIC and LIQUA mesh surface passed together with zero
+errors. Next inspect the complete quick run and the remaining Windows
+and dependency checks. Keep the approved device skip separate from the
+Android package and emulator gates.
