@@ -55,3 +55,10 @@ version; the release thread owns `api-version-policy`, `project-migrate-5`, `leg
 - Studio difficulty curve editor (`gameplay/difficulty-curve-editor`). Draw a loss-rate curve or set per-level bounds and review measured results before adopting a preset sequence.
 - MARKUP causal chains (`markup/markup-causal-chains`). Trace the selected change to its originating events and commands with evidence for each link.
 - PULSE quality selection (`agents/pulse-autotune-lod-textures`). Include geometry LOD and textures within frame-time and memory budgets, with matched visual comparisons.
+
+## Moved to 5.1 (owner decision 2026-12-18)
+
+- The rest of E5: the planet surface (`surface`, `authoredSurface`, `planetTerrainRevision` in GameState, bound to
+  `grid.surf`/`hash.surf`) and map lights as a `Light` component (today a vector in `GameLights`). Roadmap item
+  `ecs-planet-surface-lights`, target 5.1.0. The ECS checks already ban new host captures and new record lists in
+  GameState, so 5.0.0 ships without them.

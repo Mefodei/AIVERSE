@@ -4069,6 +4069,15 @@
           "textEn": "Shared generators and libraries now live in engine/toolkit. Vehicle, ambient sound and animation state now live in components. The build rejects new ECS violations. Resource fields, point capture and creep now run as independent systems. Match statistics, planetary transit and flow field refresh now run in separate functions. Construction, orders, effects and routes no longer capture a GameCore instance. Economy, production and garrisons read rules from the World. Movement, match modes and combat are next. We are checking data access, saves and replays."
         },
         {
+          "id": "ecs-planet-surface-lights",
+          "status": "planned",
+          "target": "5.1.0",
+          "title": "Поверхность планет и источники света карты в компонентах ECS",
+          "titleEn": "Planet surface and map lights as ECS components",
+          "text": "Поверхность планеты и её ревизия рельефа переходят из состояния матча в данные мира. Источники света карты становятся компонентом Light, их читают запекание освещения и окно Lighting.",
+          "textEn": "The planet surface and its terrain revision move from match state into world data. Map lights become a Light component that lighting bake and the Lighting window read."
+        },
+        {
           "id": "ecs-appearance-history",
           "status": "in-progress",
           "target": "5.0.0",
