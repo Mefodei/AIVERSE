@@ -2,6 +2,7 @@
 #
 #   engine  Windows x64 (MSVC), macOS universal arm64 + x86_64 (own Mac runner), Linux x64 tools
 #   sample  the skirmish template built with aiversebuild for Android (APK + AAB), the iOS Simulator and the web
+#           (the web build ships a freshly recorded WGSL pack: WebGPU by default, WebGL2 fallback)
 #
 # The tag must match project(AIVERSE VERSION) in CMakeLists.txt. Each platform job uploads its files as an
 # artifact; `publish` creates the release (or adds files to one made by hand) with the notes of
@@ -249,17 +250,31 @@ jobs:
         run: python3 tools/pkg/fetch_templates.py
       - uses: mymindstorm/setup-emsdk@v14
         with: { version: 6.0.13 }
-      - name: Package
+      # The sample ships a WGSL pack, so the page starts on WebGPU and falls back to WebGL2 (docs/webgpu.md,
+      # "Shipping the pack"). The pack is recorded from this exact build configuration on every release.
+      - name: Tint cache
+        uses: actions/cache@v4
+        with:
+          path: .tint
+          key: tint-${{ runner.os }}-${{ hashFiles('tools/webgpu/build_tint.sh') }}
+      - name: Host tools and Tint
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q ninja-build
           cmake -S . -B build/host -G Ninja -DCMAKE_BUILD_TYPE=Release -DAIVERSE_BUILD_CLIENT=OFF -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_TESTS=OFF -DAIVERSE_BUILD_HEADLESS=OFF
-          cmake --build build/host --target aiversebuild
-          build/host/aiversebuild --project "$GAME" --target web --out dist --portable-paths
-          mkdir -p out && (cd dist/web && zip -qr "../../out/$NAME-web.zip" .)
-      - name: Smoke test in headless Chromium
-        run: |
+          cmake --build build/host --target aiversebuild aiverse_glsl_webgpu_spv
+          tools/webgpu/build_tint.sh "$GITHUB_WORKSPACE/.tint"
           npm install --no-save playwright@1.48.2 && npx playwright install --with-deps chromium
-          node platform/web/smoke.mjs dist/web web-smoke
+      - name: WebGPU pack
+        run: tools/webgpu/ship_pack.sh record build/host/aiversebuild "$GAME" .tint/tint build/host/aiverse_glsl_webgpu_spv build/.temp/webgpu-record --portable-paths
+      - name: Package
+        run: |
+          build/host/aiversebuild --project "$GAME" --target web --out dist --portable-paths
+          test -s dist/web/shaders.wgslpack
+          mkdir -p out && (cd dist/web && zip -qr "../../out/$NAME-web.zip" .)
+      - name: WebGPU check (player page stays on WebGPU, WebGL2 without the pack)
+        run: tools/webgpu/ship_pack.sh verify dist/web build/.temp/webgpu-verify
+      - name: Smoke test in headless Chromium
+        run: node platform/web/smoke.mjs dist/web web-smoke
       - uses: actions/upload-artifact@v4
         with: { name: release-web, path: out/*, compression-level: 0 }
       - uses: actions/upload-artifact@v4

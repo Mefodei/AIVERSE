@@ -2981,6 +2981,22 @@ private:
     bool initSkyDome();
     void drawSkyDome(int width, int height);
     void renderSelectionOutline(const gfx::PassDesc& scenePass, int width, int height);
+    // Main-view passes scheduled by render() (Renderer3DTransparent.cpp, Renderer3DOverlays.cpp).
+    // The translucent pass draws its non-water meshes with render()'s own opaque mesh encoder (receiver
+    // pipelines and fallbacks of the current frame); this non-owning reference passes it without a copy or
+    // an allocation. Valid only during the call.
+    struct MeshDrawRef {
+        void* self = nullptr;
+        void (*call)(void*, const DrawItem&, uint32_t) = nullptr;
+        void operator()(const DrawItem& item, uint32_t mergedIndexCount = 0) const { call(self, item, mergedIndexCount); }
+    };
+    void renderTransparentMeshes(const gfx::PassDesc& mainPass, int sw, int sh, bool forwardSsrShade, bool gbufferPass,
+                                 MeshDrawRef drawItem);
+    void renderOverlays(const gfx::PassDesc& mainPass, int sw, int sh, bool rtPublished);
+    // MACRO opaque finalize of render() (Renderer3DOpaqueReplay.cpp): temporal proof / receiver replay, local tiles.
+    void finishMacroTemporalOpaque(const gfx::PassDesc& mainPass, int sw, int sh,
+                                   bool rigidInventory, bool receiverInventory, bool macroCommandsComplete);
+    void renderMacroOpaqueTiles(const gfx::PassDesc& mainPass, int sw, int sh, bool macroCommandsComplete);
 
     void renderReflection();        // water planar reflection (Renderer3DReflect.cpp, lighting agent)
     void renderSpotShadow();        // depth of the casters seen from the main spot light (same file)
@@ -3001,6 +3017,7 @@ private:
     bool reflectionProbesBound() const { return (reflectionProbesEnabled_ && probeAtlas_.valid() && probeStats_.baked > 0) || warmProbeVariant_; }
     void computeShadowMatrix(const Camera3D& cam, float aspect);
     void computeFarShadowMatrix(const Camera3D& cam);
+    void renderSunShadowMap();   // Renderer3DShadows.cpp: the sun shadow map pass of render()
     void renderFarSunShadow();
     // GeometryScene alone can separate one complete original caster
     // source from its camera-selected portable raster submissions.

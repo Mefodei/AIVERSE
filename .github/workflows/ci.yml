@@ -409,6 +409,62 @@ jobs:
         if: always()
         with: { name: game-web, path: "build/web/index.*\nweb-smoke/\nweb-smoke-no-khr/" }
 
+  # WebGPU distribution (docs/webgpu.md, "Shipping the pack"): Tint from a pinned Dawn tag (cached), the pack of
+  # the sample game recorded on headless Chromium (SwiftShader) and shipped by aiversebuild, the shipped page
+  # checked to stay on WebGPU (desktop, phone, quality ladder) and to fall back without its pack, then the browser
+  # GPU twin page from an empty pack. SwiftShader checks translation and packaging, not hardware parity.
+  web-webgpu:
+    name: Web WebGPU pack and twins (Emscripten) + Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      GAME: ${{ github.workspace }}/.aiverse-templates/skirmish
+      TINT_DIR: ${{ github.workspace }}/.tint
+      # Families that passed on SwiftShader in W4; the full 21 need a hardware adapter (Chrome on Metal).
+      TWIN_FAMILIES: noise,grid-fields,bc,gen,vision,caves,terrain-brush,fx-evolution,video-color
+    steps:
+      - uses: actions/checkout@v4
+      - name: Template packages (sample games from the package catalog)
+        run: python3 tools/pkg/fetch_templates.py
+      - uses: mymindstorm/setup-emsdk@v14
+        with: { version: 6.0.13 }
+      - name: Tint cache
+        uses: actions/cache@v4
+        with:
+          path: .tint
+          key: tint-${{ runner.os }}-${{ hashFiles('tools/webgpu/build_tint.sh') }}
+      - name: Tint (SPIR-V reader, pinned Dawn tag)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ninja-build
+          tools/webgpu/build_tint.sh "$TINT_DIR"
+      - name: Host tools (aiversebuild, GLSL -> SPIR-V step)
+        run: |
+          cmake -S . -B build/host -G Ninja -DCMAKE_BUILD_TYPE=Release -DAIVERSE_BUILD_CLIENT=OFF -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_TESTS=OFF -DAIVERSE_BUILD_HEADLESS=OFF -DAIVERSE_FETCH_TEMPLATES=OFF
+          cmake --build build/host --target aiversebuild aiverse_glsl_webgpu_spv
+      - name: Browser
+        run: |
+          npm install --no-save playwright@1.48.2
+          npx playwright install --with-deps chromium
+      - name: Record the sample game's pack
+        run: tools/webgpu/ship_pack.sh record build/host/aiversebuild "$GAME" "$TINT_DIR/tint" build/host/aiverse_glsl_webgpu_spv build/.temp/webgpu-record --portable-paths
+      - name: Shipped web build (WebGPU by default)
+        run: |
+          build/host/aiversebuild --project "$GAME" --target web --out dist --portable-paths | tee aiversebuild-web.log
+          grep -q 'Web graphics: WebGPU by default' aiversebuild-web.log
+          ls -la dist/web/shaders.wgslpack
+      - name: Shipped page stays on WebGPU; falls back without its pack
+        run: tools/webgpu/ship_pack.sh verify dist/web build/.temp/webgpu-verify
+      - name: Smoke test (WebGL2 page path unchanged)
+        run: node platform/web/smoke.mjs dist/web web-webgpu-smoke
+      - name: Browser GPU twins from an empty pack
+        run: |
+          emcmake cmake -S . -B build/web-twins -G Ninja -DCMAKE_BUILD_TYPE=Release -DAIVERSE_WEBGPU=ON -DAIVERSE_FETCH_TEMPLATES=OFF -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_TOOLS=OFF -DAIVERSE_BUILD_TESTS=OFF -DAIVERSE_BUILD_HEADLESS=OFF -DAIVERSE_BUILD_STUDIO_HTML5=OFF
+          cmake --build build/web-twins --target aiverse_compute_gpu_web
+          tools/webgpu/record_twins.sh build/web-twins build/.temp/twin-corpus "$TINT_DIR/tint" build/host/aiverse_glsl_webgpu_spv "$TWIN_FAMILIES" --chrome disable-gpu-watchdog
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: game-web-webgpu, path: "dist/web/shaders.wgslpack\nweb-webgpu-smoke/" }
+
   # ---------------------------------------------------------------- Native plugins (docs/plugins.md)
   # Compiles every plugin against the real SDKs: Gradle (Play Billing, RuStore Pay, AdMob, Yandex Ads,
   # AppLovin MAX, ironSource LevelPlay) and CocoaPods + Xcode (StoreKit, AdMob, Yandex Ads, AppLovin,

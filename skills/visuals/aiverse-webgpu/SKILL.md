@@ -39,6 +39,12 @@ actually compiles. After any shader change, record again.
    (exit 1 while programs are missing; `settled: webgpu|webgl2` names the backend the page ended on).
 4. Copy `$WEB_BUILD/shaders.wgslpack` to `<project>/webgpu/shaders.wgslpack`.
 
+For a release build, use the scripted form of the same steps (docs/webgpu.md, "Shipping the pack"):
+`tools/webgpu/build_tint.sh $TINT_DIR` (Tint with the SPIR-V reader from a pinned Dawn tag), then
+`tools/webgpu/ship_pack.sh record $AIVERSEBUILD $PROJECT $TINT_DIR/tint $GLSL_TOOL $WORK [aiversebuild args]`,
+the normal `aiversebuild --target web` with the same args, and `tools/webgpu/ship_pack.sh verify $OUT/web $WORK`.
+The engine release workflow does this for its sample game.
+
 Headless Chromium needs `--enable-unsafe-webgpu --ignore-gpu-blocklist --enable-features=Vulkan,WebGPU
 --disable-features=SkiaGraphite --use-gl=angle --use-angle=vulkan` and a page served from localhost;
 `record_misses.mjs`, `tools/webgpu/smoke.mjs` and `tools/web/smoke.mjs --webgpu` pass them.

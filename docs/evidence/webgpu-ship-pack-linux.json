@@ -1,0 +1,11 @@
+{
+  "sha": "84756503bfe8cc707e4da250c56de83dacb5daaa",
+  "argv": [
+    "bash",
+    "-c",
+    "set -e; for s in tools/webgpu/build_tint.sh tools/webgpu/ship_pack.sh tools/webgpu/record_twins.sh tools/webgpu/record_pack.sh; do bash -n \"$s\"; echo \"syntax ok $s\"; done; python3 tests/web/webgpu_ship_pack_test.py; python3 tests/web/webgpu_record_pack_python_test.py; python3 tests/web/webgpu_pack_extend_test.py; node tests/web/webgpu_twin_results_test.mjs; node tests/web/webgpu_chrome_flags_test.mjs; python3 -c \"import yaml; [yaml.safe_load(open(p)) for p in (\\\".github/workflows/ci.yml\\\", \\\".github/workflows/release.yml\\\")]; print(\\\"workflow yaml ok\\\")\"; python3 tools/skills/catalog.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/webgpu-ship-pack-linux.log.txt",
+  "sha256": "1c20ed83946e0f313f971399b970086e103a7c5808a3ed37079cbbe94d150bdc"
+}

@@ -11,7 +11,15 @@
     "tools/webgpu/chrome_flags.mjs",
     "tools/webgpu/record_misses.mjs",
     "tools/webgpu/twin_results.mjs",
-    "tools/webgpu/wgsl_pack.py"
+    "tools/webgpu/wgsl_pack.py",
+    ".github/workflows/ci.yml",
+    ".github/workflows/release.yml",
+    "tools/webgpu/build_tint.sh",
+    "tools/webgpu/ship_pack.sh",
+    "tools/webgpu/record_twins.sh",
+    "tests/web/webgpu_ship_pack_test.py",
+    "skills/visuals/aiverse-webgpu/SKILL.md",
+    "docs/agent-handoffs/agent-50-renderer-webgpu.md"
   ],
   "traits": {
     "editable": false,
@@ -22,11 +30,14 @@
   "checks": {
     "implementation": {
       "status": "pass",
-      "note": "Strict browser verdict, incremental compute pack, SIMD-enabled test page and project-specific local Release pack verified with Chrome Metal.",
+      "note": "Strict browser verdict, incremental compute pack, SIMD-enabled test page and project-specific local Release pack verified with Chrome Metal. Distribution (agent-50-renderer-webgpu): build_tint.sh (pinned Dawn tag, SPIR-V reader), ship_pack.sh record/verify and record_twins.sh make recording, shipping and checking the pack a scripted release step; release.yml web ships the sample's pack; ci.yml web-webgpu runs the same path and nine twin families on SwiftShader.",
       "evidence": [
         "tools/webgpu/record_misses.mjs",
         "tools/webgpu/twin_results.mjs",
-        "tools/webgpu/wgsl_pack.py"
+        "tools/webgpu/wgsl_pack.py",
+        "tools/webgpu/build_tint.sh",
+        "tools/webgpu/ship_pack.sh",
+        "tools/webgpu/record_twins.sh"
       ]
     },
     "architecture": {
@@ -79,7 +90,7 @@
     },
     "platforms": {
       "status": "pass",
-      "note": "At 965387a577, native Mac ARM64 Metal, Chrome WebGPU on Apple Metal (21/21) and Linux ARM64 Mesa 22.3.6 software Vulkan and GLES passed. GI explicitly skips unsupported GLES. Both Linux backends also passed separate LIQUA reruns. Preserved b1ea4dcc49 failures for comparison. No physical mobile run or publication.",
+      "note": "At 965387a577, native Mac ARM64 Metal, Chrome WebGPU on Apple Metal (21/21) and Linux ARM64 Mesa 22.3.6 software Vulkan and GLES passed. GI explicitly skips unsupported GLES. Both Linux backends also passed separate LIQUA reruns. Preserved b1ea4dcc49 failures for comparison. No physical mobile run or publication. Distribution scripts: Linux stub checks only; release and CI web jobs (ubuntu-24.04, headless Chromium SwiftShader) not yet run. Script tests also passed on macOS arm64 (0a2df6d0).",
       "evidence": [
         "tests/webgpu/compute_gpu_web.cpp",
         "docs/evidence/webgpu-note-phase.json",
@@ -114,7 +125,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "The Release test page failed with JS v128 arguments under size LTO, then neural execution failed with the default stack. The corrected test-only link retained SIMD. Five pack cases, launcher, flags and verdict tests, content exclusion, native pack reader and settings, Metal and 21 Chrome families passed. Repeated the 21 on the staged 270-program pack. Older combined reports remain historical. At 965387a577 repeated Metal, Chrome (276-program pack) and both software Mesa backends after SDF, SHATTER and APIC repairs. On 212e07e5 Chrome on Apple Metal passed 21/21 groups with SIMD, zero skips and no misses using the previously extended 276-program pack.",
+      "note": "The Release test page failed with JS v128 arguments under size LTO, then neural execution failed with the default stack. The corrected test-only link retained SIMD. Five pack cases, launcher, flags and verdict tests, content exclusion, native pack reader and settings, Metal and 21 Chrome families passed. Repeated the 21 on the staged 270-program pack. Older combined reports remain historical. At 965387a577 repeated Metal, Chrome (276-program pack) and both software Mesa backends after SDF, SHATTER and APIC repairs. On 212e07e5 Chrome on Apple Metal passed 21/21 groups with SIMD, zero skips and no misses using the previously extended 276-program pack. On 84756503 (Linux x64) the stub-tool CTest webgpu_ship_pack, record_pack Python, pack extension, verdict and flag tests, script syntax, workflow YAML and skill catalog passed. The Tint build, Emscripten builds, recording, shipped-page verification and SwiftShader twins in the new CI job have not run yet (first run: main CI). On the owner's Mac (macOS arm64) at 0a2df6d0: webgpu_ship_pack, webgpu_record_pack_python, webgpu_pack_extend, webgpu_chrome_flags, webgpu_twin_results, webgpu_wgsl_pack, webgpu_web_graphics_settings and aiversebuild_content_skips_wgslpack passed (8/8). The Mac has no emsdk or Tint and does not define aiverse_glsl_webgpu_spv (Vulkan-only CMake block), so recording stays a Linux CI step.",
       "evidence": [
         "docs/evidence/webgpu-twin-checks.json",
         "docs/evidence/webgpu-pack-extend.json",
@@ -127,22 +138,28 @@
         "docs/evidence/webgpu-skirmish-50-65d3.json",
         "docs/evidence/webgpu-fix-metal-chrome-965387.json",
         "docs/evidence/webgpu-fix-mesa-965387.json",
-        "docs/evidence/webgpu-twins-metal-212e07e5.json"
+        "docs/evidence/webgpu-twins-metal-212e07e5.json",
+        "docs/evidence/webgpu-ship-pack-linux.json",
+        "tests/web/webgpu_ship_pack_test.py",
+        "docs/evidence/webgpu-scripts-mac-2.json",
+        "docs/evidence/webgpu-scripts-mac-2.log.txt"
       ]
     },
     "handoff": {
       "status": "pass",
-      "note": "Initial checks, first full verdict and remaining precision work.",
+      "note": "Initial checks, first full verdict and remaining precision work. Distribution stage: docs/agent-handoffs/agent-50-renderer-webgpu.md.",
       "evidence": [
         "docs/agent-handoffs/gpu-twins-webgpu-initial.md",
-        "docs/agent-handoffs/webgpu-pack-extend.md"
+        "docs/agent-handoffs/webgpu-pack-extend.md",
+        "docs/agent-handoffs/agent-50-renderer-webgpu.md"
       ]
     },
     "documentation": {
       "status": "pass",
-      "note": "Reproduction, negative cases and device selection.",
+      "note": "Reproduction, negative cases and device selection. Shipping the pack (5.0); skill release steps.",
       "evidence": [
-        "docs/webgpu.md"
+        "docs/webgpu.md",
+        "skills/visuals/aiverse-webgpu/SKILL.md"
       ]
     },
     "publishing": {
@@ -163,6 +180,8 @@
     "docs/evidence/webgpu-647-native-metal.json",
     "docs/evidence/webgpu-647-contracts.json",
     "docs/evidence/webgpu-fix-mesa-2e637dac.json",
-    "docs/evidence/webgpu-twins-metal-212e07e5.json"
+    "docs/evidence/webgpu-twins-metal-212e07e5.json",
+    "docs/evidence/webgpu-ship-pack-linux.json",
+    "docs/evidence/webgpu-scripts-mac-2.json"
   ]
 }

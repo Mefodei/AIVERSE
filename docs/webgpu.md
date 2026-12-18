@@ -527,6 +527,34 @@ summary, and a mismatched device when one was requested. Missing kernels are
 still recorded for translation. Repeat the check after updating the pack.
 A normal recording run without `--check-twins` keeps its previous exit policy.
 
+## Shipping the pack (5.0)
+
+A web build starts on WebGPU only when it ships a pack recorded from the same build configuration
+(W3, W5). Three scripts make this a release step instead of a manual one:
+
+- `tools/webgpu/build_tint.sh $OUT` builds the Tint command line tool with the SPIR-V reader from a pinned
+  Dawn release tag (`DAWN_TAG`), without Dawn backends, samples or tests. CI caches `$OUT` keyed on the script.
+- `tools/webgpu/ship_pack.sh record $AIVERSEBUILD $PROJECT $TINT $GLSL_TOOL $WORK [aiversebuild args]` builds a
+  copy of the project with `graphics.web = "webgpu"` (the project's own game.json is untouched), records it
+  with `MOBILE=1 record_pack.sh` (menu and `&map=0&spectate`, desktop and phone, including the quality ladder)
+  and writes `<project>/webgpu/shaders.wgslpack`. The next ordinary `aiversebuild --target web` run then
+  builds WebGPU by default and copies the pack next to `index.html`. Pass the same aiversebuild arguments
+  (for example `--portable-paths`) to both runs so the shader texts match.
+- `tools/webgpu/ship_pack.sh verify $WEB_DIR $WORK` opens the shipped page as a player (no `?gfx=`) on
+  desktop and phone profiles, in the menu, in a match and down the quality ladder, and requires
+  `settled: webgpu` each time. A program missing from the pack would reload the page on WebGL2 and fail
+  the check. The same build without its pack must settle on WebGL2.
+- `tools/webgpu/record_twins.sh $DIR $CORPUS $TINT $GLSL_TOOL $FAMILIES` records the compute kernels of
+  `compute-gpu-web.html` from an empty pack (one missing kernel per family per run, so it repeats until a
+  run finds nothing new) and then runs the strict twin verdict for exactly those families.
+
+The release workflow (`.github/workflows/release.yml`, job `web`) records, ships and verifies the sample
+game's pack on every release. The CI job `web-webgpu` runs the same steps on every push, then the twin page
+on SwiftShader for the families that pass on a software adapter (`TWIN_FAMILIES`). SwiftShader shows that
+translation, packing, shipping and the player fallback work. It does not establish hardware parity: the
+full 21-family verdict still needs Chrome on a hardware adapter (Metal on a Mac, see above). CTest
+`webgpu_ship_pack` checks the scripts with stub tools (no browser, Emscripten or Tint).
+
 ## Extending a format 2 pack with missing compute programs
 
 Use a separate compute-only corpus when testing the twin page. Keep the

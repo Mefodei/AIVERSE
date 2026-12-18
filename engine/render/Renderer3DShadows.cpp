@@ -1103,4 +1103,33 @@ void Renderer3D::bindTraceTextures() {
     bindSceneTextures(4, 5);
 }
 
+
+// Sun shadow map: the ordinary opaque meshes, model casters and custom shadow callbacks in one depth pass.
+// render() calls it first among the shadow passes (section shadow.sun).
+void Renderer3D::renderSunShadowMap() {
+    if (quality_ != ShadowQuality::Off && shadowMap_.valid()) {
+        gfx::PassDesc sp;
+        sp.depthTarget = shadowMap_;
+        sp.clearColorEnabled = false;
+        sp.clearDepthEnabled = true;
+        dev_->beginPass(sp);
+        dev_->setViewport({0, 0, shadowSize_, shadowSize_});
+        dev_->setPipeline(shadowPipe_);
+        uploadFrameUniforms(true);
+        for (auto& it : items_) {
+            if (it.flags & (kDrawNoCastShadow | kDrawUnlit) || it.color.w < 0.99f) continue;
+            DrawUniforms u{};
+            std::memcpy(u.model, it.model.m, sizeof u.model);
+            dev_->setUniforms(0, &u, sizeof u);
+            dev_->setVertexBuffer(it.mesh->vb);
+            dev_->setIndexBuffer(it.mesh->ib);
+            dev_->drawIndexed(it.mesh->indexCount);
+            ++drawCalls_;
+        }
+        renderModels(0);
+        for (auto& fn : customShadow_) fn(*dev_);
+        dev_->endPass();
+    }
+}
+
 } // namespace aiverse::render

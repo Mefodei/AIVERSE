@@ -1,0 +1,11 @@
+{
+  "sha": "0a2df6d063a4f5dc86105bb794c22c912d3a136b",
+  "argv": [
+    "bash",
+    "-c",
+    "cmake --build \"$BUILD_DIR\" -j \"$JOBS\" --target aiverse_wgsl_pack_test aiverse_web_graphics_settings_test aiversebuild > \"$BUILD_DIR/webgpu-build.log\" 2>&1 || { tail -5 \"$BUILD_DIR/webgpu-build.log\" | sed \"s#$PWD/##g\"; exit 1; }; echo built aiverse_wgsl_pack_test aiverse_web_graphics_settings_test aiversebuild; ctest --test-dir \"$BUILD_DIR\" -R \"^(webgpu_|aiversebuild_content_skips_wgslpack)\" > \"$BUILD_DIR/webgpu-ctest.log\" 2>&1; rc=$?; grep -E \"Test +#|tests passed|tests failed|Not Run\" \"$BUILD_DIR/webgpu-ctest.log\" | sed -E \"s/ +Test +#[0-9]+:/ /\"; exit $rc"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/webgpu-scripts-mac-2.log.txt",
+  "sha256": "b84d0df812a5b0857547a18dcfa5739bee770ac07aaff51955b844f101740aa2"
+}

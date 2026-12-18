@@ -1,0 +1,15 @@
+syntax ok tools/webgpu/build_tint.sh
+syntax ok tools/webgpu/ship_pack.sh
+syntax ok tools/webgpu/record_twins.sh
+syntax ok tools/webgpu/record_pack.sh
+webgpu ship_pack: ok
+webgpu record_pack python: ok
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.542s
+
+OK
+WebGPU twin result checks passed
+webgpu chrome flags: ok
+workflow yaml ok
+Validated 342 skills, 27 intents and isolated library mappings

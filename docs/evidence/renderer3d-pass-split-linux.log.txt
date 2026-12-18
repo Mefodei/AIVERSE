@@ -1,0 +1,30 @@
+engine/render/Renderer3DShadows.cpp: 23 lines moved verbatim: True
+engine/render/Renderer3DTransparent.cpp: 147 lines moved verbatim: True
+engine/render/Renderer3DOverlays.cpp: 30 lines moved verbatim: True
+engine/render/Renderer3D.cpp: everything else unchanged: True (904 lines)
+compiled engine/render/Renderer3D.cpp (401608 bytes)
+In file included from /usr/include/c++/13/functional:67,
+                 from $SRC/engine/render/Model.h:12,
+                 from $SRC/engine/render/Geometry.h:2,
+                 from $SRC/engine/render/Renderer3D.h:8,
+                 from $SRC/engine/render/Renderer3DShadows.cpp:1:
+In function ‘constexpr void std::__final_insertion_sort(_RandomAccessIterator, _RandomAccessIterator, _Compare) [with _RandomAccessIterator = const aiverse::render::SunVsmViewDemand**; _Compare = __gnu_cxx::__ops::_Iter_comp_iter<aiverse::render::sunVsmMergeViewDemand(const SunVsmProjection&, const SunVsmFrame&, std::span<const SunVsmRequest>, const SunVsmSecondaryDemand&, uint64_t, std::vector<SunVsmRequest>&, SunVsmMultiViewStats&, size_t)::<lambda(auto:82, auto:83)> >]’,
+    inlined from ‘constexpr void std::__sort(_RandomAccessIterator, _RandomAccessIterator, _Compare) [with _RandomAccessIterator = const aiverse::render::SunVsmViewDemand**; _Compare = __gnu_cxx::__ops::_Iter_comp_iter<aiverse::render::sunVsmMergeViewDemand(const SunVsmProjection&, const SunVsmFrame&, std::span<const SunVsmRequest>, const SunVsmSecondaryDemand&, uint64_t, std::vector<SunVsmRequest>&, SunVsmMultiViewStats&, size_t)::<lambda(auto:82, auto:83)> >]’ at /usr/include/c++/13/bits/stl_algo.h:1950:31,
+    inlined from ‘constexpr void std::sort(_RAIter, _RAIter, _Compare) [with _RAIter = const aiverse::render::SunVsmViewDemand**; _Compare = aiverse::render::sunVsmMergeViewDemand(const SunVsmProjection&, const SunVsmFrame&, std::span<const SunVsmRequest>, const SunVsmSecondaryDemand&, uint64_t, std::vector<SunVsmRequest>&, SunVsmMultiViewStats&, size_t)::<lambda(auto:82, auto:83)>]’ at /usr/include/c++/13/bits/stl_algo.h:4894:18,
+    inlined from ‘bool aiverse::render::sunVsmMergeViewDemand(const SunVsmProjection&, const SunVsmFrame&, std::span<const SunVsmRequest>, const SunVsmSecondaryDemand&, uint64_t, std::vector<SunVsmRequest>&, SunVsmMultiViewStats&, size_t)’ at $SRC/engine/render/SunShadowReceiverFeedback.h:171:14:
+/usr/include/c++/13/bits/stl_algo.h:1859:32: warning: array subscript 16 is outside array bounds of ‘std::array<const aiverse::render::SunVsmViewDemand*, 7> [1]’ [-Warray-bounds=]
+ 1859 |           std::__insertion_sort(__first, __first + int(_S_threshold), __comp);
+      |           ~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from $SRC/engine/render/Renderer3DShadows.cpp:3:
+$SRC/engine/render/SunShadowReceiverFeedback.h: In function ‘bool aiverse::render::sunVsmMergeViewDemand(const SunVsmProjection&, const SunVsmFrame&, std::span<const SunVsmRequest>, const SunVsmSecondaryDemand&, uint64_t, std::vector<SunVsmRequest>&, SunVsmMultiViewStats&, size_t)’:
+$SRC/engine/render/SunShadowReceiverFeedback.h:168:66: note: at offset 128 into object ‘sorted’ of size 56
+  168 |     std::array<const SunVsmViewDemand*,kSunVsmMaxSecondaryViews> sorted{};
+      |                                                                  ^~~~~~
+compiled engine/render/Renderer3DShadows.cpp (837792 bytes)
+compiled engine/render/Renderer3DTransparent.cpp (16104 bytes)
+compiled engine/render/Renderer3DOverlays.cpp (6496 bytes)
+GCC 13.3.0, Release -O3 -Wall -Wextra -Wpedantic, aiverse_runtime flags; warnings above are the only ones
+engine tier inversions: 0 (debt 0)
+layers: OK
+OK
+PASS ecs_only_engine: zero findings

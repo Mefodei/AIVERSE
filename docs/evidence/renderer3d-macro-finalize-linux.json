@@ -1,0 +1,11 @@
+{
+  "sha": "a2f791b402e6161be59c3f4ff72ff3ff7c456988",
+  "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 - b819370f <<'PY'\nimport subprocess, sys\nbase = sys.argv[1]\nold = subprocess.check_output(['git', 'show', f'{base}:engine/render/Renderer3D.cpp'], text=True).split('\\n')\nnew = open('engine/render/Renderer3D.cpp').read().split('\\n')\nt0 = next(i for i, l in enumerate(old) if l.startswith('    if(rigidInventory&&macroCommandsComplete&&!macroPortableReplaySeen_'))\nt1 = old.index('    if(macroPortableReplaySeen_){', t0) + 2\nm0 = t1 + 1\nm1 = old.index('    // translucent meshes (water, ghosts) before overlays so that overlays (fog of war, markers) stay on top', m0) - 1\ntarget = open('engine/render/Renderer3DOpaqueReplay.cpp').read()\nok = True\nfor name, (i, j) in (('temporal proof / receiver replay', (t0, t1)), ('local tile replay', (m0, m1))):\n    found = '\\n'.join(old[i:j+1]) in target\n    print(f'{name}: {j-i+1} lines moved verbatim to engine/render/Renderer3DOpaqueReplay.cpp: {found}')\n    ok &= found\nkept = old[:t0] + old[m1+1:]\nrest = [l for l in new if 'finishMacroTemporalOpaque(' not in l and 'renderMacroOpaqueTiles(' not in l]\nsame = rest == kept\nprint(f'engine/render/Renderer3D.cpp: everything else unchanged: {same} ({len(kept)} lines)')\nsys.exit(0 if ok and same else 1)\nPY\nout=$(mktemp -d)\nfor f in Renderer3D Renderer3DOpaqueReplay; do\n  cmd=$(ninja -C \"$B\" -t commands \"CMakeFiles/aiverse_runtime.dir/engine/render/$f.cpp.o\" | tail -1)\n  cmd=$(echo \"$cmd\" | sed \"s# -MD -MT [^ ]* -MF [^ ]*##; s# -o [^ ]*# -o $out/$f.o#\")\n  (cd \"$B\" && eval \"$cmd\") 2>&1 | sed \"s#$PWD#\\$SRC#g; s#$B#\\$B#g; s#$out#\\$OUT#g\"\n  echo \"compiled engine/render/$f.cpp ($(wc -c < \"$out/$f.o\") bytes)\"\ndone\nrm -rf \"$out\"\necho \"GCC $(gcc -dumpfullversion), Release -O3 -Wall -Wextra -Wpedantic, aiverse_runtime flags; no warnings above means none\"\npython3 tools/layers/check_layers.py | tail -2\npython3 tools/ecs/check_ecs.py | tail -1"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/renderer3d-macro-finalize-linux.log.txt",
+  "sha256": "6ef8c870197c34027febe2e730057c16b864bbfec8768719e3869c40f481565d"
+}

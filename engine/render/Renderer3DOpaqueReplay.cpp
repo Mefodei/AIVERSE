@@ -2,6 +2,9 @@
 #include "MacroTileMeshShaders.h"
 #include "Shaders.h"
 #include <algorithm>
+#include <span>
+#include <atomic>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -278,5 +281,145 @@ void Renderer3D::captureMarkupOpaque(const gfx::PassDesc& mainPass,int w,int h) 
         std::move(draws),request.domain);
 }
 #endif
+
+
+// MACRO temporal proof after the main opaque pass: certify an exclusive rigid node from the sealed
+// command inventory, otherwise replay the temporal receivers; an opted-in portable frontier never
+// permits whole-view fallback. render() calls it in main.opaqueFinalize, after the inventory is sealed.
+void Renderer3D::finishMacroTemporalOpaque(const gfx::PassDesc& mainPass, int sw, int sh,
+                                          bool rigidInventory, bool receiverInventory, bool macroCommandsComplete) {
+    if(rigidInventory&&macroCommandsComplete&&!macroPortableReplaySeen_&&!macroTemporalStamp_.uncertain&&!macroTemporalStamp_.surfaceGraphMembers&&
+       macroTemporalStamp_.count==modelItems_.size()&&
+       macroTemporalStamp_.depthMembers==modelItems_.size()&&
+       macroSelectedCommands_.commands().size()==modelItems_.size()){
+        std::array<bool,macro::maxRigidTemporalMembers> seen{};
+        bool exact=true;
+        for(const auto& cmd:macroSelectedCommands_.commands()){
+            if(!macro::validSelectedOpaqueCommand(cmd)||cmd.kind==macro::SelectedOpaqueKind::Mesh||
+               cmd.gpuSelected()||cmd.instancePalette||cmd.macroMode<2||
+               cmd.sourceSlot>=modelItems_.size()||seen[cmd.sourceSlot]||
+               !modelItems_[cmd.sourceSlot].macroTemporalDepthEncoded){
+                exact=false;break;
+            }
+            seen[cmd.sourceSlot]=true;
+        }
+        if(exact){
+            macro::RigidTemporalFrame proof{macroTemporalIdentityStamp_,modelItems_.front().world,true};
+            if(macro::validRigidTemporalFrame(proof))macroRigidMotion_=proof;
+        }
+    }
+    // A certified exclusive rigid node already has actual-depth motion
+    // without an additional raster pass or receiver history. Keep that
+    // fast path even when the multi-source option is enabled.
+    if(receiverInventory&&macroCommandsComplete&&macroTemporalStamp_.depthMembers&&
+       !macroRigidMotion_.certified&&!macroReceiverFrame_.encoded)
+        replayMacroTemporalReceivers(*post_,mainPass,sw,sh);
+    // The local native replay has independently checked every draw. Even
+    // if it fails or is unavailable, never permit whole-view colour/motion
+    // fallback for an opted-in portable frontier (including its neighbours).
+    if(macroPortableReplaySeen_){
+        macroTemporalStamp_.uncertain=true;macroTemporalIdentityStamp_.uncertain=true;
+    }
+}
+
+// MACRO local tile replay into the final opaque HDR target (closes and resumes the open main pass).
+// render() calls it right after finishMacroTemporalOpaque, before the translucent meshes.
+void Renderer3D::renderMacroOpaqueTiles(const gfx::PassDesc& mainPass, int sw, int sh, bool macroCommandsComplete) {
+    // Close only the actual final opaque pass. Never touch a swapchain/LDR
+    // target, a shadow/SSR capture, or the whole-view SSAA path. The post
+    // owner must explicitly publish this same storage-capable scene texture.
+    auto macroPass=std::move(macroOpaqueTilePass_);macroOpaqueTilePass_={};
+    const uint64_t macroBudget=std::exchange(macroOpaqueTileSampleBudget_,0);
+    const uint32_t macroJobs=std::exchange(macroOpaqueTileMaxJobs_,0);
+    const auto macroOrder=std::exchange(macroOpaqueTileOrder_,macro::ScreenTileOrder::Scanline);
+    const bool automaticMacro=std::exchange(macroLocalTilesRequested_,false);
+    macroOpaqueTileSampleFormat_=gfx::PixelFormat::RGBA16F;
+    if(macroCommandsComplete&&macroPass&&post_&&hdrFrame_&&!drawCallDebug_&&studioDebugMode_==0&&
+       mainPass.colorTarget.valid()&&mainPass.depthTarget.valid()&&
+       post_->macroTileCompositionTarget()==mainPass.colorTarget){
+        macro::ScreenTilePlan plan;
+        const uint64_t fence=dev_->gpuSubmissionFence();
+        // The post owner supplies a separate history for each stable view.
+        // Begin even for a zero-capacity plan: failed/absent work must not
+        // seed the next frame. CPU serial only controls scheduling history.
+        auto* history=automaticMacro?post_->macroTileHistory():nullptr;
+        if(history)history->begin(dev_->frameSerial(),uint32_t(sw),uint32_t(sh));
+        struct FinishMacroHistory {
+            macro::ScreenTileHistory* history;
+            ~FinishMacroHistory(){if(history)history->finish();}
+        } finishMacroHistory{history};
+        uint64_t effectiveBudget=macroBudget;
+        uint32_t jobs=macroJobs;
+        if(automaticMacro){
+            const auto limits=history?history->replayGovernor().limits():macro::AdaptiveReplayLimits{};
+            macroLocalTileStats_.adaptive=limits;
+            const uint32_t stableJobs=macroTileScratch_.availableStableJobs(*dev_);
+            const uint32_t submissionJobs=macroTileScratch_.availableStableJobs(*dev_,limits.submissionJobs);
+            macroLocalTileStats_.submissionJobLimit=submissionJobs;
+            // Record an eligible demand even when the previous camera
+            // used all slots. Otherwise late views can never join rotation.
+            jobs=std::min({macroJobs,limits.viewJobs,macroTileDemandCollector_.stats().uniqueTiles});
+            if(macroBudget<4u||!fence||!dev_->gpuHealthy())jobs=0;
+            if(jobs){
+                uint64_t cost=0;
+                if(dynamicGiAtlas_.valid()||modelEnvironment_.valid()||rtReflectionsFrame_||
+                   !macro::selectedOpaqueReplayCost(*dev_,macroSelectedCommands_.commands(),cost)||
+                   !std::all_of(macroSelectedCommands_.commands().begin(),macroSelectedCommands_.commands().end(),
+                       [this](const auto& c){return c.kind==macro::SelectedOpaqueKind::Mesh?
+                           canBindMacroTileMesh(c):canBindMacroTileModel(c);})){
+                    macroLocalTileStats_.unsupportedScene=true;jobs=0;
+                }else{
+                    macroLocalTileStats_.replayDrawsPerPass=cost;
+                    const uint32_t limited=macro::limitScreenTileReplayJobs(jobs,cost,macro::maxSelectedOpaqueReplayDraws);
+                    macroLocalTileStats_.drawLimitedJobs=jobs-limited;jobs=limited;
+                }
+            }
+            macroLocalTileStats_.fairness=macroReplayViewScheduler_.claim(fence,
+                history?history->replayViewIdentity():0u,jobs,stableJobs,submissionJobs);
+            jobs=macroLocalTileStats_.fairness.jobs;
+            effectiveBudget=std::min(macroBudget,uint64_t(jobs)*macro::screenTileSide*
+                macro::screenTileSide*limits.samplesPerPixel);
+            macroLocalTileStats_.adaptiveSampleBudget=effectiveBudget;
+            macroLocalTileStats_.replayJobLimit=jobs;
+        }
+        const auto preferences=history?history->preferences():std::span<const macro::ScreenTilePreference>{};
+        const auto quality=automaticMacro?macro::ScreenTileQualityPolicy::CoverageFirst:
+            macro::ScreenTileQualityPolicy::QualityFirst;
+        const bool validPlan=fence&&dev_->gpuHealthy()&&planMacroTiles(effectiveBudget,jobs,plan,macroOrder,preferences,quality)&&
+            plan.width==uint32_t(sw)&&plan.height==uint32_t(sh);
+        if(automaticMacro&&validPlan){
+            macroLocalTileStats_.uniqueDemands=plan.uniqueDemands;
+            macroLocalTileStats_.skippedTiles=plan.skippedTiles;
+            macroLocalTileStats_.downgradedTiles=plan.downgradedTiles;
+            macroLocalTileStats_.plannedSamples=plan.sampleCount;
+            for(const auto& tile:plan.tiles)macroLocalTileStats_.plannedPixels+=tile.pixelCount();
+        }
+        if(validPlan&&!plan.tiles.empty()){
+            static std::atomic<uint64_t> nextMacroViewEpoch{1};
+            const uint64_t epoch=nextMacroViewEpoch.fetch_add(1,std::memory_order_relaxed);
+            if(epoch){
+                const MacroOpaqueTileContext context{fence,epoch,mainPass.colorTarget,mainPass.depthTarget,
+                    viewProj_,clipDepthZeroToOne(),plan,macroSelectedCommands_.commands(),
+                    {mainPass.clearColor[0],mainPass.clearColor[1],mainPass.clearColor[2],mainPass.clearColor[3]},history};
+                dev_->endPass();
+                {
+                    macroTileActiveViewEpoch_=epoch;
+                    struct ResetMacroEpoch {
+                        uint64_t& value;
+                        ~ResetMacroEpoch(){value=0;}
+                    } resetMacroEpoch{macroTileActiveViewEpoch_};
+                    // Local HDR replay can change the sample pattern without
+                    // a corresponding per-pixel identity/velocity attachment.
+                    if(macroTemporalTracking_)macroTemporalStamp_.uncertain=true;
+                    macroPass(*dev_,context); // producer must close its own encoders
+                }
+                currentPipe_={};lastItem_=nullptr;
+                auto resume=mainPass;
+                resume.clearColorEnabled=false;resume.clearDepthEnabled=false;
+                dev_->beginPass(resume);dev_->setViewport({0,0,sw,sh});
+            }
+        }
+    }
+}
 
 } // namespace aiverse::render

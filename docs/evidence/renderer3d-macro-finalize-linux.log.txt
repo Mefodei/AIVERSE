@@ -1,0 +1,9 @@
+temporal proof / receiver replay: 32 lines moved verbatim to engine/render/Renderer3DOpaqueReplay.cpp: True
+local tile replay: 95 lines moved verbatim to engine/render/Renderer3DOpaqueReplay.cpp: True
+engine/render/Renderer3D.cpp: everything else unchanged: True (782 lines)
+compiled engine/render/Renderer3D.cpp (357552 bytes)
+compiled engine/render/Renderer3DOpaqueReplay.cpp (376304 bytes)
+GCC 13.3.0, Release -O3 -Wall -Wextra -Wpedantic, aiverse_runtime flags; no warnings above means none
+engine tier inversions: 0 (debt 0)
+layers: OK
+PASS ecs_only_engine: zero findings

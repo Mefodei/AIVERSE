@@ -1,0 +1,43 @@
+== HEAD 0a2df6d063a4f5dc86105bb794c22c912d3a136b
+build head: exit 0
+1/5  selection_window_metal ...........   Passed    6.45 sec
+2/5  selection_outline_metal ..........   Passed    2.26 sec
+3/5  aiverse_tests ....................   Passed   77.82 sec
+4/5  sun_vsm_renderer_casters_metal ...   Passed   67.44 sec
+5/5  additive_blend_frame .............   Passed    5.32 sec
+100% tests passed, 0 tests failed out of 5
+selection_outline_metal exit 0: Metal RGBA8 96x96: 6 frames, 400 edge pixels, depth unchanged, occlusion and repeat OK Metal RGBA16F 128x128: 6 frames, 528 edge pixels, depth unchanged, occlusion and repeat OK 
+selection_window_metal exit 0: Metal moving skinned pixels 28819 Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278 
+additive_blend_frame exit 0
+sun_vsm_renderer_casters_metal exit 0: PASS Renderer3D VSM caster pages Metal Apple M3 Ultra: static=1, moved=2, removed=1, resident=32
+== BASE 18423543 (engine/render and CMakeLists.txt)
+build base: exit 0
+selection_outline_metal exit 0: Metal RGBA8 96x96: 6 frames, 400 edge pixels, depth unchanged, occlusion and repeat OK Metal RGBA16F 128x128: 6 frames, 528 edge pixels, depth unchanged, occlusion and repeat OK 
+selection_window_metal exit 0: Metal moving skinned pixels 28819 Metal drawable 960x640, skinned walk edge pixels 4174 / 3580, moved 7278 
+additive_blend_frame exit 0
+sun_vsm_renderer_casters_metal exit 0: PASS Renderer3D VSM caster pages Metal Apple M3 Ultra: static=1, moved=2, removed=1, resident=32
+== frames, HEAD vs BASE
+additive/model-alpha.png 98505 bytes identical sha256 dfd1b20d0057afa7
+additive/model-unweighted.png 98505 bytes identical sha256 08ae2f7ca9ae123a
+additive/model-weighted-again.png 98505 bytes identical sha256 0c474ad9f50bc33f
+additive/model-weighted.png 98505 bytes identical sha256 78cda10f6766ee7f
+additive/particle-display-fog.png 98505 bytes identical sha256 fb84dbe25cc049a7
+additive/particle-display-graph-texture-occluded.png 98505 bytes identical sha256 817e21101749058c
+additive/particle-display-graph-texture.png 98505 bytes identical sha256 7d44ca05532d2d2e
+additive/particle-display-graph.png 98505 bytes identical sha256 18f7c5751bc76f24
+additive/particle-display-mesh-occluded.png 98505 bytes identical sha256 c6ea6fe9253ee1e5
+additive/particle-display-mesh.png 98505 bytes identical sha256 55e23500bbf4ac2a
+additive/particle-display-occluded.png 98505 bytes identical sha256 9b8347c54640e028
+additive/particle-display-resize.png 132288 bytes identical sha256 015d4b24331b69cb
+additive/particle-display-ribbon.png 98505 bytes identical sha256 391d360ceb34cab5
+additive/particle-display-trail.png 98505 bytes identical sha256 4c1e1c5cccc5a50b
+additive/particle-display.png 98505 bytes identical sha256 62d675e5bb560f88
+additive/particle-linear.png 98505 bytes identical sha256 fa802dc3fd007322
+outline.raw 1622016 bytes identical sha256 cd1b2390b357e08e
+window.velocity 4915200 bytes identical sha256 8697f0d5e671c6b8
+window0.png 2458493 bytes identical sha256 f4992c5f65a40c6d
+window1.png 2458493 bytes identical sha256 00796f2964e4b2e7
+window2.png 2458493 bytes identical sha256 3bd40a1ee2f65798
+window3.png 2458493 bytes identical sha256 9a2db204c8ef46f0
+frames: 22 compared, 0 different
+parity: OK
