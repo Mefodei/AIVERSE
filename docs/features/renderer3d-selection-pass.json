@@ -71,7 +71,9 @@
     "engine/render/Renderer3DTransparent.cpp",
     "engine/render/Renderer3DOverlays.cpp",
     "docs/agent-handoffs/agent-50-renderer-webgpu.md",
-    "tests/render/renderer3d_split_parity.sh"
+    "tests/render/renderer3d_split_parity.sh",
+    "engine/render/Renderer3DMainOpaque.cpp",
+    "engine/render/Renderer3DMainView.h"
   ],
   "traits": {
     "editable": false,
@@ -82,7 +84,7 @@
   "checks": {
     "implementation": {
       "status": "pass",
-      "note": "Native selection and eight additional groups of methods are separate translation units. Both consumers share a single source list. The frame scheduler is unchanged. The model stage separates queue construction, caster capture, batching, replay, GPU preparation and model draws. E7.4 covers per-view rigid, deformed and AO surface history. The submission unit now owns the selected and encoded model diagnostics, persistent staging, page and material memoization and indirect layout lifetime. agent-50-renderer-webgpu (367fb8d5): the sun shadow map pass, the translucent mesh pass and the main-view overlays leave render() verbatim for renderSunShadowMap (Renderer3DShadows.cpp), renderTransparentMeshes (Renderer3DTransparent.cpp) and renderOverlays (Renderer3DOverlays.cpp); render() keeps the scheduler, section labels and order (1103 -> 908 lines). a2f791b4: the MACRO opaque finalize (rigid temporal proof / receiver replay and local tile replay) moves verbatim to finishMacroTemporalOpaque and renderMacroOpaqueTiles in Renderer3DOpaqueReplay.cpp (render() 908 -> 783 lines).",
+      "note": "Native selection and eight additional groups of methods are separate translation units. Both consumers share a single source list. The frame scheduler is unchanged. The model stage separates queue construction, caster capture, batching, replay, GPU preparation and model draws. E7.4 covers per-view rigid, deformed and AO surface history. The submission unit now owns the selected and encoded model diagnostics, persistent staging, page and material memoization and indirect layout lifetime. agent-50-renderer-webgpu (367fb8d5): the sun shadow map pass, the translucent mesh pass and the main-view overlays leave render() verbatim for renderSunShadowMap (Renderer3DShadows.cpp), renderTransparentMeshes (Renderer3DTransparent.cpp) and renderOverlays (Renderer3DOverlays.cpp); render() keeps the scheduler, section labels and order (1103 -> 908 lines). a2f791b4: the MACRO opaque finalize (rigid temporal proof / receiver replay and local tile replay) moves verbatim to finishMacroTemporalOpaque and renderMacroOpaqueTiles in Renderer3DOpaqueReplay.cpp (render() 908 -> 783 lines). ac7e203e: the main opaque pass (526 lines) moves to renderMainOpaque in Renderer3DMainOpaque.cpp and its mesh encoder lambda becomes drawMainMeshItem; render() is now only the frame scheduler (260 lines, 1103 before the split).",
       "evidence": [
         "engine/render/Renderer3DSelection.cpp",
         "CMakeLists.txt",
@@ -103,12 +105,14 @@
         "engine/render/Renderer3DModelGpu.cpp",
         "engine/render/Renderer3DModelPass.cpp",
         "engine/render/Renderer3DTransparent.cpp",
-        "engine/render/Renderer3DOverlays.cpp"
+        "engine/render/Renderer3DOverlays.cpp",
+        "engine/render/Renderer3DMainOpaque.cpp",
+        "engine/render/Renderer3DMainView.h"
       ]
     },
     "architecture": {
       "status": "pass",
-      "note": "One scheduler. GPU resources, fence and view lifetimes stay with Renderer3D. Three private pose stores now use detached frame components. The translucent pass reuses render()'s opaque mesh encoder through MeshDrawRef, a non-owning two-pointer reference valid for the call (no copy, no allocation). No algorithm moved, so no GPU twin or SIMD change.",
+      "note": "One scheduler. GPU resources, fence and view lifetimes stay with Renderer3D. Three private pose stores now use detached frame components. The translucent pass reuses render()'s opaque mesh encoder through MeshDrawRef, a non-owning two-pointer reference valid for the call (no copy, no allocation). No algorithm moved, so no GPU twin or SIMD change. ac7e203e: the per-frame values shared by the main-view passes live in Renderer3D::MainViewFrame (private header Renderer3DMainView.h, on render()'s stack, no GPU resource); MeshDrawRef was removed.",
       "evidence": [
         "engine/render/Renderer3DSelection.cpp",
         "engine/render/Renderer3DDrawUniforms.h",
@@ -117,7 +121,7 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "Public declarations preserved. Renderer3D.h includes MotionFrame.h and changes three private pose stores. Rebuild consumers. 367fb8d5 adds four private Renderer3D declarations (MeshDrawRef and three pass methods); public declarations and layout of data members unchanged.",
+      "note": "Public declarations preserved. Renderer3D.h includes MotionFrame.h and changes three private pose stores. Rebuild consumers. 367fb8d5 adds four private Renderer3D declarations (MeshDrawRef and three pass methods); public declarations and layout of data members unchanged. ac7e203e: Renderer3D.h gains a forward-declared private nested MainViewFrame and private renderMainOpaque/drawMainMeshItem; renderTransparentMeshes takes the frame. No public declaration or data member changed.",
       "evidence": [
         "engine/render/Renderer3D.h",
         "tests/render/selection_outline_metal.cpp",
@@ -168,13 +172,14 @@
     },
     "platforms": {
       "status": "pass",
-      "note": "Apple M3 Ultra, native arm64 Release for exact frame comparisons and x86_64 Debug under Rosetta for the registered Metal tests. Other graphics APIs untested. E7.4 tested on macOS arm64 Release only. The model submission move used x86_64 Debug on Metal, with a matching architecture control. Stage 367fb8d5: Linux x64 compilation only; Metal, Vulkan, GLES and WebGPU frames not re-captured. Stages 367fb8d5 and a2f791b4: Metal frame parity on macOS arm64 (0a2df6d0); Vulkan, GLES and WebGPU frames not re-captured.",
+      "note": "Apple M3 Ultra, native arm64 Release for exact frame comparisons and x86_64 Debug under Rosetta for the registered Metal tests. Other graphics APIs untested. E7.4 tested on macOS arm64 Release only. The model submission move used x86_64 Debug on Metal, with a matching architecture control. Stage 367fb8d5: Linux x64 compilation only; Metal, Vulkan, GLES and WebGPU frames not re-captured. Stages 367fb8d5 and a2f791b4: Metal frame parity on macOS arm64 (0a2df6d0); Vulkan, GLES and WebGPU frames not re-captured. ac7e203e: Metal frame parity on macOS arm64 against both bases; Vulkan, GLES and WebGPU frames not re-captured.",
       "evidence": [
         "docs/evidence/renderer3d-passes-metal.json",
         "docs/evidence/renderer3d-passes-metal.log.txt",
         "docs/agent-handoffs/renderer3d-model-submission.md",
         "docs/evidence/renderer3d-submission-mac.json",
-        "docs/evidence/renderer3d-split-parity-mac.json"
+        "docs/evidence/renderer3d-split-parity-mac.json",
+        "docs/evidence/renderer3d-split-full-parity-mac.json"
       ]
     },
     "dependencies": {
@@ -199,7 +204,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Six registered CTest passes including four Metal cases. All 12 raw color/depth frames and four skinned window images match the original renderer byte for byte. Site check passed. Earlier six-case results predate E7.4. At 62c16eca72 five current CTests passed. The two skinned poses produced 28819 moving pixels with byte-identical velocity, window images and offscreen color/depth. E7.5 at 559a253a41 repeats the five registered cases, color, depth, real window and motion-vector comparisons. These results predate the model submission extraction.\n2026-12-17 Mac recheck on b65f633f9d code. The original five registered cases passed twice. The 12 color/depth pairs matched the archived baseline. Four skinned window images and the post-cut velocity texture matched a freshly built pre-E7.4 control byte for byte on x86_64. The historical arm64 images and velocity differ from this x86_64 build. Hierarchy and appearance comparisons and full deferred loading passed.\nAt 6a520b4119 all eight focused CTest cases passed. At 206f124b7f after catalog registration, the report verifies those binary hashes and repeats the window and offscreen captures against 1a28b0babf, including persistent staging, plus 173 recording and ECS checks, deferred loading, deforming caster and catalog checks. At e2a1191a0d the model pass split passed 11 isolated CTests and five filtered groups. Twelve raw Metal color/depth frames, four skinned frames and velocity match the controls byte for byte. Mac x86_64 Debug only for rendering. On 029ee254 all 11 CTests and 173 focused checks passed. Both staging modes matched the reference hashes for all 12 color/depth frames, four skinned frames and velocity data. The split source audit traced the original regions at e2a1191a and identified later snow handling changes in Batches and Pass. The Metal forest test confirmed snow exclusion in both orders. Strict ECS and layer audits returned zero findings. On 367fb8d5 (Linux x64, GCC 13.3, Release): the three moved blocks are byte-identical to the base and render() is otherwise unchanged except the three calls; all four renderer units compile with -Wall -Wextra -Wpedantic (one pre-existing -Warray-bounds note in SunShadowReceiverFeedback.h); layers (0 tier inversions), subsystem layers and ECS checks passed. Metal captures and the Mac quick gate were not repeated for this stage. Mac (Apple M3 Ultra, Metal, Release) at 0a2df6d0 with tests/render/renderer3d_split_parity.sh against the pre-split renderer 18423543: selection_window_metal, selection_outline_metal, aiverse_tests, sun_vsm_renderer_casters_metal and additive_blend_frame passed (5/5); all 22 dumped frames (12 outline colour/depth frames, 4 skinned window images, the RGBA16F velocity, 16 additive/particle captures; 1622016-byte outline dump SHA-256 cd1b2390..., as recorded in earlier stages) are byte-identical. a2f791b4 also has its Linux verbatim-move and compile check.",
+      "note": "Six registered CTest passes including four Metal cases. All 12 raw color/depth frames and four skinned window images match the original renderer byte for byte. Site check passed. Earlier six-case results predate E7.4. At 62c16eca72 five current CTests passed. The two skinned poses produced 28819 moving pixels with byte-identical velocity, window images and offscreen color/depth. E7.5 at 559a253a41 repeats the five registered cases, color, depth, real window and motion-vector comparisons. These results predate the model submission extraction.\n2026-12-17 Mac recheck on b65f633f9d code. The original five registered cases passed twice. The 12 color/depth pairs matched the archived baseline. Four skinned window images and the post-cut velocity texture matched a freshly built pre-E7.4 control byte for byte on x86_64. The historical arm64 images and velocity differ from this x86_64 build. Hierarchy and appearance comparisons and full deferred loading passed.\nAt 6a520b4119 all eight focused CTest cases passed. At 206f124b7f after catalog registration, the report verifies those binary hashes and repeats the window and offscreen captures against 1a28b0babf, including persistent staging, plus 173 recording and ECS checks, deferred loading, deforming caster and catalog checks. At e2a1191a0d the model pass split passed 11 isolated CTests and five filtered groups. Twelve raw Metal color/depth frames, four skinned frames and velocity match the controls byte for byte. Mac x86_64 Debug only for rendering. On 029ee254 all 11 CTests and 173 focused checks passed. Both staging modes matched the reference hashes for all 12 color/depth frames, four skinned frames and velocity data. The split source audit traced the original regions at e2a1191a and identified later snow handling changes in Batches and Pass. The Metal forest test confirmed snow exclusion in both orders. Strict ECS and layer audits returned zero findings. On 367fb8d5 (Linux x64, GCC 13.3, Release): the three moved blocks are byte-identical to the base and render() is otherwise unchanged except the three calls; all four renderer units compile with -Wall -Wextra -Wpedantic (one pre-existing -Warray-bounds note in SunShadowReceiverFeedback.h); layers (0 tier inversions), subsystem layers and ECS checks passed. Metal captures and the Mac quick gate were not repeated for this stage. Mac (Apple M3 Ultra, Metal, Release) at 0a2df6d0 with tests/render/renderer3d_split_parity.sh against the pre-split renderer 18423543: selection_window_metal, selection_outline_metal, aiverse_tests, sun_vsm_renderer_casters_metal and additive_blend_frame passed (5/5); all 22 dumped frames (12 outline colour/depth frames, 4 skinned window images, the RGBA16F velocity, 16 additive/particle captures; 1622016-byte outline dump SHA-256 cd1b2390..., as recorded in earlier stages) are byte-identical. a2f791b4 also has its Linux verbatim-move and compile check. ac7e203e on the Mac (Apple M3 Ultra, Metal, Release), tests/render/renderer3d_split_parity.sh against 49d482c2 and against the pre-split 18423543: CTest 5/5 passed in both runs and all 22 frames are byte-identical in both comparisons. Linux: the 526-line pass differs from the base only in the 7 frame-state declarations and the encoder lambda, whose 79-line body is drawMainMeshItem verbatim; all units compile without warnings.",
       "evidence": [
         "docs/evidence/renderer3d-passes-metal.json",
         "docs/evidence/renderer3d-passes-metal.log.txt",
@@ -237,7 +242,10 @@
         "tests/render/renderer3d_split_parity.sh",
         "docs/evidence/renderer3d-split-parity-mac.json",
         "docs/evidence/renderer3d-split-parity-mac.log.txt",
-        "docs/evidence/renderer3d-macro-finalize-linux.json"
+        "docs/evidence/renderer3d-macro-finalize-linux.json",
+        "docs/evidence/renderer3d-main-opaque-linux.json",
+        "docs/evidence/renderer3d-main-opaque-parity-mac.json",
+        "docs/evidence/renderer3d-split-full-parity-mac.json"
       ]
     },
     "handoff": {
@@ -279,6 +287,9 @@
     "docs/evidence/renderer-model-sources-14bc1acc.json",
     "docs/evidence/renderer3d-pass-split-linux.json",
     "docs/evidence/renderer3d-macro-finalize-linux.json",
-    "docs/evidence/renderer3d-split-parity-mac.json"
+    "docs/evidence/renderer3d-split-parity-mac.json",
+    "docs/evidence/renderer3d-main-opaque-linux.json",
+    "docs/evidence/renderer3d-main-opaque-parity-mac.json",
+    "docs/evidence/renderer3d-split-full-parity-mac.json"
   ]
 }

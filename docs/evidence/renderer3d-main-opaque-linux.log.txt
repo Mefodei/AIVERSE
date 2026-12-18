@@ -1,0 +1,11 @@
+main opaque pass: 526 lines moved; only the 7 frame-state declarations and the encoder lambda changed: True
+opaque mesh encoder: 79-line lambda body is drawMainMeshItem verbatim (re-indented): True
+engine/render/Renderer3D.cpp: everything else unchanged: True (261 lines now)
+engine/render/Renderer3DTransparent.cpp: body unchanged after the new prologue: True
+compiled engine/render/Renderer3D.cpp (236456 bytes)
+compiled engine/render/Renderer3DMainOpaque.cpp (143808 bytes)
+compiled engine/render/Renderer3DTransparent.cpp (16208 bytes)
+GCC 13.3.0, Release -O3 -Wall -Wextra -Wpedantic, aiverse_runtime flags; no warnings above means none
+engine tier inversions: 0 (debt 0)
+layers: OK
+PASS ecs_only_engine: zero findings

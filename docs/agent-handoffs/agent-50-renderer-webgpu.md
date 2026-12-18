@@ -137,3 +137,43 @@ aiversebuild_content_skips_wgslpack, webgpu_wgsl_pack, webgpu_web_graphics_setti
 Pack recording, shipping and the browser twin families still need the Linux CI job `web-webgpu` and the
 release `web` job (emsdk, Tint, headless Chromium): first run on main CI. Hardware 21/21 parity stays the
 earlier Chrome-on-Metal evidence; it was not repeated for this stage.
+
+## Stage 4 · The main opaque pass leaves render(): render() is the scheduler · 2026-12-18
+
+Owner decision: finish the split in 5.0, including the main opaque pass. Self-contained on top of 49d482c2.
+
+Code ac7e203eff480b45bcae8330fd564834b3c67ff3:
+
+- `Renderer3D::renderMainOpaque(MainViewFrame&)` in the new Renderer3DMainOpaque.cpp holds the whole main opaque
+  phase that was inline in render() (526 lines): refraction/slab capture choice, MACRO tile/rigid/receiver/markup
+  inventories, Hi-Z preparation, custom opaque draws, opaque meshes with receiver routing, the G-buffer/MRT and
+  graph routes, model draws and the Hi-Z late pass, capture replay and the opaque finalize. Section labels and
+  order are unchanged.
+- The mesh encoder lambda became `drawMainMeshItem(MainViewFrame&, const DrawItem&, uint32_t)` (body verbatim).
+  The translucent pass calls it again for non-water meshes, exactly as it called the lambda before.
+- `Renderer3D::MainViewFrame` (private header Renderer3DMainView.h, forward-declared private nested type in
+  Renderer3D.h) holds the frame's main pass reference, size, legacy direct-light permission, the receiver
+  pipelines, the local VSM surface packet, the bound mesh pipeline and the forward-SSR / G-buffer results. It
+  lives on render()'s stack for the frame, owns no GPU resource and is not copyable. MeshDrawRef is gone;
+  `renderTransparentMeshes` now takes the frame.
+- render() is 260 lines (1103 before stage 2): scene preparation, shadow passes, light map, VT feedback,
+  reflections, receiver side passes, then renderMainOpaque, renderTransparentMeshes, transparent models and
+  renderOverlays. No shader, uniform, draw order, state, public declaration or data member change.
+  GPU-TWIN/SIMD: no algorithm moved (command encoding only).
+
+Evidence:
+- Linux `docs/evidence/renderer3d-main-opaque-linux.json` (+ log) on ac7e203e: the moved pass differs from
+  49d482c2 only by the 7 frame-state declarations and the lambda call; the 79-line encoder body is verbatim;
+  render() is otherwise unchanged; Renderer3DTransparent.cpp is unchanged after its new prologue; the three
+  units compile with -Wall -Wextra -Wpedantic without warnings (GCC 13.3, Release); layers 0 inversions; ECS ok.
+- Mac `docs/evidence/renderer3d-main-opaque-parity-mac.json` (+ log), runner worktree at ac7e203e, against
+  49d482c2: CTest 5/5 passed (selection_window_metal, selection_outline_metal, aiverse_tests,
+  sun_vsm_renderer_casters_metal, additive_blend_frame); 22 frames compared, 0 different.
+- Mac `docs/evidence/renderer3d-split-full-parity-mac.json` (+ log), same commit, against the pre-split renderer
+  18423543: CTest 5/5 passed; 22 frames compared, 0 different (outline dump SHA-256 prefix cd1b2390, as in
+  every earlier stage).
+
+Not covered: Vulkan, GLES and WebGPU frames; a Metal fixture drawing NEREID water through the translucent pass
+(covered by the recording-device aiverse_tests cases); the merged-tree Mac quick gate (MAIN).
+The split of Renderer3D::render() is complete. Renderer3D.h private state grouping and per-camera GPU ownership
+remain with E7 (not required for this roadmap item).

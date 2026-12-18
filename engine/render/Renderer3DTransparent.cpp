@@ -3,6 +3,7 @@
 // before the transparent models (section main.transparentMeshes); pass order, draw order and state are unchanged.
 #include "Renderer3D.h"
 #include "Renderer3DDrawUniforms.h"
+#include "Renderer3DMainView.h"
 #include "NereidRangeBatch.h"
 #include "NereidWaterReflectionPolicy.h"
 #include <algorithm>
@@ -11,8 +12,12 @@
 
 namespace aiverse::render {
 
-void Renderer3D::renderTransparentMeshes(const gfx::PassDesc& mainPass, int sw, int sh,
-                                         bool forwardSsrShade, bool gbufferPass, MeshDrawRef drawItem) {
+void Renderer3D::renderTransparentMeshes(MainViewFrame& frame) {
+    const gfx::PassDesc& mainPass=frame.mainPass;
+    const int sw=frame.sw, sh=frame.sh;
+    const bool forwardSsrShade=frame.forwardSsrShade, gbufferPass=frame.gbufferPass;
+    // Non-water translucent meshes use the frame's opaque mesh encoder (receiver routing and fallbacks).
+    const auto drawItem=[&](const DrawItem& it,uint32_t mergedIndexCount=0){drawMainMeshItem(frame,it,mergedIndexCount);};
     // A custom prepass may have changed the mobile route since preparation.
     // Resolve deferred packets before legacy range batching if it did.
     if(rippleSelectionTexture_.valid()&&!mobileSingleCompare()){

@@ -10285,8 +10285,8 @@
           "target": "5.0.0",
           "title": "Разделение рендерера 3D на части",
           "titleEn": "Splitting the 3D renderer into parts",
-          "text": "Обводка выделения, тени, прозрачные поверхности (вода и полупрозрачные меши), оверлеи и другие проходы вынесены из основного рендерера. На Metal контур следует за движением модели. История движения моделей и положения поверхностей для анимации хранятся в компонентах кадра.",
-          "textEn": "Selection outlines, shadows, translucent meshes (water and see-through meshes), overlays and other passes now live outside the main renderer. On Metal the outline follows the moving model. Frame components hold model motion history and the surface transforms used by animation."
+          "text": "Основной рендерер теперь только планирует кадр. Непрозрачный проход, тени, прозрачные поверхности (вода и полупрозрачные меши), оверлеи, обводка выделения и другие проходы живут в отдельных частях, а кадры на Metal совпадают с прежними до байта. История движения моделей и положения поверхностей для анимации хранятся в компонентах кадра.",
+          "textEn": "The main renderer now only schedules the frame. The opaque pass, shadows, translucent meshes (water and see-through meshes), overlays, selection outlines and other passes live in separate parts, and Metal frames match the previous ones byte for byte. Frame components hold model motion history and the surface transforms used by animation."
         },
         {
           "id": "gpu-twins-webgpu",
