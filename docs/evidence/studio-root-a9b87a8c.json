@@ -1,0 +1,11 @@
+{
+  "sha": "a9b87a8cd2b5bfeba974664e039ac2835257bf83",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_TEMPLATES_DIR=\"$T\" TMPDIR=\"$W\" AIVERSE_AGENT_LINK_DIR=\"$W/link\" PYTHONDONTWRITEBYTECODE=1 AIVERSE_NO_FOCUS=1 AIVERSE_BACKGROUND=1\nmkdir \"$W/link\"\ncp \"$C/CTestTestfile.cmake\" \"$W/\"\ncmp \"$C/CTestTestfile.cmake\" \"$W/CTestTestfile.cmake\"\nctest --test-dir \"$W\" -C Release -R '^studio_' --no-tests=error --output-on-failure -j2 >\"$W/out.log\" 2>&1\ngrep -E 'Test +#|tests passed|Total Test time' \"$W/out.log\"\ngrep -q '100% tests passed, 0 tests failed out of 8' \"$W/out.log\"\nif grep -Eq 'Skipped|Not Run' \"$W/out.log\";then exit 1;fi\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-root-a9b87a8c.log.txt",
+  "sha256": "f71a21861c8e7c05abc043dbb63284e49091becbad8973bcfd0638b61ac8f8a1"
+}

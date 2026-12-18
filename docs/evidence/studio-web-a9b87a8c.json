@@ -1,0 +1,11 @@
+{
+  "sha": "a9b87a8cd2b5bfeba974664e039ac2835257bf83",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport WEB_MODULES=$(readlink \"$(cat \"$DX/rc-web310-dir\")/apps/studio-web/node_modules\")\nset -euo pipefail\nexport AIVERSE_COLLAB_WEB_HOST=\"$C/aiverse_collab_web_host\" PYTHONDONTWRITEBYTECODE=1 npm_config_offline=true npm_config_cache=\"$W/npm\" TMPDIR=\"$W\" AIVERSE_AGENT_LINK_DIR=\"$W/link\"\ntest -x \"$AIVERSE_COLLAB_WEB_HOST\"\ntest -f \"$WEB_MODULES/typescript/package.json\"\nmkdir -p \"$W/link\" \"$W/apps\"\ngit archive \"$(git write-tree)\" apps/studio-web | tar -xf - -C \"$W\"\nfor dir in apps/studio-native apps/editor engine;do ln -s \"$PWD/$dir\" \"$W/$dir\";done\nln -s \"$WEB_MODULES\" \"$W/apps/studio-web/node_modules\"\nfor task in typecheck test:history test:web build; do\n (cd \"$W/apps/studio-web\" && npm run \"$task\") >\"$W/$task.log\" 2>&1\n echo \"PASS $task\"\n if [[ \"$task\" == test:* ]]; then\n python3.12 -B - \"$W/$task.log\" <<'PY'\nimport re,sys,pathlib\ns=pathlib.Path(sys.argv[1]).read_text()\ncounts=[int(k) for k in re.findall(r'^[#\u2139] pass (\\d+)',s,re.M)]\nassert counts and all(counts) and not re.search(r'^[#\u2139] (skip\\w*|fail|cancelled) [1-9]',s,re.M)\nprint(sum(counts),'passed, no skipped tests')\nPY\n fi\ndone\nexport AIVERSE_STUDIO_WEB_DIST=\"$W/apps/studio-web/dist\"\npython3.12 -B -m unittest discover -v -s tools/studio -p 'test_*.py' >\"$W/tools.log\" 2>&1\ngrep -E 'Ran [0-9]+ tests|^OK$' \"$W/tools.log\"\ngrep -q '^OK$' \"$W/tools.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$C/aiversemcp\" --engine . --feature-manifest docs/features/studio-document-history.json >\"$W/registry.log\" 2>&1\necho 'PASS Studio history registry'\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-web-a9b87a8c.log.txt",
+  "sha256": "f0b97b26b4daddaa0632a6a63e28570577261eafddccfef80eca7c30b8dc7fde"
+}

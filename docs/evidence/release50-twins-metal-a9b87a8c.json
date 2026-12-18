@@ -1,0 +1,11 @@
+{
+  "sha": "a9b87a8cd2b5bfeba974664e039ac2835257bf83",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TWIN28=$(dirname \"$(find \"$DX\" -mindepth 2 -maxdepth 2 -name aiverse_twin_bench_metal -print -quit)\")\nTSRC=$(sed -n 's/^CMAKE_HOME_DIRECTORY:INTERNAL=//p' \"$TWIN28/CMakeCache.txt\")\ntest \"$(git -C \"$TSRC\" rev-parse HEAD)\" = \"$(git rev-parse HEAD)\" && echo current || git -C \"$TSRC\" rev-parse --short HEAD\nexport AIVERSE_BACKGROUND=1 PYTHONDONTWRITEBYTECODE=1 AIVERSE_NO_FOCUS=1\nset -eo pipefail\nexport B=\"$TWIN28\"\nset -euo pipefail\nexport PYTHONDONTWRITEBYTECODE=1 AIVERSE_NO_FOCUS=1\ncmake --build \"$B\" --config Release --target aiverse_sound_gen_core_tests aiverse_compute_profile_test aiverse_compute_policy_test aiverse_cloth_tests aiverse_cloth_sleep_tests aiverse_cloth_gpu_tests aiverse_cloth_gpu_parity_metal aiverse_compute_gpu_metal aiverse_twin_bench_metal aiverse_game_orca_gpu_metal --parallel 3 >\"$W/twin4-build.log\" 2>&1\nctest --test-dir \"$B\" -C Release --output-on-failure --no-tests=error -R \"^(audio_sound_gen_core|compute_twin_catalog|compute_profile|compute_policy|cloth_runtime|cloth_gpu|cloth_sleep|cloth_gpu_parity_metal|compute_gpu_metal|game_orca_gpu_metal|twin_bench_metal)$\" >\"$W/twin4-ctest.log\" 2>&1\ngrep -E \"Test +#|tests passed|Total Test time\" \"$W/twin4-ctest.log\"\ngrep -q \"100% tests passed, 0 tests failed out of 11\" \"$W/twin4-ctest.log\"\nif grep -Eq 'Skipped|Not Run' \"$W/twin4-ctest.log\";then exit 1;fi\n\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-twins-metal-a9b87a8c.log.txt",
+  "sha256": "dbb7df5895ba649b9e65e0f3d096beb2694e4f89afe7e6962a9b9ceea3ffc445"
+}

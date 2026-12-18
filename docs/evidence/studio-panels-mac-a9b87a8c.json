@@ -1,0 +1,11 @@
+{
+  "sha": "a9b87a8cd2b5bfeba974664e039ac2835257bf83",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport B=\"$C\" WEB10=$(dirname \"$WEB7\")\nexport QAAPP=\"$(cat \"$DX/rc-panel31-dir\")/Studio.app\"\nset -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_AGENT_LINK_DIR=\"$W/link\" AIVERSE_NO_FOCUS=1 AIVERSE_BACKGROUND=1 AIVERSE_AUDIO=off AIVERSE_PACKAGES_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1\nmkdir \"$W/link\"\nbin=\"$QAAPP/Contents/MacOS\"\ncodesign --verify --deep --strict \"$QAAPP\"\ndiff -qr \"$WEB10/dist\" \"$QAAPP/Contents/Resources/studio-web\"\ngit diff --quiet 52875697 HEAD -- apps/studio-native/mac apps/studio-web\nshasum -a 256 \"$bin/AiverseStudioHTML5\" \"$bin/aiversemcp\" |cut -d' ' -f1\nfor action in rules lua-inspector one two three;do\n args=(\"--$action\")\n case \"$action\" in one|two|three) args=(--panel-batch \"$action\");;esac\n python3.12 -B -u tests/studio_plugins/project_compatibility.py --packaged --template \"$T/road_race\" --studio \"$bin/AiverseStudioHTML5\" --mcp \"$bin/aiversemcp\" --log \"$W/$action.host\" --frames \"$W/frames\" \"${args[@]}\" >\"$W/$action.out\" 2>&1\n echo \"$action\"\n grep '^PASS' \"$W/$action.out\"\ndone\ngrep -q 'PASS Studio document bounds' \"$W/rules.out\"\ngrep -q 'PASS Studio shader_graph created and compiled material graph' \"$W/two.out\"\npython3.12 -B - <<'PY'\nimport os,hashlib\nfrom pathlib import Path\nw=Path(os.environ['W'])\nfor f in sorted((w/'frames').glob('*.png')):\n data=f.read_bytes()\n assert data.startswith(b'\\x89PNG')\n print(f.name,hashlib.sha256(data).hexdigest())\nPY\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-panels-mac-a9b87a8c.log.txt",
+  "sha256": "e36e90f56ad0e4e5c59db41cfe722724519f324e7b47bdc10a033d0f6fb62cc5"
+}

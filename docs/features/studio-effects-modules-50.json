@@ -49,7 +49,7 @@
       "evidence": [
         "apps/editor/core/FxOps.cpp",
         "engine/fx/FxEffect.cpp",
-        "docs/evidence/studio-web-739e19f0.json"
+        "docs/evidence/studio-web-a9b87a8c.json"
       ]
     },
     "skill": {
@@ -63,7 +63,7 @@
       "status": "pass",
       "note": "Real native fx_list, fx_get, fx_set in a temporary project. Includes save, validation failure and source conflict.",
       "evidence": [
-        "docs/evidence/studio-web-739e19f0.json",
+        "docs/evidence/studio-web-a9b87a8c.json",
         "apps/studio-native/StudioTools.h"
       ]
     },
@@ -72,10 +72,10 @@
       "note": "Actual Mac Studio WKWebView with isolated production web assets and native bridge. Edited all seven groups, saved and reloaded. Retained unsaved draft and external content on conflict.",
       "evidence": [
         "apps/studio-web/src/panels/StudioPanelRenderer.tsx",
-        "docs/evidence/studio-web-739e19f0.json",
+        "docs/evidence/studio-web-a9b87a8c.json",
         "docs/evidence/studio-effects-modules-50-noise.png",
         "docs/evidence/studio-effects-modules-50-trail.png",
-        "docs/evidence/studio-effects-739e19f0.json"
+        "docs/evidence/studio-effects-7dd03459.json"
       ]
     },
     "inspector": {
@@ -85,17 +85,17 @@
         "apps/studio-web/src/panels/EffectModules.tsx",
         "docs/evidence/studio-effects-modules-50-noise.png",
         "docs/evidence/studio-effects-modules-50-trail.png",
-        "docs/evidence/studio-web-739e19f0.json",
-        "docs/evidence/studio-effects-739e19f0.json"
+        "docs/evidence/studio-web-a9b87a8c.json",
+        "docs/evidence/studio-effects-7dd03459.json"
       ]
     },
     "persistence": {
       "status": "pass",
       "note": "Exact disk and fx_get readback, preserved line comments, trailing commas, failed save and external replacement without draft loss.",
       "evidence": [
-        "docs/evidence/studio-web-739e19f0.json",
+        "docs/evidence/studio-web-a9b87a8c.json",
         "apps/studio-web/src/panels/effectModuleEdit.ts",
-        "docs/evidence/studio-effects-739e19f0.json"
+        "docs/evidence/studio-effects-7dd03459.json"
       ]
     },
     "graphs": {
@@ -112,11 +112,11 @@
       "status": "not_run",
       "note": "Mac WKWebView and Linux ARM64 WebKitGTK passed the seven forms, save, reload, invalid draft and external change checks. Windows WebView2 coverage remains open.",
       "evidence": [
-        "docs/evidence/studio-web-739e19f0.json",
-        "docs/evidence/studio-effects-739e19f0.json",
-        "docs/evidence/studio-panels-mac-8a362575.json",
-        "docs/evidence/studio-gtk-387a4d7c.json",
-        "docs/evidence/studio-effects-gtk-387a4d7c.json"
+        "docs/evidence/studio-web-a9b87a8c.json",
+        "docs/evidence/studio-effects-7dd03459.json",
+        "docs/evidence/studio-panels-mac-a9b87a8c.json",
+        "docs/evidence/studio-gtk-a9b87a8c.json",
+        "docs/evidence/studio-effects-gtk-e8c7df80.json"
       ]
     },
     "dependencies": {
@@ -131,7 +131,7 @@
       "status": "pass",
       "note": "Existing MCP wrote and reloaded a temporary project with no editor process.",
       "evidence": [
-        "docs/evidence/studio-web-739e19f0.json"
+        "docs/evidence/studio-web-a9b87a8c.json"
       ]
     },
     "examples": {
@@ -148,8 +148,8 @@
       "evidence": [
         "docs/evidence/studio-web-52875697.json",
         "docs/evidence/studio-effects-input-52875697.json",
-        "docs/evidence/studio-web-739e19f0.json",
-        "docs/evidence/studio-effects-739e19f0.json"
+        "docs/evidence/studio-web-a9b87a8c.json",
+        "docs/evidence/studio-effects-7dd03459.json"
       ]
     },
     "handoff": {
@@ -174,7 +174,7 @@
         "docs/evidence/studio-effects-modules-50-noise.png",
         "docs/evidence/studio-effects-modules-50-trail.png",
         "docs/devlog/entries/2026-12-17-studio-effects-modules-50.json",
-        "docs/evidence/site50-public-387a4d7c.json"
+        "docs/evidence/site50-public-a9b87a8c.json"
       ]
     }
   },
@@ -195,11 +195,12 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/studio-web-739e19f0.json",
-    "docs/evidence/studio-effects-739e19f0.json",
-    "docs/evidence/site50-public-387a4d7c.json",
-    "docs/evidence/studio-panels-mac-8a362575.json",
-    "docs/evidence/studio-gtk-387a4d7c.json",
-    "docs/evidence/studio-effects-gtk-387a4d7c.json"
+    "docs/evidence/studio-web-a9b87a8c.json",
+    "docs/evidence/studio-effects-7dd03459.json",
+    "docs/evidence/site50-public-a9b87a8c.json",
+    "docs/evidence/studio-panels-mac-a9b87a8c.json",
+    "docs/evidence/studio-gtk-a9b87a8c.json",
+    "docs/evidence/studio-effects-gtk-e8c7df80.json",
+    "docs/evidence/studio-effects-input-52875697.json"
   ]
 }

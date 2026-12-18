@@ -1,0 +1,11 @@
+{
+  "sha": "a9b87a8cd2b5bfeba974664e039ac2835257bf83",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_BACKGROUND=1 PYTHONDONTWRITEBYTECODE=1 AIVERSE_NO_FOCUS=1\nset -eo pipefail\nset -euo pipefail\nexport TMPDIR=\"$W\" AIVERSE_NO_FOCUS=1 AIVERSE_TEMPLATES_DIR=\"$T\" PYTHONDONTWRITEBYTECODE=1\n\"$C/aiverse_project_migrate_tests\"\n\"$C/aiverse_studio_plugin_loader_tests\" \"$C/libaiverse_fake_plugin_base.so\" \"$C/libaiverse_fake_plugin_dependent.so\" >\"$W/loader.log\" 2>&1\ngrep '^PASS' \"$W/loader.log\"\n\"$C/aiverse_studio_plugin_op_calls_tests\"\n\"$C/aiverse_studio_frame_policy_tests\"\npython3.12 -B tests/studio_plugin_manager.py >\"$W/manager.log\" 2>&1\ngrep '^PASS' \"$W/manager.log\"\n\"$C/aiversebuild\" --version --json\nfor n in fps_survival perk_arena road_race topdown_arena boss_arena;do\n python3.12 -B tests/project_migrate_template.py --build-tool \"$C/aiversebuild\" --template \"$T/$n\"\ndone\nfor n in harbor topdown_arena fps_survival perk_arena road_race boss_arena;do\n set -- --mcp \"$C/aiversemcp\" --log \"$W/$n.log\"\n if test \"$n\" != harbor;then set -- \"$@\" --template \"$T/$n\";fi\n echo \"Mac standalone $n\"\n python3.12 -B -u tests/studio_plugins/project_compatibility.py \"$@\" >\"$W/$n.out\" 2>&1\n grep -E '^PASS|^Studio activation' \"$W/$n.out\"\ndone\n\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-migrate-a9b87a8c.log.txt",
+  "sha256": "20e8a235240174128e720b74cb5185070f0a766ddaa229161569ff3366615bb8"
+}

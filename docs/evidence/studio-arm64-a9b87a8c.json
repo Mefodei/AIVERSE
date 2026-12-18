@@ -1,0 +1,11 @@
+{
+  "sha": "a9b87a8cd2b5bfeba974664e039ac2835257bf83",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_TEMPLATES_DIR=\"$T\" TMPDIR=\"$W\" AIVERSE_NO_FOCUS=1 AIVERSE_BACKGROUND=1 PYTHONDONTWRITEBYTECODE=1 AIVERSE_AGENT_LINK_DIR=\"$W/link\"\nmkdir \"$W/link\"\ntest -f \"$T/skirmish/game.json\";test ! -e \"$T/fixture/game.json\"\nSRC=$(sed -n 's/^CMAKE_HOME_DIRECTORY:INTERNAL=//p' \"$B/CMakeCache.txt\")\ntest \"$(git -C \"$SRC\" rev-parse HEAD)\" = a9b87a8cd2b5bfeba974664e039ac2835257bf83\ntest -z \"$(git -C \"$SRC\" status --porcelain)\"\napp=\"$B/apps/studio-native/AiverseStudioHTML5.app\"\ntest \"$(lipo -archs \"$app/Contents/MacOS/AiverseStudioHTML5\")\" = arm64\ntest \"$(lipo -archs \"$B/apps/studio-native/aiverse_studio_session_tests\")\" = arm64\necho \"PASS arm64 architecture, current sources and clean template catalog\"\n\"$B/apps/studio-native/aiverse_studio_session_tests\" >\"$W/catalog.log\" 2>&1\necho \"PASS direct session with catalog\"\nctest --test-dir \"$B\" -C Release -R '^studio_' --no-tests=error --output-on-failure -j2 >\"$W/studio-ctest.log\" 2>&1\ngrep -E 'Test +#|tests passed|Total Test time' \"$W/studio-ctest.log\"\ngrep -q '100% tests passed, 0 tests failed out of 73' \"$W/studio-ctest.log\"\nif grep -Eq 'Skipped|Not Run' \"$W/studio-ctest.log\";then exit 1;fi\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-arm64-a9b87a8c.log.txt",
+  "sha256": "a96d1484cd4b1da1ed090e515cdaa9fc4bcec4ff7132efd52c24b70851b2a70d"
+}

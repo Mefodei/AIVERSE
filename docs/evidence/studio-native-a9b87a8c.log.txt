@@ -1,0 +1,95 @@
+Total Tests: 65
+ 1/65 Test  #1: studio_image_codecs ..................   Passed    0.34 sec
+ 2/65 Test  #3: studio_building_topology .............   Passed    2.67 sec
+ 3/65 Test  #4: studio_building_preview ..............   Passed    7.41 sec
+ 4/65 Test  #6: studio_scene_utf8_labels .............   Passed   10.92 sec
+ 5/65 Test  #7: studio_spectrafx_preview .............   Passed   12.34 sec
+ 6/65 Test  #5: studio_metal_lighting ................   Passed   31.24 sec
+ 7/65 Test  #8: studio_spectrafx_fire_smoke ..........   Passed    4.81 sec
+ 8/65 Test  #9: studio_render_lighting ...............   Passed    8.77 sec
+ 9/65 Test #10: studio_human_appearance_session ......   Passed    9.79 sec
+10/65 Test #12: studio_human_creator .................   Passed    1.27 sec
+11/65 Test #13: studio_content_directory .............   Passed    0.28 sec
+12/65 Test #11: studio_liqua_session .................   Passed    8.92 sec
+13/65 Test #15: studio_move_journal ..................   Passed   10.31 sec
+14/65 Test #16: studio_asset_catalog .................   Passed    7.64 sec
+15/65 Test #17: studio_fps_lighting_contract .........   Passed    0.22 sec
+16/65 Test #18: studio_fps_lighting_document .........   Passed    7.75 sec
+17/65 Test #19: studio_light_preview_math ............   Passed    0.24 sec
+18/65 Test #20: studio_authored_lights ...............   Passed    7.62 sec
+19/65 Test #21: studio_pbr_adapter ...................   Passed    7.51 sec
+20/65 Test #22: studio_facial_preview_binding ........   Passed    7.82 sec
+21/65 Test #23: studio_facial_runtime ................   Passed    0.88 sec
+22/65 Test #24: studio_facial_gpu ....................   Passed   10.38 sec
+23/65 Test #25: studio_facial_rig_document ...........   Passed    0.89 sec
+24/65 Test #26: studio_shader_graph_draft ............   Passed    0.86 sec
+25/65 Test #27: studio_shader_graph_name .............   Passed    0.22 sec
+26/65 Test #28: studio_material_validation ...........   Passed    0.19 sec
+27/65 Test #29: studio_macro_material_patch ..........   Passed    0.89 sec
+28/65 Test #30: studio_bridge ........................   Passed    0.37 sec
+29/65 Test #31: studio_material_schema ...............   Passed    0.29 sec
+30/65 Test #32: studio_lighting_validation ...........   Passed    0.21 sec
+31/65 Test #33: studio_model_picking .................   Passed    0.86 sec
+32/65 Test #34: studio_visual_picking ................   Passed    0.83 sec
+33/65 Test #14: studio_asset_transfers ...............   Passed   74.92 sec
+34/65 Test #35: studio_document_visuals ..............   Passed    7.89 sec
+35/65 Test #36: studio_scene_nodes ...................   Passed    7.33 sec
+36/65 Test #38: studio_spectra_transfer ..............   Passed    0.25 sec
+37/65 Test #39: studio_spectra_error_report ..........   Passed    0.86 sec
+38/65 Test #40: studio_viewport_layout ...............   Passed    0.22 sec
+39/65 Test #41: studio_preview_asset_versions ........   Passed    0.28 sec
+40/65 Test #42: studio_preview_asset_audit ...........   Passed    0.24 sec
+41/65 Test #43: studio_preview_map_scope .............   Passed    0.25 sec
+42/65 Test #44: studio_preview_installed_package .....   Passed    0.30 sec
+43/65 Test #45: studio_preview_package_scopes ........   Passed    0.25 sec
+44/65 Test #46: studio_preview_web_owners ............   Passed    0.24 sec
+45/65 Test #47: studio_scene_shortcut_input ..........   Passed    0.29 sec
+46/65 Test #48: studio_scene_edit_input ..............   Passed    0.27 sec
+47/65 Test #49: studio_scene_navigation_input ........   Passed    0.38 sec
+48/65 Test #37: studio_terrain_geometry ..............   Passed    8.02 sec
+49/65 Test #50: studio_preview_input .................   Passed    0.52 sec
+50/65 Test #51: studio_background_pointer ............   Passed    0.22 sec
+51/65 Test #53: studio_preview_sessions ..............   Passed    0.22 sec
+52/65 Test #54: studio_preview_readback ..............   Passed    0.21 sec
+53/65 Test #52: studio_panel_input ...................   Passed    0.70 sec
+54/65 Test #55: studio_render_thread .................   Passed    0.30 sec
+55/65 Test #59: studio_scene_input_queue .............   Passed    0.62 sec
+56/65 Test #60: studio_scene_capture_generation ......   Passed    0.37 sec
+57/65 Test #61: studio_wizard_dictation ..............   Passed    0.24 sec
+58/65 Test #62: studio_owner_history .................   Passed    0.30 sec
+59/65 Test #63: studio_scene_input_source_contract ...   Passed    0.65 sec
+60/65 Test #64: studio_standalone_bundle .............   Passed    7.73 sec
+61/65 Test #65: studio_wizard_art_download ...........   Passed    1.09 sec
+62/65 Test #66: studio_building_bridge ...............   Passed   17.18 sec
+63/65 Test #67: studio_mcp_registry ..................   Passed    0.86 sec
+64/65 Test #58: studio_session .......................   Passed   43.61 sec
+65/65 Test  #2: studio_preview_gpu ...................   Passed   11.24 sec
+100% tests passed, 0 tests failed out of 65
+Total Test time (real) = 189.45 sec
+Hierarchy group edits, dynamic flags, atomic failure, undo/redo and reopen PASS
+PASS Studio linked-only metadata and standalone refusal
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+FEATURE {"agent_bridge": [], "declared_status": "pass", "id": "studio-hierarchy-groups-50", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["editor_select", "entity_update"], "workspace": ["editor_select", "entity_update"]}
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS Road Circuit owner group, hide and lock 2/5, assign both to neutral, release previous group flags
+PASS changed driver to truck_red, Inspector refresh, select all 2 matching rows
+PASS Road Circuit group duplication and deletion
+PASS Road Circuit trigger and area create, duplicate and delete
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS paused Game tick 6 -> 7
+PASS device chooser, portrait and landscape insets, safe area and free viewport
+PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop
+PASS offline Plugin Manager catalog and signing over MCP
+PASS MCP initialization, plugin admission and incompatible minimum rejection
+PASS linked WebView plugin activation and negotiated APIs
+PASS API 5.0 preview, notices and refusal of invalid writes
+PASS topdown_arena copy, exact control keys and new descriptor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS SpectraFX GPU capture step Metal GPU 187 256 4119

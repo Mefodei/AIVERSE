@@ -1,0 +1,10 @@
+1/8 Test #209: studio_telemetry .................   Passed    0.26 sec
+2/8 Test #469: studio_bundle_tools ..............   Passed    2.44 sec
+3/8 Test #468: studio_plugin_manager ............   Passed    2.85 sec
+4/8 Test #472: studio_plugin_op_calls ...........   Passed    0.88 sec
+5/8 Test #473: studio_frame_policy ..............   Passed    0.23 sec
+6/8 Test #539: studio_template_kits .............   Passed    0.31 sec
+7/8 Test #718: studio_animation_preview .........   Passed    1.10 sec
+8/8 Test #471: studio_plugin_loader .............   Passed    9.09 sec
+100% tests passed, 0 tests failed out of 8
+Total Test time (real) =  11.84 sec

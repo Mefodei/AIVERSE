@@ -1,0 +1,11 @@
+{
+  "sha": "a9b87a8cd2b5bfeba974664e039ac2835257bf83",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport B=\"$C\" WEB10=$(dirname \"$WEB7\")\nexport AIVERSE_TEMPLATES_DIR=\"$T\"\nset -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_AGENT_LINK_DIR=\"$W/link\" AIVERSE_NO_FOCUS=1 AIVERSE_BACKGROUND=1 AIVERSE_PACKAGES_OFFLINE=1 AIVERSE_AUDIO=off PYTHONDONTWRITEBYTECODE=1\nmkdir \"$W/link\"\napp=\"$W/Versioned.app\"\nditto \"$B/apps/studio-native/AiverseStudioHTML5.app\" \"$app\"\ngit diff --quiet 52875697 HEAD -- apps/studio-native/mac apps/studio-web\ndiff -qr \"$WEB10/dist\" \"$app/Contents/Resources/studio-web\"\nfor field in CFBundleShortVersionString CFBundleVersion;do test \"$(plutil -extract \"$field\" raw \"$app/Contents/Info.plist\")\" = 5.0.0;done\ncodesign --force --deep --sign - \"$app\" >\"$W/sign.log\" 2>&1\ncodesign --verify --deep --strict \"$app\" >\"$W/verify.log\" 2>&1\necho \"5.0.0 local ad hoc check, Vite assets match\"\nlipo -archs \"$app/Contents/MacOS/AiverseStudioHTML5\"\nbin=\"$app/Contents/MacOS\"\nshasum -a 256 \"$bin/AiverseStudioHTML5\" \"$bin/aiversemcp\" |cut -d' ' -f1\nrun_case() {\n local name=\"$1\"\n shift\n python3.12 -B -u tests/studio_plugins/project_compatibility.py --packaged --mcp \"$bin/aiversemcp\" --log \"$W/$name.host\" \"$@\" >\"$W/$name.out\" 2>&1\n echo \"$name\"\n grep '^PASS' \"$W/$name.out\" |tail -2|cut -c1-113\n}\nrun_case inventory --window-inventory --template \"$T/road_race\" --studio \"$bin/AiverseStudioHTML5\"\ntest \"$(grep -c ' -> ' \"$W/inventory.out\")\" -eq 52\necho 'PASS all 52 panel routes including the alias'\nrun_case hierarchy --template \"$T/road_race\" --studio \"$bin/AiverseStudioHTML5\" --hierarchy\nrun_case fx --template \"$T/topdown_arena\" --studio \"$bin/AiverseStudioHTML5\" --play --fx\nrun_case harbor\nfor item in fps_survival perk_arena road_race topdown_arena boss_arena;do run_case \"$item\" --template \"$T/$item\";done\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-versioned-a9b87a8c.log.txt",
+  "sha256": "34b152e58ef3b02a470af44529cea37008a4c42dabed18b52964b6db9d47916d"
+}

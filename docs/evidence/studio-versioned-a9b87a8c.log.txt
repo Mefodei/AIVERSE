@@ -1,0 +1,32 @@
+5.0.0 local ad hoc check, Vite assets match
+x86_64
+bbc12e402f731979c1324f35b383c5f645791bd83e51a0393400fe12e14bee35
+b65a442627065c1493fe34b435b698c7eb65829e83d75c1390794d8c69a11842
+inventory
+PASS FpsWindow -> actor
+PASS Studio panel activation, authored project files unchanged
+PASS all 52 panel routes including the alias
+hierarchy
+PASS Road Circuit group duplication and deletion
+PASS Road Circuit trigger and area create, duplicate and delete
+fx
+PASS device chooser, portrait and landscape insets, safe area and free viewport
+PASS migrated map, Play, Pause, single tick, live selection and Inspector, Resume, Stop
+harbor
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+fps_survival
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+perk_arena
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+road_race
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+topdown_arena
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only
+boss_arena
+PASS migration preview, conflict without writes, confirmed update and idempotence
+PASS installed template preview only

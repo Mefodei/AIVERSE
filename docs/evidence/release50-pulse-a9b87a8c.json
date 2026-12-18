@@ -1,0 +1,11 @@
+{
+  "sha": "a9b87a8cd2b5bfeba974664e039ac2835257bf83",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_BACKGROUND=1 PYTHONDONTWRITEBYTECODE=1 AIVERSE_NO_FOCUS=1\nset -eo pipefail\nexport CHECK_BUILD=\"$W/isolated\"\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,shutil\nb=Path(os.environ['C']);w=Path(os.environ['CHECK_BUILD'])\nfor f in b.rglob('CTestTestfile.cmake'):\n d=w/f.relative_to(b)\n d.parent.mkdir(parents=True,exist_ok=True)\n shutil.copyfile(f,d)\n assert f.read_bytes()==d.read_bytes()\nPY\nset -euo pipefail\nexport AIVERSE_TEMPLATES_DIR=\"$T\" TMPDIR=\"$W\" AIVERSE_NO_FOCUS=1 PYTHONDONTWRITEBYTECODE=1\ngit diff --quiet 52875697 HEAD -- apps/client engine tests/pulse apps/studio-web\ngit diff --quiet a9b87a8c HEAD -- apps/studio-native\nctest --test-dir \"$CHECK_BUILD\" -R '^pulse_' -E '^pulse_studio$' -j3 --no-tests=error --output-on-failure >\"$W/pulse.log\" 2>&1\nctest --test-dir \"$CHECK_BUILD\" -C Release -R '^pulse_studio$' --no-tests=error --output-on-failure >\"$W/panel.log\" 2>&1\ngrep -E 'Test +#|tests passed|Total Test time' \"$W/pulse.log\" \"$W/panel.log\" |sed -E 's#^.*\\.log:##'\ntest \"$(grep -c ' Passed ' \"$W/pulse.log\")\" = 18\ntest \"$(grep -c ' Passed ' \"$W/panel.log\")\" = 1\npython3.12 -B -m unittest discover -s tests/pulse -p 'test_*.py'\npython3.12 -B tests/pulse/pipeline.py \"$C/aiverse_pulse_recorder_test\" \"$C/aiversemcp\"\nnode --experimental-strip-types --test apps/studio-web/tests/pulse.test.mjs >\"$W/pulse-web.log\" 2>&1\ngrep -E '^# (pass|tests|fail|skipped) ' \"$W/pulse-web.log\"\ngrep -q '^# pass 9' \"$W/pulse-web.log\"\n\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-pulse-a9b87a8c.log.txt",
+  "sha256": "c85e5ed3d5aef8c38e8ea656d1362082e308ca321432dbb7d2b0d1d086b95fb2"
+}

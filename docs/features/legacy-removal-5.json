@@ -296,10 +296,10 @@
         "docs/evidence/studio-gtk-standalone-645.json",
         "docs/evidence/studio-gtk-window-645.json",
         "docs/evidence/studio-gtk-linked-645.json",
-        "docs/evidence/studio-migrate-928f408a.json",
-        "docs/evidence/studio-packaged-928f408a.json",
-        "docs/evidence/studio-arm64-928f408a.json",
-        "docs/evidence/studio-catalog-928f408a.json"
+        "docs/evidence/studio-migrate-a9b87a8c.json",
+        "docs/evidence/studio-packaged-a9b87a8c.json",
+        "docs/evidence/studio-arm64-a9b87a8c.json",
+        "docs/evidence/studio-catalog-a9b87a8c.json"
       ]
     },
     "handoff": {
@@ -348,9 +348,9 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/studio-migrate-928f408a.json",
-    "docs/evidence/studio-packaged-928f408a.json",
-    "docs/evidence/studio-arm64-928f408a.json",
-    "docs/evidence/studio-catalog-928f408a.json"
+    "docs/evidence/studio-migrate-a9b87a8c.json",
+    "docs/evidence/studio-packaged-a9b87a8c.json",
+    "docs/evidence/studio-arm64-a9b87a8c.json",
+    "docs/evidence/studio-catalog-a9b87a8c.json"
   ]
 }

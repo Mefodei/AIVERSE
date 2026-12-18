@@ -1,0 +1,38 @@
+Apple clang version 17.0.0 (clang-1700.6.4.2)
+verified pose.onnx 26f3a19e61304a600dfb82d1001d41d24343b89fc70a33ffc84657e0b0bf2ecf
+verified 4855.mov bd393d1a7cfcfc81692ef30c89fc0e0ee487edafb03c0f953201b6edd1a8211b
+verified 32743.mov 0cff42337c04b4c005f94661734cf554d319820790943ed9d8e56687ded0fd47
+load wall_us=170419 cpu_us=166700 arena_bytes=7667712
+run=-1 clip=4855 pictures=3 people=3 open_us=110 wall_us=3445591 cpu_us=3385346 rss_bytes=222183424 hash=d91ce64f240ddbbc
+run=-1 clip=32743 pictures=3 people=3 open_us=99 wall_us=3476814 cpu_us=3401713 rss_bytes=233717760 hash=d1d4fd1b1ec78e72
+run=0 clip=32743 pictures=3 people=3 open_us=79 wall_us=3471445 cpu_us=3399103 rss_bytes=246382592 hash=d1d4fd1b1ec78e72
+run=0 clip=4855 pictures=3 people=3 open_us=63 wall_us=3494148 cpu_us=3387259 rss_bytes=253100032 hash=d91ce64f240ddbbc
+run=1 clip=4855 pictures=3 people=3 open_us=69 wall_us=3527263 cpu_us=3386762 rss_bytes=259817472 hash=d91ce64f240ddbbc
+run=1 clip=32743 pictures=3 people=3 open_us=52 wall_us=3446993 cpu_us=3385015 rss_bytes=263208960 hash=d1d4fd1b1ec78e72
+run=2 clip=32743 pictures=3 people=3 open_us=57 wall_us=3439593 cpu_us=3378700 rss_bytes=263405568 hash=d1d4fd1b1ec78e72
+run=2 clip=4855 pictures=3 people=3 open_us=85 wall_us=3431488 cpu_us=3374494 rss_bytes=265338880 hash=d91ce64f240ddbbc
+run=3 clip=4855 pictures=3 people=3 open_us=104 wall_us=3427054 cpu_us=3373050 rss_bytes=266764288 hash=d91ce64f240ddbbc
+run=3 clip=32743 pictures=3 people=3 open_us=51 wall_us=3522365 cpu_us=3434940 rss_bytes=269434880 hash=d1d4fd1b1ec78e72
+run=4 clip=32743 pictures=3 people=3 open_us=62 wall_us=3495854 cpu_us=3423233 rss_bytes=272760832 hash=d1d4fd1b1ec78e72
+run=4 clip=4855 pictures=3 people=3 open_us=69 wall_us=3430504 cpu_us=3374724 rss_bytes=275480576 hash=d91ce64f240ddbbc
+run=5 clip=4855 pictures=3 people=3 open_us=90 wall_us=3459624 cpu_us=3391572 rss_bytes=275496960 hash=d91ce64f240ddbbc
+run=5 clip=32743 pictures=3 people=3 open_us=80 wall_us=3431509 cpu_us=3376178 rss_bytes=275513344 hash=d1d4fd1b1ec78e72
+run=6 clip=32743 pictures=18 people=18 open_us=83 wall_us=20653544 cpu_us=20270909 rss_bytes=275660800 hash=97faac9087f26adb
+run=6 clip=4855 pictures=18 people=18 open_us=67 wall_us=20655298 cpu_us=20183846 rss_bytes=277168128 hash=f37654787fa25772
+run=7 clip=4855 pictures=18 people=18 open_us=67 wall_us=20504006 cpu_us=20155537 rss_bytes=279969792 hash=f37654787fa25772
+run=7 clip=32743 pictures=18 people=18 open_us=54 wall_us=20546391 cpu_us=20191600 rss_bytes=280068096 hash=97faac9087f26adb
+run=8 clip=32743 pictures=18 people=18 open_us=60 wall_us=20861445 cpu_us=20333516 rss_bytes=280100864 hash=97faac9087f26adb
+run=8 clip=4855 pictures=18 people=18 open_us=62 wall_us=20703167 cpu_us=20306906 rss_bytes=281493504 hash=f37654787fa25772
+clip=4855 n=3 trials=6 wall_ms_median=3445.556 min=3427.054 max=3527.263 cpu_ms_median=3380.743 pics_per_s=0.871 cpu_wall_pct=97.68
+clip=32743 n=3 trials=6 wall_ms_median=3459.219 min=3431.509 max=3522.365 cpu_ms_median=3392.059 pics_per_s=0.867 cpu_wall_pct=98.03
+clip=4855 n=18 trials=3 wall_ms_median=20655.298 min=20504.006 max=20703.167 cpu_ms_median=20183.846 pics_per_s=0.871 cpu_wall_pct=98.03
+clip=32743 n=18 trials=3 wall_ms_median=20653.544 min=20546.391 max=20861.445 cpu_ms_median=20270.909 pics_per_s=0.872 cpu_wall_pct=97.96
+peak_rss_bytes 281493504
+PASS fixed sample bounds, monotonic timestamps, 26 finite keypoints and repeat signatures
+verified pose.onnx 26f3a19e61304a600dfb82d1001d41d24343b89fc70a33ffc84657e0b0bf2ecf
+verified 4855.mov bd393d1a7cfcfc81692ef30c89fc0e0ee487edafb03c0f953201b6edd1a8211b
+verified 32743.mov 0cff42337c04b4c005f94661734cf554d319820790943ed9d8e56687ded0fd47
+clip=4855.mov repeat=0 calls=115 bytes=8181435 peak_delta=2768802 live_delta=117170 after_close_delta=0
+clip=32743.mov repeat=0 calls=115 bytes=8317269 peak_delta=2859358 live_delta=207726 after_close_delta=0
+clip=4855.mov repeat=1 calls=115 bytes=8181435 peak_delta=2768802 live_delta=117170 after_close_delta=0
+clip=32743.mov repeat=1 calls=115 bytes=8317269 peak_delta=2859358 live_delta=207726 after_close_delta=0

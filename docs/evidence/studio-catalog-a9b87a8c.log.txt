@@ -1,0 +1,7 @@
+PASS direct Studio session with inherited package catalog and no fixture
+    Test #58: studio_session ...................   Passed   39.99 sec
+    Test #58: studio_session ...................   Passed   32.38 sec
+1/1 Test #58: studio_session ...................   Passed   36.63 sec
+100% tests passed, 0 tests failed out of 1
+Total Test time (real) = 109.09 sec
+PASS site check

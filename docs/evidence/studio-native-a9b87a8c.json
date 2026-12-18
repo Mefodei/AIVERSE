@@ -1,0 +1,11 @@
+{
+  "sha": "a9b87a8cd2b5bfeba974664e039ac2835257bf83",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport B=\"$C\" AIVERSE_TEMPLATES_DIR=\"$T\" PYTHONDONTWRITEBYTECODE=1 TMPDIR=\"$W\" AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1 AIVERSE_AUDIO=off\ntest -f \"$T/skirmish/game.json\";test ! -e \"$T/fixture/game.json\"\nmkdir -p \"$W/isolated/apps/studio-native\"\nfor f in CTestTestfile.cmake apps/CTestTestfile.cmake apps/studio-native/CTestTestfile.cmake;do\n if test -f \"$B/$f\";then cp \"$B/$f\" \"$W/isolated/$f\";cmp \"$B/$f\" \"$W/isolated/$f\";fi\ndone\ncd \"$W/isolated/apps/studio-native\"\nctest -N -R '^studio_' >\"$W/inventory.log\" 2>&1\ntail -1 \"$W/inventory.log\"\ncd - >/dev/null\nctest --test-dir \"$W/isolated/apps/studio-native\" -C Release -R '^studio_' --no-tests=error --output-on-failure -j2 >\"$W/studio-ctest.log\" 2>&1\ngrep -E 'Test +#|tests passed|Total Test time' \"$W/studio-ctest.log\"\ngrep -q '100% tests passed, 0 tests failed out of ' \"$W/studio-ctest.log\"\nif grep -Eq 'Skipped|Not Run' \"$W/studio-ctest.log\";then exit 1;fi\nexport AIVERSE_AGENT_LINK_DIR=\"$W/link\" AIVERSE_AUDIO=off AIVERSE_NO_FOCUS=1 AIVERSE_PACKAGES_OFFLINE=1\nmkdir -p \"$W/link\"\nbin=\"$B/apps/studio-native\"\napp=\"$bin/AiverseStudioHTML5.app/Contents/MacOS\"\n\"$bin/aiverse_studio_session_tests\" --hierarchy-groups >\"$W/groups.log\" 2>&1\ngrep 'Hierarchy group edits' \"$W/groups.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . --feature-manifest docs/features/studio-hierarchy-groups-50.json >\"$W/audit.log\" 2>&1\ngrep -E 'PASS tools/list|PASS Studio linked|^FEATURE ' \"$W/audit.log\"\nfor mode in hierarchy play fx; do\n template=road_race\n if test \"$mode\" != hierarchy;then template=topdown_arena;fi\n python3.12 -B tests/studio_plugins/project_compatibility.py --packaged \"--$mode\" --template \"$T/$template\" --studio \"$app/AiverseStudioHTML5\" --mcp \"$app/aiversemcp\" --frames \"$W/$mode-frames\" --log \"$W/$mode-host.log\" >\"$W/$mode.log\" 2>&1\n grep '^PASS' \"$W/$mode.log\"\ndone\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-native-a9b87a8c.log.txt",
+  "sha256": "fcc46280f149dd5e15983e7b1f5df964941d0fedfc66efc26dde1c5f8408f132"
+}

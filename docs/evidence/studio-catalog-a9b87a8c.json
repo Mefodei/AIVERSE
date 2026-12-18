@@ -1,0 +1,11 @@
+{
+  "sha": "a9b87a8cd2b5bfeba974664e039ac2835257bf83",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_BACKGROUND=1 PYTHONDONTWRITEBYTECODE=1 AIVERSE_NO_FOCUS=1\nset -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_TEMPLATES_DIR=\"$T\" AIVERSE_AGENT_LINK_DIR=\"$W/link\"\ntest -f \"$T/skirmish/game.json\";test ! -e \"$T/fixture/game.json\"\n\"$C/apps/studio-native/aiverse_studio_session_tests\" >\"$W/after.log\" 2>&1\necho 'PASS direct Studio session with inherited package catalog and no fixture'\ncp \"$C/apps/studio-native/CTestTestfile.cmake\" \"$W/\"\nctest --test-dir \"$W\" -R '^studio_session$' --repeat until-fail:3 --no-tests=error --output-on-failure >\"$W/repeat.log\" 2>&1\ntest \"$(grep -c 'studio_session .*Passed' \"$W/repeat.log\")\" = 3\ngrep -E 'Passed|tests passed|Total Test time' \"$W/repeat.log\"\npython3.12 -B tools/site/build.py check >\"$W/site.log\" 2>&1\necho 'PASS site check'\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-catalog-a9b87a8c.log.txt",
+  "sha256": "160de0e348f57074b8a5511671d5bb18a2bb43dddc8d4e802381a73f19994fcb"
+}
