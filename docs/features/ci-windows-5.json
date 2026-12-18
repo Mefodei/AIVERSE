@@ -29,7 +29,9 @@
     "docs/devlog/systems.json",
     "docs/agent-handoffs/verify-5-stages-dec16.md",
     "tools/flags/runtime_flags.json",
-    "docs/runtime-flags.md"
+    "docs/runtime-flags.md",
+    "apps/studio-native/tests/windows_project_launch.ps1",
+    "apps/studio-native/tests/windows_project_launch_test.ps1"
   ],
   "traits": {
     "editable": false,
@@ -96,7 +98,7 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "The three groups exercise 45 panels and the FpsWindow alias on Mac. Main run 50133761483 failed studio_session on template ID recovery before WebView2 launch. Windows physical input, WebView2 actions and isolated Vulkan Game and Effects checks require a fresh main CI run.",
+      "note": "Main job 154751399262 passed studio_session and had zero CTest failures. The packaged WebView2 project displayed its name but did not expose the Scene dock. The format 4 fixture opens migration review. Windows dock resizing, standalone launch, physical input and Vulkan scenarios remain pending.",
       "evidence": [
         "docs/evidence/combined-5-ci-windows-linux.json"
       ]
@@ -119,8 +121,8 @@
       "evidence": []
     },
     "tests": {
-      "status": "pass",
-      "note": "Mac cp1252 fixtures and all four MSVC and GCC regressions passed. CI 49754064859 covered ec9974923c. All four CP1252 cases, Windows workflow syntax and bundle tools passed on macOS. Historical CI evidence does not establish a Windows pass for these changes.",
+      "status": "not_run",
+      "note": "Retain earlier checks as historical evidence. Exercise delayed migration prompt, project visibility, unchanged fixture and Scene readiness before retesting the packaged Studio on main.",
       "evidence": [
         "docs/evidence/combined-5-win-fixtures.json",
         "docs/evidence/combined-5-ci-windows-linux.json",
@@ -166,9 +168,5 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": [
-    "docs/evidence/release50-windows-fixtures-a9b87a8c.json",
-    "docs/evidence/studio-web-a9b87a8c.json",
-    "docs/evidence/studio-catalog-a9b87a8c.json"
-  ]
+  "test_reports": []
 }

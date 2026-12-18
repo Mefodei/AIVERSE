@@ -4,8 +4,9 @@ Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 $projectDir = (Resolve-Path $Project).Path
 $name = (Get-Content (Join-Path $projectDir 'game.json') -Raw | ConvertFrom-Json).name
-$condition = [System.Windows.Automation.PropertyCondition]::new(
-    [System.Windows.Automation.AutomationElement]::NameProperty, $name)
+$manifest = Join-Path $projectDir 'game.json'
+$before = (Get-FileHash -LiteralPath $manifest).Hash
+$deferred = $false
 function Find-NamedControl($Parent, [string]$Label, $Type = $null) {
     $match = [System.Windows.Automation.PropertyCondition]::new(
         [System.Windows.Automation.AutomationElement]::NameProperty, $Label)
@@ -24,6 +25,25 @@ function Wait-NamedControl($Parent, [string]$Label, $Type = $null) {
 }
 function Invoke-Control($Element) {
     $Element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+function Test-WorkspaceReady($Root, [string]$ProjectName, [ref]$Deferred) {
+    # The format 4 launch fixture opens migration review after the welcome tour.
+    # Its subtitle also contains ProjectName, even while the dock is inert.
+    foreach ($label in 'Skip', 'Later') {
+        $button = Find-NamedControl $Root $label
+        if ($button -and !$button.Current.IsOffscreen) {
+            if ($button.Current.IsEnabled -and ($label -ne 'Later' -or !$Deferred.Value)) {
+                Invoke-Control $button
+                if ($label -eq 'Later') { $Deferred.Value = $true }
+            }
+            return $false
+        }
+    }
+    if (!$Deferred.Value) { return $false }
+    $projectLabel = Find-NamedControl $Root $ProjectName
+    $dock = Find-NamedControl $Root 'Dock dock-center'
+    return ($projectLabel -and !$projectLabel.Current.IsOffscreen -and $dock -and
+            !$dock.Current.IsOffscreen -and $dock.Current.BoundingRectangle.Width -gt 0)
 }
 function Test-SceneDock($Root) {
     $dock = Wait-NamedControl $Root 'Dock dock-center'
@@ -86,11 +106,8 @@ try {
         if ($process.HasExited) { throw "Studio exited with code $($process.ExitCode)" }
         if ($process.MainWindowHandle -ne [IntPtr]::Zero) {
             $root = [System.Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
-            # A fresh profile opens the welcome tour first; while it is open UIA hides the rest of Studio.
-            $skip = Find-NamedControl $root 'Skip'
-            if ($skip -and !$skip.Current.IsOffscreen) { try { Invoke-Control $skip } catch { } }
-            $projectLabel = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
-            if ($projectLabel) {
+            if (Test-WorkspaceReady $root $name ([ref]$deferred)) {
+                if ((Get-FileHash -LiteralPath $manifest).Hash -ne $before) { throw 'Deferring migration changed game.json.' }
                 Write-Output "Packaged Studio displayed project '$name'."
                 Test-SceneDock $root
                 Test-StandalonePlayer $root $process (Join-Path (Split-Path $exe) 'AiverseGame.exe') $projectDir
@@ -99,7 +116,7 @@ try {
         }
         Start-Sleep -Milliseconds 500
     } while ([DateTime]::UtcNow -lt $deadline)
-    throw "Studio did not display '$name' in its native window within 90 seconds."
+    throw "Studio startup timed out before the visible project and Scene dock were ready (migration deferred=$deferred)."
 } finally {
     if (!$process.HasExited) { $process.Kill(); $process.WaitForExit() }
 }

@@ -4,6 +4,7 @@ param(
     [string]$SoftwareVulkan
 )
 $ErrorActionPreference = 'Stop'
+& (Join-Path $PSScriptRoot 'windows_project_launch_test.ps1')
 $stage = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'Studio distribution')
 foreach ($file in 'AiverseStudio.exe','AiverseGame.exe','content','aiversemcp.exe','aiversebuild.exe','WebView2Loader.dll','studio-web','engine','tools') {
     Copy-Item (Join-Path $OutputDirectory $file) $stage.FullName -Recurse
