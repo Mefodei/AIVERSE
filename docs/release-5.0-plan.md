@@ -62,3 +62,7 @@ version; the release thread owns `api-version-policy`, `project-migrate-5`, `leg
   `grid.surf`/`hash.surf`) and map lights as a `Light` component (today a vector in `GameLights`). Roadmap item
   `ecs-planet-surface-lights`, target 5.1.0. The ECS checks already ban new host captures and new record lists in
   GameState, so 5.0.0 ships without them.
+- Apple FLiTo image-to-3D (owner decision 2026-12-18): roadmap item `flito-image-to-3d`, target 5.1.0. One-step
+  image to 3D Gaussians and meshes (huggingface.co/apple/FLiTo, code github.com/apple-aiml-research/ml-flito).
+  Before shipping: check the apple-amlr checkpoint license for commercial use, and do not bundle the demo's
+  non-commercial background remover (BRIA RMBG-2.0).

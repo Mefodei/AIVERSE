@@ -10228,6 +10228,15 @@
           "displaySystem": "splats"
         },
         {
+          "id": "flito-image-to-3d",
+          "status": "planned",
+          "target": "5.1.0",
+          "title": "Объекты из одной картинки: интеграция Apple FLiTo",
+          "titleEn": "Objects from a single image: Apple FLiTo integration",
+          "text": "Генерировать 3D-объект по одной картинке моделью Apple FLiTo: гауссовы сплаты для сцен из сканов и меш для обычных моделей. Запуск локально на Mac и на Linux с видеокартой, результат сразу в палитре Studio.",
+          "textEn": "Generate a 3D object from a single image with Apple's FLiTo model: Gaussian splats for scan scenes and a mesh for regular models. Runs locally on a Mac or on Linux with a GPU; the result lands in the Studio palette."
+        },
+        {
           "id": "splat-spz-empty-array-memcpy",
           "displaySystem": "splats",
           "status": "done",
