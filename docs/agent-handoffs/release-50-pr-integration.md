@@ -1093,3 +1093,9 @@ The REEL checks cover video_player in the two Mac runs, Windows job 154587705365
 The webgpu-relative reports on 48f56a0e cover six smoke cases and two recorder runs per desktop using a dedicated WGSL test pack. On Linux ARM64 the initial Node 18 installation could not run Playwright. With Node 22 the default graphics configuration lost the device after initialization. An isolated retry lacked browser dependencies. With the dependencies installed and the bundled SwiftShader Vulkan ICD selected explicitly, both directory forms passed. No claim about the default Linux adapter or production shader pack.
 
 Next verify the combined main build including Windows interaction and the final Mac gate. The approved Galaxy A05s omission remains untested.
+
+## December 18. Browser compute retest
+
+Stage 08153059c57a7cc665633121ca466bcbdc613362 updates docs/features/gpu-twins-webgpu.json and docs/features/webgpu-web.json using docs/evidence/webgpu-twins-metal-212e07e5.json and the associated log. The current Release SIMD page ran 21/21 groups on Chrome Metal with the retained extended 276-program pack. Zero skips or missing shaders. LIQUA APIC fixed mode was exact over 12 steps and float maximum error was 6.50114e-07 over four steps. No distribution or Android results are inferred.
+
+The two-manifest strict check still reports four linked findings for the existing webgpu-web physical Android check. The Galaxy A05s is excluded from this release by the owner. Do not retry it or record a physical pass. The combined 57-manifest audit before this evidence refresh yielded 87 findings, including deferred scope, dependency duplicates and two reports pending the Mac rerun. Next check the Mac quick run and the Windows job. Preserve the separate Android package and emulator gates.
