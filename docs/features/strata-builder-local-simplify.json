@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "id": "strata-builder-local-simplify",
+  "owner": "strata",
+  "changed_paths": [
+    "docs/agent-handoffs/strata-builder-local-simplify-initial.md",
+    "docs/features/strata-builder-local-simplify.json",
+    "engine/render/StrataBuilder.cpp"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "not_run",
+      "note": "Each cluster group is simplified over a compact copy of the vertices it uses; meshoptimizer no longer clears whole-source tables per group.",
+      "evidence": []
+    },
+    "architecture": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    },
+    "native_api": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    },
+    "skill": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_run",
+      "note": "Build was O(groups x source vertices) in meshoptimizer table clears; now O(group size).",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    },
+    "headless": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "not_run",
+      "note": "Linux GCC Release: strata builder, cooked, seams, source seams, model adapter, portable and disk page tests exit 0. Genesis lunar 2049x2049 region (4.2M vertices) staged in about 2 minutes of total run time, previously over 30 minutes and unfinished.",
+      "evidence": []
+    },
+    "handoff": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    },
+    "documentation": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Not applicable: internal build-time performance fix of the STRATA hierarchy builder; no API, UI or data change.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": []
+}

@@ -63,9 +63,12 @@ void merge(ClusterBounds& a, const ClusterBounds& b) {
 bool build(const BuildInput& input, const BuildOptions& options,
            Asset& out, std::string* error) {
     if (error) error->clear();
+    // Hard caps per primitive: 128M indices (a 4097-square terrain grid is
+    // 100M) and 40M vertices. Each group simplifies over a local vertex copy,
+    // so build time grows with the mesh, not with mesh x groups.
     if (!input.indices || !input.positions || input.indexCount == 0 ||
-        input.indexCount % 3 || input.indexCount > 30000000 ||
-        input.vertexCount == 0 || input.vertexCount > 16000000 ||
+        input.indexCount % 3 || input.indexCount > 128000000 ||
+        input.vertexCount == 0 || input.vertexCount > 40000000 ||
         input.positionStride < 12 || input.positionStride % 4 ||
         input.positionStride > 4096 ||
         options.maxVertices < 3 || options.maxVertices > 255 ||
@@ -94,6 +97,56 @@ bool build(const BuildInput& input, const BuildOptions& options,
                input.attributeStride) {
         return fail(error, "incomplete vertex attribute layout");
     }
+
+    // meshoptimizer clears and scans per-vertex tables sized by the vertex
+    // count it is given. Handing it the whole source for every cluster group
+    // made the build quadratic: a 4M-vertex terrain spent hours in memset.
+    // Simplify each group over a compact copy of only the vertices it uses;
+    // topology, locked borders and absolute errors are unchanged.
+    std::vector<uint32_t> localOf(input.vertexCount, UINT32_MAX);
+    std::vector<uint32_t> localUsed, localIndices;
+    std::vector<float> localPositions, localAttributes;
+    auto simplifyGroup = [&](uint32_t* out, const std::vector<uint32_t>& source,
+                             size_t target, float limit, unsigned flags,
+                             float* resultError) -> size_t {
+        localUsed.clear();
+        localIndices.resize(source.size());
+        for (size_t i = 0; i < source.size(); ++i) {
+            uint32_t& slot = localOf[source[i]];
+            if (slot == UINT32_MAX) {
+                slot = uint32_t(localUsed.size());
+                localUsed.push_back(source[i]);
+            }
+            localIndices[i] = slot;
+        }
+        const size_t positionFloats = 3;
+        localPositions.resize(localUsed.size() * positionFloats);
+        const auto* positionBytes = reinterpret_cast<const uint8_t*>(input.positions);
+        for (size_t v = 0; v < localUsed.size(); ++v)
+            std::memcpy(&localPositions[v * 3], positionBytes + size_t(localUsed[v]) * input.positionStride,
+                        3 * sizeof(float));
+        size_t count = 0;
+        if (hasAttributes) {
+            const size_t components = input.attributeComponents;
+            localAttributes.resize(localUsed.size() * components);
+            const auto* attributeBytes = reinterpret_cast<const uint8_t*>(input.attributes);
+            for (size_t v = 0; v < localUsed.size(); ++v)
+                std::memcpy(&localAttributes[v * components],
+                            attributeBytes + size_t(localUsed[v]) * input.attributeStride,
+                            components * sizeof(float));
+            count = meshopt_simplifyWithAttributes(out, localIndices.data(), localIndices.size(),
+                localPositions.data(), localUsed.size(), 3 * sizeof(float),
+                localAttributes.data(), components * sizeof(float), input.attributeWeights,
+                components, nullptr, target, limit, flags, resultError);
+        } else {
+            count = meshopt_simplify(out, localIndices.data(), localIndices.size(),
+                localPositions.data(), localUsed.size(), 3 * sizeof(float),
+                target, limit, flags, resultError);
+        }
+        for (size_t i = 0; i < count; ++i) out[i] = localUsed[out[i]];
+        for (uint32_t v : localUsed) localOf[v] = UINT32_MAX;
+        return count;
+    };
 
     // Validate indices and finite source positions before calling meshoptimizer.
     // Check every input vertex, including unreferenced data, for predictable assets.
@@ -304,17 +357,8 @@ bool build(const BuildInput& input, const BuildOptions& options,
             const unsigned simplifyFlags = meshopt_SimplifyLockBorder |
                                            meshopt_SimplifyErrorAbsolute;
             auto simplifyAt = [&](float limit) {
-                return hasAttributes
-                    ? meshopt_simplifyWithAttributes(
-                        simplified.data(), source.data(), source.size(),
-                        input.positions, input.vertexCount, input.positionStride,
-                        input.attributes, input.attributeStride,
-                        input.attributeWeights, input.attributeComponents, nullptr,
-                        target, limit, simplifyFlags, &simplificationError)
-                    : meshopt_simplify(
-                        simplified.data(), source.data(), source.size(),
-                        input.positions, input.vertexCount, input.positionStride,
-                        target, limit, simplifyFlags, &simplificationError);
+                return simplifyGroup(simplified.data(), source, target, limit,
+                                     simplifyFlags, &simplificationError);
             };
             size_t count = simplifyAt(targetError);
             // A group that cannot shrink within the tolerance (curved or
@@ -398,14 +442,8 @@ bool build(const BuildInput& input, const BuildOptions& options,
         std::vector<uint32_t> simplified(source.size());
         float simplificationError = 0;
         const unsigned flags = meshopt_SimplifyLockBorder | meshopt_SimplifyErrorAbsolute;
-        const size_t count = hasAttributes
-            ? meshopt_simplifyWithAttributes(simplified.data(), source.data(), source.size(),
-                input.positions, input.vertexCount, input.positionStride,
-                input.attributes, input.attributeStride, input.attributeWeights,
-                input.attributeComponents, nullptr, target, size, flags, &simplificationError)
-            : meshopt_simplify(simplified.data(), source.data(), source.size(),
-                input.positions, input.vertexCount, input.positionStride,
-                target, size, flags, &simplificationError);
+        const size_t count = simplifyGroup(simplified.data(), source, target, size,
+                                           flags, &simplificationError);
         if (count < 3 || count % 3 || count >= source.size() * 9 / 10 ||
             !std::isfinite(simplificationError) || simplificationError < 0 ||
             !sameSeamContour(source.data(), source.size(), simplified.data(), count, nullptr) ||
