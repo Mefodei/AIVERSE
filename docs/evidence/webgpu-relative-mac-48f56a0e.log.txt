@@ -1,0 +1,13 @@
+Playwright 1.66.0
+PASS webgpu: backend=webgpu frames=90 capture=[64,191,0,191,191,0,64,64,0,191,64,0] screenshot=[64,191,0,191,191,0,64,64,0,191,64,0] reads={"support":[1,1],"texel":[193,189,0],"indices":1} timeline=2 scissor=[0,257]
+PASS fallback-no-navigator-gpu: backend=webgl2 frames=90 capture=[64,191,0,191,191,0,64,64,0,191,64,0] screenshot=[64,191,0,191,191,0,64,64,0,191,64,0] reads={"support":[0,0],"texel":null} timeline=-1 scissor=[0,257]
+PASS webgl2: backend=webgl2 frames=90 capture=[64,191,0,191,191,0,64,64,0,191,64,0] screenshot=[64,191,0,191,191,0,64,64,0,191,64,0] reads={"support":[0,0],"texel":null} timeline=-1 scissor=[0,257]
+PASS webgpu: backend=webgpu frames=90 capture=[64,191,0,191,191,0,64,64,0,191,64,0] screenshot=[64,191,0,191,191,0,64,64,0,191,64,0] reads={"support":[1,1],"texel":[193,189,0],"indices":1} timeline=2 scissor=[0,257]
+PASS fallback-no-navigator-gpu: backend=webgl2 frames=90 capture=[64,191,0,191,191,0,64,64,0,191,64,0] screenshot=[64,191,0,191,191,0,64,64,0,191,64,0] reads={"support":[0,0],"texel":null} timeline=-1 scissor=[0,257]
+PASS webgl2: backend=webgl2 frames=90 capture=[64,191,0,191,191,0,64,64,0,191,64,0] screenshot=[64,191,0,191,191,0,64,64,0,191,64,0] reads={"support":[0,0],"texel":null} timeline=-1 scissor=[0,257]
+misses this run: 0, new pairs written: 0
+settled: webgpu
+PASS record_misses served the smoke build with no reported resource errors
+misses this run: 0, new pairs written: 0
+settled: webgpu
+PASS record_misses served the smoke build with no reported resource errors

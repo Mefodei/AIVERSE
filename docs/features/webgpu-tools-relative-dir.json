@@ -68,9 +68,12 @@
       "evidence": []
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Checked on Windows with Node and Playwright Chromium; macOS and Linux not run, the change is path.resolve only.",
-      "evidence": []
+      "status": "pass",
+      "note": "Chromium on macOS and Linux ARM64 passed both path forms. Linux used the Chromium SwiftShader ICD explicitly after the default combination lost its GPU device and fell back to WebGL2. The original Windows handoff covers record_misses with a relative directory. No new Windows browser run.",
+      "evidence": [
+        "docs/evidence/webgpu-relative-mac-48f56a0e.json",
+        "docs/evidence/webgpu-relative-linux-48f56a0e.json"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -90,9 +93,12 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "record_misses.mjs run with a relative --dir on a real web build: before the fix the page got 404 and the run printed misses 0 / settled unknown; after it the page loaded (first menu frame logged, settled webgl2). smoke.mjs has the same two lines and was not run. Results are recorded in the handoff; no in-repo test report.",
-      "evidence": []
+      "status": "pass",
+      "note": "Both tools served the same Emscripten smoke build from relative and absolute folders with spaces. Each path passed WebGPU, WebGL2 fallback and explicit WebGL2 at 90 frames. Both recorder runs settled on WebGPU with zero reported misses and no resource errors. The test uses a separate four-module WGSL fixture for two programs. It does not certify the shipping shader pack.",
+      "evidence": [
+        "docs/evidence/webgpu-relative-mac-48f56a0e.json",
+        "docs/evidence/webgpu-relative-linux-48f56a0e.json"
+      ]
     },
     "handoff": {
       "status": "pass",
@@ -120,5 +126,8 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/webgpu-relative-mac-48f56a0e.json",
+    "docs/evidence/webgpu-relative-linux-48f56a0e.json"
+  ]
 }

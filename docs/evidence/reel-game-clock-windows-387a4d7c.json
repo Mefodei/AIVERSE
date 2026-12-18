@@ -1,0 +1,11 @@
+{
+  "sha": "387a4d7c70697c83053e43e685641571d0ef4716",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nfor id in 154587705365;do\n echo \"job $id\"\n gh api --allow-escape-sequences repos/chromealex/AIVERSE/actions/jobs/$id/logs | tr -d '\\r' | grep -E 'Test +#[0-9]+: video_(player|demo_frames) .* Passed'\ndone"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/reel-game-clock-windows-387a4d7c.log.txt",
+  "sha256": "aed0c32943d218610dc65975366f5b12d8e4f0627756df3882c9c1fa859c9f61"
+}

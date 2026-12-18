@@ -76,10 +76,14 @@
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Windows MSVC Debug and Linux CI results are recorded in the handoff; macOS not run (Mac quick gate asked of the project owner). No in-repo test report.",
+      "status": "pass",
+      "note": "Mac x86_64 and ARM64, Linux x64 clang, x64 GCC and ARM64 GCC, and Windows MSVC passed video_player. The Windows report extracts that test only from a job with an unrelated Studio failure. video_demo_frames runs on Linux only. Android real-time capture was not measured.",
       "evidence": [
-        "docs/agent-handoffs/reel-capture-game-clock-initial.md"
+        "docs/agent-handoffs/reel-capture-game-clock-initial.md",
+        "docs/evidence/reel-game-clock-linux-6c3922fa.json",
+        "docs/evidence/reel-game-clock-windows-387a4d7c.json",
+        "docs/evidence/release50-quick-mac-52875697.json",
+        "docs/evidence/release50-mac-arm64-26c351b2.json"
       ]
     },
     "dependencies": {
@@ -100,10 +104,14 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "New video_player check testCaptureGameClock: with audioClock off the picture position equals the sum of game time and is the same whether the mixer rendered no sound, a little or a lot. video_demo_frames is the end-to-end case. Results are recorded in the handoff; no in-repo test report.",
+      "status": "pass",
+      "note": "video_player includes testCaptureGameClock for zero, 800 and 3000 mixer frames per update. It passed on Mac, Linux and Windows. All three Linux jobs also passed video_demo_frames. This does not resolve every possible one-frame screen offset.",
       "evidence": [
-        "docs/agent-handoffs/reel-capture-game-clock-initial.md"
+        "docs/agent-handoffs/reel-capture-game-clock-initial.md",
+        "docs/evidence/reel-game-clock-linux-6c3922fa.json",
+        "docs/evidence/reel-game-clock-windows-387a4d7c.json",
+        "docs/evidence/release50-quick-mac-52875697.json",
+        "docs/evidence/release50-mac-arm64-26c351b2.json"
       ]
     },
     "handoff": {
@@ -132,5 +140,10 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/reel-game-clock-linux-6c3922fa.json",
+    "docs/evidence/reel-game-clock-windows-387a4d7c.json",
+    "docs/evidence/release50-quick-mac-52875697.json",
+    "docs/evidence/release50-mac-arm64-26c351b2.json"
+  ]
 }
