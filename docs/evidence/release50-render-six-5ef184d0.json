@@ -1,0 +1,11 @@
+{
+  "sha": "5ef184d093010be8eb822f12da2d65a5da160b4c",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_MUSEUM_RANGE_ASSETS=$(dirname \"$(find \"$S/museum50\" -name akm.glb -print -quit)\") AIVERSE_OPENARENA_BSP=$(find \"$S/openarena-check\" -name '*.bsp' -print -quit)\nexport CHECK_BUILD=\"$W/isolated\"\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport os,shutil\nb=Path(os.environ['C']);w=Path(os.environ['CHECK_BUILD'])\nfor f in b.rglob('CTestTestfile.cmake'):\n d=w/f.relative_to(b)\n d.parent.mkdir(parents=True,exist_ok=True)\n shutil.copyfile(f,d)\n assert f.read_bytes()==d.read_bytes()\nPY\nexport AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1 AIVERSE_LENS_METAL_VALIDATE=1 AIVERSE_PRISMA_COMPOSITOR_GPU=1\nexport AIVERSE_BSP_FRAME_PNG=\"$W/bsp.png\" AIVERSE_TRIPLANAR_CAPTURE=\"$W/triplanar\" AIVERSE_MATERIAL_TECHNIQUE_CAPTURE=\"$W/techniques\"\nmkdir -p \"$AIVERSE_TRIPLANAR_CAPTURE\" \"$AIVERSE_MATERIAL_TECHNIQUE_CAPTURE\"\nfor f in fps_pistol_animations.glb t77_handgun.glb akm.glb;do test -s \"$AIVERSE_MUSEUM_RANGE_ASSETS/$f\";done\ntest -s \"$AIVERSE_OPENARENA_BSP\"\nctest --test-dir \"$CHECK_BUILD\" -j1 --no-tests=error --output-on-failure -R '^(quake3_bsp_frame|museum_range_assets|lens_metal_frame|model_triplanar_frame|material_technique_frame|prisma_compositor_metal)$' >\"$W/all.log\" 2>&1\ngrep -E 'Test +#|tests passed|Total Test time' \"$W/all.log\"\ntest \"$(grep -cE 'Test +#.*Passed' \"$W/all.log\")\" = 6\ntest -s \"$AIVERSE_BSP_FRAME_PNG\"\necho 'Verified all three museum source models and BSP frame output'\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release50-render-six-5ef184d0.log.txt",
+  "sha256": "6762f9da1741121c75213c870ad3a6fb69ad5ba43cccaf4f9cac59d8ead0c6e8"
+}

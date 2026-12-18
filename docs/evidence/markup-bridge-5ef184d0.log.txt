@@ -1,0 +1,38 @@
+Matching 4e1b95a0 engine, tools/mcp, tests/markup and client
+Workspace SHA256 c678d46ef622c83e1a05ab9349d54817017752c7f2f1f6f386b042078b2d1ab2
+Workspace SHA256 unchanged
+registered=729, required_families=36
+PASS Studio linked-only metadata and standalone refusal
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+PASS Agent Bridge scoped registry (19 tools)
+FEATURE {"agent_bridge": ["bridge_create_pairing", "bridge_session", "device_get_patch", "device_report_patch", "device_submit_feedback", "livepatch_list_results", "livepatch_propose", "markup_get_feedback", "markup_get_screenshot", "markup_list_feedback", "markup_wait_feedback"], "declared_status": "not_run", "id": "aiverse-agent-bridge", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["bridge_create_pairing", "bridge_session", "build_start", "device_get_patch", "device_report_patch", "device_submit_feedback", "livepatch_list_results", "livepatch_propose", "markup_get_feedback", "markup_get_screenshot", "markup_list_feedback", "markup_wait_feedback"], "workspace": ["build_start"]}
+FEATURE {"agent_bridge": ["livepatch_get_project_patch", "livepatch_get_relaunch", "livepatch_mark_project_patch", "livepatch_mark_relaunch", "livepatch_patch_state", "livepatch_record_project_patch", "markup_history"], "declared_status": "not_run", "id": "aiverse-livepatch", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["livepatch_get_project_patch", "livepatch_get_relaunch", "livepatch_mark_project_patch", "livepatch_mark_relaunch", "livepatch_patch_state", "livepatch_record_project_patch", "markup_history"], "workspace": []}
+FEATURE {"agent_bridge": ["markup_get_feedback", "markup_get_screenshot", "markup_history", "markup_list_feedback", "markup_wait_feedback"], "declared_status": "pass", "id": "aiverse-markup", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["build_start", "markup_get_feedback", "markup_get_screenshot", "markup_history", "markup_list_feedback", "markup_wait_feedback"], "workspace": ["build_start"]}
+PASS Agent Bridge MCP: five MARKUP tools, synthetic roundtrip, session isolation and role refusal
+PASS absent Bridge SDK rejected with exit 2
+PASS Workspace build_start schema including explicit Release opt-in
+PASS build_start refuses MARKUP is Debug-only
+PASS build_start refuses cannot be combined with the protected build
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.025s
+
+OK
+PASS all 25 manifest references registered on their designated servers
+✓ 2094 modules transformed.
+✓ built in 4.57s
+# tests 50
+# pass 50
+# fail 0
+# skipped 0
+Ran 50 tests in 20.349s
+OK
+PASS Agent Bridge MCP: five MARKUP tools, synthetic roundtrip, session isolation and role refusal
+Host-only Bridge SDK closure OK, pinned packages with license files 28
+319 entries, 0 errors
+Validated 342 skills, 27 intents and isolated library mappings
+0 error(s), 0 warning(s)
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+PASS ecs_only_engine: zero findings

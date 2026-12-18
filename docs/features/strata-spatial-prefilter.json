@@ -78,8 +78,8 @@
       ]
     },
     "platforms": {
-      "status": "pass",
-      "note": "Release arm64 runs on M3 Ultra Metal and Galaxy A05s Vulkan.",
+      "status": "not_run",
+      "note": "Release arm64 Metal benchmark rerun on Mac. Prior Vulkan measurements are historical. Galaxy A05s skipped for this candidate at the owner’s request. Earlier handset results describe their original builds only.",
       "evidence": [
         "docs/evidence/strata-spatial-gpus-545.json",
         "docs/evidence/strata-gpus-main-618.json",
@@ -147,6 +147,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/strata-final-50.json"
+    "docs/evidence/strata-metal-5ef184d0.json"
   ]
 }

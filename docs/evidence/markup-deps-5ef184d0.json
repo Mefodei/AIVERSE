@@ -1,0 +1,11 @@
+{
+  "sha": "5ef184d093010be8eb822f12da2d65a5da160b4c",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1\nset -eo pipefail\nset -eo pipefail\nexport TMPDIR=\"$W\" PYTHONDONTWRITEBYTECODE=1\nexport SDK=\"$(python3.12 -B -c 'from pathlib import Path;import os;p,=Path(os.environ[\"S\"]).parent.glob(\"*/bridge-sdk\");print(p)')\"\nexport WHEEL_SOURCE=\"$(python3.12 -B -c 'from pathlib import Path;import os;p,=Path(os.environ[\"S\"]).parent.glob(\"*/pywin32-311-cp312-cp312-win_amd64.whl\");print(p.parent)')\"\npython3.12 -B - <<'PY'\nimport json,subprocess\nargs=json.load(open('docs/evidence/markup-toolkit-deps-1217.json'))['argv']\nassert args[:2]==['bash','-ec']\nsubprocess.run(args,check=True)\nPY\n\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/markup-deps-5ef184d0.log.txt",
+  "sha256": "86a550c2dd66b16dd94200027caf8efae19513cb4453fe6c6d30f6e0d96c0916"
+}

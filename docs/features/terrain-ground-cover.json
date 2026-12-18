@@ -109,14 +109,13 @@
       "status": "pass",
       "note": "Measured the Mac Metal Debug client at 1280x760 with three matched off/on pairs. At radius 30 the per-run median GPU time rose from 0.6140 to 0.6578 ms. Frame body p95 rose from 9.2716 to 12.4556 ms within the 16.67 ms frame budget. Peak process footprint rose by 14.22 MiB. All 236 resident draws of 337 instances used zero ordinary C++ new calls on the submitting thread. See the workload and limits in the handoff. This does not certify Taiga, Release performance or mobile devices.",
       "evidence": [
-        "docs/evidence/release50-ground-cover-metal.json",
-        "docs/evidence/release50-ground-cover-alloc.json",
+        "docs/evidence/ground-cover-metal-5ef184d0.json",
         "docs/agent-handoffs/ground-cover-metal-50.md"
       ]
     },
     "platforms": {
       "status": "not_run",
-      "note": "Linux GLES software renderer and a Mac Metal heightfield fixture ran. Web and device checks on the combined code remain open.",
+      "note": "Linux GLES software renderer and a Mac Metal heightfield fixture ran. Web and device checks on the combined code remain open. Galaxy A05s skipped for this candidate at the owner’s request. Earlier handset results describe their original builds only.",
       "evidence": []
     },
     "dependencies": {
@@ -187,8 +186,7 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/release50-ground-cover-metal.json",
-    "docs/evidence/release50-ground-cover-alloc.json",
-    "docs/evidence/terrain-studio-current-643.json"
+    "docs/evidence/ground-cover-metal-5ef184d0.json",
+    "docs/evidence/terrain-studio-5ef184d0.json"
   ]
 }

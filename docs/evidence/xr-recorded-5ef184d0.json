@@ -1,0 +1,11 @@
+{
+  "sha": "5ef184d093010be8eb822f12da2d65a5da160b4c",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nset -euo pipefail\nexport D=\"$W\" TMPDIR=\"$W\" AIVERSE_ENGINE_DIR=\"$PWD\" PYTHONDONTWRITEBYTECODE=1 AIVERSE_NO_FOCUS=1\n\"$C/aiverse_xr_tools_tests\"\npython3.12 -B tests/xr/mcp_recording.py \"$C/aiversemcp\"\npython3.12 -B tools/mcp/audit_registry.py \"$C/aiversemcp\" --engine . --feature-manifest docs/features/xr-tools.json >\"$W/registry.log\"\ngrep -E '^PASS xr:|^PASS tools/list|^registered=' \"$W/registry.log\"\nfor mode in 0 1; do\n echo \"AIVERSE_NUMERIC_FLOAT=$mode\"\n flags=(-arch arm64 -std=c++20 -O0 -g0 -I. -Ilibraries/include -DAIVERSE_NUMERIC_FLOAT=$mode)\n for x in Fixed Json;do\n   if test \"$x\" = Fixed;then sub=core;else sub=data;fi\n   clang++ \"${flags[@]}\" -c \"engine/$sub/$x.cpp\" -o \"$D/$x-$mode.o\" 2>>\"$W/compile.log\"\n done\n for x in xr_tools ar_session ar_native_mapping ar_probe webxr_protocol xr_rig xr_grab xr_teleport xr_world_ui xr_panel_view xr_haptics;do\n  extra=()\n  case \"$x\" in\n   ar_native_mapping|ar_probe) extra=(engine/xr/ArNativeNone.cpp);;\n   xr_haptics) extra=(engine/platform/haptics/HapticsCommon.cpp engine/platform/haptics/HapticsNone.cpp);;\n  esac\n  clang++ \"${flags[@]}\" \"tests/xr/${x}_tests.cpp\" ${extra[@]+\"${extra[@]}\"} \"$D/Fixed-$mode.o\" \"$D/Json-$mode.o\" -o \"$D/$x-$mode\" 2>>\"$W/compile.log\"\n  if test \"$x\" = webxr_protocol;then \"$D/$x-$mode\" tests/xr/fixtures/webxr_frames.json;else \"$D/$x-$mode\";fi\n done\ndone\npython3.12 -B - <<'PY' >\"$D/site.sh\"\nfrom pathlib import Path\nimport json\ns=json.loads(Path('docs/evidence/xr-5-site.json').read_text())['argv'][-1]\nprint(s[s.index('node tests/xr/webxr_pack.mjs'):].replace('python3 ', 'python3.12 '))\nPY\nbash -eo pipefail \"$D/site.sh\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/xr-recorded-5ef184d0.log.txt",
+  "sha256": "d2efcc7202457cff1875744bd8b24ecaaa99bb564c7a8cb4c8c42b7dfeff74ab"
+}

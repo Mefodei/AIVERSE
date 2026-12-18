@@ -1,0 +1,37 @@
+PASS independent arm64 and x86_64 headless binaries
+AIVERSE_NUMERIC_MODE:STRING=deterministic
+AIVERSE_NUMERIC_MODE:STRING=deterministic
+livepatch_hot: ok
+PASS native_system_test
+PASS ecs_native_unit_integration_test
+PASS scene_history_test
+PASS script_data_test
+PASS ecs_vehicle_systems_test
+PASS race_region_respawn_gate_test
+PASS ecs_audio_collect_test
+PASS speech_audio_tests
+PASS compute_profile_test
+PASS lua_port_parity: 33 outcome(s) compared with the Lua baseline
+113 bindQ registrations without direct GameCore access
+PASS ecs_only_engine: zero findings
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 293 files / 1476 Q16 bridge uses (q16/fromQ16/kQ16One))
+compute_twin_catalog: OK, 252 algorithms (62 bit-exact, 59 tolerance/conservative, 131 exempt), 40 support headers
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+genre-free engine: 1 files with debt, ident 0, game 0, word 5
+0 error(s), 0 warning(s)
+PASS two-second AVS5 Lua saves identical and cross-load through eight seconds
+Checksum: ac166e81058411d2
+lua_lab 1 fb4eba5b78b09493
+PASS Lua control and golden 1, rows      463, SHA-256 919769fe0340b2fdf7f0921807d2fd3df69548a959d6d643634c2c50ca2fd079
+lua_lab 2 b137b821323ec7e4
+PASS Lua control and golden 2, rows     1528, SHA-256 70c7d018212516f08c4ce6bce05cd065cc8ffad9f9a26017728e0c2a36aa17f5
+lua_lab 3 9e268bd3d0da00af
+PASS Lua control and golden 3, rows      641, SHA-256 d5efc84440b4188c78ff1238cf1c4a9f228bfe8bc3596f1c0baaf5e2d2d9ad1c
+Restore OK (snapshot): 100 per-tick checks, from tick 40
+Restore OK (serialized): 100 per-tick checks, from tick 40
+Restore OK (fresh serialized): 100 per-tick checks, from tick 40
+Checksum: fb4eba5b78b09493
+Replay OK: 9221 ticks, 396 commands, 461 checkpoints

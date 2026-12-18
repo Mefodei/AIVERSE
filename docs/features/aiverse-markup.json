@@ -487,7 +487,7 @@
     },
     "tests": {
       "status": "not_run",
-      "note": "On 436bba4ec1, matching the 4412f941cb code, 24 native executables, 50 web tests, six Bridge store tests and five notices tests passed. The private packed Debug host passed default and rebound input, pending send, export, same-tick refresh, script tracing and local MCP retry/readback. Earlier reports retain the fixed dual MCP registry failure and private Studio relink. Packaged Release, current interactive Studio, live graph proposals, remaining platforms and production performance still need acceptance. On b1656e04ef all 24 native cases and 50 web tests passed. The Debug packed client retained its pause and live annotation during two pending loopback TLS connections, including remapped controls. The trace followed eight script writes to Unit.hp. A local MCP retry returned the same task and frame with both images byte-identical.",
+      "note": "On 436bba4ec1, matching the 4412f941cb code, 24 native executables, 50 web tests, six Bridge store tests and five notices tests passed. The private packed Debug host passed default and rebound input, pending send, export, same-tick refresh, script tracing and local MCP retry/readback. Earlier reports retain the fixed dual MCP registry failure and private Studio relink. Packaged Release, current interactive Studio, live graph proposals, remaining platforms and production performance still need acceptance. On b1656e04ef all 24 native cases and 50 web tests passed. The Debug packed client retained its pause and live annotation during two pending loopback TLS connections, including remapped controls. The trace followed eight script writes to Unit.hp. A local MCP retry returned the same task and frame with both images byte-identical. The 5ef184d0 rerun covers all ten listed host checks, including WKWebView Scene and Game. The Release baseline injected no shortcuts. Device coverage remains open.",
       "evidence": [
         "docs/evidence/markup/stage4a-mac-20cc1cb53.log",
         "docs/evidence/markup/stage5-8-mac-895b6da742.log",
@@ -559,16 +559,16 @@
         "docs/evidence/markup-native-a90879f0.log.txt",
         "docs/evidence/markup-integration-b1656e04.json",
         "docs/evidence/markup-integration-b1656e04.log.txt",
-        "docs/evidence/markup-studio-7ba7833c.json",
-        "docs/evidence/markup-junit-7ba7833c.json",
-        "docs/evidence/markup-native-7ba7833c.json",
-        "docs/evidence/markup-numeric-14bc1acc.json",
-        "docs/evidence/markup-replay-14bc1acc.json",
-        "docs/evidence/markup-bridge-14bc1acc.json",
-        "docs/evidence/markup-deps-7ba7833c.json",
-        "docs/evidence/markup-integration-7ba7833c.json",
-        "docs/evidence/markup-perf-7ba7833c.json",
-        "docs/evidence/markup-release-7ba7833c.json"
+        "docs/evidence/markup-studio-5ef184d0.json",
+        "docs/evidence/markup-junit-5ef184d0.json",
+        "docs/evidence/markup-native-5ef184d0.json",
+        "docs/evidence/markup-numeric-5ef184d0.json",
+        "docs/evidence/markup-replay-5ef184d0.json",
+        "docs/evidence/markup-bridge-5ef184d0.json",
+        "docs/evidence/markup-deps-5ef184d0.json",
+        "docs/evidence/markup-integration-5ef184d0.json",
+        "docs/evidence/markup-perf-5ef184d0.json",
+        "docs/evidence/markup-release-5ef184d0.json"
       ]
     },
     "handoff": {
@@ -658,15 +658,15 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/markup-studio-7ba7833c.json",
-    "docs/evidence/markup-junit-7ba7833c.json",
-    "docs/evidence/markup-native-7ba7833c.json",
-    "docs/evidence/markup-numeric-14bc1acc.json",
-    "docs/evidence/markup-replay-14bc1acc.json",
-    "docs/evidence/markup-bridge-14bc1acc.json",
-    "docs/evidence/markup-deps-7ba7833c.json",
-    "docs/evidence/markup-integration-7ba7833c.json",
-    "docs/evidence/markup-perf-7ba7833c.json",
-    "docs/evidence/markup-release-7ba7833c.json"
+    "docs/evidence/markup-studio-5ef184d0.json",
+    "docs/evidence/markup-junit-5ef184d0.json",
+    "docs/evidence/markup-native-5ef184d0.json",
+    "docs/evidence/markup-numeric-5ef184d0.json",
+    "docs/evidence/markup-replay-5ef184d0.json",
+    "docs/evidence/markup-bridge-5ef184d0.json",
+    "docs/evidence/markup-deps-5ef184d0.json",
+    "docs/evidence/markup-integration-5ef184d0.json",
+    "docs/evidence/markup-perf-5ef184d0.json",
+    "docs/evidence/markup-release-5ef184d0.json"
   ]
 }

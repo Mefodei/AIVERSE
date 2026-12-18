@@ -1,0 +1,11 @@
+{
+  "sha": "5ef184d093010be8eb822f12da2d65a5da160b4c",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport N=\"$W\" B=\"$C\" TMPDIR=\"$W\" AIVERSE_NO_FOCUS=1 PYTHONDONTWRITEBYTECODE=1\nset -euo pipefail\nmkdir -p \"$N/frames\" \"$N/glsl\"\ngit diff --exit-code a9b87a8cd2 HEAD -- engine apps tests CMakeLists.txt third_party libraries >/dev/null\ntest -x \"$B/aiverse_terrain_webgl_glsl_test\"\n\"$B/aiverse_terrain_webgl_glsl_test\" --dump \"$N/glsl\" > \"$N/shaders.log\" 2>&1\nAIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1 AIVERSE_SEASON_CAPTURE=\"$N/frames\" AIVERSE_SEASON_WEB=\"$N/season.json\" \"$B/aiverse_season_cover_frame\" > \"$N/metal.log\" 2>&1\ngrep -E '^(CPU rebuild|snow changes|frozen changes|flood changes|PASS season cover)' \"$N/metal.log\"\npython3.12 -B - <<'PY'\nimport os,json,pathlib\nN=pathlib.Path(os.environ['N'])\nassert json.loads((N/'season.json').read_text())==json.load(open('docs/evidence/terrain-season-frames/season.json'))\nassert len(list((N/'frames').glob('*.png')))==11\nprint('Metal phases 11, fixture matches season.json')\nPY\n\"$B/aiverse_tests\" game_season_cover >\"$N/view.log\" 2>&1\ngrep 'checks, 0 failed' \"$N/view.log\"\nfor test in aiverse_physis_core_test aiverse_physis_integration_test aiverse_ecs_nereid_legacy_raster_test; do\n  \"$B/$test\" > \"$N/$test.log\" 2>&1 && echo \"PASS $test\" || exit 1\ndone\npython3.12 -B tests/terrain_season_mcp.py \"$B/aiversemcp\" \"$PWD\" > \"$N/mcp.log\" 2>&1\ngrep '^PASS seasonal' \"$N/mcp.log\"\n\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/terrain-season-mac-5ef184d0.log.txt",
+  "sha256": "60107abef77c2d067e0e9ff11f0eb97d990618d8a879256496f860a1f1f44fb5"
+}

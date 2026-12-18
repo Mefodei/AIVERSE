@@ -1,0 +1,11 @@
+CPU rebuild 1024x1024 amount bytes=1048576 us=64284
+snow changes land=28800 lake=0
+frozen changes land=0 lake=28800
+flood changes shore=14933 ridge=0
+PASS season cover
+Metal phases 11, fixture matches season.json
+41 checks, 0 failed
+PASS aiverse_physis_core_test
+PASS aiverse_physis_integration_test
+PASS aiverse_ecs_nereid_legacy_raster_test
+PASS seasonal bindings, seven rejected edits, history, paint, reopen and unbind

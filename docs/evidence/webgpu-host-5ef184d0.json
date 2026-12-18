@@ -1,0 +1,11 @@
+{
+  "sha": "5ef184d093010be8eb822f12da2d65a5da160b4c",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\"\nbash tests/webgpu/run.sh\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/webgpu-host-5ef184d0.log.txt",
+  "sha256": "63f047e122694b8e26e19a9c640f66ffb047d6b7735ad4bfb75bb7dd56a9dd75"
+}

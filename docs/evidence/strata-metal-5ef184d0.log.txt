@@ -1,0 +1,28 @@
+Metal arm64
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=0 pipelines=0 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+instances=256 visible=256 route=plain n=15 cpu_us=10.92 gpu_us=40.83
+instances=256 visible=256 route=rebuild n=15 cpu_us=104.08 gpu_us=441.96
+instances=256 visible=256 route=reuse n=15 cpu_us=96.62 gpu_us=406.00
+instances=256 visible=128 route=plain n=15 cpu_us=14.17 gpu_us=29.67
+instances=256 visible=128 route=rebuild n=15 cpu_us=107.50 gpu_us=281.92
+instances=256 visible=128 route=reuse n=15 cpu_us=96.38 gpu_us=245.33
+instances=256 visible=32 route=plain n=15 cpu_us=13.33 gpu_us=39.71
+instances=256 visible=32 route=rebuild n=15 cpu_us=102.21 gpu_us=181.54
+instances=256 visible=32 route=reuse n=15 cpu_us=91.46 gpu_us=102.75
+instances=256 visible=0 route=plain n=15 cpu_us=13.83 gpu_us=21.38
+instances=256 visible=0 route=rebuild n=15 cpu_us=107.75 gpu_us=118.04
+instances=256 visible=0 route=reuse n=15 cpu_us=95.38 gpu_us=93.38
+instances=1024 visible=1024 route=plain n=15 cpu_us=16.71 gpu_us=82.00
+instances=1024 visible=1024 route=rebuild n=15 cpu_us=302.88 gpu_us=803.96
+instances=1024 visible=1024 route=reuse n=15 cpu_us=296.17 gpu_us=805.00
+instances=1024 visible=512 route=plain n=15 cpu_us=16.75 gpu_us=80.04
+instances=1024 visible=512 route=rebuild n=15 cpu_us=284.58 gpu_us=797.79
+instances=1024 visible=512 route=reuse n=15 cpu_us=285.38 gpu_us=791.62
+instances=1024 visible=128 route=plain n=15 cpu_us=16.67 gpu_us=75.42
+instances=1024 visible=128 route=rebuild n=15 cpu_us=295.00 gpu_us=300.00
+instances=1024 visible=128 route=reuse n=15 cpu_us=287.67 gpu_us=233.67
+instances=1024 visible=0 route=plain n=15 cpu_us=16.38 gpu_us=39.42
+instances=1024 visible=0 route=rebuild n=15 cpu_us=291.17 gpu_us=126.17
+instances=1024 visible=0 route=reuse n=15 cpu_us=273.21 gpu_us=59.12
+Galaxy A05s skipped by owner, no new Vulkan measurement

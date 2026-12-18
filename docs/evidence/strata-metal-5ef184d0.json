@@ -1,0 +1,11 @@
+{
+  "sha": "5ef184d093010be8eb822f12da2d65a5da160b4c",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport TMPDIR=\"$W\" AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1\nD=\"$(cat \"$DX/rc-strata35-dir\")/build\"\ntest -x \"$D/aiverse_strata_spatial_benchmark\"\ncmake --build \"$D\" --target aiverse_strata_spatial_benchmark --parallel 3 >\"$W/build.log\" 2>&1\nlipo \"$D/aiverse_strata_spatial_benchmark\" -verify_arch arm64\necho \"Metal arm64\"\n\"$D/aiverse_strata_spatial_benchmark\"\necho \"Galaxy A05s skipped by owner, no new Vulkan measurement\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/strata-metal-5ef184d0.log.txt",
+  "sha256": "5cf71f554852092ccd8275bf1a960565a34fcb518edda495895c33d6ef586f48"
+}

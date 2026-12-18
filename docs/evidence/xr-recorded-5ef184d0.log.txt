@@ -1,0 +1,36 @@
+XR tools: recording info, recording hit test, reference bindings, inspector rows passed
+PASS standalone MCP XR bindings, recording, timed ray hits and invalid input rejection
+registered=729, required_families=36
+PASS xr: xr_bindings, xr_ar_recording_info, xr_ar_recording_hit
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+AIVERSE_NUMERIC_FLOAT=0
+XR tools: recording info, recording hit test, reference bindings, inspector rows passed
+AR session: record, playback, changes, filtering, hit tests, anchors, light, ECS mirror, attached entities, triangulation passed
+AR native mapping passed
+AR probe passed
+WebXR protocol: controller mapping, hand joints + palm, gaze/screen pointers, InputFlow, AR planes, light, ArSession backend, anchors, malformed input passed
+XR rig: commands, limits, wrap, quantisation, head-relative move, snap/smooth turn, vignette, recenter, world poses passed
+XR grab: reach, ownership, holds, two hands, throws, persistence, physics bridge, estimator, driver passed
+XR teleport: arc, slope, water, range, nav snap, physics adapter, validated jumps, cooldown, persistence, driver and fade passed
+XR world UI: panel frames, ray/poke hits, hover/press/capture/leave, XR.UI context, ownership, poke hysteresis, cancel, persistence passed
+xr panel view: quad matrix, uv agreement, ray laser + cursor, pressed, beam box, idle beam, poke cursor passed
+xr haptics: controller slots, mixed pulses, keep-alive, stop, frequency, settings, uninstall passed
+AIVERSE_NUMERIC_FLOAT=1
+XR tools: recording info, recording hit test, reference bindings, inspector rows passed
+AR session: record, playback, changes, filtering, hit tests, anchors, light, ECS mirror, attached entities, triangulation passed
+AR native mapping passed
+AR probe passed
+WebXR protocol: controller mapping, hand joints + palm, gaze/screen pointers, InputFlow, AR planes, light, ArSession backend, anchors, malformed input passed
+XR rig: commands, limits, wrap, quantisation, head-relative move, snap/smooth turn, vignette, recenter, world poses passed
+XR grab: reach, ownership, holds, two hands, throws, persistence, physics bridge, estimator, driver passed
+XR teleport: arc, slope, water, range, nav snap, physics adapter, validated jumps, cooldown, persistence, driver and fade passed
+XR world UI: panel frames, ray/poke hits, hover/press/capture/leave, XR.UI context, ownership, poke hysteresis, cancel, persistence passed
+xr panel view: quad matrix, uv agreement, ray laser + cursor, pressed, beam box, idle beam, poke cursor passed
+xr haptics: controller slots, mixed pulses, keep-alive, stop, frequency, settings, uninstall passed
+webxr pack: layout, flags, select state, hand joints, AR planes, light, stable ids passed
+ARKit compile only
+compute_twin_catalog: OK, 252 algorithms (62 bit-exact, 59 tolerance/conservative, 131 exempt), 40 support headers
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 293 files / 1476 Q16 bridge uses (q16/fromQ16/kQ16One))
+319 entries, 0 errors
+OpenXR binding table profiles 7
+OpenXR table only, no runtime or headset

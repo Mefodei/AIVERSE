@@ -111,7 +111,7 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "Mac focused native tests and MCP passed. Windows and headset or mobile device runs were not performed.",
+      "note": "Mac focused native tests and MCP passed. Windows and headset or mobile device runs were not performed. Recorded sessions were rerun in both numeric modes. ARKit was compile-only. Seven OpenXR binding profiles were checked without a runtime.",
       "evidence": []
     },
     "dependencies": {
@@ -141,7 +141,7 @@
       "status": "pass",
       "note": "xr_ar_session: GCC -Werror -pedantic in Fixed and float modes, Clang; root ctest xr_ 6/6.",
       "evidence": [
-        "docs/evidence/xr-5-site.json",
+        "docs/evidence/xr-recorded-5ef184d0.json",
         "docs/evidence/xr-5-combined.json",
         "tests/xr/ar_session_tests.cpp",
         "docs/evidence/xr-ar-session-x7-linux.json",
@@ -186,6 +186,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/xr-5-site.json"
+    "docs/evidence/xr-recorded-5ef184d0.json"
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "sha": "5ef184d093010be8eb822f12da2d65a5da160b4c",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nset -euo pipefail\nexport AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1 TMPDIR=\"$W\" PYTHONDONTWRITEBYTECODE=1\nexport RC_BUILD=\"$B\" CHECK_STAGE=\"$W/probe\" SCRATCH=\"$W/alloc\"\nmkdir -p \"$CHECK_STAGE\" \"$SCRATCH\" \"$W/metal\"\ntest -f \"$T/skirmish/game.json\"\ncmake --build \"$B\" --target aiverse_client aiverse_client_controls_frame -j3 >\"$W/build.log\" 2>&1\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport json,os\nfor k in ['alloc','metal']:\n s=json.loads(Path('docs/evidence/release50-ground-cover-'+k+'.json').read_text())['argv'][-1]\n s=s.replace(\"=='4412f941cb'\",\"=='a9b87a8cd2'\")\n (Path(os.environ['W'])/(k+'.py')).write_text(s)\nPY\npython3.12 -B \"$W/alloc.py\" >\"$W/alloc.log\" 2>&1\ncat \"$W/alloc.log\"\nexport RC_BUILD=\"$B/AiverseGame.app/Contents/MacOS\" SCRATCH=\"$W/metal\"\npython3.12 -B \"$W/metal.py\" >\"$W/metal.log\" 2>&1\ncat \"$W/metal.log\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ground-cover-metal-5ef184d0.log.txt",
+  "sha256": "9c67a256d83f81f90f0fa041b8d4c6a68e9cf34b7a72df9fc13b1871722757d0"
+}

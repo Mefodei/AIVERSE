@@ -1,0 +1,27 @@
+counter exit 0 seconds 14.57 size 460911
+building samples 5
+frame 1 3 5
+chunks 2 6 6
+draws 49 219 337
+regular new calls 15 44 56
+requested bytes 6552 18568 382920
+already resident samples 234
+frame 101 217.5 334
+chunks 0 0.0 0
+draws 337 337.0 337
+regular new calls 0 0.0 0
+requested bytes 0 0.0 0
+cover0 exit 0 seconds 12.33 size 458500
+cover False 240 frames median/p95 ms: interval, body, scene, GPU [[8.3337, 8.6771], [1.116, 1.2785], [0.2205, 0.2543], [0.6204, 0.8448]] peak MiB 1235.25
+cover1 exit 0 seconds 4.69 size 461868
+cover True 240 frames median/p95 ms: interval, body, scene, GPU [[8.334, 8.3675], [1.3752, 1.5387], [0.4336, 0.5179], [0.67, 0.951]] peak MiB 1098.16
+cover2 exit 0 seconds 3.44 size 461469
+cover True 240 frames median/p95 ms: interval, body, scene, GPU [[8.3383, 8.703], [1.4029, 1.5802], [0.4376, 0.5314], [0.6638, 1.0812]] peak MiB 1166.22
+cover3 exit 0 seconds 3.44 size 457561
+cover False 240 frames median/p95 ms: interval, body, scene, GPU [[8.3355, 8.399], [1.1413, 1.2696], [0.222, 0.251], [0.6225, 0.8495]] peak MiB 1035.36
+cover4 exit 0 seconds 12.78 size 457582
+cover False 240 frames median/p95 ms: interval, body, scene, GPU [[8.3311, 8.8394], [1.1472, 1.2792], [0.2232, 0.2501], [0.6138, 0.8244]] peak MiB 1028.38
+cover5 exit 0 seconds 4.92 size 461640
+cover True 240 frames median/p95 ms: interval, body, scene, GPU [[8.2246, 9.5567], [1.4347, 1.6062], [0.4444, 0.5613], [0.69, 0.9831]] peak MiB 1227.32
+cover False median of runs [[8.3337, 8.6771], [1.1413, 1.2785], [0.222, 0.251], [0.6204, 0.8448]] median peak MiB 1035.36
+cover True median of runs [[8.334, 8.703], [1.4029, 1.5802], [0.4376, 0.5314], [0.67, 0.9831]] median peak MiB 1166.22

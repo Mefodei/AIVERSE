@@ -1,0 +1,5 @@
+Mac arm64 Release signed fixture 760aa89b9b8cc4e5324d366af0ffbec3469bd52a33bbdbcaa54c2aed5515195d
+Pack mounted. Background, map 0, 1280x760, audio off, 12 s warmup, 30 s observation.
+Complete 120-frame intervals 29 mean wall ms/frame 8.333
+Mean sampled GPU ms 0.586
+No shortcut events injected. This is a separate baseline only.
