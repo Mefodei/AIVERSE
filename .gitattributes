@@ -23,3 +23,62 @@ docs/evidence/markup-causal-*.log.txt text eol=lf
 
 docs/evidence/device-balance-tuning.log.txt text eol=lf
 docs/evidence/detail-curve-*.log.txt text eol=lf
+
+# Keep historical machine-specific verification records in Git only.
+docs/agent-handoffs/main-integration-digital-humans-2026-11-21.md export-ignore
+docs/agent-handoffs/main-integration-gi-2026-11-21.md export-ignore
+docs/agent-handoffs/roadmap-small-dec05.md export-ignore
+docs/evidence/integration-rt-denoise-linux-vulkan-20261129.json export-ignore
+docs/evidence/integration-rt-hit-lighting-linux-vulkan-20261129.json export-ignore
+docs/evidence/integration-rt-linux-vulkan-20261129.json export-ignore
+docs/evidence/issue206-windows-initial-20261127/configure.log export-ignore
+docs/evidence/issue206-windows-second-20261127/configure.log export-ignore
+docs/evidence/museum-corridor-luma-host-vulkan-20261129.json export-ignore
+docs/evidence/museum-corridor-luma-tests-20261129.json export-ignore
+docs/evidence/museum-corridor-luma-tests-20261129.log.txt export-ignore
+docs/evidence/museum-corridor-luma-tests-20261129b.json export-ignore
+docs/evidence/museum-corridor-luma-tests-20261129b.log.txt export-ignore
+docs/evidence/museum-corridor-merged-tests-20261129.json export-ignore
+docs/evidence/museum-corridor-merged-tests-20261129.log.txt export-ignore
+docs/evidence/museum-corridor-scene-check-20261129.json export-ignore
+docs/evidence/museum-corridor-scene-check-20261129.log.txt export-ignore
+docs/evidence/reflection-probes-gpu-gl-linux.json export-ignore
+docs/evidence/reflection-probes-gpu-vulkan-linux.json export-ignore
+docs/evidence/reflection-probes-shader-compile-linux.json export-ignore
+docs/evidence/reflection-probes-unit-linux.json export-ignore
+docs/evidence/rt-accel-linux-vulkan-20261129.json export-ignore
+docs/evidence/rt-accel-stage11-linux-vulkan-20261129.json export-ignore
+docs/evidence/rt-dynamic-geometry-linux-vulkan-20261129.json export-ignore
+docs/evidence/rt-dynamic-geometry-merged-linux-vulkan-20261129.json export-ignore
+docs/evidence/rt-reflections-linux-vulkan-20261129.json export-ignore
+docs/evidence/rt-shading-complete-final-linux-vulkan-20261129.json export-ignore
+docs/evidence/rt-shading-complete-final-linux-vulkan-20261129.log.txt export-ignore
+docs/evidence/rt-shading-complete-linux-vulkan-20261129.json export-ignore
+docs/evidence/rt-shading-complete-linux-vulkan-20261129.log.txt export-ignore
+docs/evidence/subsurface-linux-gate-20261130.json export-ignore
+docs/evidence/subsurface-linux-gate-20261130.log.txt export-ignore
+docs/handoffs/museum-corridor-2026-11-29.md export-ignore
+docs/handoffs/museum-darkroom-2026-11-29.md export-ignore
+docs/handoffs/museum-geometry-2026-11-29.md export-ignore
+docs/handoffs/museum-lod-2026-11-29.md export-ignore
+docs/handoffs/museum-mh-full-2026-11-30.md export-ignore
+docs/handoffs/museum-mirror-2026-11-29.md export-ignore
+docs/handoffs/museum-probes-2026-11-29.md export-ignore
+docs/handoffs/museum-range-2026-11-29.md export-ignore
+docs/handoffs/museum-shadows-2026-11-29.md export-ignore
+docs/handoffs/museum-shine-2026-11-30.md export-ignore
+docs/handoffs/museum-ssr-2026-11-29.md export-ignore
+docs/handoffs/museum-strata-stream-stalls-2026-11-30.md export-ignore
+docs/handoffs/museum-streaming-2026-11-29.md export-ignore
+docs/handoffs/museum-switches-stream-2026-11-30.md export-ignore
+docs/handoffs/museum-trees-2026-11-29.md export-ignore
+docs/handoffs/museum-trees2-2026-11-30.md export-ignore
+docs/handoffs/museum-vivid-2026-11-29.md export-ignore
+docs/handoffs/museum-vivid-shading-2026-11-30.md export-ignore
+docs/handoffs/museum-vivid2-2026-11-29.md export-ignore
+docs/handoffs/museum-vivid3-2026-11-30.md export-ignore
+docs/handoffs/museum-walkui-2026-11-29.md export-ignore
+docs/handoffs/rt-accel-2026-11-29.md export-ignore
+docs/handoffs/rt-materials-2026-11-29.md export-ignore
+docs/handoffs/strata-cooked-streaming-2026-11-30.md export-ignore
+docs/qa/vivid-unreal-animation-source-2026-11-20.md export-ignore
