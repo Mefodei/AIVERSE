@@ -1105,3 +1105,11 @@ The two-manifest strict check still reports four linked findings for the existin
 Stage bd0a348269920ae19bffc46dddeb4bd0347dfa88 links docs/evidence/release50-quick-mac-699261a5.json from project-migrate-5 and video-mocap. The 699261a5 code passed all 1099 Mac tests without skips in 2757.25 seconds. The two-manifest strict check now reports four pending checks and no source mismatch. The pending checks cover migration platforms and mocap implementation, platforms and publishing. Only recorded video is authorized.
 
 The six macOS tools and apps built with both CPU slices. The initial lipo invocation used the wrong argument order. The corrected verification and both ad hoc signature checks passed. The local package contained nine universal Mach-O files. Its 26226 entries passed ZIP reads but included historic machine paths in 57 internal documentation files. Do not distribute that archive. Next keep those files in the Git checkout and verify a fresh source archive and packaged binary set. No source or report content needs rewriting.
+
+## December 18. Universal archive recheck
+
+Stage f3c8ad8c5e25b8f42584b9897a817aa83e99ab8e adds 57 exact export-ignore entries to .gitattributes. Archive exports omit those historical records. Referenced verification files remain available from the full Git checkout. No test logs, checksums, code or user documentation were edited. Use a checkout to validate historical feature reports.
+
+The local preflight used python3.12 tools/release/package_engine.py --platform macos --bin "$D" --mac-arch universal --out "$OUT" after verifying six binaries with lipo and both bundles with codesign --verify --deep --strict. All nine Mach-O files had both slices. Local ad hoc signatures only. SHA-256 8b474c21bf092b21ed0a0f265048a7b727ddf61a3597d551a03048c221ede481. All 26171 ZIP entries read successfully, were unique and relative, and no excluded file was present. All 57 originals remained on disk. No current account, checkout or build root matched. Nine remaining generic matches were examples, test fixtures or tool defaults outside the historical documentation. This preflight is not a distributable release or a substitute for the tagged build.
+
+Next confirm the post-attribute Mac run and Windows Studio interaction. No extra CI dispatch.
