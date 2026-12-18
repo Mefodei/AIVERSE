@@ -1083,3 +1083,13 @@ STRATA, LIQUA FLIP/APIC and LIQUA mesh surface passed together with zero
 errors. Next inspect the complete quick run and the remaining Windows
 and dependency checks. Keep the approved device skip separate from the
 Android package and emulator gates.
+
+## December 18. Desktop capture and relative browser paths
+
+Stage 5e57f44b1c2ae3ff90c1c507832d2422b3cb074a updates docs/features/reel-capture-game-clock.json and docs/features/webgpu-tools-relative-dir.json with four report pairs in docs/evidence. Both passed tools/agents/check_feature.py --ready with zero errors.
+
+The REEL checks cover video_player in the two Mac runs, Windows job 154587705365 and Linux jobs 154751399357, 154751399507 and 154751399532. All three Linux jobs also passed video_demo_frames. Windows still failed a separate Studio check on that revision. The source paths in scope match the tested revisions.
+
+The webgpu-relative reports on 48f56a0e cover six smoke cases and two recorder runs per desktop using a dedicated WGSL test pack. On Linux ARM64 the initial Node 18 installation could not run Playwright. With Node 22 the default graphics configuration lost the device after initialization. An isolated retry lacked browser dependencies. With the dependencies installed and the bundled SwiftShader Vulkan ICD selected explicitly, both directory forms passed. No claim about the default Linux adapter or production shader pack.
+
+Next verify the combined main build including Windows interaction and the final Mac gate. The approved Galaxy A05s omission remains untested.
