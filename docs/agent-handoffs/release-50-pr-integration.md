@@ -1117,3 +1117,11 @@ Next confirm the post-attribute Mac run and Windows Studio interaction. No extra
 ## December 18. Windows startup regression plan
 
 Main job 154751399262 in run 50180381710 passed studio_session in 25.63 s with zero failures across the 1035 CTest entries. The packaged UI Automation test saw the project title but timed out on the Scene dock. demos/order-upgrade has no format field. ProjectMigrate.cpp treats it as format 4. StudioSession sets migrationLifetime and ProjectMigration shows the same title before the workspace is accessible. Verify a visible Later action without mutation, then wait for the real dock. Preserve the existing resize, restore and standalone checks. The host scenario remains unverified until the next combined main run.
+
+## December 18. Windows launch and migration review
+
+The post-archive Mac check was interrupted by a temporarily unavailable build volume during playtest_headless. Only two results had been written. The volume returned, the checkout was clean and verification restarted. The interrupted run is not a pass.
+
+Windows MSVC job 154751399262 had 1018 passing and 17 skipped CTest cases. The following packaged launch could not see Dock dock-center. Stage 5a43a834f8ed887fe5640f2c9d073e64a0199544 updates apps/studio-native/tests/windows_project_launch.ps1, windows_project_launch_test.ps1 and stage_windows_launch.ps1, the Windows manifest, roadmap and this record. Wait for the tour and Later, check the game.json digest, project visibility and positive dock width, then run the original resize and player tests. This is a startup hypothesis pending a real hosted run. The first local suite failed the stale site feed. Stage f9a02ef8ce4a6181973c9183dade62f5f4a4d840 regenerated docs/devlog/live/site.json.
+
+Stage 18290ff8e8cf788d881037b7b28ca9d52b5430c0 adds docs/evidence/studio-windows-startup-f9a02ef8.json and links it in docs/features/ci-windows-5.json. PowerShell 7.7.1 passed the state machine cases and script parsing, four isolated CP1252 CTests and ten workflow tests passed on Mac, 319 site entries had no errors. The strict check has one pending platforms result. Next run the complete latest tree through Mac quick, then verify the combined main including Windows. No ImGui removal or release until the missing workflows pass.
