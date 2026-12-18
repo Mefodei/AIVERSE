@@ -121,15 +121,16 @@
       "evidence": []
     },
     "tests": {
-      "status": "not_run",
-      "note": "Retain earlier checks as historical evidence. Exercise delayed migration prompt, project visibility, unchanged fixture and Scene readiness before retesting the packaged Studio on main.",
+      "status": "pass",
+      "note": "PowerShell 7.7.1 on Mac parsed both launch scripts and passed a simulated delayed migration prompt and visible dock. Four CP1252 cases, ten workflow tests, both workflow shell checks, bundle tools and site validation passed. Windows WebView2 execution is pending.",
       "evidence": [
         "docs/evidence/combined-5-win-fixtures.json",
         "docs/evidence/combined-5-ci-windows-linux.json",
         "docs/evidence/ci-studio-msvc-main-50.json",
         "docs/evidence/release50-windows-fixtures-a9b87a8c.json",
         "docs/evidence/studio-web-a9b87a8c.json",
-        "docs/evidence/studio-catalog-a9b87a8c.json"
+        "docs/evidence/studio-catalog-a9b87a8c.json",
+        "docs/evidence/studio-windows-startup-f9a02ef8.json"
       ]
     },
     "handoff": {
@@ -168,5 +169,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/studio-windows-startup-f9a02ef8.json"
+  ]
 }

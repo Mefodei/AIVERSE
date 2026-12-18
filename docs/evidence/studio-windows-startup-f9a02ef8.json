@@ -1,0 +1,11 @@
+{
+  "sha": "f9a02ef8ce4a6181973c9183dade62f5f4a4d840",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\npwsh -NoLogo -NoProfile -File apps/studio-native/tests/windows_project_launch_test.ps1\npwsh -NoLogo -NoProfile -Command '$errors=$tokens=$null; $null=[System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path \"apps/studio-native/tests/stage_windows_launch.ps1\").Path,[ref]$tokens,[ref]$errors);if($errors.Count){throw \"invalid syntax\"};Write-Output \"PASS stage launch syntax\"'\npython3.12 -B - <<'PY'\nimport json\nfrom pathlib import Path\nassert json.loads(Path('demos/order-upgrade/game.json').read_bytes()).get('format',4)<5\nprint('PASS pre-5 project launch fixture')\nPY\nexport TMPDIR=\"$W\"\npython3.12 -B - <<'PY'\nimport os\nfrom pathlib import Path\nlines=(Path(os.environ['C'])/'CTestTestfile.cmake').read_text().splitlines()\nitems=[l for l in lines if any('[=['+t+']=]' in l for t in ['speech_mcp','online_backend','online_mcp','video_clip_ops'])]\nassert len(items)==8\n(Path(os.environ['W'])/'CTestTestfile.cmake').write_text('\\n'.join(items)+'\\n')\nPY\nPYTHONIOENCODING=cp1252:strict ctest --test-dir \"$W\" -C Debug --output-on-failure --no-tests=error -V >\"$W/fixtures.log\" 2>&1\ngrep -E 'Test +#|REEL clip ops|tests passed|Total Test time|speech MCP:|online_backend:|online_mcp:' \"$W/fixtures.log\"\ntest \"$(grep -cE 'Test +#.* Passed ' \"$W/fixtures.log\")\" = 4\npython3.12 -B -m unittest discover -s tools/studio -p 'test_preview_workflow.py'\nruby -ryaml -e '\nARGV.each do |file|\n  jobs=YAML.load_file(file).fetch(\"jobs\")\n  steps=jobs.fetch(file.end_with?(\"/ci.yml\") ? \"windows-msvc\" : \"windows-native\").fetch(\"steps\")\n  steps.select{|s| s[\"shell\"] == \"bash\"}.each do |s|\n    IO.popen([\"bash\",\"-n\"],\"w\"){|f| f.write(s[\"run\"])}\n    abort(\"bash syntax\") unless $?.success?\n  end\n  puts \"#{file}: #{steps.length} Windows steps parsed\"\nend' .github/workflows/ci.yml .github/workflows/studio-html5-web.yml\npython3.12 -B tests/studio_plugins/bundle_tools.py\npython3.12 -B tools/site/build.py check\npython3.12 -B tools/agents/check_feature.py docs/features/ci-windows-5.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-windows-startup-f9a02ef8.log.txt",
+  "sha256": "b5f5b20a0af4ff36938882483ee9340cec8eb0bacbafa4f38df8fa529872d35d"
+}

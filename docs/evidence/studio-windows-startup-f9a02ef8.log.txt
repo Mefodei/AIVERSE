@@ -1,0 +1,25 @@
+PASS Windows startup logic with delayed migration, duplicate title and dock visibility
+PASS stage launch syntax
+PASS pre-5 project launch fixture
+1: speech MCP: ok
+1/4 Test #1: speech_mcp .......................   Passed    1.67 sec
+2: online_backend: ok
+2/4 Test #2: online_backend ...................   Passed    5.70 sec
+3: REEL clip ops: PASS
+3/4 Test #3: video_clip_ops ...................   Passed    8.01 sec
+4: online_mcp: ok (project block, https rule, lockstep refusal, parties and voice, config written and accepted by server.py)
+4/4 Test #4: online_mcp .......................   Passed    1.04 sec
+100% tests passed, 0 tests failed out of 4
+Total Test time (real) =  16.45 sec
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.035s
+
+OK
+PASS local Vulkan loader and Lavapipe on Game
+PASS local Vulkan loader and Lavapipe on Fx
+.github/workflows/ci.yml: 13 Windows steps parsed
+.github/workflows/studio-html5-web.yml: 8 Windows steps parsed
+PASS studio bundle tools: staged Plugin Manager Python imports and runs in isolation
+319 entries, 0 errors
+Feature gate: 1 manifest(s), 0 error(s)
