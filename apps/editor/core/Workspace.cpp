@@ -39,6 +39,7 @@ namespace aiverse::editor { void registerUiOps(Workspace& ws); }
 #include "SplatOps.h"        // splat_* (scans: list, info, .aspl convert, preview, place)
 #include "LocalizationOps.h"   // i18n_* (languages, agent translation, fonts, text fit)         // UiOps.cpp (screens, ui_preview)
 #include "SimTools.h"
+#include "apps/editor/Devices.h"
 #include "TileOps.h"
 #include "TerrainOps.h"
 #include "GenOps.h"
@@ -861,6 +862,39 @@ bool Workspace::openGame(const std::string& idOrDir, std::string* err, Descripto
 }
 
 // ================================================================= operations
+
+namespace {
+// device_list (any host): the presets of apps/editor/Devices.h, shared with the Studio Game window.
+Json deviceListJson(const std::string& filter) {
+    auto lower = [](std::string v) { for (auto& c : v) c = char(std::tolower((unsigned char)c)); return v; };
+    const std::string f = lower(filter);
+    static const char* cutNames[] = {"none", "notch", "island", "punch-center", "punch-left", "waterdrop"};
+    auto insets = [](const Insets4& i) {
+        Json j = Json::object();
+        j.set("left", Json::number(double(i.left), 0)); j.set("top", Json::number(double(i.top), 0));
+        j.set("right", Json::number(double(i.right), 0)); j.set("bottom", Json::number(double(i.bottom), 0));
+        return j;
+    };
+    Json arr = Json::array();
+    for (const auto& d : kDevices) {
+        if (!f.empty() && lower(d.name).find(f) == std::string::npos && lower(d.id).find(f) == std::string::npos &&
+            lower(d.group).find(f) == std::string::npos) continue;
+        Json j = Json::object();
+        j.set("id", Json::string(d.id)); j.set("name", Json::string(d.name)); j.set("group", Json::string(d.group));
+        j.set("points", Json::string(std::to_string(d.w) + "x" + std::to_string(d.h)));
+        j.set("pixels", Json::string(std::to_string(int(std::lround(d.w * d.scale))) + "x" + std::to_string(int(std::lround(d.h * d.scale)))));
+        j.set("scale", Json::number(double(d.scale), 3));
+        if (d.w > 0) { j.set("safePortrait", insets(d.portrait)); j.set("safeLandscape", insets(d.landscape)); }
+        j.set("cutout", Json::string(cutNames[int(d.cutout)]));
+        j.set("touch", Json::fromBool(d.touch));
+        j.set("gpuTier", Json::number(int64_t(d.gpuTier)));
+        arr.push(j);
+    }
+    Json r = Json::object();
+    r.set("devices", arr);
+    return r;
+}
+} // namespace
 
 void Workspace::registerCoreOps() {
     registerStudioPlayTools(*this);
@@ -2320,7 +2354,7 @@ void Workspace::registerCoreOps() {
     addLinked("play_start","Launch the open map or client menu in the HTML Studio Game window.",
         R"({"properties":{"speed":{"type":"number"},"human":{"type":"integer"},"device":{"type":"string"},"client":{"type":"boolean"}}})",requireStudioLink);
     addLinked("play_stop", "Stop the Studio play-test and return to editing.", "{}",requireStudioLink);
-    gui("region_ownership_diagnostics", "Read last successful live region ownership reconciliation; requires running editor simulation.", "{}");
+    addLinked("region_ownership_diagnostics", "Read the last successful live region ownership reconciliation of the Studio Game window match.", "{}", requireStudioLink);
     addLinked("editor_select","Select map entities by docs with optional focus, inspect a project rule by key, the map, a named area, a region letter, a zero-based entity or a one-based player, or clear selection.",R"({"properties":{"docs":{"type":"array","items":{"type":"integer","minimum":0}},"refs":{"type":"array","items":{"type":["integer","string"]}},"epoch":{"type":"string"},"focus":{"type":"boolean"},"kind":{"type":"string","enum":["entity","player","area","region","type","resource","tech","faction","map","none"]},"key":{"type":"string"},"index":{"type":"integer","minimum":0}}})",requireStudioLink);
     addLinked("geometry_stats","Read the last rendered Studio Scene geometry counters and completed GPU timings.","{}",requireStudioLink);
     addLinked("editor_theme","Set Studio theme and accent.",R"({"properties":{"mode":{"type":"string","enum":["dark","light"]},"accent":{"type":"string","enum":["blue","violet","teal","orange"]}}})",requireStudioLink);
@@ -2333,15 +2367,35 @@ void Workspace::registerCoreOps() {
         R"({"properties":{"panel":{"type":"string"},"view":{"type":"string"},"model":{"type":"string"},"choose":{"type":"array","maxItems":16,"items":{"type":"object","properties":{"label":{"type":"string"},"value":{"type":"string"}},"required":["label","value"]}}}})",requireStudioLink);
     addLinked("editor_ui_state","Outcome of the last editor_ui request: done, ok or error, the window and the panel's dropdowns (label, value, options) and views (label, pressed).","{}",requireStudioLink);
     addLinked("play_status", "Current Studio play-test time, players, resources, units and result.", "{}",requireStudioLink);
-    gui("play_units", "Live objects of the running play-test: id (for play_command), map name, type, owner, position, hp, orders, statuses. "
-        "Filter by owner / type; at most 'limit' (default 200).",
-        R"({"properties": {"owner": {"type": "integer"}, "type": {"type": "string"}, "limit": {"type": "integer"}}})");
-    registerOp({"play_command", "Issue a player command in the running play-test, exactly like player input (the user sees it live). command: " +
-        commandNames() + ". " + kCommandHelp, schema((std::string(R"({"properties": {)") + commandSchemaProps() + R"(}, "required": ["command"]})").c_str()),
-        [](const Json&) -> Json { throw std::runtime_error("Open HTML5 Studio and connect its agent link to use this tool"); }, true});
-    gui("device_list", "Device presets for the simulator (phones, tablets, desktops).", "{}");
-    gui("device_set", "Show the viewport in a device frame (resolution, notch/safe area, orientation) like a phone simulator. 'none' turns it off.",
-        R"({"properties": {"device": {"type": "string"}, "orientation": {"type": "string", "enum": ["portrait", "landscape"]}}, "required": ["device"]})");
+    // Play-test and preview tools served by the linked HTML5 Studio (the ImGui editor that served them
+    // was removed in 5.0). Shared logic: SimTools (play_*, regions), Devices.h (device_*).
+    addLinked("play_units", kPlayUnitsDescription, kPlayUnitsSchema, requireStudioLink);
+    registerOp({"play_command", playCommandDescription(), schema(playCommandSchema().c_str()), requireStudioLink, false, true});
+    registerOp({"device_list", "Device presets of the Game window simulator: id, name, group, size in points and pixels, scale, "
+        "safe-area insets (portrait and landscape), cut-out, touch, GPU tier. Optional 'filter' matches name, id or group.",
+        schema(R"({"properties": {"filter": {"type": "string"}}})"), [](const Json& p) { return deviceListJson(p.getStr("filter")); }});
+    addLinked("device_set", "Frame the Studio Game window as a device (phone simulator) or 'none'; orientation portrait | landscape; "
+        "'safeArea' shows the safe-area insets. Keeps the current value of an omitted key.",
+        R"({"properties": {"device": {"type": "string"}, "orientation": {"type": "string", "enum": ["portrait", "landscape"]}, "safeArea": {"type": "boolean"}}})",
+        requireStudioLink);
+    addLinked("animation_assets_open", "Open the Studio Animation Assets panel (Humanoid Avatar, Ragdoll, Montage, Root Motion). "
+        "Returns a request number; read the outcome with editor_ui_state.", "{}", requireStudioLink);
+    addLinked("fx_preview", "Play fx/<effect>.json in the Studio Effects panel preview (its own native viewport), then view_screenshot "
+        "{window: 'all'} shows it. Options: loop, moving (circles the emitter), speed 0.1..2, quality off | low | medium | high. "
+        "{stop: true} closes the preview. Returns a request number; read the outcome with editor_ui_state. Refused while the "
+        "panel has unsaved edits.",
+        R"({"properties": {"effect": {"type": "string"}, "loop": {"type": "boolean"}, "moving": {"type": "boolean"}, "speed": {"type": "number", "minimum": 0.1, "maximum": 2}, "quality": {"type": "string", "enum": ["off", "low", "medium", "high"]}, "stop": {"type": "boolean"}}})",
+        requireStudioLink);
+    addLinked("material_preview", "Show a library material in the Studio Materials panel GPU preview, then call "
+        "view_screenshot {window: 'all'}. Without material the panel previews its selection. Returns a request number; read the outcome "
+        "with editor_ui_state.",
+        R"({"properties": {"material": {"type": "string", "description": "library material name"}}})",
+        requireStudioLink);
+    addLinked("shader_graph_preview", "Open a saved (name) or inline (graph) shader graph in the Studio Shader Graph panel. Refuses to "
+        "replace unsaved edits. Returns a request number; read the outcome with editor_ui_state and shader_graph_preview_status.",
+        R"({"properties": {"name": {"type": "string"}, "graph": {"type": "object"}}})", requireStudioLink);
+    addLinked("shader_graph_preview_status", "Shader Graph panel state reported by Studio (graph name, unsaved edits, compile "
+        "diagnostic) and the native preview GPU diagnostic. Call after the panel rendered a frame.", "{}", requireStudioLink);
 }
 
 } // namespace aiverse::editor

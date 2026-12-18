@@ -122,9 +122,8 @@
     },
     "studio": {
       "status": "pass",
-      "note": "ImGui Fog window: memory segmented control, six preset buttons, cover/colours/rim/memory sliders; web Studio fog panel the same (tsc --noEmit clean). 3D fog section (on/off, height, density, over memory, size, coverage, softness, self shadow, colour) in both.",
+      "note": "Studio fog panel (the ImGui Fog window was removed in 5.0): memory segmented control, six preset buttons, cover/colours/rim/memory sliders. 3D fog section (on/off, height, density, over memory, size, coverage, softness, self shadow, colour).",
       "evidence": [
-        "apps/editor/windows/FogWindow.cpp",
         "apps/studio-web/src/panels/ProjectToolPanels.tsx"
       ]
     },
@@ -132,7 +131,6 @@
       "status": "pass",
       "note": "Fog settings are inspected and edited in the Studio Fog window / web fog panel (memory mode, preset, every look key); ghosts show in the game view, not selectable.",
       "evidence": [
-        "apps/editor/windows/FogWindow.cpp",
         "apps/studio-web/src/panels/ProjectToolPanels.tsx"
       ]
     },

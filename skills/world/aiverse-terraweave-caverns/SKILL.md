@@ -5,6 +5,8 @@ description: Generate deterministic genre-independent underground chambers, caps
 
 # TerraWeave Caverns — agent skill (stage 2)
 
+> **5.0:** the ImGui editor (aiverse_editor, apps/editor/*.cpp, apps/editor/windows/) was removed. Paths to it below are history: read them from git before the removal. The current editor is HTML5 Studio; legacy window IDs map to Studio panels in [docs/studio-html5-parity.md](../../../docs/studio-html5-parity.md#window-inventory).
+
 Read `engine/world/TerraWeaveCaverns.h`, `engine/world/TerraWeaveCavernsMesh.h` and `docs/agent-handoffs/caverns-stage2-2026-11-23.md` before editing.
 
 ## API
@@ -233,7 +235,7 @@ Read `engine/world/TerraWeaveCavernsVolumeSnapshot.h`, `engine/world/TerraWeaveC
 
 ## Stage 19 — native Terrain editor SDF brush, MapDoc save and Undo/Redo (2026-11-23)
 
-Read `engine/world/TerraWeaveCavernsArchive.h`, `apps/editor/core/TerraWeaveCavernsOps.h`, `apps/editor/windows/TerrainWindow.cpp`, `tests/terraweave_caverns_editor_test.cpp` and `docs/agent-handoffs/caverns-stage19-2026-11-23.md`.
+Read `engine/world/TerraWeaveCavernsArchive.h`, `apps/editor/core/TerraWeaveCavernsOps.h`, apps/editor/windows/TerrainWindow.cpp, `tests/terraweave_caverns_editor_test.cpp` and `docs/agent-handoffs/caverns-stage19-2026-11-23.md`.
 
 - Map persistence contract: `MapDoc::extra["terraweaveCaverns"]` (serialized through the normal MapDoc route), schema `version=1`, `generatorVersion`, `sourceRevision`, full cave `settings`, `entrances`, and ordered `stamps`. Use `caveSnapshotToJson(snapshot)` and `caveSnapshotFromJson(json)`; both canonicalize/validate the SDF authoring data. Persist deterministic input data, never rendered mesh or GPU buffers. This is a map-format addition; runtime loader still needs an explicit bridge.
 - `registerTerraWeaveCavernsOps(ws)` is invoked by existing `registerTerraWeaveOps(ws)`. Shared native-editor/MCP/HTML5 operation: `Workspace::call("terraweave_caverns_paint", args)`. `mode=carve|fill` requires integer `xCm,yCm,zCm` and optional `radiusCm` (default 400); `mode=erase` requires stable `stampId`; `mode=get` returns `snapshot`. Responses include `stampCount,revision` and the created/removed `stampId` where applicable.
@@ -245,7 +247,7 @@ Read `engine/world/TerraWeaveCavernsArchive.h`, `apps/editor/core/TerraWeaveCave
 
 ## Stage 20 — cave surface SDF raycast and 3D editor brush target
 
-Read `engine/world/TerraWeaveCavernsRaycast.h`, `tests/terraweave_caverns_raycast_test.cpp`, `apps/editor/windows/TerrainWindow.cpp`, and `docs/agent-handoffs/caverns-stage20-2026-11-23.md`.
+Read `engine/world/TerraWeaveCavernsRaycast.h`, `tests/terraweave_caverns_raycast_test.cpp`, apps/editor/windows/TerrainWindow.cpp, and `docs/agent-handoffs/caverns-stage20-2026-11-23.md`.
 
 - `CaveRayCm{origin,dxQ20,dyQ20,dzQ20}` defines a signed centimetre origin and normalized Q20 ray direction. `raycastCaveSurface(snapshot,ray,maxDistanceCm,stepCm)` searches for a density sign change and bisection-refines to integer-centimetre distance. `CaveRayHit` yields signed world cm position and whether the ray enters void. This is bounded CPU sign-change sampling, not a triangle-accurate GPU depth raycast. Features thinner than stepCm may be missed; reduce step / validate sample density when precision matters.
 - TerrainWindow Caverns brush uses `Camera::screenRay` to sample the actual saved authored volume, allowing walls/ceilings where the volume is represented by SDF. It does not need `Editor::groundAt`. The cursor UI reports a world XYZ hit when available and refuses drawing without a hit. It is NOT yet a drawn 3D sphere gizmo and does not raycast STRATA's final tessellation.
@@ -256,7 +258,7 @@ Read `engine/world/TerraWeaveCavernsRaycast.h`, `tests/terraweave_caverns_raycas
 
 ## Stage 21 — wireframe 3D brush preview, cached picking and dirty revision queue
 
-Read `apps/editor/Editor.h`, `apps/editor/Editor.cpp`, `apps/editor/windows/TerrainWindow.cpp`, `engine/world/TerraWeaveCavernsDirtyQueue.h`, `tests/terraweave_caverns_dirty_queue_test.cpp`, and `docs/agent-handoffs/caverns-stage21-2026-11-23.md`.
+Read apps/editor/Editor.h, apps/editor/Editor.cpp, apps/editor/windows/TerrainWindow.cpp, `engine/world/TerraWeaveCavernsDirtyQueue.h`, `tests/terraweave_caverns_dirty_queue_test.cpp`, and `docs/agent-handoffs/caverns-stage21-2026-11-23.md`.
 
 - `Editor::cavernsBrushPreview` carries UI-thread visual-only brush centre XYZ in metres, radius in metres, and Carve/Fill color. `Editor::drawEditOverlays3D` now draws THREE 48-segment orthogonal circles using existing `r3d_.line` to visualize the sphere in 3D. No new renderer/RHI/shader and no ECS changes.
 - The Caverns tool in `TerrainWindow` refreshes the preview based on existing `sceneCam.screenRay` and SDF hit; hides it if scene/tool is inactive or ray misses. On-hover `CaveVolumeSnapshot` is cached against the complete `MapDoc::extra["terraweaveCaverns"]` JSON value, so Undo/Redo and edits reparse it but unchanged hovers do not. Comparing entire JSON is still O(authoring state size); later improve with document identity/revision key plus undo generation.
@@ -280,7 +282,7 @@ Read `engine/world/TerraWeaveCavernsEditRuntime.h`, `tests/terraweave_caverns_ed
 
 ## Stage 23 — Editor-owned map-change observation and GeometryScene CPU preparation
 
-Read `apps/editor/Editor.h`, `apps/editor/Editor.cpp`, `apps/editor/windows/TerrainWindow.cpp`, `engine/render/TerraWeaveCavernsEditPresentation.h`, `tests/terraweave_caverns_edit_presentation_test.cpp` and `docs/agent-handoffs/caverns-stage23-2026-11-23.md`.
+Read apps/editor/Editor.h, apps/editor/Editor.cpp, apps/editor/windows/TerrainWindow.cpp, `engine/render/TerraWeaveCavernsEditPresentation.h`, `tests/terraweave_caverns_edit_presentation_test.cpp` and `docs/agent-handoffs/caverns-stage23-2026-11-23.md`.
 
 - `Editor::updateCavernsAuthoring()` runs after window updates in the native editor owner loop. An internal `CavernsEditHost` observes the persisted `MapDoc::extra["terraweaveCaverns"]` JSON for changes, including native Undo/Redo and editor/MCP commands, and keeps one `CaveEditRuntimeBridge` per project. It computes a conservative union of all old and new stamp bounds and entrance shaft bounds. When any volume changes it captures the newly canonicalized `CaveVolumeSnapshot` and sends it to `bridge.invalidate`. This is broad correctness-first invalidation, not an efficient spatial diff.
 - The MapDoc saved `sourceRevision` can decrease after Undo; the editor host assigns a **separate monotonic in-memory epoch** to each observed snapshot before dispatching workers. Do not persist that runtime epoch as the saved revision. It prevents async jobs from an undone state claiming to represent the new state.
@@ -402,7 +404,7 @@ Read `engine/render/TerraWeaveCavernsShardGpuHost.h`,
 
 ## Stage 31 — explicit visual-only GPU preview inside native Editor Scene (2026-11-23)
 
-Read `apps/editor/Editor.cpp`, `apps/editor/Editor.h`, `apps/editor/windows/TerrainWindow.cpp`,
+Read apps/editor/Editor.cpp, apps/editor/Editor.h, apps/editor/windows/TerrainWindow.cpp,
 `engine/world/TerraWeaveCavernsEditRuntime.h`, `engine/render/TerraWeaveCavernsShardGpuHost.h`,
 `tests/terraweave_caverns_editor_visual_preview_test.cpp` and `docs/agent-handoffs/caverns-stage31-2026-11-23.md`.
 
@@ -417,7 +419,7 @@ Read `apps/editor/Editor.cpp`, `apps/editor/Editor.h`, `apps/editor/windows/Terr
 
 ## Stage 32 — frame-paced Scene GPU preview, retry backpressure and diagnostics
 
-Read `engine/render/TerraWeaveCavernsPreviewPacer.h`, `engine/render/TerraWeaveCavernsShardGpuHost.h`, `apps/editor/Editor.cpp`, `apps/editor/Editor.h`, `apps/editor/windows/TerrainWindow.cpp`, `tests/terraweave_caverns_preview_pacer_test.cpp` and `docs/agent-handoffs/caverns-stage32-2026-11-23.md`.
+Read `engine/render/TerraWeaveCavernsPreviewPacer.h`, `engine/render/TerraWeaveCavernsShardGpuHost.h`, apps/editor/Editor.cpp, apps/editor/Editor.h, apps/editor/windows/TerrainWindow.cpp, `tests/terraweave_caverns_preview_pacer_test.cpp` and `docs/agent-handoffs/caverns-stage32-2026-11-23.md`.
 
 - `CavePreviewPacer(retryFrames=30)` is a self-contained C++20 policy: `reset(authorEpoch,groupCount)`, `mayStage(epoch,deviceFrameSerial)`, `staged(frame)`, `failed(frame)`, `ready(epoch)`, `remaining()`, `failures()`, `retryAfterFrame()`. Allows **at most one GPU shard upload per device frame** and delays reattempt of a rejected source by 30 frames. No timers or detached background tasks.
 - `Editor::CavernsEditHost` now converts the fully seam-certified Stage22 CPU batch into `groupCaveEditsByShard` once per authoring epoch, stages **one complete GeometryScene shard per render frame**, retains all staged shards unseen until ALL are ready, then calls editor-only `CaveShardGpuHost::activateVisualOnly` once for the group. Staging errors defer retries without discarding current committed visual scene. When a new MapDoc author epoch arrives or user disables visual preview, cancel any unfinished candidate stages; GPU owners are retained for safe retirement. Existing active previews can remain hidden until opt-in is enabled again.
@@ -496,7 +498,7 @@ Read `engine/world/TerraWeaveCavernsLodTransition.h`, `engine/world/TerraWeaveCa
 `engine/world/TerraWeaveCavernsWorldResidency.h`,
 `engine/world/TerraWeaveCavernsStreamJobs.h`, `engine/world/TerraWeaveCavernsEditRuntime.h`,
 `engine/world/TerraWeaveCavernsGameplayEditHost.h`,
-`engine/world/TerraWeaveCavernsRuntimeFrame.h`, `apps/editor/Editor.cpp`,
+`engine/world/TerraWeaveCavernsRuntimeFrame.h`, apps/editor/Editor.cpp,
 and `docs/agent-handoffs/caverns-stage37-2026-11-24.md`.
 
 - **All signed X/Y/Z directions:** `stitchCaveCollinearBoundary` now accepts a coarse resident on either the negative OR positive side of an axis, computes the global shared face plane from neighbor order, and conservatively splits coarse boundary-adjacent triangles only when fine edges form a complete collinear partition. `resolveCaveFaceLod` calls this helper regardless of which side is coarser. Divergent contours NEVER fabricate a bridge.
@@ -522,8 +524,8 @@ Read `engine/render/NativePresentationRetirement.h`,
 `engine/render/TerraWeaveCavernsShardGpuHost.h`,
 `engine/world/TerraWeaveCavernsGameplayEditHost.h`,
 `engine/world/TerraWeaveCavernsRuntimeFrame.h`,
-`apps/editor/Editor.cpp`, `apps/editor/Editor.h`,
-`apps/editor/windows/TerrainWindow.cpp`, and
+apps/editor/Editor.cpp, apps/editor/Editor.h,
+apps/editor/windows/TerrainWindow.cpp, and
 `docs/agent-handoffs/caverns-stage38-2026-11-24.md`.
 
 - **Nonblocking, model-only retirement:** `NativePresentationRetirement::collectWithoutIdle(device)` polls native GPU resource retirement tokens with an idle fallback that is explicitly disabled. `GeometryScene::deferredShutdownEligible()` refuses STRATA stages and sidecars; `beginDeferredShutdown(device)` first removes this scene's resident Model assets from live source ownership, and `pollDeferredShutdown(device)` releases them only when the backend's token reports completion. Both methods are graphics-owner pre-render/frame boundary APIs, not callbacks from inside a GPU pass. The returned status is NOT equivalent to a successful full device-idle barrier.
@@ -541,7 +543,7 @@ Read `engine/render/NativePresentationRetirement.h`,
 Read `engine/world/TerraWeaveCavernsSdfSpatialIndex.h`,
 `engine/world/TerraWeaveCavernsEditRuntime.h`,
 `engine/world/TerraWeaveCavernsRaycast.h`,
-`apps/editor/windows/TerrainWindow.cpp`,
+apps/editor/windows/TerrainWindow.cpp,
 `engine/world/TerraWeaveCavernsSnapshotWorkers.h`,
 `engine/world/TerraWeaveCavernsAuthoredNav.h`,
 `engine/world/TerraWeaveCavernsAuthoredNavStage.h`,
@@ -569,7 +571,7 @@ Read `engine/world/TerraWeaveCavernsClientVisualHost.h`,
 `engine/render/TerraWeaveCavernsShardGpuHost.h`,
 `apps/client/GameClient.h`, `apps/client/GameClient.cpp`,
 `apps/client/HostedClient.h`, `apps/client/HostedClient.cpp`,
-`apps/editor/Editor.cpp`, `AGENTS.md`, and
+apps/editor/Editor.cpp, `AGENTS.md`, and
 `docs/agent-handoffs/caverns-stage40-2026-11-24.md`.
 
 **Shared client visual-only ownership:**

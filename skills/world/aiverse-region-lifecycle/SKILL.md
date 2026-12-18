@@ -219,7 +219,7 @@ RegionEntityLedger::Transaction is an exclusive sparse undo transaction: use its
 
 Read engine/mechanics/world/RegionOwnershipDiagnostics.h via World::resourceConst<RegionOwnershipDiagnostics>() for last successful reconciliation. Experimental stream manifest flags regionDirtyOnlyLoot, regionDirtyOnlySolo and regionDirtyOnlyVehicles default off; configuration and native acceptance are unverified. Vehicle mode still scans canonical groups; do not claim scan-free transport. strictRegionJournalAudit is a development coverage check, not proof of all writers. Keep full scan default. See stage20 handoffs for limitations. No W1.20 native tests have been run.
 
-MCP: call `region_ownership_diagnostics {}` in a running editor play session. It returns `available:false` when no live resource exists; it never fabricates headless metrics or mutates simulation. Native MCP build not yet verified.
+MCP: call `region_ownership_diagnostics {}` on the linked HTML5 Studio during a Game window play-test (standalone `aiversemcp` refuses it). It returns `available:false` when no live resource exists; it never fabricates headless metrics or mutates simulation. Native MCP build not yet verified.
 
 ## W1.28 — authoritative decision LOD (source implementation)
 

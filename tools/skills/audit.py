@@ -24,7 +24,7 @@ TICK = re.compile(r'`([^`\n]+)`')
 # C++ permits whitespace/newlines between the call, aggregate and name.
 # Keep the registration function and first quoted argument requirements.
 REG = re.compile(
-    r'(?:\bregisterOp\s*\(\s*\{\s*|\b(?:add|addForest|addLinked)\s*\(\s*|'
+    r'(?:\bregisterOp\s*\(\s*\{\s*|\b(?:add|addForest|addLinked|gui)\s*\(\s*|'
     r'\bregisterNativeSimulationCheck\s*\([^,()]+,\s*\{\s*)"([a-z][a-z0-9_]+)"'
 )
 # Also accept the editor's range-for registration when the loop variable

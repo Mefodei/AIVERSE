@@ -51,6 +51,11 @@ REQUIRED = {
     "mcp": ("mcp_registry", "feature_readiness_get", "feature_readiness_query", "feature_readiness_status_get", "feature_readiness_refresh"),
     "simulation": ("simulation_budget_plan", "time_series_preview", "scenario_timeline_preview"),
     "studio_preview": ("studio_preview_session",),
+    # Tools the removed ImGui editor served; the linked HTML5 Studio hosts them (refused standalone).
+    "studio_editor_ports": ("play_units", "play_command", "region_ownership_diagnostics", "device_set",
+                            "animation_assets_open", "fx_preview", "material_preview", "shader_graph_preview",
+                            "shader_graph_preview_status", "view_lighting"),
+    "devices": ("device_list",),
     "studio_planet_view": ("studio_planet_forest_live", "studio_planet_scene_get", "studio_planet_scene_body_set", "studio_planet_scene_camera_set"),
     "studio_assets": ("studio_asset_history", "studio_asset_catalog", "studio_asset_meta_patch",
                       "studio_asset_folder_create", "studio_asset_dependencies",
@@ -140,7 +145,8 @@ def main():
         {"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}},
         {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"mcp_registry","arguments":{}}},
         *[{"jsonrpc":"2.0","id":100+i,"method":"tools/call","params":{"name":name,"arguments":{}}}
-          for i,name in enumerate(REQUIRED["studio_assets"] + REQUIRED["studio_planet_view"] + REQUIRED["studio_preview"])],
+          for i,name in enumerate(REQUIRED["studio_assets"] + REQUIRED["studio_planet_view"] + REQUIRED["studio_preview"] + REQUIRED["studio_editor_ports"])],
+        {"jsonrpc":"2.0","id":99,"method":"tools/call","params":{"name":"device_list","arguments":{"filter":"iphone"}}},
     ]
     try:
         done = subprocess.run(cmd, input="\n".join(map(json.dumps, requests))+"\n",
@@ -222,7 +228,7 @@ def main():
     if any(not isinstance(t.get("guiOnly"), bool) for t in registry.values()):
         print("ERROR: missing guiOnly metadata", file=sys.stderr)
         return 2
-    for i,name in enumerate(REQUIRED["studio_assets"] + REQUIRED["studio_planet_view"] + REQUIRED["studio_preview"]):
+    for i,name in enumerate(REQUIRED["studio_assets"] + REQUIRED["studio_planet_view"] + REQUIRED["studio_preview"] + REQUIRED["studio_editor_ports"]):
         if not registry.get(name, {}).get("studioLinkOnly"):
             print("ERROR: missing Studio link restriction:", name, file=sys.stderr)
             return 2
@@ -231,6 +237,18 @@ def main():
             print("ERROR: standalone Studio operation did not refuse:", name, file=sys.stderr)
             return 2
     print("PASS Studio linked-only metadata and standalone refusal")
+    # device_list needs no editor host: the shared presets answer headless.
+    devices = responses.get(99, {}).get("result", {})
+    text = next((item.get("text", "") for item in devices.get("content", []) if item.get("type") == "text"), "")
+    try:
+        listed_devices = json.loads(text).get("devices", []) if text else []
+    except ValueError:
+        listed_devices = []
+    if devices.get("isError") or registry.get("device_list", {}).get("studioLinkOnly") or not listed_devices or \
+            any("iphone" not in (d.get("id", "") + d.get("name", "") + d.get("group", "")).lower() for d in listed_devices):
+        print("ERROR: device_list did not answer headless with filtered presets", file=sys.stderr)
+        return 2
+    print(f"PASS device_list headless ({len(listed_devices)} iPhone presets)")
     print("PASS tools/list == mcp_registry (count, names, guiOnly metadata)")
     bridge = set()
     if any(names & BRIDGE_TOOLS for _, names in features.values()):

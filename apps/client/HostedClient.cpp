@@ -456,6 +456,19 @@ Json HostedClient::prismaFrameReports() const {
     return render::prismaViewReports(pipeline);
 }
 bool HostedClient::inMatch() const { return client_ && step_ >= kSteps && client_->inMatch(); }
+uint8_t HostedClient::humanSlot() const { return inMatch() ? client_->hostHumanSlot() : uint8_t(0); }
+bool HostedClient::submitCommand(const Command& command) {
+    if (!canControl()) return false;
+    client_->sim_->submit(command);
+    return true;
+}
+Json HostedClient::animationGraphSnapshot(uint64_t entityKey,uint64_t epoch,graph_telemetry::History* history) const {
+    return client_ ? client_->hostAnimationGraphSnapshot(entityKey,epoch,history) : Json::object();
+}
+Json HostedClient::animationGraphProfile(uint64_t entityKey,uint64_t epoch,const std::string& action) {
+    return client_ ? client_->hostAnimationGraphProfile(entityKey,epoch,action) : Json::object();
+}
+Json HostedClient::particleStats() const { return client_ && inMatch() ? client_->hostParticleStats() : Json::object(); }
 std::optional<size_t> HostedClient::currentMapIndex() const {
     return inMatch()?std::optional<size_t>(client_->hostMapIndex()):std::nullopt;
 }

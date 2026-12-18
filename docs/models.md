@@ -311,7 +311,7 @@ material name or node. Agents use the same operations over MCP:
 | `material_delete {name, force?}` | refuses while types or other entries use it |
 | `material_apply {type, material, target? \| node?, remove?}` | write `"materials"` / `"assign"` of the type's view |
 | `texture_generate {pattern, ...}`, `texture_patterns` | procedural textures |
-| `material_preview {material, shape?}` | (editor) show it in the Materials window, then `view_screenshot` |
+| `material_preview {material}` | (linked Studio) show it in the Materials panel GPU preview, then `editor_ui_state` and `view_screenshot` |
 
 `templates/showcase` has a library material (`steel_plates`, made with these operations) on the
 catapult turret.

@@ -10,6 +10,7 @@ import { StudioLoader } from '../ui';
 import { editablePatch, editMaterialDraft, materialFields, materialNames, materialSwatchColor, isMacroField, visibleMacroFields, materialWithMacroInheritance } from './materialSchema';
 import type { MaterialData, MaterialKey, MaterialLibrary, MaterialPatch } from './materialSchema';
 import { revealProjectAsset } from '../assetNavigation';
+import { registerUiAction } from '../uiAutomation';
 import './MaterialsPanel.css';
 
 import SpectraDockViewport from './SpectraDockViewport';
@@ -88,6 +89,23 @@ export default function MaterialsPanel({documentEpoch,projectPath,previewMateria
    if(requestedPreview.current===next){requestedPreview.current=null;setError(String(e));}
   });
  };
+ // MCP material_preview (validated by the Studio host, delivered through editor_ui).
+ const live=useRef({library,name,changes,loading});
+ live.current={library,name,changes,loading};
+ useEffect(()=>{
+  if(textureOnly)return;
+  return registerUiAction('material_preview',async args=>{
+   for(let i=0;i<100&&live.current.loading;i++)await new Promise(wait=>window.setTimeout(wait,50));
+   const target=typeof args.material==='string'?args.material:live.current.name;
+   if(!target)throw Error('No material selected');
+   if(!Object.hasOwn(live.current.library.library,target))throw Error('Unknown material '+target);
+   if(live.current.changes>0&&target!==live.current.name)throw Error('Save or discard the material draft first');
+   setQuery('');setMaterialMode('properties');setName(target);setPending(null);setError('');
+   requestedPreview.current=target;
+   await invoke('studio.materialPreview',{name:target});
+   return {material:target,previewing:true};
+  });
+ },[textureOnly]);
  const switchTo=(next:string)=>{
   if(next===name)return;
   if(changes>0){setPending(next);setMessage('Open '+next+'? Save or discard the changes to '+name+', or keep editing.');return;}

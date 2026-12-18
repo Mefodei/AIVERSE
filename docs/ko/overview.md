@@ -223,23 +223,6 @@ Unreal의 `.uproject`나 `project.godot`처럼 더블 클릭으로 열 수 있�
   - macOS (Finder / Terminal): `open -a AiverseStudioHTML5 "My Game.aiverse"`.
   - Windows (PowerShell): `.\AiverseStudio.exe --project "My Game.aiverse"`.
 
-<details>
-<summary>기존 ImGui 편집기의 파일 연결</summary>
-
-- **더블 클릭.** 시작할 때 연결이 없거나 다른 에디터 인스턴스에 연결되어 있으면, 에디터는 `.aiverse`를 자신과 연결합니다(사용자 단위,
-  관리자 권한 불필요). 사용자가 고른 다른 프로그램은 덮어쓰지 않습니다. 수동으로는 "프로젝트 → 에디터를 .aiverse 기본 앱으로". 상태는
-  허브의 왼쪽 아래에 표시됩니다. 끄려면 `AIVERSE_FILE_ASSOC=off`.
-  - **macOS:** 타입 `com.aiverse.project`는 `AiverseEditor.app`의 Info.plist에 선언되어 있습니다(`platform/macos/EditorInfo.plist.in`,
-    문서 아이콘 `rtsproj.icns`는 `aiverse_projicon`이 에디터 로고 `apps/editor/branding/icon_1024.png`로 그림). 에디터는 번들을
-    LaunchServices에 등록하고(`lsregister -f`) 기본 핸들러가 됩니다. 더블 클릭이나 `open -a AiverseEditor x.aiverse`로 실행 중인 에디터에
-    프로젝트가 열립니다(맵이 저장되지 않았으면 저장할지 묻습니다).
-  - **Windows:** `HKCU\Software\Classes\.aiverse` (+ `.rtsproj`) → `AIVERSE.Project`(아이콘 `%USERPROFILE%\.aiverse\icons\rtsproj.ico`, 명령
-    `"<aiverse_editor.exe>" "%1"`). Windows에서 이미 `.aiverse`에 다른 프로그램이 선택되어 있으면 허브가 "연결 프로그램 → 항상"을 안내합니다.
-  - **Linux:** 타입 `application/x-aiverse-project`(`~/.local/share/mime/packages/aiverse-project.xml`),
-    `~/.local/share/applications/aiverse-editor.desktop`(`Exec=<에디터> %f`), 아이콘은 `~/.local/share/icons/hicolor`, 기본 앱은
-    `~/.config/mimeapps.list`. `update-mime-database`, `update-desktop-database`, `xdg-mime`이 설치되어 있으면 호출합니다.
-
-</details>
 
 ## 게임 만들기(마법사)
 

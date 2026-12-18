@@ -252,6 +252,11 @@ public:
     Json panelInventory_;
     uint64_t uiAutomationRequest_=0; // editor_ui request counter
     Json uiAutomationReport_;         // latest editor_ui outcome, filled by the owning WebView
+    Json shaderGraphReport_;          // latest shader_graph_preview outcome (shader_graph_preview_status)
+    // editor_ui and the agent tools that a panel performs (fx_preview, material_preview, ...): send one
+    // ui.automation request; the owning WebView reports the outcome for editor_ui_state.
+    Json requestUiAutomation(Json command,const std::string& summary);
+    void registerEditorToolPorts();   // tools the removed ImGui editor served (docs/agents/mcp-coverage.md)
     void stopGame();
     Json gameState(bool includeScriptErrors = false);
 

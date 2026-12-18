@@ -1,4 +1,5 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import {registerUiAction} from '../uiAutomation';
 import {invoke,onNativeEvent} from '../bridge';
 import type {StudioPreviewWeather} from '../types';
 import type {LightingState} from './lightingSchema';
@@ -22,9 +23,26 @@ export default function LightingWeatherPreview({epoch,lighting,busy,apply}:{
   useEffect(()=>onNativeEvent((event,payload)=>{
     if(event==='lighting.previewError')setError(String((payload as {message?:string})?.message??'Lighting preview unavailable'));
   }),[]);
-  return <details className="lighting-weather" onToggle={event=>{
+  // MCP view_lighting: the same preview as the controls below (validated by the Studio host).
+  const details=useRef<HTMLDetailsElement>(null);
+  const current=useRef(weather);current.current=weather;
+  const agentOpen=useRef(false);
+  useEffect(()=>registerUiAction('view_lighting',args=>{
+    if(args.off===true){
+      if(details.current)details.current.open=false;
+      setOpen(false);return {preview:false};
+    }
+    const value=(key:'time'|'clouds'|'storm')=>typeof args[key]==='number'?Math.min(1,Math.max(0,args[key] as number)):current.current[key];
+    const next={time:value('time'),clouds:value('clouds'),storm:value('storm')};
+    if(details.current&&!details.current.open){agentOpen.current=true;details.current.open=true;}
+    setWeather(next);setOpen(true);
+    return {preview:true,...next};
+  }),[]);
+  return <details ref={details} className="lighting-weather" onToggle={event=>{
     const visible=event.currentTarget.open;
-    if(visible)setWeather({time:lighting?.time??.5,clouds:lighting?.clouds??0,storm:lighting?.storm??0});
+    // An agent request (view_lighting) already chose the weather; keep it.
+    if(visible&&!agentOpen.current)setWeather({time:lighting?.time??.5,clouds:lighting?.clouds??0,storm:lighting?.storm??0});
+    agentOpen.current=false;
     setOpen(visible);
   }}>
     <summary>Weather preview</summary>

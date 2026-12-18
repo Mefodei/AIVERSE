@@ -1,3 +1,5 @@
+#include "apps/editor/core/SimTools.h"
+#include "apps/editor/core/MaterialOps.h"
 #include "engine/compute/ComputeReport.h"
 #include "StudioMapBlocks.h"
 #include "apps/editor/core/StudioPlugin.h"
@@ -596,16 +598,7 @@ StudioHost::StudioHost(StudioHostPlatform& platform, const std::string& engineRo
             }
             if (!command.has("panel") && !command.has("view") && !command.has("model") && !command.has("choose"))
                 throw std::runtime_error("give panel, view, model or choose");
-            command.set("request",Json::number(int64_t(++uiAutomationRequest_)));
-            uiAutomationReport_=Json::object();
-            uiAutomationReport_.set("request",command["request"]);
-            uiAutomationReport_.set("done",Json::fromBool(false));
-            sendEventPayload("ui.automation",command);
-            Json out=Json::object();
-            out.set("ok",Json::fromBool(true));
-            out.set("request",command["request"]);
-            out.set("summary",Json::string("UI change requested; poll editor_ui_state until done"));
-            return out;
+            return requestUiAutomation(std::move(command),"UI change requested; poll editor_ui_state until done");
         },true});
     session_->workspace().registerOp({"editor_ui_state","Outcome of the last editor_ui request: done, ok or error, the window and the panel's dropdowns (label, value, options) and views (label, pressed).",
         Json::object(),[this](const Json&){
@@ -614,6 +607,7 @@ StudioHost::StudioHost(StudioHostPlatform& platform, const std::string& engineRo
         },true});
     session_->workspace().registerOp({"play_status","Read the running Game window match.",
         Json::object(),[this](const Json&){return game_?game_->playStatus():Json::parse(R"({"playing":false})");},true});
+    registerEditorToolPorts();
     auto& workspace=session_->workspace();
     for (const auto& registered:workspace.ops()) {
         if (registered.name!="view_postfx") continue;
@@ -1633,6 +1627,196 @@ StudioHost::AssetSurface& StudioHost::assetSurface(StudioSurface surface) {
 StudioScene* StudioHost::activeHumanRenderer(){
     if(characterSurface_.placement.visible&&characterSurface_.renderer)return characterSurface_.renderer.get();
     return appearanceSurface_.placement.visible?appearanceSurface_.renderer.get():nullptr;
+}
+Json StudioHost::requestUiAutomation(Json command,const std::string& summary) {
+    if (!panelInventory_.isObject()) throw std::runtime_error("Studio layout is loading");
+    command.set("request",Json::number(int64_t(++uiAutomationRequest_)));
+    uiAutomationReport_=Json::object();
+    uiAutomationReport_.set("request",command["request"]);
+    uiAutomationReport_.set("done",Json::fromBool(false));
+    sendEventPayload("ui.automation",command);
+    Json out=Json::object();
+    out.set("ok",Json::fromBool(true));
+    out.set("request",command["request"]);
+    out.set("summary",Json::string(summary));
+    return out;
+}
+// MCP tools that only the removed ImGui editor served. Logic stays with its owners: SimTools (play
+// tools), Devices.h (device frames), the Game window's hosted client (graph owners), and the panels
+// that already preview effects, materials, shader graphs and weather (reached through editor_ui).
+void StudioHost::registerEditorToolPorts() {
+    auto& ws=session_->workspace();
+    auto replace=[&ws](const std::string& name,editor::Workspace::OpFn fn){
+        for (auto op:ws.ops()) {
+            if (op.name!=name) continue;
+            op.fn=std::move(fn);op.guiOnly=true;op.studioLinkOnly=false;
+            ws.registerOp(std::move(op));return;
+        }
+        throw std::logic_error("Missing core registration for "+name);
+    };
+    auto panelAction=[this](const std::string& panel,const std::string& tool,const Json& args,const std::string& summary){
+        Json action=Json::object();action.set("tool",Json::string(tool));action.set("args",args);
+        Json command=Json::object();command.set("panel",Json::string(currentPanelId(panel)));command.set("action",std::move(action));
+        return requestUiAutomation(std::move(command),summary+"; poll editor_ui_state until done");
+    };
+    auto requireProject=[this]{if(session_->workspace().project.dir.empty())throw std::runtime_error("Open a project first");};
+    replace("device_set",[this](const Json& p){
+        if (!game_) game_=std::make_unique<StudioGameSurface>(platform_.createDevice(StudioSurface::Game));
+        auto device=game_->device();
+        if (p.has("device")) {
+            if (!p["device"].isString()) throw std::runtime_error("device must be a preset id (device_list) or 'none'");
+            device.id=p.getStr("device");
+            if (!editor::findDevice(device.id)) throw std::runtime_error("unknown device (see device_list)");
+        }
+        if (p.has("orientation")) {
+            const auto orientation=p.getStr("orientation");
+            if (orientation!="portrait" && orientation!="landscape") throw std::runtime_error("orientation: portrait or landscape");
+            device.landscape=orientation=="landscape";
+        }
+        if (p.has("safeArea")) {
+            if (p["safeArea"].type()!=Json::Type::Bool) throw std::runtime_error("safeArea must be boolean");
+            device.safeArea=p["safeArea"].boolean();
+        }
+        game_->setDevice(device);
+        platform_.gameDeviceChanged(gameState());
+        Json out=Json::object();
+        out.set("ok",Json::fromBool(true));
+        out.set("device",device.json());
+        out.set("summary",Json::string("Game device: "+device.id+(device.safeArea?", safe area shown":"")));
+        return out;
+    });
+    replace("play_units",[this](const Json& p){
+        if (!game_) throw std::runtime_error("no play-test running (play_start)");
+        return game_->playUnits(p);
+    });
+    replace("play_command",[this](const Json& p){
+        if (!game_) throw std::runtime_error("no play-test running (play_start)");
+        return game_->playCommand(p);
+    });
+    replace("region_ownership_diagnostics",[this](const Json&){
+        if (!game_) return editor::regionOwnershipJson(nullptr);
+        return game_->regionOwnershipDiagnostics();
+    });
+    replace("animation_assets_open",[this](const Json&){
+        Json command=Json::object();command.set("panel",Json::string(currentPanelId("animation_assets")));
+        return requestUiAutomation(std::move(command),"Animation Assets opening; poll editor_ui_state until done");
+    });
+    replace("view_lighting",[this,panelAction,requireProject](const Json& p){
+        requireProject();
+        Json args=Json::object();
+        if (p.getBool("off")) args.set("off",Json::fromBool(true));
+        else for (const char* key:{"time","clouds","storm"}) if (p.has(key)) {
+            const double v=p[key].toDouble(-1);
+            if (!p[key].isNumber() || !(v>=0 && v<=1)) throw std::runtime_error(std::string(key)+" must be between 0 and 1");
+            args.set(key,Json::number(v));
+        }
+        return panelAction("lighting","view_lighting",args,p.getBool("off")?"Weather preview closing":"Weather preview in Lighting");
+    });
+    replace("fx_preview",[this,panelAction,requireProject](const Json& p){
+        requireProject();
+        Json args=Json::object();
+        if (p.getBool("stop")) {args.set("stop",Json::fromBool(true));return panelAction("effects","fx_preview",args,"Effect preview closing");}
+        const auto effect=p.getStr("effect");
+        if (effect.empty() || effect=="fx") throw std::runtime_error("'effect' must be an effect name (fx_list)");
+        Json read=Json::object();read.set("name",Json::string(effect));
+        const auto file=session_->workspace().call("fx_get",read);
+        if (file.has("error")) throw std::runtime_error(file.getStr("error"));
+        if (file.has("parseError")) throw std::runtime_error("fx/"+effect+".json: "+file.getStr("parseError"));
+        args.set("effect",Json::string(effect));
+        for (const char* key:{"loop","moving"}) if (p.has(key)) {
+            if (p[key].type()!=Json::Type::Bool) throw std::runtime_error(std::string(key)+" must be boolean");
+            args.set(key,p[key]);
+        }
+        if (p.has("speed")) {
+            const double v=p["speed"].toDouble(-1);
+            if (!p["speed"].isNumber() || !(v>=.1 && v<=2)) throw std::runtime_error("speed must be between 0.1 and 2");
+            args.set("speed",Json::number(v));
+        }
+        if (p.has("quality")) {
+            const auto q=p.getStr("quality");
+            if (q!="off" && q!="low" && q!="medium" && q!="high") throw std::runtime_error("quality: off, low, medium or high");
+            args.set("quality",Json::string(q));
+        }
+        for (const char* legacy:{"x","y","z","scale","color","advance","freeze","pitch","distance"})
+            if (p.has(legacy)) throw std::runtime_error(std::string("'")+legacy+"' was an ImGui editor option; the Studio Effects preview plays at its own origin (loop, moving, speed, quality)");
+        return panelAction("effects","fx_preview",args,"Effect "+effect+" playing in Effects");
+    });
+    replace("material_preview",[this,panelAction,requireProject](const Json& p){
+        requireProject();
+        Json args=Json::object();
+        if (p.has("material")) {
+            if (!p["material"].isString()) throw std::runtime_error("material must be a library material name; save inline materials with material_set first");
+            const auto name=p.getStr("material");
+            if (!editor::loadMaterialLibrary(session_->workspace())[name].isObject()) throw std::runtime_error("unknown material (material_list)");
+            args.set("material",Json::string(name));
+        }
+        if (p.has("shape")) throw std::runtime_error("'shape' was an ImGui editor option; the Studio Materials preview uses its own mesh");
+        return panelAction("materials","material_preview",args,"Material preview in Materials");
+    });
+    replace("shader_graph_preview",[this,panelAction,requireProject](const Json& p){
+        requireProject();
+        auto& ws=session_->workspace();
+        Json args=Json::object();
+        if (p.has("graph")) {
+            if (!p["graph"].isObject()) throw std::runtime_error("graph must be an object");
+            Json check=Json::object();check.set("graph",p["graph"]);
+            const auto valid=ws.call("shader_graph_validate",check);
+            if (valid.has("error")) throw std::runtime_error(valid.getStr("error"));
+            if (valid.has("ok") && !valid.getBool("ok")) throw std::runtime_error("invalid shader graph: "+valid.dump(-1));
+            args.set("graph",p["graph"]);
+        } else {
+            const auto name=p.getStr("name");
+            if (name.empty()) throw std::runtime_error("give name (shader_graph_list) or graph");
+            Json read=Json::object();read.set("name",Json::string(name));
+            const auto asset=ws.call("shader_graph_get",read);
+            if (asset.has("error")) throw std::runtime_error(asset.getStr("error"));
+        }
+        if (p.has("name")) args.set("name",Json::string(p.getStr("name")));
+        shaderGraphReport_=Json();
+        return panelAction("shader_graph","shader_graph_preview",args,"Shader graph opening in Shader Graph");
+    });
+    replace("shader_graph_preview_status",[this](const Json&){
+        Json out=Json::object();
+        const bool current=shaderGraphReport_.isObject();
+        out.set("panel",current?shaderGraphReport_:Json());
+        out.set("previewGraph",Json::string(session_->previewGraphTitle()));
+        out.set("diagnostic",Json::string(shaderSurface_.error));
+        out.set("ready",Json::fromBool(current && shaderGraphReport_.getBool("ok") && !session_->previewGraphTitle().empty() &&
+                                       shaderSurface_.error.empty()));
+        return out;
+    });
+    // Graph owner hooks: graph_live_snapshot / graph_live_watch / graph_live_profile / graph_gpu_profile
+    // (apps/editor/core/GraphOps.h) dispatch to these when a live owner exists.
+    auto owner=[&ws](const char* name,const char* desc,const char* schema,editor::Workspace::OpFn fn){
+        ws.registerOp({name,desc,Json::parse(schema),std::move(fn),true});
+    };
+    owner("graph_live_owner_snapshot","Read-only snapshot from the Studio Game window presentation owner; no gameplay mutation.",
+        R"({"type":"object","properties":{"domain":{"type":"string","enum":["motionweave","spectrafx"]},"entity":{"type":"string","description":"Exact unsigned decimal packed entity ID"},"captureHistory":{"type":"boolean"}},"required":["domain"]})",
+        [this](const Json& p){
+            if (!game_) {Json r=Json::object();r.set("available",Json::fromBool(false));r.set("domain",p["domain"]);r.set("reason",Json::string("No running play-test"));return r;}
+            return game_->graphOwnerSnapshot(p);
+        });
+    owner("graph_live_owner_profile","Opt-in CPU profiling of one current common presentation instance in the Studio Game window; no gameplay controls.",
+        R"({"type":"object","properties":{"action":{"type":"string","enum":["enable","read","reset","disable"]},"entity":{"type":"string"}},"required":["action","entity"]})",
+        [this](const Json& p){
+            if (!game_) {Json r=Json::object();r.set("available",Json::fromBool(false));r.set("reason",Json::string("Live entity unavailable"));return r;}
+            return game_->graphOwnerProfile(p);
+        });
+    owner("graph_live_owner_watch","Subscribe to one current published Studio Game window instance. CPU diagnostics only.",
+        R"({"type":"object","properties":{"action":{"type":"string","enum":["start","status","stop"]},"domain":{"type":"string","enum":["motionweave","spectrafx"]},"entity":{"type":"string"}},"required":["action"]})",
+        [this](const Json& p){
+            if (!game_) {
+                if (p.getStr("action")=="start") throw std::invalid_argument("current published instance unavailable");
+                Json r=Json::object();r.set("available",Json::fromBool(true));r.set("running",Json::fromBool(false));r.set("reason",Json::string("not-started"));return r;
+            }
+            return game_->graphOwnerWatch(p);
+        });
+    owner("graph_gpu_owner_profile","Start, read or stop optional native RHI scope capture of the Studio Game window.",
+        R"({"type":"object","properties":{"action":{"type":"string","enum":["start","read","stop"]},"textureGroupDetail":{"type":"boolean"}},"required":["action"]})",
+        [this](const Json& p){
+            if (!game_) {Json r=Json::object();r.set("available",Json::fromBool(false));r.set("reason",Json::string("Studio Game window graphics owner unavailable"));return r;}
+            return game_->graphGpuProfile(p,session_->workspace().project.dir);
+        });
 }
 Json StudioHost::natureCommand(const Json& p,bool showcase) {
     const auto& ws=session_->workspace();
@@ -5987,6 +6171,7 @@ bool StudioHost::handleHostMethod(const Json& req,StudioPreviewWebOwners::View s
             throw std::invalid_argument("Invalid UI automation report");
         Json report=params;
         report.set("done",Json::fromBool(true));
+        if (report.getStr("action")=="shader_graph_preview") shaderGraphReport_=report;
         uiAutomationReport_=std::move(report);
         return Json::parse(R"({"ok":true})");
     });

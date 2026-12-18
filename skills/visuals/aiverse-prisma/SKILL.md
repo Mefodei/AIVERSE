@@ -5,6 +5,8 @@ description: PRISMA — universal AIVERSE post-processing, HDR, tone mapping, bl
 
 # PRISMA — AIVERSE universal image post-processing
 
+> **5.0:** the ImGui editor (aiverse_editor, apps/editor/*.cpp, apps/editor/windows/) was removed. Paths to it below are history: read them from git before the removal. The current editor is HTML5 Studio; legacy window IDs map to Studio panels in [docs/studio-html5-parity.md](../../../docs/studio-html5-parity.md#window-inventory).
+
 **Read first:** `AGENTS.md` (mandatory PRISMA vs SpectraFX ownership matrix), `docs/prisma.md`, `docs/postfx.md`, `docs/hdr.md`, `docs/handoffs/prisma-stage-98-latest-main-reconciled-all-in-one-20261120.md` (latest-main integrated one-pass gate), `docs/handoffs/prisma-stage-98-unified-all-backend-acceptance-20261120.md` (current combined full validation plan), `docs/handoffs/prisma-stage-97-full-native-metal-gl33-acceptance-pass-20261120.md` (latest complete hardware acceptance), `docs/handoffs/prisma-stage-97-spectrafx-preview-viewport-owner-fix-20261120.md` (latest actual Editor compile blocker), `docs/handoffs/prisma-stage-97-gl33-multiview-hardware-pass-20261120.md` (latest confirmed GL33+Metal smoke), `docs/handoffs/prisma-stage-97-metal-multiview-hardware-pass-20261120.md` (latest user-run Metal GPU evidence), `docs/handoffs/prisma-stage-97-metal-device-scope-build-fix.md` (latest real Mac compiler fix), `docs/handoffs/prisma-stage-97-multiview-gpu-lifecycle.md` (GPU validation extension), `docs/handoffs/prisma-stage-96-main-acceptance-runner.md` (runner baseline), and `docs/handoffs/prisma-stage-74-metal-high-detail-validation.md` (older verified native Metal baseline).
 
 ## Shadows, contact shadows, AO and WebGL2
@@ -101,7 +103,7 @@ Open **PRISMA — Постобработка**, choose **Вся игра** or **
 
 ## Editor and automation
 
-Existing external identifiers are stable by design: `postfx` JSON key, `postfx_catalog`, `postfx_get`, `postfx_add`, `postfx_set`, `postfx_preset`, `postfx_estimate`, `view_postfx` MCP operations and `postfx` saved panel id. The implementation now lives in `apps/editor/core/PrismaOps.{h,cpp}` and `apps/editor/windows/PrismaWindow.cpp` (title PRISMA). Do not rename persisted schemas or duplicate editor registration.
+Existing external identifiers are stable by design: `postfx` JSON key, `postfx_catalog`, `postfx_get`, `postfx_add`, `postfx_set`, `postfx_preset`, `postfx_estimate`, `view_postfx` MCP operations and `postfx` saved panel id. The implementation now lives in `apps/editor/core/PrismaOps.{h,cpp}` and the Studio Post FX panel (legacy ImGui `PrismaWindow.cpp`, title PRISMA, removed in 5.0). Do not rename persisted schemas or duplicate editor registration.
 
 Common workflow: inspect `postfx_catalog` → choose preset or add effects → check device-tier budget from `postfx_estimate` → compare `view_postfx` tiers and `view_screenshot`. The `postfx` Shader Graph domain is post-processing, not the SpectraFX particle graph.
 
@@ -1516,8 +1518,8 @@ Actual Mac Studio Stage97 one-shot Release acceptance reached 97%, then
 **FAILED** building `aiverse_editor`. Two old SpectraFX window calls
 omitted the now-mandatory `ViewportGpuRetirement&` fourth argument in
 `Viewport::ensure()`. Fixed only
-`apps/editor/windows/SpectraFxGpuAssetsWindow.cpp` and
-`apps/editor/windows/SpectraFxGraphWindow.cpp` to pass
+apps/editor/windows/SpectraFxGpuAssetsWindow.cpp and
+apps/editor/windows/SpectraFxGraphWindow.cpp to pass
 `ed.viewportRetirement()` and descriptive debug names. This uses the
 existing Editor-owned GPU-fence-aware viewport retirement queue, which
 survives window destruction. Never introduce a temporary/window-owned

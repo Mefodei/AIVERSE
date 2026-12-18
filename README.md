@@ -284,17 +284,17 @@ On Linux, HTML5 Studio uses WebKitGTK 4.1 (2.40 or newer), SQLite, X11 and Vulka
 
 ```bash
 (cd apps/studio-web && npm install && npm run build)
-cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=ON -DAIVERSE_BUILD_EDITOR=OFF
+cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=ON
 cmake --build --preset linux-release --target aiverse_studio
 ./build/linux-release/apps/studio-native/AiverseStudio
 ```
 
-For an engine-only Linux build, use `cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=OFF -DAIVERSE_BUILD_EDITOR=OFF` and `cmake --build --preset linux-release`. The `builds` branch also provides prebuilt tools. [Prebuilt engine and tools](docs/overview.md#prebuilt-engine-the-builds-branch-and-aiversemcp-without-a-compiler)
+For an engine-only Linux build, use `cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=OFF` and `cmake --build --preset linux-release`. The `builds` branch also provides prebuilt tools. [Prebuilt engine and tools](docs/overview.md#prebuilt-engine-the-builds-branch-and-aiversemcp-without-a-compiler)
 
 **2. Make a game.** In the hub, click **Make a game** or create a project from a template. You can
 play it with bots right away in the Game window.
 
-**3. Connect an AI agent.** In Studio the **Agent** panel runs Claude Code on the open project directly (every edit is an undo step). To connect your own client, the ImGui editor's **Agent** window shows a ready-made config. For Claude Code:
+**3. Connect an AI agent.** In Studio the **Agent** panel runs Claude Code on the open project directly (every edit is an undo step). To connect your own client, register `aiversemcp`. For Claude Code:
 
 ```bash
 claude mcp add aiverse -- /path/to/aiversemcp --engine /path/to/AIVERSE

@@ -1,0 +1,370 @@
+{
+  "schema": 1,
+  "id": "imgui-editor-removal",
+  "owner": "studio",
+  "changed_paths": [
+    ".github/workflows/ci.yml",
+    "AGENTS.md",
+    "CMakeLists.txt",
+    "README.de.md",
+    "README.es.md",
+    "README.fr.md",
+    "README.ja.md",
+    "README.ko.md",
+    "README.md",
+    "README.pt-BR.md",
+    "README.ru.md",
+    "README.zh-CN.md",
+    "apps/client/GameClient.cpp",
+    "apps/client/GameClient.h",
+    "apps/client/HostedClient.cpp",
+    "apps/client/HostedClient.h",
+    "apps/editor/DetailsPanel.cpp",
+    "apps/editor/DetailsPanel.h",
+    "apps/editor/Editor.cpp",
+    "apps/editor/Editor.h",
+    "apps/editor/EditorActor.cpp",
+    "apps/editor/EditorAgent.cpp",
+    "apps/editor/EditorClientPlay.cpp",
+    "apps/editor/EditorComponentPanel.h",
+    "apps/editor/EditorEcsWriteback.h",
+    "apps/editor/EditorEngineText.h",
+    "apps/editor/EditorFxOps.cpp",
+    "apps/editor/EditorGameWizard.cpp",
+    "apps/editor/EditorHub.h",
+    "apps/editor/EditorIcons.h",
+    "apps/editor/EditorMcpConnect.cpp",
+    "apps/editor/EditorMcpConnect.h",
+    "apps/editor/EditorNativeBuild.cpp",
+    "apps/editor/EditorNativeBuild.h",
+    "apps/editor/EditorOpenFile.cpp",
+    "apps/editor/EditorPlayOps.cpp",
+    "apps/editor/EditorProfile.h",
+    "apps/editor/EditorProjects.cpp",
+    "apps/editor/EditorRuntimeEntityProvider.h",
+    "apps/editor/EditorSelectionAdapter.h",
+    "apps/editor/EditorShell.cpp",
+    "apps/editor/EditorTheme.cpp",
+    "apps/editor/EditorTheme.h",
+    "apps/editor/EditorUtil.h",
+    "apps/editor/EditorWindow.h",
+    "apps/editor/EditorWorld.cpp",
+    "apps/editor/GameHud.cpp",
+    "apps/editor/GameHud.h",
+    "apps/editor/NatureGizmos.h",
+    "apps/editor/PhysisFieldEditor.h",
+    "apps/editor/PhysisSceneOverlay.h",
+    "apps/editor/ScriptHudDraw.h",
+    "apps/editor/ViewportGpuRetirement.h",
+    "apps/editor/animation/AnimationEditor.h",
+    "apps/editor/branding/editor.rc",
+    "apps/editor/core/FxOps.cpp",
+    "apps/editor/core/FxOps.h",
+    "apps/editor/core/LightOps.cpp",
+    "apps/editor/core/ModelingOps.cpp",
+    "apps/editor/core/SimTools.cpp",
+    "apps/editor/core/SimTools.h",
+    "apps/editor/core/SpectraGraphOps.cpp",
+    "apps/editor/core/Workspace.cpp",
+    "apps/editor/main.cpp",
+    "apps/editor/windows/ActorWindow.cpp",
+    "apps/editor/windows/AgentWindow.cpp",
+    "apps/editor/windows/AnimationAssetsWindow.cpp",
+    "apps/editor/windows/AnimationGraphWindow.cpp",
+    "apps/editor/windows/AnimationRigWindow.cpp",
+    "apps/editor/windows/AssetsWindow.cpp",
+    "apps/editor/windows/AttachmentAuthoringWindow.cpp",
+    "apps/editor/windows/BrandingWindow.cpp",
+    "apps/editor/windows/BuildWindow.cpp",
+    "apps/editor/windows/ConsoleWindow.cpp",
+    "apps/editor/windows/FieldsWindow.cpp",
+    "apps/editor/windows/FogWindow.cpp",
+    "apps/editor/windows/FxModulesUi.h",
+    "apps/editor/windows/FxWindow.cpp",
+    "apps/editor/windows/GameWindow.cpp",
+    "apps/editor/windows/GenWindow.cpp",
+    "apps/editor/windows/HierarchyWindow.cpp",
+    "apps/editor/windows/ImportProjectWindow.cpp",
+    "apps/editor/windows/InputWindow.cpp",
+    "apps/editor/windows/InspectorWindow.cpp",
+    "apps/editor/windows/LightBakeWindow.cpp",
+    "apps/editor/windows/LightingWindow.cpp",
+    "apps/editor/windows/LuaCustomInspector.h",
+    "apps/editor/windows/MaterialsWindow.cpp",
+    "apps/editor/windows/ModelAnimationWindow.cpp",
+    "apps/editor/windows/ModelWindow.cpp",
+    "apps/editor/windows/ModelingUi.h",
+    "apps/editor/windows/ModelingWindow.cpp",
+    "apps/editor/windows/OverlaysWindow.cpp",
+    "apps/editor/windows/PhysisWindow.cpp",
+    "apps/editor/windows/PrismaWindow.cpp",
+    "apps/editor/windows/ProjectAuditWindow.cpp",
+    "apps/editor/windows/ProjectWindow.cpp",
+    "apps/editor/windows/RaidWindow.cpp",
+    "apps/editor/windows/RoadsWindow.cpp",
+    "apps/editor/windows/RulesWindow.cpp",
+    "apps/editor/windows/SceneWindow.cpp",
+    "apps/editor/windows/ScriptsWindow.cpp",
+    "apps/editor/windows/ShaderGraphPreview.h",
+    "apps/editor/windows/ShaderGraphWindow.cpp",
+    "apps/editor/windows/SpectraFxGpuAssetsWindow.cpp",
+    "apps/editor/windows/SpectraFxGraphWindow.cpp",
+    "apps/editor/windows/SpectraGraphWindow.cpp",
+    "apps/editor/windows/StaticGeometryWindow.cpp",
+    "apps/editor/windows/StatsWindow.cpp",
+    "apps/editor/windows/StudioCameraBookmarksWindow.cpp",
+    "apps/editor/windows/StudioCamerasWindow.cpp",
+    "apps/editor/windows/StudioContextMenus.h",
+    "apps/editor/windows/StudioExtensionsWindow.cpp",
+    "apps/editor/windows/StudioFrameCaptureWindow.cpp",
+    "apps/editor/windows/StudioLuaExtensions.h",
+    "apps/editor/windows/StudioSnapshotDiffWindow.cpp",
+    "apps/editor/windows/TerrainWindow.cpp",
+    "apps/editor/windows/TextureResourcesWindow.cpp",
+    "apps/editor/windows/TilesWindow.cpp",
+    "apps/editor/windows/ToolsWindow.cpp",
+    "apps/editor/windows/WaterWindow.cpp",
+    "apps/studio-native/StudioAgentHistoryPolicy.h",
+    "apps/studio-native/StudioGameSurface.cpp",
+    "apps/studio-native/StudioGameSurface.h",
+    "apps/studio-native/StudioHost.cpp",
+    "apps/studio-native/StudioHost.h",
+    "apps/studio-native/tests/StudioOwnerHistoryTests.cpp",
+    "apps/studio-web/src/panels/EffectPlayback.tsx",
+    "apps/studio-web/src/panels/EffectsPanel.tsx",
+    "apps/studio-web/src/panels/LightingWeatherPreview.tsx",
+    "apps/studio-web/src/panels/MaterialsPanel.tsx",
+    "apps/studio-web/src/panels/ShaderGraphPanel.tsx",
+    "apps/studio-web/src/uiAutomation.ts",
+    "apps/studio-web/tests/uiAutomation.test.mjs",
+    "docs/agents/contracts/architecture-common.md",
+    "docs/agents/editor-unification.md",
+    "docs/agents/feature-policy.json",
+    "docs/agents/mcp-coverage.md",
+    "docs/breaking-changes-5.0.md",
+    "docs/de/overview.md",
+    "docs/editor-windows.md",
+    "docs/es/overview.md",
+    "docs/features/fog-of-war-memory.json",
+    "docs/fr/overview.md",
+    "docs/game-format.md",
+    "docs/ja/overview.md",
+    "docs/ko/overview.md",
+    "docs/migration-5.0.md",
+    "docs/migration-5.0.ru.md",
+    "docs/models.md",
+    "docs/overview.md",
+    "docs/particles.md",
+    "docs/pt-BR/overview.md",
+    "docs/ru/editor-windows.md",
+    "docs/ru/game-format.md",
+    "docs/ru/native-modules.md",
+    "docs/ru/overview.md",
+    "docs/runtime-flags.md",
+    "docs/spectrafx.md",
+    "docs/studio-html5-parity.md",
+    "docs/zh-CN/overview.md",
+    "engine/actor/CMakeLists.txt",
+    "engine/physis/AGENTS.md",
+    "platform/macos/EditorInfo.plist.in",
+    "skills/gameplay/aiverse-animation-ecs/SKILL.md",
+    "skills/ui/aiverse-script-hud/SKILL.md",
+    "skills/visuals/aiverse-fx/SKILL.md",
+    "skills/visuals/aiverse-lens-native/SKILL.md",
+    "skills/visuals/aiverse-prisma/SKILL.md",
+    "skills/visuals/aiverse-spectrafx/SKILL.md",
+    "skills/world/aiverse-physis/SKILL.md",
+    "skills/world/aiverse-region-lifecycle/SKILL.md",
+    "skills/world/aiverse-roads/SKILL.md",
+    "skills/world/aiverse-terraweave-caverns/SKILL.md",
+    "skills/world/aiverse-water/SKILL.md",
+    "tests/modeling/mcp_preview.py",
+    "tests/shader_graph/editor_smoke.py",
+    "tests/studio_plugins/editor_tool_ports.py",
+    "third_party/fonts/README.md",
+    "tools/branding/logo/make_logo.py",
+    "tools/editor/alpine_beauty.py",
+    "tools/editor/alpine_cards.py",
+    "tools/editor/nereid_legacy_water_shots.py",
+    "tools/editor/prisma_waterline.py",
+    "tools/editor/terra_forest_perf.py",
+    "tools/editor/terra_horizon_shots.py",
+    "tools/flags/runtime_flags.json",
+    "tools/mcp/audit_registry.py",
+    "tools/mcp/main.cpp",
+    "tools/numeric/numeric_mode_debt.json",
+    "tools/skills/audit.py"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Stage 2 (6cc3a281..): the 15 ImGui-only MCP tools run in HTML5 Studio. Stage 3: removal commit deletes the ImGui UI (38 top-level files, 57 files of windows/, animation/AnimationEditor.h), branding/editor.rc, platform/macos/EditorInfo.plist.in, the aiverse_editor target and hooks; AIVERSE_BUILD_EDITOR=ON stops configure.",
+      "evidence": [
+        "docs/agent-handoffs/agent-50-imgui-removal.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Shared editor core (apps/editor/core, aiverse_editor_core) and the 26 shared headers stay in place; an include-closure scan shows no remaining file includes a removed UI file. tools/layers/check_layers.py, tools/ecs/check_ecs.py, tools/genre/check_registry.py and tools/agents/check_contracts.py pass on the removal tree.",
+      "evidence": [
+        "docs/agent-handoffs/agent-50-imgui-removal.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "No public engine API changes. aiverse_editor_core keeps its sources, target name and include paths; the removed aiverse_editor executable exported no API.",
+      "evidence": [
+        "docs/agent-handoffs/agent-50-imgui-removal.md"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Skills that named removed windows or GUI-only tools updated; tools/skills/audit.py recognizes the core GUI stub registrations (gui helper in Workspace.cpp). audit.py --strict: 0 errors; catalog.py check passes.",
+      "evidence": [
+        "docs/agent-handoffs/agent-50-imgui-removal.md"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Built-server audit tools/mcp/audit_registry.py passed on Linux (Debug) and macOS (Release) aiversemcp: 734 tools, families studio_editor_ports and devices, linked-only refusal, device_list headless, tools/list == mcp_registry. Live Studio calls of all 15 ported tools passed on macOS (tests/studio_plugins/editor_tool_ports.py --studio).",
+      "evidence": [
+        "docs/agent-handoffs/agent-50-imgui-removal.md"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "macOS AiverseStudioHTML5 Release served every ported tool over a real agent link: panel actions in Effects, Materials, Shader Graph, Lighting and Animation Assets, Game window device frame, play tools and graph owner hooks. Windows and Linux GTK live runs not done.",
+      "evidence": [
+        "docs/agent-handoffs/agent-50-imgui-removal.md"
+      ]
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "No inspector behavior changes.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "No file format change.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph change.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_run",
+      "note": "No runtime code path changes; the removal only drops a build target. Build-time effect (one less executable when AIVERSE_BUILD_EDITOR was ON) not measured.",
+      "evidence": [
+        "docs/agent-handoffs/agent-50-imgui-removal.md"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "macOS arm64 (Release, live Studio) and Linux x64 (Debug aiversemcp, web) verified for the port. Windows, Linux GTK Studio and the Mac quick gate not run; the main CI covers Windows build and CTest. Interactive Windows Studio workflows listed in the handoff need a manual owner check.",
+      "evidence": [
+        "docs/agent-handoffs/agent-50-imgui-removal.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency. third_party/imgui stays: game debug HUDs, apps/modelview, apps/renderbench and tools still use it.",
+      "evidence": [
+        "docs/agent-handoffs/agent-50-imgui-removal.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "Headless targets are unchanged.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "No example changes.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "not_run",
+      "note": "Real runs without a recorded evidence report: macOS Release at 54803418 built aiversemcp, aiverse_studio and aiverse_studio_owner_history_tests; CTest studio_editor_tool_ports and studio_owner_history 2/2 passed; Studio web 555 tests (550 pass, 0 fail, 5 skipped); live Studio editor_tool_ports.py passed. Linux Debug: aiversemcp built, audit and standalone test passed, web 555 (550/0/5). Full CTest and Windows: main CI.",
+      "evidence": [
+        "docs/agent-handoffs/agent-50-imgui-removal.md"
+      ]
+    },
+    "handoff": {
+      "status": "not_run",
+      "note": "See the handoff.",
+      "evidence": [
+        "docs/agent-handoffs/agent-50-imgui-removal.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Nine READMEs, overview in nine languages, migration guides (en, ru), breaking changes, editor-windows (en, ru), native-modules (ru), game-format (en, ru), MCP coverage, parity inventory, area rules updated. Historical handoffs and evidence unchanged; remaining area-doc recipes listed in the handoff.",
+      "evidence": [
+        "docs/agent-handoffs/agent-50-imgui-removal.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Not a visible runtime feature; the roadmap item is flipped by MAIN after integration.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-animation-ecs",
+      "aiverse-script-hud",
+      "aiverse-fx",
+      "aiverse-lens-native",
+      "aiverse-prisma",
+      "aiverse-spectrafx",
+      "aiverse-physis",
+      "aiverse-region-lifecycle",
+      "aiverse-roads",
+      "aiverse-terraweave-caverns",
+      "aiverse-water"
+    ],
+    "mcp_tools": [
+      "device_list",
+      "device_set",
+      "play_units",
+      "play_command",
+      "region_ownership_diagnostics",
+      "graph_live_snapshot",
+      "graph_live_watch",
+      "graph_live_profile",
+      "graph_gpu_profile",
+      "view_lighting",
+      "fx_preview",
+      "material_preview",
+      "shader_graph_preview",
+      "shader_graph_preview_status",
+      "animation_assets_open",
+      "editor_ui_state"
+    ],
+    "studio_panels": [
+      "effects",
+      "materials",
+      "shader_graph",
+      "lighting",
+      "anim_assets",
+      "game"
+    ],
+    "studio_methods": [
+      "studio.uiAutomation",
+      "studio.effectFilePreview",
+      "studio.materialPreview",
+      "studio.shaderGraphPreview",
+      "studio.lightingPreview",
+      "studio.gameDevice"
+    ]
+  },
+  "test_reports": []
+}

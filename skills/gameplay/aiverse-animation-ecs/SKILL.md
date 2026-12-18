@@ -92,8 +92,8 @@ See `docs/agent-handoffs/animation-universal.md` for commits and blockers.
   into a bounded cosmetic event stream; gameplay hit/damage/reload remains
   authoritative. Graph Clip nodes support
   `notifies:[{"time":0.35,"name":"step"}]`.
-- Editor window `animation_assets` / operation `animation_assets_open`
-  provides Humanoid Avatar, Ragdoll, Montage and Root Motion panels.
+- The Studio Animation Assets panel (`animation_assets_open`, outcome in `editor_ui_state`)
+  provides Humanoid Avatar, Ragdoll, Montage and Root Motion sections.
   Workspace/MCP operations: `animation_avatar_suggest`,
   `animation_avatar_validate`, `animation_ragdoll_generate`,
   `animation_root_motion_generate`, `animation_montage_validate`,

@@ -18,6 +18,9 @@
 #include "apps/studio-native/StudioWorldProcessDiagnostics.h"
 #include "apps/studio-native/StudioWorldProcessLiveOptions.h"
 #include "apps/studio-native/StudioForestCameraFocus.h"
+#include "engine/render/graph/GraphGpuProfile.h"
+#include "engine/render/graph/GraphWatch.h"
+#include <map>
 
 namespace aiverse::world { struct NaturePresentationFrame; }
 namespace aiverse::livepatch { struct Scope; struct Barrier; }
@@ -43,6 +46,17 @@ public:
     std::function<Json(uint64_t)> buildingGraphReader();
     std::function<Json(uint64_t)> buildingModuleReader();
     Json regions() const;
+    // Agent tools that the removed ImGui editor served (play_units, play_command,
+    // region_ownership_diagnostics, graph_*_owner_*). Shared logic lives in
+    // apps/editor/core/SimTools and the engine graph telemetry owners.
+    const StudioGameDevice& device() const { return profile_; }
+    Json playUnits(const Json& params);
+    Json playCommand(const Json& params);
+    Json regionOwnershipDiagnostics() const;
+    Json graphOwnerSnapshot(const Json& params);
+    Json graphOwnerProfile(const Json& params);
+    Json graphOwnerWatch(const Json& params);
+    Json graphGpuProfile(const Json& params,const std::string& project);
     Json profile(const std::string& action,uint32_t steps);
     // Compute Profiler: where catalogued algorithms run (CPU / GPU twin), costs, switches; actions status, mode,
     // capture, stop (engine/compute/ComputeReport.h). Changing modes needs a controllable local match.
@@ -134,6 +148,12 @@ private:
         std::weak_ptr<const world::NaturePresentationFrame> frame;
     } natureCache_;
     uint64_t runtimeEpoch_=0;
+    std::map<std::string,Entity> playIds_;   // map entity names of the current match (play_units / play_command)
+    graph_telemetry::History graphHistory_;
+    graph_telemetry::Watch graphWatch_;
+    graph_gpu_profile::Capture graphGpuProfile_;
+    Json graphWatchSample(const std::string& domain,const std::string& entity);
+    void captureGraphWatch() noexcept;
     bool matchObserved_=false;
     bool runtimeDebugEdited_=false;
     StudioCaptureSlot captureSlot_;

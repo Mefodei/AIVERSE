@@ -12,7 +12,8 @@ turns on the PHYSIS nature preview (grass, wind, fire), reads NEREID water
 state, and captures river / forest / fire / overview shots with
 geometry_stats per shot (alpine.json).
 
-Drive a running aiverse_editor over its agent link (--listen PORT) and
+Drive a running editor host (HTML5 Studio since 5.0; written for the removed
+ImGui aiverse_editor and not re-verified against Studio) over its agent link (--listen PORT) and
 capture beauty + debug screenshots of hierarchical wind masks on a
 TerraWeave landscape: generated relief, procedural Arbor forest, PHYSIS
 nature-preview grass and wind. Editor-only; the map is never saved.

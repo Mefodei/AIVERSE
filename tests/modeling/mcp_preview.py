@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real editor + stdio MCP integration, including Metal/GL preview images.
+"""Real HTML5 Studio + stdio MCP integration, including Metal/GL preview images.
 Run on a desktop host with a display. No external Python packages.
 """
 import argparse
@@ -28,21 +28,15 @@ def main():
     build = args.build.resolve()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    cache = build / 'CMakeCache.txt'
-    linux_studio = sys.platform.startswith('linux') and cache.is_file() and (
-        'AIVERSE_BUILD_STUDIO_HTML5:BOOL=ON' in cache.read_text().splitlines())
-    studio = sys.platform == 'darwin' or os.name == 'nt' or linux_studio
-    if studio:
-        name = Path('AiverseStudioHTML5.app/Contents/MacOS/AiverseStudioHTML5') if sys.platform == 'darwin' else Path('AiverseStudio.exe' if os.name == 'nt' else 'AiverseStudio')
-        directory = build / 'apps/studio-native'
-        candidates = [directory / name] + [directory / config / name for config in ('Release', 'Debug', 'RelWithDebInfo')]
-        editor = next((p for p in candidates if p.is_file()), None)
-        if editor is None:
-            parser.error(f'Build aiverse_studio first in {build}')
-        mcp_binary = editor.with_name('aiversemcp.exe' if os.name == 'nt' else 'aiversemcp')
-    else:
-        editor = build / 'aiverse_editor'
-        mcp_binary = build / 'aiversemcp'
+    # HTML5 Studio is the only editor host since 5.0 (the ImGui aiverse_editor was removed).
+    studio = True
+    name = Path('AiverseStudioHTML5.app/Contents/MacOS/AiverseStudioHTML5') if sys.platform == 'darwin' else Path('AiverseStudio.exe' if os.name == 'nt' else 'AiverseStudio')
+    directory = build / 'apps/studio-native'
+    candidates = [directory / name] + [directory / config / name for config in ('Release', 'Debug', 'RelWithDebInfo')]
+    editor = next((p for p in candidates if p.is_file()), None)
+    if editor is None:
+        parser.error(f'Build aiverse_studio first in {build}')
+    mcp_binary = editor.with_name('aiversemcp.exe' if os.name == 'nt' else 'aiversemcp')
     with tempfile.TemporaryDirectory(prefix='aiverse-modeling-mcp-', dir=output) as tmp:
         project = Path(tmp) / 'game'
         shutil.copytree(templates_dir() / 'showcase', project)
@@ -55,8 +49,6 @@ def main():
             env['CFFIXED_USER_HOME'] = tmp
         with (output / 'editor.log').open('w') as log:
             arguments = ['--project', str(project), '--listen', str(port)]
-            if not studio:
-                arguments.extend(['--engine', str(root), '--window', 'modeling'])
             gui = subprocess.Popen([str(editor), *arguments], env=env, stdout=log, stderr=log)
             mcp = None
             try:

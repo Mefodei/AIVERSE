@@ -324,7 +324,7 @@ const char* kInstructions =
     "Import projects: port_scan {path}, port_import {path,out,scale?}, port_report, port_item {id}. For missing mechanics use rules_schema, "
     "then Lua, then native modules. Verify scenario_run/bot matches and source screenshots; port_resolve {id,how,reason} records verified work. "
     "Visual effects: fx_templates (explosion, fire, smoke, magic, weather, ...) or fx_import_unity {source: a Unity .prefab / folder} "
-    "to make the same effect as a Unity one, tune with fx_get / fx_set, look with fx_preview {effect, advance, freeze} + view_screenshot, "
+    "to make the same effect as a Unity one, tune with fx_get / fx_set, look with fx_preview {effect, loop} in the linked Studio + view_screenshot, "
     "attach to events with fx_bind (died, hit, attack, ability, spawned per type / weapon / ability). "
     "LENS cameras: lens_scene_get -> lens_scene_validate -> lens_camera_set / lens_scene_set / lens_camera_delete; "
     "lens_camera_presets lists camera presets for game.json camera, topDown.camera, camera.chase / firstPerson and a camera's follow block. "

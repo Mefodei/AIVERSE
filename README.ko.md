@@ -282,17 +282,17 @@ Linux에서 HTML5 Studio는 WebKitGTK 4.1(2.40 이상), SQLite, X11, Vulkan을 �
 
 ```bash
 (cd apps/studio-web && npm install && npm run build)
-cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=ON -DAIVERSE_BUILD_EDITOR=OFF
+cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=ON
 cmake --build --preset linux-release --target aiverse_studio
 ./build/linux-release/apps/studio-native/AiverseStudio
 ```
 
-Linux에서 엔진만 빌드하려면 `cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=OFF -DAIVERSE_BUILD_EDITOR=OFF`와 `cmake --build --preset linux-release`를 사용하세요. `builds` 브랜치에는 미리 빌드된 도구도 있습니다. [미리 빌드된 엔진과 도구](docs/ko/overview.md#미리-빌드된-엔진builds-브랜치과-컴파일러-없는-aiversemcp)
+Linux에서 엔진만 빌드하려면 `cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=OFF`와 `cmake --build --preset linux-release`를 사용하세요. `builds` 브랜치에는 미리 빌드된 도구도 있습니다. [미리 빌드된 엔진과 도구](docs/ko/overview.md#미리-빌드된-엔진builds-브랜치과-컴파일러-없는-aiversemcp)
 
 **2. 게임 만들기.** 허브에서 **"게임 만들기"**를 누르거나 템플릿으로 프로젝트를 만드세요. Game 창에서
 바로 봇과 플레이할 수 있습니다.
 
-**3. AI 에이전트 연결.** 에디터의 **Agent** 창에 바로 쓸 수 있는 설정이 표시됩니다. Claude Code의 경우:
+**3. AI 에이전트 연결.** Studio의 **Agent** 패널은 열린 프로젝트에서 Claude Code를 바로 실행합니다(모든 변경은 실행 취소할 수 있습니다). 직접 쓰는 클라이언트를 연결하려면 `aiversemcp`를 등록하세요. Claude Code의 경우:
 
 ```bash
 claude mcp add aiverse -- /path/to/aiversemcp --engine /path/to/AIVERSE

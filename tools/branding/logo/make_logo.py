@@ -8,7 +8,7 @@ Outputs (committed):
       layers of the default loading screen (engine/splash/SplashDefault.cpp), white / orange on
       transparent, all in the same 1024 frame so they line up with the same anchor and scale
   engine/assets/branding/mark.png              the whole mark on transparent (white blades)
-  apps/editor/branding/AppIcon.icns, AiverseEditor.ico, icon_1024.png   editor application icon
+  apps/editor/branding/AppIcon.icns, AiverseEditor.ico, icon_1024.png   application icon art (.aiverse document logo, tests)
   docs/images/icon.png                         README
 
 The animated loading mark of the web surfaces (site, Studio, web builds, catalog viewer) is built from

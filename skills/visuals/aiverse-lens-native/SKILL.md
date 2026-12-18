@@ -32,8 +32,8 @@ manager, genre-specific renderer or new simulation world.
   resize and re-enable must invalidate relevant temporal history.
 - Use `engine/render/CameraFrameRecorder.h` for asynchronous readback and PNG.
   Check pending/error state and retain callback owners through completion.
-  Native Studio's working example is
-  `apps/editor/windows/StudioCamerasWindow.cpp`. `CameraHdrFrameRecorder` in the
+  Native Studio's working example is the Actors & Cameras panel (legacy
+  window ID lens_cameras). `CameraHdrFrameRecorder` in the
   same header records an RGBA16F target into linear EXR (`engine/render/CameraExr.h`,
   half, uncompressed, no external library) through `Device::readTextureAsync`;
   backends without RGBA16F readback (GL/WebGL today) reject instead of writing

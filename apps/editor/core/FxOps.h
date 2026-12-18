@@ -2,7 +2,7 @@
 // fx_set, fx_delete, fx_templates, fx_import_unity, fx_bind. Effects are templates/<id>/fx/<name>.json
 // (format: engine/fx/FxEffect.h), event bindings templates/<id>/fx/fx.json (engine/fx/GameFx.h).
 // Every write is validated with the engine's own loader first and noted as Change::Fx so the editor
-// reloads its effects. fx_preview lives in the GUI (apps/editor/EditorFxOps.cpp).
+// reloads its effects. fx_preview is served by the linked HTML5 Studio (Effects panel preview, StudioHost.cpp).
 #pragma once
 #include <string>
 #include <vector>

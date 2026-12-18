@@ -1813,7 +1813,7 @@ player = слот, вызвавший срабатывание) — только
 `native_status` сравнивает `nativeModules` из rules.json с тем, что вкомпилировано в запущенный бинарник редактора
 (`required`, `compiled`, `missing`), и описывает сборку редактора для проекта в `<project>/Builds/.temp/editor-<host>`
 (`editor`, `headless`, `built`, `buildModules`, `upToDate`, `ready`, `why`). `native_build` конфигурирует и собирает там
-`aiverse_editor` + `aiverse_headless` с `-DAIVERSE_CONTENT_DIR=<project>` (Release), выводя ход сборки в журнал сборки
+`aiverse_studio`, `aiverse_headless` и `aiverse_client` с `-DAIVERSE_CONTENT_DIR=<project>` (Release), выводя ход сборки в журнал сборки
 (`build_status`); `wait: true` блокирует до её завершения и возвращает пути бинарников. См. docs/native-modules.md.
 
 ## Текстурные атласы (`atlas` в game.json, необязательно)

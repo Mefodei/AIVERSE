@@ -259,22 +259,6 @@ python3 tools/importers/ta/import.py --source "~/Games/TotalA" --out ~/AiverseGa
     Если Studio уже открыта, другой проект запускается в отдельном экземпляре. Текущий проект и его правки остаются доступны.
   - Windows (PowerShell): `.\AiverseStudio.exe --project "My Game.aiverse"`.
 
-<details>
-<summary>Файловые ассоциации старого редактора ImGui</summary>
-
-- **Двойной клик.** Редактор при запуске сам связывает `.aiverse` с собой (для пользователя, без прав
-  администратора), если связи нет или она ведёт к другому экземпляру редактора; выбранную вами другую
-  программу не перебивает. Вручную: «Проект → Сделать редактор программой по умолчанию для .aiverse»;
-  состояние — внизу слева в хабе. Отключить: `AIVERSE_FILE_ASSOC=off`.
-  - **Windows:** `HKCU\Software\Classes\.aiverse` (+ `.rtsproj`) → `AIVERSE.Project` (иконка
-    `%USERPROFILE%\.aiverse\icons\rtsproj.ico`, команда `"<aiverse_editor.exe>" "%1"`). Если в
-    Windows для `.aiverse` уже выбрана другая программа, хаб подскажет «Открыть с помощью → Всегда».
-  - **Linux:** тип `application/x-aiverse-project` (`~/.local/share/mime/packages/aiverse-project.xml`),
-    `~/.local/share/applications/aiverse-editor.desktop` (`Exec=<редактор> %f`), иконки в
-    `~/.local/share/icons/hicolor`, программа по умолчанию в `~/.config/mimeapps.list`;
-    `update-mime-database`, `update-desktop-database`, `xdg-mime` вызываются, если установлены.
-
-</details>
 
 ## Сделать игру (мастер)
 

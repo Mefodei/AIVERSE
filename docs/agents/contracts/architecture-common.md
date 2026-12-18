@@ -279,7 +279,7 @@ the *engine* add mechanics generically — never a special case for one game.
 - Product name: **AIVERSE**. Use this name in UI, documentation, logs and agent responses.
 - Shared C++ namespace: `aiverse`; CMake project/exports: `AIVERSE` / `AIVERSE::`.
 - Common targets, macros and environment variables use `aiverse_` / `AIVERSE_`.
-- Apps: `AiverseEditor`, `AiverseGame`; tools: `aiversebuild`, `aiversemcp`.
+- Apps: `AiverseStudio` (HTML5 Studio), `AiverseGame`; tools: `aiversebuild`, `aiversemcp`.
 - RTS is a genre, not the engine name: keep `modules/rts`, `GameCore`, `RtsData`,
   `Rts*` gameplay types and JSON `module: "rts"`. FPS remains `modules/fps`.
 - Keep existing project/save/pack formats, published URLs and compatibility fields stable.

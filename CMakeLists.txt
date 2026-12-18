@@ -293,7 +293,11 @@ elseif(AIVERSE_PLATFORM STREQUAL "linux" AND EXISTS "${AIVERSE_STUDIO_WEB_DIST}/
     endif()
 endif()
 option(AIVERSE_BUILD_STUDIO_HTML5 "Build the HTML5 Studio desktop editor" ${_aiverse_studio_default})
-option(AIVERSE_BUILD_EDITOR "Build the legacy ImGui map editor for migration checks" OFF)
+# The ImGui map editor (apps/editor UI, target aiverse_editor) was removed in 5.0: HTML5 Studio is the editor.
+# -DAIVERSE_BUILD_EDITOR=OFF stays accepted so existing scripts keep configuring.
+if(AIVERSE_BUILD_EDITOR)
+    message(FATAL_ERROR "AIVERSE_BUILD_EDITOR: the ImGui editor was removed in 5.0. Build HTML5 Studio with -DAIVERSE_BUILD_STUDIO_HTML5=ON (target aiverse_studio); see docs/migration-5.0.md.")
+endif()
 # Motion Director guided animation (sequencer, target points, root paths, motion providers). Ships in 4.1.0; OFF keeps
 # the editor operations and the Studio panel out of the build, so 4.0.0 behaviour is unchanged.
 option(AIVERSE_MOTION_DIRECTOR "Motion Director guided-animation editor surfaces (on by default since 4.1.0; OFF builds drop motion_* ops and the Studio panel)" ON)
@@ -654,7 +658,7 @@ target_link_libraries(aiverse_game PUBLIC aiverse_world)
 if(AIVERSE_GAME_WITH_ACTOR_SYSTEMS)
     target_link_libraries(aiverse_game PUBLIC aiverse_actor)
 else()
-    if(AIVERSE_BUILD_EDITOR OR AIVERSE_BUILD_TESTS OR AIVERSE_BUILD_HEADLESS OR AIVERSE_BUILD_SERVER OR AIVERSE_BUILD_STUDIO_HTML5)
+    if(AIVERSE_BUILD_TESTS OR AIVERSE_BUILD_HEADLESS OR AIVERSE_BUILD_SERVER OR AIVERSE_BUILD_STUDIO_HTML5)
         message(FATAL_ERROR "AIVERSE_GAME_WITH_ACTOR_SYSTEMS=OFF is for packaged clients only")
     endif()
     target_compile_definitions(aiverse_game PUBLIC AIVERSE_GAME_NO_ACTOR_SYSTEMS=1)
@@ -662,7 +666,7 @@ endif()
 # The voxel sandbox game (games/voxel-sandbox/native) registers its match systems with the game host itself.
 option(AIVERSE_GAME_WITH_VOXEL_SYSTEMS "Include voxel match simulation systems" ON)
 if(NOT AIVERSE_GAME_WITH_VOXEL_SYSTEMS)
-    if(AIVERSE_BUILD_EDITOR OR AIVERSE_BUILD_TESTS OR AIVERSE_BUILD_HEADLESS OR AIVERSE_BUILD_SERVER OR AIVERSE_BUILD_STUDIO_HTML5)
+    if(AIVERSE_BUILD_TESTS OR AIVERSE_BUILD_HEADLESS OR AIVERSE_BUILD_SERVER OR AIVERSE_BUILD_STUDIO_HTML5)
         message(FATAL_ERROR "AIVERSE_GAME_WITH_VOXEL_SYSTEMS=OFF is for packaged clients only")
     endif()
     target_compile_definitions(aiverse_game PUBLIC AIVERSE_GAME_NO_VOXEL_SYSTEMS=1)
@@ -818,7 +822,7 @@ function(aiverse_game_module var description stub)
     if(${var})
         target_sources(${_module_TARGET} PRIVATE ${_module_UNPARSED_ARGUMENTS})
     else()
-        if(AIVERSE_BUILD_EDITOR OR AIVERSE_BUILD_TESTS OR AIVERSE_BUILD_HEADLESS OR AIVERSE_BUILD_SERVER OR AIVERSE_BUILD_STUDIO_HTML5)
+        if(AIVERSE_BUILD_TESTS OR AIVERSE_BUILD_HEADLESS OR AIVERSE_BUILD_SERVER OR AIVERSE_BUILD_STUDIO_HTML5)
             message(FATAL_ERROR "${var}=OFF is for packaged clients only; turn off the editor, tests, headless runner, server and HTML5 Studio")
         endif()
         target_sources(${_module_TARGET} PRIVATE ${stub})
@@ -3142,7 +3146,7 @@ endfunction()
 # scripting or audio. AIVERSE_GAME_CLIENT_TARGETS lists the targets that receive the GameClient
 # sources and libraries below; it is empty for the scene client.
 option(AIVERSE_SCENE_CLIENT "Package the minimal scene client instead of the game client" OFF)
-if(AIVERSE_SCENE_CLIENT AND (AIVERSE_BUILD_EDITOR OR AIVERSE_BUILD_TESTS OR AIVERSE_BUILD_STUDIO_HTML5))
+if(AIVERSE_SCENE_CLIENT AND (AIVERSE_BUILD_TESTS OR AIVERSE_BUILD_STUDIO_HTML5))
     message(FATAL_ERROR "AIVERSE_SCENE_CLIENT=ON is for packaged clients only; turn off the editor, tests and HTML5 Studio")
 endif()
 if(AIVERSE_SCENE_CLIENT)
@@ -3247,7 +3251,7 @@ endif()
 # Light baker (agent-lightbake): offline CPU path tracer (BVH, threads) for lightmaps + light probes,
 # automatic lightmap UVs (xatlas, MIT), bake folder writer. Host only: editor, MCP, tests.
 # ---------------------------------------------------------------------------
-if(AIVERSE_BUILD_EDITOR OR AIVERSE_BUILD_TOOLS OR AIVERSE_BUILD_TESTS OR AIVERSE_BUILD_STUDIO_HTML5)
+if(AIVERSE_BUILD_TOOLS OR AIVERSE_BUILD_TESTS OR AIVERSE_BUILD_STUDIO_HTML5)
     find_package(Threads REQUIRED)
     add_library(aiverse_xatlas STATIC third_party/xatlas/xatlas.cpp)
     target_include_directories(aiverse_xatlas PUBLIC third_party/xatlas)
@@ -3274,7 +3278,7 @@ if(AIVERSE_BUILD_TESTS)
     endif()
 endif()
 
-if(AIVERSE_BUILD_EDITOR OR AIVERSE_BUILD_TOOLS OR AIVERSE_BUILD_STUDIO_HTML5)
+if(AIVERSE_BUILD_TOOLS OR AIVERSE_BUILD_STUDIO_HTML5)
     # Editor core: project/map documents and the operation registry shared by the editor and aiversemcp.
     add_library(aiverse_editor_core STATIC apps/editor/core/MapDoc.cpp apps/editor/core/MapDocPlanet.cpp apps/editor/core/Workspace.cpp apps/editor/core/StudioPlayTools.cpp apps/editor/core/Net.cpp apps/editor/core/McpInstall.cpp apps/editor/core/Projects.cpp
     apps/editor/core/DataOps.cpp apps/editor/core/BalanceOps.cpp apps/editor/core/NumberOps.cpp apps/editor/core/HapticsOps.cpp apps/editor/core/NeuralModelOps.cpp apps/editor/core/XrOps.cpp apps/editor/core/ShellCommand.cpp
@@ -3332,43 +3336,6 @@ if(AIVERSE_BUILD_EDITOR OR AIVERSE_BUILD_TOOLS OR AIVERSE_BUILD_STUDIO_HTML5)
     endif()
 endif()
 
-if(AIVERSE_BUILD_EDITOR)
-    # windows register themselves (AIVERSE_EDITOR_WINDOW): any .cpp in apps/editor/windows is part of the editor
-    file(GLOB AIVERSE_EDITOR_WINDOWS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/apps/editor/windows/*.cpp)
-    add_executable(aiverse_editor apps/editor/main.cpp apps/editor/Editor.cpp apps/editor/EditorShell.cpp apps/editor/EditorAgent.cpp apps/editor/EditorPlayOps.cpp apps/editor/EditorTheme.cpp apps/editor/EditorProjects.cpp apps/editor/EditorNativeBuild.cpp apps/editor/EditorGameWizard.cpp apps/editor/EditorMcpConnect.cpp apps/editor/EditorWorld.cpp apps/editor/DetailsPanel.cpp
-                   ${AIVERSE_EDITOR_WINDOWS} $<TARGET_OBJECTS:aiverse_runtime>)
-    set(type_blocks_file "${CMAKE_CURRENT_SOURCE_DIR}/apps/editor/core/type-blocks.json")
-    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${type_blocks_file}")
-    file(READ "${type_blocks_file}" type_blocks_json)
-    file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/aiverse_type_blocks.h"
-        CONTENT [=[constexpr char kTypeBlockTemplatesJson[] = R"aiverse(@type_blocks_json@)aiverse";]=] @ONLY)
-    target_include_directories(aiverse_editor PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
-    target_link_libraries(aiverse_editor PRIVATE aiverse_runtime aiverse_game_view aiverse_editor_core)
-    target_link_libraries(aiverse_editor PRIVATE aiverse_game_fx AIVERSE::InputFlow)
-    target_compile_definitions(aiverse_editor PRIVATE AIVERSE_SOURCE_DIR="${AIVERSE_BAKED_SOURCE_DIR}")
-    if(WIN32)
-        target_sources(aiverse_editor PRIVATE apps/editor/branding/editor.rc)   # exe + window icon
-    endif()
-    if(APPLE)
-        # per-project editor builds (apps/editor/core/NativeBuild.cpp) pass another id: the .aiverse default
-        # handler (chosen by bundle id) stays the regular editor
-        set(AIVERSE_EDITOR_BUNDLE_ID "com.aiverse.editor" CACHE STRING "Bundle identifier of AiverseEditor.app")
-        set_target_properties(aiverse_editor PROPERTIES MACOSX_BUNDLE TRUE OUTPUT_NAME "AiverseEditor"
-            MACOSX_BUNDLE_BUNDLE_NAME "AIVERSE Editor" MACOSX_BUNDLE_GUI_IDENTIFIER "${AIVERSE_EDITOR_BUNDLE_ID}"
-            MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/platform/macos/Info.plist.in")
-        # application icon (CFBundleIconFile AppIcon; art: tools/branding/logo/make_logo.py)
-        target_sources(aiverse_editor PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/apps/editor/branding/AppIcon.icns")
-        set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/apps/editor/branding/AppIcon.icns" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-        # engine assets (UI font) inside the bundle, so the editor works when moved elsewhere
-        add_custom_command(TARGET aiverse_editor POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_directory "${AIVERSE_ENGINE_ASSETS}" "$<TARGET_BUNDLE_CONTENT_DIR:aiverse_editor>/Resources/content/engine"
-            # editor fonts and icons (EditorTheme.cpp): content path engine/editor-fonts/
-            COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/third_party/fonts" "$<TARGET_BUNDLE_CONTENT_DIR:aiverse_editor>/Resources/content/engine/editor-fonts")
-    elseif(WIN32)
-        set_target_properties(aiverse_editor PROPERTIES WIN32_EXECUTABLE TRUE)
-    endif()
-endif()
-
 # ---------------------------------------------------------------------------
 # Build-time audio compression (host tools and tests only; games just decode): IMA ADPCM and
 # OGG Vorbis encoders (libvorbis, BSD), profiles from audio.json, used by aiversebuild per target.
@@ -3408,10 +3375,6 @@ if(AIVERSE_BUILD_TOOLS)
     target_link_libraries(assetpipe PRIVATE aiverse_pack_writer)
     target_compile_definitions(assetpipe PRIVATE AIVERSE_SOURCE_DIR="${AIVERSE_BAKED_SOURCE_DIR}")
     target_compile_definitions(aiversebuild PRIVATE AIVERSE_SOURCE_DIR="${AIVERSE_BAKED_SOURCE_DIR}")
-    # Building just the editor must also produce its packager. Native editors may disable tools.
-    if(TARGET aiverse_editor)
-        add_dependencies(aiverse_editor aiversebuild)
-    endif()
 endif()
 
 if(AIVERSE_BUILD_TOOLS OR AIVERSE_BUILD_STUDIO_HTML5)
@@ -3981,9 +3944,6 @@ if(TARGET aiverse_editor_core)
     target_sources(aiverse_editor_core PRIVATE apps/editor/core/FxOps.cpp apps/editor/core/FxTemplates.cpp apps/editor/core/SpectraGpuFileOps.cpp)
     target_link_libraries(aiverse_editor_core PUBLIC aiverse_game_fx)
 endif()
-if(TARGET aiverse_editor)
-    target_sources(aiverse_editor PRIVATE apps/editor/EditorFxOps.cpp)   # fx_preview (GUI)
-endif()
 
 # Splash & icons (splash agent). aiverse_splash: game.json "splash" timeline + the in-engine loading
 # screen (RHI quads, GLSL + MSL) driven by apps/client/ClientSplash.cpp. aiverse_branding: host-only
@@ -4077,15 +4037,6 @@ if(TARGET aiverse_editor_core)
     target_sources(aiverse_editor_core PRIVATE apps/editor/core/GameWizard.cpp apps/editor/core/GameWizardContent.cpp
         apps/editor/core/GameWizardTutorial.cpp apps/editor/core/GameWizardMeta.cpp apps/editor/core/WizardOps.cpp
         apps/editor/core/WizardAgent.cpp)
-    if(TARGET aiverse_editor)   # dictation for the wizard's text fields (EditorSpeech.h)
-        if(APPLE)
-            target_sources(aiverse_editor PRIVATE apps/editor/EditorSpeech_mac.mm)
-            set_source_files_properties(apps/editor/EditorSpeech_mac.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
-            target_link_libraries(aiverse_editor PRIVATE "-framework Speech" "-framework AVFoundation")
-        else()
-            target_sources(aiverse_editor PRIVATE apps/editor/EditorSpeech.cpp)
-        endif()
-    endif()
     target_link_libraries(aiverse_editor_core PUBLIC aiverse_lua)
 endif()
 
@@ -4109,7 +4060,7 @@ include(platform/cmake/AiverseLua.cmake)
 # simulation script loading/dispatch can be omitted from packaged clients.
 option(AIVERSE_GAME_WITH_USER_SCRIPTS "Include project simulation Lua script dispatch" ON)
 if(NOT AIVERSE_GAME_WITH_USER_SCRIPTS)
-    if(AIVERSE_BUILD_EDITOR OR AIVERSE_BUILD_TESTS OR AIVERSE_BUILD_HEADLESS OR AIVERSE_BUILD_SERVER OR AIVERSE_BUILD_STUDIO_HTML5)
+    if(AIVERSE_BUILD_TESTS OR AIVERSE_BUILD_HEADLESS OR AIVERSE_BUILD_SERVER OR AIVERSE_BUILD_STUDIO_HTML5)
         message(FATAL_ERROR "AIVERSE_GAME_WITH_USER_SCRIPTS=OFF is for packaged clients only")
     endif()
     target_compile_definitions(aiverse_game PRIVATE AIVERSE_GAME_NO_USER_SCRIPTS=1)
@@ -4206,16 +4157,6 @@ foreach(t ${AIVERSE_GAME_CLIENT_TARGETS})
     endif()
 endforeach()
 
-if(TARGET aiverse_editor)
-    target_link_libraries(aiverse_editor PRIVATE aiverse_i18n)
-endif()
-
-# Game viewport uses the same RmlUi renderer and documents as the client.
-if(TARGET aiverse_editor)
-    target_link_libraries(aiverse_editor PRIVATE aiverse_ui)
-    target_sources(aiverse_editor PRIVATE apps/editor/GameHud.cpp)
-endif()
-
 if(AIVERSE_BUILD_TESTS)
     add_executable(aiverse_ui_viewport_tests tests/ui_viewport.cpp tests/ui_font_effects.cpp tests/ui_screen_reader.cpp tests/ui_touch_scroll.cpp)
     target_link_libraries(aiverse_ui_viewport_tests PRIVATE aiverse_ui)
@@ -4252,23 +4193,6 @@ if(TARGET aiverse_branding)
         target_link_libraries(aiverse_projicon PRIVATE aiverse_branding)
     endif()
 endif()
-if(TARGET aiverse_editor)
-    target_sources(aiverse_editor PRIVATE apps/editor/EditorOpenFile.cpp)
-    if(APPLE)
-        set_target_properties(aiverse_editor PROPERTIES
-            MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/platform/macos/EditorInfo.plist.in"
-            MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}" MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}")
-        if(TARGET aiverse_projicon)
-            add_dependencies(aiverse_editor aiverse_projicon)
-            # Resources/rtsproj.icns: the document icon in Finder, drawn from the editor logo
-            add_custom_command(TARGET aiverse_editor POST_BUILD
-                COMMAND $<TARGET_FILE:aiverse_projicon> "$<TARGET_BUNDLE_CONTENT_DIR:aiverse_editor>/Resources"
-                        "${CMAKE_CURRENT_SOURCE_DIR}/apps/editor/branding/icon_1024.png"
-                COMMENT ".aiverse document icon")
-        endif()
-    endif()
-endif()
-
 # Project-local C++ module build selection (no graphics or game execution).
 if(AIVERSE_BUILD_TESTS AND Python3_Interpreter_FOUND)
     add_test(NAME native_project_build COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_project_build.py ${CMAKE_COMMAND})
@@ -4296,6 +4220,13 @@ if(AIVERSE_BUILD_TESTS AND Python3_Interpreter_FOUND)
         add_test(NAME audio_sound_gen_mcp COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/audio/sound_gen_mcp.py $<TARGET_FILE:aiversemcp> ${CMAKE_CURRENT_SOURCE_DIR})
         add_test(NAME speech_mcp COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/speech/speech_mcp.py $<TARGET_FILE:aiversemcp> ${CMAKE_CURRENT_SOURCE_DIR})
         add_test(NAME voice_mcp COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/voice/voice_mcp.py $<TARGET_FILE:aiversemcp> ${CMAKE_CURRENT_SOURCE_DIR})
+        # Tools the removed ImGui editor served: standalone refusal + headless device_list (the live Studio
+        # half runs with --studio, see docs/agents/mcp-coverage.md).
+        if(EXISTS "${AIVERSE_TEMPLATES_DIR}/skirmish/game.json")
+            add_test(NAME studio_editor_tool_ports COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/studio_plugins/editor_tool_ports.py
+                --mcp $<TARGET_FILE:aiversemcp> --template "${AIVERSE_TEMPLATES_DIR}/skirmish")
+            set_tests_properties(studio_editor_tool_ports PROPERTIES LABELS "EDITOR" TIMEOUT 120)
+        endif()
     endif()
     if(TARGET aiversemcp AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
         add_test(NAME release_tools COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/release/test_release.py $<TARGET_FILE:aiversemcp> "${AIVERSE_TEMPLATES_DIR}")
@@ -4481,7 +4412,7 @@ set(_aiverse_test_hosted_view OFF)
 if(AIVERSE_BUILD_TESTS AND (AIVERSE_PLATFORM STREQUAL "linux" OR AIVERSE_PLATFORM STREQUAL "macos"))
     set(_aiverse_test_hosted_view ON)
 endif()
-if(TARGET aiverse_editor OR AIVERSE_BUILD_STUDIO_HTML5 OR _aiverse_test_hosted_view)
+if(AIVERSE_BUILD_STUDIO_HTML5 OR _aiverse_test_hosted_view)
     # Shared game runtime host; editor shells own controls and native surfaces.
     # Existing in-game overlay rendering remains inside GameClient, not Studio UI.
     add_library(aiverse_hosted_client STATIC apps/client/HostedClient.cpp ${AIVERSE_CLIENT_CORE_SOURCES})
@@ -4507,10 +4438,6 @@ foreach(t ${AIVERSE_GAME_CLIENT_TARGETS} aiverse_hosted_client)
         endif()
     endif()
 endforeach()
-if(TARGET aiverse_editor)
-    target_sources(aiverse_editor PRIVATE apps/editor/EditorClientPlay.cpp)
-    target_link_libraries(aiverse_editor PRIVATE aiverse_hosted_client)
-endif()
 if(_aiverse_test_hosted_view)
     add_executable(aiverse_hosted_view_tests tests/hosted_view.cpp $<TARGET_OBJECTS:aiverse_runtime>)
     target_link_libraries(aiverse_hosted_view_tests PRIVATE aiverse_runtime)

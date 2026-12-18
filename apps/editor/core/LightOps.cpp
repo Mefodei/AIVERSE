@@ -171,10 +171,11 @@ void registerLightOps(Workspace& ws) {
             r.set("lighting", extra["lighting"]);
             return r;
         });
-    add("view_lighting", "Editor preview of time of day / clouds / storm (does not change the map): time 0..1, clouds 0..1, "
-        "storm 0..1; off=true returns to the map's own lighting. Combine with view_screenshot to check night scenes.",
-        R"({"properties": {"time": {"type": "number"}, "clouds": {"type": "number"}, "storm": {"type": "number"}, "off": {"type": "boolean"}}})",
-        [](const Json&) -> Json { throw std::runtime_error("Open HTML5 Studio and connect its agent link to use this tool"); }, true);
+    // Served by the linked HTML5 Studio (Scene weather preview, the same path as the Lighting panel).
+    ws.registerOp({"view_lighting", "Studio Scene preview of time of day / clouds / storm (does not change the map): time 0..1, "
+        "clouds 0..1, storm 0..1; off=true returns to the map's own lighting. Combine with view_screenshot to check night scenes.",
+        Json::parse(R"({"properties": {"time": {"type": "number", "minimum": 0, "maximum": 1}, "clouds": {"type": "number", "minimum": 0, "maximum": 1}, "storm": {"type": "number", "minimum": 0, "maximum": 1}, "off": {"type": "boolean"}}})"),
+        [](const Json&) -> Json { throw std::runtime_error("Requires an authenticated HTML5 Studio agent link"); }, false, true});
 }
 
 } // namespace aiverse::editor

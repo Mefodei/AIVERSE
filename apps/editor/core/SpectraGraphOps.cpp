@@ -1,6 +1,6 @@
 // SpectraFX graph authoring operations shared by the editor and MCP.
 // All graph compilation is CPU-only and presentation-only (SpectraFX graph v1).
-// Legacy fx/*.json and fx_preview continue to work; fx_graph_bake bridges them.
+// Legacy fx/*.json effects continue to work; fx_graph_bake bridges them.
 #include "Workspace.h"
 #include "GraphAssetTransaction.h"
 #include "FxOps.h"

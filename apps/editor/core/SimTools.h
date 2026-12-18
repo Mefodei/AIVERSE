@@ -43,6 +43,22 @@ const char* commandSchemaProps();                 // JSON schema "properties" bo
 // Object state: id, type, owner, x, z, hp, maxHp, order, energy, statuses, garrison, cargo, level.
 Json entityJson(const SimRefs& refs, Entity e);
 
+// play_units: live objects (entityJson plus "id" = packed entity and "name" from refs.ids), filtered by
+// "owner" / "type", at most "limit" (default 200, 1..2000). Throws on an unknown type. Shared by every
+// editor host that runs a play-test (HTML5 Studio Game window).
+Json playUnitsJson(const SimRefs& refs, const Json& p);
+extern const char* kPlayUnitsDescription;
+extern const char* kPlayUnitsSchema;
+// play_command: build the command like player input (commandFromJson) and submit it to refs.sim.
+// Returns {ok, summary, tick, units, player}.
+Json playCommandSubmit(const SimRefs& refs, const Json& p, uint8_t defPlayer);
+std::string playCommandDescription();
+std::string playCommandSchema();
+
+// region_ownership_diagnostics: last successful live region ownership reconciliation of a world
+// (available:false with a reason when the resource is absent). Read only.
+Json regionOwnershipJson(const World* world);
+
 // The map as the game loads it: tile layers baked into terrain (2D tile games). gameDir resolves tilesets.
 Json mapForSim(Json map, const std::string& gameDir);
 

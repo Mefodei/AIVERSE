@@ -12,7 +12,10 @@ export type UiAutomationRequest = {
   view?: string;        // a view toggle or tab inside the panel, e.g. "Graph" or "Workbench"
   model?: string;       // shorthand: choose this in the panel's "Model" / "Model asset" dropdown
   choose?: UiChoice[];  // dropdowns by accessible name, option by value or visible text
+  action?: UiAction;    // an agent tool the panel performs itself (fx_preview, material_preview, ...)
 };
+/** A host-validated agent tool run by the panel that registered it (registerUiAction). */
+export type UiAction = { tool: string; args: Record<string, unknown> };
 export type UiOption = { value: string; label: string };
 export type UiControl =
   | { kind: 'select'; label: string; value: string; options: UiOption[]; disabled: boolean }
@@ -20,9 +23,11 @@ export type UiControl =
 export type UiAutomationReport = {
   request: number; ok: boolean; error?: string; window: string; panel?: string;
   applied: string[]; controls: UiControl[];
+  action?: string; state?: unknown;
 };
 
-const MAX_CHOICES = 16, MAX_TEXT = 200;
+const MAX_CHOICES = 16, MAX_TEXT = 200, MAX_ACTION_ARGS = 256 * 1024;
+const TOOL = /^[a-z][a-z0-9_]{0,63}$/;
 const text = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() && value.length <= MAX_TEXT ? value.trim() : undefined;
 
@@ -48,8 +53,26 @@ export function parseUiAutomation(payload: unknown): UiAutomationRequest | null 
     }
     out.choose = choose;
   }
+  if (p.action !== undefined) {
+    const a = p.action as Record<string, unknown> | null;
+    if (!a || typeof a !== 'object' || typeof a.tool !== 'string' || !TOOL.test(a.tool)) return null;
+    const args = a.args === undefined ? {} : a.args;
+    if (!args || typeof args !== 'object' || Array.isArray(args) || JSON.stringify(args).length > MAX_ACTION_ARGS) return null;
+    out.action = { tool: a.tool, args: args as Record<string, unknown> };
+  }
   return out;
 }
+
+// ---------------------------------------------------------------- panel actions
+/** Runs one agent tool inside a mounted panel; resolves with the state to report, throws to refuse. */
+export type UiActionHandler = (args: Record<string, unknown>) => Promise<unknown> | unknown;
+const actionHandlers = new Map<string, UiActionHandler>();
+/** A mounted panel serves `tool`; returns the unregister function for its cleanup. */
+export function registerUiAction(tool: string, handler: UiActionHandler): () => void {
+  actionHandlers.set(tool, handler);
+  return () => { if (actionHandlers.get(tool) === handler) actionHandlers.delete(tool); };
+}
+export const uiActionHandler = (tool: string) => actionHandlers.get(tool);
 
 export const normalizeName = (name: string) => name.replace(/\s+/g, ' ').trim().toLowerCase();
 export const sameName = (candidate: string, wanted: string) => normalizeName(candidate) === normalizeName(wanted);
@@ -173,6 +196,16 @@ export async function runUiAutomation(req: UiAutomationRequest, host: UiAutomati
     applied.push(model ? 'model' : 'choose:' + choice.label);
     await sleep(0);
   }
+  let state: unknown;
+  if (req.action) {
+    const { tool, args } = req.action;
+    // The panel registers its handler when it mounts; wait for it like for a dropdown.
+    const handler = await waitFor(() => uiActionHandler(tool), waitMs);
+    if (!handler) return report(root, `No ${tool} handler in ${req.panel ?? 'Studio'}`);
+    try { state = await handler(args); }
+    catch (e) { return { ...report(root, e instanceof Error ? e.message : String(e)), action: tool }; }
+    applied.push('action:' + tool);
+  }
   await sleep(50); // let React commit before the controls are read back
-  return report(root);
+  return { ...report(root), ...(req.action ? { action: req.action.tool, state } : {}) };
 }

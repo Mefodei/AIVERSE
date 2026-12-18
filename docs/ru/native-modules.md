@@ -81,7 +81,7 @@ DLL/dylib и hot reload не используются. Механизм не з�
 ```sh
 cmake -S /path/to/AIVERSE -B build/my-game -DCMAKE_BUILD_TYPE=Release \
   -DAIVERSE_CONTENT_DIR=/path/to/project
-cmake --build build/my-game --target aiverse_client aiverse_editor aiverse_headless
+cmake --build build/my-game --target aiverse_client aiverse_headless
 build/my-game/aiverse_headless --project /path/to/project --seed 3
 ```
 
@@ -96,38 +96,25 @@ C++ не включается в ресурс-пак.
 
 ## Редактор с модулями проекта
 
-Обычный редактор не содержит C++ проекта. Если при открытии проекта (хаб, недавние, аргумент
-командной строки, двойной клик по `.aiverse`) или по кнопке «Играть» в нём нет модулей из
-`nativeModules`, редактор поступает так:
+На macOS, Windows и Linux откройте в HTML Studio **Build → Project C++ modules**. Список показывает каждый модуль,
+который требуют правила открытого проекта, и есть ли он в запущенной Studio. **Build Studio with project modules**
+запускает фоновую сборку. Вывод виден в окне Build; **Show log file** показывает текущий журнал в
+`logs/native-editor-*.log` движка.
 
-- в `<project>/Builds/.temp/editor-<платформа>` уже есть собранный редактор, он новее исходников
-  `native/` и самого движка и содержит все нужные модули — редактор без вопросов перезапускается
-  в нём на том же проекте (о несохранённых изменениях спросит, как при открытии другого проекта);
-  в Console и `logs/editor.log` пишется строка о переключении;
-- иначе показывает баннер «Модули C++ проекта» со списком недостающих модулей и кнопкой
-  «Собрать редактор с модулями проекта». Сборка идёт в фоне, вывод — в окне Console и в
-  `logs/native-editor-*.log`; после успешной сборки редактор сам перезапускается в собранном.
+Сборка конфигурирует движок с `-DAIVERSE_CONTENT_DIR=<project>` в `<project>/Builds/.temp/editor-<платформа>` и
+собирает Release-цели `aiverse_studio`, `aiverse_headless` и `aiverse_client`; каждая получает нативные модули
+проекта. `AIVERSE_NATIVE_BUILD_JOBS` задаёт число потоков. На Linux редактор проекта лежит в
+`apps/studio-native/AiverseStudio` внутри папки сборки.
 
-Собирается `cmake -S <движок> -B <project>/Builds/.temp/editor-<платформа> -DAIVERSE_CONTENT_DIR=<project>
--DCMAKE_BUILD_TYPE=Release` и цели `aiverse_editor` + `aiverse_headless` (`AIVERSE_NATIVE_BUILD_JOBS` задаёт число
-потоков). CMake и Ninja ищутся так же, как для окна «Сборка» (`aiversebuild --check-toolchain`: Homebrew,
-`~/.aiverse/toolchains` и т. п.); если CMake нет, баннер предлагает его установить.
+Когда сборка готова, сохраните изменения проекта и выберите **Open project Studio**: тот же проект откроется в
+новом окне. Подсказка кнопки содержит путь к исполняемому файлу или бандлу. Вручную на macOS:
+`open -n "<путь к AiverseStudioHTML5.app>" --args --project "<папка проекта>"`, на Windows:
+`"<путь к AiverseStudio.exe>" --project "<папка проекта>"`. Бандл проекта на Mac имеет идентификатор
+`com.aiverse.studio.html5.project`.
 
-Вся папка сборки CMake лежит в скрытой `Builds/.temp/` (там же промежуточные файлы `aiversebuild`):
-в самой `Builds/` остаются только готовые сборки.
-
-Движок и его репозиторий при этом не меняются. Папка `Builds/` игнорируется git движка на любой
-глубине (и для проектов внутри `templates/`), а в саму папку сборки кладётся `.gitignore` с `*` —
-на случай, если проект лежит в собственном репозитории. Реестр модулей генерируется в папку сборки;
-папки `build/` движка и обычный редактор не трогаются. Собранный редактор — инструмент одного
-проекта: он не регистрируется обработчиком `.aiverse` (файлы по-прежнему открывает основной
-редактор; на macOS у его `AiverseEditor.app` свой bundle id `com.aiverse.editor.project`), запускается только переключением и получает `--native-editor`
-(`AIVERSE_NATIVE_EDITOR=1`), поэтому сам дальше не переключается. `aiversebuild`, `aiversemcp` и `AiverseGame`
-он берёт из обычной сборки (`--tools-from`).
-
-Агенты делают то же через MCP: `native_status` (чего не хватает, где сборка, актуальна ли она) и
-`native_build` (`{"wait": true}` — дождаться конца и получить путь к бинарнику; без него — следить через
-`build_status`). Перезапуск в собранном редакторе — только из окна редактора.
+Через MCP `native_status` показывает требуемые, собранные и недостающие модули и пути сборки проекта.
+`native_build` запускает сборку, ход читается через `build_status`. В отдельном процессе MCP
+`native_build` с `{"wait": true}` ждёт завершения.
 
 ## Регистрация
 

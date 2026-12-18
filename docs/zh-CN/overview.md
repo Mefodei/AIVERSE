@@ -213,22 +213,6 @@ aiversebuild --project ~/AiverseGames/dune2 --target macos
   - macOS (Finder / Terminal): `open -a AiverseStudioHTML5 "My Game.aiverse"`.
   - Windows (PowerShell): `.\AiverseStudio.exe --project "My Game.aiverse"`.
 
-<details>
-<summary>旧版 ImGui 编辑器的文件关联</summary>
-
-- **双击。** 编辑器启动时，如果 `.aiverse` 没有关联程序或关联的是另一个编辑器实例，就会把它关联到自己（按用户，无需管理员权限）；你选择的其他
-  程序不会被覆盖。手动操作：“项目 → 将编辑器设为 .aiverse 的默认程序”；状态显示在项目中心左下角。关闭：`AIVERSE_FILE_ASSOC=off`。
-  - **macOS：**类型 `com.aiverse.project` 声明在 `AiverseEditor.app` 的 Info.plist 中（`platform/macos/EditorInfo.plist.in`；文档图标
-    `rtsproj.icns` 由 `aiverse_projicon` 根据编辑器标志 `apps/editor/branding/icon_1024.png` 绘制）；编辑器在 LaunchServices 中注册
-    bundle（`lsregister -f`）并成为默认处理程序。双击或 `open -a AiverseEditor x.aiverse` 会在已运行的编辑器中打开项目（地图未保存时会询问
-    是否保存）。
-  - **Windows：**`HKCU\Software\Classes\.aiverse` (+ `.rtsproj`) → `AIVERSE.Project`（图标 `%USERPROFILE%\.aiverse\icons\rtsproj.ico`，命令
-    `"<aiverse_editor.exe>" "%1"`）。如果 Windows 已为 `.aiverse` 选择了其他程序，项目中心会提示“打开方式 → 始终”。
-  - **Linux：**类型 `application/x-aiverse-project`（`~/.local/share/mime/packages/aiverse-project.xml`）、
-    `~/.local/share/applications/aiverse-editor.desktop`（`Exec=<编辑器> %f`），图标在 `~/.local/share/icons/hicolor`，默认程序写在
-    `~/.config/mimeapps.list`；如已安装，会调用 `update-mime-database`、`update-desktop-database`、`xdg-mime`。
-
-</details>
 
 ## 制作游戏（向导）
 

@@ -47,6 +47,13 @@ int main(){
     AIVERSE_TEST_CHECK(std::string(studioAgentHistoryPolicy("studio_save_documents"))=="unverified");
     AIVERSE_TEST_CHECK(std::string(studioAgentHistoryPolicy("studio_owner_history_step"))=="unverified");
     AIVERSE_TEST_CHECK(std::string(studioAgentHistoryPolicy("planet_forest_get"))=="read");
+    // Tools ported from the removed ImGui editor: reads, Game window runtime input and view-only previews.
+    for(const auto* op:{"play_units","region_ownership_diagnostics","device_list","shader_graph_preview_status",
+                        "graph_live_owner_snapshot","graph_live_owner_watch","graph_live_owner_profile","graph_gpu_owner_profile"})
+        AIVERSE_TEST_CHECK(std::string(studioAgentHistoryPolicy(op))=="read");
+    AIVERSE_TEST_CHECK(std::string(studioAgentHistoryPolicy("play_command"))=="runtime");
+    for(const auto* op:{"device_set","view_lighting","fx_preview","material_preview","shader_graph_preview","animation_assets_open"})
+        AIVERSE_TEST_CHECK(std::string(studioAgentHistoryPolicy(op))=="view");
     for(const auto* op:{"planet_forest_set","planet_forest_plant","planet_forest_move","planet_forest_remove"})
         AIVERSE_TEST_CHECK(std::string(studioAgentHistoryPolicy(op))=="map");
     for(const auto* op:{"view_ground","view_pick","studio_planet_forest_live","studio_planet_scene_get"})

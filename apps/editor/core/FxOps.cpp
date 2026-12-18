@@ -309,7 +309,7 @@ void registerFxOps(Workspace& ws) {
 
     add("fx_set", "Create or replace an effect (name without .json; 'fx' = the event bindings) from 'json' (object) or 'text'. Validated "
         "with the engine's loader first: unknown keys, out-of-range values and missing particle sources are errors with the exact path "
-        "(emitters[1].trail.time: must be in 0.01..10); missing textures / sub-effects are warnings. Then fx_preview to look at it.",
+        "(emitters[1].trail.time: must be in 0.01..10); missing textures / sub-effects are warnings. Then fx_preview to look at it in the linked Studio.",
         R"({"properties": {"name": {"type": "string"}, "json": {"type": "object"}, "text": {"type": "string"}, "expectedSource": {"type": ["string","null"]}}, "required": ["name"]})",
         [&ws](const Json& p) {
         needGame(ws);
@@ -394,7 +394,7 @@ void registerFxOps(Workspace& ws) {
         for (size_t i = 0; i < count; ++i) ids += (i ? ", " : "") + std::string(t[i].id);
         add("fx_templates", "Ready effect recipes (built-in textures only, quality tiers set): " + ids + ". Without 'template': the list with "
             "descriptions. With 'template' and 'name': writes fx/<name>.json; optional 'color' (\"#rrggbb\", multiplies the colours), "
-            "'scale' (sizes, speeds, distances), 'overwrite'. Then tune with fx_set and look with fx_preview.",
+            "'scale' (sizes, speeds, distances), 'overwrite'. Then tune with fx_set and look with fx_preview in the linked Studio.",
             R"({"properties": {"template": {"type": "string"}, "name": {"type": "string"}, "color": {"type": "string"},
                 "scale": {"type": "number"}, "overwrite": {"type": "boolean"}}})", [&ws](const Json& p) {
             size_t count = 0;
@@ -447,7 +447,7 @@ void registerFxOps(Workspace& ws) {
         "prefabs, .mat, textures and .meta files) or a .unitypackage. Converts every ParticleSystem (child systems = layers, sub-emitters = "
         "extra effects) into fx/<name>.json and copies textures to fx/textures. Returns the importer's report: per system what was "
         "mapped, approximated or dropped (VFX Graph, custom shaders, meshes, scripts). Optional: 'prefab' (filter), 'scale' (Unity metres -> "
-        "game units), 'ignoreRootRotation', 'dryRun'. Then fx_preview and fx_bind.",
+        "game units), 'ignoreRootRotation', 'dryRun'. Then fx_bind; look with fx_preview in the linked Studio.",
         R"({"properties": {"source": {"type": "string"}, "name": {"type": "string"}, "prefab": {"type": "string"}, "scale": {"type": "number"},
             "ignoreRootRotation": {"type": "boolean"}, "dryRun": {"type": "boolean"}}, "required": ["source"]})", [&ws](const Json& p) {
         needGame(ws);

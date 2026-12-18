@@ -20,6 +20,10 @@
 #include "apps/studio-native/StudioPlanetCircuitSnapshot.h"
 #include "apps/studio-native/StudioPlanetSocietySnapshot.h"
 #include "engine/sim/Simulation.h"
+#include "apps/editor/core/SimTools.h"
+#include <charconv>
+#include <fstream>
+#include <sstream>
 #include "engine/sim/CommonComponents.h"
 #include "engine/game/GameCore.h"
 #include "engine/actor/ActorModule.h"
@@ -162,6 +166,9 @@ void StudioGameSurface::event(const platform::Event& event) {
 void StudioGameSurface::frame(int w,int h,float pw,float ph,double dt,bool focused) {
     pollMarkupCapture();
     host_->collectGpuRetirements();
+    // graph_gpu_owner_profile: completed scoped GPU queries of this device only (no frame timing APIs).
+    for (const auto& timing : device_->takeLegacyGpuScopeTimings()) (void)graphGpuProfile_.complete(timing,device_->frameSerial());
+    graphGpuProfile_.expire(device_->frameSerial());
     if ((!actor_ && !host_->active()) || w<2 || h<2) return;
 #if !defined(NDEBUG)
     // During Object review only the verified redraw path may execute.
@@ -224,7 +231,10 @@ void StudioGameSurface::frame(int w,int h,float pw,float ph,double dt,bool focus
             }
         } else
 #endif
-        host_->frame(std::clamp(dt,0.0,0.1),{}, {},w,h,logical.first,logical.second,profile_.profile().touch,profile_.insets());
+        {
+            graph_gpu_profile::Scope graphScope(*device_,graphGpuProfile_,"play-viewport-render",2ULL);
+            host_->frame(std::clamp(dt,0.0,0.1),{}, {},w,h,logical.first,logical.second,profile_.profile().touch,profile_.insets());
+        }
 #if !defined(NDEBUG)
         if(requestOwners) {
             markupOwnersPending_=host_->takeMarkupOpaque();
@@ -240,7 +250,14 @@ void StudioGameSurface::frame(int w,int h,float pw,float ph,double dt,bool focus
         if(match && !matchObserved_){
             if (!actor_ && launch_.startSpeed!=1) setSimulationSpeed(launch_.startSpeed);
             ++runtimeEpoch_;runtimeDebugEdited_=false;
-            setupRefs_.clear();
+            setupRefs_.clear();playIds_.clear();graphHistory_.clear();graphWatch_.clear();
+            if(auto* sim=liveSimulation();sim&&!actor_&&!launch_.sourceMap.empty()){
+                // Map entity names ("id" in the map) for play_units / play_command, as the editor did at setup.
+                try{
+                    std::ifstream file(launch_.sourceMap,std::ios::binary);std::stringstream text;text<<file.rdbuf();
+                    if(file)playIds_=editor::mapEntityIds(*sim,sim->module().as<game::GameCore>(),Json::parse(text.str()));
+                }catch(...){playIds_.clear();}
+            }
             if(auto* sim=liveSimulation()){
                 const auto entities=sim->world().entityState();
                 for(uint32_t i=0;i<entities.alive.size();++i)
@@ -251,6 +268,7 @@ void StudioGameSurface::frame(int w,int h,float pw,float ph,double dt,bool focus
         if(!match&&matchObserved_){worldProcessDiagnostics_.reset();aiTraceReader_={};aiTraceRef_.clear();aiTraceEpoch_.clear();}
         matchObserved_=match;
         if (match) samplePlayers();
+        captureGraphWatch();
         if (host_->quitRequested()) stop();
         if (!host_->errorText().empty()) error_=host_->errorText();
     } catch (const std::exception& e) {
@@ -1484,4 +1502,120 @@ Json StudioGameSurface::state(bool includeScriptErrors) const {
     if (includeScriptErrors) out.set("scriptErrors", scriptLog(true));
     return out;
 }
+// ---------------------------------------------------------------- agent tools (formerly ImGui editor)
+namespace {
+uint64_t packedEntity(const std::string& id){
+    uint64_t key=0;const auto parsed=std::from_chars(id.data(),id.data()+id.size(),key);
+    if(id.empty()||parsed.ec!=std::errc{}||parsed.ptr!=id.data()+id.size())
+        throw std::invalid_argument("entity must be an exact decimal packed ID string");
+    return key;
 }
+}
+Json StudioGameSurface::playUnits(const Json& params){
+    auto* sim=liveSimulation();
+    if(actor_||!sim)throw std::runtime_error("no play-test running (play_start)");
+    editor::SimRefs refs{*sim,sim->module().as<game::GameCore>(),playIds_};
+    auto result=editor::playUnitsJson(refs,params);
+    result.set("epoch",Json::string(std::to_string(runtimeEpoch_)));
+    return result;
+}
+Json StudioGameSurface::playCommand(const Json& params){
+    auto* sim=liveSimulation();
+    if(actor_||!sim)throw std::runtime_error("no play-test running (play_start)");
+    if(!host_->canControl())throw std::runtime_error("play_command requires a controllable local match");
+    editor::SimRefs refs{*sim,sim->module().as<game::GameCore>(),playIds_};
+    const uint8_t human=host_->humanSlot();
+    const auto command=editor::commandFromJson(refs,params,human>0?human:uint8_t(1));
+    if(!host_->submitCommand(command))throw std::runtime_error("play_command requires a controllable local match");
+    Json r=Json::object();
+    r.set("ok",Json::fromBool(true));
+    r.set("summary",Json::string("Command "+params.getStr("command")+" from player "+std::to_string(command.player)));
+    r.set("player",Json::number(int64_t(command.player)));
+    r.set("tick",Json::number(int64_t(sim->tick())));
+    r.set("units",Json::number(int64_t(command.units.size())));
+    return r;
+}
+Json StudioGameSurface::regionOwnershipDiagnostics() const {
+    const Simulation* sim=liveSimulation();
+    auto r=editor::regionOwnershipJson(sim?&sim->world():nullptr);
+    r.set("epoch",Json::string(std::to_string(runtimeEpoch_)));
+    r.set("tick",Json::number(int64_t(sim?sim->tick():0)));
+    return r;
+}
+Json StudioGameSurface::graphOwnerSnapshot(const Json& params){
+    const auto domain=params.getStr("domain");
+    Json r=Json::object();
+    r.set("domain",Json::string(domain));r.set("scope",Json::string("studio-game-presentation"));
+    r.set("gpuTimingAvailable",Json::fromBool(false));
+    if(domain=="motionweave"){
+        const auto key=packedEntity(params.getStr("entity"));
+        auto* sim=liveSimulation();
+        if(actor_||!sim||!sim->world().alive(Entity::fromPacked(key))){
+            r.set("available",Json::fromBool(false));
+            r.set("reason",Json::string("No running play-test or entity generation is no longer alive"));
+            return r;
+        }
+        auto snapshot=host_->animationGraphSnapshot(key,runtimeEpoch_,params.getBool("captureHistory")?&graphHistory_:nullptr);
+        snapshot.set("domain",Json::string(domain));snapshot.set("gpuTimingAvailable",Json::fromBool(false));
+        return snapshot;
+    }
+    if(domain!="spectrafx")throw std::invalid_argument("unsupported live domain");
+    if(actor_||!host_->inMatch()){
+        r.set("available",Json::fromBool(false));r.set("reason",Json::string("No running play-test"));return r;
+    }
+    auto stats=host_->particleStats();
+    for(const auto& key:{"particles","instances","dropped","culled","drawCalls"})r.set(key,stats[key]);
+    r.set("available",Json::fromBool(true));r.set("scope",Json::string("studio-game-particle-system"));
+    r.set("note",Json::string("Aggregate owner counters of the Game window match, not per-graph or per-entity."));
+    return r;
+}
+Json StudioGameSurface::graphOwnerProfile(const Json& params){
+    const auto action=params.getStr("action");
+    if(action!="enable"&&action!="read"&&action!="reset"&&action!="disable")throw std::invalid_argument("unknown profile action");
+    const auto key=packedEntity(params.getStr("entity"));
+    auto* sim=liveSimulation();
+    if(actor_||!sim||!sim->world().alive(Entity::fromPacked(key))){
+        Json r=Json::object();r.set("available",Json::fromBool(false));r.set("reason",Json::string("Live entity unavailable"));return r;
+    }
+    return host_->animationGraphProfile(key,runtimeEpoch_,action);
+}
+Json StudioGameSurface::graphWatchSample(const std::string& domain,const std::string& entity){
+    Json r=Json::object();r.set("available",Json::fromBool(false));
+    auto* sim=liveSimulation();
+    if(domain!="motionweave"||actor_||!sim)return r;
+    uint64_t key=0;const auto parsed=std::from_chars(entity.data(),entity.data()+entity.size(),key);
+    if(entity.empty()||parsed.ec!=std::errc{}||parsed.ptr!=entity.data()+entity.size()||!sim->world().alive(Entity::fromPacked(key)))return r;
+    return host_->animationGraphSnapshot(key,runtimeEpoch_,nullptr);
+}
+void StudioGameSurface::captureGraphWatch() noexcept {
+    if(!graphWatch_.running())return;
+    try{
+        if(!liveSimulation()){graphWatch_.stop("play-ended");return;}
+        graphWatch_.capture(graphWatchSample(graphWatch_.domain(),graphWatch_.entity()));
+    }catch(...){graphWatch_.stop("capture-failed");}
+}
+Json StudioGameSurface::graphOwnerWatch(const Json& params){
+    const auto action=params.getStr("action");
+    if(action=="start"){
+        const auto domain=params.getStr("domain"),entity=params.getStr("entity");
+        if(domain=="spectrafx")throw std::invalid_argument("Studio publishes no shared SpectraFX preview instance; watch a motionweave entity");
+        graphWatch_.start(domain,entity,graphWatchSample(domain,entity));
+    }else if(action=="stop")graphWatch_.stop();
+    else if(action!="status")throw std::invalid_argument("unknown watch action");
+    return graphWatch_.status();
+}
+Json StudioGameSurface::graphGpuProfile(const Json& params,const std::string& project){
+    const auto action=params.getStr("action");
+    if(!device_||project.empty()){
+        Json r=Json::object();r.set("available",Json::fromBool(false));r.set("reason",Json::string("Studio Game window graphics owner unavailable"));return r;
+    }
+    graphGpuProfile_.checkProject(project);
+    if(action=="start")graphGpuProfile_.start(device_->info(),project,params.getBool("textureGroupDetail"));
+    else if(action=="stop")graphGpuProfile_.stop();
+    else if(action!="read")throw std::invalid_argument("unknown GPU profile action");
+    auto report=graphGpuProfile_.report();
+    report.set("scope",Json::string("studio-game-window"));
+    return report;
+}
+}
+

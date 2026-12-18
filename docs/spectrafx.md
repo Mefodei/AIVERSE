@@ -439,8 +439,9 @@ Example MCP workflow:
 fx_graph_set {"name":"engine_fire","graph":<graph v1 object>}
 fx_graph_validate {"name":"engine_fire","overrides":{"color":[[0,"#ffffffff"],[1,"#ffffff00"]]}}
 fx_graph_bake {"name":"engine_fire","effect":"engine_fire_cpu"}
-fx_preview {"effect":"engine_fire_cpu","advance":1,"freeze":true}
-view_screenshot {"window":"scene"}
+fx_preview {"effect":"engine_fire_cpu","loop":true}
+editor_ui_state {}
+view_screenshot {"window":"all"}
 ```
 
 **Scope:** baking is a CPU-compatible materialization step, not GPU graph

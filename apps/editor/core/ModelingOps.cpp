@@ -1112,7 +1112,7 @@ void registerModelingOps(Workspace &ws) {
                        schema,
                        [](const Json &) {
                            auto r = Json::object();
-                           r.set("error", Json::string("preview requires AiverseEditor"));
+                           r.set("error", Json::string("preview requires a linked HTML5 Studio"));
                            return r;
                        },
                        true});

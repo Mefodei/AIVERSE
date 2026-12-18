@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Before/after evidence for the legacy-water -> NEREID migration.
-Drives a running aiverse_editor (--listen PORT) that was started with
+Drives a running editor host (HTML5 Studio since 5.0; written for the removed
+ImGui aiverse_editor and not re-verified against Studio) (--listen PORT) that was started with
 AIVERSE_WATER_RENDERER=legacy or =nereid, opens MAP, frames its water cells
 and writes OUT/<tag>-{near,wide}.png plus OUT/<tag>-stats.json
 (geometry_stats: water renderer, NEREID map-water draws/triangles, refusal).

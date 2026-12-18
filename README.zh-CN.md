@@ -279,16 +279,16 @@ CMake、Python 3、Node.js；运行于 WebView2 Runtime 和 Vulkan）。
 
 ```bash
 (cd apps/studio-web && npm install && npm run build)
-cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=ON -DAIVERSE_BUILD_EDITOR=OFF
+cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=ON
 cmake --build --preset linux-release --target aiverse_studio
 ./build/linux-release/apps/studio-native/AiverseStudio
 ```
 
-只构建 Linux 引擎：`cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=OFF -DAIVERSE_BUILD_EDITOR=OFF`，然后 `cmake --build --preset linux-release`。`builds` 分支也提供预构建的工具。 [预构建的引擎和工具](docs/zh-CN/overview.md#预构建引擎builds-分支与无需编译器的-aiversemcp)
+只构建 Linux 引擎：`cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=OFF`，然后 `cmake --build --preset linux-release`。`builds` 分支也提供预构建的工具。 [预构建的引擎和工具](docs/zh-CN/overview.md#预构建引擎builds-分支与无需编译器的-aiversemcp)
 
 **2. 制作游戏。** 在项目中心点击**“制作游戏”**，或从模板创建项目。可以立即在 Game 窗口中与机器人对战。
 
-**3. 连接 AI 智能体。** 编辑器的 **Agent** 窗口会显示现成的配置。以 Claude Code 为例：
+**3. 连接 AI 智能体。** Studio 的 **Agent** 面板直接在打开的项目上运行 Claude Code（每次修改都可以撤销）。要连接自己的客户端，请注册 `aiversemcp`。以 Claude Code 为例：
 
 ```bash
 claude mcp add aiverse -- /path/to/aiversemcp --engine /path/to/AIVERSE

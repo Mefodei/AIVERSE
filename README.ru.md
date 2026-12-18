@@ -284,17 +284,17 @@ CMake, Python 3, Node.js; работает на WebView2 Runtime и Vulkan).
 
 ```bash
 (cd apps/studio-web && npm install && npm run build)
-cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=ON -DAIVERSE_BUILD_EDITOR=OFF
+cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=ON
 cmake --build --preset linux-release --target aiverse_studio
 ./build/linux-release/apps/studio-native/AiverseStudio
 ```
 
-Только движок под Linux: `cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=OFF -DAIVERSE_BUILD_EDITOR=OFF` и `cmake --build --preset linux-release`. В ветке `builds` есть и готовые инструменты. [Готовые сборки движка и инструментов](docs/ru/overview.md#готовые-сборки-движка-ветка-builds-и-aiversemcp-без-компилятора)
+Только движок под Linux: `cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=OFF` и `cmake --build --preset linux-release`. В ветке `builds` есть и готовые инструменты. [Готовые сборки движка и инструментов](docs/ru/overview.md#готовые-сборки-движка-ветка-builds-и-aiversemcp-без-компилятора)
 
 **2. Сделать игру.** В хабе нажмите **«Сделать игру»** или создайте проект из шаблона. Игру можно
 сразу запустить с ботами в окне Game.
 
-**3. Подключить AI-агента.** Окно **Agent** в редакторе показывает готовую конфигурацию. Для Claude Code:
+**3. Подключить AI-агента.** Панель **Agent** в Studio запускает Claude Code прямо на открытом проекте (каждая правка — шаг отмены). Чтобы подключить свой клиент, зарегистрируйте `aiversemcp`. Для Claude Code:
 
 ```bash
 claude mcp add aiverse -- /path/to/aiversemcp --engine /path/to/AIVERSE

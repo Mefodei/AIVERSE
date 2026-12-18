@@ -56,7 +56,7 @@ back into AGENTS.md: this file holds only rules that apply to every agent.
 | GPU resources, textures, model upload/retirement, batching, geometry pool | [docs/agents/render-resources.md](docs/agents/render-resources.md) — Shared textures/streaming, render resource lifetime (Stages 99-108), CPU MDI and geometry pool (Stages 35-56) |
 | virtualized geometry, LOD, GPU culling | [docs/agents/strata.md](docs/agents/strata.md) — STRATA virtualized geometry: stages 12-17.4, skill and MCP authoring |
 | gameplay ECS packages, persistence, authority migration | [docs/agents/ecs.md](docs/agents/ecs.md) — ECS mechanics inventory, FPS ECS authority migration, ECS 2.0, native ECS state registration |
-| ImGui editor windows, inspector | [docs/agents/editor-unification.md](docs/agents/editor-unification.md) — Editor unification work (PR #7) |
+| Editor scene adapters, inspector (shared editor core; the ImGui editor was removed in 5.0) | [docs/agents/editor-unification.md](docs/agents/editor-unification.md) — Editor unification work (PR #7) |
 | input actions, bindings | [docs/agents/inputflow.md](docs/agents/inputflow.md) — InputFlow (formerly Enhanced Input) staged handoff |
 | water bodies, flow, buoyancy | [docs/agents/nereid.md](docs/agents/nereid.md) — NEREID water framework summary |
 | weather, wind, fire, quake, nature fields | [docs/agents/physis.md](docs/agents/physis.md) — PHYSIS environmental ECS: diagnostics, stages 15-79, map authoring |

@@ -286,17 +286,17 @@ En Linux, HTML5 Studio usa WebKitGTK 4.1 (2.40 o posterior), SQLite, X11 y Vulka
 
 ```bash
 (cd apps/studio-web && npm install && npm run build)
-cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=ON -DAIVERSE_BUILD_EDITOR=OFF
+cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=ON
 cmake --build --preset linux-release --target aiverse_studio
 ./build/linux-release/apps/studio-native/AiverseStudio
 ```
 
-Para compilar solo el motor en Linux, usa `cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=OFF -DAIVERSE_BUILD_EDITOR=OFF` y `cmake --build --preset linux-release`. La rama `builds` también tiene herramientas precompiladas. [Motor y herramientas precompilados](docs/es/overview.md#motor-precompilado-rama-builds-y-aiversemcp-sin-compilador)
+Para compilar solo el motor en Linux, usa `cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=OFF` y `cmake --build --preset linux-release`. La rama `builds` también tiene herramientas precompiladas. [Motor y herramientas precompilados](docs/es/overview.md#motor-precompilado-rama-builds-y-aiversemcp-sin-compilador)
 
 **2. Crea un juego.** En el centro de proyectos, pulsa **Crear un juego** o crea un proyecto desde una
 plantilla. Puedes jugarlo con bots enseguida en la ventana Game.
 
-**3. Conecta un agente de IA.** La ventana **Agent** del editor muestra una configuración lista. Para Claude Code:
+**3. Conecta un agente de IA.** El panel **Agent** de Studio ejecuta Claude Code directamente sobre el proyecto abierto (cada cambio es un paso de deshacer). Para conectar tu propio cliente, registra `aiversemcp`. Para Claude Code:
 
 ```bash
 claude mcp add aiverse -- /path/to/aiversemcp --engine /path/to/AIVERSE

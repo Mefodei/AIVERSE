@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Run against a separately launched editor with --window shader_graph --listen PORT.
+Written for the ImGui editor removed in 5.0. HTML5 Studio serves shader_graph_preview asynchronously (poll
+editor_ui_state, then shader_graph_preview_status); this script still expects the old synchronous reply.
 Creates no project files. Tests actual GPU compilation in all three preview paths.
 """
 import argparse

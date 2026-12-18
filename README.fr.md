@@ -287,17 +287,17 @@ Sous Linux, HTML5 Studio utilise WebKitGTK 4.1 (2.40 ou plus récent), SQLite, X
 
 ```bash
 (cd apps/studio-web && npm install && npm run build)
-cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=ON -DAIVERSE_BUILD_EDITOR=OFF
+cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=ON
 cmake --build --preset linux-release --target aiverse_studio
 ./build/linux-release/apps/studio-native/AiverseStudio
 ```
 
-Pour le moteur seul sous Linux : `cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=OFF -DAIVERSE_BUILD_EDITOR=OFF` puis `cmake --build --preset linux-release`. La branche `builds` fournit aussi des outils précompilés. [Moteur et outils précompilés](docs/fr/overview.md#moteur-précompilé-branche-builds-et-aiversemcp-sans-compilateur)
+Pour le moteur seul sous Linux : `cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=OFF` puis `cmake --build --preset linux-release`. La branche `builds` fournit aussi des outils précompilés. [Moteur et outils précompilés](docs/fr/overview.md#moteur-précompilé-branche-builds-et-aiversemcp-sans-compilateur)
 
 **2. Créer un jeu.** Dans le hub, cliquez sur **Créer un jeu** ou créez un projet à partir d’un modèle. Vous
 pouvez y jouer contre des bots tout de suite dans la fenêtre Game.
 
-**3. Connecter un agent IA.** La fenêtre **Agent** de l’éditeur affiche une configuration prête. Pour Claude Code :
+**3. Connecter un agent IA.** Le panneau **Agent** de Studio lance Claude Code directement sur le projet ouvert (chaque modification est une étape d’annulation). Pour connecter votre propre client, enregistrez `aiversemcp`. Pour Claude Code :
 
 ```bash
 claude mcp add aiverse -- /path/to/aiversemcp --engine /path/to/AIVERSE

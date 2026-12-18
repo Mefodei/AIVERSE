@@ -1924,7 +1924,7 @@ player = triggering slot) — presentation/tools only, not hashed. `rules_lint` 
 `native_status` compares rules.json `nativeModules` with what the running editor binary has compiled in
 (`required`, `compiled`, `missing`) and describes the per-project editor build in `<project>/Builds/.temp/editor-<host>`
 (`editor`, `headless`, `built`, `buildModules`, `upToDate`, `ready`, `why`). `native_build` configures and builds
-`aiverse_editor` + `aiverse_headless` there with `-DAIVERSE_CONTENT_DIR=<project>` (Release), streaming into the build log
+`aiverse_studio`, `aiverse_headless` and `aiverse_client` there with `-DAIVERSE_CONTENT_DIR=<project>` (Release), streaming into the build log
 (`build_status`); `wait: true` blocks until it ends and returns the binary paths. See docs/native-modules.md.
 
 ## Texture atlases (game.json `atlas`, optional)

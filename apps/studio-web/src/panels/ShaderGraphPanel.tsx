@@ -3,6 +3,7 @@ import {shaderOutputNames,setShaderDomain,effectiveShaderValue,setShaderComponen
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CircleHelp, GitBranch, RefreshCw, Save, Search, RotateCcw, CheckCircle2 } from 'lucide-react';
 import { invoke, nativeConnected, onNativeEvent } from '../bridge';
+import { registerUiAction } from '../uiAutomation';
 import type { StudioShaderGraphDocument, StudioShaderGraphOp } from '../types';
 import { addShaderGraphNode, removeShaderGraphNode, shaderNodeCatalog, connectShaderInput, disconnectShaderInput, duplicateShaderNode, copyShaderNodes, pasteShaderNodes, moveShaderNodes, arrangeShaderNodes, shaderTintTemplate, setShaderOutput } from './shaderGraphLayout';
 import type {ShaderClipboard} from './shaderGraphLayout';
@@ -190,6 +191,38 @@ export default function ShaderGraphPanel({projectPath,documentEpoch,mapPath}:{pr
    lastPreviewProgram.current=previewProgram;setGpuError('');setPreviewName(selected);setMessage('');
   }catch(e){setError(String(e));}finally{setBusy(false);}
  };
+ // MCP shader_graph_preview (the host validates and routes it through editor_ui; status is native).
+ const live=useRef({names,selected,dirty});
+ live.current={names,selected,dirty};
+ const autoPreview=useRef<{name:string;done:(error?:string)=>void}|null>(null);
+ const [autoTick,setAutoTick]=useState(0);
+ useEffect(()=>{
+  const pending=autoPreview.current;
+  if(!pending||!document||!draft||selected!==pending.name||busy)return;
+  autoPreview.current=null;
+  void invoke('studio.shaderGraphPreview',{name:selected,graph:draft,projectPath}).then(()=>{
+   lastPreviewProgram.current=previewProgram;setGpuError('');setPreviewName(selected);pending.done();
+  },e=>pending.done(String(e)));
+ },[document,draft,selected,busy,projectPath,previewProgram,autoTick]);
+ useEffect(()=>registerUiAction('shader_graph_preview',async args=>{
+  const state=live.current;
+  if(state.dirty)throw Error('Save or discard the current graph first');
+  if(args.graph&&typeof args.graph==='object'){
+   // Inline graphs are previewed natively; they are not opened for editing.
+   const name=typeof args.name==='string'&&args.name?args.name:'untitled';
+   await invoke('studio.shaderGraphPreview',{name,graph:args.graph as StudioShaderGraphDocument['graph'],projectPath});
+   return {name,inline:true,previewing:true};
+  }
+  const name=typeof args.name==='string'?args.name:state.selected;
+  for(let i=0;i<100&&!live.current.names.includes(name);i++)await new Promise(wait=>window.setTimeout(wait,50));
+  if(!live.current.names.includes(name))throw Error('Unknown shader graph '+name);
+  await new Promise<void>((resolve,reject)=>{
+   const timer=window.setTimeout(()=>{autoPreview.current=null;reject(Error('The shader graph did not load'));},10000);
+   autoPreview.current={name,done:error=>{window.clearTimeout(timer);if(error)reject(Error(error));else resolve();}};
+   setSelected(name);setAutoTick(n=>n+1);
+  });
+  return {name,inline:false,previewing:true};
+ }),[projectPath]);
  const createGraph=async()=>{
   if(busy||dirty)return;
   setBusy(true);setError('');

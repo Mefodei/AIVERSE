@@ -129,6 +129,22 @@ int GameClient::fxQuality() const { return fx_->quality(); }
 void GameClient::setFxQuality(int quality) { fx_->setQuality(quality); }
 void GameClient::fxStartMatch() { fx_->startMatch(*sim_, spectator_ ? 0 : human_, *view_, mod().state(*sim_).grid); }
 void GameClient::fxStopMatch() { fx_->stopMatch(); }
+Json GameClient::hostAnimationGraphSnapshot(uint64_t entityKey,uint64_t epoch,graph_telemetry::History* history) const {
+    auto snapshot=view_->sharedAnimationGraphDiagnostic(entityKey,epoch,history);
+    if(!snapshot.getBool("available")){snapshot=view_->animationGraphDiagnostic(entityKey);snapshot.set("scope",Json::string("studio-game-view"));}
+    return snapshot;
+}
+Json GameClient::hostAnimationGraphProfile(uint64_t entityKey,uint64_t epoch,const std::string& action){
+    return view_->sharedAnimationProfile(entityKey,epoch,action);
+}
+Json GameClient::hostParticleStats() const {
+    const auto& stats=fx_->particles().stats();
+    Json r=Json::object();
+    r.set("particles",Json::number(int64_t(stats.particles)));r.set("instances",Json::number(int64_t(stats.instances)));
+    r.set("dropped",Json::number(int64_t(stats.dropped)));r.set("culled",Json::number(int64_t(stats.culled)));
+    r.set("drawCalls",Json::number(int64_t(stats.drawCalls)));
+    return r;
+}
 void GameClient::fxConfigureEntityEffects(const Json& map) { fx_->configureEntityEffects(rulesJson_, map); }
 
 bool GameClient::updateCavernsVisual(const Json& authored) {

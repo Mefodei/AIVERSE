@@ -19,7 +19,8 @@
 #include "engine/markup/MarkupUiCoverage.h"
 #endif
 
-namespace aiverse { class Simulation; class Json; }
+namespace aiverse { class Simulation; class Json; struct Command; }
+namespace aiverse::graph_telemetry { class History; }
 namespace aiverse::client { class GameClient; }
 namespace aiverse::compute { class ComputeRuntime; }
 namespace aiverse::render { enum class PrismaQuality; }
@@ -78,6 +79,13 @@ public:
     Json prismaFrameReports() const;
     void setPostQuality(render::PrismaQuality quality);
     bool inMatch() const;
+    // Agent tools of the editor host (Studio MCP): the local player slot, player-like commands on a
+    // controllable local match, and presentation-only reads of the match's shared owners.
+    uint8_t humanSlot() const;
+    bool submitCommand(const Command& command);
+    Json animationGraphSnapshot(uint64_t entityKey,uint64_t epoch,graph_telemetry::History* history) const;
+    Json animationGraphProfile(uint64_t entityKey,uint64_t epoch,const std::string& action);
+    Json particleStats() const;
     // Forward editor-authored cave SDF into the SAME GameClient used by Play.
     // Visual only; game collision and navigation are separate owners.
     bool updateCavernsVisual(const Json& authored);

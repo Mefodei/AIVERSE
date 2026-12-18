@@ -124,7 +124,7 @@ shows it) by shrinking `size`/`sizeOverLife` or the burst before anything else.
 
 Set `limits` in `fx/fx.json`, for example `{"limits":{"combatPerFrame":24,"particles":{"low":300,"medium":1800,"high":9000}}}`. Each optional field accepts an integer from 0 to 65536. Default capacities are 600, 2500 and 12000. Off stays disabled. The combat limit defaults to 48 attack, hit or miss events per presentation update across all queued ticks. Zero disables that group. Other event cues and persistent emitters are independent of the combat counter.
 
-`GameFx::skippedCombatEvents()` counts events over the limit since attach. Inspect `skippedCombat` in the client with `AIVERSE_FX_DEBUG=1` or `skippedCombatEvents` in an editor play session's `fx_preview` response. Particle spawn failures remain in `FxStats::dropped`.
+`GameFx::skippedCombatEvents()` counts events over the limit since attach. Inspect `skippedCombat` in the client with `AIVERSE_FX_DEBUG=1`. Particle spawn failures remain in `FxStats::dropped`.
 
 ## Named model-node event anchors
 
@@ -140,10 +140,10 @@ Use a binding object such as `{"effect":"impact","node":"Chest","offset":[0,0.2,
 | `fx_templates` | recipes on built-in textures: explosion, fire, smoke, muzzle_flash, magic_aura, heal, frost, lightning, blood, dust_trail, rain, snow, portal, level_up; `color` tint, `scale` |
 | `fx_import_unity` | `{source: .prefab / folder / .unitypackage, name, prefab, scale}`: runs the importer below, returns its report + the engine's check of every written file |
 | `fx_bind` | `{effect, cue, type?, weapon?, ability?, category?, height, scale, teamColor, below, node?, offset?, inheritRotation?, inheritScale?, anchor?}` → `fx/fx.json` (`effect: null` = none, `remove: true` = back to the fallback) |
-| `fx_preview` | GUI: plays an effect at `x, z` in the Scene view (Game view during a play-test) and moves the camera there; `advance` + `freeze` hold a moment for `view_screenshot`, `moving` circles it (trails), `pitch`, `quality`, `loop`, `stop` |
+| `fx_preview` | Linked HTML5 Studio: plays the effect in the Effects panel's own preview viewport (`loop`, `moving` circles it for trails, `speed` 0.1..2, `quality` off / low / medium / high, `stop`); returns a request, read the outcome with `editor_ui_state`, then `view_screenshot {window: "all"}` |
 
 Core ops live in `apps/editor/core/FxOps.cpp` (also work in `aiversemcp` without an editor), `fx_preview` in
-`apps/editor/EditorFxOps.cpp`. Every write notes `Change::Fx`: the editor reloads effects and textures.
+the Studio host (`apps/studio-native/StudioHost.cpp`, Effects panel). Every write notes `Change::Fx`: the editor reloads effects and textures.
 
 ## Unity import
 

@@ -230,23 +230,6 @@ aiversebuild --project ~/AiverseGames/dune2 --target macos
   - macOS (Finder / Terminal): `open -a AiverseStudioHTML5 "My Game.aiverse"`.
   - Windows (PowerShell): `.\AiverseStudio.exe --project "My Game.aiverse"`.
 
-<details>
-<summary>旧 ImGui エディターのファイル関連付け</summary>
-
-- **ダブルクリック。** 起動時、関連付けがない場合や別のエディターインスタンスに関連付けられている場合、エディターは `.aiverse` を自分に
-  関連付けます（ユーザー単位、管理者権限不要）。あなたが選んだ別のプログラムは上書きしません。手動では「プロジェクト → エディターを .aiverse の
-  既定アプリにする」。状態はハブの左下に表示されます。無効にするには `AIVERSE_FILE_ASSOC=off`。
-  - **macOS：** 型 `com.aiverse.project` は `AiverseEditor.app` の Info.plist で宣言されています（`platform/macos/EditorInfo.plist.in`。
-    ドキュメントアイコン `rtsproj.icns` は `aiverse_projicon` がエディターのロゴ `apps/editor/branding/icon_1024.png` から描画）。エディターは
-    バンドルを LaunchServices に登録し（`lsregister -f`）、既定のハンドラーになります。ダブルクリックや `open -a AiverseEditor x.aiverse` で
-    起動中のエディターにプロジェクトが開きます（マップが未保存なら保存するか尋ねます）。
-  - **Windows：** `HKCU\Software\Classes\.aiverse` (+ `.rtsproj`) → `AIVERSE.Project`（アイコン `%USERPROFILE%\.aiverse\icons\rtsproj.ico`、コマンド
-    `"<aiverse_editor.exe>" "%1"`）。Windows で既に `.aiverse` に別のプログラムが選ばれていれば、ハブが「プログラムから開く → 常に」を案内します。
-  - **Linux：** 型 `application/x-aiverse-project`（`~/.local/share/mime/packages/aiverse-project.xml`）、
-    `~/.local/share/applications/aiverse-editor.desktop`（`Exec=<エディター> %f`）、アイコンは `~/.local/share/icons/hicolor`、既定アプリは
-    `~/.config/mimeapps.list`。`update-mime-database`、`update-desktop-database`、`xdg-mime` がインストールされていれば呼び出します。
-
-</details>
 
 ## ゲームを作る（ウィザード）
 

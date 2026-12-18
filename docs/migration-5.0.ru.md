@@ -46,6 +46,16 @@ aiversebuild --project . --migrate --dry-run --json
 со статическими методами, включая `setup`. Из фабрики верните `NativeModule::bind<Logic>()`.
 См. [пример регистрации](native-modules.md#api-and-execution-order).
 
+## Редактируйте в HTML5 Studio
+
+Редактор ImGui (`aiverse_editor`, `AiverseEditor.app`) удалён. Открывайте проекты в HTML5 Studio
+(`aiverse_studio`; `studio_mac.command`, `studio_windows.cmd`). Уберите `-DAIVERSE_BUILD_EDITOR=ON` из скриптов
+сборки: конфигурация остановится с ошибкой и подскажет `-DAIVERSE_BUILD_STUDIO_HTML5=ON`. Значение `OFF` по-прежнему
+допустимо. Studio открывает те же файлы `.aiverse`, карты и раскладки; старые идентификаторы окон открывают
+соответствующие панели Studio. Агенты подключаются через `aiversemcp`, как и раньше; живым хостом служит запущенная
+Studio. Общее ядро редактора (`aiverse_editor_core`, `apps/editor/core`) не меняется, поэтому нативные инструменты,
+которые с ним линкуются, собираются как прежде.
+
 ## Проверьте код и игру
 
 - Убедитесь, что в файле проекта стоит формат 5. Сверьте [таблицу переименований](api-versioning.md#project-migration), особенно вычисляемые имена целей CMake. Сохраните идентификаторы действий и пользовательские привязки. Внешние профили мастер не меняет.

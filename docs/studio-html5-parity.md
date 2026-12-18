@@ -1,3 +1,12 @@
+## ImGui editor removed (5.0, `studio/imgui-editor-removal`)
+
+The `aiverse_editor` target and the `apps/editor/windows` sources named in the Reference column below are
+removed. Read them from the history before the removal commit (see
+[the handoff](agent-handoffs/agent-50-imgui-removal.md)). The table remains the inventory of legacy window IDs:
+`tools/studio/migration_audit.py` maps each ID to its Studio panel. The removal does not add workflow evidence.
+Windows checks named as open in the rows below stay open; the main CI run adds only the Studio web suite, the
+Studio CTest cases and the packaged Studio launch on Windows.
+
 ## Project migration and native preview on Linux, 2026-12-17
 
 GTK Studio on Debian ARM64, WebKitGTK 2.50.6, Xvfb, Mesa software Vulkan.

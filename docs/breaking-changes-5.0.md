@@ -23,7 +23,7 @@
 | Removed `AIVERSE_ECS_EXPERIMENTAL_RTS_TRANSFORM_JOBS` and `engine/experiments/` | Drop the CMake switch. RTS retains its default dense iteration. For World Processes reports pass a borrowed `aiverse::WorkerPool` and use `aiverse::lib::worldprocess::ReportExecutionMode`. Without a pool, reports run serially. | no | L3 |
 | Client input fallbacks | Review the custom InputFlow actions below. | no | See migration guide |
 | Linked MCP project migration | Preview with `project_migrate`, then confirm **Apply and reopen** in Studio. Standalone MCP accepts `dryRun: false`. | no | Studio review |
-| Retirement of the ImGui editor before release | Continue using it for workflows pending Studio parity. The shared editor core stays in use. | — | Pending parity, `studio/imgui-editor-removal` |
+| ImGui editor removed: target `aiverse_editor` / `AiverseEditor.app`, `apps/editor` UI and windows; `-DAIVERSE_BUILD_EDITOR=ON` fails at configure | [Edit in HTML5 Studio](migration-5.0.md#edit-in-html5-studio) (`-DAIVERSE_BUILD_STUDIO_HTML5=ON`, target `aiverse_studio`). The shared editor core `aiverse_editor_core` stays. MCP tools that only the ImGui editor served now run in the linked Studio ([MCP coverage](agents/mcp-coverage.md#tools-ported-from-the-imgui-editor-to-html5-studio-2026-12-18-studioimgui-editor-removal)); `fx_preview` drops `x`, `y`, `z`, `scale`, `color`, `advance`, `freeze`, `pitch`, `distance` and `material_preview` drops `shape` and inline materials | no | `studio/imgui-editor-removal` |
 
 ### Custom InputFlow assets
 

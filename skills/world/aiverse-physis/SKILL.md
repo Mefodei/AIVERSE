@@ -5,6 +5,8 @@ description: Reuse AIVERSE PHYSIS for deterministic weather, wind, gusts, storms
 
 # AIVERSE PHYSIS — shared nature and force systems
 
+> **5.0:** the ImGui editor (aiverse_editor, apps/editor/*.cpp, apps/editor/windows/) was removed. Paths to it below are history: read them from git before the removal. The current editor is HTML5 Studio; legacy window IDs map to Studio panels in [docs/studio-html5-parity.md](../../../docs/studio-html5-parity.md#window-inventory).
+
 **Never reimplement PHYSIS inside an FPS/RTS/RPG module.** PHYSIS core must remain genre-independent, renderer-independent and headless. Read `docs/physis.md`, `engine/physis/AGENTS.md`, and `docs/physis-nereid-terraweave-integration.md` before editing.
 
 ## Agent authoring and current verification
@@ -82,7 +84,7 @@ that hook; never special-case water in PHYSIS. Ground change: `groundScourAt` / 
 | Snapshot spatial broadphase (optional) | `PhysisSpatialIndex.h` | `FieldSpatialIndex`, `sample`, `stats`, `candidateCount` |
 | Indexed diagnostics (optional) | `PhysisDiagnostics.h` | `sampleDiagnosticRasterIndexed` |
 | Debug palette (non-authoritative) | `PhysisDebugPalette.h` | `DebugColor`, `debugColor`, `diagnosticColor` |
-| Dockable editor debug | `apps/editor/windows/PhysisWindow.cpp` | `AIVERSE_EDITOR_WINDOW(PhysisWindow)`, read-only live / private demo |
+| Dockable editor debug | Studio PHYSIS panel (legacy ImGui `PhysisWindow.cpp`, removed in 5.0) | read-only live / private demo |
 | Generic native host | `PhysisIntegration.h` | `InstallOptions`, `install`, `forEachPresentationCell` |
 | Fire/wind presentation frame (host) | `engine/world/PhysisNaturePresentation.h` | `buildNaturePresentation`, `NaturePresentationFrame::sample/signature` |
 | Fire FX / audio planners (host) | `engine/world/PhysisNatureCues.h`, `PhysisNatureFxHost.h`, `PhysisNatureAudioHost.h` | `PhysisNatureFxHost`, `PhysisNatureAudioHost`, `addPhysisNatureSounds` |
@@ -169,7 +171,7 @@ See `docs/agent-handoffs/physis-spatial-index-2026-11-18.md`.
 
 ## Editor PHYSIS debug window (Stage 17)
 
-The standard editor auto-discovers `apps/editor/windows/PhysisWindow.cpp`:
+The standard editor auto-discovers apps/editor/windows/PhysisWindow.cpp:
 open **Мир → PHYSIS · Природа**. Hidden by default. It reads live
 `Editor::sim()` only when `physis::State` exists. The window provides
 a bounded 2D heatmap, 14 selectable layers, palettes, scalar values,
@@ -192,7 +194,7 @@ Handoff: `docs/agent-handoffs/physis-editor-debug-view-2026-11-18.md`.
 ## Stage 18 Scene viewport and authored map configuration
 
 Before changing PHYSIS editor workflows read `docs/editor-unification-handoff.md`.
-The standard Scene viewport now imports `apps/editor/PhysisSceneOverlay.h`
+The standard Scene viewport now imports apps/editor/PhysisSceneOverlay.h
 and draws opt-in projected PHYSIS heatmap tiles/rings, read-only against the
 running generic Simulation. Open **Мир → PHYSIS · Природа**, enable the
 3D Scene overlay (available only when the project installed PHYSIS).

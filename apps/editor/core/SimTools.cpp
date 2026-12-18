@@ -7,6 +7,7 @@
 #include "engine/game/Tiles.h"
 #include "engine/game/Script.h"
 #include "engine/game/Progression.h"
+#include "engine/mechanics/world/RegionOwnershipDiagnostics.h"
 #include <stdexcept>
 
 namespace aiverse::editor {
@@ -434,6 +435,78 @@ Json entityJson(const SimRefs& refs, Entity e) {
     if (auto* st = w.tryGet<Stance>(e)) { static const char* n[] = {"aggressive", "defensive", "hold", "passive"}; j.set("stance", Json::string(n[st->mode & 3])); }
     if (auto* rs = w.tryGet<ResourceStock>(e); rs && !rs->infinite) j.set("amount", Json::number(rs->amount.toDouble(), 0));
     return j;
+}
+
+
+// ---------------------------------------------------------------- play-test tools (any editor host)
+const char* kPlayUnitsDescription =
+    "Live objects of the running play-test: id (for play_command), map name, type, owner, position, hp, orders, statuses. "
+    "Filter by owner / type; at most 'limit' (default 200).";
+const char* kPlayUnitsSchema = R"({"properties": {"owner": {"type": "integer"}, "type": {"type": "string"}, "limit": {"type": "integer"}}})";
+
+Json playUnitsJson(const SimRefs& refs, const Json& p) {
+    const Rules& R = refs.mod.rules();
+    const int wantType = p.has("type") ? R.findType(p.getStr("type")) : -1;
+    if (p.has("type") && wantType < 0) throw std::runtime_error("unknown type '" + p.getStr("type") + "'");
+    if (p.has("owner") && !p["owner"].isNumber()) throw std::runtime_error("owner must be an integer player slot");
+    const int64_t limit = std::clamp<int64_t>(p["limit"].integer(200), 1, 2000);
+    Json arr = Json::array();
+    int64_t total = 0;
+    refs.sim.world().each<Unit, Owner>([&](Entity e, Unit& u, Owner& o) {
+        if (p.has("owner") && o.player != p["owner"].integer()) return;
+        if (wantType >= 0 && u.type != wantType) return;
+        if (++total > limit) return;
+        Json j = entityJson(refs, e);
+        j.set("id", Json::number(int64_t(e.packed())));
+        for (auto& [name, pe] : refs.ids) if (pe == e) j.set("name", Json::string(name));
+        arr.push(j);
+    });
+    Json r = Json::object();
+    r.set("units", arr);
+    r.set("total", Json::number(total));
+    r.set("tick", Json::number(int64_t(refs.sim.tick())));
+    return r;
+}
+
+std::string playCommandDescription() {
+    return "Issue a player command in the running play-test, exactly like player input (the user sees it live). command: " +
+           commandNames() + ". " + kCommandHelp + " Map entity names ('id' in the map) work as references. "
+           "player defaults to the local human slot or 1.";
+}
+std::string playCommandSchema() {
+    return std::string(R"({"properties": {)") + commandSchemaProps() + R"(}, "required": ["command"]})";
+}
+
+Json playCommandSubmit(const SimRefs& refs, const Json& p, uint8_t defPlayer) {
+    Command c = commandFromJson(refs, p, defPlayer);
+    refs.sim.submit(c);
+    Json r = Json::object();
+    r.set("ok", Json::fromBool(true));
+    r.set("summary", Json::string("Command " + p.getStr("command") + " from player " + std::to_string(c.player)));
+    r.set("player", Json::number(int64_t(c.player)));
+    r.set("tick", Json::number(int64_t(refs.sim.tick())));
+    r.set("units", Json::number(int64_t(c.units.size())));
+    return r;
+}
+
+Json regionOwnershipJson(const World* world) {
+    Json r = Json::object();
+    const auto* d = world ? world->resourceConst<::aiverse::world::RegionOwnershipDiagnostics>() : nullptr;
+    r.set("available", Json::fromBool(d != nullptr));
+    if (!d) {
+        r.set("reason", Json::string(world ? "No live region ownership diagnostics" : "No local match is running"));
+        return r;
+    }
+    r.set("trackedEntities", Json::number(int64_t(d->trackedEntities)));
+    r.set("scannedCars", Json::number(int64_t(d->scannedCars)));
+    r.set("candidateCars", Json::number(int64_t(d->candidateCars)));
+    r.set("pendingGroups", Json::number(int64_t(d->pendingGroups)));
+    r.set("uncoveredSolo", Json::number(int64_t(d->uncoveredSolo)));
+    r.set("uncoveredGroups", Json::number(int64_t(d->uncoveredGroups)));
+    r.set("uncoveredLifecycle", Json::number(int64_t(d->uncoveredLifecycle)));
+    r.set("journalOverflow", Json::fromBool(d->journalOverflow));
+    r.set("soloCandidateMode", Json::fromBool(d->soloCandidateMode));
+    return r;
 }
 
 } // namespace aiverse::editor

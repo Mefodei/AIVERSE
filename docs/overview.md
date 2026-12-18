@@ -42,8 +42,8 @@ The editor on macOS is **AIVERSE Studio** (HTML5 UI over the native engine, `app
 `apps/studio-web`): `./studio_mac.command [project]` builds and opens it. Workspaces Scene / World / Look /
 Animate / Character / Logic / Publish hold every former editor window as a panel; the Scene has transform
 tools and brushes (terrain, paint, tiles, fields, objects, roads, rivers), Play runs the game in place, the
-Agent panel drives the project with Claude Code, Publish builds. The ImGui editor below stays for Linux
-(and as a fallback on Windows).
+Agent panel drives the project with Claude Code, Publish builds. Since 5.0 Studio is the only editor; the
+ImGui editor was removed (Linux runs the same Studio in a GTK shell).
 
 On **Windows** the same Studio runs as `AiverseStudio.exe` (WebView2 UI, Vulkan Scene and Game views):
 `studio_windows.cmd [project]` builds and opens it (Visual Studio 2022, CMake, Node.js; at run time the
@@ -399,22 +399,6 @@ and stores editor information:
     starts a separate instance so the current workspace and its drafts stay available.
   - Windows (PowerShell): `.\AiverseStudio.exe --project "My Game.aiverse"`.
 
-<details>
-<summary>Legacy ImGui editor file associations</summary>
-
-- **Double click.** On start the editor associates `.aiverse` with itself (per user, without admin rights) if there
-  is no association or it points to another editor instance; it does not override another program you chose.
-  Manually: "Project → Make the editor the default app for .aiverse"; the state is shown at the bottom left of the hub.
-  Disable with `AIVERSE_FILE_ASSOC=off`.
-  - **Windows:** `HKCU\Software\Classes\.aiverse` (+ `.rtsproj`) → `AIVERSE.Project` (icon
-    `%USERPROFILE%\.aiverse\icons\rtsproj.ico`, command `"<aiverse_editor.exe>" "%1"`). If Windows already has
-    another program chosen for `.aiverse`, the hub suggests "Open with → Always".
-  - **Linux:** the `application/x-aiverse-project` type (`~/.local/share/mime/packages/aiverse-project.xml`),
-    `~/.local/share/applications/aiverse-editor.desktop` (`Exec=<editor> %f`), icons in
-    `~/.local/share/icons/hicolor`, the default app in `~/.config/mimeapps.list`;
-    `update-mime-database`, `update-desktop-database`, `xdg-mime` are called if installed.
-
-</details>
 
 ## Make a game (wizard)
 

@@ -236,27 +236,6 @@ informações do editor:
   - macOS (Finder / Terminal): `open -a AiverseStudioHTML5 "My Game.aiverse"`.
   - Windows (PowerShell): `.\AiverseStudio.exe --project "My Game.aiverse"`.
 
-<details>
-<summary>Associações de arquivos do editor ImGui antigo</summary>
-
-- **Duplo clique.** Ao iniciar, o editor associa o `.aiverse` a si mesmo (por usuário, sem direitos de administrador) se não
-  houver associação ou se ela apontar para outra instância do editor; ele não substitui outro programa que você escolheu.
-  Manualmente: «Projeto → Tornar o editor o app padrão para .aiverse»; o estado aparece no canto inferior esquerdo do hub.
-  Desligar: `AIVERSE_FILE_ASSOC=off`.
-  - **macOS:** o tipo `com.aiverse.project` está declarado no Info.plist do `AiverseEditor.app`
-    (`platform/macos/EditorInfo.plist.in`; o ícone de documento `rtsproj.icns` é desenhado pelo `aiverse_projicon` a partir do
-    logo do editor `apps/editor/branding/icon_1024.png`); o editor registra o bundle no LaunchServices (`lsregister -f`) e
-    vira o manipulador padrão. Duplo clique e `open -a AiverseEditor x.aiverse` abrem o projeto no editor em execução (se o
-    mapa tiver alterações não salvas, ele pergunta se deve salvar).
-  - **Windows:** `HKCU\Software\Classes\.aiverse` (+ `.rtsproj`) → `AIVERSE.Project` (ícone `%USERPROFILE%\.aiverse\icons\rtsproj.ico`,
-    comando `"<aiverse_editor.exe>" "%1"`). Se o Windows já tiver outro programa escolhido para `.aiverse`, o hub sugere
-    «Abrir com → Sempre».
-  - **Linux:** o tipo `application/x-aiverse-project` (`~/.local/share/mime/packages/aiverse-project.xml`),
-    `~/.local/share/applications/aiverse-editor.desktop` (`Exec=<editor> %f`), ícones em `~/.local/share/icons/hicolor`, app
-    padrão em `~/.config/mimeapps.list`; `update-mime-database`, `update-desktop-database` e `xdg-mime` são chamados se
-    estiverem instalados.
-
-</details>
 
 ## Criar um jogo (assistente)
 

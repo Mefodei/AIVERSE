@@ -286,17 +286,17 @@ Unter Linux nutzt HTML5 Studio WebKitGTK 4.1 (2.40 oder neuer), SQLite, X11 und 
 
 ```bash
 (cd apps/studio-web && npm install && npm run build)
-cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=ON -DAIVERSE_BUILD_EDITOR=OFF
+cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=ON
 cmake --build --preset linux-release --target aiverse_studio
 ./build/linux-release/apps/studio-native/AiverseStudio
 ```
 
-Nur die Engine unter Linux: `cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=OFF -DAIVERSE_BUILD_EDITOR=OFF` und `cmake --build --preset linux-release`. Der Branch `builds` enthält auch fertige Tools. [Fertige Engine und Tools](docs/de/overview.md#fertige-engine-branch-builds-und-aiversemcp-ohne-compiler)
+Nur die Engine unter Linux: `cmake --preset linux-release -DAIVERSE_BUILD_STUDIO_HTML5=OFF` und `cmake --build --preset linux-release`. Der Branch `builds` enthält auch fertige Tools. [Fertige Engine und Tools](docs/de/overview.md#fertige-engine-branch-builds-und-aiversemcp-ohne-compiler)
 
 **2. Spiel erstellen.** Im Hub auf **Spiel erstellen** klicken oder ein Projekt aus einer Vorlage anlegen.
 Im Game-Fenster lässt es sich sofort gegen Bots spielen.
 
-**3. KI-Agent verbinden.** Das Fenster **Agent** im Editor zeigt eine fertige Konfiguration. Für Claude Code:
+**3. KI-Agent verbinden.** Das Panel **Agent** in Studio führt Claude Code direkt im offenen Projekt aus (jede Änderung ist ein Undo-Schritt). Für einen eigenen Client registrieren Sie `aiversemcp`. Für Claude Code:
 
 ```bash
 claude mcp add aiverse -- /path/to/aiversemcp --engine /path/to/AIVERSE

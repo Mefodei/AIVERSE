@@ -46,6 +46,15 @@ For a native module, move callbacks into an empty type with static methods,
 including `setup`. Return `NativeModule::bind<Logic>()` from the factory.
 See [native modules](native-modules.md#api-and-execution-order).
 
+## Edit in HTML5 Studio
+
+The ImGui editor (`aiverse_editor`, `AiverseEditor.app`) is removed. Open projects in HTML5 Studio
+(`aiverse_studio`; `studio_mac.command`, `studio_windows.cmd`). Remove `-DAIVERSE_BUILD_EDITOR=ON` from build
+scripts: configure stops with an error and points to `-DAIVERSE_BUILD_STUDIO_HTML5=ON`. `OFF` is still accepted.
+Studio keeps the same `.aiverse` files, maps and layouts; the old window IDs open the matching Studio panels.
+Agents connect with `aiversemcp` as before; a running Studio is the live host. The shared editor core
+(`aiverse_editor_core`, `apps/editor/core`) is unchanged, so native tools that link it keep building.
+
 ## Review code and verify
 
 - Check the descriptor for format 5. Review the [rename table](api-versioning.md#project-migration), especially computed CMake targets. Keep action IDs and player bindings intact. External profiles remain outside the migration.

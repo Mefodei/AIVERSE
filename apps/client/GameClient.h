@@ -106,6 +106,7 @@ namespace aiverse::view { class ModelPreview; }
 namespace aiverse::game { class GameView; struct GameScene; struct SceneObject; class Portrait; class RegionSwipe;
     class EntityActionControls; struct OverlayPing; }
 namespace aiverse::client { class ClientFx; class Minimap; class ClientPulse; }
+namespace aiverse::graph_telemetry { class History; }
 namespace aiverse::online { class OnlineHost; }
 namespace aiverse::video { class VideoSystem; }
 namespace aiverse::client { class ClientSplats; }
@@ -268,6 +269,12 @@ public:
     // the pause / resume messages, other players' notices). The sim stays at the stop tick.
     void markupNetKeepAlive() { if (netMatch_ && net_) { bool advanced = false; updateNet(0, advanced); } }
     size_t hostMapIndex() const{return mapIndex_;}
+    // Agent tools of an editor host (HTML5 Studio): presentation-only reads of the running match's
+    // shared owners. epoch is the host's match epoch; history is optional telemetry storage.
+    Json hostAnimationGraphSnapshot(uint64_t entityKey,uint64_t epoch,graph_telemetry::History* history) const;
+    Json hostAnimationGraphProfile(uint64_t entityKey,uint64_t epoch,const std::string& action);
+    Json hostParticleStats() const;
+    uint8_t hostHumanSlot() const{return spectator_?uint8_t(0):human_;}
 #if !defined(NDEBUG) || defined(AIVERSE_MARKUP_RELEASE)
     // Debug-only, one-shot presentation frame under the existing local pause.
     bool canRenderPausedPresentation() const;

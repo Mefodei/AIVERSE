@@ -265,18 +265,6 @@
    "area": "engine/sim",
    "summary": "tools: file to append each system's real ECS reads/writes to (tools/ecs/declare_access.py)"
   },
-  "AIVERSE_EDITOR_EAGER_MODELS": {
-   "area": "apps/editor",
-   "summary": ""
-  },
-  "AIVERSE_EDITOR_PROFILE": {
-   "area": "apps/editor",
-   "summary": ""
-  },
-  "AIVERSE_EDITOR_SCENE_CACHE": {
-   "area": "apps/editor",
-   "summary": ""
-  },
   "AIVERSE_ENGINE_DIR": {
    "area": "engine/platform",
    "summary": ""
@@ -873,10 +861,6 @@
    "area": "apps/editor",
    "summary": ""
   },
-  "AIVERSE_NATIVE_EDITOR": {
-   "area": "apps/editor",
-   "summary": ""
-  },
   "AIVERSE_NEREID_CAPTURE_OPT": {
    "area": "engine/render",
    "summary": ""
@@ -1033,20 +1017,12 @@
    "area": "engine/render",
    "summary": ""
   },
-  "AIVERSE_PRISMA_RETIRE_BUDGET_MB": {
-   "area": "apps/editor",
-   "summary": ""
-  },
   "AIVERSE_PRISMA_TEMPORAL": {
    "area": "engine/render",
    "summary": ""
   },
   "AIVERSE_PRISMA_UPSCALE": {
    "area": "engine/render",
-   "summary": ""
-  },
-  "AIVERSE_PRISMA_VIEWPORT_GPU_TIMING": {
-   "area": "apps/editor",
    "summary": ""
   },
   "AIVERSE_PULSE_BASELINE": {
@@ -1548,18 +1524,12 @@
   "AIVERSE_WEB_MAX_PIXELS": {
    "area": "engine/platform",
    "summary": ""
-  },
-  "AIVERSE_WIZARD_PAGE": {
-   "area": "apps/editor",
-   "summary": "screenshots"
   }
  },
  "not_flags": [
   "AIVERSE_CAMERA_BOOKMARKS_V1",
   "AIVERSE_MACRO_COMPOSITE",
-  "AIVERSE_MAP_ENTITIES",
   "AIVERSE_MARKUP_E2E_COMMENT_",
-  "AIVERSE_MISSING_TOOLCHAIN",
   "AIVERSE_PARTICLE_OWNER_COMPOSITE",
   "AIVERSE_UB4_SCALE_"
  ]

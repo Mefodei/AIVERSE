@@ -1,6 +1,7 @@
-# Editor fonts
+# Tool fonts
 
-Fonts used only by the editor (`apps/editor/EditorTheme.cpp`); games keep `engine/assets/fonts/ui.ttf`.
+Fonts for host tools: Inter is embedded by modeling (`cmake/ModelingEmbedFonts.cmake`) and used by test and capture tools.
+The ImGui editor that used all three was removed in 5.0; games keep `engine/assets/fonts/ui.ttf`.
 
 | Folder | What | Version / source | License |
 |---|---|---|---|
@@ -8,8 +9,7 @@ Fonts used only by the editor (`apps/editor/EditorTheme.cpp`); games keep `engin
 | `noto-symbols2/` | Noto Sans Symbols 2, subset: fallback for symbols Inter lacks (`✔ ✕ ⏸ ⏹ ♦ ⚑ ...`) | notofonts/notofonts.github.io `NotoSansSymbols2-Regular.ttf`, subset with the command below | SIL OFL 1.1, `noto-symbols2/LICENSE.txt` |
 | `lucide/` | Lucide icon font (all icons, private use area U+E000..), `codepoints.json` = name -> codepoint | npm `lucide-static` 1.63.0 (`font/lucide.ttf`) | ISC, `lucide/LICENSE` |
 
-Icon constants for C++ are in `apps/editor/EditorIcons.h`; to use another Lucide icon, look its codepoint up
-in `lucide/codepoints.json` (https://lucide.dev/icons) and add one line there.
+Lucide codepoints are in `lucide/codepoints.json` (https://lucide.dev/icons).
 
 Noto subset command (fontTools):
 

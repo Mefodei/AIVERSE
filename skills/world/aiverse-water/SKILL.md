@@ -32,7 +32,7 @@ Authority: `docs/water.md`; roads that become bridges: `docs/roads.md`, `skills/
    `water_shores {id, reset: true}`.
 4. `water_bake` (every change bakes too) returns water / cliff cells, shore metres per bank, `landParts` and a
    warning when land falls apart without a bridge - fix it with a spline-road bridge, not by painting cells.
-5. Editor: window «Вода» (`apps/editor/windows/WaterWindow.cpp`). Tests: `tests/tests_water.inc`.
+5. Editor: панель «Вода» в HTML5 Studio (legacy ID `water`; окно ImGui удалено в 5.0). Tests: `tests/tests_water.inc`.
 6. Check with `view_screenshot` from several angles and a bot / traffic run that crosses the bridges.
 
 Pitfalls already hit: faces of a bank whose land lies on the other hand of the point order are flipped (check new

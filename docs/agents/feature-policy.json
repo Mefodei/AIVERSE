@@ -437,6 +437,7 @@
       ]
     },
     "studio-web-tests-windows-path": {"requires": [], "roadmap": {"system": "studio", "id": "studio-web-tests-windows-path"}, "api_paths": []},
+    "imgui-editor-removal": {"requires": [], "roadmap": {"system": "studio", "id": "imgui-editor-removal"}, "api_paths": []},
     "vivid-portrait-detail": {
       "requires": [
         "vivid-actors"

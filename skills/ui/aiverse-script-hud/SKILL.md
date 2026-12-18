@@ -10,7 +10,7 @@ Full screens and menus are `skills/ui/aiverse-game-screens`.
 
 | Block | Authority | Code | Test |
 |---|---|---|---|
-| `scriptHud` (+ `scriptHudOptions`) | `docs/script-hud.md` | `engine/view/game/ScriptHud.h`, `apps/editor/ScriptHudDraw.h` | client and editor preview |
+| `scriptHud` (+ `scriptHudOptions`) | `docs/script-hud.md` | `engine/view/game/ScriptHud.h` | game client (also hosted in the Studio Game panel) |
 | `worldCounters` | `docs/world-counters.md` | client / editor game view | aiverse_tests world_counter_script_bindings |
 | Entity actions | `docs/entity-action-controls.md` | `engine/view/game/EntityActionControls.h` | region-input paths |
 
