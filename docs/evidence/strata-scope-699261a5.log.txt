@@ -1,0 +1,5 @@
+strata-final-50 0520e3c6b3 48 measurements, log digest OK
+strata-metal-5ef184d0 5ef184d093 24 measurements, log digest OK
+strata-gpus-50-618 e73b49d6a9 48 measurements, log digest OK
+PASS unchanged STRATA benchmark registration in CMake
+PASS unchanged benchmark and selection sources. Prior Vulkan evidence only. No Galaxy A05s run.

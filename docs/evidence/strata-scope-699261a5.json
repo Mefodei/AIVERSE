@@ -1,0 +1,11 @@
+{
+  "sha": "699261a59efdf52666975253dd50fe49de26b461",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\npython3.12 -B - <<'PY'\nfrom pathlib import Path\nimport subprocess as sp,json,hashlib\nfor k,count in [('strata-final-50',48),('strata-metal-5ef184d0',24),('strata-gpus-50-618',48)]:\n d=json.loads(Path('docs/evidence/'+k+'.json').read_text())\n b=Path(d['log']).read_bytes()\n assert hashlib.sha256(b).hexdigest()==d['sha256'] and b.count(b'route=')==count and d['exit_code']==0\n print(k,d['sha'][:10],count,\"measurements, log digest OK\")\ndef read(rev):\n s=sp.check_output(['git','show',rev+':CMakeLists.txt']).decode()\n return s[s.index('option(AIVERSE_STRATA_PREFILTER_BENCHMARK'):s.index('The STRATA prefilter benchmark requires')]\nassert read('0520e3c6b3')==read('HEAD')\nprint('PASS unchanged STRATA benchmark registration in CMake')\nPY\ngit diff --quiet 0520e3c6b3 HEAD -- engine/render/StrataGpuScene.cpp engine/render/StrataGpuCulling.cpp engine/render/GlobalGeometryPool.cpp engine/render/Geometry.cpp engine/render/StrataView.cpp tests/render/strata_spatial_benchmark.cpp tests/render/strata_spatial_benchmark_metal.mm\necho 'PASS unchanged benchmark and selection sources. Prior Vulkan evidence only. No Galaxy A05s run.'\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/strata-scope-699261a5.log.txt",
+  "sha256": "c37229e7f5048d6209e8e88155bc004e83aaa8dccbbc77eaaa388287c8f8a355"
+}

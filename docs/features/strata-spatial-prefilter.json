@@ -78,12 +78,15 @@
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Release arm64 Metal benchmark rerun on Mac. Prior Vulkan measurements are historical. Galaxy A05s skipped for this candidate at the owner’s request. Earlier handset results describe their original builds only.",
+      "status": "pass",
+      "note": "Release arm64 Metal passed with 24 measurements at 5ef184d0. The Vulkan run at 0520e3c6b3 is historical. The benchmark registration, selection sources and previous log digests matched at 699261a5. The owner excluded a new Galaxy A05s run for 5.0.0. No new handset performance result.",
       "evidence": [
         "docs/evidence/strata-spatial-gpus-545.json",
         "docs/evidence/strata-gpus-main-618.json",
-        "docs/evidence/strata-gpus-50-618.json"
+        "docs/evidence/strata-gpus-50-618.json",
+        "docs/evidence/strata-final-50.json",
+        "docs/evidence/strata-metal-5ef184d0.json",
+        "docs/evidence/strata-scope-699261a5.json"
       ]
     },
     "dependencies": {
@@ -147,6 +150,7 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/strata-metal-5ef184d0.json"
+    "docs/evidence/strata-metal-5ef184d0.json",
+    "docs/evidence/strata-scope-699261a5.json"
   ]
 }
