@@ -412,7 +412,7 @@ void seatlessSchedule() {
 int main() {
     queryBindings();
     auto paused = match(false);
-    paused->world().resource<game::GameState>()->trig.vars["gameplay_scale"] = Real{};
+    game::triggerState(paused->world()).vars["gameplay_scale"] = Real{};
     paused->step();
     const auto before = paused->world().resourceConst<game::ScriptStore>()->state;
     const auto first = published(*paused);

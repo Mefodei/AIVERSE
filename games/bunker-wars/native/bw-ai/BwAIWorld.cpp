@@ -31,24 +31,25 @@ bool BwAI::Ctx::ally(uint8_t a, uint8_t b) {
 void BwImpl::refreshRoutes(Ctx& c) {
     BwRoutes& rt = c.ai.routes_;
     GameState& gs = c.m.state(c.sim);
+    const LaneNetwork& laneSet = laneNetwork(std::as_const(c.sim.world()));   // ECS-only E5 resource
     std::vector<Entity> nodes;
     c.sim.world().each<Garrison, Unit>([&](Entity e, Garrison&, Unit&) { nodes.push_back(e); });
     std::sort(nodes.begin(), nodes.end(), [](Entity a, Entity b) { return a.index < b.index; });
     const bool lanes = c.R.lanes.enabled;
-    if (!rt.len.empty() && nodes == rt.nodes && rt.lanes == lanes && rt.lanesCount == gs.lanes.size() &&
-        (!lanes || (rt.signature == gs.laneSignature && !gs.lanesDirty))) return;
+    if (!rt.len.empty() && nodes == rt.nodes && rt.lanes == lanes && rt.lanesCount == laneSet.lanes.size() &&
+        (!lanes || (rt.signature == laneSet.laneSignature && !laneSet.lanesDirty))) return;
     rt = BwRoutes{};
-    rt.nodes = nodes; rt.lanes = lanes; rt.signature = gs.laneSignature; rt.lanesCount = gs.lanes.size();
+    rt.nodes = nodes; rt.lanes = lanes; rt.signature = laneSet.laneSignature; rt.lanesCount = laneSet.lanes.size();
     const size_t n = nodes.size();
     rt.len.assign(n * n, Real::fromInt(-1));
     rt.geo.assign(n * n, Real::fromInt(-1));
     rt.poly.assign(n * n, {});
     rt.cover.assign(n * n * n, -1);
     rt.roadsInRange.assign(n, -1);
-    rt.laneCum.resize(gs.lanes.size());
-    for (size_t l = 0; l < gs.lanes.size(); ++l) {
+    rt.laneCum.resize(laneSet.lanes.size());
+    for (size_t l = 0; l < laneSet.lanes.size(); ++l) {
         auto& cum = rt.laneCum[l];
-        const auto& pts = gs.lanes[l].points;
+        const auto& pts = laneSet.lanes[l].points;
         cum.assign(pts.size(), Real{});
         for (size_t k = 1; k < pts.size(); ++k) cum[k] = cum[k - 1] + len2(pts[k - 1], pts[k]);
     }
@@ -57,12 +58,12 @@ void BwImpl::refreshRoutes(Ctx& c) {
     // lanes: per pair calls are O(pairs x lanes), minutes on the 99-point / 2615-route BW 8-player map
     std::map<std::pair<uint32_t, uint32_t>, int> first;
     if (lanes)
-        for (size_t li = 0; li < gs.lanes.size(); ++li) {
-            const Lane& l = gs.lanes[li];
+        for (size_t li = 0; li < laneSet.lanes.size(); ++li) {
+            const Lane& l = laneSet.lanes[li];
             const auto key = std::minmax(l.a.index, l.b.index);
             auto it = first.find(key);
             if (it == first.end()) first.emplace(key, int(li));
-            else if (std::abs(l.offset) < std::abs(gs.lanes[size_t(it->second)].offset)) it->second = int(li);
+            else if (std::abs(l.offset) < std::abs(laneSet.lanes[size_t(it->second)].offset)) it->second = int(li);
         }
     const auto& defs = game::routesData(c.sim.world()).defs;
     for (size_t i = 0; i < n; ++i)
@@ -72,7 +73,7 @@ void BwImpl::refreshRoutes(Ctx& c) {
             if (lanes) {
                 const auto it = first.find(std::minmax(nodes[i].index, nodes[j].index));
                 if (it == first.end()) continue;   // no lane: no route (BW Routes.Find == null)
-                const Lane& l = gs.lanes[size_t(it->second)];
+                const Lane& l = laneSet.lanes[size_t(it->second)];
                 if (!((l.a == nodes[i] && l.b == nodes[j]) || (l.a == nodes[j] && l.b == nodes[i]))) continue;   // stale generation
                 pl = l.points;
                 // authored routes: BW Route.GetAILength (control points, slowdown segments stretched)
@@ -439,22 +440,20 @@ Real BwAI::Ctx::kothScore(uint8_t player) {
     GameState& gs = m.state(sim);
     const uint8_t team = world().players[player].team;
     if (aiverse::game::modesRules(sim.world()).koh && team < gs.modes.kohScore.size()) return gs.modes.kohScore[team];
-    auto it = gs.trig.vars.find(fill(cfg.kothScoreVar, player));
-    if (it != gs.trig.vars.end()) return it->second;
+    auto it = game::triggerState(sim.world()).vars.find(fill(cfg.kothScoreVar, player));
+    if (it != game::triggerState(sim.world()).vars.end()) return it->second;
     return team < gs.score.size() ? gs.score[team] : Real{};
 }
 Real BwAI::Ctx::kothMax() {   // MapHeader.kingOfTheHillFFAScore
     if (aiverse::game::modesRules(sim.world()).koh) return aiverse::game::modesRules(sim.world()).kohScore;
-    GameState& gs = m.state(sim);
-    auto it = gs.trig.vars.find(cfg.kothMaxVar);
-    return it != gs.trig.vars.end() ? it->second : Real::fromInt(300);
+    auto it = game::triggerState(sim.world()).vars.find(cfg.kothMaxVar);
+    return it != game::triggerState(sim.world()).vars.end() ? it->second : Real::fromInt(300);
 }
 // Environment.IsBlizzard (map environment weather), else the trigger variable vars.blizzard != 0.
 bool BwAI::Ctx::blizzard() {
     if (const EnvDef* env = environmentDef(sim.world())) { const EnvState* st = envState(sim); return st && env->weather.blizzard && st->blizzardState == 0; }
-    GameState& gs = m.state(sim);
-    auto it = gs.trig.vars.find(cfg.blizzardVar);
-    return it != gs.trig.vars.end() && it->second != Real{};
+    auto it = game::triggerState(sim.world()).vars.find(cfg.blizzardVar);
+    return it != game::triggerState(sim.world()).vars.end() && it->second != Real{};
 }
 
 // ---- commands

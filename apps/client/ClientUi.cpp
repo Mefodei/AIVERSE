@@ -300,7 +300,7 @@ void GameClient::setScreen(Screen s) {
         // the simulation's variables at the end (game.set_var): how a game's scripts hand details of the ending to its
         // screens (e.g. "retry" chosen on an in-match result panel); integers stay integers
         Json vars = Json::object();
-        for (const auto& [name, v] : mod().state(*sim_).trig.vars) {
+        for (const auto& [name, v] : game::triggerState(sim_->world()).vars) {
             const double d = v.toDouble();
             if (d == double(int64_t(d))) vars.set(name, Json::number(int64_t(d))); else vars.set(name, Json::number(d, 6));
         }
@@ -745,7 +745,7 @@ void GameClient::layoutCommandCard(UiState& state) {
 }
 
 void GameClient::buildCommandCard(UiState& s) {
-    if (!spectator_) for (const auto& panel : game::scriptHud(manifest_, mod().state(*sim_), rules_, human_, loc_)) {
+    if (!spectator_) for (const auto& panel : game::scriptHud(manifest_, game::triggerState(std::as_const(sim_->world())), rules_, human_, loc_)) {
         UiSection sec{panel.title, "list", {}};
         for (const auto& item : panel.items) {
             UiAction a; a.label = item.label; a.tip = item.description; a.enabled = item.enabled; a.image=item.image.rfind("ui/",0)==0?item.image.substr(3):item.image; a.frame=item.frameSprite.empty()?"none":"image("+item.frameSprite+" fill)"; a.hotkey=item.badge; a.cost=item.status; a.progress=item.progress;
@@ -1004,7 +1004,7 @@ void GameClient::buildOverlays(UiState& s) {
         s.boxStyle = fmt("left: %.0fpx; top: %.0fpx; width: %.0fpx; height: %.0fpx;", x0 * k, y0 * k,
                          std::abs(mouseX_ - downX_) * k, std::abs(mouseY_ - downY_) * k);
     }
-    for(const auto& counter:game::worldCounters(mod().state(*sim_).trig.vars,manifest_["worldCounters"])) {
+    for(const auto& counter:game::worldCounters(game::triggerState(sim_->world()).vars,manifest_["worldCounters"])) {
         render::float2 point;
         const float w=float(platform::windowWidth()),h=float(platform::windowHeight());
         if(!cam_.worldToScreen(counter.position,w,h,point)||point.x<0||point.y<0||point.x>=w||point.y>=h)continue;

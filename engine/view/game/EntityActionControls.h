@@ -54,7 +54,7 @@ public:
         items_.clear();width_=module.state(sim).grid.w;height_=module.state(sim).grid.h;
         if (player_!=player) cancel();
         player_=player;
-        const auto& rules=module.rules();const auto& vars=module.state(sim).trig.vars;
+        const auto& rules=module.rules();const auto& vars=game::triggerState(sim.world()).vars;
         sim.world().each<Unit,Owner,Transform>([&](Entity e,const Unit& u,const Owner& owner,const Transform& t){
             if (player==0 || owner.player!=player || u.hp<=Real{}) return;
             for (const auto& def : definitions.items()) {

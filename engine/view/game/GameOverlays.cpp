@@ -191,7 +191,7 @@ bool GameOverlays::test(const OvCondition& c, const SceneObject* o) const {
     case OvCondition::Var: {
         double v = 0;
         if (GameCore* m = moduleOf(ctx_.sim); m && !c.names.empty()) {
-            auto& vars = m->state(*ctx_.sim).trig.vars;
+            auto& vars = game::triggerState(ctx_.sim->world()).vars;
             auto it = vars.find(c.names[0]);
             if (it != vars.end()) v = it->second.toDouble();
         }
@@ -639,7 +639,7 @@ const std::string& GameOverlays::format(const OverlayDef& d, const Inst& in) {
         else if (key.rfind("var:", 0) == 0) {
             double v = 0;
             if (GameCore* m = moduleOf(ctx_.sim)) {
-                auto& vars = m->state(*ctx_.sim).trig.vars;
+                auto& vars = game::triggerState(ctx_.sim->world()).vars;
                 auto it = vars.find(key.substr(4));
                 if (it != vars.end()) v = it->second.toDouble();
             }

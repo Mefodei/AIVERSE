@@ -5,6 +5,9 @@
 //   spine::Skeleton sk(data);  spine::AnimationState st(data);
 //   st.setAnimation(0, "idle", true);
 //   every frame: st.update(dt); st.apply(sk); sk.updateWorldTransform(); sk.buildDrawList(list);
+//
+// Components keep the copyable data (SkeletonPose, AnimationTracks, DrawList) and presentation systems call the
+// free step functions at the end of this file; no object lives per skeleton.
 #pragma once
 #include <deque>
 #include <functional>
@@ -164,5 +167,23 @@ private:
 
 // Time inside an animation (looping wraps, otherwise clamps).
 float animationTime(const Animation& a, float t, bool loop);
+
+// ---- Free step functions over component data (ECS presentation; engine/spine/SpineRender.h SpinePlayback).
+// The runtime classes borrow the buffers for the call and always return them, also when the call throws; the
+// data keep their addresses, so pools of components are never reallocated by a step.
+using TrackListener = std::function<void(const TrackEvent&)>;
+// A fresh pose (setup pose, default skin) and empty tracks of `data`.
+SkeletonPose makePose(std::shared_ptr<const SkeletonData> data);
+AnimationTracks makeTracks(std::shared_ptr<const SkeletonData> data);
+// One frame: advance the tracks by dt, apply them to the pose, world transforms, rebuild the draw list.
+// listener: the track events of this step only (none is kept in the data).
+void stepSkeleton(SkeletonPose& pose, AnimationTracks& tracks, DrawList& list, float dt,
+                  const TrackListener& listener = {});
+// setAnimation (add = false) or addAnimation (add = true, after `delay`); false: unknown animation, no change.
+bool playAnimation(AnimationTracks& tracks, int track, const std::string& name, bool loop, bool add = false,
+                   float delay = 0);
+bool setPoseSkin(SkeletonPose& pose, const std::string& skin);   // false: no such skin (keeps the current one)
+// Bounds to fit: the posed attachments now (exported header bounds are often stale); minX, minY, maxX, maxY.
+void poseBounds(SkeletonPose& pose, float out[4]);
 
 } // namespace aiverse::spine

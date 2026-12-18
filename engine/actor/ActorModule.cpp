@@ -435,8 +435,8 @@ void ActorHost::setup(Simulation& sim,const Json& rules,const Json& map) {
             .read<world::RegionStableIdentity, world::RegionDormant, vehicles::VehicleOccupant>()
             .write<CharacterBody, Vehicle, vehicles::VehicleDrive>()
             .readResource<CharacterIndex, world::RegionEntityLedger>()
-            .writeResource<world::RegionMoveRequests, world::RegionDirtyQueue>(),[this](Simulation& s){
-            applyRegionMoves(s);
+            .writeResource<world::RegionMoveRequests, world::RegionDirtyQueue>(),[](Simulation& s){
+            host(s).applyRegionMoves(s);
         });
     // Stage order: programmed projectiles, ordinary projectiles (bullets, grenades, smoke), then the
     // match / lastStanding / character tick. Immediate hits of the projectile stages precede everything else.
@@ -448,22 +448,24 @@ void ActorHost::setup(Simulation& sim,const Json& rules,const Json& map) {
         .write<Projectile, Vehicle, Loot, lib::systems::GearLoadout>()
         .readResource<CharacterIndex>()
         .writeResource<State, world::RegionDirtyQueue>().changesStructure().hasOrderedEffects();
-    sim.addSystem(SystemAccess::named("actor.projectilePrograms").include(actorAccess),[this](Simulation& s) {
-        if(state(s).winner)return;
-        tickProjectilePrograms(s);
+    sim.addSystem(SystemAccess::named("actor.projectilePrograms").include(actorAccess),[](Simulation& s) {
+        ActorHost& actor=host(s);
+        if(actor.state(s).winner)return;
+        actor.tickProjectilePrograms(s);
     });
-    sim.addSystem(SystemAccess::named("actor.ordinaryProjectiles").include(actorAccess),[this](Simulation& s) {
-        if(state(s).winner || !config_.systems.enabled)return;
-        tickOrdinaryProjectiles(s);
+    sim.addSystem(SystemAccess::named("actor.ordinaryProjectiles").include(actorAccess),[](Simulation& s) {
+        ActorHost& actor=host(s);
+        if(actor.state(s).winner || !actor.config_.systems.enabled)return;
+        actor.tickOrdinaryProjectiles(s);
     });
     sim.addSystem(SystemAccess::named("actor").include(actorAccess)
         .write<BotMemory, LocomotionBody, vehicles::VehicleDrive, vehicles::VehicleOccupant>()
         .read<world::RegionStableIdentity, world::RegionDormantAnchor>()
         .readResource<world::RegionEntityLedger>()
-        .writeResource<world::SimulationLodDiagnostics, vehicles::RaceState>(),[this](Simulation& s){tick(s);});
+        .writeResource<world::SimulationLodDiagnostics, vehicles::RaceState>(),[](Simulation& s){host(s).tick(s);});
     if(sim.world().resourceConst<world::RegionEntityLedger>())
-        sim.addSystem(regionOwnershipAccess(),[this](Simulation& s){
-            synchronizeRegionOwnership(s);
+        sim.addSystem(regionOwnershipAccess(),[](Simulation& s){
+            host(s).synchronizeRegionOwnership(s);
         });
 }
 void ActorHost::applyCommand(Simulation& sim,const Command& c) {

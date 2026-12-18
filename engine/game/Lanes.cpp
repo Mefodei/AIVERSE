@@ -71,11 +71,11 @@ std::vector<int> connectingLanes(const World& w, Entity a, Entity b) {
     std::vector<int> out;
     // SIMD: exempt — endpoint matching selects indices for a stable, offset-ordered list.
     // GPU-TWIN: exempt — existing sparse lookup for an individual route query.
-    for (size_t i = 0; i < gs->lanes.size(); ++i) {
-        const Lane& l = gs->lanes[i];
+    for (size_t i = 0; i < laneNetwork(w).lanes.size(); ++i) {
+        const Lane& l = laneNetwork(w).lanes[i];
         if ((l.a == a && l.b == b) || (l.a == b && l.b == a)) out.push_back(int(i));
     }
-    std::stable_sort(out.begin(), out.end(), [&](int x, int y) { return std::abs(gs->lanes[size_t(x)].offset) < std::abs(gs->lanes[size_t(y)].offset); });
+    std::stable_sort(out.begin(), out.end(), [&](int x, int y) { return std::abs(laneNetwork(w).lanes[size_t(x)].offset) < std::abs(laneNetwork(w).lanes[size_t(y)].offset); });
     return out;
 }
 
@@ -87,7 +87,7 @@ void GameCore::rebuildLanes(Simulation& sim) {
     World& w = sim.world();
     GameState& gs = state(sim);
     MapGrid& g = gs.grid;
-    gs.lanes.clear();
+    laneNetwork(w).lanes.clear();
     std::vector<Entity> nodes;
     w.each<Garrison, Footprint>([&](Entity e, Garrison&, Footprint&) { nodes.push_back(e); });
     const Real spacing = rules_->lanes.spacing;
@@ -130,11 +130,11 @@ void GameCore::rebuildLanes(Simulation& sim) {
                     }
                     lane.points.push_back(p);
                 }
-                gs.lanes.push_back(std::move(lane));
+                laneNetwork(w).lanes.push_back(std::move(lane));
             }
         }
-    gs.lanesDirty = true;
-    sim.emit({kEvLanesChanged, 0, kNullEntity, kNullEntity, int64_t(gs.lanes.size()), {}});
+    laneNetwork(w).lanesDirty = true;
+    sim.emit({kEvLanesChanged, 0, kNullEntity, kNullEntity, int64_t(laneNetwork(w).lanes.size()), {}});
 }
 
 // Planets: lanes between garrisons on the same body. The spline runs through body-local control points and
@@ -185,11 +185,11 @@ void GameCore::rebuildLanesSphere(Simulation& sim, const std::vector<Entity>& no
                     }
                     lane.points.push_back(p);
                 }
-                gs.lanes.push_back(std::move(lane));
+                laneNetwork(w).lanes.push_back(std::move(lane));
             }
         }
-    gs.lanesDirty = true;
-    sim.emit({kEvLanesChanged, 0, kNullEntity, kNullEntity, int64_t(gs.lanes.size()), {}});
+    laneNetwork(w).lanesDirty = true;
+    sim.emit({kEvLanesChanged, 0, kNullEntity, kNullEntity, int64_t(laneNetwork(w).lanes.size()), {}});
 }
 
 void sysLanes(Simulation& sim) {
@@ -202,8 +202,8 @@ void sysLanes(Simulation& sim) {
     auto mix = [&](uint64_t v) { h = fnv1a32Le(h, v); };
     w.each<Garrison, Footprint>([&](Entity e, Garrison&, Footprint& f) { mix(e.packed()); mix(uint64_t(uint32_t(f.x)) | uint64_t(uint32_t(f.y)) << 32); });
     for (size_t i = 0; i < gs.grid.blocked.size(); ++i) if (gs.grid.blocked[i] || !(gs.grid.flags[i] & kCellGround)) mix(i);
-    if (h == gs.laneSignature && !gs.lanes.empty()) return;
-    gs.laneSignature = h;
+    if (h == laneNetwork(w).laneSignature && !laneNetwork(w).lanes.empty()) return;
+    laneNetwork(w).laneSignature = h;
     core.rebuildLanes(sim);
 }
 
@@ -212,8 +212,8 @@ bool GameCore::runLaneWalk(Simulation& sim, Entity e, Order&) {
     World& w = sim.world();
     GameState& gs = state(sim);
     auto* lw = w.tryGet<LaneWalker>(e);
-    if (!lw || lw->lane < 0 || size_t(lw->lane) >= gs.lanes.size()) return true;
-    const auto& pts = gs.lanes[size_t(lw->lane)].points;
+    if (!lw || lw->lane < 0 || size_t(lw->lane) >= laneNetwork(w).lanes.size()) return true;
+    const auto& pts = laneNetwork(w).lanes[size_t(lw->lane)].points;
     Transform& tr = w.get<Transform>(e);
     Unit& u = w.get<Unit>(e);
     Real step = stat(sim, e, Stat::Speed) * sim.dt();

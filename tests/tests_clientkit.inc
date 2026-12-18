@@ -20,7 +20,7 @@ static std::shared_ptr<spine::SkeletonData> mini() {
 }
 } // namespace ckit
 
-#include "render/spine_playback.inc"
+// Spine portrait components: tests/render/spine_playback.inc runs in CTest spine_components.
 
 TEST(spine_atlas_reads_both_layouts_and_rotated_regions) {
     auto a = spine::parseAtlas(ckit::readText("tests/data/spine/mini.atlas"));
@@ -500,8 +500,7 @@ TEST(gameplay_scale_freezes_gameplay_systems) {
     const std::string r = rules(R"("resources": {"energy": {"start": 0, "regen": 1}})");
     auto income = [&](int pct) {   // pct < 0: no variable
         auto sim = makeSimJson(r, map({1, 2}, ent("village", 1, 10, 5) + "," + ent("village", 2, 30, 15)));
-        auto& gs = mod(*sim).state(*sim);
-        if (pct >= 0) gs.trig.vars["gameplay_scale"] = Real::fromRatio(pct, 100);
+        if (pct >= 0) game::triggerState(sim->world()).vars["gameplay_scale"] = Real::fromRatio(pct, 100);
         run(*sim, 20);
         return game::sideEconomy(sim->world(), 1).stock[0].toInt();
     };

@@ -575,13 +575,13 @@ void sysOriginals(Simulation& sim) {
     });
     for (Entity e : sink) {
         Unit& u = w.get<Unit>(e);
-        gs.resurface.push_back({u.type, w.get<Owner>(e).player, tick + uint32_t((rules.types[u.type].resurface * int64_t(sim.tickRate())).toInt())});
+        resurfaceQueue(w).resurface.push_back({u.type, w.get<Owner>(e).player, tick + uint32_t((rules.types[u.type].resurface * int64_t(sim.tickRate())).toInt())});
         sim.emit({kEvSubmerged, w.get<Owner>(e).player, e, kNullEntity, u.type, w.get<Transform>(e).pos});
         u.hp = Real{}; u.flags |= kUnitSilent;
     }
-    for (size_t k = 0; k < gs.resurface.size();) {
-        if (gs.resurface[k].at > tick) { ++k; continue; }
-        const auto rs = gs.resurface[k];
+    for (size_t k = 0; k < resurfaceQueue(w).resurface.size();) {
+        if (resurfaceQueue(w).resurface[k].at > tick) { ++k; continue; }
+        const auto rs = resurfaceQueue(w).resurface[k];
         const UnitType& t = rules.types[rs.type];
         MapGrid& g = gs.grid;
         bool placed = false;
@@ -591,8 +591,8 @@ void sysOriginals(Simulation& sim) {
             core.spawn(sim, rs.type, rs.owner, g.cellCenter(x, y));
             placed = true;
         }
-        if (placed) gs.resurface.erase(gs.resurface.begin() + long(k));
-        else { gs.resurface[k].at = tick + sim.tickRate(); ++k; }
+        if (placed) resurfaceQueue(w).resurface.erase(resurfaceQueue(w).resurface.begin() + long(k));
+        else { resurfaceQueue(w).resurface[k].at = tick + sim.tickRate(); ++k; }
     }
 }
 
@@ -604,7 +604,7 @@ void GameCore::hashOriginals(Simulation& sim, Hasher& h) {
         h.u32(uint32_t(p.deadHeroes.size()));
         for (auto& d : p.deadHeroes) { h.u32(d.type); h.i32(d.level); h.fx(d.xp); }
     }
-    for (auto& r : gs.resurface) { h.u32(r.type); h.u32(r.owner); h.u32(r.at); }
+    for (auto& r : resurfaceQueue(std::as_const(w)).resurface) { h.u32(r.type); h.u32(r.owner); h.u32(r.at); }
     w.each<Shield>([&](Entity e, Shield& s) { h.u64(e.packed()); h.fx(s.value); h.u32(s.lastHit); });
     w.each<Eater>([&](Entity e, Eater& ea) { h.u64(e.packed()); h.i32(ea.kills); });
     w.each<Hero>([&](Entity e, Hero& hr) { h.u64(e.packed()); h.u32(hr.points); for (auto s : hr.skill) h.u32(s); });

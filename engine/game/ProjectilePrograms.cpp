@@ -376,9 +376,9 @@ void sysProjectilePrograms(Simulation& sim, const std::vector<Entity>& projectil
             }
             if(building.distance){
                 const auto key="building_rocket_"+std::to_string(building.entity.packed())+"_";
-                gs.trig.vars[key+"pending"]=kOne;
-                gs.trig.vars[key+"x"]=position.x+heading.x*(*building.distance);
-                gs.trig.vars[key+"z"]=position.z+heading.z*(*building.distance);
+                triggerState(w).vars[key+"pending"]=kOne;
+                triggerState(w).vars[key+"x"]=position.x+heading.x*(*building.distance);
+                triggerState(w).vars[key+"z"]=position.z+heading.z*(*building.distance);
             }
             Real finish=wall ? *wall : length;
             position+=(!wall&&finish==fullLength)?delta:heading*finish;

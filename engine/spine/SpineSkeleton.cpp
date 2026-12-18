@@ -1246,4 +1246,52 @@ void AnimationState::apply(Skeleton& sk) {
     }
 }
 
+// ---------------------------------------------------------------- free step functions
+
+namespace {
+// Moves one component's buffers into the runtime class for a call and back afterwards (also on throw).
+// The runtime's own members beyond the data (AnimationState::listener) are dropped with it.
+template <class Runtime, class Data>
+struct Borrowed {
+    Data& home;
+    Runtime runtime;
+    explicit Borrowed(Data& data) noexcept : home(data), runtime(std::move(data)) {}
+    Borrowed(const Borrowed&) = delete;
+    Borrowed& operator=(const Borrowed&) = delete;
+    ~Borrowed() { home = std::move(static_cast<Data&>(runtime)); }
+};
+using BorrowedPose = Borrowed<Skeleton, SkeletonPose>;
+using BorrowedTracks = Borrowed<AnimationState, AnimationTracks>;
+} // namespace
+
+SkeletonPose makePose(std::shared_ptr<const SkeletonData> data) { return Skeleton(std::move(data)); }
+AnimationTracks makeTracks(std::shared_ptr<const SkeletonData> data) { return AnimationState(std::move(data)); }
+
+void stepSkeleton(SkeletonPose& pose, AnimationTracks& tracks, DrawList& list, float dt, const TrackListener& listener) {
+    BorrowedPose skeleton(pose);
+    BorrowedTracks state(tracks);
+    if (listener) state.runtime.listener = std::cref(listener);
+    state.runtime.update(dt);
+    state.runtime.apply(skeleton.runtime);
+    skeleton.runtime.updateWorldTransform();
+    skeleton.runtime.buildDrawList(list);
+}
+
+bool playAnimation(AnimationTracks& tracks, int track, const std::string& name, bool loop, bool add, float delay) {
+    BorrowedTracks state(tracks);
+    return add ? state.runtime.addAnimation(track, name, loop, delay) : state.runtime.setAnimation(track, name, loop);
+}
+
+bool setPoseSkin(SkeletonPose& pose, const std::string& skin) {
+    BorrowedPose skeleton(pose);
+    return skeleton.runtime.setSkin(skin);
+}
+
+void poseBounds(SkeletonPose& pose, float out[4]) {
+    BorrowedPose skeleton(pose);
+    skeleton.runtime.bounds(out[0], out[1], out[2], out[3]);
+    const SkeletonData& d = skeleton.runtime.data();
+    if (out[2] <= out[0] && d.width > 0) { out[0] = d.x; out[1] = d.y; out[2] = d.x + d.width; out[3] = d.y + d.height; }
+}
+
 } // namespace aiverse::spine

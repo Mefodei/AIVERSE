@@ -305,14 +305,13 @@ TEST(orig_sandworm_eats_submerges_and_resurfaces) {
         "quad": {"move": {"speed": 0.5, "radius": 0.4}, "health": {"max": 130}}
       }})";
     auto sim = makeSimJson(rules, flatMap(32, 16, R"(,"entities":[{"type":"hq","owner":1,"pos":[2,2]},{"type":"hq","owner":2,"pos":[29,13]},{"type":"worm","owner":-1,"pos":[16,8]}])"));
-    auto& gs = mod(*sim).state(*sim);
     spawnAt(*sim, "quad", 1, 18, 8);
     spawnAt(*sim, "quad", 2, 14, 8);
     spawnAt(*sim, "quad", 1, 16, 10);
     run(*sim, 6);
     CHECK(countType(*sim, "quad", 1) + countType(*sim, "quad", 2) == 1);   // two eaten
     CHECK(countType(*sim, "worm", game::kHostileNeutral) == 0);            // full: dived
-    CHECK(gs.resurface.size() == 1);
+    CHECK(game::resurfaceQueue(std::as_const(sim->world())).resurface.size() == 1);
     run(*sim, 6);
     CHECK(countType(*sim, "worm", game::kHostileNeutral) == 1);            // back somewhere on the sand
 }
@@ -1410,7 +1409,7 @@ TEST(match_chat_replays_player_text_to_simulation_script) {
         for (const auto& command : commands) sim->submit(command);
         for (int tick = 0; tick < 5; ++tick) sim->step();
         CHECK(mod(*sim).scripts()->errorCount() == 0);
-        CHECK(mod(*sim).state(*sim).trig.vars["sender_total"] == Real::fromInt(3));
+        CHECK(game::triggerState(sim->world()).vars["sender_total"] == Real::fromInt(3));
         return sim->checksum();
     };
     Replay live;
@@ -1492,7 +1491,7 @@ TEST(script_sandbox) {
         on("tick", function(tick) if tick == 9 then for k in pairs({[{}] = 1}) do end end end)
     )"}});
     for (int i = 0; i < 12; ++i) sim->step();
-    auto& vars = mod(*sim).state(*sim).trig.vars;
+    auto& vars = game::triggerState(sim->world()).vars;
     CHECK(vars["os_absent"] == Real::fromInt(1));
     CHECK(vars["alive"] == Real::fromInt(1));                     // the game and other handlers go on
     CHECK(scriptLogHas(*sim, "float arithmetic is not allowed"));
@@ -1521,15 +1520,15 @@ TEST(script_state_hashed_and_rollback) {
     )";
     auto a = scriptSim({{"scripts/a.lua", src}});
     auto b = scriptSim({{"scripts/a.lua", src}});
-    mod(*a).state(*a).trig.vars["step"] = Real::fromInt(1);
-    mod(*b).state(*b).trig.vars["step"] = Real::fromInt(1);
+    game::triggerState(a->world()).vars["step"] = Real::fromInt(1);
+    game::triggerState(b->world()).vars["step"] = Real::fromInt(1);
     for (int i = 0; i < 10; ++i) { a->step(); b->step(); }
     CHECK(a->checksum() == b->checksum());
     // a script-only difference changes the hash
     auto* sb = b->world().resource<game::ScriptStore>();
     const std::string before = sb->state;
-    mod(*b).state(*b).trig.vars["step"] = Real::fromInt(2);
-    mod(*a).state(*a).trig.vars["step"] = Real::fromInt(2);
+    game::triggerState(b->world()).vars["step"] = Real::fromInt(2);
+    game::triggerState(a->world()).vars["step"] = Real::fromInt(2);
     a->step(); b->step();
     b->checksum();                  // state reaches the world lazily (when observed)
     CHECK(sb->state != before);
@@ -1564,7 +1563,7 @@ TEST(script_data_hooks) {
     const Real g0 = gold(*sim, 1);
     for (int i = 0; i < 25; ++i) sim->step();
     CHECK(gold(*sim, 1) == g0);                                       // condition false
-    mod(*sim).state(*sim).trig.vars["go"] = Real::fromInt(1);
+    game::triggerState(sim->world()).vars["go"] = Real::fromInt(1);
     for (int i = 0; i < 20; ++i) sim->step();
     CHECK(gold(*sim, 1) == g0 + Real::fromInt(7));
     CHECK(mod(*sim).scripts()->errorCount() == 0);
@@ -2201,7 +2200,7 @@ TEST(region_dispatch_preview_excludes_accepted) {
     CHECK(swipe.preview().size()==1);CHECK(swipe.preview()[0].x==Real::fromRatio(5,2));
     CHECK(sim->checksum()==hash);
     const auto sent=swipe.preview()[0].entity;
-    mod(*sim).state(*sim).trig.vars["dispatch_"+std::to_string(sent.index)]=Real::fromInt(17);
+    game::triggerState(sim->world()).vars["dispatch_"+std::to_string(sent.index)]=Real::fromInt(17);
     sim->step();swipe.refresh(*sim,mod(*sim),1);
     CHECK(swipe.accepted().size()==1);CHECK(swipe.accepted()[0].entity==sent);
     CHECK(swipe.preview().size()==1);CHECK(swipe.preview()[0].x==Real::fromRatio(3,2));
@@ -2236,13 +2235,13 @@ TEST(script_hud_player_binding_and_invalid_option) {
         "scriptHud":[{"title":"title","visibleVar":"open_{player}","items":[
         {"optionVar":"choice_{player}","options":"cards","ability":"choose","enabledVar":"ready_{player}","args":{"gold":"gold_{player}"}}]}]})");
     i18n::Localization loc;loc.addTable("en",Json::parse(R"({"title":"Draft","card":"Buy {gold}","tip":"A card"})"));loc.setLanguage("en");
-    auto& gs=mod(*sim).state(*sim);gs.trig.vars["open_1"]=1_fx;gs.trig.vars["choice_1"]=1_fx;gs.trig.vars["gold_1"]=110_fx;
+    game::triggerState(sim->world()).vars["open_1"]=1_fx;game::triggerState(sim->world()).vars["choice_1"]=1_fx;game::triggerState(sim->world()).vars["gold_1"]=110_fx;
     const auto hash=sim->checksum();
-    auto panels=game::scriptHud(manifest,gs,mod(*sim).rules(),1,loc);
+    auto panels=game::scriptHud(manifest,game::triggerState(std::as_const(sim->world())),mod(*sim).rules(),1,loc);
     CHECK(panels.size()==1);CHECK(panels[0].items.size()==1);
     CHECK(panels[0].items[0].label=="Buy 110");CHECK(!panels[0].items[0].enabled);CHECK(panels[0].items[0].ability==0);
-    CHECK(game::scriptHud(manifest,gs,mod(*sim).rules(),2,loc).empty());CHECK(sim->checksum()==hash);
-    gs.trig.vars["choice_1"]=99_fx;CHECK(game::scriptHud(manifest,gs,mod(*sim).rules(),1,loc).empty());
+    CHECK(game::scriptHud(manifest,game::triggerState(std::as_const(sim->world())),mod(*sim).rules(),2,loc).empty());CHECK(sim->checksum()==hash);
+    game::triggerState(sim->world()).vars["choice_1"]=99_fx;CHECK(game::scriptHud(manifest,game::triggerState(std::as_const(sim->world())),mod(*sim).rules(),1,loc).empty());
     CHECK(game::scriptHudAbility(manifest,"choose"));CHECK(!game::scriptHudAbility(manifest,"other"));
 }
 
@@ -2252,7 +2251,7 @@ TEST(script_hud_targeted_action_binding) {
     const auto manifest=Json::parse(R"({"scriptHud":[{"title":"Support","items":[{"label":"Strike","ability":"strike"},{"label":"Status"}]}]})");
     i18n::Localization loc;
     const auto hash=sim->checksum();
-    const auto panels=game::scriptHud(manifest,mod(*sim).state(*sim),mod(*sim).rules(),1,loc);
+    const auto panels=game::scriptHud(manifest,game::triggerState(std::as_const(sim->world())),mod(*sim).rules(),1,loc);
     CHECK(panels.size()==1);CHECK(panels[0].items[0].pointTarget);CHECK(panels[0].items[0].ability==0);
     CHECK(!panels[0].items[1].pointTarget);CHECK(panels[0].items[1].ability==-1);CHECK(sim->checksum()==hash);
 }
@@ -2260,13 +2259,13 @@ TEST(script_hud_targeted_action_binding) {
 TEST(script_hud_card_layout_and_cooldown) {
     auto sim=makeSimJson(R"({"types":{"unit":{"hp":10}}})",R"({"size":[4,4],"players":[{},{}]})",3);
     const auto manifest=Json::parse(R"({"scriptHud":[{"layout":"cards","items":[{"label":"Choice","image":"ui/card.png"}]},{"layout":"support","items":[{"label":"Support","cooldownVar":"left_{player}","durationVar":"total_{player}"}]}]})");
-    auto& gs=mod(*sim).state(*sim);gs.trig.vars["left_1"]=15_fx;gs.trig.vars["total_1"]=30_fx;
+    game::triggerState(sim->world()).vars["left_1"]=15_fx;game::triggerState(sim->world()).vars["total_1"]=30_fx;
     i18n::Localization loc;loc.addTable("en",Json::parse(R"({"hud.ready":"Ready","hud.cooldown_seconds":"{seconds}s"})"));loc.setLanguage("en");
-    const auto hash=sim->checksum();auto panels=game::scriptHud(manifest,gs,mod(*sim).rules(),1,loc);
+    const auto hash=sim->checksum();auto panels=game::scriptHud(manifest,game::triggerState(std::as_const(sim->world())),mod(*sim).rules(),1,loc);
     CHECK(panels[0].layout=="support");CHECK(panels[0].items[0].progress==.5f);CHECK(panels[0].items[0].status=="15s");
     CHECK(panels[1].items[0].image=="ui/card.png");CHECK(sim->checksum()==hash);
-    gs.trig.vars["left_1"]=0_fx;gs.trig.vars["total_1"]=0_fx;
-    panels=game::scriptHud(manifest,gs,mod(*sim).rules(),1,loc);
+    game::triggerState(sim->world()).vars["left_1"]=0_fx;game::triggerState(sim->world()).vars["total_1"]=0_fx;
+    panels=game::scriptHud(manifest,game::triggerState(std::as_const(sim->world())),mod(*sim).rules(),1,loc);
     CHECK(panels[0].items[0].progress==1.f);CHECK(panels[0].items[0].status=="Ready");
 }
 
@@ -2334,7 +2333,7 @@ end)
 )LUA"));rules.set("$scriptSources",sources);
     Json map=Json::parseFile(kSkirmish+"/maps/valley.json");
     Simulation sim(SimConfig{},std::make_unique<game::GameCore>());sim.setup(rules,map);
-    auto& vars=mod(sim).state(sim).trig.vars;
+    auto& vars=game::triggerState(sim.world()).vars;
     vars["rail_revision"]=1_fx;vars["rail_count"]=1_fx;vars["rail_a_1"]=970_fx;vars["rail_b_1"]=971_fx;
     game::ViewScripts view;CHECK(view.load(sim,rules,map,1));view.update(sim,.016f);
     for(auto& e:view.log())if(e.error)std::printf("route view error: %s\n",e.text.c_str());
@@ -2427,7 +2426,7 @@ TEST(script_initial_vars_setup_validation_and_hash) {
     auto run = [&](const Json& m) {
         auto sim = std::make_unique<Simulation>(SimConfig{}, std::make_unique<game::GameCore>());
         sim->setup(rules, m);
-        CHECK(mod(*sim).state(*sim).trig.vars.at("loadout.support") == Real::fromInt(3));
+        CHECK(game::triggerState(sim->world()).vars.at("loadout.support") == Real::fromInt(3));
         for (int i = 0; i < 20; ++i) sim->step();
         return sim->checksum();
     };
@@ -2454,7 +2453,7 @@ TEST(region_swipe_single_unit_command) {
     CHECK(cmds.size()==1);CHECK(cmds[0].units.size()==1);CHECK(cmds[0].units[0]==caster);CHECK(cmds[0].param==0);
     CHECK(cmds[0].point.x==Real::fromInt(5));CHECK(swipe.arrows[0].from.z==1);CHECK(sim->checksum()==hash);
     // A same-tick refresh must invalidate both preview selection and accepted orders.
-    mod(*sim).state(*sim).trig.vars["dispatch_"+std::to_string(caster.index)]=Real::fromInt(18);
+    game::triggerState(sim->world()).vars["dispatch_"+std::to_string(caster.index)]=Real::fromInt(18);
     swipe.refresh(*sim,mod(*sim),1);swipe.begin({1,0,1});swipe.move({5,0,2});
     CHECK(!swipe.valid());CHECK(swipe.preview().empty());CHECK(swipe.accepted().size()==1);
     swipe.release(2,[&](Command c){cmds.push_back(c);});CHECK(cmds.size()==1);
@@ -2876,7 +2875,7 @@ TEST(entity_action_controls_preserve_source_and_cancel_invalid_drags) {
     CHECK(controls.press(camera,640,480,boxes[0].x+10,boxes[0].y+10));CHECK(!controls.active());
     CHECK(!controls.press(camera,640,480,-10,-10));
     CHECK(!controls.begin(a,"launch"));
-    auto& vars=mod(*sim).state(*sim).trig.vars;
+    auto& vars=game::triggerState(sim->world()).vars;
     for(auto e:{a,b}) {vars["ready_"+std::to_string(e.packed())]=Real::fromInt(1);vars["total_"+std::to_string(e.packed())]=Real::fromInt(20);}
     vars["cost_"+std::to_string(b.packed())]=Real::fromInt(300);
     vars["left_"+std::to_string(b.packed())]=Real::fromInt(5);
@@ -2967,7 +2966,7 @@ TEST(entity_action_fractional_progress_binding) {
     game::EntityActionControls controls;controls.refresh(*sim,mod(*sim),1,defs);
     CHECK(controls.items().size()==1);
     const auto suffix=std::to_string(controls.items()[0].entity.packed());
-    auto& vars=mod(*sim).state(*sim).trig.vars;
+    auto& vars=game::triggerState(sim->world()).vars;
     vars["left_"+suffix]=Real::fromInt(5);vars["total_"+suffix]=Real::fromInt(20);
     controls.refresh(*sim,mod(*sim),1,defs);CHECK(controls.items()[0].progress()==.75f);
     vars["charge_"+suffix]=Real::fromRatio(151,200);
@@ -3001,16 +3000,16 @@ TEST(region_swipe_scripted_groups_and_source_anchor) {
     const auto original=gs.grid.region;
     game::RegionSwipe swipe;swipe.configure(Json::parse(R"({"controls":{"mode":"regionSwipe","mergeConnectedTerritory":true,"anchorTag":"zone","dispatchAbilities":["send","send","send"],"regionGroups":{"enabledVar":"groups_on","groupPrefix":"group_"}}})"));
     swipe.refresh(*sim,mod(*sim),1);CHECK(swipe.region(.5f,.5f)==swipe.region(4.5f,.5f));
-    gs.trig.vars["groups_on"]=Real::fromInt(1);gs.trig.vars["group_0"]=Real::fromInt(1);gs.trig.vars["group_2"]=Real::fromInt(1);
+    game::triggerState(sim->world()).vars["groups_on"]=Real::fromInt(1);game::triggerState(sim->world()).vars["group_0"]=Real::fromInt(1);game::triggerState(sim->world()).vars["group_2"]=Real::fromInt(1);
     const auto checksum=sim->checksum();swipe.refresh(*sim,mod(*sim),1);
     CHECK(swipe.region(.5f,.5f)==swipe.region(2.5f,.5f));CHECK(swipe.region(.5f,.5f)!=swipe.region(4.5f,.5f));
     swipe.begin({2.5f,0,.5f});swipe.move({.5f,0,.5f});CHECK(swipe.sources.size()==1);
     swipe.move({6.5f,0,.5f});CHECK(swipe.valid());int commands=0;
     swipe.release(0,[&](Command command){++commands;const auto& t=sim->world().get<Transform>(command.units[0]);CHECK(t.pos.x==Real::fromRatio(5,2));});
     CHECK(commands==1);CHECK(gs.grid.region==original);CHECK(sim->checksum()==checksum);
-    gs.trig.vars["group_2"]=Real::fromInt(9999);swipe.refresh(*sim,mod(*sim),1);CHECK(swipe.region(.5f,.5f)!=swipe.region(2.5f,.5f));
-    gs.trig.vars["group_2"]=Real::fromInt(7);swipe.refresh(*sim,mod(*sim),1);CHECK(swipe.region(2.5f,.5f)!=swipe.region(6.5f,.5f));
-    gs.trig.vars["groups_on"]=Real{};swipe.refresh(*sim,mod(*sim),1);CHECK(swipe.region(.5f,.5f)==swipe.region(4.5f,.5f));
+    game::triggerState(sim->world()).vars["group_2"]=Real::fromInt(9999);swipe.refresh(*sim,mod(*sim),1);CHECK(swipe.region(.5f,.5f)!=swipe.region(2.5f,.5f));
+    game::triggerState(sim->world()).vars["group_2"]=Real::fromInt(7);swipe.refresh(*sim,mod(*sim),1);CHECK(swipe.region(2.5f,.5f)!=swipe.region(6.5f,.5f));
+    game::triggerState(sim->world()).vars["groups_on"]=Real{};swipe.refresh(*sim,mod(*sim),1);CHECK(swipe.region(.5f,.5f)==swipe.region(4.5f,.5f));
 }
 
 TEST(region_preview_virtual_reserve_and_physical_ranking) {
@@ -3018,19 +3017,19 @@ TEST(region_preview_virtual_reserve_and_physical_ranking) {
         R"({"size":[8,4],"regions":{"rows":["AABBCCDD","AABBCCDD","AABBCCDD","AABBCCDD"]},"players":[{},{}],"entities":[{"type":"base","owner":1,"pos":[0.5,0.5]},{"type":"base","owner":1,"pos":[2.5,0.5]},{"type":"base","owner":1,"pos":[4.5,0.5]},{"type":"base","owner":2,"pos":[6.5,0.5]},{"type":"soldier","owner":1,"pos":[3.5,0.5]},{"type":"soldier","owner":1,"pos":[3.5,1.5]},{"type":"soldier","owner":1,"pos":[3.5,2.5]},{"type":"soldier","owner":1,"pos":[3.5,3.5]},{"type":"elite","owner":1,"pos":[3.5,0.5]}]})",3);
     auto& gs=mod(*sim).state(*sim);gs.grid.territory.resize(32);
     for(int c=0;c<32;++c)gs.grid.territory[size_t(c)]=c%8<6?1:2;
-    gs.trig.vars["on"]=Real::fromInt(1);gs.trig.vars["group_0"]=Real::fromInt(1);gs.trig.vars["group_2"]=Real::fromInt(1);
-    gs.trig.vars["reserve_0"]=Real::fromInt(8);gs.trig.vars["origin_0_6"]=Real::fromInt(1);
+    game::triggerState(sim->world()).vars["on"]=Real::fromInt(1);game::triggerState(sim->world()).vars["group_0"]=Real::fromInt(1);game::triggerState(sim->world()).vars["group_2"]=Real::fromInt(1);
+    game::triggerState(sim->world()).vars["reserve_0"]=Real::fromInt(8);game::triggerState(sim->world()).vars["origin_0_6"]=Real::fromInt(1);
     game::RegionSwipe swipe;swipe.configure(Json::parse(R"({"controls":{"mode":"regionSwipe","anchorTag":"zone","unitTag":"soldier","orderTargetCellVariablePrefix":"order_","dispatchAbilities":["send","send","send"],"regionGroups":{"enabledVar":"on","groupPrefix":"group_","reservePrefix":"reserve_","originPrefix":"origin_","unitTag":"pool"}}})"));
     swipe.refresh(*sim,mod(*sim),1);const auto hash=sim->checksum();swipe.begin({.5f,0,.5f});swipe.move({6.5f,0,.5f});
     CHECK(swipe.valid());CHECK(swipe.count()==6);CHECK(swipe.preview().size()==4);CHECK(sim->checksum()==hash);
-    const auto first=swipe.preview();for(const auto& u:first)gs.trig.vars["order_"+std::to_string(u.entity.index)]=Real::fromInt(7);
-    gs.trig.vars["reserve_0"]=Real::fromInt(6);swipe.refresh(*sim,mod(*sim),1);
+    const auto first=swipe.preview();for(const auto& u:first)game::triggerState(sim->world()).vars["order_"+std::to_string(u.entity.index)]=Real::fromInt(7);
+    game::triggerState(sim->world()).vars["reserve_0"]=Real::fromInt(6);swipe.refresh(*sim,mod(*sim),1);
     CHECK(swipe.count()==3);CHECK(swipe.preview().empty());CHECK(swipe.accepted().size()==4);
     swipe.ratio=100;CHECK(swipe.count()==5);CHECK(swipe.preview().empty());
     // Selecting the elite's own authored zone includes it; a different pool member does not.
-    gs.trig.vars["reserve_0"]=Real{};swipe.refresh(*sim,mod(*sim),1);swipe.begin({2.5f,0,.5f});swipe.move({6.5f,0,.5f});
+    game::triggerState(sim->world()).vars["reserve_0"]=Real{};swipe.refresh(*sim,mod(*sim),1);swipe.begin({2.5f,0,.5f});swipe.move({6.5f,0,.5f});
     CHECK(swipe.count()==1);CHECK(swipe.preview().size()==1);
-    gs.trig.vars["reserve_0"]=Real::fromInt(8);gs.trig.vars["origin_0_6"]=Real::fromInt(9999);swipe.refresh(*sim,mod(*sim),1);
+    game::triggerState(sim->world()).vars["reserve_0"]=Real::fromInt(8);game::triggerState(sim->world()).vars["origin_0_6"]=Real::fromInt(9999);swipe.refresh(*sim,mod(*sim),1);
     CHECK(swipe.count()==0); // An unreachable pooled source cannot issue a physical-only substitute order.
 }
 
@@ -3147,16 +3146,16 @@ TEST(resource_hud_labels_from_rules) {
 TEST(script_hud_resource_progress) {
     auto sim=makeSimJson(R"({"types":{"unit":{"hp":10}}})",R"({"size":[4,4],"players":[{},{}]})",3);
     const auto manifest=Json::parse(R"({"scriptHud":[{"items":[{"progressVar":"gold_{player}","progressMaxVar":"price_{player}"},{"progressVar":"fraction_{player}"}]}]})");
-    auto& gs=mod(*sim).state(*sim);i18n::Localization loc;
-    auto progress=[&](size_t i){return game::scriptHud(manifest,gs,mod(*sim).rules(),1,loc)[0].items[i].progress;};
-    gs.trig.vars["gold_1"]=Real::fromRatio(101,2);gs.trig.vars["price_1"]=100_fx;
-    gs.trig.vars["fraction_1"]=Real::fromRatio(1,4);
+    i18n::Localization loc;
+    auto progress=[&](size_t i){return game::scriptHud(manifest,game::triggerState(std::as_const(sim->world())),mod(*sim).rules(),1,loc)[0].items[i].progress;};
+    game::triggerState(sim->world()).vars["gold_1"]=Real::fromRatio(101,2);game::triggerState(sim->world()).vars["price_1"]=100_fx;
+    game::triggerState(sim->world()).vars["fraction_1"]=Real::fromRatio(1,4);
     const auto hash=sim->checksum();CHECK(std::abs(progress(0)-.505f)<.00001f);CHECK(progress(1)==.25f);CHECK(sim->checksum()==hash);
-    gs.trig.vars["gold_1"]=200_fx;CHECK(progress(0)==1.f);
-    gs.trig.vars["gold_1"]=-1_fx;CHECK(progress(0)==0.f);
-    gs.trig.vars["price_1"]=0_fx;CHECK(progress(0)==0.f);
-    gs.trig.vars["price_1"]=-5_fx;CHECK(progress(0)==0.f);
-    CHECK(game::scriptHud(manifest,gs,mod(*sim).rules(),2,loc)[0].items[0].progress==0.f);
+    game::triggerState(sim->world()).vars["gold_1"]=200_fx;CHECK(progress(0)==1.f);
+    game::triggerState(sim->world()).vars["gold_1"]=-1_fx;CHECK(progress(0)==0.f);
+    game::triggerState(sim->world()).vars["price_1"]=0_fx;CHECK(progress(0)==0.f);
+    game::triggerState(sim->world()).vars["price_1"]=-5_fx;CHECK(progress(0)==0.f);
+    CHECK(game::scriptHud(manifest,game::triggerState(std::as_const(sim->world())),mod(*sim).rules(),2,loc)[0].items[0].progress==0.f);
 }
 TEST(script_g4_unit_control) {   // direct control, state queries, all commands, killer, radius grid
     const char* src = R"(
@@ -3224,7 +3223,7 @@ TEST(script_g4_unit_control) {   // direct control, state queries, all commands,
     auto b = scriptSim({{"scripts/c.lua", src}});
     for (int i = 0; i < 60; ++i) { a->step(); b->step(); }
     CHECK(a->checksum() == b->checksum());
-    auto& vars = mod(*a).state(*a).trig.vars;
+    auto& vars = game::triggerState(a->world()).vars;
     for (const char* k : {"setpos", "setpos_at", "structure_stays", "facing", "hp", "stat_base", "stat_restored", "transform", "idle",
                           "order", "impulse", "knockback", "grid", "near_first", "owner", "killer"}) {
         if (vars[k] != Real::fromInt(1)) std::printf("  g4: %s failed\n", k);

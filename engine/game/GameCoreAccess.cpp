@@ -210,6 +210,7 @@ SystemAccess coreSystemAccess(const std::string& name) {
         }},
         {"weapon.cadence", [] {
             return SystemAccess::named("weapon.cadence")
+                .readResource<RulesConfig>()
                 .write<Buffs, Combat, Hero, ItemBag, Morale, Owner, PlayerEconomy, ProgUnit, Statuses, Suppression, Transform, Unit, Veteran>()
                 .readResource<EncounterConfig, ProgressionConfig, SideRoster>()
                 .writeResource<GameState, NeutralSide, ProgressionStore>()
@@ -421,6 +422,7 @@ SystemAccess coreSystemAccess(const std::string& name) {
         }},
         {"outcome", [] {
             return SystemAccess::named("outcome")
+                .readResource<RulesConfig>()
                 .write<Owner, PlayerInfo, Unit>()
                 .readResource<PlayerRoster, RaidRules>()
                 .writeResource<GameState, MatchOutcome>()
@@ -451,6 +453,11 @@ SystemAccess coreSystemAccess(const std::string& name) {
         access.read<MapZone>().readResource<MapZoneIndex>();
     if (name == "scripts")
         access.write<ScriptAreaMembership>().writeResource<ScriptAreaMembership>();
+    // ECS-only E5: settler roads and lanes left GameState for their own resources (conservative: same reach).
+    if (access.mayWriteResource(accessId<GameState>()))
+        access.writeResource<SettlerRoads, LaneNetwork, DungeonRooms, ResurfaceQueue, TriggerState>();
+    else if (std::find(access.resourceReads.begin(), access.resourceReads.end(), accessId<GameState>()) != access.resourceReads.end())
+        access.readResource<SettlerRoads, LaneNetwork, DungeonRooms, ResurfaceQueue, TriggerState>();
     return access;
 }
 

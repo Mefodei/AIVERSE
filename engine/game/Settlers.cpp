@@ -75,23 +75,24 @@ void GameCore::syncStorehouses(Simulation& sim) {
 // ================================================================= roads
 
 void GameCore::recomputeRoads(Simulation& sim) {
+    World& w = sim.world();
     GameState& gs = state(sim);
     MapGrid& g = gs.grid;
-    gs.roadsDirty = false;
-    gs.roadComp.assign(g.flags.size(), -1);
+    settlerRoads(w).roadsDirty = false;
+    settlerRoads(w).roadComp.assign(g.flags.size(), -1);
     int comp = 0;
     for (size_t i = 0; i < g.flags.size(); ++i) {
-        if (!(g.flags[i] & kCellRoad) || gs.roadComp[i] >= 0) continue;
+        if (!(g.flags[i] & kCellRoad) || settlerRoads(w).roadComp[i] >= 0) continue;
         std::vector<int> q{int(i)};
-        gs.roadComp[i] = comp;
+        settlerRoads(w).roadComp[i] = comp;
         for (size_t qi = 0; qi < q.size(); ++qi) {
             int x = q[qi] % g.w, y = q[qi] / g.w;
             for (int k = 0; k < 4; ++k) {
                 int nx = x + kDx4[k], ny = y + kDy4[k];
                 if (!g.inside(nx, ny)) continue;
                 size_t n = size_t(g.index(nx, ny));
-                if (!(g.flags[n] & kCellRoad) || gs.roadComp[n] >= 0) continue;
-                gs.roadComp[n] = comp;
+                if (!(g.flags[n] & kCellRoad) || settlerRoads(w).roadComp[n] >= 0) continue;
+                settlerRoads(w).roadComp[n] = comp;
                 q.push_back(int(n));
             }
         }
@@ -104,10 +105,10 @@ std::vector<int32_t> roadCompsOf(World& w, const GameState& gs, Entity e) {
     std::vector<int32_t> out;
     const MapGrid& g = gs.grid;
     auto* f = w.tryGet<Footprint>(e);
-    if (!f || gs.roadComp.empty()) return out;
+    if (!f || settlerRoads(w).roadComp.empty()) return out;
     forRing(*f, [&](int x, int y) {
         if (!g.inside(x, y)) return;
-        int32_t c = gs.roadComp[size_t(g.index(x, y))];
+        int32_t c = settlerRoads(w).roadComp[size_t(g.index(x, y))];
         if (c >= 0 && std::find(out.begin(), out.end(), c) == out.end()) out.push_back(c);
     });
     return out;
@@ -118,7 +119,7 @@ bool GameCore::roadConnected(Simulation& sim, Entity a, Entity b) {
     if (!rules_->roadNetwork.enabled || !rules_->roadNetwork.required) return true;
     World& w = sim.world();
     GameState& gs = state(sim);
-    if (gs.roadsDirty) recomputeRoads(sim);
+    if (settlerRoads(w).roadsDirty) recomputeRoads(sim);
     if (!w.has<Footprint>(a) || !w.has<Footprint>(b)) return true; // units deliver anywhere
     auto ca = roadCompsOf(w, gs, a), cb = roadCompsOf(w, gs, b);
     for (auto c : ca) if (std::find(cb.begin(), cb.end(), c) != cb.end()) return true;
@@ -141,7 +142,7 @@ void GameCore::applySettlersCommand(Simulation& sim, const Command& cmd) {
             g.flags[i] |= kCellRoad;
             sim.emit({kEvRoadBuilt, pl, kNullEntity, kNullEntity, int64_t(i), g.cellCenter(int(i) % g.w, int(i) / g.w)});
         }
-        gs.roadsDirty = true;
+        settlerRoads(w).roadsDirty = true;
         gs.territoryDirty = true;
     };
     auto pavable = [&](size_t i) {
@@ -161,7 +162,7 @@ void GameCore::applySettlersCommand(Simulation& sim, const Command& cmd) {
                 if (extra == 1) {
                     if ((g.flags[i] & kCellRoad) && (!rules_->territory.enabled || g.territory[i] == pl)) {
                         g.flags[i] &= uint8_t(~kCellRoad);
-                        gs.roadsDirty = gs.territoryDirty = true;
+                        settlerRoads(w).roadsDirty = gs.territoryDirty = true;
                         sim.emit({kEvRoadBuilt, 0, kNullEntity, kNullEntity, int64_t(i), g.cellCenter(x, y)});
                     }
                 } else if (pavable(i)) cells.push_back(i);
@@ -170,7 +171,7 @@ void GameCore::applySettlersCommand(Simulation& sim, const Command& cmd) {
         return;
     }
     if (cmd.type != kCmdConnectRoad) return;
-    if (gs.roadsDirty) recomputeRoads(sim);
+    if (settlerRoads(w).roadsDirty) recomputeRoads(sim);
     // targets: road components touching an own storehouse, else the storehouse rings themselves
     std::vector<Entity> stores;
     w.each<Unit, Owner, Footprint>([&](Entity e, Unit& u, Owner& o, Footprint&) {
@@ -183,7 +184,7 @@ void GameCore::applySettlersCommand(Simulation& sim, const Command& cmd) {
         forRing(w.get<Footprint>(s), [&](int x, int y) { if (g.inside(x, y)) targetCell[size_t(g.index(x, y))] = 1; });
     }
     for (size_t i = 0; i < g.flags.size(); ++i)
-        if (gs.roadComp[i] >= 0 && std::find(targetComps.begin(), targetComps.end(), gs.roadComp[i]) != targetComps.end()) targetCell[i] = 1;
+        if (settlerRoads(w).roadComp[i] >= 0 && std::find(targetComps.begin(), targetComps.end(), settlerRoads(w).roadComp[i]) != targetComps.end()) targetCell[i] = 1;
     for (Entity e : cmd.units) {
         auto* o = w.tryGet<Owner>(e);
         auto* f = w.tryGet<Footprint>(e);
@@ -218,7 +219,7 @@ void GameCore::applySettlersCommand(Simulation& sim, const Command& cmd) {
         pave(cells);
         recomputeRoads(sim);
         for (size_t i = 0; i < g.flags.size(); ++i)
-            if (gs.roadComp[i] >= 0) for (Entity s : stores) for (auto c : roadCompsOf(w, gs, s)) if (gs.roadComp[i] == c) targetCell[i] = 1;
+            if (settlerRoads(w).roadComp[i] >= 0) for (Entity s : stores) for (auto c : roadCompsOf(w, gs, s)) if (settlerRoads(w).roadComp[i] == c) targetCell[i] = 1;
     }
 }
 
@@ -282,7 +283,7 @@ void sysSettlers(Simulation& sim) {
     MapGrid& g = gs.grid;
     const Real dt = sim.dt();
     const size_t nr = rules.resources.size();
-    if (gs.roadsDirty && rules.roadNetwork.enabled) core.recomputeRoads(sim);
+    if (settlerRoads(w).roadsDirty && rules.roadNetwork.enabled) core.recomputeRoads(sim);
 
     // ---- workshops: consume inputs, produce outputs (raw producers deplete nearby nodes / fields)
     struct Deplete { Entity node; Real amount; int cell; };

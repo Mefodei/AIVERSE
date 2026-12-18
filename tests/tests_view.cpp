@@ -2422,7 +2422,7 @@ TEST(overlay_conditions_on_sim_state) {
     ctx.placeType = R.findType("barracks");
     ov.setContext(ctx);
     auto& gs = m.state(*sim);
-    gs.trig.vars["alarm"] = Real::fromInt(3);
+    game::triggerState(sim->world()).vars["alarm"] = Real::fromInt(3);
     ov.prepare(scene, 1.0, &game::sideOf<game::SideVision>(sim->world(), 1).cells, gs.grid, 30);
     auto cond = [&](const char* when) {
         Json e = Json::parse(std::string(R"({"id": "t", "shape": "ring", "anchor": "cursor", "when": )") + when + "}");

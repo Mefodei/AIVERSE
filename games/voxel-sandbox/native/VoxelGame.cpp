@@ -119,7 +119,7 @@ void VoxelHost::setup(Simulation& sim,const Json& rules,const Json& map){
     // consumes. The tick also advances the simulation RNG for blocks and mobs.
     sim.setCommandAccess(SystemAccess::named("commands").writeResource<State>().hasOrderedEffects());
     sim.addSystem(SystemAccess::named("voxel").writeResource<State>().hasOrderedEffects(),
-                  [this](Simulation& sm){tick(sm);});
+                  [](Simulation& sm){host(sm).tick(sm);});
 }
 void VoxelHost::ensureColumn(State& s,int cx,int cz){
     auto& w=s.world;std::vector<ChunkPos> added;

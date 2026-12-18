@@ -225,7 +225,7 @@ TEST(modes_king_of_the_hill_trigger_vars) {
     auto sim = makeSimJson(rules(R"("modes": {"kingOfTheHill": {"score": 10}})"),
         map({1, 2}, ent("village", 1, 10, 5, R"(,"modePoint":"kingOfTheHill")") + "," + ent("village", 2, 30, 15)));
     run(*sim, 1.0);
-    auto& vars = mod(*sim).state(*sim).trig.vars;
+    auto& vars = game::triggerState(sim->world()).vars;
     CHECK(vars.count("koth_1") && vars.count("koth_2") && vars.count("koth_max"));
     CHECK(vars["koth_2"] == Real::fromInt(10) && vars["koth_1"] < Real::fromInt(10) && vars["koth_max"] == Real::fromInt(10));
 }
@@ -243,7 +243,7 @@ TEST(modes_team_conquest_rule_sets_and_hud_vars) {
     bool has = false;
     for (auto& in : sideEconomy(sim->world(), 3).statuses) has = has || in.def == rush;
     CHECK(has);
-    auto& V = m.state(*sim).trig.vars;
+    auto& V = game::triggerState(sim->world()).vars;
     CHECK(fxAbs(V["mode_time_left"] - Real::fromInt(49)) < Real::fromRatio(1, 10));
     CHECK(V["mode_sd_phase"] == Real{} && fxAbs(V["mode_sd_left"] - Real::fromInt(9)) < Real::fromRatio(1, 10));
     // without team conquest player 2 is out

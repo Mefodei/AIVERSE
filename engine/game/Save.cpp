@@ -132,7 +132,7 @@ void io(Archive& a, GrowState& x) { a(x.timer); }
 // state
 void io(Archive& a, TypeMods& x) { a(x.add, x.mul); }
 void io(Archive& a, PlayerEconomy::DeadHero& x) { a(x.type, x.level, x.xp); for (auto& k : x.skill) io(a, k); }
-void io(Archive& a, GameState::Resurface& x) { a(x.type, x.owner, x.at); }
+void io(Archive& a, ResurfaceQueue::Entry& x) { a(x.type, x.owner, x.at); }
 void io(Archive& a, PlayerEconomy& x) {
     a(x.stock, x.cap, x.income, x.capProvided, x.capUsed, x.disabledTags, x.productionMult, x.supplyUsed, x.supplyCap, x.typeCount, x.typeCountAll,
       x.researched, x.researching, x.mods, x.gatherMult, x.regions, x.faction, x.typeDisabled, x.statuses, x.statusFlags);
@@ -383,7 +383,9 @@ void ioState(Archive& a, World& w, GameState& s) {
     const auto tiles = a.writing() ? std::vector<int16_t>{} : s.grid.region;
     ioGrid(a, s.grid);
     if (!a.writing() && (width != s.grid.w || height != s.grid.h || tiles != s.grid.region)) { a.fail(); return; }
-    a(s.roads, s.hash, s.roadsOnly);
+    SettlerRoads& roads = settlerRoads(w);   // ECS-only E5: own resources, former GameState stream layout
+    LaneNetwork& lanes = laneNetwork(w);
+    a(roads.roads, s.hash, s.roadsOnly);
     // Per-side vectors are Side* components (ECS-only E1.3); the stream keeps the former slot-ordered layout.
     auto vision = gatherSides(w, &SideVision::cells);
     auto visibleCells = gatherSides(w, &SideVisibleCells::cells);
@@ -406,11 +408,11 @@ void ioState(Archive& a, World& w, GameState& s) {
     if (a.formatVersion < 21) ioLegacyWaves(a, w, s);
     if (!a.ok()) return;
     a(s.fieldsDirty,
-      s.nextWaveTick, s.score, autoBuilt, s.winnerTeam, s.trig, territoryCells, s.territoryTotal, s.territoryDirty, s.roomZones, roomCells,
+      s.nextWaveTick, s.score, autoBuilt, s.winnerTeam, triggerState(w), territoryCells, s.territoryTotal, s.territoryDirty, dungeonRooms(w).roomZones, roomCells,
       s.roomsDirty, hand, possessed, playerAbilities, s.nextGroupId);
-    ioRle(a, s.roadComp);
-    a(s.roadsDirty, s.lanes, s.lanesDirty, s.laneSignature, s.laneRoundRobin);
-    a(s.resurface);   // save version 4
+    ioRle(a, roads.roadComp);
+    a(roads.roadsDirty, lanes.lanes, lanes.lanesDirty, lanes.laneSignature, lanes.laneRoundRobin);
+    a(resurfaceQueue(w).resurface);   // save version 4
     if (a.formatVersion >= 14) a(s.pathSeq);   // async path requests
     if (a.formatVersion >= 16) a(fogMemory);   // fog memory (FogMemory.cpp)
     else if (!a.writing()) fogMemory.clear();

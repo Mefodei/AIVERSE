@@ -5,7 +5,8 @@
 // pipeline with alpha written as 0; multiply = dst * (src + 1 - srcA) through BlendMode::Multiply;
 // screen = ONE, 1-srcColor through BlendMode::Screen (exactly the Spine runtimes' screen blend).
 //
-// SpinePlayer bundles everything one animated skeleton needs (data, pose, state, page textures).
+// SpinePlayback is the presentation component of one animated skeleton (pose, tracks, draw list, page
+// textures); systems step it with the free functions of SpineSkeleton.h and draw it with drawSkeleton.
 // Content (skeleton JSON + atlas + page images) is read through platform::readContentFile, so packs,
 // Android assets and the web preload work.
 #pragma once
@@ -47,56 +48,29 @@ struct SpineAsset {
 // .atlas.txt). Throws std::runtime_error with a readable message.
 SpineAsset loadSpineAsset(const std::string& skeleton, const std::string& atlas = "", float scale = 1);
 
+// Presentation component of one animated skeleton. Copyable; never part of a simulation World.
 struct SpinePlayback {
     SkeletonPose pose;
     AnimationTracks tracks;
     DrawList list;
     std::vector<std::string> pagePaths;
-    std::vector<gfx::TextureHandle> pages;
-    std::vector<uint8_t> pma;
+    std::vector<gfx::TextureHandle> pages;   // resolved from pagePaths by the first drawSkeleton
+    std::vector<uint8_t> pma;                // per page: premultiplied alpha
 };
 
-class SpinePlayer {
-public:
-    explicit SpinePlayer(const SpineAsset& asset);
-    explicit SpinePlayer(SpinePlayback&& data) noexcept
-        : skeleton(std::move(data.pose)), state(std::move(data.tracks)), list(std::move(data.list)),
-          pagePaths_(std::move(data.pagePaths)), pages_(std::move(data.pages)), pma_(std::move(data.pma)) {}
-    SpinePlayback release() && noexcept {
-        return {std::move(skeleton), std::move(state), std::move(list),
-                std::move(pagePaths_), std::move(pages_), std::move(pma_)};
-    }
-    Skeleton skeleton;
-    AnimationState state;
-    DrawList list;
-    // update(dt) + apply + world transform + draw list
-    void update(float dt);
-    // Resolves the page textures once (TextureCache keeps them), then draws.
-    void draw(gfx::Device& dev, SpineRenderer& r, render::TextureCache& textures, const float mvp[16], bool depthTest = false, float alpha = 1);
-
-private:
-    std::vector<std::string> pagePaths_;
-    std::vector<gfx::TextureHandle> pages_;
-    std::vector<uint8_t> pma_;
-};
-
-// Scoped access to one component. No structural changes or script dispatch until the
-// buffers have been returned. The listener is dropped at the end of the scope.
-class SpineFrame {
-    SpinePlayback& data_;
-public:
-    SpinePlayer player;
-    explicit SpineFrame(SpinePlayback& data) noexcept : data_(data), player(std::move(data)) {}
-    SpineFrame(const SpineFrame&) = delete;
-    SpineFrame& operator=(const SpineFrame&) = delete;
-    ~SpineFrame() { data_ = std::move(player).release(); }
-};
+// A playback of `asset` in its setup pose with empty tracks.
+SpinePlayback makePlayback(const SpineAsset& asset);
+// Advances the playback one frame (SpineSkeleton.h stepSkeleton).
+inline void stepPlayback(SpinePlayback& p, float dt, const TrackListener& listener = {}) {
+    stepSkeleton(p.pose, p.tracks, p.list, dt, listener);
+}
+// Draws the playback's draw list inside an open pass; resolves the page textures once (TextureCache keeps them).
+void drawSkeleton(gfx::Device& dev, SpineRenderer& r, render::TextureCache& textures, SpinePlayback& p,
+                  const float mvp[16], bool depthTest = false, float alpha = 1);
 
 // Column-major orthographic mvp that puts skeleton-space `bounds` (minX, minY, maxX, maxY; with
 // `pad` pixels) into a width x height viewport, keeping the aspect (UI portraits, previews).
 // flipY: draw upside down (GL render targets shown by the UI).
 void fitMatrix(const float bounds[4], int width, int height, float pad, bool flipY, float out[16]);
-// Bounds to fit: the posed attachments now (exported header bounds are often stale).
-void poseBounds(const Skeleton& sk, float out[4]);
 
 } // namespace aiverse::spine

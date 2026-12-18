@@ -82,7 +82,8 @@ TEST(trigger_handlers_snapshots_isolate_flags_and_area_generations) {
     for (bool cow : {false, true}) {
         World world;
         world.enableCowSnapshots(cow);
-        auto& initial = world.setResource<game::GameState>().trig;
+        world.setResource<game::GameState>();
+        auto& initial = world.setResource<game::TriggerState>();
         std::vector<game::TriggerDef> defs(2);
         game::initTriggerHandlers(initial, defs);
         Entity unit = world.create();
@@ -92,13 +93,13 @@ TEST(trigger_handlers_snapshots_isolate_flags_and_area_generations) {
         World snapshot = world;
         world.destroy(unit);
         Entity replacement = world.create();
-        auto& changed = world.resource<game::GameState>()->trig;
+        auto& changed = *world.resource<game::TriggerState>();
         changed.handlers.dataAt(0).inside[0] = replacement.packed();
         changed.handlers.dataAt(1).enabled = 0;
         changed.handlers.dataAt(1).edge.reset();
         changed.handlers.dataAt(1).fired.set(255);
         world = snapshot;
-        const auto& rows = world.resourceConst<game::GameState>()->trig.handlers;
+        const auto& rows = world.resourceConst<game::TriggerState>()->handlers;
         CHECK(world.alive(unit) && !world.alive(replacement));
         CHECK(rows.dataAt(0).inside == std::vector<uint64_t>{unit.packed()});
         CHECK(rows.dataAt(1).enabled && rows.dataAt(1).edge[127] && !rows.dataAt(1).fired.any());

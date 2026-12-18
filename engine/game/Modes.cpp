@@ -318,9 +318,9 @@ void sysModes(Simulation& sim) {
     if (M.koh) {
         for (auto& p : sim.players()) {
             const size_t t = size_t(teamOfSlot(p.slot));
-            if (t < ms.kohScore.size()) gs.trig.vars["koth_" + std::to_string(p.slot)] = ms.kohScore[t];
+            if (t < ms.kohScore.size()) triggerState(w).vars["koth_" + std::to_string(p.slot)] = ms.kohScore[t];
         }
-        gs.trig.vars["koth_max"] = ms.kohScore.empty() ? Real{} : fxMax(M.kohScore, M.kohTeamScore);
+        triggerState(w).vars["koth_max"] = ms.kohScore.empty() ? Real{} : fxMax(M.kohScore, M.kohTeamScore);
     }
 
     // ---- zones: the rect chain follows real time; points outside their owner's rect turn neutral
@@ -548,10 +548,10 @@ void sysModes(Simulation& sim) {
     }
     (void)decided0;
     ms.speed = ms.timeSpeed * ms.sdSpeed;
-    if (auto it = gs.trig.vars.find("timeScale"); it != gs.trig.vars.end() && it->second > Real{}) ms.speed = ms.speed * it->second;   // trigger timeScale
+    if (auto it = triggerState(w).vars.find("timeScale"); it != triggerState(w).vars.end() && it->second > Real{}) ms.speed = ms.speed * it->second;   // trigger timeScale
 
     // ---- HUD / script / AI view of the modes as trigger variables (overlays: "{var:mode_time_left}", conditions)
-    auto& V = gs.trig.vars;
+    auto& V = triggerState(w).vars;
     if (M.timeLimit || M.suddenDeath) V["mode_speed"] = ms.speed;
     if (M.timeLimit) V["mode_time_left"] = fxMax(Real{}, ms.timeLeft);
     if (M.suddenDeath) {

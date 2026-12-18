@@ -793,11 +793,11 @@ void sceneFromSphere(Simulation& sim, GameCore& m, const Surface& S, GameScene& 
         if (viewer != 0) so.visible = visibleAt(t.pos) == 2;
         out.objects.push_back(so);
     });
-    for (size_t i = 0; i < gs.roads.nodes.size(); ++i)   // map roads between buildings (sim positions; GamePlanetGroundFx drapes them)
-        for (uint16_t j : gs.roads.adj[i]) {
+    for (size_t i = 0; i < game::settlerRoads(std::as_const(w)).roads.nodes.size(); ++i)   // map roads between buildings (sim positions; GamePlanetGroundFx drapes them)
+        for (uint16_t j : game::settlerRoads(std::as_const(w)).roads.adj[i]) {
             if (j <= i) continue;
-            auto* ta = w.tryGet<Transform>(gs.roads.nodes[i]);
-            auto* tb = w.tryGet<Transform>(gs.roads.nodes[j]);
+            auto* ta = w.tryGet<Transform>(game::settlerRoads(std::as_const(w)).roads.nodes[i]);
+            auto* tb = w.tryGet<Transform>(game::settlerRoads(std::as_const(w)).roads.nodes[j]);
             if (ta && tb) out.roads.push_back({toF(ta->pos), toF(tb->pos)});
         }
 }

@@ -402,7 +402,7 @@ void Server::collectEvents() {
         if (ev.type == game::kEvMessage || ev.type == game::kEvChat) {
             r.message = ev.message;
             if (!r.message) {
-                const auto& texts = module().state(*sim_).trig.messages;
+                const auto& texts = game::triggerState(sim_->world()).messages;
                 if (ev.value < 0 || size_t(ev.value) >= texts.size()) continue;
                 auto msg = std::make_shared<MatchMessage>();
                 msg->text = texts[size_t(ev.value)];

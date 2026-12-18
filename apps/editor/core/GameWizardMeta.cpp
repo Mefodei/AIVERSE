@@ -395,7 +395,7 @@ RunResult runMap(Workspace& ws, const std::string& mapFile, uint32_t maxSeconds,
         r.seconds = double(sim.tick()) / sim.tickRate();
         if (auto* se = mod.scripts())
             for (auto& e : se->log()) if (e.error) { if (!r.scriptErrors++) r.firstScriptError = e.text; }
-        auto& vars = mod.state(sim).trig.vars;
+        auto& vars = game::triggerState(sim.world()).vars;
         auto it = vars.find("wiz_tutorial_step");
         if (it != vars.end()) r.tutStep = it->second.toInt();
         r.ok = true;

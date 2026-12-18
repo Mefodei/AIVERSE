@@ -473,11 +473,11 @@ Entity GameCore::releaseUnit(Simulation& sim, Entity from, Entity target, uint16
             std::vector<int> lanes = !authored ? lanesBetween(sim, r.from, r.target)
                                    : (rules_->advancedEffects && (statusFlags(sim, r.from) & kStFlying)) ? flyingLanes(sim, r.from, r.target) : routeLanes(sim, r.from, r.target, false);
             if (!lanes.empty()) {
-                if (gs.laneRoundRobin.size() <= r.from.index) gs.laneRoundRobin.resize(r.from.index + 1, 0);
-                uint32_t& rr = gs.laneRoundRobin[r.from.index];
+                if (laneNetwork(w).laneRoundRobin.size() <= r.from.index) laneNetwork(w).laneRoundRobin.resize(r.from.index + 1, 0);
+                uint32_t& rr = laneNetwork(w).laneRoundRobin[r.from.index];
                 // order: main, then alternating outwards (0, -1, +1, -2, +2 ...) is the sorted list
                 int lane = lanes[rr++ % lanes.size()];
-                const Lane& L = gs.lanes[size_t(lane)];
+                const Lane& L = laneNetwork(w).lanes[size_t(lane)];
                 bool reverse = L.a != r.from;
                 // start at the first lane point outside the source footprint
                 uint16_t pos = 0;
@@ -507,8 +507,8 @@ Entity GameCore::releaseUnit(Simulation& sim, Entity from, Entity target, uint16
         tagGroup(n, r);
         auto* m = w.tryGet<Mobile>(n);
         if (!m) return n;
-        int a = gs.roads.nodeOf(r.from), b = gs.roads.nodeOf(r.target);
-        if (a >= 0 && b >= 0) m->roadPath = gs.roads.path(w, a, b);
+        int a = settlerRoads(w).roads.nodeOf(r.from), b = settlerRoads(w).roads.nodeOf(r.target);
+        if (a >= 0 && b >= 0) m->roadPath = settlerRoads(w).roads.path(w, a, b);
         Order ord;
         ord.type = OrderType::Enter; ord.target = r.target; ord.point = flat(to);
         ord.state = m->roadPath.empty() ? 0 : 2; // 2 = road route prepared

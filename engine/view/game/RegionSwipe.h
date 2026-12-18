@@ -22,7 +22,7 @@ public:
     void configure(const Json& manifest) { config_=manifest["controls"]; enabled=config_.getStr("mode")=="regionSwipe"; }
     void refresh(Simulation& sim,GameCore& module,uint8_t me) {
         me_=me; tick_=sim.tick(); grid_=&module.state(sim).grid; anchors.clear(); infoAnchors_.clear();units_.clear();singleUnits_.clear();cacheTick_=UINT32_MAX;
-        rebuildRegions(module.state(sim).trig.vars);
+        rebuildRegions(game::triggerState(sim.world()).vars);
         const auto& rules=module.rules(); auto& world=sim.world();
         const auto tag=rules.tagMask(config_.getStr("anchorTag"));
         std::map<int,int> anchorCounts;
@@ -54,7 +54,7 @@ public:
         const auto groupTag=rules.tagMask(config_["regionGroups"].getStr("unitTag"));
         reserveCounts_.clear();reserveOrigins_.clear();
         if(scriptedGroups_) {
-            const auto& vars=module.state(sim).trig.vars;
+            const auto& vars=game::triggerState(sim.world()).vars;
             const auto countPrefix=config_["regionGroups"].getStr("reservePrefix"),originPrefix=config_["regionGroups"].getStr("originPrefix");
             for(auto& [source,anchor]:anchors) {
                 const auto member=vars.find(config_["regionGroups"].getStr("groupPrefix")+std::to_string(source));
@@ -73,7 +73,7 @@ public:
             auto it=anchors.find(region(float(t.pos.x.toDouble()),float(t.pos.z.toDouble())));
             if((rules.types[u.type].tags&units)&&it!=anchors.end()&&it->second.owner==o.player)++it->second.count;
             int orderRegion=-1;const auto prefix=config_.getStr("orderTargetCellVariablePrefix");
-            if(!prefix.empty()){const auto& vars=module.state(sim).trig.vars;auto it=vars.find(prefix+std::to_string(e.index));if(it!=vars.end()){auto c=it->second.toInt()-1;if(c>=0&&size_t(c)<regions_.size())orderRegion=scriptedGroups_?canonicalRegions_[size_t(c)]:regions_[size_t(c)];}}
+            if(!prefix.empty()){const auto& vars=game::triggerState(sim.world()).vars;auto it=vars.find(prefix+std::to_string(e.index));if(it!=vars.end()){auto c=it->second.toInt()-1;if(c>=0&&size_t(c)<regions_.size())orderRegion=scriptedGroups_?canonicalRegions_[size_t(c)]:regions_[size_t(c)];}}
             if(o.player==me_){
                 PreviewUnit unit{e,t.pos.x,t.pos.z,region(float(t.pos.x.toDouble()),float(t.pos.z.toDouble())),int(t.pos.z.toInt())*grid_->w+int(t.pos.x.toInt()),orderRegion,!groupTag||(rules.types[u.type].tags&groupTag)!=0};
                 if(rules.types[u.type].tags&units)units_.push_back(unit);

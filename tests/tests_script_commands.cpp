@@ -82,7 +82,7 @@ TEST(script_g1_commands) {
         c.args = {q16((hp.x + Real::fromInt(6))), q16(hp.z), power, mode};
         a->submit(c);
     };
-    auto& vars = m.state(*a).trig.vars;
+    auto& vars = game::triggerState(a->world()).vars;
     const Real g0 = gold(*a, 1);
     rally(1, {f1, enemy, hall}, 2);                       // the enemy unit and the hall are dropped
     for (int i = 0; i < 3; ++i) a->step();
@@ -160,7 +160,7 @@ TEST(script_g1_view_send) {   // view.send encodes by name; the simulation runs 
     for (auto& e : vs.log()) if (e.error) std::printf("  view log: %s\n", e.text.c_str());
     for (auto& c : cmds) { c.player = 1; sim->submit(c); }
     for (int i = 0; i < 3; ++i) sim->step();
-    CHECK(mod(*sim).state(*sim).trig.vars["n_rally"] == Real::fromInt(1));
+    CHECK(game::triggerState(sim->world()).vars["n_rally"] == Real::fromInt(1));
 }
 
 
@@ -337,7 +337,7 @@ TEST(script_g2_view_ui) {   // view scripts drive the script UI: ui.set / open /
     CHECK(cmds.size() == 1 && cmds[0].args.size() == 4 && cmds[0].args[3] == 0 && cmds[0].units.size() == 1);
     for (auto& c : cmds) { c.player = 1; sim.submit(c); }
     for (int i = 0; i < 3; ++i) sim.step();
-    CHECK(mod(sim).state(sim).trig.vars["n_rally"] == Real::fromInt(1));
+    CHECK(game::triggerState(sim.world()).vars["n_rally"] == Real::fromInt(1));
     int errs = 0;
     for (auto& e : vs.log()) if (e.error && e.text.find("nope") == std::string::npos) { ++errs; std::printf("  view log: %s\n", e.text.c_str()); }
     CHECK(errs == 0);
@@ -394,7 +394,7 @@ TEST(script_g12_events_and_hooks) {   // every GameEvent in Lua; before_damage /
     sim->submit(st);
     for (int i = 0; i < 6; ++i) sim->step();
     CHECK(!w.get<game::Orders>(e2).queue.empty());
-    auto& msgs = m.state(*sim).trig.messages;
+    auto& msgs = game::triggerState(sim->world()).messages;
     CHECK(std::find(msgs.begin(), msgs.end(), "no stopping") != msgs.end());
     // can_build: farms refused at order time
     Entity peasant;
@@ -460,7 +460,7 @@ TEST(script_command_map_click) {
     c.args = {q16(Real::fromInt(7)), q16(Real::fromInt(9))};
     sim->submit(c);
     for (int i = 0; i < 3; ++i) sim->step();
-    CHECK(mod(*sim).state(*sim).trig.vars["tap_x"] == Real::fromInt(7));
+    CHECK(game::triggerState(sim->world()).vars["tap_x"] == Real::fromInt(7));
 }
 
 // OpenWar presentation hooks (agent-openwar): game.json "playerColors", flat lighting, view camera API

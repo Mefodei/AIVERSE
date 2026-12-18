@@ -170,7 +170,7 @@ void GameCore::mechTickSociety(Simulation& sim) {
                 for (auto& r : ms.roundSnapshot) if (auto* pi = sim.player(r.owner); pi && pi->alive) spawn(sim, r.type, r.owner, r.pos);
             }
             ms.roundIndex++;
-            gs.trig.vars["round"] = Real::fromInt(ms.roundIndex);
+            triggerState(w).vars["round"] = Real::fromInt(ms.roundIndex);
             if (ms.roundIndex >= M.roundCount) {
                 ms.roundPhase = 2;
                 if (M.livesRes >= 0) {   // most lives left wins

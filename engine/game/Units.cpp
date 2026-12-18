@@ -686,7 +686,7 @@ bool GameCore::runOrder(Simulation& sim, Entity e, Order& o) {
         if (o.state == 2 && m && !m->roadPath.empty()) {
             GameState& gs = state(sim);
             if (!m->moving) {
-                Entity ne = gs.roads.nodes[m->roadPath.front()];
+                Entity ne = settlerRoads(w).roads.nodes[m->roadPath.front()];
                 if (ne == o.target) { m->roadPath.clear(); o.state = 0; }
                 else {
                     Vec3 p = w.get<Transform>(ne).pos;
@@ -696,7 +696,7 @@ bool GameCore::runOrder(Simulation& sim, Entity e, Order& o) {
                 }
             }
             if (!m->roadPath.empty()) {
-                Vec3 p = w.get<Transform>(gs.roads.nodes[m->roadPath.front()]).pos;
+                Vec3 p = w.get<Transform>(settlerRoads(w).roads.nodes[m->roadPath.front()]).pos;
                 if (dist2D(tr.pos, p) < Real::fromRatio(4, 10)) { m->roadPath.erase(m->roadPath.begin()); m->moving = false; }
                 return false;
             }

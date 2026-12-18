@@ -75,7 +75,7 @@ TEST(routes_replace_lanes_and_gate_sends) {
     auto& m = mod(*sim);
     auto& gs = m.state(*sim);
     World& w = sim->world();
-    CHECK(!game::routesData(w).defs.empty() && gs.lanes.size() == 12);                  // every route keeps its lines (stable lane indices)
+    CHECK(!game::routesData(w).defs.empty() && game::laneNetwork(std::as_const(w)).lanes.size() == 12);                  // every route keeps its lines (stable lane indices)
     Entity a = villageAt(*sim, 5), b = villageAt(*sim, 20), c = villageAt(*sim, 35);
     CHECK(m.canSend(*sim, a, b) && m.canSend(*sim, b, a) && !m.canSend(*sim, a, c) && !m.canSend(*sim, b, c));
     CHECK(m.routeLength(*sim, a, b) > Real{} && m.routeLength(*sim, a, c) < Real{});
@@ -94,7 +94,7 @@ TEST(routes_replace_lanes_and_gate_sends) {
     w.each<game::Unit>([&](Entity e, game::Unit& u) { if (m.rules().types[u.type].id == "rock") rock = e; });
     w.get<game::Unit>(rock).hp = Real{};
     run(*sim, 2);
-    CHECK(gs.lanes.size() == 12 && m.canSend(*sim, b, c));               // b-c opened
+    CHECK(game::laneNetwork(std::as_const(w)).lanes.size() == 12 && m.canSend(*sim, b, c));               // b-c opened
 }
 
 TEST(routes_rows_stay_abreast) {
@@ -225,7 +225,7 @@ TEST(routes_flying_send_offsets_fade_coverage) {
     sendCmd(*sim, 1, a, c, 10);
     for (int i = 0; i < 20 && gs.routes.groups.empty(); ++i) sim->step();
     CHECK(gs.routes.groups.size() == 1 && gs.routes.groups[0].flying && gs.routes.groups[0].need == 20);
-    CHECK(gs.lanes.size() == 18 && gs.routes.laneFlying[12] == 1);       // 6 flying lines made on first use
+    CHECK(game::laneNetwork(std::as_const(w)).lanes.size() == 18 && gs.routes.laneFlying[12] == 1);       // 6 flying lines made on first use
     CHECK(!m.sendsFlying(*sim, a));                                      // one flying group at a time
     run(*sim, 1);
     bool straight = true, jittered = false;

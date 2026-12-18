@@ -482,7 +482,7 @@ int gArea(lua_State* L, Vm& vm) {
 int gVar(lua_State* L, Vm& vm) {
     std::string n;
     if (!nameArg(L, vm, 1, n, "variable")) return -1;
-    auto& vars = vm.sim->world().resourceConst<GameState>()->trig.vars;
+    auto& vars = triggerState(std::as_const(vm.sim->world())).vars;
     auto it = vars.find(n);
     pushFx(L, it == vars.end() ? Real{} : it->second);
     return 1;
@@ -869,7 +869,7 @@ int gAddVar(lua_State* L, Vm& vm) {
     std::string n;
     Real v;
     if (!nameArg(L, vm, 1, n, "variable") || !argFx(L, vm, 2, v, "value")) return -1;
-    Real& x = vm.module->state(*vm.sim).trig.vars[n];
+    Real& x = triggerState(vm.sim->world()).vars[n];
     x += v;
     pushFx(L, x);
     return 1;
@@ -1032,8 +1032,8 @@ int gSetPos(lua_State* L, Vm& vm) {
     Transform& tr = w.get<Transform>(e);
     tr.pos = flat(p); tr.prevPos = tr.pos;
     m.stopMoving(sim, e);
-    if (auto* lw = w.tryGet<LaneWalker>(e); lw && lw->lane >= 0 && size_t(lw->lane) < gs.lanes.size()) {
-        const auto& pts = gs.lanes[size_t(lw->lane)].points;   // continue from the nearest point of the own lane
+    if (auto* lw = w.tryGet<LaneWalker>(e); lw && lw->lane >= 0 && size_t(lw->lane) < laneNetwork(w).lanes.size()) {
+        const auto& pts = laneNetwork(w).lanes[size_t(lw->lane)].points;   // continue from the nearest point of the own lane
         Real best{}; uint16_t bi = lw->pos;
         for (size_t i = 0; i < pts.size(); ++i) {
             Real d = dist2D(pts[lw->reverse ? pts.size() - 1 - i : i], tr.pos);
@@ -1422,7 +1422,7 @@ int gEnableTrigger(lua_State* L, Vm& vm) {
     if (!nameArg(L, vm, 1, id, "trigger")) return -1;
     int k = m.triggers().findTrigger(id);
     if (k < 0) return fail(vm, "unknown trigger '" + id + "'");
-    auto& handlers = m.state(sim).trig.handlers;
+    auto& handlers = triggerState(sim.world()).handlers;
     if (size_t(k) < handlers.size()) handlers.dataAt(size_t(k)).enabled = lua_toboolean(L, 2);
     return 0;
 }

@@ -720,7 +720,7 @@ void GameClient::processEvents() {
             if (ev.player != 0 && (ev.player != human_ || spectator_)) continue;
             if (ev.message) notice(ev.message->text, ev.message->duration, ev.message->style);
             else {
-                const auto& texts = mod().state(*sim_).trig.messages;
+                const auto& texts = game::triggerState(sim_->world()).messages;
                 if (ev.value >= 0 && size_t(ev.value) < texts.size()) notice(texts[size_t(ev.value)]);
             }
             continue;

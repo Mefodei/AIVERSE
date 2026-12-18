@@ -550,9 +550,9 @@ void GameCore::applyEffect(Simulation& sim, const EffectDef& e, int list, int in
             Transform& tr = w.get<Transform>(h);
             tr.pos = p; tr.prevPos = p;
             stopMoving(sim, h);
-            if (auto* lw = w.tryGet<LaneWalker>(h); lw && lw->lane >= 0 && size_t(lw->lane) < gs.lanes.size()) {
+            if (auto* lw = w.tryGet<LaneWalker>(h); lw && lw->lane >= 0 && size_t(lw->lane) < laneNetwork(w).lanes.size()) {
                 // continue from the nearest point of the own lane
-                const auto& pts = gs.lanes[size_t(lw->lane)].points;
+                const auto& pts = laneNetwork(w).lanes[size_t(lw->lane)].points;
                 Real best{}; uint16_t bi = lw->pos;
                 for (size_t i = 0; i < pts.size(); ++i) {
                     Real d = dist2D(pts[lw->reverse ? pts.size() - 1 - i : i], p);
@@ -721,8 +721,8 @@ void GameCore::tickAreas(Simulation& sim) {
                 { Vec3 np = tr.pos + ar.dir * step; if ((gs.grid.cellOf(np) >= 0)) tr.pos = np; }
                 break;
             case AreaMotion::Lane:
-                if (ar.lane >= 0 && size_t(ar.lane) < gs.lanes.size()) {
-                    const auto& pts = gs.lanes[size_t(ar.lane)].points;
+                if (ar.lane >= 0 && size_t(ar.lane) < laneNetwork(w).lanes.size()) {
+                    const auto& pts = laneNetwork(w).lanes[size_t(ar.lane)].points;
                     while (step > Real{} && ar.lanePos < pts.size()) {
                         Vec3 wp = pts[ar.laneReverse ? pts.size() - 1 - ar.lanePos : ar.lanePos];
                         Vec3 d = flat(wp - tr.pos);

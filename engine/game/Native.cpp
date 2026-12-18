@@ -288,7 +288,7 @@ void NativeModules::load(GameCore& rts, Simulation& sim, const Json& rules,
 
 SystemAccess nativeOpsAccess(NativeOps ops) {
     SystemAccess a;
-    if (has(ops, NativeOps::Match)) a.write<PlayerInfo>().readResource<PlayerRoster>().writeResource<GameState>();
+    if (has(ops, NativeOps::Match)) a.write<PlayerInfo>().readResource<PlayerRoster>().writeResource<GameState, SettlerRoads, LaneNetwork, DungeonRooms, ResurfaceQueue, TriggerState>();
     if (has(ops, NativeOps::Economy)) a.write<PlayerEconomy>().readResource<SideRoster>();
     if (has(ops, NativeOps::Units)) a.read<Unit, Owner, Transform>();
     if (has(ops, NativeOps::World))

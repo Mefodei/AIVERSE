@@ -67,7 +67,7 @@ bool GameCore::stagePlanetTerrain(World& staged,const Surface& expected,
     if(!refreshPlanetSeaGrid(staged,*gs->surface,gs->grid))return false;
     gs->grid.invalidateSphereTerrain();
     gs->visionToken=0;
-    gs->lanesDirty=true;
+    laneNetwork(staged).lanesDirty=true;
     return true;
 }
 bool GameCore::reconcilePlanetGroundUnits(World& staged,const Surface& previous,

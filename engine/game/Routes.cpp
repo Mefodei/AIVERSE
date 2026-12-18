@@ -78,14 +78,14 @@ void GameCore::setupRoutes(Simulation& sim, const Json& map, const std::vector<E
     rs.screenCenter = {RD.screen.center.x, Real{}, RD.screen.center.y};
     if (RD.defs.empty()) return;
     // every route keeps its lanes for the whole match (stable lane indices for walkers); closed routes only refuse sends
-    gs.lanes.clear(); rs.laneRoute.clear(); rs.laneScale.clear(); rs.laneFlying.clear();
+    laneNetwork(w).lanes.clear(); rs.laneRoute.clear(); rs.laneScale.clear(); rs.laneFlying.clear();
     for (size_t r = 0; r < RD.defs.size(); ++r) {
         const auto& lines = RD.lines[r];
         const Real len0 = polylineLength(lines[0]);
         for (size_t k = 0; k < lines.size(); ++k) {
             Lane lane{rs.ends[2 * r], rs.ends[2 * r + 1], routeLineOffset(int(k)), {}};
             for (Vec2 p : lines[k]) lane.points.push_back({p.x, Real{}, p.y});
-            gs.lanes.push_back(std::move(lane));
+            laneNetwork(w).lanes.push_back(std::move(lane));
             rs.laneRoute.push_back(int32_t(r));
             rs.laneScale.push_back(len0 > Real{} ? polylineLength(lines[k]) / len0 : kOne);
             rs.laneFlying.push_back(0);
@@ -121,16 +121,16 @@ void GameCore::rebuildRoutes(Simulation& sim) {
         rs.routeOpen[r] = open ? 1 : 0;
         mix(open);
     }
-    for (size_t l = 0; l < gs.lanes.size(); ++l) {
+    for (size_t l = 0; l < laneNetwork(w).lanes.size(); ++l) {
         if (rs.laneFlying[l]) continue;
         const size_t r = size_t(rs.laneRoute[l]);
-        gs.lanes[l].a = rs.ends[2 * r]; gs.lanes[l].b = rs.ends[2 * r + 1];
+        laneNetwork(w).lanes[l].a = rs.ends[2 * r]; laneNetwork(w).lanes[l].b = rs.ends[2 * r + 1];
     }
     if (h == rs.signature) return;
     rs.signature = h;
-    gs.laneSignature = h ^ 0x9e3779b9u ^ uint32_t(gs.lanes.size());
-    gs.lanesDirty = true;
-    sim.emit({kEvLanesChanged, 0, kNullEntity, kNullEntity, int64_t(gs.lanes.size()), {}});
+    laneNetwork(w).laneSignature = h ^ 0x9e3779b9u ^ uint32_t(laneNetwork(w).lanes.size());
+    laneNetwork(w).lanesDirty = true;
+    sim.emit({kEvLanesChanged, 0, kNullEntity, kNullEntity, int64_t(laneNetwork(w).lanes.size()), {}});
 }
 
 // sysLanes for maps with routes: ends / blockers every 20 ticks; finished walkers dropped every tick
@@ -182,8 +182,8 @@ std::vector<int> GameCore::flyingLanes(Simulation& sim, Entity from, Entity to) 
     World& w = sim.world();
     GameState& gs = state(sim);
     RouteState& rs = gs.routes;
-    if (rs.laneFlying.size() < gs.lanes.size()) {   // generated lanes before: mark them ground
-        rs.laneFlying.resize(gs.lanes.size(), 0); rs.laneRoute.resize(gs.lanes.size(), -1); rs.laneScale.resize(gs.lanes.size(), kOne);
+    if (rs.laneFlying.size() < laneNetwork(w).lanes.size()) {   // generated lanes before: mark them ground
+        rs.laneFlying.resize(laneNetwork(w).lanes.size(), 0); rs.laneRoute.resize(laneNetwork(w).lanes.size(), -1); rs.laneScale.resize(laneNetwork(w).lanes.size(), kOne);
     }
     const Vec3 a = w.get<Transform>(from).pos, b = w.get<Transform>(to).pos;
     const RouteDef fr = flyingRoute({a.x, a.z}, {b.x, b.z}, rules_->routes);
@@ -192,13 +192,13 @@ std::vector<int> GameCore::flyingLanes(Simulation& sim, Entity from, Entity to) 
     for (size_t k = 0; k < lines.size(); ++k) {
         Lane lane{from, to, routeLineOffset(int(k)), {}};
         for (Vec2 p : lines[k]) lane.points.push_back({p.x, Real{}, p.y});
-        gs.lanes.push_back(std::move(lane));
+        laneNetwork(w).lanes.push_back(std::move(lane));
         rs.laneRoute.push_back(-1);
         rs.laneScale.push_back(len0 > Real{} ? polylineLength(lines[k]) / len0 : kOne);
         rs.laneFlying.push_back(1);
     }
-    gs.laneSignature ^= 0x5bd1e995u;   // the view rebuilds its lane ribbons
-    gs.lanesDirty = true;
+    laneNetwork(w).laneSignature ^= 0x5bd1e995u;   // the view rebuilds its lane ribbons
+    laneNetwork(w).lanesDirty = true;
     return routeLanes(sim, from, to, true);
 }
 
@@ -235,7 +235,7 @@ Real laneLength(const World& w, Entity from, Entity to) {
     // SIMD: exempt — preserve the exact ordered Real sum over one selected polyline.
     // GPU-TWIN: exempt — synchronous single-route lookup for an individual command or callback.
     Real l{};
-    const auto& pts = gs.lanes[size_t(lanes[0])].points;
+    const auto& pts = laneNetwork(w).lanes[size_t(lanes[0])].points;
     for (size_t i = 1; i < pts.size(); ++i) l += dist2D(pts[i], pts[i - 1]);
     return l;
 }
@@ -356,7 +356,7 @@ void sysSendGroups(Simulation& sim) {
                 const Vec3 to = w.get<Transform>(sg.to).pos;
                 for (int k = 0; k < alloc; ++k) {
                     const int lane = lanes[size_t(k)];
-                    const Lane& L = gs.lanes[size_t(lane)];
+                    const Lane& L = laneNetwork(w).lanes[size_t(lane)];
                     const bool reverse = L.a != sg.from;
                     const Vec3 start = L.points[reverse ? L.points.size() - 1 : 0];
                     Entity n = core.spawn(sim, ft.spawnUnit, sg.owner, start);
@@ -386,8 +386,8 @@ bool GameCore::routeWalkerDistances(Simulation& sim, Entity e, Real& walked, Rea
     const GameState& gs = *w.resource<GameState>();
     if (!w.alive(e)) return false;
     const auto* lw = w.tryGet<LaneWalker>(e);
-    if (!lw || lw->lane < 0 || size_t(lw->lane) >= gs.lanes.size()) return false;
-    const auto& pts = gs.lanes[size_t(lw->lane)].points;
+    if (!lw || lw->lane < 0 || size_t(lw->lane) >= laneNetwork(w).lanes.size()) return false;
+    const auto& pts = laneNetwork(w).lanes[size_t(lw->lane)].points;
     if (pts.size() < 2) return false;
     auto at = [&](size_t i) { return pts[lw->reverse ? pts.size() - 1 - i : i]; };
     Vec3 cur = w.get<Transform>(e).pos;

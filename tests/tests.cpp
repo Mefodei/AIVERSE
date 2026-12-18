@@ -1983,7 +1983,7 @@ TEST(mech_dungeon_rooms_portal_recruit) {
     sim->submit(rectCmd(1, game::kCmdPaintRoom, 1, 3, 2, 2, -1)); // erase: refunds half
     run(*sim, 0.5);
     CHECK(m.roomCellsOf(*sim, 1, m.rules().findRoom("lair")) == 0);
-    CHECK(gs.roomZones.empty());
+    CHECK(game::dungeonRooms(std::as_const(sim->world())).roomZones.empty());
 }
 
 TEST(mech_dungeon_needs_work_and_leaving) {
@@ -2354,28 +2354,28 @@ TEST(mech_lanes_generated_and_followed) {
     auto& gs = m.state(*sim);
     World& w = sim->world();
     run(*sim, 0.1);
-    CHECK(gs.lanes.size() == 3 * 4);                                     // 3 pairs x (1 main + 2 left + 1 right)
+    CHECK(game::laneNetwork(std::as_const(w)).lanes.size() == 3 * 4);                                     // 3 pairs x (1 main + 2 left + 1 right)
     Entity a, b;
     w.each<game::Garrison, Owner, Transform>([&](Entity e, game::Garrison&, Owner& o, Transform& t) {
         if (o.player == 1) a = e;
         if (o.player == 0 && t.pos.x > Real::fromInt(20)) b = e;
     });
     auto lanes = m.lanesBetween(*sim, a, b);
-    CHECK(lanes.size() == 4 && gs.lanes[size_t(lanes[0])].offset == 0);
+    CHECK(lanes.size() == 4 && game::laneNetwork(std::as_const(w)).lanes[size_t(lanes[0])].offset == 0);
     bool clear = true, apart = false;
     for (int li : lanes) {
-        const auto& L = gs.lanes[size_t(li)];
+        const auto& L = game::laneNetwork(std::as_const(w)).lanes[size_t(li)];
         for (auto& p : L.points) {
             int cx = gs.grid.cellX(p.x), cy = gs.grid.cellY(p.z);
             if (cx >= 15 && cx <= 16 && cy >= 4 && cy <= 11) clear = false;  // never through the rock
         }
-        if (L.offset != 0 && (L.points[L.points.size() / 2] - gs.lanes[size_t(lanes[0])].points[gs.lanes[size_t(lanes[0])].points.size() / 2]).xz().length() > Real::fromRatio(3, 10)) apart = true;
+        if (L.offset != 0 && (L.points[L.points.size() / 2] - game::laneNetwork(std::as_const(w)).lanes[size_t(lanes[0])].points[game::laneNetwork(std::as_const(w)).lanes[size_t(lanes[0])].points.size() / 2]).xz().length() > Real::fromRatio(3, 10)) apart = true;
     }
     CHECK(clear && apart);
     Command c; c.player = 1; c.type = game::kCmdSend; c.units = {a}; c.target = b; c.param = 50;
     sim->submit(c);
     run(*sim, 1.5);
-    std::vector<int> used(gs.lanes.size(), 0);
+    std::vector<int> used(game::laneNetwork(std::as_const(w)).lanes.size(), 0);
     int walkers = 0;
     w.each<game::LaneWalker>([&](Entity, game::LaneWalker& lw) { used[size_t(lw.lane)]++; ++walkers; });
     int lanesUsed = 0;

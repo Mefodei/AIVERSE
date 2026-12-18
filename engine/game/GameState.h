@@ -412,7 +412,6 @@ struct GameState {
     bool mechActive = false;                  // agent-mech: a mech component exists (stance given in any game); derived
     // Per-side economies are PlayerEconomy components on the side entities (SideRoster; ECS-only E1.2).
     MapGrid grid;
-    RoadGraph roads;
     SpatialHash hash;
     StaticColliders colliders;               // map entities of "collider" types (Colliders.h); derived from the map
     bool roadsOnly = false;
@@ -433,32 +432,88 @@ struct GameState {
     uint32_t nextWaveTick = 0;
     std::vector<Real> score;            // per team
     int winnerTeam = -1;                 // set by timed modes / triggers
-    TriggerState trig;                 // handler pool and shared script globals
     // dungeon / territory
     int territoryTotal = 0;              // claimable cells (ground or diggable)
     bool territoryDirty = true;          // presentation: territory / dig / room layers changed
-    std::vector<RoomZone> roomZones;     // connected painted areas
     bool roomsDirty = true;
     uint32_t nextGroupId = 1;                // ids of groups of units sent together
     uint32_t pathSeq = 0;                    // last asynchronous path request (Mobile::pathWait)
-    // settlers economy
-    std::vector<int32_t> roadComp;           // per cell: road network component (-1 none)
-    bool roadsDirty = true;
-    // lanes: every lane from a to b (offset lanes around the main spline), for the view
-    std::vector<Lane> lanes;
-    bool lanesDirty = true;
-    uint32_t laneSignature = 0;              // garrisons/obstacles the lanes were built for
-    std::vector<uint32_t> laneRoundRobin;    // per garrison entity index: next lane slot
     RouteState routes;                       // authored routes, row groups, multiscreen (Routes.cpp)
     // planets (map `world` block): bodies, cube-sphere layout of the grid rows (Surface.h); null on flat maps
     std::shared_ptr<const Surface> surface;
     std::shared_ptr<const Surface> authoredSurface; // immutable map recipe, shared by rollback snapshots
     uint64_t planetTerrainRevision = 0;
-    // fidelity mechanics: eaters (sandworms) that submerged and come back later
-    struct Resurface { uint16_t type; uint8_t owner; uint32_t at; };
-    std::vector<Resurface> resurface;
     ModesState modes;                        // match modes, timed rules, levels, match stats (Modes.cpp)
 };
+
+// ECS-only E5: the settler road graph and the lane set are World resources of their own, not GameState fields.
+// Setup creates both beside GameState; the save stream and the checksum keep the former GameState layout
+// (Save.cpp, GameCore::hashState).
+struct SettlerRoads {
+    RoadGraph roads;                         // map "roads" between placed entities (settlers economy)
+    std::vector<int32_t> roadComp;           // per cell: road network component (-1 none)
+    bool roadsDirty = true;
+};
+struct LaneNetwork {
+    std::vector<Lane> lanes;                 // every lane from a to b (offset lanes around the main spline), for the view
+    bool lanesDirty = true;
+    uint32_t laneSignature = 0;              // garrisons/obstacles the lanes were built for
+    std::vector<uint32_t> laneRoundRobin;    // garrison entity index -> next lane slot (kept with its stream layout)
+};
+// Trigger handler pool, shared script variables and message texts (Triggers.h): a World resource of its own
+// (ECS-only E5), created at setup; the save stream keeps its former place inside the GameState block.
+inline TriggerState& triggerState(World& w) {
+    if (auto* t = w.resource<TriggerState>()) return *t;
+    return w.setResource<TriggerState>();
+}
+inline const TriggerState& triggerState(const World& w) {
+    static const TriggerState kNone;
+    const auto* t = w.resourceConst<TriggerState>();
+    return t ? *t : kNone;
+}
+// Connected painted dungeon rooms (Dungeon.cpp recomputeRooms; derived from the room cells, saved with the match).
+struct DungeonRooms { std::vector<RoomZone> roomZones; };
+// Eaters (sandworms) that submerged and come back later (Originals.cpp).
+struct ResurfaceQueue {
+    struct Entry { uint16_t type; uint8_t owner; uint32_t at; };
+    std::vector<Entry> resurface;
+};
+inline DungeonRooms& dungeonRooms(World& w) {
+    if (auto* r = w.resource<DungeonRooms>()) return *r;
+    return w.setResource<DungeonRooms>();
+}
+inline const DungeonRooms& dungeonRooms(const World& w) {
+    static const DungeonRooms kNone;
+    const auto* r = w.resourceConst<DungeonRooms>();
+    return r ? *r : kNone;
+}
+inline ResurfaceQueue& resurfaceQueue(World& w) {
+    if (auto* r = w.resource<ResurfaceQueue>()) return *r;
+    return w.setResource<ResurfaceQueue>();
+}
+inline const ResurfaceQueue& resurfaceQueue(const World& w) {
+    static const ResurfaceQueue kNone;
+    const auto* r = w.resourceConst<ResurfaceQueue>();
+    return r ? *r : kNone;
+}
+inline SettlerRoads& settlerRoads(World& w) {
+    if (auto* r = w.resource<SettlerRoads>()) return *r;
+    return w.setResource<SettlerRoads>();
+}
+inline const SettlerRoads& settlerRoads(const World& w) {
+    static const SettlerRoads kNone;
+    const auto* r = w.resourceConst<SettlerRoads>();
+    return r ? *r : kNone;
+}
+inline LaneNetwork& laneNetwork(World& w) {
+    if (auto* l = w.resource<LaneNetwork>()) return *l;
+    return w.setResource<LaneNetwork>();
+}
+inline const LaneNetwork& laneNetwork(const World& w) {
+    static const LaneNetwork kNone;
+    const auto* l = w.resourceConst<LaneNetwork>();
+    return l ? *l : kNone;
+}
 
 inline const MapRegion& mapRegion(const World& w, const GameState& gs, size_t slot) {
     const auto* region = w.tryGetConst<MapRegion>(gs.regions.at(slot));

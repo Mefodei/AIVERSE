@@ -137,30 +137,22 @@ SpineAsset loadSpineAsset(const std::string& skeleton, const std::string& atlasP
     return a;
 }
 
-SpinePlayer::SpinePlayer(const SpineAsset& asset)
-    : skeleton(asset.data), state(asset.data), pagePaths_(asset.pagePaths) {
-    for (const AtlasPage& p : asset.data->atlas->pages) pma_.push_back(p.pma ? 1 : 0);
+SpinePlayback makePlayback(const SpineAsset& asset) {
+    SpinePlayback p;
+    p.pose = makePose(asset.data);
+    p.tracks = makeTracks(asset.data);
+    p.pagePaths = asset.pagePaths;
+    for (const AtlasPage& page : asset.data->atlas->pages) p.pma.push_back(page.pma ? 1 : 0);
+    return p;
 }
 
-void SpinePlayer::update(float dt) {
-    state.update(dt);
-    state.apply(skeleton);
-    skeleton.updateWorldTransform();
-    skeleton.buildDrawList(list);
-}
-
-void SpinePlayer::draw(gfx::Device& dev, SpineRenderer& r, render::TextureCache& textures, const float mvp[16], bool depthTest, float alpha) {
-    if (pages_.size() != pagePaths_.size()) {
-        pages_.clear();
-        for (const std::string& p : pagePaths_) pages_.push_back(textures.resolve(p, false).tex);
+void drawSkeleton(gfx::Device& dev, SpineRenderer& r, render::TextureCache& textures, SpinePlayback& p,
+                  const float mvp[16], bool depthTest, float alpha) {
+    if (p.pages.size() != p.pagePaths.size()) {
+        p.pages.clear();
+        for (const std::string& path : p.pagePaths) p.pages.push_back(textures.resolve(path, false).tex);
     }
-    r.draw(dev, list, pages_, pma_, mvp, depthTest, alpha);
-}
-
-void poseBounds(const Skeleton& sk, float out[4]) {
-    sk.bounds(out[0], out[1], out[2], out[3]);
-    const SkeletonData& d = sk.data();
-    if (out[2] <= out[0] && d.width > 0) { out[0] = d.x; out[1] = d.y; out[2] = d.x + d.width; out[3] = d.y + d.height; }
+    r.draw(dev, p.list, p.pages, p.pma, mvp, depthTest, alpha);
 }
 
 void fitMatrix(const float bounds[4], int width, int height, float pad, bool flipY, float out[16]) {

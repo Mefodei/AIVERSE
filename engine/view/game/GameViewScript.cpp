@@ -1168,7 +1168,7 @@ void ViewScripts::update(Simulation& sim, float dt) {
                     lua_pushlstring(L, ev.message->text.data(), ev.message->text.size()); lua_setfield(L, -2, "text");
                 }
                 if (ev.type == kEvMessage) {
-                    auto& msgs = im.vm.module->state(sim).trig.messages;
+                    auto& msgs = game::triggerState(sim.world()).messages;
                     if (ev.message) {
                         lua_pushlstring(L, ev.message->text.data(), ev.message->text.size()); lua_setfield(L, -2, "text");
                         lua_pushnumber(L, ev.message->duration); lua_setfield(L, -2, "duration");

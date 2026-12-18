@@ -164,12 +164,11 @@ TEST(env_rain_lowers_the_grass_fire_spread) {
 
 TEST(env_blizzard_sets_the_trigger_var) {
     auto sim = makeSimJson(kEnvRules, envMap(R"({"weather": ["blizzard"], "weatherParams": {"blizzardFillTime": 1, "blizzardWaitTime": 1}})"));
-    auto& gs = mod(*sim).state(*sim);
     bool on = false, off = false;
     for (int t = 0; t < 20 * 3; ++t) {
         sim->step();
-        auto it = gs.trig.vars.find("blizzard");
-        if (it != gs.trig.vars.end()) { if (q16(it->second)) on = true; else off = true; }
+        auto it = game::triggerState(sim->world()).vars.find("blizzard");
+        if (it != game::triggerState(sim->world()).vars.end()) { if (q16(it->second)) on = true; else off = true; }
     }
     CHECK(on && off);                          // 1 while it blows, 0 while it waits
 }

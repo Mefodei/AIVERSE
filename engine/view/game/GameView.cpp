@@ -2591,8 +2591,8 @@ void sceneFromSim(Simulation& sim, GameScene& out, float alpha, uint8_t viewer) 
     view::beginSceneHistory(sim.stateRestoreSerial(), out.historyRevision, out.facingFrame,
                             out.facingTracks, out.vehicleBodyTracks);
     out.viewer = viewer;
-    out.lanes = R.lanes.enabled ? &gs.lanes : nullptr;
-    out.laneSignature = gs.laneSignature;
+    out.lanes = R.lanes.enabled ? &game::laneNetwork(std::as_const(sim.world())).lanes : nullptr;
+    out.laneSignature = game::laneNetwork(std::as_const(sim.world())).laneSignature;
     out.seconds = double(sim.tick()) / double(std::max(sim.tickRate(), 1u));
     out.fields.clear();
     out.fieldDefs = nullptr;
@@ -2778,11 +2778,11 @@ void sceneFromSim(Simulation& sim, GameScene& out, float alpha, uint8_t viewer) 
         }
         out.objects.push_back(std::move(so));
     });
-    for (size_t i = 0; i < gs.roads.nodes.size(); ++i)
-        for (uint16_t j : gs.roads.adj[i]) {
+    for (size_t i = 0; i < game::settlerRoads(std::as_const(w)).roads.nodes.size(); ++i)
+        for (uint16_t j : game::settlerRoads(std::as_const(w)).roads.adj[i]) {
             if (j <= i) continue;
-            auto* ta = w.tryGet<Transform>(gs.roads.nodes[i]);
-            auto* tb = w.tryGet<Transform>(gs.roads.nodes[j]);
+            auto* ta = w.tryGet<Transform>(game::settlerRoads(std::as_const(w)).roads.nodes[i]);
+            auto* tb = w.tryGet<Transform>(game::settlerRoads(std::as_const(w)).roads.nodes[j]);
             if (ta && tb) out.roads.push_back({toF(ta->pos), toF(tb->pos)});
         }
 }

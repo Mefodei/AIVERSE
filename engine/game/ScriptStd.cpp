@@ -412,11 +412,11 @@ int rTypeFlags(lua_State* L, Vm& vm) {
 }
 // Trigger handlers keep definition order across scheduler calls and restores.
 int rTrigInit(lua_State*, Vm& vm) {
-    initTriggerHandlers(vm.module->state(*vm.sim).trig, vm.module->triggers().defs);
+    initTriggerHandlers(triggerState(vm.sim->world()), vm.module->triggers().defs);
     return 0;
 }
 TriggerRuntime* triggerHandler(lua_State* L, Vm& vm) {
-    auto& pool = vm.module->state(*vm.sim).trig.handlers;
+    auto& pool = triggerState(vm.sim->world()).handlers;
     const auto def = intArg(L, 1);
     return def > 0 && uint64_t(def) <= pool.size() ? &pool.dataAt(size_t(def - 1)) : nullptr;
 }
@@ -439,7 +439,7 @@ int triggerPlayerFlag(lua_State* L, Vm& vm) {
 int rTrigFired(lua_State* L, Vm& vm) { return triggerPlayerFlag<&TriggerRuntime::fired>(L, vm); }
 int rTrigEdge(lua_State* L, Vm& vm) { return triggerPlayerFlag<&TriggerRuntime::edge>(L, vm); }
 int rTrigStarted(lua_State* L, Vm& vm) {
-    auto& ts = vm.module->state(*vm.sim).trig;
+    auto& ts = triggerState(vm.sim->world());
     if (!lua_isnone(L, 1)) ts.started = lua_toboolean(L, 1);
     lua_pushboolean(L, ts.started);
     return 1;
@@ -535,7 +535,7 @@ int rTrigOwnerTargets(lua_State* L, Vm& vm) {
 int rTrigAreaUpdate(lua_State* L, Vm& vm) {
     CTX;
     const auto def = intArg(L, 1);
-    if (def <= 0 || uint64_t(def) > gs.trig.handlers.size() || uint64_t(def) > m.triggers().defs.size()) {
+    if (def <= 0 || uint64_t(def) > triggerState(w).handlers.size() || uint64_t(def) > m.triggers().defs.size()) {
         lua_newtable(L);
         return 1;
     }
@@ -551,7 +551,7 @@ int rTrigAreaUpdate(lua_State* L, Vm& vm) {
         entered.push_back({e, o.player});
     });
     std::sort(now.begin(), now.end());
-    auto& prev = gs.trig.handlers.dataAt(di).inside;
+    auto& prev = triggerState(w).handlers.dataAt(di).inside;
     lua_newtable(L);
     int n = 0;
     if (d.event == TrigEvent::EnterArea) {
@@ -619,7 +619,7 @@ int rTrigScriptAction(lua_State* L, Vm& vm) {
 
 // ---------------------------------------------------------------- state primitives
 int rVar(lua_State* L, Vm& vm) {
-    auto& vars = vm.module->state(*vm.sim).trig.vars;
+    auto& vars = triggerState(vm.sim->world()).vars;
     const char* k = lua_tostring(L, 1);
     if (!k) return 0;
     if (!lua_isnone(L, 2)) { vars[k] = fxArg(L, 2); pushFx(L, vars[k]); return 1; }
@@ -627,7 +627,7 @@ int rVar(lua_State* L, Vm& vm) {
     pushFx(L, it == vars.end() ? Real{} : it->second);
     return 1;
 }
-int rAddVar(lua_State* L, Vm& vm) { Real& x = vm.module->state(*vm.sim).trig.vars[lua_tostring(L, 1) ? lua_tostring(L, 1) : ""]; x += fxArg(L, 2); return 0; }
+int rAddVar(lua_State* L, Vm& vm) { Real& x = triggerState(vm.sim->world()).vars[lua_tostring(L, 1) ? lua_tostring(L, 1) : ""]; x += fxArg(L, 2); return 0; }
 int rPlayerSlots(lua_State* L, Vm& vm) { lua_pushinteger(L, lua_Integer(sideEconomySlots(vm.sim->world()))); return 1; }
 int rStock(lua_State* L, Vm& vm) {   // (player, res [, set]): raw stock (no caps)
     const size_t p = size_t(intArg(L, 1)), r = size_t(intArg(L, 2));
@@ -675,7 +675,7 @@ int rAddBuff(lua_State* L, Vm& vm) {     // (e, stat, add, mul, until)
 }
 int rSetOwner(lua_State* L, Vm& vm) { if (auto* o = vm.sim->world().tryGet<Owner>(entArg(L, 1))) o->player = uint8_t(intArg(L, 2)); return 0; }
 int rMessageIndex(lua_State* L, Vm& vm) {
-    auto& msgs = vm.module->state(*vm.sim).trig.messages;
+    auto& msgs = triggerState(vm.sim->world()).messages;
     const std::string text = lua_tostring(L, 1) ? lua_tostring(L, 1) : "";
     auto it = std::find(msgs.begin(), msgs.end(), text);
     const int64_t idx = it - msgs.begin();

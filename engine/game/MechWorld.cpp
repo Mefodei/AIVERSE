@@ -133,7 +133,7 @@ void GameCore::mechTickWorld(Simulation& sim) {
                 int16_t ns = c.phases[size_t(ph)].status;
                 if (ns >= 0 && rules_->advancedEffects) { EffectCtx ctx; ctx.owner = p.slot; addPlayerStatus(sim, p.slot, ns, Real::fromInt(1000000), ctx); }
             }
-            gs.trig.vars["cycle." + c.id] = Real::fromInt(ph);
+            triggerState(w).vars["cycle." + c.id] = Real::fromInt(ph);
             sim.emit({kEvCyclePhase, 0, kNullEntity, kNullEntity, int64_t(ci) << 8 | ph, {}});
         }
     }

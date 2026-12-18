@@ -153,7 +153,10 @@ plugins, mods, Lua and every other place where world, scene or gameplay state is
   .writeResource<R>().stage("..."), fn)`. `Simulation::setAccessAudit(true)` (tests, Studio profiler) reports every
   component or resource a declared system changes without declaring it. CTest `ecs_only_engine`
   (`tools/ecs/check_ecs.py`) rejects undeclared systems, objects in components, per-entity stores
-  and maps, and virtual methods in simulation code. There is no debt allowance.
+  and maps, virtual methods in simulation code, system callables that capture `this` or everything by
+  default (reach a host's services through its registration, e.g. `hostOf(sim)`), and containers of records
+  in `GameState` (lists of map or scene objects go on entities or into resources of their own). There is no
+  debt allowance.
   Use `--report` for totals. Audit and migration stages E0-E9:
   `docs/agents/ecs-only-audit.md`.
 

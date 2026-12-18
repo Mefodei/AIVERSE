@@ -491,7 +491,7 @@ TEST(mech_items_cycles_hazards) {
     // night halves sight (second half of the 20 s cycle)
     run(*sim, 12 - 6.6);
     CHECK(mod(*sim).stat(*sim, hero, game::Stat::Sight) == Real::fromInt(5));
-    CHECK(mod(*sim).state(*sim).trig.vars["cycle.day"] == Real::fromInt(1));
+    CHECK(game::triggerState(sim->world()).vars["cycle.day"] == Real::fromInt(1));
     // standing on the ore field hurts bio units
     CHECK(mechRoundTrip(*sim, rules, flatMap(40, 12, R"(,"fields":[{"resource":"ore","center":[30,8],"radius":2,"amount":50}],"entities":[{"type":"hero","owner":1,"pos":[5,5]},{"type":"shop","owner":0,"pos":[8,5]},{"type":"kobold","owner":2,"pos":[20,5]}])"), 60));
     sim->submit(mechCmd(1, game::kCmdMove, {hero}, kNullEntity, at(30, 8)));

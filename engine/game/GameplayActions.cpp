@@ -54,7 +54,7 @@ void GameCore::orderUnits(Simulation& sim, std::vector<Entity> us, uint16_t type
 
 void GameCore::declareVictory(Simulation& sim, uint8_t player) { state(sim).winnerTeam = teamOf(sim, player); }
 
-void GameCore::setVar(Simulation& sim, const std::string& name, Real value) { state(sim).trig.vars[name] = value; }
+void GameCore::setVar(Simulation& sim, const std::string& name, Real value) { triggerState(sim.world()).vars[name] = value; }
 
 bool GameCore::addBuff(Simulation& sim, Entity e, Stat st, Real add, Real mul, Real dur) {
     World& w = sim.world();
@@ -95,10 +95,9 @@ void GameCore::postMessage(Simulation& sim, uint8_t player, const std::string& t
     message->text = text;
     if (seconds >= 0.f) message->duration = seconds;   // presentation only (not hashed)
     if (!style.empty()) message->style = style;
-    GameState& gs = state(sim);
-    auto it = std::find(gs.trig.messages.begin(), gs.trig.messages.end(), text);
-    const int64_t idx = it - gs.trig.messages.begin();
-    if (it == gs.trig.messages.end()) gs.trig.messages.push_back(text);
+    auto it = std::find(triggerState(sim.world()).messages.begin(), triggerState(sim.world()).messages.end(), text);
+    const int64_t idx = it - triggerState(sim.world()).messages.begin();
+    if (it == triggerState(sim.world()).messages.end()) triggerState(sim.world()).messages.push_back(text);
     SimEvent event{kEvMessage, player, kNullEntity, kNullEntity, idx, at};
     event.message = std::move(message);
     sim.emit(event);

@@ -15,13 +15,13 @@ struct ScriptHudItem {
 };
 struct ScriptHudPanel { std::string title, layout; std::vector<ScriptHudItem> items; };
 
-inline std::vector<ScriptHudPanel> scriptHud(const Json& manifest, const GameState& gs,
+inline std::vector<ScriptHudPanel> scriptHud(const Json& manifest, const TriggerState& triggers,
         const Rules& rules, uint8_t player, const i18n::Localization& loc) {
     auto value = [&](std::string key) {
         const auto at = key.find("{player}");
         if (at != std::string::npos) key.replace(at, 8, std::to_string(player));
-        auto it = gs.trig.vars.find(key);
-        return it == gs.trig.vars.end() ? Real{} : it->second;
+        auto it = triggers.vars.find(key);
+        return it == triggers.vars.end() ? Real{} : it->second;
     };
     std::vector<ScriptHudPanel> out;
     for (const auto& panel : manifest["scriptHud"].items()) {

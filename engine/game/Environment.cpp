@@ -235,7 +235,7 @@ static void envWeatherStep(Simulation& sim, GameCore& m, EnvState& st) {
     } else st.blizzardState = 1;
     if (W.blizzard) {   // bots and scripts read the trigger var
         const Real v = Real::fromInt(st.blizzardState == 0 ? 1 : 0);
-        auto& vars = m.state(sim).trig.vars;
+        auto& vars = triggerState(sim.world()).vars;
         auto it = vars.find(W.blizzardVar);
         if (it == vars.end() || it->second != v) vars[W.blizzardVar] = v;
     }

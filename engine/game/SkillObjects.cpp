@@ -104,22 +104,22 @@ void GameCore::spawnArea(Simulation& sim, const EffectDef& e, int list, int inde
     if (dl.motion == AreaMotion::Follow) ar.follow = w.alive(source) ? source : w.alive(ctx.target) ? ctx.target : ctx.caster;
     if (dl.motion == AreaMotion::Lane) {
         auto* slw = w.alive(source) ? w.tryGet<LaneWalker>(source) : nullptr;
-        if (slw && slw->lane >= 0 && size_t(slw->lane) < gs.lanes.size()) {
+        if (slw && slw->lane >= 0 && size_t(slw->lane) < laneNetwork(w).lanes.size()) {
             // a unit turned into a walker keeps rolling along its own lane from where it was
             ar.lane = slw->lane; ar.laneReverse = slw->reverse; ar.lanePos = slw->pos;
         } else {
             // along the lane of the targeted group, from its start
             Entity m = ctx.target;
             if (!w.alive(m) || !w.has<LaneWalker>(m)) { auto mem = groupMembers(sim, ctx.group); m = mem.empty() ? kNullEntity : mem[0]; }
-            if (auto* lw = w.alive(m) ? w.tryGet<LaneWalker>(m) : nullptr; lw && lw->lane >= 0 && size_t(lw->lane) < gs.lanes.size()) {
+            if (auto* lw = w.alive(m) ? w.tryGet<LaneWalker>(m) : nullptr; lw && lw->lane >= 0 && size_t(lw->lane) < laneNetwork(w).lanes.size()) {
                 ar.lane = lw->lane; ar.laneReverse = lw->reverse; ar.lanePos = 0;
-                const auto& pts = gs.lanes[size_t(lw->lane)].points;
+                const auto& pts = laneNetwork(w).lanes[size_t(lw->lane)].points;
                 Vec3 p0 = pts[lw->reverse ? pts.size() - 1 : 0];
                 w.get<Transform>(a).pos = p0; w.get<Transform>(a).prevPos = p0;
             }
         }
         if (ar.lane >= 0 && !ar.goal.valid() && (dl.onArrive >= 0 || dl.goal != kGoalNone)) {
-            const Lane& ln = gs.lanes[size_t(ar.lane)];
+            const Lane& ln = laneNetwork(w).lanes[size_t(ar.lane)];
             ar.goal = ar.laneReverse ? ln.a : ln.b;   // the structure at the end it rolls to
         }
     }

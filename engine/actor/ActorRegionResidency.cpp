@@ -62,7 +62,7 @@ void ActorHost::setupResidency(Simulation& sim,const Json& block) {
     // Selector first, then the shared queue drain, then gameplay systems.
     sim.addSystem(SystemAccess::named("actor.regionResidency")
         .include(controller.lifecycleAccess()).include(guarded.admissionAccess)
-        .writeResource<world::RegionActivationQueue>(),[this](Simulation& s){stepResidency(s);});
+        .writeResource<world::RegionActivationQueue>(),[](Simulation& s){host(s).stepResidency(s);});
     world::RegionLifecycleRuntime::installGuarded(sim,std::move(controller),std::move(guarded),residencyBudget_);
 }
 

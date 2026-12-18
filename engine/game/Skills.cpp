@@ -197,8 +197,8 @@ void GameCore::effectGroup(Simulation& sim, const EffectDef& e, EffectCtx& ctx, 
             Order& o = ord->queue.front();
             o.target = home;
             o.point = flat(w.get<Transform>(home).pos);
-            if (lw && lw->lane >= 0 && size_t(lw->lane) < gs.lanes.size()) {
-                size_t len = gs.lanes[size_t(lw->lane)].points.size();
+            if (lw && lw->lane >= 0 && size_t(lw->lane) < laneNetwork(w).lanes.size()) {
+                size_t len = laneNetwork(w).lanes[size_t(lw->lane)].points.size();
                 lw->reverse = !lw->reverse;
                 lw->pos = uint16_t(len > lw->pos ? len - 1 - lw->pos : 0);
             } else { o.state = 0; stopMoving(sim, h); }
@@ -219,10 +219,10 @@ void GameCore::effectGroup(Simulation& sim, const EffectDef& e, EffectCtx& ctx, 
             if (!gt || !lw) break;
             auto lanes = lanesBetween(sim, gt->from, gt->to);
             if (lanes.empty() || lanes[0] == lw->lane || lw->lane < 0) break;
-            size_t oldLen = gs.lanes[size_t(lw->lane)].points.size(), newLen = gs.lanes[size_t(lanes[0])].points.size();
+            size_t oldLen = laneNetwork(w).lanes[size_t(lw->lane)].points.size(), newLen = laneNetwork(w).lanes[size_t(lanes[0])].points.size();
             lw->pos = uint16_t(oldLen ? size_t(lw->pos) * newLen / oldLen : 0);
             lw->lane = lanes[0];
-            lw->reverse = gs.lanes[size_t(lanes[0])].a != gt->from;
+            lw->reverse = laneNetwork(w).lanes[size_t(lanes[0])].a != gt->from;
             break;
         }
         case EffectKind::Convert: {

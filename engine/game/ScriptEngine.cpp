@@ -338,7 +338,7 @@ struct ScriptEngine::Impl {
             if (ev.message) setStr(L, "text", ev.message->text);
             break;
         case kEvMessage: {
-            auto& msgs = m.state(sim).trig.messages;
+            auto& msgs = triggerState(sim.world()).messages;
             if (ev.value >= 0 && size_t(ev.value) < msgs.size()) setStr(L, "text", msgs[size_t(ev.value)]);
             break;
         }
@@ -375,10 +375,9 @@ struct ScriptEngine::Impl {
         const bool veto = lua_isboolean(vm.L, -2) && !lua_toboolean(vm.L, -2);
         if (veto && lua_type(vm.L, -1) == LUA_TSTRING && player > 0) {
             const std::string text = lua_tostring(vm.L, -1);
-            GameState& gs = m.state(sim);
-            auto it = std::find(gs.trig.messages.begin(), gs.trig.messages.end(), text);
-            const int64_t idx = it - gs.trig.messages.begin();
-            if (it == gs.trig.messages.end()) gs.trig.messages.push_back(text);
+            auto it = std::find(triggerState(sim.world()).messages.begin(), triggerState(sim.world()).messages.end(), text);
+            const int64_t idx = it - triggerState(sim.world()).messages.begin();
+            if (it == triggerState(sim.world()).messages.end()) triggerState(sim.world()).messages.push_back(text);
             sim.emit({kEvMessage, player, kNullEntity, kNullEntity, idx, {}});
         }
         lua_pop(vm.L, 2);

@@ -229,10 +229,11 @@ void GameCore::setupDungeon(Simulation& sim, const Json& map) {
 // ================================================================= rooms
 
 void GameCore::recomputeRooms(Simulation& sim) {
+    World& w = sim.world();
     GameState& gs = state(sim);
     MapGrid& g = gs.grid;
     gs.roomsDirty = false;
-    gs.roomZones.clear();
+    dungeonRooms(w).roomZones.clear();
     for (size_t p = 0; p < sideCount<SideRoomCells>(sim.world()); ++p) {
         auto& pc = sideOf<SideRoomCells>(sim.world(), p).perRoom;
         std::fill(pc.begin(), pc.end(), 0);
@@ -268,7 +269,7 @@ void GameCore::recomputeRooms(Simulation& sim) {
         } else z.center = {Real::fromInt(sx) / n + kHalf, Real{}, Real::fromInt(sy) / n + kHalf};
         z.cells = std::move(q);
         if (z.owner < game::sideCount<game::SideRoomCells>(sim.world())) game::sideOf<game::SideRoomCells>(sim.world(), z.owner).perRoom[z.type] += int(n);
-        gs.roomZones.push_back(std::move(z));
+        dungeonRooms(w).roomZones.push_back(std::move(z));
     }
 }
 
@@ -292,11 +293,11 @@ void GameCore::roomEconomy(Simulation& sim) {
 
 namespace {
 // Nearest cell of an own room of the given type (tie: lowest cell index).
-int nearestRoomCell(const GameState& gs, uint8_t owner, int type, Vec3 from) {
+int nearestRoomCell(const World& w, const GameState& gs, uint8_t owner, int type, Vec3 from) {
     const MapGrid& g = gs.grid;
     int best = -1;
     Real bestD{};
-    for (auto& z : gs.roomZones) {
+    for (auto& z : dungeonRooms(w).roomZones) {
         if (z.owner != owner || int(z.type) != type) continue;
         for (int32_t c : z.cells) {
             if (g.blocked[size_t(c)]) continue;
@@ -1067,14 +1068,14 @@ void sysDungeon(Simulation& sim) {
                     continue;
                 }
                 if (needs[k]->room < 0) continue;
-                int cell = nearestRoomCell(gs, o.player, needs[k]->room, tr.pos);
+                int cell = nearestRoomCell(w, gs, o.player, needs[k]->room, tr.pos);
                 if (cell >= 0) { acts.push_back({e, k, needs[k]->room, cell, false, false}); return; }
             }
             if (!front && !nd.works.empty() && (tick / 10 + e.index) % 3 == 0) {
                 int bestCell = -1, bestRoom = -1;
                 Real bestD{};
                 for (uint16_t r : nd.works) {
-                    int cell = nearestRoomCell(gs, o.player, r, tr.pos);
+                    int cell = nearestRoomCell(w, gs, o.player, r, tr.pos);
                     if (cell < 0) continue;
                     Real d = dist2D(g.centerOf(cell), tr.pos);
                     if (bestCell < 0 || d < bestD) { bestCell = cell; bestRoom = r; bestD = d; }
