@@ -1035,3 +1035,38 @@ The same forms passed on Linux in
 had all ten checked entries with 24 matching files in
 `docs/evidence/site50-public-e8c7df80.json`. Next check the camera with
 native Windows input in the isolated hosted runner. Keep parity open.
+
+### 2026-12-18 Release candidate checks and outstanding work
+
+Evidence commits `5ef184d093010be8eb822f12da2d65a5da160b4c` and
+`5e62e8883bfc267c210ea3efd903d9d005fba31b` update the report references
+under `docs/features/`. The staged digests in `docs/evidence/` were
+verified before committing. No status was promoted by the refresh.
+
+- `release50-quick-mac-52875697.json` covers the implementation behind
+  the new camera controls. All 1099 cases passed, including six opt-in
+  cases. It began before changes to the hosted desktop tests and CI.
+- `release50-ecs-lua-a9b87a8c.json` covers two-way arm64 and x86_64 saves,
+  2632 checksum rows across three seeds, 9221 replay ticks and 461
+  checkpoints. The ECS check reported zero findings and the tier check
+  zero inversions. The three restore paths each checked 100 ticks.
+- `studio-arm64-a9b87a8c.json` and `studio-packaged-a9b87a8c.json`
+  cover 73 Studio tests and all six standalone and six linked migrations.
+  The first versioned test printed a hardcoded architecture label. The
+  retained repeat checks the binary directly. The GTK and Metal captures
+  in this stage are distinct from Windows input and physical Vulkan.
+- `studio-scene-x11-5ef184d0.json` covers physical XTest events on a
+  disposable virtual display. The first fixed-delay modifier test read
+  the previous selection. Waiting for the actual Hierarchy state passed
+  full marquee, empty click, picked object ID, Ctrl complement, Shift
+  union and Ctrl clear, with the original map unmodified.
+- MARKUP Studio first refused to run during the quick gate. After that
+  gate ended, its separate isolated WKWebView check passed. The XR host
+  test initially used an older Python for the site check. The repeat
+  with Python 3.12 passed. The STRATA benchmark ran on Metal after fixing
+  the architecture check argument order. No Galaxy A05s run was requested
+  or performed. The phone is skipped by owner instruction.
+- The full manifest audit still has outstanding platform checks. Keep
+  pending statuses for unverified acceptance. Next verify the complete
+  merged tree, inspect Windows MSVC and keep the ImGui editor until
+  transfer and functional parity are demonstrated. No tag or release.
