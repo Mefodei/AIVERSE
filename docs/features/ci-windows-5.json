@@ -98,9 +98,10 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "Main job 154751399262 passed studio_session and had zero CTest failures. The packaged WebView2 project displayed its name but did not expose the Scene dock. The format 4 fixture opens migration review. Windows dock resizing, standalone launch, physical input and Vulkan scenarios remain pending.",
+      "note": "Main job 154853962925 in run 50210631616 passed 1035 CTest cases, deferred migration without changing game.json and resized and restored the Scene dock. The standalone check then found no AiverseGame child: demos/order-upgrade needs the courtyard native module, which the package lacks, so Studio refused the launch. Stage 02627cfb uses the module-free format 4 demos/construction-preview. The standalone window, physical input and Vulkan scenarios remain pending the next main run.",
       "evidence": [
-        "docs/evidence/combined-5-ci-windows-linux.json"
+        "docs/evidence/combined-5-ci-windows-linux.json",
+        "docs/agent-handoffs/agent-50-windows-player.md"
       ]
     },
     "dependencies": {
@@ -122,7 +123,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "PowerShell 7.7.1 on Mac parsed both launch scripts and passed a simulated delayed migration prompt and visible dock. Four CP1252 cases, ten workflow tests, both workflow shell checks, bundle tools and site validation passed. Windows WebView2 execution is pending.",
+      "note": "PowerShell 7.7.1 on Mac parsed both launch scripts and passed a simulated delayed migration prompt and visible dock. Four CP1252 cases, ten workflow tests, both workflow shell checks, bundle tools and site validation passed. Windows WebView2 execution is pending. Stage 02627cfb adds fixture and failure message cases to windows_project_launch_test.ps1; pwsh was not available to run them in that stage.",
       "evidence": [
         "docs/evidence/combined-5-win-fixtures.json",
         "docs/evidence/combined-5-ci-windows-linux.json",
@@ -130,7 +131,8 @@
         "docs/evidence/release50-windows-fixtures-a9b87a8c.json",
         "docs/evidence/studio-web-a9b87a8c.json",
         "docs/evidence/studio-catalog-a9b87a8c.json",
-        "docs/evidence/studio-windows-startup-f9a02ef8.json"
+        "docs/evidence/studio-windows-startup-f9a02ef8.json",
+        "docs/agent-handoffs/agent-50-windows-player.md"
       ]
     },
     "handoff": {

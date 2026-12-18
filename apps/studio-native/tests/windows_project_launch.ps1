@@ -64,6 +64,32 @@ function Test-SceneDock($Root) {
     }
     Write-Output "Scene dock expanded and returned to its original width."
 }
+function Get-RequiredNativeModules([string]$ProjectDir) {
+    # studioGameLaunch refuses a project whose rules name a native module this build lacks, before AiverseGame starts.
+    # The packaged Studio and AiverseGame carry only the modules of their build content, never a demo's native/ folder.
+    $rules = Join-Path $ProjectDir 'rules.json'
+    if (!(Test-Path -LiteralPath $rules)) { return @() }
+    $list = (Get-Content -LiteralPath $rules -Raw | ConvertFrom-Json).nativeModules
+    return @($list | ForEach-Object { if ($_ -is [string]) { $_ } else { $_.id } } | Where-Object { $_ })
+}
+function Get-StandaloneFailure([bool]$Started, $ExitCode, [string[]]$StudioErrors) {
+    # Name the stage that failed: Studio refused the launch, the player exited, or it ran without a window.
+    $errors = @($StudioErrors | Where-Object { $_ })
+    $shown = if ($errors.Count) { " Studio reported: $($errors -join ' | ')" } else { '' }
+    if (!$Started) { return "Studio did not start the packaged standalone player.$shown" }
+    if ($null -ne $ExitCode) { return "The packaged standalone player exited with code $ExitCode before opening a window.$shown" }
+    return "The packaged standalone player did not open a window.$shown"
+}
+function Get-GamePanelErrors($Root) {
+    # The Game panel shows launch errors in a role=alert banner; its text nodes carry the message.
+    $text = [System.Windows.Automation.PropertyCondition]::new(
+        [System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Text)
+    $pattern = '(?i)AiverseGame|native module|Save changes|Project changed|could not start|exited with code|Open a project'
+    try {
+        return @($Root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $text) |
+            ForEach-Object { $_.Current.Name } | Where-Object { $_ -match $pattern } | Select-Object -Unique -First 3)
+    } catch { return @() }
+}
 function Test-StandalonePlayer($Root, $Studio, [string]$ExpectedExe, [string]$ExpectedProject) {
     $dock = Wait-NamedControl $Root 'Dock dock-center'
     $tab = Wait-NamedControl $dock 'Game'
@@ -78,12 +104,18 @@ function Test-StandalonePlayer($Root, $Studio, [string]$ExpectedExe, [string]$Ex
         Invoke-Control (Wait-NamedControl $Root 'Standalone player')
         $until = [DateTime]::UtcNow.AddSeconds(20)
         do {
-            $child = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($Studio.Id) AND Name = 'AiverseGame.exe'" | Select-Object -First 1
-            if ($child) {
-                $player = Get-Process -Id $child.ProcessId -ErrorAction Stop
-                if ($child.ExecutablePath -ne $ExpectedExe) { throw "Studio launched the wrong executable: $($child.ExecutablePath)" }
-                if ($child.CommandLine -notmatch '(?:^|\s)"?--project"?\s+"([^"]+)"' -or
-                    [IO.Path]::GetFullPath($Matches[1]) -ne $ExpectedProject) { throw "Unexpected player arguments: $($child.CommandLine)" }
+            if (!$player) {
+                $child = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($Studio.Id) AND Name = 'AiverseGame.exe'" | Select-Object -First 1
+                if ($child) {
+                    $player = Get-Process -Id $child.ProcessId -ErrorAction Stop
+                    $null = $player.Handle   # keep the handle so ExitCode stays readable after a quick exit
+                    if ($child.ExecutablePath -ne $ExpectedExe) { throw "Studio launched the wrong executable: $($child.ExecutablePath)" }
+                    if ($child.CommandLine -notmatch '(?:^|\s)"?--project"?\s+"([^"]+)"' -or
+                        [IO.Path]::GetFullPath($Matches[1]) -ne $ExpectedProject) { throw "Unexpected player arguments: $($child.CommandLine)" }
+                }
+            }
+            if ($player) {
+                if ($player.HasExited) { break }
                 $player.Refresh()
                 if ($player.MainWindowHandle -ne [IntPtr]::Zero) {
                     Write-Output "Standalone player opened its own window from the staged package."
@@ -92,11 +124,14 @@ function Test-StandalonePlayer($Root, $Studio, [string]$ExpectedExe, [string]$Ex
             }
             Start-Sleep -Milliseconds 200
         } while ([DateTime]::UtcNow -lt $until)
-        throw "The packaged standalone player did not open a window."
+        $exitCode = if ($player -and $player.HasExited) { $player.ExitCode } else { $null }
+        throw (Get-StandaloneFailure ([bool]$player) $exitCode (Get-GamePanelErrors $Root))
     } finally {
         if ($player -and !$player.HasExited) { $player.Kill(); $player.WaitForExit() }
     }
 }
+$native = Get-RequiredNativeModules $projectDir
+if ($native.Count) { throw "The launch fixture needs native module '$($native -join "', '")'. The packaged player cannot run it; use a project without native modules." }
 $exe = Join-Path (Resolve-Path $Package).Path 'AiverseStudio.exe'
 $process = Start-Process -FilePath $exe -ArgumentList "--project `"$projectDir`"" -PassThru
 try {

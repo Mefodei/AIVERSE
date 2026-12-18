@@ -14,7 +14,9 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 python -B apps/studio-native/tests/standalone_bundle.py --require-build-tool --require-windows-player $stage.FullName
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $project = Join-Path $env:RUNNER_TEMP 'Studio launch project'
-Copy-Item demos/order-upgrade $project -Recurse
+# A format 4 project (no "format" field) opens migration review. It must need no native module:
+# the package carries only its build content's modules, and Studio refuses to launch a project without them.
+Copy-Item demos/construction-preview $project -Recurse
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--force-renderer-accessibility'
 if ($SoftwareGL) {
     # Never add test DLLs to the checked package or artifact upload.
