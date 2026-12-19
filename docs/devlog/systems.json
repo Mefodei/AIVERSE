@@ -12671,7 +12671,18 @@
         "caption": "Находки в отчёте: рабочие Red застревают у базы на всех картах skirmish (красный круг — где, золотая линия — куда шли)",
         "captionEn": "Findings in the report: Red workers get stuck at their base on every skirmish map (red ring: where, gold line: where they were going)",
         "approved": false
-      }
+      },
+      "roadmap": [
+        {
+          "id": "map-softlock-check",
+          "status": "planned",
+          "target": "5.1.0",
+          "title": "Проверка «нельзя застрять» для карт любого жанра",
+          "titleEn": "A \"cannot get stuck\" check for maps of any genre",
+          "text": "Автоматически проверять карту и правила: из любой достижимой точки игрок может дойти до цели или вернуться, ключи и способности не запирают проход, головоломки решаются. Работает на общих данных навигации и правил, без привязки к жанру, и запускается из автотестирования и MCP.",
+          "textEn": "Check a map and its rules automatically: from any reachable point the player can reach the goal or return, keys and abilities never lock the way, and puzzles are solvable. It runs on shared navigation and rules data with no genre tie, and is available from automated playtesting and MCP."
+        }
+      ]
     },
     {
       "id": "compute",
@@ -12869,7 +12880,18 @@
         "caption": "Сосновый лес вечером: кадр клиента AIVERSE с моделями TerraWeave.",
         "captionEn": "Pine forest at dusk: an AIVERSE client frame with TerraWeave models.",
         "approved": false
-      }
+      },
+      "roadmap": [
+        {
+          "id": "asset-license-ledger",
+          "status": "planned",
+          "target": "5.1.0",
+          "title": "Учёт лицензий ресурсов и моделей в проекте",
+          "titleEn": "A licence ledger for assets and models in a project",
+          "text": "Для каждого ресурса и нейросетевой модели хранить источник, автора и лицензию, проверять коммерческое использование перед сборкой и показывать итог в Studio. Нужен для импорта Humanoit и FLiTo, у которых лицензии разные.",
+          "textEn": "Keep the source, author and licence for every asset and neural model, check commercial use before a build and show the result in Studio. Needed for the Humanoit and FLiTo imports, whose licences differ."
+        }
+      ]
     },
     {
       "id": "plugins",
