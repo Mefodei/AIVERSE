@@ -66,3 +66,8 @@ version; the release thread owns `api-version-policy`, `project-migrate-5`, `leg
   image to 3D Gaussians and meshes (huggingface.co/apple/FLiTo, code github.com/apple-aiml-research/ml-flito).
   Before shipping: check the apple-amlr checkpoint license for commercial use, and do not bundle the demo's
   non-commercial background remover (BRIA RMBG-2.0).
+- VIVID character editor after Humanoit (owner decision 2026-12-19): roadmap item `vivid-humanoit`, target 5.1.0.
+  Take generation, sculpting, hair grooming, pattern clothing, texturing and export completely from
+  github.com/azakhary/humanoit (MIT code; third-party components and assets keep their own terms in its LICENSES.md,
+  check each before reuse). Port onto the existing VIVID owners and Human Creator, ECS and InputFlow; no Three.js
+  runtime inside the engine.

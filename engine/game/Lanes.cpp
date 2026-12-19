@@ -67,7 +67,6 @@ Vec3 exitCell(const MapGrid& g, const Footprint& f, Vec3 toward) {
 } // namespace
 
 std::vector<int> connectingLanes(const World& w, Entity a, Entity b) {
-    auto* gs = w.resourceConst<GameState>();
     std::vector<int> out;
     // SIMD: exempt — endpoint matching selects indices for a stable, offset-ordered list.
     // GPU-TWIN: exempt — existing sparse lookup for an individual route query.

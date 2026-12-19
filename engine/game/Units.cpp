@@ -684,7 +684,6 @@ bool GameCore::runOrder(Simulation& sim, Entity e, Order& o) {
             if (m) stopMoving(sim, e);
         }
         if (o.state == 2 && m && !m->roadPath.empty()) {
-            GameState& gs = state(sim);
             if (!m->moving) {
                 Entity ne = settlerRoads(w).roads.nodes[m->roadPath.front()];
                 if (ne == o.target) { m->roadPath.clear(); o.state = 0; }

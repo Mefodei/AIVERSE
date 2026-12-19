@@ -74,7 +74,6 @@ bool GameCore::spawnSkillObjects(Simulation& sim, const EffectDef& e, int list, 
 
 void GameCore::spawnArea(Simulation& sim, const EffectDef& e, int list, int index, const EffectCtx& ctx, Vec3 at, Entity source) {
     World& w = sim.world();
-    GameState& gs = state(sim);
     const uint32_t tick = sim.tick();
     const DeliveryDef& dl = e.delivery;
     const Vec3 casterPos = w.alive(ctx.caster) && w.has<Transform>(ctx.caster) ? w.get<Transform>(ctx.caster).pos : ctx.origin;

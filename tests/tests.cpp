@@ -1965,7 +1965,6 @@ TEST(mech_dungeon_dig_and_claim) {
 TEST(mech_dungeon_rooms_portal_recruit) {
     auto sim = makeSimJson(kDungeonRules, dungeonMap(R"(,{"type":"portal","owner":0,"pos":[8,9]},{"type":"imp","owner":1,"pos":[7,6]})"));
     auto& m = mod(*sim);
-    auto& gs = m.state(*sim);
     run(*sim, 6);
     Entity portal = findType(*sim, "portal", 1);
     CHECK(portal.valid());                                    // claimed when the imp claimed the floor next to it

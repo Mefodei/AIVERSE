@@ -68,7 +68,7 @@ Studio option or a command-line switch over a new environment variable, and give
 | `AIVERSE_CPU_MDI_ADAPTIVE` | engine/render | `engine/render/Renderer3DSubmission.cpp` |  |
 | `AIVERSE_CPU_MDI_MAX_US_PER_COMMAND` | engine/render | `engine/render/Renderer3DSubmission.cpp` |  |
 | `AIVERSE_DEBUG_SSS` | engine/character | `engine/character/vivid/HumanMaterials.cpp` |  |
-| `AIVERSE_DEPTH_PREPASS` | engine/render | `engine/render/Renderer3D.cpp` |  |
+| `AIVERSE_DEPTH_PREPASS` | engine/render | `engine/render/Renderer3DMainOpaque.cpp` |  |
 | `AIVERSE_DLSS_JITTER_SIGN` | engine/render | `engine/render/PrismaDlssNgx.cpp` |  |
 | `AIVERSE_DLSS_PROJECT_ID` | engine/render | `engine/render/PrismaDlssNgx.cpp` |  |
 | `AIVERSE_EAGER_LOADING` | apps/client | `apps/client/ClientLoading.cpp`, `apps/client/GameClient.cpp` |  |
@@ -167,7 +167,7 @@ Studio option or a command-line switch over a new environment variable, and give
 | `AIVERSE_MACRO_SURFACE_RAY_TRIANGLE_RESOLVE` | engine/render | `engine/render/MacroSurfaceRayPlanarModel.h`, `engine/render/Prisma.cpp` |  |
 | `AIVERSE_MACRO_SURFACE_RAY_TRIANGLE_VIRTUAL_CAPTURE` | engine/render | `engine/render/MacroSurfaceRayPlanarModel.h` |  |
 | `AIVERSE_MACRO_SURFACE_RAY_TRIANGLE_VIRTUAL_RESOLVE` | engine/render | `engine/render/Prisma.cpp` |  |
-| `AIVERSE_MACRO_TEMPORAL_MRT` | engine/render | `engine/render/Renderer3D.cpp`, `engine/render/Renderer3DModelGpu.cpp` |  |
+| `AIVERSE_MACRO_TEMPORAL_MRT` | engine/render | `engine/render/Renderer3DMainOpaque.cpp`, `engine/render/Renderer3DModelGpu.cpp` |  |
 | `AIVERSE_MACRO_TEMPORAL_RECEIVERS` | engine/render | `engine/render/Prisma.cpp`, `engine/render/Renderer3DModelGpu.cpp` |  |
 | `AIVERSE_MACRO_TILE_DEMANDS` | engine/render | `engine/render/Renderer3DSubmission.cpp` |  |
 | `AIVERSE_MAC_FRAME_HZ` | engine/platform | `engine/platform/macos/PlatformMac.mm` |  |

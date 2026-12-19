@@ -229,7 +229,6 @@ bool GameCore::canSend(Simulation& sim, Entity from, Entity to) const {
 }
 
 Real laneLength(const World& w, Entity from, Entity to) {
-    const GameState& gs = *w.resourceConst<GameState>();
     auto lanes = matchingLanes(w, from, to, false);
     if (lanes.empty()) return Real::fromInt(-1);
     // SIMD: exempt — preserve the exact ordered Real sum over one selected polyline.

@@ -175,7 +175,6 @@ void GameCore::effectGarrison(Simulation& sim, const EffectDef& e, EffectCtx& ct
 
 void GameCore::effectGroup(Simulation& sim, const EffectDef& e, EffectCtx& ctx, const std::vector<Entity>& targets) {
     World& w = sim.world();
-    GameState& gs = state(sim);
     const int n = e.percent > Real{} ? std::max(1, int((e.percent * int64_t(targets.size()) + fromQ16(65535)).floorInt())) : int(targets.size());
     int done = 0;
     for (Entity h : targets) {

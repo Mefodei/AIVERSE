@@ -88,7 +88,7 @@ class Desktop:
             ('GetGUIThreadInfo', w.BOOL, w.DWORD, c.POINTER(Gui)),
             ('SendInput', w.UINT, w.UINT, c.POINTER(Input), c.c_int),
             ('GetDC', w.HDC, w.HWND), ('ReleaseDC', c.c_int, w.HWND, w.HDC),
-            ('GetWindowLongW', w.LONG, w.HWND, c.c_int)
+            ('GetWindowLongW', w.LONG, w.HWND, c.c_int), ('MapVirtualKeyW', w.UINT, w.UINT, w.UINT)
         ]:
             fn = getattr(u, name)
             fn.restype, fn.argtypes = result, args
@@ -156,10 +156,20 @@ class Desktop:
         self.guard()
         self.send(Input(0, Payload(mouse=Mouse(data=120, flags=0x0800))))
 
+    def keystroke(self, code, up):
+        # A real keyboard reports its scan code in WM_KEYDOWN lParam. Chromium (WebView2) derives
+        # KeyboardEvent.code from it, and InputFlow panel bindings match code ("F2"), so a VK-only
+        # SendInput reaches the page with an empty code and no binding fires. MAPVK_VK_TO_VSC_EX
+        # returns 0xE0xx for extended keys (arrows), which also need KEYEVENTF_EXTENDEDKEY.
+        scan = self.api.MapVirtualKeyW(code, 4)
+        assert scan & 0xFF, f'no scan code for virtual key {code:#x}'
+        flags = (1 if scan >> 8 in (0xE0, 0xE1) else 0) | (2 if up else 0)
+        return Input(1, Payload(key=Key(vk=code, scan=scan & 0xFF, flags=flags)))
+
     def key(self, code):
         self.guard()
         assert code in (0x71, 0x1B, 0x27, 0x26, 0xBB, 0x09)
-        self.send(Input(1, Payload(key=Key(vk=code))), Input(1, Payload(key=Key(vk=code, flags=2))))
+        self.send(self.keystroke(code, False), self.keystroke(code, True))
 
     def hierarchy(self, call):
         call('editor_ui', panel='hierarchy')

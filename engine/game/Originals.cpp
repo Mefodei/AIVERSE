@@ -598,7 +598,6 @@ void sysOriginals(Simulation& sim) {
 
 void GameCore::hashOriginals(Simulation& sim, Hasher& h) {
     World& w = sim.world();
-    GameState& gs = state(sim);
     for (auto& p : sideEconomies(sim.world())) {
         h.i32(p.heroesMade);
         h.u32(uint32_t(p.deadHeroes.size()));

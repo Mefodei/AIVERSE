@@ -638,7 +638,7 @@ const std::string& GameOverlays::format(const OverlayDef& d, const Inst& in) {
         else if (key == "player") appendNumber(text_, ctx_.player);
         else if (key.rfind("var:", 0) == 0) {
             double v = 0;
-            if (GameCore* m = moduleOf(ctx_.sim)) {
+            if (moduleOf(ctx_.sim)) {
                 auto& vars = game::triggerState(ctx_.sim->world()).vars;
                 auto it = vars.find(key.substr(4));
                 if (it != vars.end()) v = it->second.toDouble();

@@ -1762,6 +1762,15 @@
           "target": "4.1.0"
         },
         {
+          "id": "vivid-humanoit",
+          "status": "planned",
+          "target": "5.1.0",
+          "title": "Редактор персонажей VIVID по образцу Humanoit: тело, лицо, волосы, одежда и текстуры",
+          "titleEn": "VIVID character editor after Humanoit: body, face, hair, clothing and textures",
+          "text": "Перенести в VIVID и Studio полный набор инструментов открытого редактора Humanoit: параметры и мерки тела, лепку лица маркерами и выражения, причёски из прядей с кистью оттенка, одежду из выкроек со сшиванием и симуляцией ткани, позы, анимации и текстурирование. Результат — персонаж VIVID с ригом, одеждой и материалами, готовый для игры.",
+          "textEn": "Bring the full toolset of the open-source Humanoit editor into VIVID and Studio: body parameters and measurements, marker-based face sculpting and expressions, strand hair with a tint brush, pattern-based garments with sewing and cloth simulation, poses, animation and texturing. The result is a rigged VIVID character with clothing and materials, ready for a game."
+        },
+        {
           "id": "accept-human-creator-plugin",
           "acceptanceOf": "human-creator-plugin",
           "status": "planned",
