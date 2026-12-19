@@ -44,7 +44,8 @@ record)
 import json, sys
 p = sys.argv[1]
 with open(p, encoding='utf-8') as f:
-    game = json.load(f)
+    # game.json is JSONC: whole-line // comments are allowed (the engine's reader skips them).
+    game = json.loads(''.join(l for l in f if not l.lstrip().startswith('//')))
 g = game.get('graphics')
 if isinstance(g, str):
     g = {t: g for t in ('windows', 'linux', 'android')} if g in ('vulkan', 'gl') else {}

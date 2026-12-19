@@ -6,17 +6,49 @@
     "branch": "https://github.com/chromealex/AIVERSE/tree/builds"
   },
   "next": {
-    "version": "5.0.0",
-    "summary": "В 5.0.0 переходим на строгий ECS и единый API для игр, Lua и плагинов. Нативные модули ABI 1 и 2 потребуется пересобрать. До выпуска завершим перенос инструментов в HTML5 Studio и удалим редактор ImGui.",
-    "summaryEn": "Version 5.0.0 introduces strict ECS checks and a shared API for games, Lua and plugins. Native modules built for ABI 1 or 2 will need a rebuild. Before release we will finish moving the tools to HTML5 Studio and remove the ImGui editor.",
+    "version": "5.1.0",
+    "summary": "В 5.1.0 перенесём остаток ECS (поверхность планеты, карта света), добавим персонажей VIVID из Humanoit и импорт картинки в 3D через FLiTo.",
+    "summaryEn": "Version 5.1.0 moves the rest of ECS (planet surface, light map), adds VIVID characters from Humanoit and image-to-3D import through FLiTo.",
     "note": "Planned number of the next tag: system cards say a feature in main 'will appear' in it. The integrator updates this when the release is tagged (then the entry moves into releases). Optional summary/summaryEn show on the release page; versions after it go into \"later\"."
   },
-  "later": [
-    {
-      "version": "5.1.0"
-    }
-  ],
+  "later": [],
   "releases": [
+    {
+      "version": "5.0.0",
+      "tag": "v5.0.0",
+      "date": "2026-12-19",
+      "commit": "347136f5",
+      "title": "Строгий ECS, Studio на HTML5 и разделённый рендер",
+      "titleEn": "Strict ECS, HTML5 Studio and a split renderer",
+      "summary": "Строгий ECS без объектной модели, единый API v2 для игр, Lua и плагинов, редактор ImGui удалён: Studio работает на HTML5 и MCP. Рендер разделён на модули, WGSL-пакеты и GPU-двойники работают в WebGPU. Нативные модули ABI 1 и 2 нужно пересобрать; сохранения v17 и повторы v2 больше не читаются.",
+      "summaryEn": "Strict ECS with no object model, one API v2 for games, Lua and plugins, and the ImGui editor removed: Studio runs on HTML5 and MCP. The renderer is split into modules, and WGSL packs and GPU twins run on WebGPU. Native modules built for ABI 1 or 2 must be rebuilt; saves v17 and replays v2 are no longer read.",
+      "highlights": [
+        {
+          "title": "Строгий ECS",
+          "titleEn": "Strict ECS",
+          "text": "Проверка check_ecs не находит нарушений и запрещает объектные модели: всё состояние в компонентах, логика в системах.",
+          "textEn": "check_ecs finds no violations and bans object models: all state lives in components, all logic in systems."
+        },
+        {
+          "title": "Studio без ImGui",
+          "titleEn": "Studio without ImGui",
+          "text": "Редактор ImGui удалён, 15 инструментов перенесены в HTML5 Studio и MCP.",
+          "textEn": "The ImGui editor is removed and its 15 tools moved to HTML5 Studio and MCP."
+        },
+        {
+          "title": "Разделённый рендер и WebGPU",
+          "titleEn": "Split renderer and WebGPU",
+          "text": "Renderer3D разделён на модули, основной непрозрачный проход вынесен отдельно. Веб по умолчанию на WebGPU с предзаписанным WGSL-пакетом.",
+          "textEn": "Renderer3D is split into modules with the main opaque pass on its own. The web build defaults to WebGPU with a pre-recorded WGSL pack."
+        },
+        {
+          "title": "Совместимость",
+          "titleEn": "Compatibility",
+          "text": "Нативные модули ABI 1 и 2 нужно пересобрать. Сохранения v17 и повторы v2 не читаются.",
+          "textEn": "Native modules built for ABI 1 or 2 must be rebuilt. Saves v17 and replays v2 are not read."
+        }
+      ]
+    },
     {
       "version": "4.2.0",
       "tag": "v4.2.0",
