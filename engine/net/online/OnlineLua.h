@@ -71,7 +71,7 @@ public:
     // before it expires), and with nullptr when the party is gone. The game client connects its voice relay client.
     std::function<void(const VoiceTicket* ticket)> partyVoice;
 
-    // Returns the current hosted match ID only while the secure transport is reconnecting.
+    // Returns the current hosted match ID while reconnecting or probing a quiet managed relay.
     std::function<uint64_t()> lostBattle;
     uint32_t recoveryTick = 0;
     uint64_t recoveryHash = 0;
@@ -92,6 +92,9 @@ private:
     bool polling_ = false, immediatePoll_ = false;
     bool joinOnMatch_ = true;
     std::string queueCompat_;
+    // pollMatch updates MatchStatus before the callback. Compare with the
+    // ticket actually used, including across waiting and late HTTP replies.
+    std::string joinedRequest_, joinedTicket_;
     std::string partyCompat_;            // compatibility key this member sent with createParty / joinParty
     double partyIn_ = 0, voiceRenewIn_ = 0;
     bool partyPolling_ = false, voiceFetching_ = false, partyChecked_ = false;

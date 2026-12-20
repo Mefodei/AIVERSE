@@ -3,6 +3,19 @@
   "id": "multiplayer-wave-nineteen",
   "owner": "network",
   "changed_paths": [
+    "apps/client/ClientScript.cpp",
+    "apps/client/Lobby.cpp",
+    "tests/ecs_cow_rollback_session_test.cpp",
+    "engine/net/Rollback.h",
+    "engine/net/Rollback.cpp",
+    "engine/net/NetClient.h",
+    "engine/net/NetClient.cpp",
+    "engine/net/online/OnlineLua.cpp",
+    "engine/net/online/OnlineLua.h",
+    "engine/net/server/BattleControl.cpp",
+    "engine/net/server/ServerMatch.cpp",
+    "tests/online/graphical_recovery.py",
+    "tests/net_mobile/battle_tests.cpp",
     "apps/editor/core/OnlineOps.cpp",
     "apps/studio-web/src/panels/LobbySettings.tsx",
     "docs/agents/feature-policy.json",
@@ -24,8 +37,9 @@
   "checks": {
     "implementation": {
       "status": "pass",
-      "note": "SQLite schema 3 persists the agreed checkpoint, lease bound and pending recovery window.",
+      "note": "Optional regional failover retries the persisted lease deadline and verifies new consensus after loading an agreed local snapshot. Default lease duration remains six seconds.",
       "evidence": [
+        "docs/agent-handoffs/graphical-online-510.md",
         "docs/agent-handoffs/multiplayer-wave-nineteen.md",
         "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
       ]
@@ -93,8 +107,10 @@
     },
     "performance": {
       "status": "pass",
-      "note": "One checkpoint write per changed agreement and a deadline update before renewal. No WAN or write throughput benchmark.",
+      "note": "Two Metal clients in each of three regional recovery runs. New agreement in 3.803 to 4.588 seconds. Warm relays, gameplay loss and delay only. No WAN or peak throughput bound.",
       "evidence": [
+        "docs/evidence/recovery-fast-3234f5a6.json",
+        "docs/agent-handoffs/graphical-online-510.md",
         "docs/agent-handoffs/multiplayer-wave-nineteen.md",
         "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
       ]
@@ -133,10 +149,13 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Three CTest suites, Node tests, packaged Studio checks and live registry audit.",
+      "note": "Mac regional recovery repeat passed eight targeted suites, including lockstep MCP, rollback, numeric modes and network clock tests, plus three graphical profiles. Earlier evidence follows. Three CTest suites, Node tests, packaged Studio checks and live registry audit.",
       "evidence": [
+        "docs/evidence/recovery-fast-3234f5a6.json",
+        "docs/agent-handoffs/graphical-online-510.md",
         "docs/agent-handoffs/multiplayer-wave-nineteen.md",
-        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json",
+        "docs/evidence/online-host-recovery-510.json"
       ]
     },
     "handoff": {
@@ -156,9 +175,13 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "5.1.0 development branch only. Publication pending before main.",
-      "evidence": []
+      "status": "pass",
+      "note": "Published Russian and English hosted recovery article with two gameplay frames. Updated with the measured regional profile. Failover requires two relay processes outside the browser.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-20-online-recovery.json",
+        "docs/agent-handoffs/graphical-online-510.md",
+        "docs/agents/contracts/release-site.md"
+      ]
     }
   },
   "integrations": {
@@ -178,6 +201,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/online-host-recovery-510.json"
+    "docs/evidence/recovery-fast-3234f5a6.json"
   ]
 }

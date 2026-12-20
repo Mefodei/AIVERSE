@@ -222,15 +222,23 @@ void OnlineHost::update(double dt) {
     const auto& current = client_.match();
     const uint64_t lost = lostBattle && joinOnMatch_ ? lostBattle() : 0;
     const bool restoring = lost && current.match == std::to_string(lost);
+    if (joinedRequest_ != current.request) {
+        joinedRequest_ = current.request;
+        joinedTicket_.clear();
+    }
+    if (restoring && joinedTicket_.empty()) joinedTicket_ = current.ticket;
     if ((!restoring && current.state != "waiting" && !(immediatePoll_ && current.state == "matched")) || polling_) return;
+    // Keep the normal queue cadence. A late reply must still pass the live battle check below.
+    if (restoring && managedLockstep) pollIn_ = std::min(pollIn_, 0.15);
     pollIn_ -= dt;
     if (pollIn_ > 0) return;
-    pollIn_ = 2.0;
+    pollIn_ = restoring && managedLockstep ? 0.15 : 2.0;
     polling_ = true;
-    client_.pollMatch([this, id = restoring ? lost : 0, previous = current.ticket](const Reply& r) {
+    client_.pollMatch([this, id = restoring ? lost : 0, request = current.request](const Reply& r) {
         polling_ = false;
         if (!r.ok() || client_.match().state == "waiting") return;
-        if (id && (!lostBattle || lostBattle() != id || client_.match().ticket == previous)) return;
+        if (id && (!lostBattle || lostBattle() != id || client_.match().request != request ||
+                   (client_.match().state == "matched" && client_.match().ticket == joinedTicket_))) return;
         immediatePoll_ = false;
         managedLockstep = r.data.getBool("managedLockstep");
         recoveryTick = 0;
@@ -254,7 +262,10 @@ void OnlineHost::update(double dt) {
         if (emit) emit("online", e);
         if (m.state == "matched" && joinOnMatch_ && joinBattle && !m.ticket.empty()) {
             std::string why;
-            if (!joinBattle(m.ticket, queueCompat_, &why)) {
+            if (joinBattle(m.ticket, queueCompat_, &why)) {
+                joinedRequest_ = m.request;
+                joinedTicket_ = m.ticket;
+            } else {
                 Json f = Json::object();
                 f.set("event", Json::string("joinFailed"));
                 f.set("reason", Json::string(why));

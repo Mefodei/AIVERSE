@@ -210,17 +210,19 @@ void Server::Impl::matchUpdate(Room& r) {
 
     // ---- desync detection
     for (auto it = M.checks.begin(); it != M.checks.end();) {
-        size_t expected = 0;
+        // Never promote a partial vote to a recoverable checkpoint when a
+        // peer is late or disconnected. Other rooms keep their timeout policy.
+        const bool hosted = r.hosted && r.hosted->alloc.seed;
         bool missing = false;
-        for (auto& m : M.members)
-            if (m.slot && m.connected && !m.left && m.synced) { ++expected; missing |= !it->second.count(m.slot); }
+        for (const auto& m : M.members)
+            if (m.slot && !m.left && (hosted || (m.connected && m.synced)))
+                missing |= !it->second.count(m.slot);
         const bool timedOut = it->first + 10 * s.tickRate < M.confirmedNext;
         if (missing && !timedOut) { ++it; continue; }
         std::set<uint64_t> distinct;
         for (auto& [slot, h] : it->second) distinct.insert(h);
-        if (distinct.size() == 1) M.agreed[it->first] = *distinct.begin();
+        if (distinct.size() == 1 && !(hosted && missing)) M.agreed[it->first] = *distinct.begin();
         else if (distinct.size() > 1) reportDesync(r, it->first, it->second);
-        (void)expected;
         it = M.checks.erase(it);
     }
 

@@ -64,6 +64,11 @@ public:
     std::vector<NetEvent> takeEvents();
 
     Phase phase() const { return phase_; }
+    // A quiet managed relay warrants a ticket poll, never a speculative disconnect.
+    bool recoveryProbeDue() const {
+        return recoveryId_ && session_ && phase_ == Phase::Online &&
+               now_ >= lastMessage_ && now_ - lastMessage_ >= 1200;
+    }
     uint32_t clientId() const { return clientId_; }
     uint64_t reconnectToken() const { return reconnectToken_; }   // keep it to resume after a drop
     // Prefer transport timing. Browser WebSockets expose only application-level ping replies.
@@ -179,7 +184,7 @@ private:
     Simulation* sim_ = nullptr;
     std::unique_ptr<RollbackSession> session_;
     bool resultSent_ = false;
-    uint64_t now_ = 0, lastPing_ = 0;
+    uint64_t now_ = 0, lastPing_ = 0, lastMessage_ = 0;
     uint32_t pongRttMs_ = 0;
     bool pingPending_ = false;
     std::optional<MatchPayloadMsg> payload_;

@@ -607,7 +607,7 @@ class BattlePool:
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.starting[port] = self.unused[port] = time.monotonic()
 
-    def candidates(self, online):
+    def candidates(self, online, *, previous=None):
         # Prefer the least loaded live worker. Launch at most one more per allocation.
         live = []
         for udp, port in self.ports:
@@ -624,12 +624,14 @@ class BattlePool:
                     self.starting.pop(port)
                 load = max(online.running_on(control), int(status.get('running', self.capacity)))
                 if load < self.capacity:
-                    live.append((load, port, udp))
-        for _, port, udp in sorted(live):
+                    live.append((control == previous, load, port, udp))
+        for _, _, port, udp in sorted(live):
             yield dict(address=self.address(udp), control=self.address(port))
         if any(time.monotonic() - started < 1 for started in self.starting.values()):
             return
-        for udp, port in self.ports:
+        # Backoff may already have expired when a busy supervisor resumes.
+        # Try other ports first, but still allow a single-worker pool to restart.
+        for udp, port in sorted(self.ports, key=lambda pair: self.address(pair[1]) == previous):
             if port in self.children or time.monotonic() < self.retry.get(port, 0):
                 continue
             try:
@@ -643,7 +645,10 @@ class BattlePool:
 
 class Online:
     def __init__(self, db, cfg, meta=None, battle_tool=None, server_key_file=None, control_key=None, clock=None,
-                 voice_tool=None, voice_key_file=None, pool=None, fleet_path=None):
+                 voice_tool=None, voice_key_file=None, pool=None, fleet_path=None, fast_recovery=False):
+        self.lease_ms = 1450 if fast_recovery else 6000
+        self.renew_ms = 200 if fast_recovery else 1000
+        self.fast_recovery = fast_recovery
         self.pool = pool
         self.fleet = None
         if any('fleet' in q for q in cfg['queues'].values()):
@@ -1444,16 +1449,20 @@ class Online:
                         self.persist_checkpoint(mid, entry)
             if now >= lease['sent'] + 1000:
                 self.worker_lost(row[0], mid)
-            elif now < lease['confirmed'] and now >= lease['sent'] - 5000 and 'job' not in lease:
-                self.persist_fence(mid, now + 6000)
-                lease['sent'] = now + 6000
+            elif (now < lease['confirmed'] and 'job' not in lease
+                  and now >= lease.get('next_renew', lease['sent'] - self.lease_ms + self.renew_ms)):
+                # A failed RPC may have reached the worker. Never push the fence
+                # farther on a blind retry. Retransmit the recorded deadline.
+                if not self.fast_recovery or lease['confirmed'] == lease['sent']:
+                    self.persist_fence(mid, now + self.lease_ms)
+                    lease['sent'] = now + self.lease_ms
+                lease['next_renew'] = now + self.renew_ms
                 message = dict(op='renew', owner=lease['owner'], until=str(lease['sent']), matchId=mid)
                 lease['job'] = self.fleet.renewals.submit(control_call, self.control_key, row[0],
                                                          message, timeout=1, correlate=True)
 
-    @staticmethod
-    def new_lease():
-        until = now_ms() + 6000
+    def new_lease(self):
+        until = now_ms() + self.lease_ms
         return dict(owner=secrets.token_hex(16), sent=until, confirmed=until)
 
     def allocate_leased(self, endpoint, allocation, lease, **extra):
@@ -1490,11 +1499,11 @@ class Online:
                     entry.pop('pending')
                     entry.pop('attempt')
                     pending = None
-                elif now < attempt['confirmed'] and now + 6000 > attempt['sent'] and not attempt.get('checked'):
+                elif now < attempt['confirmed'] and now + self.lease_ms > attempt['sent'] and not attempt.get('checked'):
                     # Only the relay holding this particular lease can acknowledge a renewal.
-                    self.persist_fence(mid, now + 6000)
+                    self.persist_fence(mid, now + self.lease_ms)
                     attempt['checked'] = True
-                    attempt['sent'] = now + 6000
+                    attempt['sent'] = now + self.lease_ms
                     try:
                         reply = control_call(self.control_key, pending['control'],
                                              dict(op='renew', owner=attempt['owner'], matchId=mid,
@@ -1531,7 +1540,7 @@ class Online:
                 if entry.get('region'):
                     targets.sort(key=lambda n: not n.get('region') or n['region'] == entry['region'])
             else:
-                targets = [pending] if pending else self.pool.candidates(self)
+                targets = [pending] if pending else self.pool.candidates(self, previous=entry.get('lost'))
             for worker in targets:
                 endpoint = worker['control']
                 try:
@@ -1591,8 +1600,8 @@ class Online:
                     if leased_mid:
                         self.db.execute("UPDATE online_recovery SET deadline_ms=? WHERE match_id=?",
                                         (now_ms()+60000, mid))
-                        entry['lost'] = control
                         entry['old_address'] = self.db.execute('SELECT server FROM matches WHERE id=?', (mid,)).fetchone()[0]
+                    entry['lost'] = control
                     self.db.execute("UPDATE matches SET state='recovering',server='',control='' WHERE id=?", (mid,))
                     self.db.execute("UPDATE match_requests SET ticket=NULL WHERE match=?", (mid,))
                     self.recovering[mid] = time.monotonic() + 60
@@ -1710,7 +1719,7 @@ class Online:
             for _ in range(queue['teamSize'] - sum(1 for p in players if p['team'] == team)):
                 bots.append({'slot': slot + 1 + len(bots), 'team': team, 'bot': True})
         server, control = '', ''
-        lease = None
+        lease = tickets = None
         remote = 'fleet' in queue
         if remote or queue['managed'] or queue['servers']:
             allocation = dict(queue['allocate'])
@@ -1723,6 +1732,11 @@ class Online:
                 if not s['control'] or not self.control_key:
                     server = s['address']   # pre-allocated / self-seating server: tickets only
                     break
+                # Ticket creation may start a subprocess per player. Prepare
+                # the complete batch before starting the short regional lease.
+                # Publish nothing until this exact relay confirms allocation.
+                if remote and s.get('recovery') and self.fast_recovery:
+                    tickets = self.issue_tickets(queue, match_id, compat, players, s['address'])
                 try:
                     options = dict(timeout=1.5, correlate=True) if remote else {}
                     if remote and s.get('recovery'):
@@ -1746,7 +1760,8 @@ class Online:
                     break
             if not server:
                 return False   # every battle server is full or down: the group stays queued
-        tickets = self.issue_tickets(queue, match_id, compat, players, server)
+        if tickets is None:
+            tickets = self.issue_tickets(queue, match_id, compat, players, server)
         if (queue['managed'] or lease) and queue['mode'] == 'lockstep':
             self.hosted[match_id] = dict(allocation=allocation, players=players, queue=queue['id'])
         self.db.execute('INSERT INTO matches(id,queue,compat,server,control,players,created,state) VALUES(?,?,?,?,?,?,?,?)',
@@ -1851,6 +1866,14 @@ class Online:
     def tick(self):
         t = self.clock()
         if t - self.last_tick < 1000:
+            # Progress the short leases between the regular matchmaking/report sweeps.
+            if self.fast_recovery and self.fleet and self.hosted:
+                try:
+                    self.maintain_leases()
+                    if self.recovering:
+                        self.restore_matches()
+                except (ApiError, sqlite3.Error):
+                    self.db.rollback()
             return
         self.last_tick = t
         try:
@@ -2063,6 +2086,8 @@ def main():
     serve.add_argument('--worker-port', type=int, default=28000, help='first UDP port, paired with TCP port +1')
     serve.add_argument('--worker-capacity', type=int, default=4)
     serve.add_argument('--worker-idle', type=int, default=60, help='idle lifetime in seconds')
+    serve.add_argument('--fast-recovery', action='store_true',
+                       help='short leases for low-latency recovery fleets with synchronized clocks')
     serve.add_argument('--battle-tool', type=Path, help='aiverse_battle (match tickets)')
     serve.add_argument('--server-key-file', type=Path, help='key shared with the battle servers (aiverse_battle keygen)')
     serve.add_argument('--control-key-file', type=Path, help='battle servers\' control key')
@@ -2103,7 +2128,8 @@ def main():
                               args.worker_capacity, args.worker_idle)
         online = Online(db, cfg, meta, args.battle_tool and args.battle_tool.resolve(), args.server_key_file,
                         read_key(args.control_key_file) if args.control_key_file else None,
-                        voice_tool=args.voice_tool and args.voice_tool.resolve(), voice_key_file=args.voice_key_file, pool=pool, fleet_path=args.config)
+                        voice_tool=args.voice_tool and args.voice_tool.resolve(), voice_key_file=args.voice_key_file, pool=pool, fleet_path=args.config,
+                        fast_recovery=args.fast_recovery)
         server = OnlineHTTPServer(('127.0.0.1', args.port), handler(online, args.public_origin))
         server.online = online
         print('Online backend: http://127.0.0.1:%d' % server.server_port, flush=True)
@@ -2113,7 +2139,7 @@ def main():
         if pool or online.fleet:
             signal.signal(signal.SIGTERM, shutdown)
         try:
-            server.serve_forever(poll_interval=0.25)
+            server.serve_forever(poll_interval=0.05 if args.fast_recovery else 0.25)
         finally:
             server.server_close()
             if online.fleet:

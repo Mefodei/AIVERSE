@@ -105,6 +105,7 @@ private:
     uint32_t submitLocal(Command&& c);
 
     std::shared_ptr<SimSnapshot> recovery_[2];
+    uint32_t resumeCheckTick_ = 0; // one early consensus after a local snapshot restore
     Simulation& sim_;
     SessionConfig cfg_;
     uint32_t window_;

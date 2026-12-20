@@ -264,7 +264,7 @@ and expected revision. Example node in a fleet array follows.
   between hosts below one second and avoid clock jumps. Test renewal latency
   under peak load before enabling. The setting is off by default. Only new
   matches allocated to enabled nodes receive protection.
-* Online grants a six-second lease via `allocate-leased`. About once per second
+* By default Online grants a six-second lease via `allocate-leased`. About once per second
   it requests a signed `renew` bound to the same owner and match. This also
   returns the latest agreed checkpoint. A relay that loses its lease closes
   the match before advancing simulation without producing a scored result.
@@ -305,6 +305,45 @@ and expected revision. Example node in a fleet array follows.
   The tests use local processes to model two regions.
 
 GPU-TWIN: exempt — signed control I/O, SQLite recovery journal and remote lease coordination.
+
+### Fast regional failover
+
+Run Online with `serve --fast-recovery` on a low-latency, monitored control network.
+Keep recovery enabled on two separate ready relays. Keep clocks synchronized and
+measure renewal latency at peak load. The supervisor grants 1450 ms leases, requests
+renewal every 200 ms and services pending replies between regular sweeps. This costs
+about five times the normal renewal traffic and increases journal write load. A slow
+or stalled supervisor may lose a healthy relay. Use the default mode where these
+timing requirements cannot be met. The one-second clock margin remains unchanged.
+Online prepares tickets before starting the short initial lease and makes
+them available only after the selected relay confirms allocation.
+The latest sent deadline is persisted before transmission. An unanswered renewal
+is retried with the same deadline. A retry by the same owner cannot revive an
+expired lease. Keep one Online writer and protect its SQLite journal.
+
+After 1200 ms without incoming match messages the native client polls for replacement
+tickets while keeping its current session. A transient stall and an unchanged ticket
+do not force a disconnect. During recovery the managed host polls at 150 ms intervals.
+Clients restore the matching confirmed local snapshot from history, verify its hash
+and continue from that tick. After two new steps the restored session schedules an
+extra checksum alongside the regular cadence. A late input correction recomputes
+it before publication. Only confirmed ticks agreed by all participating seats
+can advance the checkpoint. A missing or invalid snapshot still requires replay.
+
+On macOS build aiverse_client, aiverse_server, aiverse_battle and aiverse_online_tests
+in the same deterministic build. For example, run
+
+```sh
+python3.12 -B tests/online/graphical_recovery.py "$BUILD_ROOT" --profile 4g --seed 52000 --max-seconds 5
+```
+
+Add `--min-tick 600` to delay the failure until at least 600 agreed ticks.
+The acceptance window runs from termination of the primary to the first newly
+agreed checkpoint beyond the restored tick. Both clients must start from the
+recorded tick. The test continues for at least 60 ticks and verifies both render
+loops. The optional profile affects both directions of gameplay UDP on both
+relays. Online HTTP and signed control stay on loopback. A passing run is not
+a bound for a WAN or a cold worker.
 
 ### On-demand battle workers
 

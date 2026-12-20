@@ -1,0 +1,12 @@
+{
+  "sha": "7e44f775a823cbae7a16cf22fb3c82780f6ee69c",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "import os,subprocess,sys\nb=os.environ[\"BUILD_ROOT\"]\nr=subprocess.run([\"ctest\",\"--test-dir\",b,\"--no-tests=error\",\"-R\",\"^(ecs_cow_rollback_session_test|aiverse_net_tests|aiverse_battle_tests|online_backend|online_mcp|lockstep_mcp|numeric_mode|numeric_mode_float)$\",\"-V\"],capture_output=True,text=True)\nfor line in r.stdout.splitlines():\n if any(t in line for t in (\" Test \", \"tests passed,\", \"PASS repeated signed renewal\", \"PASS confirmed ECS checkpoint\", \"online checkpoint:\", \"Total Test time\", \"tests failed out of\")) and \"Test project\" not in line and \"/\" not in line.split(\":\")[-1] and \"Start\" not in line:print(line)\nsys.exit(r.returncode)"
+  ],
+  "exit_code": 8,
+  "log": "docs/evidence/recovery-fast-7e44f775.log.txt",
+  "sha256": "13ab52729a064c286263173fbf782ecda6ab5e4d266ac6b8b1cff160520cc353"
+}

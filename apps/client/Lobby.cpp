@@ -3,11 +3,15 @@
 // the UI keeps submitting Commands as the local slot. Layout: engine/assets/ui/lobby.rml.
 #include "engine/net/NetLocalize.h"
 #include "engine/net/BattleJoin.h"
+#ifndef __EMSCRIPTEN__
+#include "engine/net/SecureUdp.h"
+#endif
 #include "engine/net/lockstep/Desync.h"
 #include "engine/net/lockstep/MatchRecord.h"
 #include <filesystem>
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <random>
 
@@ -290,11 +294,22 @@ void GameClient::netPauseChanged(bool paused, const std::string& text) {
 // (net::ClientTicket::encode text). The secure transport connects to the server in the ticket; the match then
 // starts like any network match (MatchPayload + MatchStart), with the outcome blob as the result report.
 bool GameClient::joinBattle(const std::string& ticketText, const std::string& name, const std::string& compatKey, std::string* reason) {
+    net::BattleJoinOptions o;
+#ifndef __EMSCRIPTEN__
+    if (battle_ && net_ && net_->matchPayload() &&
+        (net_->phase() == net::NetClient::Phase::Reconnecting || net_->recoveryProbeDue())) {
+        // Only a replacement connection uses a tighter handshake retry cadence.
+        o.connect = [](const net::ClientTicket& ticket) {
+            net::SecureLinkConfig link;
+            link.retryMs = 60;
+            return net::connectSecure(ticket, link);
+        };
+    }
+#endif
     if (netMatch_) leaveNetMatch();
     net_.reset();
     stopLan();
     battle_ = false;
-    net::BattleJoinOptions o;
     o.name = name.empty() ? (netName_.empty() ? tr("lobby.default_name") : netName_) : name;
     o.gameId = manifest_.getStr("id");
     o.compatKey = compatKey;
@@ -426,6 +441,8 @@ void GameClient::startNetMatch() {
         return;
     }
     net_->attach(*sim_);
+    if (m.resumed && net_->matchPayload() && std::getenv("AIVERSE_FRAME_TRACE"))
+        std::fprintf(stderr, "[battle] resumed from tick %u\n", unsigned(sim_->tick()));
     if (net_->matchPayload())   // hosted battles: the frozen outcome bytes every client must agree on
         net_->setResultReporter([this] { return sim_ ? mod().outcomeBlob(*sim_) : std::vector<uint8_t>{}; });
     if (!netMatch_) prevSpectator_ = spectator_;

@@ -161,12 +161,20 @@ static void checkpointRecovery() {
     auto state=a.checkpoint(2,hash);
     AIVERSE_TEST_CHECK(state && state->tick==2);
     restored.loadState(*state);
+    cfg.checksumInterval=6;
     RollbackSession b(restored,cfg,{1},frame,checksum);
     AIVERSE_TEST_CHECK(restored.checksum()==hash && b.confirmedNext()==2);
-    a.confirm(2,4,{});
-    b.confirm(0,6,{c});
+    b.update(.1,200);
+    AIVERSE_TEST_CHECK(b.confirmedChecksums().empty() && !b.checkpoint(4,restored.checksum()));
+    Command late=c;
+    late.tick=3;late.seq=2;late.param=7;
+    a.confirm(2,4,{late});
+    b.confirm(0,6,{c,late});
     a.update(.2,300);
-    b.update(.2,300);
+    b.update(.1,300);
+    const auto& checks=b.confirmedChecksums();
+    AIVERSE_TEST_CHECK(checks.size()==2 && checks[0].first==4 && checks[1].first==6);
+    AIVERSE_TEST_CHECK(b.checkpoint(4,checks[0].second) && a.checkpoint(4,checks[0].second));
     AIVERSE_TEST_CHECK(source.tick()==6 && restored.tick()==6 && restored.checksum()==source.checksum());
     std::cout<<"PASS confirmed ECS checkpoint after correction and exact continuation\n";
 }

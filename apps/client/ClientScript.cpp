@@ -660,7 +660,8 @@ void GameClient::openOnline() {
     online_ = std::make_unique<online::OnlineHost>(cfg);
     online_->emit = [this](const char* name, const Json& e) { luaEmit(name, e); };
     online_->lostBattle = [this]() -> uint64_t {
-        return battle_ && net_ && net_->phase() == net::NetClient::Phase::Reconnecting && net_->matchPayload()
+        return battle_ && net_ && (net_->phase() == net::NetClient::Phase::Reconnecting ||
+                                   net_->recoveryProbeDue()) && net_->matchPayload()
             ? net_->matchPayload()->matchId : 0;
     };
     online_->joinBattle = [this](const std::string& ticket, const std::string& compat, std::string* why) {

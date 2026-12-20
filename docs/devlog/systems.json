@@ -3160,12 +3160,13 @@
       "roadmap": [
         {
           "id": "multiplayer-wave-nineteen",
-          "status": "in-progress",
+          "status": "done",
+          "date": "2026-12-20",
           "target": "5.1.0",
           "title": "Восстановление матча после перезапуска Online",
           "titleEn": "Match recovery after Online restarts",
-          "text": "Сохранять подтверждённую точку матча и сроки управления узлом в базе Online.",
-          "textEn": "Persist agreed match checkpoints and host lease deadlines in the Online database."
+          "text": "При сбое сервера оба клиента возвращаются к подтверждённому состоянию из истории матча. При задержках и потерях игровых пакетов клиенты подтвердили новое состояние за 3,80–4,59 с.",
+          "textEn": "Both clients resume from a confirmed state in match history after a server failure. With gameplay delay and loss, the peers confirmed the next state in 3.80–4.59 seconds."
         },
         {
           "id": "multiplayer-wave-eighteen",

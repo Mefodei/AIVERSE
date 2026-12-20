@@ -89,7 +89,10 @@ void NetClient::update(uint64_t now) {
         helloSent_ = true;
     }
     Bytes msg;
-    while (conn_->recv(msg)) handle(msg);
+    while (conn_->recv(msg)) {
+        lastMessage_ = now;
+        handle(msg);
+    }
     if (phase_ == Phase::Online && now - lastPing_ > kPingIntervalMs) {
         Writer w(Msg::Ping); w.u64(now); send(w.buf);
         lastPing_ = now;

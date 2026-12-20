@@ -123,8 +123,9 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "Wave eleven adds SessionConfig::retainCheckpoints and RollbackSession::checkpoint for managed battle recovery. See docs/features/multiplayer-wave-eleven.json. engine/net/lockstep/Lockstep.h (facade), ProjectMultiplayer.h, Desync.h, MatchRecord.h, engine/net/LockstepMode.h, engine/sim/ReplayKeyframes.h, Hasher::section, Simulation::checksumSections, RollbackSession::confirmedChecksums, Replay v2.",
+      "note": "5.1 regional recovery adds a private first-check tick to RollbackSession. Public signatures, clock-rate handling and the regular checksum interval are unchanged. Wave eleven adds SessionConfig::retainCheckpoints and RollbackSession::checkpoint for managed battle recovery. See docs/features/multiplayer-wave-eleven.json. engine/net/lockstep/Lockstep.h (facade), ProjectMultiplayer.h, Desync.h, MatchRecord.h, engine/net/LockstepMode.h, engine/sim/ReplayKeyframes.h, Hasher::section, Simulation::checksumSections, RollbackSession::confirmedChecksums, Replay v2.",
       "evidence": [
+        "docs/agent-handoffs/graphical-online-510.md",
         "engine/net/lockstep/Lockstep.h",
         "engine/core/Hash.h",
         "engine/sim/Replay.h"
@@ -223,8 +224,10 @@
     },
     "tests": {
       "status": "pass",
-      "note": "aiverse_net_tests new/affected cases, ecs_cow_rollback_session_test, aiverse_tests 279648 checks 0 failed, lockstep_mcp, Studio web tests. Full aiverse_net_tests has one container-only failure (transport_udp_survives_packet_loss IPv6 echo; no IPv6 in the cloud container), unrelated and unchanged. For #631 the simulated RTT, clock and reconnect cases passed 55 checks. See network-pong-rtt for browser limits. For #630 the view script lifecycle, local order, selection and lighting cases passed 54 checks. Both GameClient translation units passed syntax checks. For #631 the simulated RTT, clock and reconnect cases passed 55 checks. See network-pong-rtt for browser limits. On 0de9830107 the six focused cases including both interpolation cases passed 184 checks on Mac. A real two-browser latency test remains outstanding. The initial full 5.0 run failed one replay assertion after two matches received identical file timestamps. Repeat after isolating test artifacts. At 908b913722 the replay case passed. The first run failed the separate LAN discovery case. It passed three isolated runs and the same complete suite then passed 1175 checks on Mac. Browser and wider Lockstep readiness are still pending.",
+      "note": "Mac regional recovery repeat passed eight targeted suites, including lockstep MCP, rollback, numeric modes and network clock tests, plus three graphical profiles. Earlier evidence follows. aiverse_net_tests new/affected cases, ecs_cow_rollback_session_test, aiverse_tests 279648 checks 0 failed, lockstep_mcp, Studio web tests. Full aiverse_net_tests has one container-only failure (transport_udp_survives_packet_loss IPv6 echo; no IPv6 in the cloud container), unrelated and unchanged. For #631 the simulated RTT, clock and reconnect cases passed 55 checks. See network-pong-rtt for browser limits. For #630 the view script lifecycle, local order, selection and lighting cases passed 54 checks. Both GameClient translation units passed syntax checks. For #631 the simulated RTT, clock and reconnect cases passed 55 checks. See network-pong-rtt for browser limits. On 0de9830107 the six focused cases including both interpolation cases passed 184 checks on Mac. A real two-browser latency test remains outstanding. The initial full 5.0 run failed one replay assertion after two matches received identical file timestamps. Repeat after isolating test artifacts. At 908b913722 the replay case passed. The first run failed the separate LAN discovery case. It passed three isolated runs and the same complete suite then passed 1175 checks on Mac. Browser and wider Lockstep readiness are still pending.",
       "evidence": [
+        "docs/evidence/recovery-fast-3234f5a6.json",
+        "docs/agent-handoffs/graphical-online-510.md",
         "docs/evidence/lockstep-module-net-2026-12-12.json",
         "docs/evidence/lockstep-module-mcp-2026-12-12.json",
         "docs/evidence/lockstep-module-studio-web-2026-12-12.json",
@@ -234,7 +237,11 @@
         "docs/evidence/network-regression-630.json",
         "docs/evidence/network-pong-50.json",
         "docs/evidence/network-repeat-50.json",
-        "docs/evidence/lockstep-wk-1217.json"
+        "docs/evidence/lockstep-wk-1217.json",
+        "docs/evidence/release50-mac-quick-4412.json",
+        "docs/evidence/ecs-issues-world-50.json",
+        "docs/evidence/native-lockstep-render-50.json",
+        "docs/evidence/site-tooling-rc-toolkit.json"
       ]
     },
     "handoff": {
@@ -287,9 +294,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/release50-mac-quick-4412.json",
-    "docs/evidence/ecs-issues-world-50.json",
-    "docs/evidence/native-lockstep-render-50.json",
-    "docs/evidence/site-tooling-rc-toolkit.json"
+    "docs/evidence/recovery-fast-3234f5a6.json"
   ]
 }

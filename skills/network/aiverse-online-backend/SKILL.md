@@ -39,6 +39,12 @@ and lease expiry. Keep one Online writer with the same SQLite database, game and
 Schema 3 persists fresh remote checkpoints and fences old leases before restoring
 on a spare. Verify checkpoints and recovering counts in online_fleet_status. Test
 restart with connected peers and invalid records. Local pools remain memory-only.
+Use `serve --fast-recovery` only with warm spares, synchronized clocks and
+a measured low-latency control network. Test actual clients using
+`tests/online/graphical_recovery.py "$BUILD_ROOT" --profile 4g --max-seconds 5`.
+Check that both local simulation start ticks match the restore tick. The
+deadline includes the first fresh agreed checkpoint. Slow control paths
+should keep the default lease duration.
 See [regional recovery](../../../docs/online-backend.md#regional-lockstep-recovery).
 
 For demand-based remote capacity, run tools/online/worker_agent.py per preconfigured slot.

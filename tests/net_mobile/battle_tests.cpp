@@ -358,6 +358,54 @@ TEST(hosted_allocation_validation_and_admission) {
     CHECK(refused);
 }
 
+TEST(hosted_recovery_needs_both_checksums_even_after_timeout) {
+    net::ServerConfig cfg;
+    cfg.udpPort = cfg.wsPort = 0;
+    cfg.log = false;
+    cfg.hostedOnly = true;
+    net::Server srv(cfg);
+    auto match = allocation(82);
+    match.seed = 123;
+    std::string err;
+    CHECK(srv.allocateMatch(match, &err));
+    std::unique_ptr<net::Conn> peers[2];
+    for (int i = 0; i < 2; ++i) {
+        auto [peer, endpoint] = net::makeLoopbackPair();
+        srv.addSecureConnection(std::move(endpoint), claims(82, i ? "u2" : "u1", uint8_t(i+1)));
+        net::HelloMsg hello;
+        hello.gameId = "g";
+        hello.name = i ? "B" : "A";
+        peer->send(net::encode(hello));
+        peers[i] = std::move(peer);
+    }
+    uint64_t now = 0;
+    auto pump = [&](uint64_t duration) {
+        for (auto end = now + duration; now < end; now += 10) {
+            for (auto& p : peers) {
+                p->update(now);
+                net::Bytes message;
+                while (p->recv(message)) {}
+            }
+            srv.update(now);
+        }
+    };
+    pump(3000);
+    for (auto& p : peers) p->send(net::encode(net::ChecksumMsg{20, 111}));
+    pump(100);
+    auto cp = srv.hostedCheckpoint(82);
+    CHECK(cp && cp->tick == 20 && cp->hash == 111);
+    peers[0]->send(net::encode(net::ChecksumMsg{40, 222}));
+    pump(11000);
+    auto matches = srv.hostedMatches();
+    CHECK(matches.size() == 1 && matches[0].tick > 240);
+    cp = srv.hostedCheckpoint(82);
+    CHECK(cp && cp->tick == 20 && cp->hash == 111);
+    for (auto& p : peers) p->send(net::encode(net::ChecksumMsg{260, 333}));
+    pump(100);
+    cp = srv.hostedCheckpoint(82);
+    CHECK(cp && cp->tick == 260 && cp->hash == 333);
+}
+
 TEST(hosted_battles_on_a_bad_mobile_link) {
     battle::BattleLoadConfig cfg;
     cfg.matches = 3; cfg.playersPerMatch = 2; cfg.seconds = 15;

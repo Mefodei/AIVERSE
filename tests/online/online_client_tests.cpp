@@ -4,6 +4,8 @@
 //   aiverse_online_tests --unit       (no server: save header and mode rules only)
 #include <iostream>
 #include "engine/net/BattleJoin.h"
+#include "engine/net/SimNet.h"
+#include <csignal>
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -150,7 +152,14 @@ void oddReplyNumbers() {
         host.update(2.1); host.update(0);
         CHECK(joins == 1);
         pollBody = R"({"request":"r1","state":"matched","match":"77","managedLockstep":true,"ticket":"fresh","restoreTick":60,"restoreHash":"18446744073709551615"})";
-        host.update(2.1); host.update(0);
+        // A quiet link may become healthy while the HTTP response is in flight.
+        // Do not tear it down or forget a replacement ticket on the next outage.
+        host.update(.16);
+        host.lostBattle = [] { return uint64_t(0); };
+        host.update(0);
+        CHECK(joins == 1);
+        host.lostBattle = [] { return uint64_t(77); };
+        host.update(.16); host.update(0);
         CHECK(joins == 2 && host.recoveryTick == 60 && host.recoveryHash == UINT64_MAX);
         *alive = false;
     }
@@ -585,6 +594,59 @@ void partyScenario(const std::string& url, const std::string& voiceKeyFile) {
 
 // Two real secure UDP peers. The harness kills their relay between phases.
 struct Progress { uint64_t value = 0; };
+// Loopback only. Keep both AiverseGame processes unmodified, including their
+// signed tickets. Distinct sockets preserve the relay's per-client UDP paths.
+static volatile std::sig_atomic_t stopLink = 0;
+static int recoveryLink(const char* preset, int backend, int seed) {
+    bool found = false;
+    const auto profile = net::linkPreset(preset, &found);
+    net::Address target;
+    if (!found || backend < 1 || backend > 65535 ||
+        !net::Address::resolve("127.0.0.1", uint16_t(backend), target, true)) return 2;
+    auto front = net::openUdpPort(0, target.family(), true);
+    if (!front || front->localPort() == backend) return 3;
+    struct Route {
+        net::Address client;
+        std::unique_ptr<net::SimulatedPort> path;
+        unsigned replies = 0;
+    };
+    std::vector<Route> routes;
+    std::signal(SIGTERM, [](int) { stopLink = 1; });
+    std::cout << front->localPort() << std::endl;
+    uint8_t bytes[65535];
+    while (!stopLink) {
+        const auto now = nowMs();
+        for (auto& route : routes) route.path->advance(now);
+        net::Address source;
+        for (int n; (n = front->recvFrom(source, bytes, sizeof(bytes))) >= 0;) {
+            auto it = std::find_if(routes.begin(), routes.end(),
+                                   [&](const Route& r) { return r.client == source; });
+            if (it == routes.end()) {
+                if (routes.size() >= 16) return 4;
+                auto socket = net::openUdpPort(0, target.family(), true);
+                if (!socket) return 5;
+                auto path = std::make_unique<net::SimulatedPort>(std::move(socket), seed + routes.size());
+                path->setProfile(profile);
+                path->advance(now);
+                routes.push_back({source, std::move(path), 0});
+                it = routes.end() - 1;
+            }
+            it->path->sendTo(target, bytes, size_t(n));
+        }
+        for (auto& route : routes) {
+            for (int n; (n = route.path->recvFrom(source, bytes, sizeof(bytes))) >= 0;) {
+                if (source == target && front->sendTo(route.client, bytes, size_t(n))) ++route.replies;
+            }
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    for (auto& route : routes) {
+        const auto& stats = route.path->stats();
+        std::cout << stats.sent << " " << stats.dropped << " " << route.replies << std::endl;
+    }
+    return 0;
+}
+
 class RecoveryGame final {
 public:
     std::string name() const { return "recovery"; }
@@ -722,6 +784,8 @@ static int recoveryPeers(const char* ready, const char* url = nullptr) {
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc == 5 && std::strcmp(argv[1], "--recovery-link") == 0)
+        return recoveryLink(argv[2], std::atoi(argv[3]), std::atoi(argv[4]));
     if (argc == 4 && std::strcmp(argv[1], "--regional-peers") == 0) return recoveryPeers(argv[2], argv[3]);
     if (argc == 3 && std::strcmp(argv[1], "--recovery-peers") == 0) return recoveryPeers(argv[2]);
     unit();

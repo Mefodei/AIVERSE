@@ -22,6 +22,12 @@ RollbackSession::RollbackSession(Simulation& sim, SessionConfig cfg, std::vector
     ring_.resize(window_ + 2);
     ringTick_.assign(ring_.size(), UINT32_MAX);
     confirmedNext_ = sim_.tick();
+    // A resumed peer can verify progress after two new steps. Keep the tick
+    // fixed across prediction rollbacks and publish only after confirmation.
+    // If a regular checkpoint is nearer, use it and keep its ring slot intact.
+    if (cfg_.retainCheckpoints && confirmedNext_ && cfg_.checksumInterval &&
+        cfg_.checksumInterval - confirmedNext_ % cfg_.checksumInterval > 2)
+        resumeCheckTick_ = confirmedNext_ + 2;
     nextFrame_ = sim_.tick() + cfg_.inputDelay;
     sim_.bindSession(WorldRole::LockstepPeer, [this](Command&& c) { return submitLocal(std::move(c)); });
 }
@@ -114,7 +120,7 @@ bool RollbackSession::stepTick(bool resim) {
     if(!advanced)return false;
     const uint32_t now = sim_.tick();
     if(now==s){broken_=true;return false;}
-    if (cfg_.checksumInterval && now % cfg_.checksumInterval == 0) {
+    if (cfg_.checksumInterval && (now % cfg_.checksumInterval == 0 || now == resumeCheckTick_)) {
         hashes_[now] = sim_.checksum();
         if (cfg_.retainCheckpoints) {
             auto& state = recovery_[(now / cfg_.checksumInterval) % 2];

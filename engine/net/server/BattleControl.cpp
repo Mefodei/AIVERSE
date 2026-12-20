@@ -170,8 +170,10 @@ Json BattleControl::handle(const Json& req) {
     if (op == "renew") {
         const auto id = u64Of(req["matchId"]);
         auto it = leases_.find(id);
-        if (it == leases_.end() || it->second.owner != owner || until <= it->second.until)
+        if (it == leases_.end() || it->second.owner != owner || until < it->second.until)
             return err("unknown or superseded lease");
+        // A fresh signed retry by the same owner may repeat a deadline after
+        // a lost reply. Expired leases were removed before dispatch.
         it->second.until = until;
         Json query = Json::object();
         query.set("op", Json::string("checkpoint"));

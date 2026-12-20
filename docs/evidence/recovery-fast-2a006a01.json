@@ -1,0 +1,12 @@
+{
+  "sha": "2a006a01feaf1f4364d8c54fe1de10f77fff91c7",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "import os,subprocess,sys\nb=os.environ[\"BUILD_ROOT\"]\nr=subprocess.run([\"ctest\",\"--test-dir\",b,\"--no-tests=error\",\"-R\",\"^(ecs_cow_rollback_session_test|aiverse_net_tests|aiverse_battle_tests|online_backend|online_mcp|lockstep_mcp|numeric_mode|numeric_mode_float)$\",\"-V\"],capture_output=True,text=True)\nfor line in r.stdout.splitlines():\n if any(t in line for t in (\" Test \", \"tests passed,\", \"PASS repeated signed renewal\", \"PASS confirmed ECS checkpoint\", \"online checkpoint:\", \"Total Test time\", \"tests failed out of\")) and \"Test project\" not in line and \"/\" not in line.split(\":\")[-1] and \"Start\" not in line:print(line)\nif r.returncode:sys.exit(r.returncode)\nfor profile,seed,tick in [(\"4g\",52000,60),(\"bad\",51000,60),(\"3g\",53000,600)]:\n print(\"profile\",profile,seed,tick,flush=True)\n result=subprocess.run([sys.executable,\"-B\",\"tests/online/graphical_recovery.py\",os.environ[\"GRAPHICS_BUILD\"],\"--profile\",profile,\"--seed\",str(seed),\"--min-tick\",str(tick),\"--max-seconds\",\"5\"],capture_output=True,text=True)\n for line in result.stdout.splitlines():\n  if line.startswith((\"agreed tick\",\"started two\",\"primary stopped\",\"first fresh\",\"a \",\"b \",\"spare ready\",\"PASS\",profile)):print(line,flush=True)\n if result.returncode:sys.exit(result.returncode)"
+  ],
+  "exit_code": 8,
+  "log": "docs/evidence/recovery-fast-2a006a01.log.txt",
+  "sha256": "04c9a607c91e4757c53ea0b67c888bac8818b959195012759dca75face3cd941"
+}

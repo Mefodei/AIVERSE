@@ -1,0 +1,21 @@
+4: Test timeout computed to be: 10000000
+1/8 Test   #4: numeric_mode .....................   Passed    1.56 sec
+5: Test timeout computed to be: 10000000
+2/8 Test   #5: numeric_mode_float ...............   Passed    1.07 sec
+55: Test timeout computed to be: 10000000
+55: PASS confirmed ECS checkpoint after correction and exact continuation
+3/8 Test  #55: ecs_cow_rollback_session_test ....   Passed   12.17 sec
+239: Test timeout computed to be: 10000000
+4/8 Test #239: aiverse_net_tests ................   Passed  208.15 sec
+240: Test timeout computed to be: 10000000
+5/8 Test #240: aiverse_battle_tests .............   Passed    3.22 sec
+338: Test timeout computed to be: 300
+338: PASS repeated signed renewal without extending a lost reply fence
+338: online checkpoint: invalid seed and history refused, lost reply reconciled: ok
+6/8 Test #338: online_backend ...................***Failed   67.66 sec
+744: Test timeout computed to be: 300
+7/8 Test #744: lockstep_mcp .....................   Passed   15.07 sec
+746: Test timeout computed to be: 120
+8/8 Test #746: online_mcp .......................   Passed   22.75 sec
+88% tests passed, 1 tests failed out of 8
+Total Test time (real) = 332.65 sec
