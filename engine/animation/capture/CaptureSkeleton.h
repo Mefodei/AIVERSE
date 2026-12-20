@@ -67,12 +67,52 @@ enum class CaptureSpace : uint8_t {
     Image,   // x, y in pixels with Y up (converted from image rows), z relative depth or 0 (2D estimators)
 };
 
+inline constexpr size_t kHandPoints = 21;
+struct HandPose {
+    std::array<float3, kHandPoints> point{};
+    std::array<float, kHandPoints> confidence{};
+    bool present(float minConfidence = 0.3f) const {
+        for (float c : confidence) if (c < minConfidence) return false;
+        return true;
+    }
+};
+
+// Hands of one COCO-WholeBody / RTMW raw frame (points 91-111 left, 112-132 right), in the same basis conversion as
+// the body (LandmarkSets.h toCaptureFrame).
+inline std::array<HandPose, 2> handsFromWholeBody(const std::vector<float3>& points, const std::vector<float>& confidence,
+                                                  CaptureSpace space, int imageHeight = 0, bool flipY = true, bool flipZ = true, float scale = 1) {
+    std::array<HandPose, 2> h{};
+    for (int s = 0; s < 2; ++s)
+        for (size_t k = 0; k < kHandPoints; ++k) {
+            const size_t i = (s ? 112 : 91) + k;
+            if (i >= points.size()) continue;
+            float3 p = points[i];
+            if (space == CaptureSpace::Image) p.y = flipY ? float(imageHeight) - p.y : p.y;
+            else p = float3{p.x * scale, (flipY ? -p.y : p.y) * scale, (flipZ ? -p.z : p.z) * scale};
+            h[size_t(s)].point[k] = p;
+            h[size_t(s)].confidence[k] = i < confidence.size() ? confidence[i] : 1.f;
+        }
+    return h;
+}
+
+using HandFrame = std::array<HandPose, 2>; // subject's left, then right
+
+// Estimators return display rows. The hand frame used by solveFingers is Y up.
+// GPU-TWIN: exempt — input coordinate convention. SIMD: exempt — fixed size I/O.
+inline void flipHandRows(HandFrame& hands, int height) {
+    for (auto& side : hands)
+        for (auto& p : side.point) p.y = float(height) - p.y;
+}
+
 struct CaptureTrack {
     CaptureSpace space = CaptureSpace::World;
     float fps = 30;
     int imageWidth = 0, imageHeight = 0;
     std::string source;              // landmark set id the track came from
     std::vector<CaptureFrame> frames;
+    // Optional, indexed exactly like frames. Body lifting never invents depth for fingers.
+    std::vector<HandFrame> hands;
+    CaptureSpace handSpace = CaptureSpace::World;
     float duration() const { return frames.empty() ? 0.f : frames.back().time - frames.front().time; }
 };
 

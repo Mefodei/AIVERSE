@@ -1,0 +1,12 @@
+{
+  "sha": "1aa40f6735535002acc9151f90cd274ee8f35dc3",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "import os,subprocess,sys\nr=subprocess.run([\"ctest\",\"--test-dir\",os.environ[\"BUILD_ROOT\"],\"--no-tests=error\",\"-R\",\"^online_backend$\",\"-V\"],capture_output=True,text=True)\nfor line in r.stdout.splitlines():\n if \"online checkpoint:\" in line or \"online managed workers:\" in line or \"tests passed,\" in line:print(line)\nsys.exit(r.returncode)"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/recovery-pending-1aa40f67.log.txt",
+  "sha256": "67c83335a2a9177c00bb2a30fb08332ab7e02897fe3e09bdc0440c20332a630c"
+}

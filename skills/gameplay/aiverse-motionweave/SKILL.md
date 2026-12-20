@@ -194,5 +194,9 @@ Turn a video or a keypoint file into a skeleton clip on any humanoid authoring m
   `mocap_process` (read the `clean`, `lift`, `feet` reports: slide, penetration, contact segments) →
   `mocap_solve dryRun` (read `missingRoles`) → `mocap_solve` with `expectedModelRevision` (optionally `sequence` to
   add it to a Motion Director sequence as a reference clip).
+- For fingers, use WholeBody input. Inspect `mocap_get` with `includeHands: true` and a positive `count`.
+  `handSpace: "image"` means projected observations even after body lifting. Check finger rotation channels
+  in `mocap_solve` with `dryRun: true`. Set `fingers: false` for a body-only comparison. See
+  [the hand track format](../../../docs/video-mocap.md#finger-tracks).
 - Rules: never invent missing joints or roles, report them; models must be the project's own files (nothing is
   downloaded); presentation only, float; area rules in `docs/agents/motionweave.md` (section "Video mocap (MIMIC)").

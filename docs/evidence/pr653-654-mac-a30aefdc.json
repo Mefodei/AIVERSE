@@ -1,0 +1,12 @@
+{
+  "sha": "a30aefdcad8aef7870495d43991b89c07e932118",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "\nimport os,subprocess,sys\nfrom pathlib import Path\nr=Path(os.environ[\"BUILD_ROOT\"])\ndef test(*args):\n    p=subprocess.run(args,capture_output=True,text=True)\n    print(Path(args[0]).name if len(args)==1 else args[2], \"exit\", p.returncode, flush=True)\n    p.check_returncode()\nfor i in range(3):\n    test(r/\"aiverse_ui_viewport_tests\")\nfor n in (\"core\",\"solve\",\"feet\",\"lift\",\"face\",\"fingers\",\"estimate\"):\n    test(r/(\"aiverse_video_mocap_\"+n+\"_tests\"))\ntest(sys.executable,\"-B\",\"tools/mcp/audit_registry.py\",r/\"aiversemcp\",\"--engine\",\".\")\ntest(sys.executable,\"-B\",\"tests/animation/video_mocap_hands.py\",r/\"aiversemcp\")\ntest(sys.executable,\"-B\",\"tests/animation/video_mocap_ops.py\",r/\"aiverse_modeling\",\".\",r/\"aiverse_video_core_test\",r/\"aiverse_video_mocap_estimate_tests\",\"--require-motion-director\")\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/pr653-654-mac-a30aefdc.log.txt",
+  "sha256": "ed29e8575bd454a9736957f5990da1ced16d4b048a32e4cb7a9f93481b3e8052"
+}

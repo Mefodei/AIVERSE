@@ -388,6 +388,8 @@ for matches and TCP 28001 and 28003 for signed control. Allow 1-16 processes, 1-
 each and 1-86400 idle seconds. The matchmaker prefers the least occupied available worker,
 starts one when needed and keeps requests waiting at capacity. Normal queue expiry applies.
 The first allocation can require another poll while the listener starts. Idle workers exit.
+A local worker awaiting signed confirmation of a restore stays reserved until the
+supervisor resolves that allocation or recovery expires. A dead worker is still removed.
 Use externally configured servers for remote clients.
 
 ### Lockstep worker recovery

@@ -67,6 +67,14 @@ public:
             CaptureFrame rec = raw;
             rec.time = t - recordStart_;
             track_.frames.push_back(rec);
+            if (e.hasHands || !track_.hands.empty()) {
+                track_.hands.resize(track_.frames.size()); // also pad earlier missed detections
+                track_.handSpace = CaptureSpace::Image;
+                if (e.hasHands && e.person) {
+                    track_.hands.back() = e.hands;
+                    flipHandRows(track_.hands.back(), height_);
+                }
+            }
             lastRecordT_ = rec.time;
         }
         return true;

@@ -133,7 +133,10 @@ void layerTests(UiLayer& ui) {
     check(clicks == 1, "drag over a button does not click it");
     check(!ui.touchScrolling() && std::abs(list->GetScrollTop() - 120) <= 1, "rested release: no fling");
 
-    // flick: the list glides on after release and stops at its end
+    // flick: the list glides on after release and stops at its end. The finger covers 200 px and leaves 60 px for
+    // the glide, so a busy machine that stretches the sleeps (a slower flick) still reaches the end.
+    const float maxTop = list->GetScrollHeight() - list->GetClientHeight();
+    list->SetScrollTop(maxTop - 260);
     touch(ui, EventType::TouchBegin, 50, 280);
     for (int i = 1; i <= 8; ++i) { sleepMs(8); touch(ui, EventType::TouchMove, 50, 280 - 25.f * i); }
     touch(ui, EventType::TouchEnd, 50, 80);
@@ -141,7 +144,6 @@ void layerTests(UiLayer& ui) {
     check(ui.touchScrolling(), "flick starts a fling");
     ui.update();
     for (int i = 0; i < 400 && ui.touchScrolling(); ++i) { sleepMs(4); ui.update(); }
-    const float maxTop = list->GetScrollHeight() - list->GetClientHeight();
     check(list->GetScrollTop() > atRelease, "fling keeps scrolling after the finger lifts");
     check(!ui.touchScrolling() && std::abs(list->GetScrollTop() - maxTop) <= 1, "fling stops at the end of the list");
     check(clicks == 1, "flick does not click");

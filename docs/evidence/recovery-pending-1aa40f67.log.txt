@@ -1,0 +1,4 @@
+338: online checkpoint: invalid seed and history refused, lost reply reconciled: ok
+338: online checkpoint: two secure peers, spare worker, ECS snapshot and replay agree: ok
+338: online managed workers: demand, capacity, crash, fresh tickets, idle shutdown: ok
+100% tests passed, 0 tests failed out of 1

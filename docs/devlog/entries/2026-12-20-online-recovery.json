@@ -6,10 +6,11 @@
   "summary": "На карте Training Range оба клиента AiverseGame автоматически подключились к резервному серверу и продолжили матч.",
   "body": [
     "Мы запустили два игровых клиента с отдельными гостевыми профилями и остановили основной сервер во время матча. Online выдал обоим игрокам новые билеты. Искать матч заново не пришлось.",
-    "В контрольном прогоне оба клиента восстановились с тика 80. На тике 140 сервер подтвердил совпадение контрольных сумм симуляции. Игроки сохранили свои места и команды."
+    "В контрольном прогоне оба клиента восстановились с тика 80. На тике 140 сервер подтвердил совпадение контрольных сумм симуляции. Игроки сохранили свои места и команды.",
+    "Отдельно проверили потерю ответа от резервного сервера. Пока Online выясняет, принят ли матч, сервер остаётся запущенным. После восстановления оба клиента получили одинаковое состояние мира."
   ],
   "verified": "Два процесса AiverseGame на macOS с Metal, два игровых сервера и Online. Проверили отрисовку обоих клиентов после восстановления.",
-  "limits": "Все процессы работали на одной машине. Задержки между регионами и потерю обоих серверов в этом тесте не проверяли.",
+  "limits": "Все процессы работали на одной машине. Задержки между регионами и потерю обоих серверов в этом тесте не проверяли. Для переноса матча нужны служба Online и два серверных процесса. В одном браузере такой перенос запустить нельзя.",
   "status": "in-progress",
   "branch": "codex/main-510-graphical",
   "commit": "7b229542fb",
@@ -36,8 +37,9 @@
   "summaryEn": "Both AiverseGame clients reconnected automatically to a standby server on Training Range.",
   "bodyEn": [
     "We started two game clients with separate guest profiles and stopped the primary server mid-match. Online issued new tickets to both players without sending them back to matchmaking.",
-    "Both clients resumed at tick 80 in the recorded test. At tick 140 the server confirmed matching simulation checksums. Players kept their original seats and teams."
+    "Both clients resumed at tick 80 in the recorded test. At tick 140 the server confirmed matching simulation checksums. Players kept their original seats and teams.",
+    "We also dropped the standby server’s reply in a separate test. Online keeps the server alive while it checks whether the match was accepted. Both clients agreed on the restored world state."
   ],
   "verifiedEn": "Two AiverseGame processes on macOS with Metal, two game servers and Online. Both clients rendered frames after recovery.",
-  "limitsEn": "All processes ran on one machine. This test did not cover regional latency or the loss of both servers."
+  "limitsEn": "All processes ran on one machine. This test did not cover regional latency or the loss of both servers. Failover needs the Online service and two server processes. It cannot run inside a browser alone."
 }

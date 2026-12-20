@@ -1,0 +1,18 @@
+aiverse_motion_director_core_tests exit 0
+aiverse_motion_director_stub_tests exit 0
+aiverse_motion_director_external_tests exit 0
+aiverse_motion_director_gpu_metal exit 0
+  motion director 4 s at 30 fps: 121 frames x 53 nodes, translation 5.96e-08 m, rotation 2.78e-03 deg (frame 98, shinR), scale 0.00e+00
+  motion director 12 s at 120 fps: 1441 frames x 53 nodes, translation 5.96e-08 m, rotation 6.84e-03 deg (frame 1158, shinR), scale 0.00e+00
+MOTION DIRECTOR GPU twin PASS
+tests/animation/motion_director_flag_off.py exit 0
+flag OFF: 735 tools, no motion_* operations
+tests/animation/motion_director_ops.py exit 0
+motion_* operations: create/get/set/undo/redo, validate, sample, providers, generate, retarget, neural/external providers with host audit passed
+tools/mcp/audit_registry.py exit 0
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+build exit 0
+test:web exit 0
+pass 580
+fail 0
+skipped 0

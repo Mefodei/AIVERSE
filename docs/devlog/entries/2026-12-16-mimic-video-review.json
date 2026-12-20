@@ -13,18 +13,20 @@
     "Мы взяли два коротких фрагмента с частотой 30 кадров в секунду. Распознавание началось с отметки 0,081 секунды и брало каждый второй кадр. Первая подходящая картинка находится на отметке 0,10 секунды в исходнике. На шкале фрагмента это начало записи.",
     "У третьей позы на шкале уже 0,13 секунды, а исходный кадр снят на отметке 0,23 секунды. В Studio мы открыли обе записи, вернулись к первой и проверили каждый переход вперёд и назад. Воспроизведение остановилось на последней позе.",
     "В отдельной проверке модель нашла человека на всех 36 кадрах двух фрагментов. Движок восстановил движение в 3D. Второй фрагмент дал по восемь кадров контакта с землёй на каждую стопу. В первом фрагменте детектор не отметил ни одного контакта, поэтому судить по нему о фиксации стоп нельзя.",
-    "Позы получены моделью OpenMMLab RTMPose-m Halpe26. Тестовые видео Mixkit «Young man walking listening to music from his headphones» и «Young woman walking slowly through nature» использованы по лицензии Mixkit Stock Video Free License."
+    "Позы получены моделью OpenMMLab RTMPose-m Halpe26. Тестовые видео Mixkit «Young man walking listening to music from his headphones» и «Young woman walking slowly through nature» использованы по лицензии Mixkit Stock Video Free License.",
+    "В версии 5.1.0 MIMIC сохраняет по 21 точке каждой кисти. На записи из 325 кадров мы проверили, как двигаются 15 суставов пальцев правой руки. Движение тела осталось прежним. Кадры ниже показывают проверку позы в Studio."
   ],
   "bodyEn": [
     "We used two short clips at 30 frames per second. Estimation started at 0.081 seconds and sampled every other frame. The first available picture is at 0.10 seconds in the source. It marks the start of the take.",
     "The third pose is at 0.13 seconds on the timeline and 0.23 seconds in the original video. We switched takes, returned to the first one and checked each step forward and back in Studio. Playback stopped at the last pose.",
     "In a separate check, the model detected a person in all 36 frames from the two excerpts. The engine reconstructed the motion in 3D. The second excerpt had eight contact frames per foot. The detector marked no contacts in the first excerpt, so it cannot tell us how well foot locking worked.",
-    "OpenMMLab RTMPose-m Halpe26 supplied the poses. The two Mixkit clips, “Young man walking listening to music from his headphones” and “Young woman walking slowly through nature”, are used under the Mixkit Stock Video Free License."
+    "OpenMMLab RTMPose-m Halpe26 supplied the poses. The two Mixkit clips, “Young man walking listening to music from his headphones” and “Young woman walking slowly through nature”, are used under the Mixkit Stock Video Free License.",
+    "In 5.1.0 MIMIC retains 21 points per hand. We checked 15 right finger joints over a 325-frame recording. Body motion stayed unchanged. The images below show pose review in Studio."
   ],
   "verified": "На Mac модель нашла человека на шести выбранных кадрах. Во всех 12 проверках перемотки изображение под скелетом побайтно совпало с кадром, который движок извлёк по сохранённой отметке времени. После переноса движений на тестовый скелет мы прочитали ссылки на оба клипа из сохранённой последовательности Motion Director.",
   "verifiedEn": "On Mac, the model detected a person in all six sampled frames. In all 12 scrub checks, the picture beneath the skeleton matched the image extracted at the saved timestamp byte for byte. Both saved takes were read back as Motion Director clip references after solving on a test skeleton.",
-  "limits": "Проверены короткие фрагменты из файлов. Точность суставов и работа в реальном времени требуют отдельных измерений.",
-  "limitsEn": "This check used short video files. Joint accuracy and real-time performance require separate measurements.",
+  "limits": "Проверены короткие фрагменты из файлов. Точность суставов и работа в реальном времени требуют отдельных измерений. Для этого инструмента нужна настольная Studio. До выпуска 5.1.0 осталось проверить физическую камеру и воспроизведение в Windows WebView.",
+  "limitsEn": "This check used short video files. Joint accuracy and real-time performance require separate measurements. This tool requires desktop Studio. Physical camera capture and Windows WebView playback still need verification before 5.1.0 ships.",
   "media": [
     {
       "src": "docs/devlog/media/2026-12-16-mimic-video-review/cut.png",

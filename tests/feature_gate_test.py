@@ -51,14 +51,16 @@ class McpAuditTest(unittest.TestCase):
     def responses(self, extra=()):
         names = sorted({name for group in mcp_audit.REQUIRED.values() for name in group} | set(extra))
         linked = (mcp_audit.REQUIRED["studio_assets"] + mcp_audit.REQUIRED["studio_planet_view"]
-                  + mcp_audit.REQUIRED["studio_preview"])
+                  + mcp_audit.REQUIRED["studio_preview"] + mcp_audit.REQUIRED["studio_editor_ports"])
         payload = {"count": len(names), "tools": [
             {"name": name, "guiOnly": False, "studioLinkOnly": name in linked}
             for name in names]}
         return [
             {"id": 1, "result": {"protocolVersion": "2024-11-05"}},
             {"id": 2, "result": {"tools": [{"name": name} for name in names]}},
-            {"id": 3, "result": {"content": [{"type": "text", "text": json.dumps(payload)}]}}
+            {"id": 3, "result": {"content": [{"type": "text", "text": json.dumps(payload)}]}},
+            {"id": 99, "result": {"content": [{"type": "text", "text": json.dumps({
+                "devices": [{"id": "iphone-15", "name": "iPhone 15", "group": "iOS"}]})}]}}
         ] + [
             {"id": index, "result": {"isError": True, "content": [
                 {"type": "text", "text": "Requires an authenticated HTML5 Studio agent link"}]}}
@@ -69,6 +71,17 @@ class McpAuditTest(unittest.TestCase):
         responses = self.responses()
         responses[-1]["result"]["isError"] = False
         self.assertEqual(self.run_audit(responses)[0], 2)
+
+    def test_headless_device_filter(self):
+        responses = self.responses()
+        device = next(row for row in responses if row["id"] == 99)
+        responses.remove(device)
+        self.assertEqual(self.run_audit(responses)[0], 2)
+        responses.append(device)
+        for devices in ([], [{"id": "desktop"}], [{"id": "iphone"}, {"id": "tablet"}]):
+            with self.subTest(devices=devices):
+                device["result"]["content"][0]["text"] = json.dumps({"devices": devices})
+                self.assertEqual(self.run_audit(responses)[0], 2)
 
     def test_protocol_failures(self):
         self.assertEqual(self.run_audit(self.responses())[0], 0)

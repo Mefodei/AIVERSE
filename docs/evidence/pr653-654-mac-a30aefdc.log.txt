@@ -1,0 +1,13 @@
+aiverse_ui_viewport_tests exit 0
+aiverse_ui_viewport_tests exit 0
+aiverse_ui_viewport_tests exit 0
+aiverse_video_mocap_core_tests exit 0
+aiverse_video_mocap_solve_tests exit 0
+aiverse_video_mocap_feet_tests exit 0
+aiverse_video_mocap_lift_tests exit 0
+aiverse_video_mocap_face_tests exit 0
+aiverse_video_mocap_fingers_tests exit 0
+aiverse_video_mocap_estimate_tests exit 0
+tools/mcp/audit_registry.py exit 0
+tests/animation/video_mocap_hands.py exit 0
+tests/animation/video_mocap_ops.py exit 0

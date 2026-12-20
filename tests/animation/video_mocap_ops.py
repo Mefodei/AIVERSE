@@ -280,6 +280,20 @@ with tempfile.TemporaryDirectory() as tmp:
             def estimate(name, path='video/clip.mov', **params):
                 return call('mocap_estimate', name=name, video=path, options=opts, **params)
 
+            # Synthetic SimCC has repeated colour peaks: verify routing and Y convention, not pose accuracy.
+            subprocess.run([model_writer, '--write-wholebody', str(project / 'models' / 'simcc133.onnx')], check=True)
+            whole = dict(opts, model='models/simcc133.onnx', preset='rtmw-wholebody133')
+            take = call('mocap_estimate', name='hands', video='video/clip.mov', options=whole, maxFrames=2)
+            assert take.get('people') == 2, take
+            body = call('mocap_get', name='hands', count=2, includeHands=True)
+            assert body['handSpace'] == 'image'
+            for sample in body['frameData']:
+                for side, joint in enumerate(('leftHand', 'rightHand')):
+                    xyzw = sample['hands'][side]
+                    offset = 3 * body['joints'].index(joint)
+                    assert len(xyzw) == 84 and xyzw[39] > 0
+                    assert max(abs(xyzw[36+k] - sample['p'][offset+k]) for k in range(3)) < .001
+
             cut = estimate('cut', start=.081, end=.30, stride=2, maxFrames=3)
             assert cut.get('pictures') == 3 and cut['capture']['image'] == [64, 96], cut
             reopened = call('mocap_get', name='cut', count=10)
@@ -327,6 +341,10 @@ with tempfile.TemporaryDirectory() as tmp:
             assert turned['capture']['image'] == [64, 96], turned
             assert 'error' in call('mocap_record_camera', name='cam', device='file:video/clip.mov', seconds=0.3, options=opts)  # exists
             assert call('mocap_get', name='cam')['frames'] == c['frames']
+            recorded = call('mocap_record_camera', name='hands_cam', device='file:video/clip.mov', seconds=.3, options=whole)
+            assert recorded.get('people', 0) > 0, recorded
+            hands_cam = call('mocap_get', name='hands_cam', count=1, includeHands=True)
+            assert hands_cam['handSpace'] == 'image' and len(hands_cam['frameData'][0]['hands'][0]) == 84
             print(f"mocap ops: camera recorded {cam['pictures']} pictures ({cam['people']} with a person) of {cam['cameraFrames']} camera frames")
 
 print(f"mocap ops: {FRAMES} frames; clean jitter {clean['jitterBefore']:.4f} -> {clean['jitterAfter']:.4f}, filled {clean['filled']}; "

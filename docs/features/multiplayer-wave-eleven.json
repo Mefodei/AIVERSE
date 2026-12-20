@@ -142,8 +142,10 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Five CTest suites, 28 Studio web tests, registry audit and packaged Studio checks.",
+      "note": "Mac online_backend verified idle expiry during a lost allocation reply, signed reconciliation and two-peer ECS replay. Earlier coverage includes five CTest suites, 28 Studio web tests, registry audit and packaged Studio checks.",
       "evidence": [
+        "docs/evidence/recovery-pending-1aa40f67.json",
+        "docs/agent-handoffs/pr653-654-worker-recovery.md",
         "docs/agent-handoffs/multiplayer-wave-eleven.md",
         "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
       ]
@@ -165,9 +167,13 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Targets 5.1.0. Release and site publication pending before main.",
-      "evidence": []
+      "status": "pass",
+      "note": "The bilingual recovery article and both graphical client frames are live. Online worker management runs on the server outside the browser. The idle timer fix has no UI. This verifies publication of the feature article only.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-20-online-recovery.json",
+        "docs/agent-handoffs/pr653-654-platforms.md",
+        "docs/agents/contracts/release-site.md"
+      ]
     }
   },
   "integrations": {
@@ -188,6 +194,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+    "docs/evidence/recovery-pending-1aa40f67.json"
   ]
 }

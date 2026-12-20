@@ -221,8 +221,10 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac hardware Metal bench, game ORCA, Studio session, catalog, TypeScript and dock tests. Linux reports retained for historical context. Rechecked on the local squash candidate. CMake targets rebuilt from the combined tree. Workspace probes reused the arm64 source branch executable. F30 reran the profile and policy executables, the 211-row catalogue audit and the scoped LIQUA consumer.",
+      "note": "5.1 Mac repeat covers the updated capture catalog, compute profile and policy, Motion Director, and 580 Studio web tests. Earlier checks follow. Mac hardware Metal bench, game ORCA, Studio session, catalog, TypeScript and dock tests. Linux reports retained for historical context. Rechecked on the local squash candidate. CMake targets rebuilt from the combined tree. Workspace probes reused the arm64 source branch executable. F30 reran the profile and policy executables, the 211-row catalogue audit and the scoped LIQUA consumer.",
       "evidence": [
+        "docs/evidence/motion-catalog-e7b52ff9.json",
+        "docs/agent-handoffs/pr654-catalog-consumers.md",
         "docs/evidence/compute-profiler-linux-gpu.json",
         "docs/evidence/compute-profiler-studio-web.json",
         "docs/evidence/compute-tuning-metal.json",
@@ -275,6 +277,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/liqua-neighbors-f30.json"
+    "docs/evidence/motion-catalog-e7b52ff9.json"
   ]
 }

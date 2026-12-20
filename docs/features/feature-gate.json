@@ -168,9 +168,12 @@
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Shared native-module host build wiring changes; cross-platform and runtime acceptance pending.",
-      "evidence": []
+      "status": "pass",
+      "note": "Verified native project selection, native runtime and LivePatch modules on Windows MSVC and Linux clang in CI and macOS arm64 in the combined quick run. No mobile claim.",
+      "evidence": [
+        "docs/agent-handoffs/pr653-654-platforms.md",
+        "docs/agent-handoffs/pr653-654-mac-quick.md"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -195,8 +198,12 @@
     },
     "tests": {
       "status": "pass",
-      "note": "20 feature-gate tests passed. Registry, contracts and all four readiness MCP operations were verified against the native implementation. The integrated source 460ce965c passed all 22 Feature Gate tests and the separate reused-cache native-project fixture.\n2026-12-05 squash-aware provenance (T-1): GateTest 14/14 on d298efd79 incl. the squashed-branch fixture (ancestor, origin branch, local-only, recorded SHA, too-short prefix, fabricated, unlinked and stale cases). The e0b95cf24 reports stay listed; their logs are the feature-gate-a4a078735-*.log.txt files the reports name (digests match). Not rerun on this branch: native-project build, Studio web/typecheck and the McpAuditTest cases (two of those fail on origin/main b5e75e426 too). The 2026-12-17 owner repair passed 26 tests before commit. Repeated all five McpAuditTest cases on ce041fb55a with the mixed live registry audit. Coverage includes wrong owner, missing name, malformed answers, timeout and missing SDK. The integrated repeat on 4191498559 passed all 26 tests including provenance, 77 Studio contract tests, native project configuration, skill and architecture guards. Historical records are preserved in docs/evidence.",
+      "note": "All 27 feature gate tests and the live standalone registry passed on Mac arm64. Earlier evidence follows. 20 feature-gate tests passed. Registry, contracts and all four readiness MCP operations were verified against the native implementation. The integrated source 460ce965c passed all 22 Feature Gate tests and the separate reused-cache native-project fixture.\n2026-12-05 squash-aware provenance (T-1): GateTest 14/14 on d298efd79 incl. the squashed-branch fixture (ancestor, origin branch, local-only, recorded SHA, too-short prefix, fabricated, unlinked and stale cases). The e0b95cf24 reports stay listed; their logs are the feature-gate-a4a078735-*.log.txt files the reports name (digests match). Not rerun on this branch: native-project build, Studio web/typecheck and the McpAuditTest cases (two of those fail on origin/main b5e75e426 too). The 2026-12-17 owner repair passed 26 tests before commit. The 5.1 registry fixture now includes the linked Studio editor ports and the standalone filtered device list. Repeated all five McpAuditTest cases on ce041fb55a with the mixed live registry audit. Coverage includes wrong owner, missing name, malformed answers, timeout and missing SDK. The integrated repeat on 4191498559 passed all 26 tests including provenance, 77 Studio contract tests, native project configuration, skill and architecture guards. Historical records are preserved in docs/evidence.",
       "evidence": [
+        "docs/evidence/pr653-654-acceptance-2764cc8a.json",
+        "docs/agent-handoffs/pr653-654-recheck.md",
+        "docs/evidence/pr653-654-acceptance-73edb2bf.json",
+        "docs/agent-handoffs/pr653-654-recorded-hand.md",
         "docs/evidence/integration-tools-b954cd47a.json",
         "docs/evidence/feature-readiness-stdio-b954cd47a.json",
         "docs/evidence/feature-gate-e0b95cf24-feature-suite.log.txt",
@@ -204,7 +211,10 @@
         "docs/evidence/feature-gate-a4a078735-contracts.log.txt",
         "docs/evidence/feature-gate-squash-provenance-d298efd79.log.txt",
         "docs/evidence/markup5-mcp-owners.json",
-        "docs/evidence/markup5-mcp-owners.log.txt"
+        "docs/evidence/markup5-mcp-owners.log.txt",
+        "docs/evidence/release50-web-lockstep-final.json",
+        "docs/evidence/markup-mcp-bridge-50.json",
+        "docs/evidence/site-tooling-rc-toolkit.json"
       ]
     },
     "handoff": {
@@ -252,8 +262,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/release50-web-lockstep-final.json",
-    "docs/evidence/markup-mcp-bridge-50.json",
-    "docs/evidence/site-tooling-rc-toolkit.json"
+    "docs/evidence/pr653-654-acceptance-2764cc8a.json"
   ]
 }

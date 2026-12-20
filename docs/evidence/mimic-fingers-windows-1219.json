@@ -1,0 +1,12 @@
+{
+  "sha": "598f451a782aed409fe4f2c8a6aaea637624dd05",
+  "argv": [
+    "python",
+    "-B",
+    "-c",
+    "import os,subprocess,sys\nbuild=os.path.join(os.environ[\"BUILD_ROOT\"],\"native\")\nr=subprocess.run([\"ctest\",\"--test-dir\",build,\"-R\",\"^animation_video_mocap_\",\"--output-on-failure\"],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)\nout=r.stdout.replace(build,\"$BUILD_ROOT/native\").replace(build.replace(chr(92),\"/\"),\"$BUILD_ROOT/native\")\nsys.stdout.buffer.write(out.encode(\"utf-8\"))\nsys.exit(r.returncode)"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/mimic-fingers-windows-1219.log.txt",
+  "sha256": "ffa4c97a2682f61bad0ab8a756e082aa7ca4a2fbb89eda27989735dbcf26e0e8"
+}

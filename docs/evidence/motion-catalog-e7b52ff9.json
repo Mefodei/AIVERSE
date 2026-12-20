@@ -1,0 +1,12 @@
+{
+  "sha": "e7b52ff961e72d7cfa25e00af64ad481ef12e63e",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "\nfrom pathlib import Path\nimport os,subprocess,sys\nb=Path(os.environ[\"BUILD_ROOT\"])\nq=Path(os.environ[\"QUICK_ROOT\"])\ndef test(*args,web=False):\n r=subprocess.run(args,text=True,capture_output=True,cwd=\"apps/studio-web\" if web else \".\")\n print(args[2] if len(args)>2 else Path(args[0]).name,\"exit\",r.returncode,flush=True)\n if r.returncode:raise SystemExit(1)\n for line in (r.stdout+r.stderr).splitlines():\n  if line.startswith((\"compute_twin_catalog:\", \"motion_*\",\"flag OFF\",\"MOTION DIRECTOR GPU twin\",\"  motion director \",\"PASS tools/list\")):print(line)\n return r.stdout\nfor n in (\"core\",\"stub\",\"external\"):\n test(q/(\"aiverse_motion_director_\"+n+\"_tests\"))\ntest(b/\"metal/aiverse_motion_director_gpu_metal\")\ntest(sys.executable,\"-B\",\"tests/animation/motion_director_flag_off.py\",b/\"aiversemcp-off\",\".\")\ntest(sys.executable,\"-B\",\"tests/animation/motion_director_ops.py\",b/\"aiverse_modeling\",\".\")\ntest(sys.executable,\"-B\",\"tools/mcp/audit_registry.py\",b/\"aiversemcp\",\"--engine\",\".\",\"--feature-manifest\",\"docs/features/motion-director.json\")\ntest(\"npm\",\"run\",\"build\",\"--\",\"--outDir\",b/\"web-dist-repeat\",web=True)\noutput=test(\"npm\",\"run\",\"test:web\",web=True)\nfor field in (\"pass\",\"fail\",\"skipped\"):\n total=sum(int(s.split()[-1]) for s in output.splitlines() if s.startswith(\"# \"+field+\" \"))\n print(field,total)\n if field==\"pass\":assert total>0\n else:assert total==0\n\nfor n in (\"profile\",\"policy\"):\n name=\"compute_\"+n+\"_test\"\n test(\"clang++\",\"-std=c++20\",\"-I.\",\"tests/compute/\"+name+\".cpp\",\"-o\",b/name)\n test(b/name)\ntest(sys.executable,\"-B\",\"tools/compute/check_twin_catalog.py\",\".\")\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/motion-catalog-e7b52ff9.log.txt",
+  "sha256": "1e569021e588163f2c7a24a5c02cb03c6f850cc0894336f3a411b4ec8481a14f"
+}

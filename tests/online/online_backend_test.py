@@ -607,6 +607,14 @@ def worker_checks(tmp, cfg, a, connect):
                         check(not rejected.get('ok'), 'invalid checkpoint accepted')
                     reply = deliver(key, addr, message)
                     check(reply.get('ok'), 'restore rejected')
+                    # Make the worker appear idle before the next signed status
+                    # poll. A pending restore must survive even a slow tick.
+                    port = int(addr.rpartition(':')[2])
+                    spare = pool.children[port]
+                    pool.unused[port] = time.monotonic() - pool.idle - 1
+                    pool.maintain(svc)
+                    check(pool.children.get(port) is spare and port not in pool.unused,
+                          'idle shutdown during unresolved recovery')
                     raise OSError('simulated dropped allocation reply')
 
                 online.control_call = lossy

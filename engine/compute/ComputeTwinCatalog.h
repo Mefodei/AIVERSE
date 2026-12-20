@@ -135,6 +135,7 @@ enum class TwinCheck : uint8_t { BitExact, Tolerance, Conservative, Exempt };
     X("video.platform_codecs", "video", "engine/video/VideoCodecPlatform.h", "", Exempt) \
     X("video.camera_capture", "video", "engine/video/CameraCapture.h", "", Exempt) \
     X("video.clip_recorder", "video", "engine/video/ClipRecorder.h", "", Exempt) \
+    X("animation.capture_hand_rows", "animation", "engine/animation/capture/CaptureSkeleton.h", "", Exempt) \
     X("animation.landmark_json", "animation", "engine/animation/capture/LandmarkJson.h", "", Exempt) \
     X("animation.face_json", "animation", "engine/animation/capture/FaceJson.h", "", Exempt) \
     X("animation.capture_loess", "animation", "engine/animation/capture/TrackCleanup.h", "engine/animation/capture/GpuCapture.h", Tolerance) \

@@ -1,0 +1,31 @@
+tools/compute/check_twin_catalog.py exit 0
+compute_twin_catalog: OK, 277 algorithms (62 bit-exact, 59 tolerance/conservative, 156 exempt), 40 support headers
+tests/feature_gate_test.py exit 0
+Ran 27 tests in 51.936s
+OK
+tests/site_web_demos.py exit 0
+Ran 12 tests in 0.367s
+OK (skipped=1)
+tools/site/build.py exit 0
+tools/mcp/audit_registry.py exit 0
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+aiverse_ui_viewport_tests exit 0
+aiverse_video_mocap_core_tests exit 0
+aiverse_video_mocap_solve_tests exit 0
+aiverse_video_mocap_feet_tests exit 0
+aiverse_video_mocap_lift_tests exit 0
+aiverse_video_mocap_face_tests exit 0
+aiverse_video_mocap_fingers_tests exit 0
+aiverse_video_mocap_estimate_tests exit 0
+aiverse_video_mocap_gpu_metal exit 0
+  video mocap cleanup: 162216 frames, loess 8.66e-06 m / 4.40e-03 px, bones 7.25e-07 m, lift scale rel 2.35e-07
+  video mocap solve: 240 frames x 53 bones x 3 root modes, body 1.83e-04 deg, fingers 3.93e-05 deg, hips 0.00e+00 m
+  video mocap face: 600 frames, channels 1.43e-06, smoothing 1.19e-07
+  video mocap feet: 300 frames, foot lock + knee IK 4.16e-06 m
+  video mocap pose image: 36 crops (4 rotations, RGB/BGR, edge boxes) tensor 5.96e-07; heatmap + SimCC decode 0.00e+00 px, scores equal
+tests/animation/video_mocap_hands.py exit 0
+tests/animation/video_mocap_ops.py exit 0
+tests/animation/video_mocap_asl.py exit 0
+PASS 325 frames, 15 right finger rotations, unchanged body, persistence and undo/redo
+MediaPipe 1.5.0, median difference from reference 0.128 mm
+PASS 325 frames, 15 right finger rotations, unchanged body, persistence and undo/redo

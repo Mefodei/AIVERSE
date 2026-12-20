@@ -437,6 +437,16 @@
           "textEn": "Snow settles on land and ice forms on water. Map fields supply amounts or thresholds evaluated against PHYSIS snow and ice. NEREID controls the rise within terrain.water.floodMax. Metal checks cover an elevated lake freezing, thawing and flooding the low bank. Set fields and thresholds in Studio or through MCP. A WebGL2 demo shows the seasonal cycle."
         },
         {
+          "id": "accept-terrain-season-cover",
+          "acceptanceOf": "terrain-season-cover",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Сезонный покров рельефа и подъём воды",
+          "titleEn": "Verification — Seasonal terrain cover and rising water",
+          "text": "Сравнить смену сезонов на целевых платформах и опубликовать веб-пример.",
+          "textEn": "Compare seasonal transitions across target platforms and publish a web example."
+        },
+        {
           "id": "terrain-ground-cover",
           "status": "done",
           "date": "2026-12-19",
@@ -1889,6 +1899,16 @@
           "textEn": "GLSL division is not correctly rounded, so a shadow filter tap with zero weight could get a tiny positive one and ask for a shadow page that is not resident. The filter now skips taps with a negligible weight."
         },
         {
+          "id": "accept-sun-vsm-zero-weight-tap",
+          "acceptanceOf": "sun-vsm-zero-weight-tap",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Тень солнца не пропадает на границе страницы из-за округления на NVIDIA",
+          "titleEn": "Verification — Sun shadows no longer drop out at a page edge because of NVIDIA rounding",
+          "text": "Показать тени на границе страниц в интерактивной сцене.",
+          "textEn": "Show shadows at page boundaries in an interactive scene."
+        },
+        {
           "id": "lightbake-extensions",
           "status": "done",
           "date": "2026-12-03",
@@ -2235,6 +2255,17 @@
           "date": "2026-12-19"
         },
         {
+          "id": "accept-sky-dome-snow-coat",
+          "acceptanceOf": "sky-dome-snow-coat",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Градиент неба и снег на моделях",
+          "titleEn": "Verification — Sky gradient and snow on models",
+          "text": "Сопоставить небо и снег на аппаратных GPU и опубликовать интерактивную сцену.",
+          "textEn": "Compare sky and snow on hardware GPUs and publish an interactive scene.",
+          "displaySystem": "sky"
+        },
+        {
           "id": "physical-sky-mobile-limit",
           "status": "done",
           "target": "5.0.0",
@@ -2244,6 +2275,17 @@
           "textEn": "Mobile GPUs use the Low physical sky preset or lower, with volumetric sun rays disabled.",
           "displaySystem": "sky",
           "date": "2026-12-19"
+        },
+        {
+          "id": "accept-physical-sky-mobile-limit",
+          "acceptanceOf": "physical-sky-mobile-limit",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Ограничение нагрузки физического неба на мобильных GPU",
+          "titleEn": "Verification — Lower physical sky cost on mobile GPUs",
+          "text": "Замерить нагрузку на физическом мобильном устройстве и показать результат в демо.",
+          "textEn": "Measure GPU cost on a physical mobile device and show the result in a demo.",
+          "displaySystem": "sky"
         },
         {
           "id": "prisma-sun-shafts-offscreen",
@@ -2690,11 +2732,12 @@
         {
           "id": "video-mocap",
           "status": "in-progress",
-          "date": "2026-12-16",
-          "title": "Мокап по обычному видео и веб-камере",
-          "titleEn": "Motion capture from ordinary video and a webcam",
-          "text": "В тестовых видеороликах проверили чтение кадров и наложение скелета. Точность распознавания движений ещё оцениваем. Съёмку с веб-камеры пока не проверяли.",
-          "textEn": "We checked frame decoding and skeleton overlays on test videos. Motion recognition accuracy is still under evaluation. Webcam capture has not been tested.",
+          "target": "5.1.0",
+          "date": "2026-12-19",
+          "title": "Движения пальцев в анимации по видео",
+          "titleEn": "Finger animation from video",
+          "text": "MIMIC сохраняет по 21 точке каждой кисти из WholeBody и переносит движения пальцев на скелет персонажа. На записи жестов проверили перенос движения правой кисти на тестовый скелет.",
+          "textEn": "MIMIC keeps 21 WholeBody points per hand and animates fingers on a rigged character. A recorded hand sequence verified the right-hand motion on a test rig.",
           "displaySystem": "mimic"
         },
         {
@@ -3189,12 +3232,13 @@
         },
         {
           "id": "multiplayer-wave-eleven",
-          "status": "in-progress",
+          "status": "done",
+          "date": "2026-12-20",
           "target": "5.1.0",
           "title": "Восстановление сетевого матча",
           "titleEn": "Recover hosted lockstep matches",
-          "text": "Переносить матч на другой процесс и восстанавливать мир по согласованному тику.",
-          "textEn": "Move a match to another worker and restore the world at an agreed tick."
+          "text": "Восстановить мир на согласованном тике и сохранить резервный сервер, если потерялся ответ о переносе матча.",
+          "textEn": "Resume at the agreed tick and keep the spare alive if its allocation reply is lost."
         },
         {
           "id": "multiplayer-wave-ten",
@@ -3561,6 +3605,16 @@
           "titleEn": "Smooth motion and camera tracking in network matches",
           "text": "Клиент использует долю тика сетевого сеанса для отрисовки. Lua-камера может следить за видимой позицией героя между тиками.",
           "textEn": "The client uses the network session’s tick fraction for rendering. Lua cameras can follow the visible hero position between ticks."
+        },
+        {
+          "id": "accept-rollback-view-clock",
+          "acceptanceOf": "rollback-view-clock",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Плавное движение и слежение камеры в сетевом матче",
+          "titleEn": "Verification — Smooth motion and camera tracking in network matches",
+          "text": "Измерить плавность движения камеры при откате на разных платформах и показать сетевой пример.",
+          "textEn": "Measure camera smoothness during rollback across platforms and publish a network example."
         }
       ],
       "name": "Сеть и сервер",
@@ -4078,6 +4132,16 @@
           "textEn": "Studio 5.0 moves native modules to typed system registration. Libraries built for ABI 1 and 2 require a rebuild."
         },
         {
+          "id": "accept-native-module-abi-bump",
+          "acceptanceOf": "native-module-abi-bump",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Переход нативных модулей на ABI 3",
+          "titleEn": "Verification — Native module migration to ABI 3",
+          "text": "Проверить загрузку модулей ABI 3 и отказ для ABI 1 и 2 в поставляемых сборках.",
+          "textEn": "Verify that packaged builds load ABI 3 modules and reject ABI 1 and 2."
+        },
+        {
           "id": "editor-test-script-pools",
           "status": "done",
           "date": "2026-12-19",
@@ -4086,6 +4150,16 @@
           "titleEn": "Component counts in the world tree",
           "text": "Тест инспектора использует тот же список компонентов, что и сохранение игры. В него входят таймеры, зоны и время восстановления скриптов.",
           "textEn": "The inspector test uses the same component inventory as the save system, including script timers, zone membership and cooldowns."
+        },
+        {
+          "id": "accept-editor-test-script-pools",
+          "acceptanceOf": "editor-test-script-pools",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Подсчёт компонентов в дереве мира",
+          "titleEn": "Verification — Component counts in the world tree",
+          "text": "Сверить число компонентов в инспекторе и дереве мира на одной версии движка.",
+          "textEn": "Compare inspector and world tree component counts on the same engine revision."
         },
         {
           "id": "fixed-parse-range",
@@ -4242,6 +4316,16 @@
           "date": "2026-12-19"
         },
         {
+          "id": "accept-ecs-only-migration",
+          "acceptanceOf": "ecs-only-migration",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Перенос игровых систем на ECS",
+          "titleEn": "Verification — Gameplay systems move to ECS",
+          "text": "Повторить проверку ECS на одном коммите во всех сборках.",
+          "textEn": "Repeat the ECS checks at the same revision across builds."
+        },
+        {
           "id": "ecs-planet-surface-lights",
           "status": "in-progress",
           "target": "5.1.0",
@@ -4261,6 +4345,16 @@
           "date": "2026-12-19"
         },
         {
+          "id": "accept-ecs-appearance-history",
+          "acceptanceOf": "ecs-appearance-history",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — История отображения в компонентах ECS",
+          "titleEn": "Verification — Presentation history in ECS components",
+          "text": "Сравнить восстановление внешнего вида сущностей после отката на разных платформах.",
+          "textEn": "Compare entity appearance after rollback across platforms."
+        },
+        {
           "id": "native-lua-api-v2",
           "status": "done",
           "target": "5.0.0",
@@ -4269,6 +4363,16 @@
           "text": "Версию API в Lua можно узнать через game.api_version(). Нативные системы и Lua читают одно состояние матча. Восемь игровых примеров и четыре демо используют типизированное состояние и сохраняют порядок полей в файлах. Примеры стратегии и мастерской сохраняют данные в совместимых форматах v4 и v8.",
           "textEn": "Lua reports the public API version through game.api_version(). Native systems and Lua read the same match state. Eight sample games and four demos use typed state and preserve the order of saved fields. The strategy and workshop examples keep the v4 and v8 save formats.",
           "date": "2026-12-19"
+        },
+        {
+          "id": "accept-native-lua-api-v2",
+          "acceptanceOf": "native-lua-api-v2",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Нативный API и Lua v2 на компонентах",
+          "titleEn": "Verification — Native API and Lua v2 on components",
+          "text": "Сверить результаты одних и тех же сценариев Lua и нативного API на целевых платформах.",
+          "textEn": "Compare identical Lua and native API scenarios across target platforms."
         },
         {
           "id": "system-access-stage-default",
@@ -5705,6 +5809,16 @@
           "textEn": "Menus, the lobby, dialogs and any scrolling list in a game follow the finger and keep gliding after a flick, as in iOS and Android apps. A swipe over a button does not press it, and a touch stops the glide. A menu taller than the phone screen now scrolls."
         },
         {
+          "id": "touch-scroll-test-timing",
+          "status": "done",
+          "date": "2026-12-20",
+          "target": "5.1.0",
+          "title": "Проверка прокрутки касанием под нагрузкой",
+          "titleEn": "Touch scrolling test under load",
+          "text": "В тесте список прокручивается по инерции до конца даже при задержках между движениями пальца.",
+          "textEn": "The test checks that a flick carries the list to its end even when touch events are delayed."
+        },
+        {
           "id": "sprite-deformation",
           "status": "in-progress",
           "target": "5.1.0",
@@ -5724,6 +5838,16 @@
           "textEn": "RmlUi pulls the document of a focused element to the front, so pressing the How to play button in the menu raised the menu above the window it opened. The window now has its own z-index and stays on top."
         },
         {
+          "id": "accept-howto-above-focused-menu",
+          "acceptanceOf": "howto-above-focused-menu",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Окно «Как играть» открывается поверх меню и паузы",
+          "titleEn": "Verification — How to play opens above the main menu and the pause modal",
+          "text": "Показать в браузере открытие инструкции из меню и паузы.",
+          "textEn": "Demonstrate opening the help panel from the menu and pause screen in a browser."
+        },
+        {
           "id": "ui-debugger-on-demand",
           "status": "done",
           "date": "2026-12-19",
@@ -5732,6 +5856,16 @@
           "titleEn": "The UI debugger no longer costs frame time until it is opened",
           "text": "Отладчик интерфейса создаётся при первом открытии. Клавишу F8 можно переназначить через InputFlow. Дополнительные окна не переключают отладчик главного окна.",
           "textEn": "The RmlUi debugger was created at every start, and its hidden windows were updated every frame. After the update to RmlUi 6.3 this took about 1 ms of CPU time per frame on a weak Android tablet. The debugger is created on first use. InputFlow handles the rebindable F8 shortcut. Only the main UI layer can toggle the debugger."
+        },
+        {
+          "id": "accept-ui-debugger-on-demand",
+          "acceptanceOf": "ui-debugger-on-demand",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Отладчик интерфейса больше не занимает время кадра, пока его не открыли",
+          "titleEn": "Verification — The UI debugger no longer costs frame time until it is opened",
+          "text": "Проверить открытие отладчика в поставляемых сборках и показать его работу.",
+          "textEn": "Verify debugger activation in packaged builds and demonstrate it."
         },
         {
           "id": "ui-sprites",
@@ -6056,6 +6190,16 @@
           "textEn": "Drag selected objects onto a player or change their type from the group menu. Undo reverts the entire edit."
         },
         {
+          "id": "accept-studio-hierarchy-groups-50",
+          "acceptanceOf": "studio-hierarchy-groups-50",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Групповые действия в иерархии Studio",
+          "titleEn": "Verification — Group actions in Studio Hierarchy",
+          "text": "Проверить групповые действия и отмену в иерархии на Windows.",
+          "textEn": "Test group actions and undo in the hierarchy on Windows."
+        },
+        {
           "id": "studio-window-scroll",
           "status": "done",
           "date": "2026-12-19",
@@ -6064,6 +6208,16 @@
           "titleEn": "Scrolling inside Studio panels",
           "text": "В сборке 5.0 исправили лишнюю прокрутку всего окна. На карте Road Circuit в macOS и Linux длинный список прокручивается внутри Project, а сцена и строка состояния остаются на месте.",
           "textEn": "The 5.0 build fixes scrolling of the entire Studio window. In Road Circuit on macOS and Linux, long lists scroll inside Project while the scene and status bar stay in place."
+        },
+        {
+          "id": "accept-studio-window-scroll",
+          "acceptanceOf": "studio-window-scroll",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Прокрутка внутри панелей Studio",
+          "titleEn": "Verification — Scrolling inside Studio panels",
+          "text": "Проверить прокрутку длинных панелей в Windows WebView2.",
+          "textEn": "Check scrolling in long panels on Windows WebView2."
         },
         {
           "id": "studio-web-tests-windows-path",
@@ -6076,6 +6230,16 @@
           "textEn": "One test built the source folder path from a URL and got a path with two drive letters on Windows. It failed, and the combined test command stopped before most of the other groups. It now uses a real file path."
         },
         {
+          "id": "accept-studio-web-tests-windows-path",
+          "acceptanceOf": "studio-web-tests-windows-path",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Тесты интерфейса Studio снова проходят на Windows целиком",
+          "titleEn": "Verification — The Studio interface tests run to the end on Windows",
+          "text": "Повторить тесты интерфейса Studio на Windows с путями, содержащими пробелы.",
+          "textEn": "Repeat Studio interface tests on Windows with spaces in paths."
+        },
+        {
           "id": "studio-key-hints-platform",
           "status": "done",
           "date": "2026-12-19",
@@ -6084,6 +6248,16 @@
           "titleEn": "Studio key hints name Ctrl, Alt and Shift on Windows and Linux",
           "text": "Подсказки клавиш в Studio на Windows и Linux называют Ctrl, Alt и Shift.",
           "textEn": "The welcome tour, the project splash tips, the play buttons, the scene toolbar and the agent panel showed Mac key symbols on every system. On Windows and Linux they now name the keys that work there."
+        },
+        {
+          "id": "accept-studio-key-hints-platform",
+          "acceptanceOf": "studio-key-hints-platform",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Подсказки клавиш в Studio на Windows и Linux называют Ctrl, Alt и Shift",
+          "titleEn": "Verification — Studio key hints name Ctrl, Alt and Shift on Windows and Linux",
+          "text": "Проверить названия клавиш в установленной Studio и опубликовать снимки интерфейса.",
+          "textEn": "Verify key labels in installed Studio and publish interface captures."
         },
         {
           "id": "studio-graphite",
@@ -6999,6 +7173,16 @@
           "textEn": "Tune noise, collisions, triggers, sub-emitters, flipbook animation, light and trails in Effects. Studio preserves the draft if another editor changes the file."
         },
         {
+          "id": "accept-studio-effects-modules-50",
+          "acceptanceOf": "studio-effects-modules-50",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Семь групп настроек частиц в Effects",
+          "titleEn": "Verification — Seven particle modules in Effects",
+          "text": "Проверить на Windows сохранение и повторное открытие всех семи групп настроек частиц.",
+          "textEn": "Check saving and reopening all seven particle groups on Windows."
+        },
+        {
           "id": "imgui-editor-removal",
           "status": "done",
           "target": "5.0.0",
@@ -7007,6 +7191,16 @@
           "titleEn": "HTML5 Studio replaces the ImGui editor",
           "text": "В Studio перенесли 51 окно старого редактора. В одном интерфейсе можно править сцену, настраивать правила игры и редактировать свойства Lua-компонентов.",
           "textEn": "Studio brings together all 51 windows from the previous editor. You can edit scenes, game rules and Lua component properties in one interface."
+        },
+        {
+          "id": "accept-imgui-editor-removal",
+          "acceptanceOf": "imgui-editor-removal",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — HTML5 Studio заменила редактор ImGui",
+          "titleEn": "Verification — HTML5 Studio replaces the ImGui editor",
+          "text": "Проверить перенесённые окна Studio на целевых платформах, замерить быстродействие и записать результаты.",
+          "textEn": "Test the migrated Studio windows on target platforms and record performance and regression results."
         },
         {
           "id": "modeling-fur",
@@ -7654,7 +7848,7 @@
         {
           "id": "accept-feature-gate",
           "acceptanceOf": "feature-gate",
-          "status": "planned",
+          "status": "in-progress",
           "target": null,
           "title": "Приёмка — Отчёты о готовности функций в Studio",
           "titleEn": "Verification — Feature readiness reports in Studio",
@@ -9112,6 +9306,16 @@
           "date": "2026-12-19"
         },
         {
+          "id": "accept-api-version-policy",
+          "acceptanceOf": "api-version-policy",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Одна версия API и правила устаревания",
+          "titleEn": "Verification — One API version and deprecation rules",
+          "text": "Проверить загрузку плагинов и обработку устаревших вызовов в поставляемых сборках.",
+          "textEn": "Verify loading plugins and handling deprecated calls in packaged builds."
+        },
+        {
           "id": "project-migrate-5",
           "status": "done",
           "target": "5.0.0",
@@ -9122,6 +9326,16 @@
           "date": "2026-12-19"
         },
         {
+          "id": "accept-project-migrate-5",
+          "acceptanceOf": "project-migrate-5",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Перевод проектов 4.x на формат 5",
+          "titleEn": "Verification — Migrating 4.x projects to format 5",
+          "text": "Открыть перенесённый проект 4.x в установленной Studio на Windows и проверить его запуск.",
+          "textEn": "Open a migrated 4.x project in packaged Studio on Windows and launch it."
+        },
+        {
           "id": "legacy-removal-5",
           "status": "done",
           "date": "2026-12-19",
@@ -9130,6 +9344,16 @@
           "titleEn": "Removing legacy flags and old names",
           "text": "Мастер переноса в тестовой версии обновляет старые имена контекстов ввода и обнаруживает конфликты до записи. Для проектов 4.x сохраняем чтение старых настроек. Экспериментальные компоненты ECS переносим в тесты.",
           "textEn": "The migration preview in the development build updates old input context names and detects conflicts before writing. Legacy settings remain readable for 4.x projects. Experimental ECS helpers are moving to the test suite."
+        },
+        {
+          "id": "accept-legacy-removal-5",
+          "acceptanceOf": "legacy-removal-5",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Удаление устаревших флагов и старых имён",
+          "titleEn": "Verification — Removing legacy flags and old names",
+          "text": "Проверить перенос старых проектов и плагинов на Windows, включая удалённые параметры.",
+          "textEn": "Verify migration of older projects and plugins on Windows, including obsolete flags."
         },
         {
           "id": "engine-layers-clean",
@@ -9863,6 +10087,16 @@
           "textEn": "On a runner without a GPU, record a clip and replay with software OpenGL. Verify Russian speech lines, project decoding and database cleanup after online play. In Studio, check project recovery by ID with an external template catalog, deferring migration without changing the project, Scene resizing and standalone player launch."
         },
         {
+          "id": "accept-ci-windows-5",
+          "acceptanceOf": "ci-windows-5",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Проверка записи клипов, речи и сетевой игры в Windows",
+          "titleEn": "Verification — Clip recording, speech and online tests on Windows",
+          "text": "Проверить запуск игры из установленной Studio на Windows и повторить запись клипов и сетевой матч.",
+          "textEn": "Launch a game from packaged Studio on Windows and repeat clip recording and a network match."
+        },
+        {
           "id": "docs-only-main-gate",
           "status": "done",
           "date": "2026-12-16",
@@ -9947,6 +10181,16 @@
           "textEn": "The text of the lit shader and the pointer to it were two global variables, and MSVC could initialize them in the wrong order. The renderer then got garbage instead of the shader and did not start. Both are now set up in one step."
         },
         {
+          "id": "accept-lit-shader-init-order",
+          "acceptanceOf": "lit-shader-init-order",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Рендерер на Windows больше не остаётся без основного шейдера в части сборок",
+          "titleEn": "Verification — Windows: some builds no longer start without the main lit shader",
+          "text": "Опубликовать сравнение освещения при первом запуске на Windows.",
+          "textEn": "Publish a comparison of lighting on first launch on Windows."
+        },
+        {
           "id": "vulkan-cached-readback",
           "status": "done",
           "date": "2026-12-19",
@@ -9955,6 +10199,16 @@
           "titleEn": "Vulkan: large GPU readbacks are several times faster",
           "text": "Vulkan: чтение больших буферов с видеокарты быстрее в несколько раз.",
           "textEn": "Large readbacks on Vulkan used memory that the CPU reads without its cache, which is slow on desktop graphics cards. They now use cached memory when the device offers it as a separate type. On other devices nothing changes. The data read back is the same."
+        },
+        {
+          "id": "accept-vulkan-cached-readback",
+          "acceptanceOf": "vulkan-cached-readback",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Vulkan: чтение больших буферов с видеокарты быстрее в несколько раз",
+          "titleEn": "Verification — Vulkan: large GPU readbacks are several times faster",
+          "text": "Сравнить время и корректность чтения буферов на настольных и мобильных Vulkan-устройствах.",
+          "textEn": "Compare readback timing and correctness on desktop and mobile Vulkan devices."
         },
         {
           "id": "webgpu-tools-relative-dir",
@@ -10400,6 +10654,17 @@
           "displaySystem": "splats"
         },
         {
+          "id": "accept-gaussian-splat-scenes",
+          "acceptanceOf": "gaussian-splat-scenes",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Сцены из сканов: Gaussian splatting",
+          "titleEn": "Verification — Scenes from scans: Gaussian splatting",
+          "text": "Проверить отрисовку сканов на аппаратных GPU, измерить время кадра и подготовить интерактивный пример.",
+          "textEn": "Verify scan rendering on hardware GPUs, measure frame times and prepare an interactive example.",
+          "displaySystem": "splats"
+        },
+        {
           "id": "flito-image-to-3d",
           "status": "in-progress",
           "target": "5.1.0",
@@ -10428,6 +10693,17 @@
           "text": "Видео играет на любой поверхности, на экранах в мире и во весь экран, звук синхронизирован с кадром. Декодирует системный кодек платформы: VideoToolbox, MediaCodec, Media Foundation, WebCodecs. Перевод цвета YUV в RGB идёт на GPU с проверкой по CPU.",
           "textEn": "Video plays on any surface, on in-world screens and full screen, with sound in sync with the picture. Each platform's system codec decodes it: VideoToolbox, MediaCodec, Media Foundation, WebCodecs. YUV to RGB conversion runs on the GPU and is checked against the CPU.",
           "date": "2026-12-19",
+          "displaySystem": "reel"
+        },
+        {
+          "id": "accept-reel-video",
+          "acceptanceOf": "reel-video-playback",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Видео в движке: видеотекстуры, экраны в мире и ролики",
+          "titleEn": "Verification — Video in the engine: video textures, in-world screens and clips",
+          "text": "Завершить проверку воспроизведения, API, инспектора и графов на целевых платформах. Опубликовать замеры и пример.",
+          "textEn": "Finish checking playback, APIs, inspector and graphs on target platforms. Publish measurements and an example.",
           "displaySystem": "reel"
         },
         {
@@ -11456,6 +11732,16 @@
           "text": "Детерминированная библиотека и ECS-система послойного разрушения зон тела (броня, кожа, мышцы, кость), переломов, отсечения конечностей с каскадом дочерних узлов, размозжения при сильном уроне и потери функций. Поддерживает произвольные деревья существ и техники, геометрические запросы пробития и взрывов, мост к системе ран и интерактивное 3D-демо. Бюджет проверки для 256 объектов за 100 тиков — медиана до 2 мс на тик в Release.",
           "textEn": "Deterministic library and ECS system for layered body-zone damage (armour, skin, flesh, bone), fractures, cascading limb severing, overkill gibbing and limb capability loss. Supports custom creature and vehicle hierarchies, ray penetration and blast queries, a wounds-disease bridge and an interactive 3D demo. The Release benchmark covers 256 bodies over 100 ticks with a median budget of 2 ms per tick.",
           "date": "2026-12-19"
+        },
+        {
+          "id": "accept-anatomy-damage",
+          "acceptanceOf": "anatomy-damage",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Анатомические повреждения, переломы и расчленение",
+          "titleEn": "Verification — Anatomical damage, fractures and dismemberment",
+          "text": "Воспроизвести повреждения на целевых платформах и показать их в веб-демо.",
+          "textEn": "Check damage on target platforms and demonstrate it on the web."
         }
       ],
       "group": "simulation"
@@ -12579,6 +12865,16 @@
           "textEn": "MARKUP stores trace values in the components field. The numeric mode check now distinguishes those values from fixed-point storage."
         },
         {
+          "id": "accept-trace-value-field-name",
+          "acceptanceOf": "trace-value-field-name",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Проверка числовых режимов в MARKUP",
+          "titleEn": "Verification — Numeric mode checks in MARKUP",
+          "text": "Сверить трассировки числовых режимов на одной ревизии для всех платформ.",
+          "textEn": "Compare numeric mode traces on the same revision across platforms."
+        },
+        {
           "id": "markup-causal-chains",
           "status": "done",
           "target": "5.0.0",
@@ -12903,6 +13199,16 @@
           "titleEn": "The AVX2 spatial query is 6 to 13 times faster in MSVC builds",
           "text": "Пространственный запрос AVX2 в сборке MSVC быстрее в 6-13 раз.",
           "textEn": "In Windows builds made with MSVC the AVX2 version of the flat SPATIUM query paid a processor penalty on every step and was slower than the scalar code for box queries. The masks are now read where they are computed, so the penalty is gone. The results are the same bit for bit."
+        },
+        {
+          "id": "accept-simd-avx2-msvc-transition",
+          "acceptanceOf": "simd-avx2-msvc-transition",
+          "status": "planned",
+          "target": null,
+          "title": "Приёмка — Пространственный запрос AVX2 в сборке MSVC быстрее в 6-13 раз",
+          "titleEn": "Verification — The AVX2 spatial query is 6 to 13 times faster in MSVC builds",
+          "text": "Повторить сравнение AVX2 со скалярным кодом в сборке MSVC на Windows.",
+          "textEn": "Repeat the AVX2 comparison against scalar code in a Windows MSVC build."
         },
         {
           "id": "simd-hot-loops",

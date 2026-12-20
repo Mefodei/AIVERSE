@@ -167,10 +167,16 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Flag ON (default): core, stub, external adapter, motion_director_ops (incl. neural/external providers and audit), GPU twin Vulkan+GLES, Studio web tests, MCP registry audit with the motion_director family. Flag OFF: aiversemcp lists no motion_* tools (G3 evidence, flag_off test).",
+      "note": "5.1 Mac repeat covers the updated capture catalog, compute profile and policy, Motion Director, and 580 Studio web tests. Earlier checks follow. Mac arm64 retest on ba603e94ab covered core, stub, external providers, modeling CLI, on/off registration, Metal and Studio web (580 passed). Older Linux checks follow. Flag ON (default): core, stub, external adapter, motion_director_ops (incl. neural/external providers and audit), GPU twin Vulkan+GLES, Studio web tests, MCP registry audit with the motion_director family. Flag OFF: aiversemcp lists no motion_* tools (G3 evidence, flag_off test).",
       "evidence": [
+        "docs/evidence/motion-catalog-e7b52ff9.json",
+        "docs/agent-handoffs/pr654-catalog-consumers.md",
+        "docs/evidence/motion-director-mac-ba603e94.json",
+        "docs/agent-handoffs/pr654-motion-director.md",
         "docs/evidence/motion-director-41-linux.json",
-        "docs/evidence/motion-director-g3-flag-off-linux.json"
+        "docs/evidence/motion-director-g3-flag-off-linux.json",
+        "docs/evidence/motion-director-g3-on-linux.json",
+        "docs/evidence/motion-director-g4-web-linux.json"
       ]
     },
     "handoff": {
@@ -230,9 +236,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/motion-director-g3-on-linux.json",
-    "docs/evidence/motion-director-g3-flag-off-linux.json",
-    "docs/evidence/motion-director-g4-web-linux.json",
-    "docs/evidence/motion-director-41-linux.json"
+    "docs/evidence/motion-catalog-e7b52ff9.json"
   ]
 }

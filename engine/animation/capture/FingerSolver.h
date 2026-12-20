@@ -13,34 +13,6 @@
 
 namespace aiverse::animation::capture {
 
-inline constexpr size_t kHandPoints = 21;
-struct HandPose {
-    std::array<float3, kHandPoints> point{};
-    std::array<float, kHandPoints> confidence{};
-    bool present(float minConfidence = 0.3f) const {
-        for (float c : confidence) if (c < minConfidence) return false;
-        return true;
-    }
-};
-
-// Hands of one COCO-WholeBody / RTMW raw frame (points 91-111 left, 112-132 right), in the same basis conversion as
-// the body (LandmarkSets.h toCaptureFrame).
-inline std::array<HandPose, 2> handsFromWholeBody(const std::vector<float3>& points, const std::vector<float>& confidence,
-                                                  CaptureSpace space, int imageHeight = 0, bool flipY = true, bool flipZ = true, float scale = 1) {
-    std::array<HandPose, 2> h{};
-    for (int s = 0; s < 2; ++s)
-        for (size_t k = 0; k < kHandPoints; ++k) {
-            const size_t i = (s ? 112 : 91) + k;
-            if (i >= points.size()) continue;
-            float3 p = points[i];
-            if (space == CaptureSpace::Image) p.y = flipY ? float(imageHeight) - p.y : p.y;
-            else p = float3{p.x * scale, (flipY ? -p.y : p.y) * scale, (flipZ ? -p.z : p.z) * scale};
-            h[size_t(s)].point[k] = p;
-            h[size_t(s)].confidence[k] = i < confidence.size() ? confidence[i] : 1.f;
-        }
-    return h;
-}
-
 // Rig finger bones: [hand side][finger 0..4 thumb..pinky][bone 0..2], -1 when absent.
 struct FingerChains {
     std::array<std::array<std::array<int, 3>, 5>, 2> node{};
@@ -137,6 +109,45 @@ inline void solveFingers(const render::Model& m, render::Pose& pose, const Finge
             }
         }
     }
+}
+
+// Keep the existing body-only API. Use the same binding and sample indices
+// for both solvers. Direction vectors are relative to the observed palm, so
+// image observations stay planar even after the body has been lifted.
+// GPU-TWIN: exempt — dispatch to existing pose and finger kernels.
+// SIMD: exempt — per-clip routing and validity checks.
+inline PoseSolveResult solveTrackWithFingers(
+    const CaptureTrack& t, const render::Model& rig, std::map<std::string, std::string> roles,
+    const PoseSolveSettings& s = {},
+    const std::function<std::map<std::string, std::string>(const render::Model&)>& suggestRoles = {}) {
+    if (t.hands.empty()) return solveTrack(t, rig, std::move(roles), s, suggestRoles);
+    if (t.hands.size() != t.frames.size()) {
+        PoseSolveResult r;
+        r.error = "hand frame count differs from body frame count";
+        return r;
+    }
+    auto fingers = [&](const RigBinding& binding, std::vector<render::Pose>& poses) {
+        const int left = binding.at(SolveRole::LeftHand), right = binding.at(SolveRole::RightHand);
+        const FingerChains chains = suggestFingerChains(rig, left, right);
+        if (!chains.any(0) && !chains.any(1)) return;
+        // A collapsed segment (common in a 2D projection) has no direction.
+        // Never feed it into the antiparallel fallback in the swing solver.
+        auto usable = [&](const HandPose& hand) -> const HandPose* {
+            if (!hand.present(s.minConfidence)) return nullptr;
+            for (size_t base = 1; base < kHandPoints; base += 4)
+                for (size_t j = base; j < base + 3; ++j) {
+                    const float length = render::length(hand.point[j + 1] - hand.point[j]);
+                    if (!std::isfinite(length) || length < 1e-6f) return nullptr;
+                }
+            return &hand;
+        };
+        for (size_t i = 0; i < poses.size(); ++i) {
+            const auto& hands = t.hands[i];
+            const std::array<const HandPose*, 2> valid{usable(hands[0]), usable(hands[1])};
+            if (valid[0] || valid[1]) solveFingers(rig, poses[i], chains, left, right, valid, s.minConfidence);
+        }
+    };
+    return solve_detail::solveAndBake(t, rig, std::move(roles), s, suggestRoles, fingers);
 }
 
 } // namespace aiverse::animation::capture

@@ -50,6 +50,40 @@ inline const Json* mediapipePoints(const Json& f) {
 }
 } // namespace landmark_json_detail
 
+// Optional v1 extension. Keep confidence and the observation space separate
+// from lifted body joints. GPU-TWIN: exempt — JSON I/O. SIMD: exempt — JSON I/O.
+inline Json handFrameJson(const HandFrame& frame) {
+    Json result = Json::array();
+    for (const auto& hand : frame) {
+        Json points = Json::array();
+        for (size_t i = 0; i < kHandPoints; ++i) {
+            const auto& p = hand.point[i];
+            for (float v : {p.x, p.y, p.z, hand.confidence[i]})
+                points.push(Json::number(double(v), 8));
+        }
+        result.push(points);
+    }
+    return result;
+}
+
+inline bool readHandFrame(const Json& data, HandFrame& frame) {
+    if (!data.isArray() || data.size() != frame.size()) return false;
+    for (size_t side = 0; side < frame.size(); ++side) {
+        const Json& a = data[side];
+        if (!a.isArray() || a.size() != 4 * kHandPoints) return false;
+        for (const auto& v : a.items())
+            if (!v.isNumber() || !std::isfinite(float(v.toDouble()))) return false;
+        for (size_t k = 0; k < kHandPoints; ++k) {
+            const size_t j = 4 * k;
+            frame[side].point[k] = {float(a[j].toDouble()), float(a[j + 1].toDouble()), float(a[j + 2].toDouble())};
+            const float score = float(a[j + 3].toDouble());
+            if (score < 0 || score > 1) return false;
+            frame[side].confidence[k] = score;
+        }
+    }
+    return true;
+}
+
 inline LandmarkImportResult parseLandmarkJson(const Json& doc, const LandmarkImportOptions& opt = {}) {
     using namespace landmark_json_detail;
     LandmarkImportResult r;
@@ -63,6 +97,21 @@ inline LandmarkImportResult parseLandmarkJson(const Json& doc, const LandmarkImp
         t.fps = num(doc["fps"], opt.fps);
         t.source = doc["source"].str();
         if (doc["image"].isArray() && doc["image"].size() == 2) { t.imageWidth = int(num(doc["image"][size_t(0)])); t.imageHeight = int(num(doc["image"][size_t(1)])); }
+        if (doc.has("hands")) {
+            const std::string space = doc.getStr("handSpace");
+            if ((space != "world" && space != "image") || !doc["hands"].isArray() ||
+                doc["hands"].size() != doc["frames"].size()) {
+                r.error = "invalid hand space or hand frame count";
+                return r;
+            }
+            t.handSpace = space == "image" ? CaptureSpace::Image : CaptureSpace::World;
+            for (const auto& frame : doc["hands"].items()) {
+                if (!readHandFrame(frame, t.hands.emplace_back())) {
+                    r.error = "expected two sets of 21 finite hand points with confidence in [0,1]";
+                    return r;
+                }
+            }
+        }
         std::vector<int> slot;
         for (const Json& name : doc["joints"].items()) slot.push_back(findCaptureJoint(name.str()));
         size_t i = 0;
@@ -88,7 +137,14 @@ inline LandmarkImportResult parseLandmarkJson(const Json& doc, const LandmarkImp
         t.source = set.id;
         if (opt.imageWidth) t.imageWidth = opt.imageWidth;
         if (opt.imageHeight) t.imageHeight = opt.imageHeight;
-        for (const auto& f : raw) t.frames.push_back(toCaptureFrame(set, f, t.space, t.imageHeight, basis));
+        for (const auto& f : raw) {
+            t.frames.push_back(toCaptureFrame(set, f, t.space, t.imageHeight, basis));
+            if (set.id == "wholebody133") {
+                t.handSpace = t.space;
+                t.hands.push_back(handsFromWholeBody(f.points, f.confidence, t.space, t.imageHeight,
+                                                     basis.flipY, basis.flipZ, basis.scale));
+            }
+        }
         r.ok = !t.frames.empty();
         if (!r.ok) r.error = "no frames";
     };
@@ -108,6 +164,27 @@ inline LandmarkImportResult parseLandmarkJson(const Json& doc, const LandmarkImp
             LandmarkFrame lf;
             lf.time = frameTime(f, i++, t.fps);
             for (const Json& p : f["points"].items()) {
+                // A missing hand observation must never become a confident point at the origin.
+                if (set->id == "wholebody133" && lf.points.size() >= 91 && lf.points.size() < 133) {
+                    if (p.isNull() || (p.isArray() && p.size() == 0)) {
+                        lf.points.push_back({});
+                        lf.confidence.push_back(0);
+                        continue;
+                    }
+                    if (!p.isArray() || p.size() < 2 || p.size() > 4) {
+                        r.error = "expected hand point [x,y,z,confidence]";
+                        return r;
+                    }
+                    for (const auto& value : p.items())
+                        if (!value.isNumber() || !std::isfinite(float(value.toDouble()))) {
+                            r.error = "invalid hand point";
+                            return r;
+                        }
+                    if (p.size() == 4 && (num(p[size_t(3)]) < 0 || num(p[size_t(3)]) > 1)) {
+                        r.error = "hand confidence outside [0,1]";
+                        return r;
+                    }
+                }
                 lf.points.push_back({num(p[size_t(0)]), num(p[size_t(1)]), p.size() > 2 ? num(p[size_t(2)]) : 0.f});
                 lf.confidence.push_back(p.size() > 3 ? num(p[size_t(3)]) : 1.f);
             }
@@ -200,6 +277,12 @@ inline Json toJson(const CaptureTrack& t) {
         frames.push(fj);
     }
     j.set("frames", frames);
+    if (!t.hands.empty()) {
+        Json hands = Json::array();
+        for (const auto& h : t.hands) hands.push(handFrameJson(h));
+        j.set("hands", hands);
+        j.set("handSpace", Json::string(t.handSpace == CaptureSpace::Image ? "image" : "world"));
+    }
     return j;
 }
 

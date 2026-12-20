@@ -3,6 +3,11 @@
   "id": "video-mocap",
   "owner": "motionweave",
   "changed_paths": [
+    "docs/agent-handoffs/mimic-finger-tracks.md",
+    "docs/evidence/mimic-fingers-windows-1219.log.txt",
+    "docs/evidence/mimic-fingers-windows-1219.json",
+    "tests/animation/video_mocap_asl.py",
+    "tests/animation/video_mocap_hands.py",
     "CMakeLists.txt",
     "apps/editor/core/MocapOps.cpp",
     "apps/editor/core/MocapOps.h",
@@ -49,6 +54,7 @@
     "docs/evidence/video-mocap-rtmpose-mac/rtmpose-woman-rtmpose-halpe26.json",
     "docs/features/video-mocap.json",
     "docs/video-mocap.md",
+    "engine/compute/ComputeTwinCatalog.h",
     "engine/animation/capture/CaptureSkeleton.h",
     "engine/animation/capture/CaptureVideo.h",
     "engine/animation/capture/FaceCapture.h",
@@ -130,9 +136,14 @@
   },
   "checks": {
     "implementation": {
-      "status": "not_run",
-      "note": "Linux GTK repeated Mac file recognition and overlay checks with real weights. Device input remains outside the requested scope. C12 video range, stride, sampled timestamps, final picture and overlay verified in Mac Studio on two saved RTMPose takes. Device coverage remains outside this file-only run.",
+      "status": "pass",
+      "note": "WholeBody hand import, recording from a file, persistence and finger baking passed with generated input and an externally estimated right hand on a stationary body. Physical devices and platform-specific checks are tracked separately.",
       "evidence": [
+        "docs/evidence/pr653-654-acceptance-73edb2bf.json",
+        "docs/agent-handoffs/pr653-654-recorded-hand.md",
+        "docs/evidence/pr653-654-mac-a30aefdc.json",
+        "docs/evidence/mimic-fingers-windows-1219.json",
+        "docs/agent-handoffs/mimic-finger-tracks.md",
         "docs/evidence/studio-mimic-real-1216.json",
         "docs/agent-handoffs/studio-mimic-real-1216.md",
         "docs/evidence/studio-gtk-mimic-1217.json",
@@ -150,8 +161,9 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "CaptureVideo.h returns source microseconds in VideoCaptureResult::videoPtsUs. The file-only estimate and editor tests exercise range selection, orientation and serialisation.",
+      "note": "CaptureTrack carries optional hands and handSpace. solveTrackWithFingers shares the existing body binding and clip bake. CaptureVideo.h returns source microseconds in VideoCaptureResult::videoPtsUs. The file-only estimate and editor tests exercise range selection, orientation and serialisation.",
       "evidence": [
+        "docs/evidence/mimic-fingers-windows-1219.json",
         "docs/evidence/video-mocap-c12-file-mac.json"
       ]
     },
@@ -165,16 +177,18 @@
     },
     "mcp": {
       "status": "pass",
-      "note": "C8: mocap_estimators, mocap_list, mocap_import, mocap_estimate, mocap_get, mocap_process, mocap_solve registered in the Workspace (MCP + Studio) only with -DAIVERSE_VIDEO_MOCAP=ON; animation_video_mocap_ops runs them end to end through the aiverse_modeling CLI, animation_video_mocap_flag_off checks aiversemcp lists no mocap_* tool when OFF.",
+      "note": "Windows x64 verified includeHands, automatic finger solving, body-only opt-out and revision handling over stdio. C8: mocap_estimators, mocap_list, mocap_import, mocap_estimate, mocap_get, mocap_process, mocap_solve registered in the Workspace (MCP + Studio) only with -DAIVERSE_VIDEO_MOCAP=ON; animation_video_mocap_ops runs them end to end through the aiverse_modeling CLI, animation_video_mocap_flag_off checks aiversemcp lists no mocap_* tool when OFF.",
       "evidence": [
+        "docs/evidence/mimic-fingers-windows-1219.json",
         "docs/evidence/video-mocap-c12-file-mac.json",
         "docs/evidence/video-mocap-c8-merged-linux.json"
       ]
     },
     "studio": {
       "status": "pass",
-      "note": "Mac native WebView with the new Studio bundle: rotate, scrub all three samples forwards and backwards, switch file. The displayed PNG matched offline decoding at each stop. Test files only. Live input and production model validation are outside this result.",
+      "note": "Windows x64 verified authenticated MCP, a generated rig, two takes and clip readback in Studio. Mac native WebView with the new Studio bundle: rotate, scrub all three samples forwards and backwards, switch file. The displayed PNG matched offline decoding at each stop. Test files only. Live input and production model validation are outside this result.",
       "evidence": [
+        "docs/agent-handoffs/mimic-finger-tracks.md",
         "docs/evidence/video-mocap-c12-scrub-mac.json",
         "docs/evidence/video-mocap-c12-file-mac.json",
         "docs/evidence/video-mocap-c9-merged-linux.json",
@@ -194,8 +208,9 @@
     },
     "persistence": {
       "status": "pass",
-      "note": "Captures saved as <project>/mocap/<name>.landmarks.json (native aiverse.landmarks + mimic meta) and <name>.face.json, reopened by every call (the CLI test re-launches the process per operation); clips persist in the authoring model through modeling_edit revisions.",
+      "note": "Windows x64 verified optional hand observations across reopen, processing, lift, write and undo/redo. Legacy body captures still solve. Captures saved as <project>/mocap/<name>.landmarks.json (native aiverse.landmarks + mimic meta) and <name>.face.json, reopened by every call (the CLI test re-launches the process per operation); clips persist in the authoring model through modeling_edit revisions.",
       "evidence": [
+        "docs/evidence/mimic-fingers-windows-1219.json",
         "docs/evidence/video-mocap-c12-file-mac.json",
         "docs/evidence/video-mocap-c8-merged-linux.json",
         "docs/evidence/studio-mimic-real-1216.json",
@@ -225,8 +240,10 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "The native Linux GTK WebView and Mac runs both passed file inference, image checks and playback. Native Windows WebView remains open. Mac Studio sampled two real ONNX takes and reopened both. Linux GCC and MSVC passed eight file-based animation_video_mocap tests each. Mac Studio checked sample scrubbing through the last frame on generated MOVs. The CI run predates this WebView change. Live capture has not been tested. Earlier results follow. Linux x64 (container): all mocap tests, Vulkan lavapipe + GLES twins. macOS (Mac session): Metal twins PASS, RTMPose halpe26/coco17 real weights on two Mixkit clips (PCK@0.2 0.989-0.999 vs MediaPipe, ~4 s/picture on CPU). Not run: Android, iOS, Windows, web, a real webcam.",
+      "note": "Before 5.1.0 release verify physical camera capture and visual Windows WebView playback. Integration authorized with these two checks open. Windows Studio MCP and nine file-based tests passed. The native Linux GTK WebView and Mac runs both passed file inference, image checks and playback. Native Windows WebView remains open. Mac Studio sampled two real ONNX takes and reopened both. Linux GCC and MSVC passed eight file-based animation_video_mocap tests each. Mac Studio checked sample scrubbing through the last frame on generated MOVs. The CI run predates this WebView change. Live capture has not been tested. Earlier results follow. Linux x64 (container): all mocap tests, Vulkan lavapipe + GLES twins. macOS (Mac session): Metal twins PASS, RTMPose halpe26/coco17 real weights on two Mixkit clips (PCK@0.2 0.989-0.999 vs MediaPipe, ~4 s/picture on CPU). Not run: Android, iOS, Windows, web, a real webcam.",
       "evidence": [
+        "docs/agent-handoffs/pr653-654-platforms.md",
+        "docs/evidence/mimic-fingers-windows-1219.json",
         "docs/evidence/video-mocap-c12-file-mac.json",
         "docs/evidence/video-mocap-rtmpose-mac/rtmpose-man-rtmpose-halpe26.json",
         "docs/evidence/video-mocap-c11-merged-linux.json",
@@ -262,8 +279,19 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Current Mac quick passed all eight animation_video_mocap tests. A separate native ARM64 CPU run verified 144 timed samples with real weights plus six warmup samples and measured allocations separately. Linux 0bdc697abf real RTMPose-m on both file excerpts in WebKit, 12 image matches, 3 final stops. Linux 4770a736b9 six projects each in Linux standalone, packaged and linked WebKit modes, software Vulkan Game and FX, Mac Studio tool and take readback. Mac c556eb3bf2 six standalone and six linked projects with API negotiation, Game and Metal FX, 94 web tests, 77 tools, file-only take readback. Mac 5f00abda06 Reopened two real RTMPose takes, read both references back from Motion Director, verified both 18-frame reports, 90 generated frames and 20 web tests. Mac 6131a61588 passed file-only native ops, 20 web tests, 12 exact sample comparisons and three playback stops in the isolated ARM64 WebView. Focused Mac retest after the network clock change passed eight animation_video_mocap file tests. Previous evidence follows with its original scope. C12 timeline follow-up on a8a15d26b1 passed 12 MIMIC and 8 Motion Director tests, TSX range callbacks and TypeScript. Mac C12 file-only tests passed. Rotated MOV, REEL demo, timestamp persistence and range refusals, synthetic solver tests, Metal twins, nine Studio tests, CLI and declared registry. Device workflow not run. Earlier evidence is historical. Mac a161f04800 passed animation_video_mocap_ops, animation_video_mocap_estimate. See the combined handoff for scope and historical reports. The integrated build passed 536 Web tests, TypeScript, native file-only checks and paused overlay comparison. All eight video mocap cases passed in the 1032-case Mac run. On 218a45b1 both test files repeated with matching keypoint signatures and zero retained allocation delta after closing. No camera used.",
+      "note": "Mac arm64 repeated seven native checks, MCP, Motion Director, recorded hand import and Metal parity. All nine focused Windows mocap tests passed, including animation_video_mocap_hands. Earlier Mac quick passed all eight animation_video_mocap tests. A separate native ARM64 CPU run verified 144 timed samples with real weights plus six warmup samples and measured allocations separately. Linux 0bdc697abf real RTMPose-m on both file excerpts in WebKit, 12 image matches, 3 final stops. Linux 4770a736b9 six projects each in Linux standalone, packaged and linked WebKit modes, software Vulkan Game and FX, Mac Studio tool and take readback. Mac c556eb3bf2 six standalone and six linked projects with API negotiation, Game and Metal FX, 94 web tests, 77 tools, file-only take readback. Mac 5f00abda06 Reopened two real RTMPose takes, read both references back from Motion Director, verified both 18-frame reports, 90 generated frames and 20 web tests. Mac 6131a61588 passed file-only native ops, 20 web tests, 12 exact sample comparisons and three playback stops in the isolated ARM64 WebView. Focused Mac retest after the network clock change passed eight animation_video_mocap file tests. Previous evidence follows with its original scope. C12 timeline follow-up on a8a15d26b1 passed 12 MIMIC and 8 Motion Director tests, TSX range callbacks and TypeScript. Mac C12 file-only tests passed. Rotated MOV, REEL demo, timestamp persistence and range refusals, synthetic solver tests, Metal twins, nine Studio tests, CLI and declared registry. Device workflow not run. Earlier evidence is historical. Mac a161f04800 passed animation_video_mocap_ops, animation_video_mocap_estimate. See the combined handoff for scope and historical reports. The integrated build passed 536 Web tests, TypeScript, native file-only checks and paused overlay comparison. All eight video mocap cases passed in the 1032-case Mac run. On 218a45b1 both test files repeated with matching keypoint signatures and zero retained allocation delta after closing. No camera used.",
       "evidence": [
+        "docs/evidence/pr653-654-acceptance-df3a8c4f.json",
+        "docs/agent-handoffs/pr653-654-integration.md",
+        "docs/evidence/pr653-654-acceptance-f1081ce8.json",
+        "docs/agent-handoffs/pr654-hand-catalog.md",
+        "docs/evidence/pr653-654-acceptance-2764cc8a.json",
+        "docs/agent-handoffs/pr653-654-recheck.md",
+        "docs/evidence/pr653-654-acceptance-73edb2bf.json",
+        "docs/agent-handoffs/pr653-654-recorded-hand.md",
+        "docs/evidence/pr653-654-mac-a30aefdc.json",
+        "docs/agent-handoffs/pr653-654-51.md",
+        "docs/evidence/mimic-fingers-windows-1219.json",
         "docs/evidence/video-mocap-c12-scrub-mac.json",
         "docs/evidence/video-mocap-c12-file-mac.json",
         "docs/evidence/video-mocap-c8-merged-linux.json",
@@ -303,8 +331,9 @@
     },
     "handoff": {
       "status": "pass",
-      "note": "Through C12, including the file-only Mac report, native API, editor and Studio changes and open acceptance checks. Native performance and allocation measurements for two silent file inputs are recorded separately.",
+      "note": "Windows finger track handoff includes reproduction, limitations and the tested commit. Through C12, including the file-only Mac report, native API, editor and Studio changes and open acceptance checks. Native performance and allocation measurements for two silent file inputs are recorded separately.",
       "evidence": [
+        "docs/agent-handoffs/mimic-finger-tracks.md",
         "docs/agent-handoffs/video-mocap-c12-scrub.md",
         "docs/handoff/studio-html5/video-mocap-c12-scrub-2026-12-16.md",
         "docs/agent-handoffs/video-mocap-c12-file.md",
@@ -328,10 +357,12 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Both language editions of the December 13 and 16 articles and all five source images were verified live. Interactive web demo coverage remains open.",
+      "status": "pass",
+      "note": "Native editor workflow covered by the Studio frames exception. Both bilingual articles and five images verified on the public site. The updated review distinguishes the hand replay from the existing Studio captures.",
       "evidence": [
         "docs/devlog/entries/2026-12-16-mimic-video-review.json",
+        "docs/agent-handoffs/pr653-654-platforms.md",
+        "docs/agents/contracts/release-site.md",
         "docs/evidence/live-media-218a45b1.json"
       ]
     }
@@ -360,8 +391,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/release50-quick-mac-699261a5.json",
-    "docs/evidence/mimic-files-a9b87a8c.json",
-    "docs/evidence/release50-render-six-5ef184d0.json"
+    "docs/evidence/pr653-654-acceptance-df3a8c4f.json"
   ]
 }

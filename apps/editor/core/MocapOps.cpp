@@ -13,6 +13,7 @@
 #include "BrandingOps.h"   // base64Encode
 #include "engine/animation/capture/CaptureVideo.h"
 #include "engine/animation/capture/FaceJson.h"
+#include "engine/animation/capture/FingerSolver.h"
 #include "engine/animation/capture/FootContacts.h"
 #include "engine/animation/capture/LandmarkJson.h"
 #include "engine/animation/capture/LiveCapture.h"
@@ -170,6 +171,8 @@ Json summary(const std::string& name, const Capture& c) {
     }
     r.set("coverage", joints);
     r.set("face", Json::fromBool(c.face.has_value()));
+    if (!c.track.hands.empty())
+        r.set("handSpace", Json::string(c.track.handSpace == cap::CaptureSpace::Image ? "image" : "world"));
     r.set("meta", c.meta);
     return r;
 }
@@ -291,7 +294,7 @@ void registerMocapOps(Workspace& ws) {
         }});
 
     ws.registerOp({"mocap_estimate", "Estimate keypoints from a project video with an in-engine estimator (default neural: an ONNX pose model "
-        "of the project through SYNAPSE; options model, preset, set, decoder, ...). Start and end are inclusive seconds. Stride selects every n-th picture. Writes an image-space capture (+ face for whole-body models).",
+        "of the project through SYNAPSE; options model, preset, set, decoder, ...). Start and end are inclusive seconds. Stride selects every n-th picture. Writes an image-space capture (+ face and hand observations for whole-body models).",
         schema(R"({"type":"object","properties":{"name":{"type":"string"},"video":{"type":"string"},"estimator":{"type":"string"},"options":{"type":"object"},"start":{"type":"number"},"end":{"type":"number"},"stride":{"type":"integer"},"maxFrames":{"type":"integer"},"replace":{"type":"boolean"}},"required":["name","video"]})"),
         [&ws](const Json& p) {
             ensureEstimators();
@@ -320,6 +323,11 @@ void registerMocapOps(Workspace& ws) {
             require(r.ok, r.error);
             Capture c;
             c.track = std::move(r.track);
+            if (!r.hands.empty()) {
+                c.track.hands = std::move(r.hands);
+                c.track.handSpace = cap::CaptureSpace::Image;
+                for (auto& frame : c.track.hands) cap::flipHandRows(frame, c.track.imageHeight);
+            }
             c.meta.set("origin", Json::string("estimate"));
             c.meta.set("video", Json::string(video));
             c.meta.set("start", num(double(vs.startUs) * 1e-6));
@@ -520,8 +528,9 @@ void registerMocapOps(Workspace& ws) {
         }});
 
     ws.registerOp({"mocap_get", "Read a capture: summary (space, frames, fps, joint coverage, steps) and optionally frames [from, from+count) "
-        "for overlays (joints, positions, confidence, videoTime in source seconds and face channels when present).",
-        schema(R"({"type":"object","properties":{"name":{"type":"string"},"from":{"type":"integer"},"count":{"type":"integer"},"contacts":{"type":"boolean"}},"required":["name"]})"),
+        "for overlays (joints, positions, confidence, videoTime in source seconds and face channels when present). "
+        "includeHands adds two sets of 21 xyzw points (w = confidence, left then right) in handSpace.",
+        schema(R"({"type":"object","properties":{"name":{"type":"string"},"from":{"type":"integer"},"count":{"type":"integer"},"includeHands":{"type":"boolean"},"contacts":{"type":"boolean"}},"required":["name"]})"),
         [&ws](const Json& p) {
             const std::string name = p.getStr("name");
             const Capture c = loadCapture(ws, name);
@@ -556,6 +565,8 @@ void registerMocapOps(Workspace& ws) {
                     if (c.videoPtsUs[i].isNumber()) o.set("videoTime", num(c.videoPtsUs[i].toDouble() * 1e-6));
                     o.set("p", pos);
                     o.set("c", conf);
+                    if (p.getBool("includeHands") && i < c.track.hands.size())
+                        o.set("hands", cap::handFrameJson(c.track.hands[i]));
                     if (c.face && i < c.face->frames.size()) {
                         Json v = Json::array();
                         for (float x : c.face->frames[i].value) v.push(Json::number(double(x), 3));
@@ -652,9 +663,9 @@ void registerMocapOps(Workspace& ws) {
         }});
 
     ws.registerOp({"mocap_solve", "Solve a world-space capture onto an authoring model's humanoid skeleton (roles suggested or given) and write the "
-        "clip into the model (modeling_edit). Requires expectedModelRevision unless dryRun. Optional Motion Director sequence: the clip is added "
+        "clip into the model (modeling_edit). Requires expectedModelRevision unless dryRun. Set fingers=false to skip hand landmarks. Optional Motion Director sequence: the clip is added "
         "as a reference clip (needs expectedSequenceRevision).",
-        schema(R"({"type":"object","properties":{"name":{"type":"string"},"model":{"type":"string"},"expectedModelRevision":{"type":"integer"},"clip":{"type":"string"},"rootMotion":{"type":"string","enum":["full","inPlace","none"]},"scale":{"type":"number"},"fps":{"type":"number"},"roles":{"type":"object"},"dryRun":{"type":"boolean"},"sequence":{"type":"string"},"expectedSequenceRevision":{"type":"integer"}},"required":["name","model"]})"),
+        schema(R"({"type":"object","properties":{"name":{"type":"string"},"model":{"type":"string"},"expectedModelRevision":{"type":"integer"},"clip":{"type":"string"},"rootMotion":{"type":"string","enum":["full","inPlace","none"]},"scale":{"type":"number"},"fps":{"type":"number"},"roles":{"type":"object"},"dryRun":{"type":"boolean"},"fingers":{"type":"boolean"},"sequence":{"type":"string"},"expectedSequenceRevision":{"type":"integer"}},"required":["name","model"]})"),
         [&ws](const Json& p) {
             const std::string name = p.getStr("name"), modelName = p.getStr("model");
             const Capture c = loadCapture(ws, name);
@@ -675,7 +686,9 @@ void registerMocapOps(Workspace& ws) {
             s.clipName = id;
             std::map<std::string, std::string> roles;
             if (p["roles"].isObject()) for (const auto& [role, bone] : p["roles"].members()) roles[role] = bone.str();
-            auto result = cap::solveTrack(c.track, *model.model, roles, s, humanoidRoles);
+            const bool fingers = p.getBool("fingers", true) && !c.track.hands.empty();
+            auto result = fingers ? cap::solveTrackWithFingers(c.track, *model.model, roles, s, humanoidRoles)
+                                  : cap::solveTrack(c.track, *model.model, roles, s, humanoidRoles);
             require(result.ok, result.error);
             require(md::clipKeyCount(result.clip) > 0,
                     "nothing to solve: no frame has joints that drive the rig (the body needs the pelvis or the arms; check coverage with mocap_get)");

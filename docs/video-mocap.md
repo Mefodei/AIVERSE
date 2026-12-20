@@ -45,6 +45,31 @@ the arguments below. It checks all 36 timestamps, detections and keypoint counts
 Every heavy step has a GPU twin (Vulkan, GLES and Metal) that is checked against the CPU code within a stated
 tolerance. Details are in [docs/agents/motionweave.md](agents/motionweave.md), section "Video mocap (MIMIC)".
 
+## Finger tracks
+
+Use a WholeBody estimator (for example `rtmw-wholebody133`) or import raw `wholebody133`
+frames. The capture keeps the original 26 body joints. When hand observations are
+available, the optional `hands` field in `aiverse.landmarks` v1 has one entry per
+frame, left hand first. Each side is a flat array of 21 groups of x, y, z and confidence,
+in wrist, thumb, index, middle, ring and little finger order. Confidence zero means
+an absent observation. `handSpace` is `world` (metres) or `image` (display pixels),
+with Y up in both. The body lift and cleanup preserve the original hand observations.
+`flipHandRows` converts display rows to Y-up coordinates for two hands.
+This fixed-size input conversion is exempt from a GPU twin.
+An image track stays planar after lifting the body. Projected fingers cannot recover
+occluded motion, depth or contact between hands.
+
+- Request `mocap_get` with `{"name":"take","from":0,"count":1,"includeHands":true}`
+  to inspect `frameData[0].hands`. Without the flag, frame pages stay compact.
+- Run `mocap_solve` with `dryRun: true` and inspect the clip channels before writing.
+  Set `fingers: false` for the previous body-only result. A rig needs hand roles and
+  recognisable index, middle and little finger chains to establish a palm frame.
+  Prefer explicit finger names. Incomplete or collapsed observations skip that hand
+  for that frame, leaving the fingers at bind pose.
+- Native callers can use `solveTrackWithFingers` in `FingerSolver.h`. The original
+  `solveTrack` remains body-only. Old recordings without observations must be
+  reimported or re-estimated to animate fingers. Older writers can drop the extra fields.
+
 ## 5.0 file workflow
 
 To process a short take from a longer file, set **Start (s)** and **End (s)**
@@ -169,3 +194,24 @@ The `.task` model comes from Google's MediaPipe model page.
 - The in-engine estimator follows one person. It has no person detector; the crop follows the previous frame.
 - The webcam preview runs at a few pictures per second through the operation bridge. It is for checking poses and
   recording short takes.
+
+### Replaying recorded hand motion
+
+The optional Mac acceptance uses the TensorFlow.js
+[ASL fixture](https://github.com/tensorflow/tfjs-models/tree/master/hand-pose-detection/test_data).
+Place `asl_hand_3d.full.json` in `$FIXTURES`. With MIMIC enabled, run
+
+```sh
+python3 -B tests/animation/video_mocap_asl.py "$BUILD_ROOT/aiversemcp" "$FIXTURES"
+```
+
+For fresh inference add `--detect`, place `asl_hand.25fps.mp4` from the same
+source and the [MediaPipe hand model](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task)
+in that folder, and provide FFmpeg, NumPy and MediaPipe (tested with 1.5.0).
+The test checks file hashes before use. It reads a file and never opens a camera.
+
+The clip supplies one hand. The fixture anchors its 21 points to a stationary
+body at 25 fps, leaving the other hand absent. MCP imports the WholeBody track,
+bakes finger rotations, saves the clip and verifies undo and redo across opens.
+This exercises the external keypoint import workflow. It does not assess ASL
+meaning, a full-body detector or physical camera behavior.

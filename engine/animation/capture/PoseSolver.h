@@ -22,6 +22,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <utility>
 #include <string>
 
 namespace aiverse::animation::capture {
@@ -333,10 +334,13 @@ inline float captureLegLength(const CaptureTrack& t, float minConfidence = 0.3f)
     return v[v.size() / 2];
 }
 
-// Solves a whole track and bakes it into a clip on the rig.
-inline PoseSolveResult solveTrack(const CaptureTrack& t, const render::Model& rig, std::map<std::string, std::string> roles,
-                                  const PoseSolveSettings& s = {},
-                                  const std::function<std::map<std::string, std::string>(const render::Model&)>& suggestRoles = {}) {
+// Run optional, rig-dependent work after body solving and before the single clip bake.
+namespace solve_detail {
+template <class PostSolve>
+inline PoseSolveResult solveAndBake(const CaptureTrack& t, const render::Model& rig, std::map<std::string, std::string> roles,
+                                   const PoseSolveSettings& s,
+                                   const std::function<std::map<std::string, std::string>(const render::Model&)>& suggestRoles,
+                                   PostSolve postSolve) {
     PoseSolveResult r;
     if (t.space != CaptureSpace::World) { r.error = "pose solving needs a world-space track (lift image tracks to 3D first)"; return r; }
     if (t.frames.empty()) { r.error = "track has no frames"; return r; }
@@ -350,11 +354,22 @@ inline PoseSolveResult solveTrack(const CaptureTrack& t, const render::Model& ri
     for (const auto& f : t.frames) if (f.confidence[size_t(CaptureJoint::Pelvis)] >= s.minConfidence) { origin = f.position[size_t(CaptureJoint::Pelvis)]; break; }
     r.poses.reserve(t.frames.size());
     for (const auto& f : t.frames) r.poses.push_back(solveFrame(*b, f, r.scale, origin, s));
+    postSolve(*b, r.poses);
     const float fps = s.fps > 0 ? s.fps : std::max(t.fps, 1.f);
     const float duration = float(double(t.frames.size() - 1) / fps);
     r.clip = director::posesToClip(s.clipName, duration, fps, rig, b->bind, r.poses);
     r.ok = true;
     return r;
+}
+
+} // namespace solve_detail
+
+// Solves a whole track and bakes it into a clip on the rig.
+inline PoseSolveResult solveTrack(const CaptureTrack& t, const render::Model& rig, std::map<std::string, std::string> roles,
+                                  const PoseSolveSettings& s = {},
+                                  const std::function<std::map<std::string, std::string>(const render::Model&)>& suggestRoles = {}) {
+    return solve_detail::solveAndBake(t, rig, std::move(roles), s, suggestRoles,
+                                     [](const RigBinding&, std::vector<render::Pose>&) {});
 }
 
 } // namespace aiverse::animation::capture

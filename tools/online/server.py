@@ -578,13 +578,17 @@ class BattlePool:
 
     def maintain(self, online):
         now = time.monotonic()
+        # A restore can succeed before its reply is lost. Until signed status
+        # resolves it, this worker has no running row but may own a live match.
+        pending = {entry['pending']['control'] for mid in online.recovering
+                   if (entry := online.hosted.get(mid)) and 'pending' in entry and 'lease' not in entry}
         for port, proc in list(self.children.items()):
             control = self.address(port)
             if proc.poll() is not None:
                 online.worker_lost(control)
                 self.stop(port)
                 self.retry[port] = now + 2
-            elif online.running_on(control):
+            elif control in pending or online.running_on(control):
                 self.unused.pop(port, None)
             elif now - self.unused.setdefault(port, now) >= self.idle:
                 self.stop(port)

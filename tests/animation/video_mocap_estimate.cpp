@@ -136,8 +136,8 @@ int main(int argc, char** argv) {
     }
     // --write-model <path>: the 17-keypoint SimCC test graph (options: preset rtmpose-coco17, simcc_ratio 1, mean 0,0,0,
     // std 255,255,255) for tests/animation/video_mocap_ops.py, which drives mocap_record_camera with it.
-    if (argc == 3 && std::string(argv[1]) == "--write-model") {
-        const auto bytes = neural::saveOnnx(simccModel(17));
+    if (argc == 3 && (std::string(argv[1]) == "--write-model" || std::string(argv[1]) == "--write-wholebody")) {
+        const auto bytes = neural::saveOnnx(simccModel(std::string(argv[1]) == "--write-wholebody" ? 133 : 17));
         std::ofstream(argv[2], std::ios::binary).write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
         return 0;
     }
