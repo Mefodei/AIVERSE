@@ -7,16 +7,40 @@ set -uo pipefail
 out=android-smoke; mkdir -p "$out"
 apks=("$1"/*.apk)
 apk=${apks[0]}
-[ -f "$apk" ] || { echo "::error::no APK in $1"; exit 1; }
+[ -f "$apk" ] || { echo "::error::no APK in build output"; exit 1; }
 
-adb wait-for-device
-adb logcat -c
-adb install -r "$apk" || { echo "::error::adb install failed"; exit 1; }
-pkg=$(adb shell pm list packages -3 | sed 's/package://' | tr -d '\r' | head -1)
+# Choose the installed build, even on an emulator with other user packages.
+aapt=$(command -v aapt || true)
+if [[ -z "$aapt" ]]; then
+  sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}
+  for tool in "$sdk"/build-tools/*/aapt; do
+    if [[ -x "$tool" ]]; then aapt=$tool; fi
+  done
+fi
+[[ -n "$aapt" ]] || { echo "::error::Android build-tools aapt unavailable"; exit 1; }
+badging=$("$aapt" dump badging "$apk") || exit 1
+pkg=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<< "$badging")
+activity=$(sed -n "s/^launchable-activity: name='\([^']*\)'.*/\1/p" <<< "$badging")
+[[ "$pkg" =~ ^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$ ]] || {
+  echo "::error::invalid APK package"; exit 1;
+}
+[[ "$activity" =~ ^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$ ]] || {
+  echo "::error::invalid launcher activity"; exit 1;
+}
 echo "package: $pkg"
 
-alive() { [ -n "$(adb shell pidof "$pkg" | tr -d '\r')" ]; }
-launch() { adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; }
+alive() { adb shell pidof "$pkg" | tr -d '\r' | grep -Eq '^[0-9]+( [0-9]+)*$'; }
+# A freshly booted emulator may still be replacing its temporary launcher.
+# Wait for the HOME transition before requesting the first game surface.
+start_activity() {
+  local report
+  report=$(adb shell am start -W -a android.intent.action.MAIN "$@" 2>&1 | tr -d '\r') || return 1
+  grep -qx 'Status: ok' <<< "$report"
+}
+launch() {
+  start_activity -c android.intent.category.LAUNCHER -f 0x10200000 -n "$pkg/$activity" ||
+    fail "launcher did not confirm activity startup"
+}
 shot() { adb exec-out screencap -p > "$out/$1.png"; }
 fail() {
   echo "::error::$1"
@@ -29,6 +53,15 @@ fail() {
   exit 1
 }
 
+adb wait-for-device || exit 1
+adb logcat -c || exit 1
+adb install -r "$apk" || fail "adb install failed"
+# sys.boot_completed can precede boot/package delivery and the switch
+# from the temporary launcher. Do not start NativeActivity inside that transition.
+if [[ $(adb shell getprop ro.kernel.qemu | tr -d '\r') == 1 ]]; then
+  adb shell am wait-for-broadcast-idle >/dev/null || fail "emulator broadcasts did not settle"
+fi
+start_activity -c android.intent.category.HOME || fail "launcher not ready"
 launch; sleep 20
 alive || fail "app died after launch"
 shot 1-launch
