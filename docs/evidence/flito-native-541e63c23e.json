@@ -1,0 +1,12 @@
+{
+  "sha": "541e63c23e046f90b54711d6021707f23f0524f9",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "from pathlib import Path\nimport os,subprocess,sys\nb=Path(os.environ[\"BUILD_ROOT\"])\nfor args in [[\"tools/skills/catalog.py\",\"check\"],[\"tools/mcp/audit_registry.py\",b/\"aiversemcp\",\"--engine\",\".\"],[\"tests/asset_license_import.py\",b/\"aiverse_asset_license_audit\",b/\"splatconv\",b/\"aiversemcp\"]]:\n r=subprocess.run([sys.executable,\"-B\",*args],capture_output=True,text=True)\n print(args[0],r.returncode)\n for line in r.stdout.splitlines():\n  if line.startswith((\"PASS\",\"Validated\")):print(line)\n if r.returncode:sys.exit(1)"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/flito-native-541e63c23e.log.txt",
+  "sha256": "a78f82c18301428fd53211fe9456aa2a8c28a654fbe486842e23f55e6c63c315"
+}

@@ -10671,8 +10671,8 @@
           "target": "5.1.0",
           "title": "Проверка внешних 3D-моделей и сканов",
           "titleEn": "Checking external 3D models and scans",
-          "text": "Studio проверяет заголовки файлов GLB, PLY и SPZ и сведения о правах на ресурс. Встроенной генерации по фотографии через FLiTo в этом этапе нет.",
-          "textEn": "Studio checks GLB, PLY and SPZ file headers and asset rights information. Built-in photo-to-3D generation with FLiTo is outside this stage."
+          "text": "При импорте проверяем права на ресурс и встроенную геометрию GLB. Перед добавлением скана PLY или SPZ в проект его читает декодер движка.",
+          "textEn": "Import checks asset rights and embedded GLB geometry. The engine decodes PLY and SPZ scans before adding them to the project."
         },
         {
           "id": "splat-spz-empty-array-memcpy",

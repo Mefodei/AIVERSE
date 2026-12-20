@@ -4239,8 +4239,13 @@ if(AIVERSE_BUILD_TESTS AND Python3_Interpreter_FOUND)
     if(NOT CMAKE_CROSSCOMPILING)
         add_executable(aiverse_asset_license_audit tests/asset_license_audit.cpp engine/core/Fixed.cpp engine/data/Json.cpp)
         target_include_directories(aiverse_asset_license_audit PRIVATE ${PROJECT_SOURCE_DIR})
+        set(_asset_import_tools "")
+        if(TARGET splatconv)
+            list(APPEND _asset_import_tools $<TARGET_FILE:splatconv>)
+            add_dependencies(aiverse_asset_license_audit splatconv)
+        endif()
         add_test(NAME asset_license_import COMMAND ${Python3_EXECUTABLE}
-            ${CMAKE_CURRENT_SOURCE_DIR}/tests/asset_license_import.py $<TARGET_FILE:aiverse_asset_license_audit>)
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/asset_license_import.py $<TARGET_FILE:aiverse_asset_license_audit> ${_asset_import_tools})
         set_tests_properties(asset_license_import PROPERTIES TIMEOUT 60 LABELS "Build")
     endif()
     add_test(NAME native_project_build COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_project_build.py ${CMAKE_COMMAND})
@@ -8586,6 +8591,12 @@ if(TARGET aiverse_editor_core)
 endif()
 
 if(AIVERSE_BUILD_TESTS AND TARGET aiversemcp AND Python3_EXECUTABLE)
+    if(TARGET splatconv AND TARGET aiverse_asset_license_audit)
+        add_test(NAME asset_license_workspace COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/asset_license_import.py
+            $<TARGET_FILE:aiverse_asset_license_audit> $<TARGET_FILE:splatconv> $<TARGET_FILE:aiversemcp>)
+        set_tests_properties(asset_license_workspace PROPERTIES TIMEOUT 120 LABELS "Build")
+    endif()
     add_test(NAME locomotion_map_mcp COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/actor/locomotion_mcp.py $<TARGET_FILE:aiversemcp>)
     set_tests_properties(locomotion_map_mcp PROPERTIES TIMEOUT 120 LABELS "EDITOR")

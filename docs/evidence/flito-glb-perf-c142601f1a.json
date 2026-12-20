@@ -1,0 +1,12 @@
+{
+  "sha": "c142601f1ae5a06ec480d0371bdde28d7ecec5a3",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "import hashlib,json,resource,struct,subprocess,sys,tempfile,time\nfrom pathlib import Path\nassert sys.platform==\"darwin\"\nwith tempfile.TemporaryDirectory() as tmp:\n    root=Path(tmp)\n    (root/\"game.json\").write_text(\"{}\")\n    image=root/\"test.ppm\"\n    image.write_bytes(b\"P6\\n1 1\\n255\\n\"+bytes(3))\n    source=root/\"triangle.glb\"\n    n=2**21\n    size=n*36\n    doc=dict(asset=dict(version=\"2.0\"),buffers=[dict(byteLength=size)],bufferViews=[dict(buffer=0,byteLength=size)],accessors=[dict(bufferView=0,componentType=5126,count=3*n,type=\"VEC3\",min=[0,0,0],max=[1,1,0])],nodes=[dict(mesh=0)],scenes=[dict(nodes=[0])],scene=0,meshes=[dict(primitives=[dict(attributes=dict(POSITION=0))])])\n    data=json.dumps(doc).encode()\n    data+=b\" \"*(-len(data)%4)\n    chunk=struct.pack(\"<9f\",0,0,0,1,0,0,0,1,0)*16384\n    with source.open(\"wb\") as stream:\n        stream.write(struct.pack(\"<4sIII4s\",b\"glTF\",2,28+len(data)+size,len(data),b\"JSON\")+data+struct.pack(\"<I4s\",size,b\"BIN\\0\"))\n        for _ in range(n//16384):stream.write(chunk)\n    start=time.monotonic()\n    p=subprocess.run([sys.executable,\"-B\",\"tools/models/flito_import.py\",\"--project\",root,\"--image\",image,\"--export\",source,\"--name\",\"test\",\"--author\",\"test\",\"--source\",\"generated-fixture\",\"--license\",\"fixture\",\"--grant\",\"synthetic-fixture-only\",\"--evidence\",\"test\",\"--approve-commercial\"],capture_output=True,timeout=60)\n    wall=time.monotonic()-start\n    assert p.returncode==0\n    usage=resource.getrusage(resource.RUSAGE_CHILDREN)\n    cpu=usage.ru_utime+usage.ru_stime\n    rss=usage.ru_maxrss/1048576\n    row=json.loads((root/\"asset-licenses.json\").read_text())[\"assets\"][0]\n    for path in [source,root/row[\"path\"]]:\n        with path.open(\"rb\") as stream:assert hashlib.file_digest(stream,\"sha256\").hexdigest()==row[\"sha256\"]\n    print(f\"macOS CLI GLB {size/1048576:.0f} MiB repeated triangle, wall {wall:.3f}s CPU {cpu:.3f}s peak RSS {rss:.1f} MiB\")\n    print(\"Input and staged GLB match ledger. Offline file I/O only; no GPU or simulation loop.\")\n    assert wall<60 and cpu<20 and rss<128"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/flito-glb-perf-c142601f1a.log.txt",
+  "sha256": "e2455b528a4650158db826efe47a2fbd8d48308efe84a541bc5a5f9f1a22d7f0"
+}

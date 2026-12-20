@@ -60,7 +60,13 @@ python3 tools/models/flito_import.py --project "$PROJECT" --name vase \
   --approve-commercial
 ```
 
-This checks container headers, copies the export under `models/flito`, records
+For PLY or SPZ put the trusted engine executable `splatconv` on PATH
+or supply `--splatconv "$BUILD_ROOT/splatconv"`. The importer decodes the
+staged scan with Studio's native reader. Empty scans, dropped points or a
+failed decode stop registration. The temporary ASPL is discarded. GLB imports
+check the embedded mesh references and buffer bounds without a scan tool.
+
+The importer copies the original export under `models/flito`, records
 image and export digests, and adds a model declaration with `separate-grant`.
 An existing ledger keeps its policy. A new one uses strict mode. Refresh the
 project and open the GLB with the model viewer, or use `splat_list` and

@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import shutil
 import struct
+import subprocess
 import tempfile
 
 
@@ -18,31 +19,75 @@ def sha(path):
         return digest.hexdigest()
 
 
-def validate_export(path):
-    """Check container identity. The normal engine importer owns full decoding."""
+def check_mesh(doc, stream, size):
+    """Bound core POSITION data to the actual BIN chunk before registration."""
+    def require(ok):
+        if not ok:
+            raise ValueError('Missing or invalid embedded geometry')
+
+    def index(rows, i):
+        require(isinstance(rows, list) and type(i) is int and 0 <= i < len(rows))
+        return rows[i]
+
+    def uint(n):
+        require(type(n) is int and n >= 0)
+        return n
+
+    require(doc.get('asset', {}).get('version') == '2.0')
+    buffers = doc.get('buffers')
+    buf = index(buffers, 0)
+    require(len(buffers) == 1 and 'uri' not in buf)
+    require(all('uri' not in image for image in doc.get('images', [])))
+    length = uint(buf.get('byteLength'))
+    chunk = stream.read(8)
+    require(len(chunk) == 8)
+    n, kind = struct.unpack('<I4s', chunk)
+    require(kind == b'BIN\0' and n % 4 == 0 and length <= n <= length + 3 and stream.tell() + n <= size)
+    require(doc.get('meshes'))
+    for mesh in doc['meshes']:
+        require(mesh.get('primitives'))
+        for primitive in mesh['primitives']:
+            position = primitive.get('attributes', {}).get('POSITION')
+            accessor = index(doc.get('accessors'), position)
+            require(accessor.get('type') == 'VEC3')
+            width = {5120: 3, 5121: 3, 5122: 6, 5123: 6, 5126: 12}.get(accessor.get('componentType'))
+            count = uint(accessor.get('count'))
+            require(width and count)
+            view = index(doc.get('bufferViews'), accessor.get('bufferView'))
+            require(uint(view.get('buffer')) == 0)
+            span = uint(view.get('byteLength'))
+            require(uint(view.get('byteOffset', 0)) + span <= length)
+            stride = uint(view.get('byteStride', width))
+            start = uint(accessor.get('byteOffset', 0))
+            require(stride >= width and start + (count - 1) * stride + width <= span)
+
+
+def validate_export(path, splatconv):
+    """Check staged bytes before the project or its ledger can reference them."""
+    if path.suffix in ('.ply', '.spz'):
+        decoder = splatconv or shutil.which('splatconv')
+        if not decoder:
+            raise ValueError('Scan import requires --splatconv')
+        # Use the same decoder as Studio, including SPZ v4 compressed streams.
+        # The converted copy lives only inside the private staging directory.
+        result = subprocess.run([decoder, path, path.with_suffix('.aspl'), '--json'],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        if result.returncode:
+            raise ValueError('Engine could not decode scan')
+        info = json.loads(result.stdout)
+        if (info.get('source') != path.suffix[1:] or not info.get('splats') or info.get('dropped')
+                or not path.with_suffix('.aspl').is_file()):
+            raise ValueError('Invalid or incomplete scan')
+        return
     with path.open('rb') as stream:
         header = stream.read(20)
         if path.suffix == '.glb' and len(header) == 20:
             magic, version, size, length, kind = struct.unpack('<4sIII4s', header)
             if (magic == b'glTF' and version == 2 and size == path.stat().st_size
                     and kind == b'JSON' and 0 < length <= min(16 << 20, size-20)):
-                doc = json.loads(stream.read(length))
-                if (doc.get('meshes') and all('uri' not in row for key in ('buffers', 'images')
-                                              for row in doc.get(key, []))):
-                    return
-        if path.suffix == '.spz' and header.startswith((b'\x1f\x8b', b'NGSP')):
-            import gzip
-            stream.seek(0)
-            if header.startswith(b'\x1f\x8b'):
-                with gzip.GzipFile(fileobj=stream) as f:
-                    header = f.read(16)
-            if len(header) >= 16 and header[:4] == b'NGSP' and int.from_bytes(header[8:12], 'little'):
-                return
-        if path.suffix == '.ply':
-            stream.seek(0)
-            h, sep, payload = stream.read(65536).partition(b'end_header')
-            if (h.startswith(b'ply') and sep and payload.strip() and b'element vertex ' in h
-                    and all(prop in h.split() for prop in (b'opacity', b'scale_0', b'rot_0', b'f_dc_0'))):
+                if length % 4:
+                    raise ValueError('Misaligned GLB chunk')
+                check_mesh(json.loads(stream.read(length)), stream, size)
                 return
     raise ValueError('Expected a self-contained GLB mesh or Gaussian PLY/SPZ export')
 
@@ -88,7 +133,7 @@ def ingest(args):
         with tempfile.TemporaryDirectory(dir=root) as temp:
             staged = Path(temp)/dest.name
             shutil.copyfile(source, staged)
-            validate_export(staged)
+            validate_export(staged, args.splatconv)
             row['sha256'] = sha(staged)
             data['assets'].append(row)
             updated = Path(temp)/ledger.name
@@ -116,9 +161,13 @@ if __name__ == '__main__':
         parser.add_argument('--'+key, type=Path, required=True)
     for key in ('name', 'source', 'author', 'license', 'evidence', 'grant'):
         parser.add_argument('--'+key, required=True)
+    parser.add_argument('--splatconv', type=Path, help='Trusted engine scan converter for PLY and SPZ')
     parser.add_argument('--approve-commercial', action='store_true')
+    args = parser.parse_args()
+    if args.export.suffix in ('.ply', '.spz') and not (args.splatconv or shutil.which('splatconv')):
+        parser.exit(1, 'Scan import requires the engine splatconv tool. Supply --splatconv or set PATH.\n')
     try:
-        print(ingest(parser.parse_args()))
+        print(ingest(args))
     except (ValueError, OSError, TypeError, AttributeError, EOFError, RecursionError) as error:
         parser.exit(1, 'Import refused. Check file formats, rights, metadata and destination ('+
                     type(error).__name__+').\n')

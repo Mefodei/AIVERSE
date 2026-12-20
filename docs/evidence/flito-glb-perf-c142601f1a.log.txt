@@ -1,0 +1,2 @@
+macOS CLI GLB 72 MiB repeated triangle, wall 7.404s CPU 0.270s peak RSS 40.9 MiB
+Input and staged GLB match ledger. Offline file I/O only; no GPU or simulation loop.

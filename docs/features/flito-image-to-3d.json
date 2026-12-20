@@ -8,7 +8,8 @@
     "docs/asset-licenses.md",
     "tests/asset_license_audit.cpp",
     "tests/asset_license_import.py",
-    "skills/visuals/aiverse-modeling/SKILL.md"
+    "skills/visuals/aiverse-modeling/SKILL.md",
+    "CMakeLists.txt"
   ],
   "traits": {
     "editable": false,
@@ -18,33 +19,46 @@
   },
   "checks": {
     "implementation": {
-      "status": "not_run",
-      "note": "Authorized third-party export intake only. Direct inference pending rights review.",
-      "evidence": []
+      "status": "pass",
+      "note": "Import authorized external GLB, Gaussian PLY and SPZ files. The owner excluded direct inference. Synthetic fixtures passed including invalid files and missing decoder.",
+      "evidence": [
+        "docs/evidence/flito-native-541e63c23e.json",
+        "docs/agent-handoffs/flito-license.md"
+      ]
     },
     "architecture": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "Uses the project ledger and existing engine splatconv decoder. No bundled model or new solver.",
+      "evidence": [
+        "docs/evidence/flito-native-541e63c23e.json",
+        "docs/agent-handoffs/flito-license.md"
+      ]
     },
     "native_api": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "Native asset licence audit and splatconv consumed the test project on macOS.",
+      "evidence": [
+        "docs/evidence/flito-native-541e63c23e.json",
+        "docs/agent-handoffs/flito-license.md"
+      ]
     },
     "skill": {
       "status": "pass",
-      "note": "Native audit and external export header fixtures only. See scope and limitations in handoff.",
+      "note": "Modeling skill updated. Catalog check passed.",
       "evidence": [
+        "docs/evidence/flito-native-541e63c23e.json",
         "docs/agent-handoffs/flito-license.md",
         "docs/asset-licenses.md",
         "docs/evidence/asset-license-ledger-8c3cadf050.json"
       ]
     },
     "mcp": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "Read the imported GLB node, one point in each scan and ledger state through model_info, splat_info and asset_license_check.",
+      "evidence": [
+        "docs/evidence/flito-native-541e63c23e.json",
+        "docs/agent-handoffs/flito-license.md"
+      ]
     },
     "studio": {
       "status": "not_run",
@@ -71,9 +85,9 @@
       "evidence": []
     },
     "performance": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "Synthetic 72 MiB embedded GLB, macOS CLI. Import 7.404 s wall, 0.270 s CPU, peak RSS 40.9 MiB. Budgets 60 s wall, 20 s CPU, 128 MiB RSS. Offline I/O, no GPU or simulation-loop allocations. No scan throughput claim.",
+      "evidence": ["docs/evidence/flito-glb-perf-c142601f1a.json"]
     },
     "platforms": {
       "status": "not_run",
@@ -99,23 +113,29 @@
       ]
     },
     "examples": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "Command in docs/asset-licenses.md. Fixture builds a test project for all three formats.",
+      "evidence": [
+        "docs/evidence/flito-native-541e63c23e.json",
+        "docs/agent-handoffs/flito-license.md"
+      ]
     },
     "tests": {
       "status": "pass",
-      "note": "Native audit and external export header fixtures only. See scope and limitations in handoff.",
+      "note": "Mac asset licence checks and fresh Workspace readback passed using cached native tools.",
       "evidence": [
+        "docs/evidence/flito-native-541e63c23e.json",
         "docs/agent-handoffs/flito-license.md",
         "docs/asset-licenses.md",
-        "docs/evidence/asset-license-ledger-8c3cadf050.json"
+        "docs/evidence/asset-license-ledger-8c3cadf050.json",
+        "docs/evidence/combined-510-68ef07ad93.json"
       ]
     },
     "handoff": {
       "status": "pass",
-      "note": "Native audit and external export header fixtures only. See scope and limitations in handoff.",
+      "note": "Recorded tested source and open work.",
       "evidence": [
+        "docs/evidence/flito-native-541e63c23e.json",
         "docs/agent-handoffs/flito-license.md",
         "docs/asset-licenses.md",
         "docs/evidence/asset-license-ledger-8c3cadf050.json"
@@ -123,8 +143,9 @@
     },
     "documentation": {
       "status": "pass",
-      "note": "Native audit and external export header fixtures only. See scope and limitations in handoff.",
+      "note": "Updated importer usage, grants and required scan decoder.",
       "evidence": [
+        "docs/evidence/flito-native-541e63c23e.json",
         "docs/agent-handoffs/flito-license.md",
         "docs/asset-licenses.md",
         "docs/evidence/asset-license-ledger-8c3cadf050.json"
@@ -141,7 +162,9 @@
       "aiverse-modeling"
     ],
     "mcp_tools": [
-      "asset_license_check"
+      "asset_license_check",
+      "splat_info",
+      "model_info"
     ],
     "studio_panels": [
       "build"
@@ -151,6 +174,7 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/combined-510-68ef07ad93.json"
+    "docs/evidence/flito-glb-perf-c142601f1a.json",
+    "docs/evidence/flito-native-541e63c23e.json"
   ]
 }
