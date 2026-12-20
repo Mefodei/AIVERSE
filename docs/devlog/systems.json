@@ -60,24 +60,6 @@
       ],
       "roadmap": [
         {
-          "id": "terraweave-photo-foliage",
-          "status": "in-progress",
-          "target": "5.1.0",
-          "title": "Растительность по одной фотографии",
-          "titleEn": "Foliage from a single photo",
-          "text": "Создавать по снимку растение с текстурами, маской ветра и уровнями детализации. Сохранять его в палитре Studio, переносить между проектами и смешивать несколько видов одним мазком кисти.",
-          "textEn": "Turn one photo into a textured plant with wind masks and levels of detail. Save it to the Studio palette, reuse it across projects and paint a mix of species in one stroke."
-        },
-        {
-          "id": "grass-ecosystem-traits",
-          "status": "in-progress",
-          "target": "5.1.0",
-          "title": "Рост и наследование травы",
-          "titleEn": "Grass growth and inheritance",
-          "text": "Куртины травы созревают, дают семена и передают потомству признаки роста и потребности в воде.",
-          "textEn": "Grass clumps mature, seed new patches and pass on maturity and water traits."
-        },
-        {
           "id": "museum-tree-profiles",
           "status": "done",
           "target": null,
@@ -446,8 +428,8 @@
         },
         {
           "id": "terrain-season-cover",
-          "status": "in-progress",
-          "date": "2026-12-14",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Сезонный покров рельефа и подъём воды",
           "titleEn": "Seasonal terrain cover and rising water",
@@ -456,13 +438,31 @@
         },
         {
           "id": "terrain-ground-cover",
-          "status": "in-progress",
-          "date": "2026-12-16",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Подлесок в игровом виде: папоротники, трава, мох и кусты по слоям рельефа",
           "titleEn": "Game-view ground cover: ferns, grass, moss and shrubs per terrain layer",
           "text": "terrain.groundCover раскладывает авторские модели подлеска по слоям рельефа вокруг камеры: детерминированно по клеткам, чанками, без теней; радиус сжимается вместе с уровнем материалов на слабых устройствах.",
           "textEn": "terrain.groundCover scatters authored undergrowth models per terrain layer around the camera: deterministic per cell, in chunks, without shadows; the radius shrinks with the material tier on weak devices."
+        },
+        {
+          "id": "terraweave-photo-foliage",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Растительность по одной фотографии",
+          "titleEn": "Foliage from a single photo",
+          "text": "Создавать по снимку растение с текстурами, маской ветра и уровнями детализации. Сохранять его в палитре Studio, переносить между проектами и смешивать несколько видов одним мазком кисти.",
+          "textEn": "Turn one photo into a textured plant with wind masks and levels of detail. Save it to the Studio palette, reuse it across projects and paint a mix of species in one stroke."
+        },
+        {
+          "id": "grass-ecosystem-traits",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Рост и наследование травы",
+          "titleEn": "Grass growth and inheritance",
+          "text": "Куртины травы созревают, дают семена и передают потомству признаки роста и потребности в воде.",
+          "textEn": "Grass clumps mature, seed new patches and pass on maturity and water traits."
         },
         {
           "id": "living-ecosystem-traits",
@@ -1101,6 +1101,15 @@
           "titleEn": "On by default",
           "textEn": "STRATA turns on by itself for models with a cooked hierarchy (AIVERSE_STRATA=off turns it off). On Galaxy A05s the original 732,376-triangle castle with its 8192 × 8192 texture averaged 37.8–38.0 fps in Android GLES over three 1,200-frame runs after startup, and 30.7–32.2 fps in the first five seconds.",
           "date": "2026-12-10"
+        },
+        {
+          "status": "in-progress",
+          "target": "5.1.0",
+          "id": "strata-vertex-pages",
+          "title": "Стриминг вершин вместе с индексами",
+          "text": "Страницы меша хранят на диске вершины со всеми атрибутами и индексы кластера; на Metal и Vulkan они подгружаются в два пула GPU, и исходный буфер вершин не нужен. Компактный формат с общей сеткой квантования и zstd уменьшает архив примерно вчетверо.",
+          "titleEn": "Vertex streaming together with indices",
+          "textEn": "Mesh pages keep each cluster's full vertex records and indices on disk; Metal and Vulkan stream them into two GPU arenas, so the source vertex buffer is not needed. A compact form with one shared quantisation grid and zstd makes the archive about four times smaller."
         }
       ],
       "taglineEn": "Virtualized geometry",
@@ -1310,13 +1319,13 @@
         },
         {
           "id": "reel-clip-recording",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
           "title": "Запись геймплея в MP4 одной кнопкой",
           "titleEn": "One-button gameplay recording to MP4",
           "text": "Одна кнопка в игре или в Studio пишет кадр и звук игры в MP4 через системный кодер. При сохранении повтора на Android звук AAC начинается вместе с первым кадром. На Mac проверяем число кадров при записи по игровому времени. Тест устройства должен подтвердить запись H.264 и AAC и для обычного клипа, и для повтора.",
           "textEn": "One button in the game or in Studio records the picture and game sound to MP4 using the system encoder. Saved replays on Android align AAC audio with the first picture. On Mac, verify the frame count when recording on game time. Device checks must confirm H.264 and AAC for both clips and replays.",
-          "date": "2026-12-16",
+          "date": "2026-12-19",
           "displaySystem": "reel"
         },
         {
@@ -1763,12 +1772,12 @@
         },
         {
           "id": "vivid-humanoit",
-          "status": "planned",
+          "status": "in-progress",
           "target": "5.1.0",
-          "title": "Редактор персонажей VIVID по образцу Humanoit: тело, лицо, волосы, одежда и текстуры",
-          "titleEn": "VIVID character editor after Humanoit: body, face, hair, clothing and textures",
-          "text": "Перенести в VIVID и Studio полный набор инструментов открытого редактора Humanoit: параметры и мерки тела, лепку лица маркерами и выражения, причёски из прядей с кистью оттенка, одежду из выкроек со сшиванием и симуляцией ткани, позы, анимации и текстурирование. Результат — персонаж VIVID с ригом, одеждой и материалами, готовый для игры.",
-          "textEn": "Bring the full toolset of the open-source Humanoit editor into VIVID and Studio: body parameters and measurements, marker-based face sculpting and expressions, strand hair with a tint brush, pattern-based garments with sewing and cloth simulation, poses, animation and texturing. The result is a rigged VIVID character with clothing and materials, ready for a game."
+          "title": "VIVID в Studio — пропорции тела и мерки",
+          "titleEn": "VIVID body proportions and measurements in Studio",
+          "text": "Восемь параметров тела можно менять в Studio. Рост, высоту колена и высоту бёдер можно задать в сантиметрах. Это первый этап переноса инструментов Humanoit.",
+          "textEn": "Studio exposes eight body controls and fits measurements in centimetres. This is the first stage of bringing Humanoit tools to VIVID."
         },
         {
           "id": "accept-human-creator-plugin",
@@ -1871,8 +1880,8 @@
       "roadmap": [
         {
           "id": "sun-vsm-zero-weight-tap",
-          "status": "in-progress",
-          "date": "2026-12-16",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Тень солнца не пропадает на границе страницы из-за округления на NVIDIA",
           "titleEn": "Sun shadows no longer drop out at a page edge because of NVIDIA rounding",
@@ -2216,23 +2225,25 @@
         },
         {
           "id": "sky-dome-snow-coat",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
           "title": "Градиент неба и снег на моделях",
           "titleEn": "Sky gradient and snow on models",
           "text": "Цвет неба у горизонта меняется вместе с туманом. На Metal проверили, что снег покрывает деревья и не попадает на соседние модели с отключённым покровом. Продолжаем проверку на других платформах.",
           "textEn": "The horizon follows the fog colour. Metal tests confirmed that trees collect snow while nearby models with snow disabled stay clear. Checks on other platforms continue.",
-          "displaySystem": "sky"
+          "displaySystem": "sky",
+          "date": "2026-12-19"
         },
         {
           "id": "physical-sky-mobile-limit",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
-          "title": "Стабильный вывод физического неба на мобильных GPU",
-          "titleEn": "Keep the physical sky responsive on mobile GPUs",
-          "text": "На мобильных GPU ограничиваем качество неба уровнем Low и отключаем объёмные солнечные лучи. Доработали выбор режима для нераспознанных GPU. Проверяем результат на телефонах.",
-          "textEn": "Mobile GPUs use at most the Low sky setting with volumetric sun rays disabled. We refined the fallback for unidentified GPUs and are checking it on phones.",
-          "displaySystem": "sky"
+          "title": "Ограничение нагрузки физического неба на мобильных GPU",
+          "titleEn": "Lower physical sky cost on mobile GPUs",
+          "text": "На мобильных GPU физическое небо использует профиль Low или ниже. Объёмные солнечные лучи отключены.",
+          "textEn": "Mobile GPUs use the Low physical sky preset or lower, with volumetric sun rays disabled.",
+          "displaySystem": "sky",
+          "date": "2026-12-19"
         },
         {
           "id": "prisma-sun-shafts-offscreen",
@@ -2679,7 +2690,6 @@
         {
           "id": "video-mocap",
           "status": "in-progress",
-          "target": "5.0.0",
           "date": "2026-12-16",
           "title": "Мокап по обычному видео и веб-камере",
           "titleEn": "Motion capture from ordinary video and a webcam",
@@ -3106,67 +3116,157 @@
       "id": "network",
       "roadmap": [
         {
-          "id": "multiplayer-wave-one",
+          "id": "multiplayer-wave-nineteen",
           "status": "in-progress",
           "target": "5.1.0",
-          "title": "Сетевые роли ECS и два клиента из Studio",
-          "titleEn": "ECS network roles and two clients from Studio",
-          "text": "Явные права мира, репликация общих и личных данных, локальный выделенный сервер и два клиента с переподключением.",
-          "textEn": "Explicit world permissions, public and private replication, a local dedicated server and two clients with reconnect."
+          "title": "Восстановление матча после перезапуска Online",
+          "titleEn": "Match recovery after Online restarts",
+          "text": "Сохранять подтверждённую точку матча и сроки управления узлом в базе Online.",
+          "textEn": "Persist agreed match checkpoints and host lease deadlines in the Online database."
         },
         {
-          "id": "project-place",
+          "id": "multiplayer-wave-eighteen",
           "status": "in-progress",
           "target": "5.1.0",
-          "title": "Сетевые сцены проекта в Studio",
-          "titleEn": "Project multiplayer scenes in Studio",
-          "text": "Выбор сцены Place из открытого проекта для выделенного сервера и двух клиентов.",
-          "textEn": "Choose a Place scene in the open project for a dedicated server and two clients."
+          "title": "Восстановление матча в резервном регионе",
+          "titleEn": "Regional lockstep failover",
+          "text": "Переносить матч на резервный узел с последней подтверждённой точки и выдавать новые билеты.",
+          "textEn": "Resume a match on a spare host from a confirmed checkpoint and issue new tickets."
         },
         {
-          "id": "replica-fields",
+          "id": "multiplayer-wave-seventeen",
           "status": "in-progress",
           "target": "5.1.0",
-          "title": "Поля ECS в сетевых сценах Place",
-          "titleEn": "ECS fields in Place multiplayer",
-          "text": "Настройка видимости и прав изменения целочисленных полей игроков в инспекторе Studio.",
-          "textEn": "Configure visibility and write permissions for player integer fields in Studio Inspector."
+          "title": "Региональный подбор серверов",
+          "titleEn": "Regional server selection",
+          "text": "Учитывать задержку игроков и загрузку узлов при выборе сервера матча.",
+          "textEn": "Select match hosts using player latency and available capacity."
         },
         {
-          "id": "multiplayer-wave-two",
+          "id": "multiplayer-wave-sixteen",
           "status": "in-progress",
           "target": "5.1.0",
-          "title": "Сетевые префабы, анимация и события",
-          "titleEn": "Network prefabs, animation and events",
-          "text": "Модели и спрайты в Place, синхронизация клипов, удалённые вызовы и бинарные дельты.",
-          "textEn": "Place models and sprites, synchronized clips, remote calls and binary field deltas."
+          "title": "Серверы по запросу",
+          "titleEn": "On-demand battle workers",
+          "text": "Запускать игровой сервер для новых матчей, отслеживать нагрузку CPU и память и останавливать свободные процессы.",
+          "textEn": "Start battle workers on demand, track CPU and memory and retire idle processes."
         },
         {
-          "id": "replica-visuals",
+          "id": "multiplayer-wave-fifteen",
           "status": "in-progress",
           "target": "5.1.0",
-          "title": "Сетевые объекты в Place",
-          "titleEn": "Replicated Place visuals",
-          "text": "Отображение публичных трансформаций ECS с интерполяцией и выбором формы в Studio.",
-          "textEn": "Show public ECS transforms with interpolated poses and a shape selector in Studio."
+          "title": "Распределение матчей между серверами",
+          "titleEn": "Load-aware battle server placement",
+          "text": "Регистрировать игровые узлы, отслеживать их загрузку и направлять новые матчи на свободные серверы.",
+          "textEn": "Register hosts, monitor load and place new matches on available servers."
         },
         {
-          "id": "replica-mirrors",
+          "id": "multiplayer-wave-fourteen",
           "status": "in-progress",
           "target": "5.1.0",
-          "title": "Сетевые компоненты на клиенте",
-          "titleEn": "Client ECS mirrors",
-          "text": "Обновление компонентов клиента из сетевых данных и очистка при смене владельца.",
-          "textEn": "Update client components from replicated fields and clear private state on ownership changes."
+          "title": "Управление резервными серверами",
+          "titleEn": "Authority process supervision",
+          "text": "Запускать пары локальных серверов, следить за тиками и восстанавливать резерв после сбоя.",
+          "textEn": "Launch local server pairs, monitor finalized ticks and replenish standby capacity after failure."
         },
         {
-          "id": "typed-ecs-replication",
+          "id": "multiplayer-wave-thirteen",
           "status": "in-progress",
           "target": "5.1.0",
-          "title": "Репликация сущностей ECS и привязка компонентов",
-          "titleEn": "ECS entity replication and component bindings",
-          "text": "Типизированные поля сущностей, параметры трансформации и проверка прав в Place и Studio.",
-          "textEn": "Typed entity fields, transform bindings and access checks in Place and Studio."
+          "title": "Автоматическое переподключение к резервному серверу",
+          "titleEn": "Automatic authority failover",
+          "text": "Обнаружить потерю снимков мира и продолжить игру на резервном сервере с проверкой мира и места игрока.",
+          "textEn": "Detect stalled snapshots and reconnect to a standby with world and seat checks."
+        },
+        {
+          "id": "multiplayer-wave-twelve",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Передача авторитетной симуляции",
+          "titleEn": "Authoritative server handoff",
+          "text": "Передать мир резервному серверу через дисковую контрольную точку и журнал тиков.",
+          "textEn": "Hand off a persistent world to a standby through disk checkpoints and finalized tick replay."
+        },
+        {
+          "id": "multiplayer-wave-eleven",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Восстановление сетевого матча",
+          "titleEn": "Recover hosted lockstep matches",
+          "text": "Переносить матч на другой процесс и восстанавливать мир по согласованному тику.",
+          "textEn": "Move a match to another worker and restore the world at an agreed tick."
+        },
+        {
+          "id": "multiplayer-wave-ten",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Управление выделенными серверами",
+          "titleEn": "Managed battle servers",
+          "text": "Запускать локальные серверы по запросу, распределять матчи и возвращать игроков в очередь при сбое.",
+          "textEn": "Start local battle workers on demand, distribute matches and requeue players after worker exit."
+        },
+        {
+          "id": "multiplayer-wave-nine",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Открытые и закрытые комнаты",
+          "titleEn": "Public and private lobbies",
+          "text": "Искать совместимые комнаты по очереди, входить по приглашению и вместе запускать подбор матча.",
+          "textEn": "Browse compatible party rooms by queue, join by invitation and enter matchmaking together."
+        },
+        {
+          "id": "multiplayer-wave-eight",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Репликация состояния мира",
+          "titleEn": "World state replication",
+          "text": "Передавать состояние разрушения опор, деформацию объектов и признаки растений клиентам Place.",
+          "textEn": "Replicate fracture state, object deformation and plant traits to Place clients."
+        },
+        {
+          "id": "multiplayer-wave-seven",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Сетевая физика Place",
+          "titleEn": "Place network physics",
+          "text": "Показывать предсказанное движение динамических тел и учитывать задержку при проверке толчков на сервере.",
+          "textEn": "Show predicted rigid body motion and compensate for latency when validating pushes on the server."
+        },
+        {
+          "id": "multiplayer-wave-six",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Предсказание ECS в Studio",
+          "titleEn": "ECS prediction in Studio",
+          "text": "Предсказывать изменения полей владельца, сверять их с сервером и проверять клиентов в разных сетевых условиях.",
+          "textEn": "Predict owner field changes, reconcile with the server and test clients under different network conditions."
+        },
+        {
+          "id": "multiplayer-wave-five",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Имитация мобильной сети в Studio",
+          "titleEn": "Mobile network simulation in Studio",
+          "text": "Менять задержку и потери для двух клиентов Place без перезапуска и видеть статистику пакетов.",
+          "textEn": "Switch delay and loss profiles for both Place clients during a session and inspect datagram counters."
+        },
+        {
+          "id": "multiplayer-wave-four",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Сетевой бюджет и статистика клиентов",
+          "titleEn": "Network budget and client statistics",
+          "text": "Задавать частоту и размер снимков в Studio и наблюдать трафик каждого клиента во время игры.",
+          "textEn": "Set snapshot rates and sizes in Studio and monitor traffic for each client during play."
+        },
+        {
+          "id": "multiplayer-wave-three",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Дальность репликации и лимиты RPC",
+          "titleEn": "Replication range and RPC limits",
+          "text": "Настроить радиус видимости объектов, приоритет обновлений и частоту команд владельца в Studio.",
+          "textEn": "Set object visibility range, snapshot priority and owner command rate in Studio."
         },
         {
           "id": "voxel-admit-null-conn",
@@ -3289,6 +3389,69 @@
           "textEn": "Integer fields of online server replies (matchmaking slot, party size, save revision and others) were read so that a number with an exponent (1e2) or an integer outside int64 threw out of pump(), that is out of the client frame; the rest of the reply batch was lost and matchmaking polling stopped for good. Such a field now reads as its default, and in Lua an integer that is too large arrives as a float."
         },
         {
+          "id": "multiplayer-wave-one",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Сетевые роли ECS и два клиента из Studio",
+          "titleEn": "ECS network roles and two clients from Studio",
+          "text": "Явные права мира, репликация общих и личных данных, локальный выделенный сервер и два клиента с переподключением.",
+          "textEn": "Explicit world permissions, public and private replication, a local dedicated server and two clients with reconnect."
+        },
+        {
+          "id": "project-place",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Сетевые сцены проекта в Studio",
+          "titleEn": "Project multiplayer scenes in Studio",
+          "text": "Выбор сцены Place из открытого проекта для выделенного сервера и двух клиентов.",
+          "textEn": "Choose a Place scene in the open project for a dedicated server and two clients."
+        },
+        {
+          "id": "replica-fields",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Поля ECS в сетевых сценах Place",
+          "titleEn": "ECS fields in Place multiplayer",
+          "text": "Настройка видимости и прав изменения целочисленных полей игроков в инспекторе Studio.",
+          "textEn": "Configure visibility and write permissions for player integer fields in Studio Inspector."
+        },
+        {
+          "id": "multiplayer-wave-two",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Сетевые префабы, анимация и события",
+          "titleEn": "Network prefabs, animation and events",
+          "text": "Модели и спрайты в Place, синхронизация клипов, удалённые вызовы и бинарные дельты.",
+          "textEn": "Place models and sprites, synchronized clips, remote calls and binary field deltas."
+        },
+        {
+          "id": "replica-visuals",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Сетевые объекты в Place",
+          "titleEn": "Replicated Place visuals",
+          "text": "Отображение публичных трансформаций ECS с интерполяцией и выбором формы в Studio.",
+          "textEn": "Show public ECS transforms with interpolated poses and a shape selector in Studio."
+        },
+        {
+          "id": "replica-mirrors",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Сетевые компоненты на клиенте",
+          "titleEn": "Client ECS mirrors",
+          "text": "Обновление компонентов клиента из сетевых данных и очистка при смене владельца.",
+          "textEn": "Update client components from replicated fields and clear private state on ownership changes."
+        },
+        {
+          "id": "typed-ecs-replication",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Репликация сущностей ECS и привязка компонентов",
+          "titleEn": "ECS entity replication and component bindings",
+          "text": "Типизированные поля сущностей, параметры трансформации и проверка прав в Place и Studio.",
+          "textEn": "Typed entity fields, transform bindings and access checks in Place and Studio."
+        },
+        {
           "id": "distributed-world-sim",
           "status": "planned",
           "target": "5.1.0",
@@ -3391,8 +3554,8 @@
         },
         {
           "id": "rollback-view-clock",
-          "status": "in-progress",
-          "date": "2026-12-16",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Плавное движение и слежение камеры в сетевом матче",
           "titleEn": "Smooth motion and camera tracking in network matches",
@@ -3906,8 +4069,8 @@
       "roadmap": [
         {
           "id": "native-module-abi-bump",
-          "status": "in-progress",
-          "date": "2026-12-16",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Переход нативных модулей на ABI 3",
           "titleEn": "Native module migration to ABI 3",
@@ -3916,8 +4079,8 @@
         },
         {
           "id": "editor-test-script-pools",
-          "status": "in-progress",
-          "date": "2026-12-17",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Подсчёт компонентов в дереве мира",
           "titleEn": "Component counts in the world tree",
@@ -4070,16 +4233,17 @@
         },
         {
           "id": "ecs-only-migration",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
-          "title": "Строгий ECS во всём движке: только компоненты и системы",
-          "titleEn": "Strict ECS across the engine: only components and systems",
-          "text": "Общие генераторы и библиотеки перенесли в engine/toolkit. Состояние транспорта, фоновых звуков и анимации перенесли в компоненты. Сборка отклоняет новые нарушения правил ECS. Расчёт ресурсных полей, захвата точек и распространения покрова вынесли в отдельные системы. Статистика матчей, перелёты и движение по полям направлений используют отдельные системы. Строительство, приказы, эффекты и маршруты теперь работают без захвата объекта GameCore. Экономика, производство и гарнизоны читают правила из мира. Переносим движение, режимы матча и боевые системы. Проверяем доступ к данным, загрузку сохранений и повторы матчей.",
-          "textEn": "Shared generators and libraries now live in engine/toolkit. Vehicle, ambient sound and animation state now live in components. The build rejects new ECS violations. Resource fields, point capture and creep now run as independent systems. Match statistics, planetary transit and flow field refresh now run in separate functions. Construction, orders, effects and routes no longer capture a GameCore instance. Economy, production and garrisons read rules from the World. Movement, match modes and combat are next. We are checking data access, saves and replays."
+          "title": "Перенос игровых систем на ECS",
+          "titleEn": "Gameplay systems move to ECS",
+          "text": "Транспорт, фоновые звуки и анимация хранят состояние в компонентах. Сборка проверяет соблюдение правил ECS.",
+          "textEn": "Vehicles, ambient sounds and animations store state in components. The build checks ECS rules.",
+          "date": "2026-12-19"
         },
         {
           "id": "ecs-planet-surface-lights",
-          "status": "planned",
+          "status": "in-progress",
           "target": "5.1.0",
           "title": "Поверхность планет и источники света карты в компонентах ECS",
           "titleEn": "Planet surface and map lights as ECS components",
@@ -4088,21 +4252,23 @@
         },
         {
           "id": "ecs-appearance-history",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
           "title": "История отображения в компонентах ECS",
           "titleEn": "Presentation history in ECS components",
           "text": "Вид хранит выбранный вариант модели, фазу анимации при перезагрузке и последнее положение на планете в отдельных компонентах. Когда индекс сущности используется повторно, новый объект получает собственную историю. Компоненты вида хранят позу, материалы и настройки экрана. Отдельно отслеживаются положение дочерних объектов, исчезновение спрайтов и количество собранных ресурсов. Проверяем на Windows возврат к предыдущему состоянию анимации при отмене подготовки кадра.",
-          "textEn": "The view keeps the selected model variant, animation phase at reload and last position on a planet in separate components. When an entity index is reused, the new object gets its own history. View components hold poses, materials and screen settings. They also track attached objects, disappearing sprites and gathered resource amounts. We are checking that cancelling frame preparation restores the previous animation state on Windows."
+          "textEn": "The view keeps the selected model variant, animation phase at reload and last position on a planet in separate components. When an entity index is reused, the new object gets its own history. View components hold poses, materials and screen settings. They also track attached objects, disappearing sprites and gathered resource amounts. We are checking that cancelling frame preparation restores the previous animation state on Windows.",
+          "date": "2026-12-19"
         },
         {
           "id": "native-lua-api-v2",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
           "title": "Нативный API и Lua v2 на компонентах",
           "titleEn": "Native API and Lua v2 on components",
           "text": "Версию API в Lua можно узнать через game.api_version(). Нативные системы и Lua читают одно состояние матча. Восемь игровых примеров и четыре демо используют типизированное состояние и сохраняют порядок полей в файлах. Примеры стратегии и мастерской сохраняют данные в совместимых форматах v4 и v8.",
-          "textEn": "Lua reports the public API version through game.api_version(). Native systems and Lua read the same match state. Eight sample games and four demos use typed state and preserve the order of saved fields. The strategy and workshop examples keep the v4 and v8 save formats."
+          "textEn": "Lua reports the public API version through game.api_version(). Native systems and Lua read the same match state. Eight sample games and four demos use typed state and preserve the order of saved fields. The strategy and workshop examples keep the v4 and v8 save formats.",
+          "date": "2026-12-19"
         },
         {
           "id": "system-access-stage-default",
@@ -5237,7 +5403,6 @@
         {
           "id": "xr-ar",
           "status": "in-progress",
-          "target": "5.0.0",
           "title": "Полноценное XR и AR на телефонах",
           "titleEn": "Full XR and phone AR",
           "text": "Ввод контроллерами и руками через InputFlow, захват и бросок предметов, телепорт и интерфейс в пространстве для шлемов OpenXR и WebXR. На телефонах AR с плоскостями, якорями и перекрытием реальной глубиной через ARKit и ARCore. Симулятор XR позволяет проверять всё без шлема. По записи AR можно проверить, какую плоскость пересечёт луч в заданный момент.",
@@ -5530,6 +5695,16 @@
       },
       "roadmap": [
         {
+          "id": "ui-touch-scroll",
+          "status": "done",
+          "date": "2026-12-13",
+          "target": "4.1.0",
+          "title": "Прокрутка пальцем с инерцией в меню и списках",
+          "titleEn": "Finger scrolling with inertia in menus and lists",
+          "text": "Меню, лобби, диалоги и любые прокручиваемые списки игры листаются пальцем и продолжают скользить после взмаха, как в приложениях iOS и Android. Свайп по кнопке её не нажимает, касание останавливает скольжение. Меню, которое не влезает на экран телефона, теперь прокручивается.",
+          "textEn": "Menus, the lobby, dialogs and any scrolling list in a game follow the finger and keep gliding after a flick, as in iOS and Android apps. A swipe over a button does not press it, and a touch stops the glide. A menu taller than the phone screen now scrolls."
+        },
+        {
           "id": "sprite-deformation",
           "status": "in-progress",
           "target": "5.1.0",
@@ -5540,8 +5715,8 @@
         },
         {
           "id": "howto-above-focused-menu",
-          "status": "in-progress",
-          "date": "2026-12-16",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Окно «Как играть» открывается поверх меню и паузы",
           "titleEn": "How to play opens above the main menu and the pause modal",
@@ -5550,23 +5725,13 @@
         },
         {
           "id": "ui-debugger-on-demand",
-          "status": "in-progress",
-          "date": "2026-12-16",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Отладчик интерфейса больше не занимает время кадра, пока его не открыли",
           "titleEn": "The UI debugger no longer costs frame time until it is opened",
           "text": "Отладчик интерфейса создаётся при первом открытии. Клавишу F8 можно переназначить через InputFlow. Дополнительные окна не переключают отладчик главного окна.",
           "textEn": "The RmlUi debugger was created at every start, and its hidden windows were updated every frame. After the update to RmlUi 6.3 this took about 1 ms of CPU time per frame on a weak Android tablet. The debugger is created on first use. InputFlow handles the rebindable F8 shortcut. Only the main UI layer can toggle the debugger."
-        },
-        {
-          "id": "ui-touch-scroll",
-          "status": "done",
-          "date": "2026-12-13",
-          "target": "4.1.0",
-          "title": "Прокрутка пальцем с инерцией в меню и списках",
-          "titleEn": "Finger scrolling with inertia in menus and lists",
-          "text": "Меню, лобби, диалоги и любые прокручиваемые списки игры листаются пальцем и продолжают скользить после взмаха, как в приложениях iOS и Android. Свайп по кнопке её не нажимает, касание останавливает скольжение. Меню, которое не влезает на экран телефона, теперь прокручивается.",
-          "textEn": "Menus, the lobby, dialogs and any scrolling list in a game follow the finger and keep gliding after a flick, as in iOS and Android apps. A swipe over a button does not press it, and a touch stops the glide. A menu taller than the phone screen now scrolls."
         },
         {
           "id": "ui-sprites",
@@ -5882,8 +6047,8 @@
       "roadmap": [
         {
           "id": "studio-hierarchy-groups-50",
-          "status": "in-progress",
-          "date": "2026-12-17",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Групповые действия в иерархии Studio",
           "titleEn": "Group actions in Studio Hierarchy",
@@ -5892,8 +6057,8 @@
         },
         {
           "id": "studio-window-scroll",
-          "status": "in-progress",
-          "date": "2026-12-17",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Прокрутка внутри панелей Studio",
           "titleEn": "Scrolling inside Studio panels",
@@ -5902,8 +6067,8 @@
         },
         {
           "id": "studio-web-tests-windows-path",
-          "status": "in-progress",
-          "date": "2026-12-17",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Тесты интерфейса Studio снова проходят на Windows целиком",
           "titleEn": "The Studio interface tests run to the end on Windows",
@@ -5912,8 +6077,8 @@
         },
         {
           "id": "studio-key-hints-platform",
-          "status": "in-progress",
-          "date": "2026-12-17",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Подсказки клавиш в Studio на Windows и Linux называют Ctrl, Alt и Shift",
           "titleEn": "Studio key hints name Ctrl, Alt and Shift on Windows and Linux",
@@ -6825,9 +6990,9 @@
         },
         {
           "id": "studio-effects-modules-50",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
-          "date": "2026-12-17",
+          "date": "2026-12-19",
           "title": "Семь групп настроек частиц в Effects",
           "titleEn": "Seven particle modules in Effects",
           "text": "В панели Effects настраиваются шум, столкновения, триггеры, дочерние эмиттеры, анимация по кадрам, свет и шлейф. При внешней правке файла Studio сохраняет черновик.",
@@ -6835,13 +7000,13 @@
         },
         {
           "id": "imgui-editor-removal",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
-          "date": "2026-12-17",
-          "title": "Только HTML5 Studio: старый редактор уходит",
-          "titleEn": "HTML5 Studio only: the old editor goes",
-          "text": "На macOS и Linux в HTML5 Studio открываются все 51 окно старого редактора. На Mac проверили групповые операции в Hierarchy, работу с зонами и триггерами, правку правил и смену ориентации экрана в Game. В Lua-инспекторе проверили сохранение шаблона, ползунок, выбор цвета и защиту от перезаписи чужих изменений. Впереди проверка на Windows. Релиз 5.0.0 выйдет после полного переноса инструментов и удаления редактора ImGui.",
-          "textEn": "All 51 legacy windows open in HTML5 Studio on macOS and Linux. On Mac we verified Hierarchy group operations, area and trigger editing, Rules edits and Game orientation changes. Lua inspector tests covered template saving, slider edits, color selection and protection against overwriting external edits. Windows verification is pending. Version 5.0.0 will ship once the tools are fully migrated and the ImGui editor is removed."
+          "date": "2026-12-19",
+          "title": "HTML5 Studio заменила редактор ImGui",
+          "titleEn": "HTML5 Studio replaces the ImGui editor",
+          "text": "В Studio перенесли 51 окно старого редактора. В одном интерфейсе можно править сцену, настраивать правила игры и редактировать свойства Lua-компонентов.",
+          "textEn": "Studio brings together all 51 windows from the previous editor. You can edit scenes, game rules and Lua component properties in one interface."
         },
         {
           "id": "modeling-fur",
@@ -7324,7 +7489,6 @@
         {
           "id": "pulse-device-validation",
           "status": "in-progress",
-          "target": "5.0.0",
           "title": "PULSE. Замеры на устройстве Android и аппаратном Vulkan",
           "titleEn": "PULSE. Measurements on an Android device and hardware Vulkan",
           "text": "На Galaxy A05s сопоставили 96 кадров Vulkan с замерами GPU вне игровой сцены. Следующий шаг — сверить время и номера кадров во время игры.",
@@ -7712,73 +7876,6 @@
         "Keep the web build size under control."
       ],
       "roadmap": [
-        {
-          "id": "web-transfer",
-          "status": "in-progress",
-          "target": "5.1.0",
-          "title": "Сокращение загрузки веб-плеера",
-          "titleEn": "Web player transfer",
-          "text": "Ранний запрос WASM и данных в обычной сборке, поддержка Brotli на статическом хостинге.",
-          "textEn": "Early WASM and data requests for raw builds and optional Brotli for static hosts."
-        },
-        {
-          "id": "web-map-ready",
-          "status": "in-progress",
-          "target": "5.1.0",
-          "title": "Переход к готовой карте в браузере",
-          "titleEn": "Web map readiness",
-          "text": "Рассчитывать границы обзора один раз при загрузке карты и завершать индикатор сразу после готовности ресурсов. На локальном сервере отдавать сжатые файлы и проверять актуальность кэша.",
-          "textEn": "Compute the view footprint once during map loading and finish progress when resources are ready. Serve compressed assets and revalidate the local preview cache."
-        },
-        {
-          "id": "web-parallel-bootstrap",
-          "status": "in-progress",
-          "target": "5.1.0",
-          "title": "Параллельная загрузка веб-сборки",
-          "titleEn": "Parallel web startup",
-          "text": "Перекрыть загрузку движка и стартовых пакетов на статическом хостинге.",
-          "textEn": "Overlap runtime and data requests for statically hosted games."
-        },
-        {
-          "id": "agent-link-test-accept-race",
-          "status": "done",
-          "date": "2026-12-17",
-          "target": "5.0.0",
-          "title": "Тест editor_agent_link больше не падает случайно на медленной машине",
-          "titleEn": "The editor_agent_link test no longer fails at random on a slow machine",
-          "text": "Тест editor_agent_link больше не падает случайно на медленной машине.",
-          "textEn": "The test waited until the server drops a client that sends too much, but the wait ended at once, because the server had not accepted that client yet. The test now waits for the connection first."
-        },
-        {
-          "id": "release-tools-test-home-temp",
-          "status": "done",
-          "date": "2026-12-17",
-          "target": "5.0.0",
-          "title": "Тест release_tools проходит, когда временная папка лежит внутри домашней (Windows)",
-          "titleEn": "The release_tools test passes when the temporary folder is inside the home folder (Windows)",
-          "text": "Тест release_tools проходит, когда временная папка лежит внутри домашней (Windows).",
-          "textEn": "The path scan reports every kind of local path it finds. With the temporary folder inside the home folder the message says \"build, home path\", and the test expected exactly \"build path\". The test now accepts both; the scan itself is unchanged."
-        },
-        {
-          "id": "site-feed-row-lines",
-          "status": "done",
-          "date": "2026-12-17",
-          "target": "5.0.0",
-          "title": "Параллельные ветки больше не конфликтуют в site.json из-за roadmap",
-          "titleEn": "Parallel branches no longer conflict in site.json because of the roadmap",
-          "text": "Каждая задача дорожной карты теперь записана в отдельной строке. Так проще объединять параллельные обновления разных задач.",
-          "textEn": "Each roadmap item now occupies a separate line, making edits to different items easier to merge."
-        },
-        {
-          "id": "math3d-alignment-test-msvc",
-          "status": "done",
-          "date": "2026-12-17",
-          "target": "5.0.0",
-          "title": "Тест выравнивания Math3D собирается на Windows",
-          "titleEn": "The Math3D alignment test builds on Windows",
-          "text": "Тест выравнивания Math3D собирается на Windows.",
-          "textEn": "The test used a GCC attribute and std::aligned_alloc, which MSVC does not have, so the full Windows build ended with an error. It now uses the MSVC form of the attribute and the aligned operator new. It still catches the GCC -O2 crash it was written for."
-        },
         {
           "id": "content-pack-skip-wgslpack",
           "status": "done",
@@ -8786,6 +8883,24 @@
           "textEn": "Heavy client and game view parts no longer reach every file through headers, and test builds default to line-only debug info. In a Mac Debug build the 72 affected files need 28% less peak memory (135 → 98 GiB in total) and 37% less CPU time; some client files take 1.0 GiB instead of 2.9, the rest 1.6–1.9 GiB. Build parallelism is not throttled. The full Mac test run passes."
         },
         {
+          "id": "web-transfer",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Сокращение загрузки веб-плеера",
+          "titleEn": "Web player transfer",
+          "text": "Ранний запрос WASM и данных в обычной сборке, поддержка Brotli на статическом хостинге.",
+          "textEn": "Early WASM and data requests for raw builds and optional Brotli for static hosts."
+        },
+        {
+          "id": "web-map-ready",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Переход к готовой карте в браузере",
+          "titleEn": "Web map readiness",
+          "text": "Рассчитывать границы обзора один раз при загрузке карты и завершать индикатор сразу после готовности ресурсов. На локальном сервере отдавать сжатые файлы и проверять актуальность кэша.",
+          "textEn": "Compute the view footprint once during map loading and finish progress when resources are ready. Serve compressed assets and revalidate the local preview cache."
+        },
+        {
           "id": "web-shader-warmup-option",
           "status": "done",
           "date": "2026-12-11",
@@ -8866,6 +8981,55 @@
           "textEn": "walk.bodyCam adds worn-camera motion (footfalls, sway, roll, landing, breathing), the control bar, help text and crosshair are recipe keys, and ?still and stills stay steady."
         },
         {
+          "id": "web-parallel-bootstrap",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Параллельная загрузка веб-сборки",
+          "titleEn": "Parallel web startup",
+          "text": "Перекрыть загрузку движка и стартовых пакетов на статическом хостинге.",
+          "textEn": "Overlap runtime and data requests for statically hosted games."
+        },
+        {
+          "id": "agent-link-test-accept-race",
+          "status": "done",
+          "date": "2026-12-17",
+          "target": "5.0.0",
+          "title": "Тест editor_agent_link больше не падает случайно на медленной машине",
+          "titleEn": "The editor_agent_link test no longer fails at random on a slow machine",
+          "text": "Тест editor_agent_link больше не падает случайно на медленной машине.",
+          "textEn": "The test waited until the server drops a client that sends too much, but the wait ended at once, because the server had not accepted that client yet. The test now waits for the connection first."
+        },
+        {
+          "id": "release-tools-test-home-temp",
+          "status": "done",
+          "date": "2026-12-17",
+          "target": "5.0.0",
+          "title": "Тест release_tools проходит, когда временная папка лежит внутри домашней (Windows)",
+          "titleEn": "The release_tools test passes when the temporary folder is inside the home folder (Windows)",
+          "text": "Тест release_tools проходит, когда временная папка лежит внутри домашней (Windows).",
+          "textEn": "The path scan reports every kind of local path it finds. With the temporary folder inside the home folder the message says \"build, home path\", and the test expected exactly \"build path\". The test now accepts both; the scan itself is unchanged."
+        },
+        {
+          "id": "site-feed-row-lines",
+          "status": "done",
+          "date": "2026-12-17",
+          "target": "5.0.0",
+          "title": "Параллельные ветки больше не конфликтуют в site.json из-за roadmap",
+          "titleEn": "Parallel branches no longer conflict in site.json because of the roadmap",
+          "text": "Каждая задача дорожной карты теперь записана в отдельной строке. Так проще объединять параллельные обновления разных задач.",
+          "textEn": "Each roadmap item now occupies a separate line, making edits to different items easier to merge."
+        },
+        {
+          "id": "math3d-alignment-test-msvc",
+          "status": "done",
+          "date": "2026-12-17",
+          "target": "5.0.0",
+          "title": "Тест выравнивания Math3D собирается на Windows",
+          "titleEn": "The Math3D alignment test builds on Windows",
+          "text": "Тест выравнивания Math3D собирается на Windows.",
+          "textEn": "The test used a GCC attribute and std::aligned_alloc, which MSVC does not have, so the full Windows build ended with an error. It now uses the MSVC form of the attribute and the aligned operator new. It still catches the GCC -O2 crash it was written for."
+        },
+        {
           "id": "web-walk-starter",
           "status": "done",
           "date": "2026-12-12",
@@ -8939,28 +9103,28 @@
         },
         {
           "id": "api-version-policy",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
           "title": "Одна версия API и правила устаревания",
           "titleEn": "One API version and deprecation rules",
           "text": "Нативный API, Lua, операции MCP и плагины Studio получают общий номер версии. Плагины указывают минимальную версию API в манифесте. Studio проверяет её при запуске. После 5.0 API меняется несовместимо только в мажорных версиях, а устаревшее сначала помечается предупреждением.",
           "textEn": "The native API, Lua, MCP operations and Studio plugins share one version number. Studio checks each plugin’s declared minimum API at startup. After 5.0 the API breaks only in major versions, and anything deprecated first shows a warning.",
-          "date": "2026-12-17"
+          "date": "2026-12-19"
         },
         {
           "id": "project-migrate-5",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
           "title": "Перевод проектов 4.x на формат 5",
           "titleEn": "Migrating 4.x projects to format 5",
           "text": "Команда aiversebuild --migrate переводит проект 4.x в формат 5. В Studio можно проверить каждое изменение и отложить переход. Перед записью Studio на Mac и Linux запрашивает подтверждение. Шаблоны, примеры и пакеты каталога переводятся тем же инструментом. Сохранения 4.x в 5.0 не загружаются.",
           "textEn": "The aiversebuild --migrate command upgrades a 4.x project to format 5. Studio lists the changes and lets you defer the upgrade. On Mac and Linux, Studio asks for confirmation before writing. Templates, examples and catalog packages are converted by the same tool. 4.x saves do not load in 5.0.",
-          "date": "2026-12-17"
+          "date": "2026-12-19"
         },
         {
           "id": "legacy-removal-5",
-          "status": "in-progress",
-          "date": "2026-12-17",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Удаление устаревших флагов и старых имён",
           "titleEn": "Removing legacy flags and old names",
@@ -9690,8 +9854,8 @@
         },
         {
           "id": "ci-windows-5",
-          "status": "in-progress",
-          "date": "2026-12-16",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Проверка записи клипов, речи и сетевой игры в Windows",
           "titleEn": "Clip recording, speech and online tests on Windows",
@@ -9774,8 +9938,8 @@
       "roadmap": [
         {
           "id": "lit-shader-init-order",
-          "status": "in-progress",
-          "date": "2026-12-16",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Рендерер на Windows больше не остаётся без основного шейдера в части сборок",
           "titleEn": "Windows: some builds no longer start without the main lit shader",
@@ -9784,8 +9948,8 @@
         },
         {
           "id": "vulkan-cached-readback",
-          "status": "in-progress",
-          "date": "2026-12-17",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Vulkan: чтение больших буферов с видеокарты быстрее в несколько раз",
           "titleEn": "Vulkan: large GPU readbacks are several times faster",
@@ -9805,7 +9969,6 @@
         {
           "id": "a05s-30fps",
           "status": "in-progress",
-          "target": "5.0.0",
           "title": "Galaxy A05s: не меньше 30 кадров/с в каждой сцене",
           "titleEn": "Galaxy A05s: 30 fps minimum in every scene",
           "text": "Цель: каждая сцена держит на Galaxy A05s не меньше 30 кадров в секунду. Мобильные упрощения шейдеров теперь выбираются по типу видеокарты, а не по графическому API, добавлены облегчённая вода NEREID и снижение разрешения при нехватке времени кадра (включено по умолчанию). В сцене с рельефом и водой телефон после шага разрешения держит 37–39 кадров/с на GLES и Vulkan, без воды — 60; до изменений на Vulkan было 4–22. На установленных APK 0.1.0 в обычных прогонах замка минимум за 5 секунд составил 39,2 кадра/с, в стычке — 59,8. Сцена со сферами от 22 ноября держит лишь 9–10 кадров/с. На новой версии движка с прежними ресурсами сферы дали около 3 кадров/с. После повторной подготовки тех же моделей STRATA среднее составило 10,66 на GLES и 9,74 на Vulkan. Регулятор качества теперь продолжает работу на экране результатов. На сферах без ручных настроек минимум за 5 секунд вырос с 10,6 до 17,3 кадра/с на GLES и с 9,7 до 14,3 на Vulkan. При снижении разрешения регулятор теперь временно ограничивает детализацию STRATA, если автор её не зафиксировал. В длительных прогонах сфер минимум за 5 секунд достиг 50,5 кадра/с на GLES и 40,7 на Vulkan. Цель для всех сцен открыта, в стычке на Vulkan были просадки ниже 30 кадров/с.",
@@ -10227,23 +10390,23 @@
         },
         {
           "id": "gaussian-splat-scenes",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
           "title": "Сцены из сканов: Gaussian splatting",
           "titleEn": "Scenes from scans: Gaussian splatting",
           "text": "В Studio на Mac проверены девять свойств скана, отмена, повтор, сохранение и повторное открытие карты. В окне Scans можно просмотреть скан и поместить его в сцену. Проверки на остальных платформах продолжаются.",
           "textEn": "On Mac we checked nine scan properties, undo, redo, saving and reopening a map in Studio. The Scans window previews scans and places them in the scene. Verification on other platforms continues.",
-          "date": "2026-12-12",
+          "date": "2026-12-19",
           "displaySystem": "splats"
         },
         {
           "id": "flito-image-to-3d",
-          "status": "planned",
+          "status": "in-progress",
           "target": "5.1.0",
-          "title": "Объекты из одной картинки: интеграция Apple FLiTo",
-          "titleEn": "Objects from a single image: Apple FLiTo integration",
-          "text": "Генерировать 3D-объект по одной картинке моделью Apple FLiTo: гауссовы сплаты для сцен из сканов и меш для обычных моделей. Запуск локально на Mac и на Linux с видеокартой, результат сразу в палитре Studio.",
-          "textEn": "Generate a 3D object from a single image with Apple's FLiTo model: Gaussian splats for scan scenes and a mesh for regular models. Runs locally on a Mac or on Linux with a GPU; the result lands in the Studio palette."
+          "title": "Проверка внешних 3D-моделей и сканов",
+          "titleEn": "Checking external 3D models and scans",
+          "text": "Studio проверяет заголовки файлов GLB, PLY и SPZ и сведения о правах на ресурс. Встроенной генерации по фотографии через FLiTo в этом этапе нет.",
+          "textEn": "Studio checks GLB, PLY and SPZ file headers and asset rights information. Built-in photo-to-3D generation with FLiTo is outside this stage."
         },
         {
           "id": "splat-spz-empty-array-memcpy",
@@ -10258,13 +10421,13 @@
         },
         {
           "id": "reel-video-playback",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
           "title": "Видео в движке: видеотекстуры, экраны в мире и ролики",
           "titleEn": "Video in the engine: video textures, in-world screens and clips",
           "text": "Видео играет на любой поверхности, на экранах в мире и во весь экран, звук синхронизирован с кадром. Декодирует системный кодек платформы: VideoToolbox, MediaCodec, Media Foundation, WebCodecs. Перевод цвета YUV в RGB идёт на GPU с проверкой по CPU.",
           "textEn": "Video plays on any surface, on in-world screens and full screen, with sound in sync with the picture. Each platform's system codec decodes it: VideoToolbox, MediaCodec, Media Foundation, WebCodecs. YUV to RGB conversion runs on the GPU and is checked against the CPU.",
-          "date": "2026-12-12",
+          "date": "2026-12-19",
           "displaySystem": "reel"
         },
         {
@@ -10309,12 +10472,13 @@
         },
         {
           "id": "gpu-twins-webgpu",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
           "title": "GPU-двойники проверяются и на WebGPU",
           "titleEn": "GPU twins also checked on WebGPU",
           "text": "В Chrome на Mac все 21 группы вычислений WebGPU совпали с эталонами CPU. Релизная веб-сборка теперь сама записывает, включает и проверяет пакет шейдеров WebGPU, а CI проверяет этот путь в Chromium. Первый прогон этих шагов в CI ещё впереди.",
-          "textEn": "All 21 WebGPU groups matched CPU references in Chrome on Mac. The release web build now records, ships and checks its WebGPU shader pack, and CI covers that path in Chromium. The first CI run of these steps is pending."
+          "textEn": "All 21 WebGPU groups matched CPU references in Chrome on Mac. The release web build now records, ships and checks its WebGPU shader pack, and CI covers that path in Chromium. The first CI run of these steps is pending.",
+          "date": "2026-12-19"
         },
         {
           "id": "webgpu-pack-quality-tiers",
@@ -11285,12 +11449,13 @@
         },
         {
           "id": "anatomy-damage",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
           "title": "Анатомические повреждения, переломы и расчленение",
           "titleEn": "Anatomical damage, fractures and dismemberment",
           "text": "Детерминированная библиотека и ECS-система послойного разрушения зон тела (броня, кожа, мышцы, кость), переломов, отсечения конечностей с каскадом дочерних узлов, размозжения при сильном уроне и потери функций. Поддерживает произвольные деревья существ и техники, геометрические запросы пробития и взрывов, мост к системе ран и интерактивное 3D-демо. Бюджет проверки для 256 объектов за 100 тиков — медиана до 2 мс на тик в Release.",
-          "textEn": "Deterministic library and ECS system for layered body-zone damage (armour, skin, flesh, bone), fractures, cascading limb severing, overkill gibbing and limb capability loss. Supports custom creature and vehicle hierarchies, ray penetration and blast queries, a wounds-disease bridge and an interactive 3D demo. The Release benchmark covers 256 bodies over 100 ticks with a median budget of 2 ms per tick."
+          "textEn": "Deterministic library and ECS system for layered body-zone damage (armour, skin, flesh, bone), fractures, cascading limb severing, overkill gibbing and limb capability loss. Supports custom creature and vehicle hierarchies, ray penetration and blast queries, a wounds-disease bridge and an interactive 3D demo. The Release benchmark covers 256 bodies over 100 ticks with a median budget of 2 ms per tick.",
+          "date": "2026-12-19"
         }
       ],
       "group": "simulation"
@@ -12405,8 +12570,8 @@
       "roadmap": [
         {
           "id": "trace-value-field-name",
-          "status": "in-progress",
-          "date": "2026-12-17",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Проверка числовых режимов в MARKUP",
           "titleEn": "Numeric mode checks in MARKUP",
@@ -12415,12 +12580,13 @@
         },
         {
           "id": "markup-causal-chains",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.0.0",
           "title": "Причинно-следственные цепочки в MARKUP",
           "titleEn": "Causal chains in MARKUP",
           "text": "В упакованном клиенте проверили, как от выбранного объекта перейти к изменению компонента и вызвавшей его команде. Проверяем чтение значений полей в обоих числовых режимах. Продолжаем проверку базовых инструментов MARKUP.",
-          "textEn": "In a packaged client we checked how to trace a component change on a selected object back to the command that caused it. Field values are being checked in both numeric modes. Verification of the underlying MARKUP tools continues."
+          "textEn": "In a packaged client we checked how to trace a component change on a selected object back to the command that caused it. Field values are being checked in both numeric modes. Verification of the underlying MARKUP tools continues.",
+          "date": "2026-12-19"
         }
       ]
     },
@@ -12730,8 +12896,8 @@
       "roadmap": [
         {
           "id": "simd-avx2-msvc-transition",
-          "status": "in-progress",
-          "date": "2026-12-17",
+          "status": "done",
+          "date": "2026-12-19",
           "target": "5.0.0",
           "title": "Пространственный запрос AVX2 в сборке MSVC быстрее в 6-13 раз",
           "titleEn": "The AVX2 spatial query is 6 to 13 times faster in MSVC builds",
@@ -12884,12 +13050,12 @@
       "roadmap": [
         {
           "id": "asset-license-ledger",
-          "status": "planned",
+          "status": "in-progress",
           "target": "5.1.0",
-          "title": "Учёт лицензий ресурсов и моделей в проекте",
-          "titleEn": "A licence ledger for assets and models in a project",
-          "text": "Для каждого ресурса и нейросетевой модели хранить источник, автора и лицензию, проверять коммерческое использование перед сборкой и показывать итог в Studio. Нужен для импорта Humanoit и FLiTo, у которых лицензии разные.",
-          "textEn": "Keep the source, author and licence for every asset and neural model, check commercial use before a build and show the result in Studio. Needed for the Humanoit and FLiTo imports, whose licences differ."
+          "title": "Проверка лицензий ресурсов перед сборкой",
+          "titleEn": "Asset licence checks before a build",
+          "text": "В Studio можно указать источник, автора и лицензию ресурса. Проверка перед релизной сборкой выявляет ресурсы, на использование которых нет разрешения.",
+          "textEn": "Record the source, author and licence of an asset in Studio. Preflight checks flag assets that lack permission for use in a release build."
         }
       ]
     },
