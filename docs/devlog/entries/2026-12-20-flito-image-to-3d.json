@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-20-flito-image-to-3d",
+  "date": "2026-12-20",
+  "system": "render",
+  "author": "render",
+  "status": "done",
+  "title": "Проверка моделей и сканов перед импортом",
+  "titleEn": "Checking models and scans before import",
+  "summary": "Для внешних GLB, PLY и SPZ импортёр проверяет сведения о правах и содержимое файла до записи ресурса в проект.",
+  "summaryEn": "For external GLB, PLY and SPZ files, the importer checks rights declarations and file contents before adding an asset to the project.",
+  "body": [
+    "Для GLB проверяются данные вершин во встроенном буфере. Сканы PLY и SPZ читает декодер движка. Пользователь должен иметь право на использование файла."
+  ],
+  "bodyEn": [
+    "GLB checks cover vertex data in the embedded buffer. The engine decodes PLY and SPZ scans. Users must have permission to use their files."
+  ],
+  "verified": "Проверили синтетические файлы, запись в реестр лицензий и повторное чтение проекта через MCP.",
+  "verifiedEn": "Tests covered synthetic assets, licence ledger entries and reopening a project through MCP.",
+  "limits": "Движок не запускает FLiTo и не включает веса модели. Для проверки реального экспорта нужен файл с подтверждённым разрешением. Остались проверки на целевых платформах.",
+  "limitsEn": "The engine does not run FLiTo or include its weights. A real export with confirmed usage rights and target platform checks are still needed.",
+  "branch": "main",
+  "commit": "99c9e654e38757feae8e0f505a6ad157cf66e0ca",
+  "links": [
+    {
+      "title": "Проверка моделей и сканов перед импортом",
+      "href": "docs/asset-licenses.md"
+    }
+  ],
+  "media": []
+}

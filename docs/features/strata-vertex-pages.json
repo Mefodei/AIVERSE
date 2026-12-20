@@ -145,7 +145,8 @@
       "status": "pass",
       "note": "Three focused Mac CTests and the standalone MCP round trip passed.",
       "evidence": [
-        "docs/evidence/strata51-metal-studio-8fd15cdd.json"
+        "docs/evidence/strata51-metal-studio-8fd15cdd.json",
+        "docs/evidence/studio51-integration-1dac6b72.json"
       ]
     },
     "handoff": {
@@ -187,6 +188,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/strata51-metal-studio-8fd15cdd.json"
+    "docs/evidence/studio51-integration-1dac6b72.json"
   ]
 }

@@ -87,7 +87,9 @@
     "performance": {
       "status": "pass",
       "note": "Synthetic 72 MiB embedded GLB, macOS CLI. Import 7.404 s wall, 0.270 s CPU, peak RSS 40.9 MiB. Budgets 60 s wall, 20 s CPU, 128 MiB RSS. Offline I/O, no GPU or simulation-loop allocations. No scan throughput claim.",
-      "evidence": ["docs/evidence/flito-glb-perf-c142601f1a.json"]
+      "evidence": [
+        "docs/evidence/flito-glb-perf-c142601f1a.json"
+      ]
     },
     "platforms": {
       "status": "not_run",
@@ -128,7 +130,9 @@
         "docs/agent-handoffs/flito-license.md",
         "docs/asset-licenses.md",
         "docs/evidence/asset-license-ledger-8c3cadf050.json",
-        "docs/evidence/combined-510-68ef07ad93.json"
+        "docs/evidence/combined-510-68ef07ad93.json",
+        "docs/evidence/flito-glb-perf-c142601f1a.json",
+        "docs/evidence/studio51-integration-1dac6b72.json"
       ]
     },
     "handoff": {
@@ -174,7 +178,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/flito-glb-perf-c142601f1a.json",
-    "docs/evidence/flito-native-541e63c23e.json"
+    "docs/evidence/studio51-integration-1dac6b72.json"
   ]
 }

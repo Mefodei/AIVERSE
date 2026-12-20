@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-20-strata-vertex-pages",
+  "date": "2026-12-20",
+  "system": "strata",
+  "author": "strata",
+  "status": "done",
+  "title": "Бюджет вершин STRATA в Studio",
+  "titleEn": "STRATA vertex budget in Studio",
+  "summary": "Для каждой модели с дисковой подгрузкой можно задать объём памяти под вершины. При экспорте Studio сохраняет вершины и индексы кластера вместе.",
+  "summaryEn": "Set a vertex memory budget per model for disk streaming. Studio exports each cluster’s vertices and indices together.",
+  "body": [
+    "Компактные страницы можно выгружать и загружать заново, пока камера перемещается по сцене. Настройка доступна в панели статической геометрии и через MCP."
+  ],
+  "bodyEn": [
+    "Compact pages can be evicted and loaded again as the camera moves. The static geometry panel and MCP expose the setting."
+  ],
+  "verified": "На Metal проверили 64 кадра с 62 вытеснениями страниц. Прошли проверки редактора и экспорта через MCP.",
+  "verifiedEn": "A Metal test covered 64 frames and 62 page evictions. Editor and MCP export checks passed.",
+  "limits": "Осталось проверить большие сцены под нагрузкой, Vulkan и работу на целевых устройствах.",
+  "limitsEn": "Large scenes under load, Vulkan and target devices still need verification.",
+  "branch": "main",
+  "commit": "8350ba016d7c0ee3a918fdef82fbcaf81e8814ab",
+  "links": [
+    {
+      "title": "Бюджет вершин STRATA в Studio",
+      "href": "docs/strata.md"
+    }
+  ],
+  "media": [
+    {
+      "src": "docs/evidence/strata51-studio-vertex-pages.png",
+      "caption": "Панель статической геометрии Studio с данными сцены из MCP. Бюджет вершин составляет 16 МиБ.",
+      "captionEn": "Studio static geometry panel using MCP scene data with a 16 MiB vertex budget."
+    }
+  ]
+}

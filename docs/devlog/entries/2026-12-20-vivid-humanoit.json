@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-20-vivid-humanoit",
+  "date": "2026-12-20",
+  "system": "vivid",
+  "author": "vivid",
+  "status": "done",
+  "title": "Мерки персонажа VIVID в сантиметрах",
+  "titleEn": "VIVID character measurements in centimetres",
+  "summary": "Если известен исходный рост модели, можно задать рост персонажа, высоту колен и бёдер от пола. Studio и MCP используют одни и те же мерки.",
+  "summaryEn": "Given the model’s original height, set character height and the heights of the knees and hips above the floor. Studio and MCP use the same measurements.",
+  "body": [
+    "В образе сохраняются восемь дополнительных параметров тела. При повторном открытии мерки можно получить по исходному росту модели."
+  ],
+  "bodyEn": [
+    "A saved look now carries eight more body controls. Supply the original height when reopening a look to read its measurements."
+  ],
+  "verified": "В Studio Metal в режиме разработки изменили рост одетой Iris со 160 до 180 см. Проверили сохранение и повторное чтение мерок через адаптер формы Human Creator 0.3.0.",
+  "verifiedEn": "In Studio Metal development mode, we resized a dressed Iris from 160 to 180 cm and checked measurement persistence with a development adapter for the Human Creator 0.3.0 form.",
+  "limits": "Форма мерок Human Creator 0.3.0 готовится отдельно. Остались проверки одежды на целевых платформах и выпуск плагина.",
+  "limitsEn": "The Human Creator 0.3.0 measurement form is a separate update. Clothing checks on target platforms and plugin publication are pending.",
+  "branch": "main",
+  "commit": "5faf79d30013cebe938d167848a010b6483867fb",
+  "links": [
+    {
+      "title": "Мерки персонажа VIVID в сантиметрах",
+      "href": "docs/vivid.md"
+    }
+  ],
+  "media": [
+    {
+      "src": "docs/evidence/vivid-body-510-before.png",
+      "caption": "Iris в окне Studio Metal до изменения роста, 160 см.",
+      "captionEn": "Iris in the Studio Metal viewport at 160 cm."
+    },
+    {
+      "src": "docs/evidence/vivid-body-510-after.png",
+      "caption": "Та же модель после задания роста 180 см.",
+      "captionEn": "The same model after setting height to 180 cm."
+    }
+  ]
+}

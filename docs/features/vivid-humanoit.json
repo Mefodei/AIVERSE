@@ -136,7 +136,9 @@
       "note": "C++ body measurements, duplicated garment rigs, invalid edit, neutral defaults and previous creator tests.",
       "evidence": [
         "docs/agent-handoffs/vivid-humanoit.md",
-        "docs/evidence/vivid-humanoit-907e98d0ad.json"
+        "docs/evidence/vivid-humanoit-907e98d0ad.json",
+        "docs/evidence/vivid-body-studio-13a5f09be2.json",
+        "docs/evidence/studio51-integration-1dac6b72.json"
       ]
     },
     "handoff": {
@@ -181,6 +183,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/vivid-body-studio-13a5f09be2.json"
+    "docs/evidence/studio51-integration-1dac6b72.json"
   ]
 }

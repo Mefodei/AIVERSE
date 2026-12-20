@@ -1113,13 +1113,24 @@
           "date": "2026-12-10"
         },
         {
-          "status": "in-progress",
+          "status": "done",
           "target": "5.1.0",
           "id": "strata-vertex-pages",
-          "title": "Стриминг вершин вместе с индексами",
-          "text": "Для сцен с дисковой подгрузкой в Studio можно настроить бюджет вершин на модель. Проверяем отрисовку при смене страниц. Страницы меша хранят на диске вершины со всеми атрибутами и индексы кластера; на Metal и Vulkan они подгружаются в два пула GPU, и исходный буфер вершин не нужен. Компактный формат с общей сеткой квантования и zstd уменьшает архив примерно вчетверо.",
-          "titleEn": "Vertex streaming together with indices",
-          "textEn": "Scenes with disk streaming have a per-model vertex budget in Studio. Testing rendering during page turnover. Mesh pages keep each cluster's full vertex records and indices on disk; Metal and Vulkan stream them into two GPU arenas, so the source vertex buffer is not needed. A compact form with one shared quantisation grid and zstd makes the archive about four times smaller."
+          "title": "Бюджет вершин STRATA в Studio",
+          "text": "Для каждой модели с дисковой подгрузкой можно задать объём памяти под вершины. При экспорте Studio сохраняет вершины и индексы кластера вместе.",
+          "titleEn": "STRATA vertex budget in Studio",
+          "textEn": "Set a vertex memory budget per model for disk streaming. Studio exports each cluster’s vertices and indices together.",
+          "date": "2026-12-20"
+        },
+        {
+          "id": "accept-strata-vertex-pages",
+          "acceptanceOf": "strata-vertex-pages",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Приёмка — Бюджет вершин STRATA в Studio",
+          "titleEn": "Verification — STRATA vertex budget in Studio",
+          "text": "Осталось проверить большие сцены под нагрузкой, Vulkan и работу на целевых устройствах.",
+          "textEn": "Large scenes under load, Vulkan and target devices still need verification."
         }
       ],
       "taglineEn": "Virtualized geometry",
@@ -1782,12 +1793,23 @@
         },
         {
           "id": "vivid-humanoit",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "Мерки персонажа VIVID в сантиметрах",
+          "titleEn": "VIVID character measurements in centimetres",
+          "text": "Если известен исходный рост модели, можно задать рост персонажа, высоту колен и бёдер от пола. Studio и MCP используют одни и те же мерки.",
+          "textEn": "Given the model’s original height, set character height and the heights of the knees and hips above the floor. Studio and MCP use the same measurements.",
+          "date": "2026-12-20"
+        },
+        {
+          "id": "accept-vivid-humanoit",
+          "acceptanceOf": "vivid-humanoit",
           "status": "in-progress",
           "target": "5.1.0",
-          "title": "VIVID в Studio — пропорции тела и мерки",
-          "titleEn": "VIVID body proportions and measurements in Studio",
-          "text": "Восемь параметров тела можно менять в Studio. Для предпросмотра и сохранения образа можно задать рост, высоту колена и высоту бёдер в сантиметрах, затем прочитать мерки по исходному росту модели. Это первый этап переноса инструментов Humanoit.",
-          "textEn": "Studio exposes eight body controls and fits measurements in centimetres. Saved looks report measurements for a given source height. This is the first stage of bringing Humanoit tools to VIVID."
+          "title": "Приёмка — Мерки персонажа VIVID в сантиметрах",
+          "titleEn": "Verification — VIVID character measurements in centimetres",
+          "text": "Форма мерок Human Creator 0.3.0 готовится отдельно. Остались проверки одежды на целевых платформах и выпуск плагина.",
+          "textEn": "The Human Creator 0.3.0 measurement form is a separate update. Clothing checks on target platforms and plugin publication are pending."
         },
         {
           "id": "accept-human-creator-plugin",
@@ -10667,12 +10689,23 @@
         },
         {
           "id": "flito-image-to-3d",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "Проверка моделей и сканов перед импортом",
+          "titleEn": "Checking models and scans before import",
+          "text": "Для внешних GLB, PLY и SPZ импортёр проверяет сведения о правах и содержимое файла до записи ресурса в проект.",
+          "textEn": "For external GLB, PLY and SPZ files, the importer checks rights declarations and file contents before adding an asset to the project.",
+          "date": "2026-12-20"
+        },
+        {
+          "id": "accept-flito-image-to-3d",
+          "acceptanceOf": "flito-image-to-3d",
           "status": "in-progress",
           "target": "5.1.0",
-          "title": "Проверка внешних 3D-моделей и сканов",
-          "titleEn": "Checking external 3D models and scans",
-          "text": "При импорте проверяем права на ресурс и встроенную геометрию GLB. Перед добавлением скана PLY или SPZ в проект его читает декодер движка.",
-          "textEn": "Import checks asset rights and embedded GLB geometry. The engine decodes PLY and SPZ scans before adding them to the project."
+          "title": "Приёмка — Проверка моделей и сканов перед импортом",
+          "titleEn": "Verification — Checking models and scans before import",
+          "text": "Движок не запускает FLiTo и не включает веса модели. Для проверки реального экспорта нужен файл с подтверждённым разрешением. Остались проверки на целевых платформах.",
+          "textEn": "The engine does not run FLiTo or include its weights. A real export with confirmed usage rights and target platform checks are still needed."
         },
         {
           "id": "splat-spz-empty-array-memcpy",
