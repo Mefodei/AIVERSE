@@ -13,3 +13,25 @@ ee3565d2779066618350d163f9f7d4626e8e4d22 - tests/actor/tests.cpp and vehicles.in
 6df939bc5d09cbaa01282bcd82fb059859d9d17e - engine/world/NativeRestartState.h, tests/actor/tests.cpp. Version 2 persists validated controllers, v1 uses slot defaults. Staged diff and privacy checks passed. Next run process and codec tests.
 
 7538875b7112b36046e5adf915deb7d5956621f7 - docs/online-backend.md and skills/world/aiverse-persistent-world/SKILL.md. [Test record](../evidence/multiplayer-wave-twelve-7538875b71.json) covers five CTest suites, 28 Studio regression tests, bundle and MCP audit. [Studio panel](../evidence/multiplayer-wave-twelve-handoff.png) exercised in Chromium with a test bridge. Planned takeover at tick 96 and forced process loss matched the continuous checkpoint at tick 150. Two local server processes with separate projects and one shared directory. No physical cross-host run, interactive client migration or partition testing. Next squash into 5.1.0. Other platforms and publication pending.
+
+## Mac authority crash fixture
+
+7a25b8397cf9aed1c44f2bc7f0bd1892dbcd0f02 from cee45320b515dd0de3ffa27cdb9a57053e67d2a3
+on codex/authority655-ci. Updated tests/actor/authority_handoff.py and
+docs/features/multiplayer-wave-twelve.json. Job 156186868877 failed with a nonzero
+takeover exit but discarded the child log, so its precise cause remains unknown.
+The 450 ms fixed sleep could race checkpoint publication. The fixture now observes
+a new manifest and WAL progress before killing the primary, keeps the full byte
+comparison at tick 150 and reports only known child states and exit status.
+
+Used ctest -N -V -R '^authority_server_handoff$' on a copy of the actor registration,
+then python3.12 -B tests/actor/authority_handoff.py "$SERVER" "$TRANSPORT" against
+existing Mac quick binaries without building or writing to the build tree. The first
+attempt with temporary worlds on a heavily loaded build disk timed out during normal
+handoff. Using default system temporary storage three runs recovered ticks 25, 26, 37.
+After diagnostic changes a normal run and two runs delaying only crash standby spawn
+by 280 and 800 ms recovered at 25, 38 and 73. All six executions preserved real kill,
+continuous state identity, refusal cases and live UDP failover. Synthetic child output
+and timeout command redaction passed. Feature coverage with --allow-partial passed.
+Next rerun the macOS CI job. No claim for interruption mid-checkpoint, Mac quick
+or publication.

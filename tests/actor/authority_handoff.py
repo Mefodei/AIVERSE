@@ -23,11 +23,33 @@ def port():
         return number
 
 
+def diagnostics(proc, log):
+    # Child output may contain absolute project paths. Only expose known states.
+    text = log.read_text(errors='replace')
+    states = re.findall(r'Standby waiting|World loading: [a-zA-Z]+|recovered at tick \d+|FPS authority:|'
+                        r'cannot bind FPS listeners|standby wait expired|world lock unavailable|'
+                        r'background world recovery refused|world is older than minimum handoff tick|'
+                        r'handoff tick already reached|persistent tick refused|persistent checkpoint refused|'
+                        r'final persistent checkpoint failed|handoff checkpoint incomplete|'
+                        r'persistent content admission refused|ticks=\d+ checksum=\d+|Primary confirmed|'
+                        r'Standby confirmed slot \d+ tick \d+ ack \d+|authority continuity lost|'
+                        r'speculative input during failover|standby did not acknowledge resumed inputs', text)
+    return f'{log.stem} exit={proc.poll()} states={states[-6:]}'
+
+
+def wait_exit(proc, log, timeout=15):
+    try:
+        return proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        # TimeoutExpired includes the full command, including private paths.
+        raise RuntimeError(f'timeout after {timeout}s: {diagnostics(proc, log)}') from None
+
+
 def wait_for(proc, log, marker):
     until = time.monotonic() + 15
     while marker not in log.read_text():
         if proc.poll() is not None or time.monotonic() > until:
-            raise RuntimeError('missing server state ' + marker)
+            raise RuntimeError(f'missing server state {marker} {diagnostics(proc, log)}')
         time.sleep(.01)
 
 
@@ -57,7 +79,10 @@ with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
 
     def run(label, *args, host='a', directory=world, seed='18446744073709551615', uid='1'*32):
         log = root / (label + '.log')
-        ports[label] = str(port())
+        number = str(port())
+        while number in ports.values():
+            number = str(port())
+        ports[label] = number
         cmd = [sys.argv[1], '--loopback', '--project', str(root / host), '--port', ports[label],
                '--world-id', uid, '--world-dir', str(directory), '--world-seed', seed, *args]
         with log.open('w') as stream:
@@ -67,7 +92,7 @@ with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
 
     def refuse(label, *args, **kwargs):
         p, log = run(label, *args, **kwargs)
-        assert p.wait(timeout=45) != 0 and 'FPS authority:' not in log.read_text(), label
+        assert wait_exit(p, log, 45) != 0 and 'FPS authority:' not in log.read_text(), label
 
     def checkpoint(directory):
         # Checkpoints order components by stable world ID. Simulation::checksum()
@@ -84,9 +109,9 @@ with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
     spare, dst = run('standby', *standby, '--world-min-tick', '96', '--world-handoff-tick', '150', host='b')
     wait_for(spare, dst, 'Standby waiting')
     assert owner.poll() is None and 'FPS authority:' not in dst.read_text()
-    assert owner.wait(timeout=15) == 0 and 'Handoff checkpoint committed at tick 96' in src.read_text()
-    assert spare.wait(timeout=15) == 0 and 'recovered at tick 96' in dst.read_text()
-    assert baseline.wait(timeout=15) == 0 and result(ref)[0] == result(dst)[0] == '150'
+    assert wait_exit(owner, src) == 0 and 'Handoff checkpoint committed at tick 96' in src.read_text()
+    assert wait_exit(spare, dst) == 0 and 'recovered at tick 96' in dst.read_text()
+    assert wait_exit(baseline, ref) == 0 and result(ref)[0] == result(dst)[0] == '150'
     expected = checkpoint(root / 'reference')
     assert expected == checkpoint(world), 'handoff diverged from continuous authority'
     print('PASS authority handoff at tick 96, byte-identical durable state at tick 150')
@@ -99,11 +124,34 @@ with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
     wait_for(active, log, 'FPS authority:')
     takeover, recovered = run('takeover', *standby, '--world-handoff-tick', '150', directory=crash_dir, host='b')
     wait_for(takeover, recovered, 'Standby waiting')
-    time.sleep(.45)
-    stop(active)
-    assert takeover.wait(timeout=15) == 0
+    # The checkpoint publisher replaces the manifest only after writing the new
+    # checkpoint and WAL. Kill after a subsequent append, not after a wall-clock
+    # guess that can land during publication on a slow CI runner.
+    manifest = crash_dir / 'manifest.bin'
+    previous = manifest.read_bytes()
+    deadline = time.monotonic() + 8
+    sizes = {}
+    while True:
+        if active.poll() is not None or takeover.poll() is not None or time.monotonic() >= deadline:
+            raise RuntimeError(f'no committed checkpoint and WAL progress: {diagnostics(active, log)} '
+                               f'{diagnostics(takeover, recovered)}')
+        current = manifest.read_bytes()
+        if current != previous:
+            sizes.clear()
+            previous = current
+            sizes.update((p, p.stat().st_size) for p in crash_dir.glob('wal-*.bin'))
+        elif any(p.exists() and p.stat().st_size > n for p, n in sizes.items()):
+            break
+        time.sleep(.005)
+    active.kill()
+    if wait_exit(active, log, 5) == 0:
+        raise RuntimeError('primary exited normally before crash')
+    if wait_exit(takeover, recovered):
+        raise RuntimeError(f'takeover failed: {diagnostics(takeover, recovered)} '
+                           f'{diagnostics(active, log)}')
     tick = re.search(r'recovered at tick (\d+)', recovered.read_text())
-    assert tick and int(tick[1]) > 0 and result(recovered)[0] == '150' and checkpoint(crash_dir) == expected
+    assert tick and 0 < int(tick[1]) < 150 and result(recovered)[0] == '150', diagnostics(takeover, recovered)
+    assert checkpoint(crash_dir) == expected, 'crash recovery diverged from continuous authority'
     print('PASS authority crash recovery from disk at tick', tick[1], 'with byte-identical durable state')
 
     # A real UDP peer stays alive through loss of the authority and a failed redial.
@@ -120,5 +168,5 @@ with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
     wait_for(peer, out, 'Primary confirmed')
     stop(active)
     wait_for(backup, log, 'FPS authority:')
-    assert peer.wait(timeout=20) == 0 and 'Standby confirmed' in out.read_text(), out.read_text()
-    print('PASS authority automatic UDP failover after primary loss and failed dial', out.read_text().splitlines()[-1])
+    assert wait_exit(peer, out, 20) == 0 and 'Standby confirmed' in out.read_text(), diagnostics(peer, out)
+    print('PASS authority automatic UDP failover after primary loss and failed dial', diagnostics(peer, out))
