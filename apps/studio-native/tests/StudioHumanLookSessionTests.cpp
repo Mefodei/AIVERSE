@@ -38,6 +38,35 @@ int main() {
   AIVERSE_TEST_CHECK(call("studio.humanAppearanceLoad",save)["result"]["look"]==look.toJson());
   AIVERSE_TEST_CHECK(call("studio.humanAppearanceList")["result"]["looks"].size()==1);
   {
+  auto fit=params;
+  fit.set("revision",applied["result"]["preview"]["revision"]);
+  auto cm=Json::parse(R"({"sourceCm":160,"heightCm":180,"kneeCm":52,"hipCm":98})");
+  auto invalidCm=cm;
+  invalidCm.set("hipCm",Json::number(int64_t(40)));
+  fit.set("measurements",invalidCm);
+  AIVERSE_TEST_CHECK(call("studio.humanAppearanceApply",fit).has("error"));
+  fit.set("measurements",cm);
+  auto expected=look;
+  vivid::fitHumanBody(expected,{160,180,52,98});
+  const auto tailored=call("studio.humanAppearanceApply",fit);
+  AIVERSE_TEST_CHECK(tailored["result"]["look"]==expected.toJson());
+  auto measuredSave=save;
+  measuredSave.set("name",Json::string("tailored"));
+  measuredSave.set("measurements",cm);
+  AIVERSE_TEST_CHECK(call("studio.humanAppearanceSave",measuredSave)["result"]["look"]==expected.toJson());
+  auto query=Json::parse(R"({"name":"tailored","sourceCm":160})");
+  const auto loaded=call("studio.humanAppearanceLoad",query);
+  for(auto key:{"sourceCm","heightCm","kneeCm","hipCm"})
+   AIVERSE_TEST_CHECK(std::abs(loaded["result"]["measurements"][key].toDouble()-cm[key].toDouble())<.001);
+  query.set("sourceCm",Json::string("160"));
+  AIVERSE_TEST_CHECK(call("studio.humanAppearanceLoad",query).has("error"));
+  AIVERSE_TEST_CHECK(!call("studio.humanAppearanceLoad",measuredSave)["result"].has("measurements"));
+  cm.set("kneeCm",Json::string("52"));
+  measuredSave.set("measurements",cm);
+  AIVERSE_TEST_CHECK(call("studio.humanAppearanceSave",measuredSave).has("error"));
+  AIVERSE_TEST_CHECK(call("studio.humanAppearanceLoad",measuredSave)["result"]["look"]==expected.toJson());
+  }
+  {
   save.set("name",Json::string("sculpt"));
   save.set("modelGuid",Json::string(asset->guid));
   auto face=Json::parse(R"({"version":1,"meshes":["Head"],"values":{"noseBridge":0.045,"chinWidth":-0.18},"landmarks":[]})");

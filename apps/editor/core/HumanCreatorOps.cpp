@@ -165,10 +165,12 @@ void registerHumanCreatorOps(Workspace& ws) {
             r.set("looks", names);
             return r;
         }});
-    ws.registerOp({"human_look_get", "One saved Character Creator look with every value (defaults filled in).",
-        Json::parse(R"({"properties": {"name": {"type": "string"}}, "required": ["name"]})"),
+    ws.registerOp({"human_look_get", "One saved Character Creator look with defaults filled in. "
+        "Pass sourceCm to include floor-relative measurements for the source height.",
+        Json::parse(R"({"properties": {"name": {"type": "string"}, "sourceCm":{"type":"number","maximum":1000}}, "required": ["name"]})"),
         [w](const Json& p) {
             Json r = readLook(projectDir(*w), p.getStr("name")).result(p.getStr("name"));
+            if (p.has("sourceCm")) r.set("measurements", vivid::humanLookMeasurements(r["look"],p["sourceCm"]));
             r.set("ok", Json::fromBool(true));
             return r;
         }});
@@ -210,15 +212,8 @@ void registerHumanCreatorOps(Workspace& ws) {
             }
             if (p.has("hairstyle")) look.set("hairstyle", p["hairstyle"]);
             auto appearance = vivid::HumanAppearance::fromJson(look);
-            if (p.has("measurements")) {
-                const auto& m = p["measurements"];
-                auto cm = [&](const char* key) {
-                    if (!m.isObject() || m.size()!=4 || !m[key].isNumber())
-                        throw std::invalid_argument("Expected four body measurements in cm");
-                    return float(m[key].toDouble());
-                };
-                vivid::fitHumanBody(appearance, {cm("sourceCm"),cm("heightCm"),cm("kneeCm"),cm("hipCm")});
-            }
+            if (p.has("measurements"))
+                vivid::fitHumanBody(appearance, vivid::HumanBodyMeasurements::fromJson(p["measurements"]));
             look = appearance.toJson();
             const auto checked = vivid::HumanLookPreset::read(preset.document());
             const auto bytes = checked.document().dump(2) + "\n";

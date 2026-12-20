@@ -18,7 +18,9 @@ with tempfile.TemporaryDirectory() as tmp:
                         "eyes.scleraDetail": .3, "mouth.wetness": .6})
     face = dict(version=1, meshes=["Head"], identities={"iris":.65,"sol":.35}, values={"noseTip": .02, "chinWidth": -.08},
                 landmarks=[dict(radius=.2, weight=1, **{"from":[.5,.5,.8], "to":[.5,.5,.9]})])
-    shaped = dict(name="Sculpt", base="Portrait", modelGuid=guid, face=face, values={"body.hipDepth":1.1})
+    body = {"body."+key: 1.02+i*.01 for i,key in enumerate(
+        ("kneeLine","hipLine","neck","neckDepth","thighs","thighDepth","calves","calfDepth"))}
+    shaped = dict(name="Sculpt", base="Portrait", modelGuid=guid, face=face, values={"body.hipDepth":1.1, **body})
     actor = dict(name="Actor", modelGuid=guid, face=dict(face, meshes=["VividHead"]),
                  materials={"Skin":"skin","Eyes":"eyes","Outfit":"cloth","Hair":"hair"},
                  values={"eyes.bakedIris":0, "eyes.pupilSize":.05, "eyes.lidShadow":.83, "brows.fibreDetail":.88, "eyes.tearFilm":.79, "eyes.irisTexture":.94,
@@ -33,7 +35,10 @@ with tempfile.TemporaryDirectory() as tmp:
              ("human_look_get", {"name":"Actor"}),
              ("human_look_save", dict(name="Tailored", measurements=dict(sourceCm=160,heightCm=180,kneeCm=52,hipCm=98))),
              ("human_look_save", dict(name="Tailored", overwrite=True, measurements=dict(sourceCm=160,heightCm=180,kneeCm=87,hipCm=98))),
-             ("human_look_get", {"name":"Tailored"})]
+             ("human_look_get", {"name":"Tailored"}),
+             ("human_look_get", {"name":"Tailored","sourceCm":160}),
+             ("human_look_get", {"name":"Tailored","sourceCm":0}),
+             ("human_look_get", {"name":"Tailored","sourceCm":80})]
     messages = [("initialize", {"protocolVersion": "2024-11-05", "capabilities": {},
                                 "clientInfo": {"name": "portrait", "version": "1"}}), ("tools/list", {})]
     messages += [("tools/call", {"name": name, "arguments": args}) for name, args in calls]
@@ -52,9 +57,17 @@ with tempfile.TemporaryDirectory() as tmp:
     for i in [6,8,9]:
         assert payload(i)["face"] == face and payload(i)["modelGuid"] == guid
         assert abs(payload(i)["look"]["values"]["body.hipDepth"]-1.1)<.00001
+        for key, value in body.items():
+            assert abs(payload(i)["look"]["values"][key]-value)<.00001
     assert "error" in replies[10] or replies[10]["result"]["isError"]
-    assert {"body.hipLine","body.kneeLine","body.thighDepth","body.calves"} <= {f["key"] for f in payload(2)["schema"]}
+    assert set(body) <= {f["key"] for f in payload(2)["schema"]}
     assert "error" in replies[15] or replies[15]["result"]["isError"]
+    assert "measurements" not in payload(16)
+    assert "error" in replies[18] or replies[18]["result"]["isError"]
+    for i, scale in [(17,1), (19,.5)]:
+        assert payload(i)["look"] == payload(16)["look"]
+        for key, value in dict(sourceCm=160,heightCm=180,kneeCm=52,hipCm=98).items():
+            assert abs(payload(i)["measurements"][key]-value*scale)<.001
     fitted = payload(16)["look"]["values"]
     assert fitted == payload(14)["look"]["values"]
     assert abs(fitted["body.height"]-1.125)<1e-5 and abs(fitted["body.kneeLine"]-52/(180*.28))<1e-5

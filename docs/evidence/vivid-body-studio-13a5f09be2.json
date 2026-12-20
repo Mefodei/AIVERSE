@@ -1,0 +1,11 @@
+{
+  "sha": "13a5f09be28491d9571756c1b23936114f42922c",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3 -B tests/vivid/portrait_mcp.py \"$D/aiversemcp\" .; \"$D/studio-look\"; python3 -B \"$D/vivid_body_preview.py\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/vivid-body-studio-13a5f09be2.log.txt",
+  "sha256": "7b03eff92f716fdc879adb0a40f57898ce01a5c43995b59f92135faa37938f68"
+}

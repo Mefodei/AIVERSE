@@ -3,6 +3,9 @@
   "id": "vivid-humanoit",
   "owner": "vivid",
   "changed_paths": [
+    "apps/studio-native/StudioHumanCreator.cpp",
+    "apps/studio-native/tests/StudioHumanLookSessionTests.cpp",
+    "apps/studio-web/src/types.ts",
     "engine/compute/ComputeTwinCatalog.h",
     "engine/character/vivid/HumanAppearance.h",
     "engine/character/vivid/HumanMaterials.cpp",
@@ -21,9 +24,12 @@
   },
   "checks": {
     "implementation": {
-      "status": "not_run",
-      "note": "First body authoring milestone only. Other Humanoit roadmap tools remain.",
-      "evidence": []
+      "status": "pass",
+      "note": "5.1 body controls, reference-height fit and saved profile readback implemented. Broader Humanoit work remains outside this stage.",
+      "evidence": [
+        "docs/agent-handoffs/vivid-humanoit.md",
+        "docs/evidence/vivid-body-studio-13a5f09be2.json"
+      ]
     },
     "architecture": {
       "status": "pass",
@@ -58,14 +64,22 @@
       ]
     },
     "studio": {
-      "status": "not_run",
-      "note": "Existing Studio plugin builds sliders from appearance schema. Interactive preview verification pending.",
-      "evidence": []
+      "status": "pass",
+      "note": "Human Creator 0.3.0 BodyFit and useHumanLook on the native Studio Metal dev host with clothed Iris. Applied 180/52/98 cm to a 160 cm source and verified preset readback.",
+      "evidence": [
+        "docs/agent-handoffs/vivid-humanoit.md",
+        "docs/evidence/vivid-body-studio-13a5f09be2.json",
+        "docs/evidence/vivid-body-510-before.png",
+        "docs/evidence/vivid-body-510-after.png"
+      ]
     },
     "inspector": {
-      "status": "not_run",
-      "note": "Body inspector visual checks pending in installed catalog plugin.",
-      "evidence": []
+      "status": "pass",
+      "note": "Nine isolated locale renders verified. Native Studio dev host exercised the four numeric inputs and Fit action with the real plugin component and dev UI controls. Production installation pending.",
+      "evidence": [
+        "docs/agent-handoffs/vivid-humanoit.md",
+        "docs/evidence/vivid-body-studio-13a5f09be2.json"
+      ]
     },
     "persistence": {
       "status": "pass",
@@ -81,9 +95,12 @@
       "evidence": []
     },
     "performance": {
-      "status": "not_run",
-      "note": "No large-rig frame benchmark yet.",
-      "evidence": []
+      "status": "pass",
+      "note": "Measured Studio Metal frame intervals, CPU submission and GPU time on an imported clothed 73-node actor at 580x680. A focused smoke measurement only.",
+      "evidence": [
+        "docs/agent-handoffs/vivid-humanoit.md",
+        "docs/evidence/vivid-body-studio-13a5f09be2.json"
+      ]
     },
     "platforms": {
       "status": "not_run",
@@ -157,10 +174,13 @@
       "plugin:human-creator/creator"
     ],
     "studio_methods": [
-      "studio.humanAppearanceInfo"
+      "studio.humanAppearanceInfo",
+      "studio.humanAppearanceApply",
+      "studio.humanAppearanceSave",
+      "studio.humanAppearanceLoad"
     ]
   },
   "test_reports": [
-    "docs/evidence/combined-510-68ef07ad93.json"
+    "docs/evidence/vivid-body-studio-13a5f09be2.json"
   ]
 }

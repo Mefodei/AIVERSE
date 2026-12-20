@@ -1,0 +1,20 @@
+VIVID portrait schema, legacy roles, save, invalid overwrite and reopen passed
+
+  qa.js  984.6kb
+
+⚡ Done in 558ms
+ready
+assets
+bound
+frame before
+before
+frame after
+after
+done
+QA end True None
+before dab140a311f8ab18d2e4ea7b320ac3d132c04023d5743c85453d1d1b229adb84
+after 1784abdbad47a8e83ccbe96261341447ad8078176b5da28a8922e2eeaa210132
+interval_ms 165 median 16.754 p95 17.675
+submit_ms 165 median 2.588 p95 2.928
+completed_gpu_ms 165 median 1.668 p95 1.83
+PASS Studio Metal, Hero Iris waves, clothed, fit and readback source 160, height 180, knee 52, hip 98 cm

@@ -342,6 +342,12 @@ void StudioSession::dispatchHuman(const std::string& method, const Json& params,
               method=="studio.humanAppearanceList" || method=="studio.humanAppearanceFromAsset" ||
               method=="studio.humanAppearanceThumbnails") {
         if(ws_.project.dir.empty())throw std::runtime_error("Open a project first");
+        auto requestedLook = [&]() {
+            if (!params.has("measurements")) return params["look"];
+            auto appearance = vivid::HumanAppearance::fromJson(params["look"]);
+            vivid::fitHumanBody(appearance, vivid::HumanBodyMeasurements::fromJson(params["measurements"]));
+            return appearance.toJson();
+        };
         if(method=="studio.humanAppearanceFromAsset") {
             StudioAssetCatalog catalog(ws_.project.dir);catalog.rebuild();
             const auto relative=StudioFacialPreviewBinding::checkedModelPath(catalog,params.getStr("guid"));
@@ -357,7 +363,7 @@ void StudioSession::dispatchHuman(const std::string& method, const Json& params,
         } else if(method=="studio.humanAppearanceThumbnails") {
             reply.set("result",readStudioHumanLookThumbnails(ws_.project.dir));
         } else if(method=="studio.humanAppearanceSave") {
-            auto preset=vivid::HumanLookPreset{params["look"],{},Json()};
+            auto preset=vivid::HumanLookPreset{requestedLook(),{},Json()};
             if(params.has("modelGuid") || params.has("face")) {
                 preset.modelGuid=params.getStr("modelGuid");
                 if(preset.modelGuid.empty() || !params.has("face"))
@@ -373,7 +379,10 @@ void StudioSession::dispatchHuman(const std::string& method, const Json& params,
             }
             reply.set("result",saveStudioHumanLook(ws_.project.dir,params.getStr("name"),preset.document()));
         } else if(method=="studio.humanAppearanceLoad") {
-            reply.set("result",readStudioHumanLook(ws_.project.dir,params.getStr("name")));
+            auto result=readStudioHumanLook(ws_.project.dir,params.getStr("name"));
+            if(params.has("sourceCm"))
+                result.set("measurements",vivid::humanLookMeasurements(result["look"],params["sourceCm"]));
+            reply.set("result",std::move(result));
         } else if(method=="studio.humanAppearanceList" || method=="studio.humanAppearanceFromAsset") {
             reply.set("result",listStudioHumanLooks(ws_.project.dir));
         } else {
@@ -382,7 +391,7 @@ void StudioSession::dispatchHuman(const std::string& method, const Json& params,
                 if(!rev.isNumber() || rev.toDouble()<0 || rev.toDouble()!=double(rev.integer()))
                     throw std::invalid_argument("Invalid appearance revision");
                 StudioAssetCatalog catalog(ws_.project.dir);catalog.rebuild();
-                facialPreview_.bindAppearance(catalog,params.getStr("guid"),uint64_t(rev.integer()),params["look"],params.has("face")?&params["face"]:nullptr);
+                facialPreview_.bindAppearance(catalog,params.getStr("guid"),uint64_t(rev.integer()),requestedLook(),params.has("face")?&params["face"]:nullptr);
             }
             auto info=Json::object();info.set("schema",vivid::HumanAppearance::schema());info.set("faceSchema",vivid::HumanFaceShape::schema());info.set("face",facialPreview_.face()?facialPreview_.face()->toJson():Json());
             info.set("look",facialPreview_.appearance()?facialPreview_.appearance()->toJson():vivid::HumanAppearance{}.toJson());

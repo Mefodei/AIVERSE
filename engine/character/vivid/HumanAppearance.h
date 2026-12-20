@@ -158,9 +158,29 @@ struct HumanAppearance {
 // Distances above the floor on the reference Y-up model, in centimetres.
 struct HumanBodyMeasurements {
  float sourceCm, heightCm, kneeCm, hipCm;
+ static HumanBodyMeasurements fromJson(const Json& m) {
+  auto cm = [&](const char* key) {
+   if (!m.isObject() || m.size()!=4 || !m[key].isNumber())
+    throw std::invalid_argument("Expected four body measurements in cm");
+   return float(m[key].toDouble());
+  };
+  return {cm("sourceCm"),cm("heightCm"),cm("kneeCm"),cm("hipCm")};
+ }
 };
 HumanBodyMeasurements measureHumanBody(const HumanAppearance&, float sourceCm);
 void fitHumanBody(HumanAppearance&, HumanBodyMeasurements);
+// Resolve a saved profile against the requested model height. Never persist
+// these derived values: the same profile can be applied to another model.
+inline Json humanLookMeasurements(const Json& look, const Json& sourceCm) {
+ if(!sourceCm.isNumber()) throw std::invalid_argument("Expected numeric sourceCm");
+ const auto m=measureHumanBody(HumanAppearance::fromJson(look),float(sourceCm.toDouble()));
+ auto result=Json::object();
+ result.set("sourceCm",Json::number(double(m.sourceCm),6));
+ result.set("heightCm",Json::number(double(m.heightCm),6));
+ result.set("kneeCm",Json::number(double(m.kneeCm),6));
+ result.set("hipCm",Json::number(double(m.hipCm),6));
+ return result;
+}
 // Apply once to a fresh unpublished model. Does not change textures, geometry or gameplay.
 void applyHumanAppearance(render::Model&,const HumanAppearance&);
 // Post-animation presentation deformation. Upright Y-up full body only; all garment

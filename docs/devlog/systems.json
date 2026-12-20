@@ -1786,8 +1786,8 @@
           "target": "5.1.0",
           "title": "VIVID в Studio — пропорции тела и мерки",
           "titleEn": "VIVID body proportions and measurements in Studio",
-          "text": "Восемь параметров тела можно менять в Studio. Рост, высоту колена и высоту бёдер можно задать в сантиметрах. Это первый этап переноса инструментов Humanoit.",
-          "textEn": "Studio exposes eight body controls and fits measurements in centimetres. This is the first stage of bringing Humanoit tools to VIVID."
+          "text": "Восемь параметров тела можно менять в Studio. Для предпросмотра и сохранения образа можно задать рост, высоту колена и высоту бёдер в сантиметрах, затем прочитать мерки по исходному росту модели. Это первый этап переноса инструментов Humanoit.",
+          "textEn": "Studio exposes eight body controls and fits measurements in centimetres. Saved looks report measurements for a given source height. This is the first stage of bringing Humanoit tools to VIVID."
         },
         {
           "id": "accept-human-creator-plugin",

@@ -23,6 +23,17 @@ Keep the source upright and exclude props that extend the bounds. Fitting
 preserves existing leg and torso scales, and replaces height and line ratios.
 A rejected fit leaves the original look intact.
 
+For Studio preview pass an optional `measurements` object alongside `look`
+to `studio.humanAppearanceApply`. Use the same input with
+`studio.humanAppearanceSave` or save the returned fitted look directly.
+For example, `{"sourceCm":160,"heightCm":180,"kneeCm":52,"hipCm":98}`
+uses the same validation as `human_look_save`. Presets store fitted values.
+Invalid input leaves the preview revision and existing preset unchanged.
+Use `{"name":"Tailored","sourceCm":160}` with `studio.humanAppearanceLoad`
+or `human_look_get` to include the derived `measurements` object. The source
+height must be positive and at most 1000 cm. Omitting it keeps the original
+response. Changing it rescales the reported heights without changing the preset.
+
 The first stage uses AIVERSE's existing body field, serialization, renderer
 and editor. It includes no Humanoit code, models or other third-party assets.
 Marker sculpting, hair painting, sewing patterns and export remain separate

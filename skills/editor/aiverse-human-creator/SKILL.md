@@ -34,7 +34,13 @@ standing pose. To fit by centimetres use `human_look_save` with
 Supply the actual source stature. The knee and hip heights are floor distances
 for normalized reference lines, not circumference or inseam. Measurements
 apply after other fields. Verify the stored scales with `human_look_get`.
-Out-of-range proportions fail before writing the preset.
+Out-of-range proportions fail before writing the preset. Studio clients can
+send the same measurements alongside look to studio.humanAppearanceApply
+and studio.humanAppearanceSave. Read back the fitted look and verify its
+body scales before continuing edits with the new preview revision.
+To verify a saved fit, pass name and sourceCm to human_look_get or
+studio.humanAppearanceLoad. Compare the returned measurements to your
+target using the same source height, allowing 0.001 cm for rounding.
 
 ## Workflow (MCP)
 1. `human_schema` once: section ids, field `key`s (DNA paths), `min`/`max`, presets, 52 channel names,
