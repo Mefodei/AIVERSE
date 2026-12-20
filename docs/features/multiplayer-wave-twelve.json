@@ -136,7 +136,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Five CTest suites, 28 web regression tests, packaged Studio checks and registry audit. Crash fixture waits for checkpoint publication and WAL progress before killing the primary.",
+      "note": "Five CTest suites, 28 web regression tests, packaged Studio checks and registry audit. Crash fixture waits for checkpoint publication and WAL progress before killing the primary. Directory metadata lets Windows replace the live manifest without a competing reader.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-twelve.md",
         "docs/evidence/multiplayer-wave-twelve-7538875b71.json"

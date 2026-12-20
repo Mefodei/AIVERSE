@@ -1,5 +1,6 @@
 """Authority handoff acceptance. Two project copies, one shared durable world."""
 import json
+import os
 from pathlib import Path
 import re
 import socket
@@ -127,20 +128,35 @@ with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
     # The checkpoint publisher replaces the manifest only after writing the new
     # checkpoint and WAL. Kill after a subsequent append, not after a wall-clock
     # guess that can land during publication on a slow CI runner.
-    manifest = crash_dir / 'manifest.bin'
-    previous = manifest.read_bytes()
+    # On Windows, opening manifest.bin can race MoveFileExW or prevent the
+    # replacement itself. Directory enumeration supplies metadata without
+    # holding the publisher's files open. A missed generation just delays us.
+    def publication():
+        stamp, sizes = None, {}
+        with os.scandir(crash_dir) as entries:
+            for entry in entries:
+                try:
+                    if entry.name == 'manifest.bin':
+                        stamp = entry.stat().st_mtime_ns
+                    elif entry.name.startswith('wal-') and entry.name.endswith('.bin'):
+                        sizes[entry.name] = entry.stat().st_size
+                except FileNotFoundError:
+                    # Retention can remove an old WAL after enumeration.
+                    continue
+        return stamp, sizes
+
+    previous, _ = publication()
     deadline = time.monotonic() + 8
     sizes = {}
     while True:
         if active.poll() is not None or takeover.poll() is not None or time.monotonic() >= deadline:
             raise RuntimeError(f'no committed checkpoint and WAL progress: {diagnostics(active, log)} '
                                f'{diagnostics(takeover, recovered)}')
-        current = manifest.read_bytes()
-        if current != previous:
-            sizes.clear()
+        current, observed = publication()
+        if current is None or current != previous:
+            sizes = observed if previous is not None and current is not None else {}
             previous = current
-            sizes.update((p, p.stat().st_size) for p in crash_dir.glob('wal-*.bin'))
-        elif any(p.exists() and p.stat().st_size > n for p, n in sizes.items()):
+        elif any(observed.get(name, 0) > n for name, n in sizes.items() if n > 0):
             break
         time.sleep(.005)
     active.kill()

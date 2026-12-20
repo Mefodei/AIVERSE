@@ -35,3 +35,20 @@ continuous state identity, refusal cases and live UDP failover. Synthetic child 
 and timeout command redaction passed. Feature coverage with --allow-partial passed.
 Next rerun the macOS CI job. No claim for interruption mid-checkpoint, Mac quick
 or publication.
+
+## Windows manifest observation, CI job 156309933374
+
+1c16563a5428a8efd819573073355179a7077d17 changed tests/actor/authority_handoff.py.
+Directory enumeration observes manifest replacement and later WAL growth without
+opening the manifest during MoveFileExW. No runtime or timeout changes.
+One early run passed at tick 13, another failed during normal standby under load.
+Three subsequent Mac runs recovered at ticks 49, 37 and 37 with identical bytes
+at 150 and live UDP failover. Partial coverage audit passed. Windows run
+50677156041 queued. Check that run and full Mac quick before integration.
+Owner authorized the test-only change with wave 12 and 13 debts still open.
+
+Windows MSVC run 50677156041, job 156384887465, passed all ten consecutive
+authority_server_handoff tests (9.01–9.28 seconds each). The combined Mac
+quick at 7d564c2702d203feff805905bfeec9ed14fc5694 failed only grid_fields_perf_256
+(31.314 ms during concurrent builds, 12.226 ms in isolation against 25 ms).
+Repeat the full gate on the newer site-only main before pushing both fixes.
