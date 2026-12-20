@@ -29,6 +29,25 @@ LinkProfile linkPreset(const std::string& name, bool* found = nullptr);
 
 struct SimNetStats { uint64_t sent = 0, dropped = 0, delivered = 0, duplicated = 0, bytes = 0; };
 
+// Single-threaded adapter over a live port. Call advance before transport polling.
+// A zero profile passes new traffic straight through. Changes leave packets in
+// flight on their original schedule. Counters cover both directions.
+class SimulatedPort final : public DatagramPort {
+public:
+    SimulatedPort(std::unique_ptr<DatagramPort> port, uint64_t seed);
+    ~SimulatedPort() override;
+    bool sendTo(const Address& to, const uint8_t* data, size_t n) override;
+    int recvFrom(Address& from, uint8_t* buf, size_t cap) override;
+    uint16_t localPort() const override;
+    void advance(uint64_t nowMs);
+    void setProfile(LinkProfile profile);
+    const SimNetStats& stats() const;
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+};
+
 class SimNetwork {
 public:
     explicit SimNetwork(uint64_t seed = 1) { rng_.reseed(seed); }

@@ -158,3 +158,35 @@ Opt-in single-authority `engine/world/PhysisSnowBox3D.h` reads real touching Box
 The planar native SnowTerrainBinding now enables snow optics and grass burial using the same immutable height offset. TerrainPatch retains optional centimetre depths at its existing physical vertices; classify each original triangle into six buckets (0..5 cm), emit it once into a bounded material group. Compatible active normal-mapped opaque MACRO materials use shared `applySnowDepthCoating` on a copy of the authored profile; no invented SWE or new shader. Ordinary opaque PBR can use an explicitly approximate untextured factor proxy, unsupported graph/transparent/slab/team materials remain unchanged. Dry restores the authored material, and uniform flat quads remain indexed. Native frame/auto driver accepts an optional authored material provider. Grass samples the same frozen snow offset, keeps roots at original substrate, omits conservatively fully buried blades/heads at existing LODs, preserves fire/wind and authoritative coverage, dirties only intersecting patches. Partial burial relies on terrain occlusion; no plant mortality/canopy snow or new fine tessellation. Existing PHYSIS SWE and planetary water/bulk owners unchanged.
 
 Exact standalone C++20 policies compiled and run on Linux Clang and GCC (portable Fixed on GCC), warnings-as-errors and UBSan: both PASS, identical 100000 area allocations, 1649666 bins, 91785 clipped requests, 2848500 triangle buckets per variant; load unit and burial checks. 20 source/identity checks PASS. Authored optional real `physis_snow_box3d` fixture and extended `terraweave_review_fixes` material/burial regressions; native CTest, full build, actual renderer/Box3D, Metal/Vulkan, Studio, catalog, visual/performance NOT RUN. Fine planar tessellation, planet fine seam tracks/material rendering, sleeping/load policy and automatic native app wiring remain. See `docs/agent-handoffs/physis-snowpack-stage20i5a-2026-12-02.md` / `docs/handoffs/macro-stage20i5a-snow-native-2026-12-02.md`.
+
+## GameCore deformable surfaces
+For static or dynamic triangle colliders use the existing Scene::replaceMesh between steps.
+See docs/object-deformation.md for the single-authority ECS adapter, exact sprite
+grid and rigid model requirements. Use the existing host scene when supplied.
+Check a dynamic probe, a ray at the dent, stable handle, restore and invalid triangles.
+Keep mesh data and handles out of lockstep state. Test with CTest deformation_mesh.
+
+For moving meshes enable Dynamic Box3D body and set mass, isotropic inertia and
+gravity scale. Enable Collide with triangle meshes on both ECS recipes
+(`box3dMeshPairs`, enabled by default for exact bodies). For raw Scene meshes
+set `meshPairs` on both. Use at least one dynamic body. Test gaps, changed
+geometry, contact response and opt-out. For fast pairs enable Continuous mesh collision (CCD)
+on both types (`box3dMeshCCD`, native `meshCCD`, off by default). Keep topology
+stable for vertex sweeps. Set Restitution (`box3dRestitution`, 0–1) on the
+surface. Check ordered `scene.meshImpacts()`, same-tick velocity changes and
+repeated bounces. Set Max impacts per tick on each dynamic type
+(`box3dMeshImpactLimit`, native `meshImpactLimit`, integer 1–256, default 16).
+Override per entity with DeformationMotion::setMeshImpactLimit, reset with
+clearMeshImpactLimit. Choose At impact limit (`box3dMeshImpactPolicy`, native
+`meshImpactPolicy`). Hold preserves velocity by default, stop clears it, Continue safely
+(`continue`) sweeps the remaining path against CCD mesh pairs and static,
+dynamic or kinematic convex Scene bodies. With two CCD meshes and an eligible
+dynamic obstacle, Continue runs four native solver intervals per configured
+substep for the whole scene. The guard estimates an acceleration arc between
+native poses. Check sliding transverse to a solver impulse. For native CCD
+verify both the pre-impact sweep and the held pose after stopFraction.
+Check clear endpoints with an interior hit and a near miss,
+a reversal inside one substep, a detour around the mesh, a crossing outside the end
+bounds, rotation, both clipped poses, clear travel and no extra impulse. Use DeformationMotion::setMeshImpactPolicy and
+clearMeshImpactPolicy per entity. Check exhaustedA/B, next tick and save/restore. Existing scene owners call publishDeformationMotion after their own step.
+See docs/object-deformation.md and CTest physics_scene and deformation_mesh.

@@ -1,4 +1,5 @@
 #include "apps/place/PlaceProtocol.h"
+#include "engine/net/replica/EcsEntities.h"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -22,18 +23,20 @@ Schema::Schema() {
                 {"friction", FieldKind::Float, 0, 2, 0.01, 0, true}};
     body = schema.add(b);
     // Characters: the owner reconciles against pos / velocity / grounded, so velocity is fine-grained.
-    ClassDef c{"character", {}, 4.0f, 0, false, 0};
+    // Version the reliable fields and owner payload together. Reject older peers in Hello.
+    ClassDef c{"character.v4", {}, 4.0f, 0, false, 0};
     c.fields = {{"pos", FieldKind::Vec3, -1024, 1024, 0.005, 0, false, true},
                 {"yaw", FieldKind::Quat, 0, 0, 0, 10, false, true},
                 {"velocity", FieldKind::Vec3, -64, 64, 0.005},
                 {"grounded", FieldKind::Bool},
                 {"name", FieldKind::String},
                 {"color", FieldKind::Int, 0, 0xFFFFFF, 0, 0, true},
-                {"input", FieldKind::Int, 0, 65535}};
+                {"input", FieldKind::Int, 0, 65535}, {"fields", FieldKind::String, 0, 0, 0.01, 0, false, false, true}};
     character = schema.add(c);
     ClassDef g{"game", {}, 2.0f, 0, true, -1};
     g.fields = {{"tick", FieldKind::Int, 0, 0}, {"players", FieldKind::Int, 0, 255}, {"bodies", FieldKind::Int, 0, 65535}};
     game = schema.add(g);
+    entity = replica::EcsEntities::define(schema);
     if (schema.field(body, "friction") != kBodyFriction || schema.field(character, "input") != kCharInput ||
         schema.field(game, "bodies") != kGameBodies)
         throw std::logic_error("place schema field order");
@@ -97,6 +100,7 @@ std::vector<BodyLook> bodyLooks(const Json& scene) {
 Json staticPart(const Json& scene) {
     Json out = Json::object();
     for (const auto& [key, value] : scene.members()) {
+        if (key == "prefabs" || key == "replication" || key == "rpc" || key == "network" || key == "worldReplication") continue; // local assets, private defaults and authority rules
         if (key != "bodies" && key != "joints") { out.set(key, value); continue; }
         if (key == "joints") continue;
         Json bodies = Json::array();

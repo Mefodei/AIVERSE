@@ -1,0 +1,11 @@
+{
+  "sha": "cfa67f0f14b7cc252fb04b6f3646859cc6910096",
+  "argv": [
+    "bash",
+    "-ec",
+    "export SHELL=/bin/zsh;export PYTHONDONTWRITEBYTECODE=1; export ZDOTDIR=$(mktemp -d \"$B/mp-zdot-XXXXXX\")\nctest --test-dir \"$B\" --no-tests=error -R \"^(online_backend|online_mcp|studio_session)$\" -V --timeout 400 > \"$B/mp-w19-result.log\" 2>&1\ngrep -E \"Test +#|PASS (durable|Online process|malformed|regional|Studio recovery|fleet|Studio fleet)|Remapped checksum section|tests passed,\" \"$B/mp-w19-result.log\"\ngrep -q \"0 tests failed out of 3\" \"$B/mp-w19-result.log\"\ngrep -q \"PASS regional crash\" \"$B/mp-w19-result.log\"\ngrep -q \"PASS regional lost allocation\" \"$B/mp-w19-result.log\"\ngrep -q \"PASS Online process killed\" \"$B/mp-w19-result.log\"\ngrep -q \"PASS durable checkpoint\" \"$B/mp-w19-result.log\"\ngrep -q \"PASS Studio fleet registration\" \"$B/mp-w19-result.log\"\nR=\"$B/apps/studio-native/AiverseStudioHTML5.app/Contents/Resources\"\ncmp \"$R/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -qF \"fresh checkpoints\" \"$R\"/studio-web/assets/*.js\ngrep -aFq \"drain,region?,recovery?\" \"$R/../MacOS/AiverseStudioHTML5\"\necho \"Verified Studio journal counters and native registry\"\nnode --experimental-strip-types --test apps/studio-web/tests/lobbyPolicy.test.mjs apps/studio-web/tests/replicaFields.test.mjs >\"$B/mp-vweb-check.log\" 2>&1\ngrep -E \"^ok|# pass\" \"$B/mp-vweb-check.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . --feature-manifest docs/features/multiplayer-wave-nineteen.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/multiplayer-wave-nineteen-cfa67f0f14.log.txt",
+  "sha256": "0756047d7c365a5b774a32bb79450f4595439befb2b34a96fe67ca923c049895"
+}

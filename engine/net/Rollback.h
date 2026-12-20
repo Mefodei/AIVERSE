@@ -28,6 +28,7 @@ struct SessionConfig {
     uint32_t checksumInterval = 20;
     uint32_t catchUpBudgetMs = 12;   // max time per update() spent fast-forwarding when far behind
     bool incrementalWorldSnapshots = false; // opt-in pool-level COW for predicted ticks
+    bool retainCheckpoints = false;
 };
 
 struct SessionStats {
@@ -85,6 +86,8 @@ public:
     const SessionStats& stats() const { return stats_; }
     // Checksums of states that can no longer change, in tick order, as sent to the server (match recording).
     const std::vector<std::pair<uint32_t, uint64_t>>& confirmedChecksums() const { return confirmedChecksums_; }
+    // Only a locally confirmed, checksum-matched snapshot may cross a hosted reconnect.
+    std::shared_ptr<const SimSnapshot> checkpoint(uint32_t tick, uint64_t hash) const;
     bool broken() const { return broken_; }    // internal invariant failed (should never happen)
     // Match pause (MARKUP in multiplayer, Msg::MatchPause): the sim does not step past `tick`; every client
     // stops at the same tick, so all of them show the same state. UINT32_MAX lifts the stop.
@@ -101,6 +104,7 @@ private:
     void rollback();
     uint32_t submitLocal(Command&& c);
 
+    std::shared_ptr<SimSnapshot> recovery_[2];
     Simulation& sim_;
     SessionConfig cfg_;
     uint32_t window_;

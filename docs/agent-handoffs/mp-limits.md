@@ -1,0 +1,10 @@
+# Place RPC rate limits, multiplayer wave three
+
+Stage `34033259fdd1d52b024484afbf128fb013b9325b` on `codex/aiv510-wave3-limits`, based on `0d4376b617`.
+
+- `engine/net/replica/EcsRpc.h` validates optional integer `cooldownTicks` (0..3600, default 0) and `burst` (1..16, default 1). Zero cooldown disables limiting and requires burst 1. Example route `{"name":"pick","field":"Bag.slot","event":"picked","cooldownTicks":60,"burst":2}`. Visual field metadata radius and priority stay outside RPC argument validation.
+- `apps/place/PlaceServer.cpp` uses an ECS bucket for each calling player and configured method, bound to the current object and ownership lease. Buckets start full. One token refills per complete cooldown interval in server ticks. Reaching capacity discards excess time. Only successful writes commit a charge. A revoked lease is discarded on update and can never supply credit to a new lease. Disconnect and takeover clear the inbox. Reconnecting with a new lease starts full.
+- `apps/place/PlaceServer.h` exposes `PlaceServerStats::rpcRateLimited`. A valid call over budget increments this counter and the existing badMessages count, consumes its sequence number and returns accepted=false with its request id. No field mutation, command delivery or success event follows. Independent server events remain available.
+- A limited target and field pair accepts exactly one configured method. Client writes through kChannelField and kChannelTypedField are denied for that pair even if credit remains. Unrestricted fields retain the previous direct-write policy. Trusted server writes remain available.
+- GPU-TWIN exemption covers bounded authority checks and reliable network I/O.
+- `tests/place/place_tests.cpp` adds owner_rpc_server_tick_limits for validation, refill boundaries, method and caller isolation, denial replies, both direct channels, ownership changes and reconnects. Staged privacy scan and `git diff --check 0d4376b617..HEAD` passed. The integrator runs target `aiverse_place_tests` and CTest `place` on the combined tree. No local build or test run here.

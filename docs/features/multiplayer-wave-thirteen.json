@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-thirteen",
+  "owner": "network",
+  "changed_paths": [
+    "apps/actor/client.cpp",
+    "apps/actor/server.cpp",
+    "apps/studio-web/src/panels/WorldHandoff.tsx",
+    "docs/agents/feature-policy.json",
+    "docs/online-backend.md",
+    "engine/actor/CMakeLists.txt",
+    "engine/net/authority/Session.cpp",
+    "engine/net/authority/Session.h",
+    "skills/world/aiverse-persistent-world/SKILL.md",
+    "tests/actor/authority_handoff.py",
+    "tests/actor/transport.cpp"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": true,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Automatic reconnection to an alternate persistent authority on connection loss or stalled snapshots.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Server validates world hello and admission bindings. Client resets delta history, discards unconfirmed input and restarts from a confirmed snapshot.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Client::enableFailover, retries, reconnecting and game CLI.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-persistent-world describes configuration and recovery checks.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Existing world_save_status and checkpoint metadata supply verified handoff parameters. Registry checked.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "World persistence Overview configures standby mode, ports and timeouts and generates three commands.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Chromium fixture verified both modes, seed precision, conflicting port pairs and invalid timeout.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Existing checkpoint and WAL owners. Runtime retry timers and unconfirmed input stay local.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph changes.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Poll-driven failure detector and 250 ms redial delay. No throughput benchmark.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS native processes and Chromium Studio component. Other platforms pending.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Trusted alternate endpoints, shared locking filesystem and consistent admission assignments.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Live UDP authority client resumed on the same seat after killing the owner and failing the first redial.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Game command and standby modes in docs/online-backend.md.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Five CTest suites, 28 Studio regression tests, packaged Studio and game checks, registry audit.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Stage record and test evidence included.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide covers operations, failure modes, trusted endpoints and continuity checks.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-thirteen.md",
+        "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Targets 5.1.0. Release and site publication pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-persistent-world"
+    ],
+    "mcp_tools": [
+      "world_save_status",
+      "world_save_checkpoint",
+      "world_job_start",
+      "world_job_status"
+    ],
+    "studio_panels": [
+      "world_persistence"
+    ],
+    "studio_methods": [
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-thirteen-282070db4c.json"
+  ]
+}

@@ -14,9 +14,27 @@
             return;
         }
         sessionStorage.removeItem("aiverse-isolation-retry");
-        const response = await fetch("startup.json", {cache: "no-cache"});
-        if (!response.ok) throw Error("Could not load startup.json.");
-        const {size, parts} = await response.json();
+        // Match the script and Emscripten fetch credentials. The browser
+        // coalesces in-flight requests; no second JS heap copy of the wasm.
+        // Do this only after isolation, never on a page about to reload.
+        function preload(href, as) {
+            const link = document.createElement("link");
+            link.rel = "preload";
+            link.as = as;
+            if (as === "fetch") link.crossOrigin = "anonymous";
+            link.href = href;
+            document.head.append(link);
+        }
+        preload("index.js", "script");
+        preload("index.wasm", "fetch");
+        async function manifest() {
+            const embedded = document.getElementById("aiverse-startup");
+            if (embedded) return JSON.parse(embedded.textContent);
+            const response = await fetch("startup.json", {cache: "no-cache"});
+            if (!response.ok) throw Error("Could not load startup.json.");
+            return response.json();
+        }
+        const {size, parts} = await manifest();
         let data = new Uint8Array(size);
         let queued = 0, loaded = 0;
         async function worker() {

@@ -1,3 +1,5 @@
+#include "MeshSweep.h"
+#include <box3d/constants.h>
 #include "Scene.h"
 #include "JointJson.h"
 #include "Character.h"
@@ -142,7 +144,17 @@ void Scene::load(const Json& scene, Load load) {
                 d.halfHeight = number(j, "halfHeight", 0.6f, 0.01f, 100, where);
             } else if (shape == "mesh") {
                 d.shape = ShapeKind::Mesh;
-                check(d.motion == Motion::Static, where + "mesh shape requires static motion");
+                d.meshPairs=j.getBool("meshPairs");
+                d.meshCCD=j.getBool("meshCCD");
+                d.meshImpactPolicy=readMeshImpactPolicy(j,"meshImpactPolicy");
+                check(validMeshImpactPolicy(d.meshImpactPolicy),where+"meshImpactPolicy must be hold, stop or continue");
+                d.meshImpactLimit=readMeshImpactLimit(j,"meshImpactLimit");
+                check(d.meshImpactLimit!=0,where+"meshImpactLimit must be an integer from 1 to 256");
+                if(d.motion==Motion::Dynamic){
+                    check(j.has("meshMass")&&j.has("meshInertia"),where+"mesh shape requires static motion or explicit meshMass and meshInertia");
+                    d.meshMass=number(j,"meshMass",0,.001f,1e6f,where);
+                    d.meshInertia=number(j,"meshInertia",0,.001f,1e6f,where);
+                }else check(d.motion==Motion::Static,where+"kinematic triangle mesh unsupported");
                 const auto& v = j["vertices"];
                 const auto& ix = j["indices"];
                 check(v.isArray() && v.size() >= 3 && v.size() <= kMaxMeshVertices, where + "vertices must be an array of 3.." + std::to_string(kMaxMeshVertices) + " points");
@@ -209,6 +221,61 @@ BodyHandle Scene::handleOf(b3BodyId body) {
     return BodyHandle(uintptr_t(b3Body_GetUserData(body)) & 0xFFFFFFFFu);
 }
 
+// GPU-TWIN: exempt — Box3D host API validates and owns the native acceleration structure.
+// Stage all input first. Box3D may reorder its scratch arrays and skip tiny triangles.
+static b3MeshData* cookSceneMesh(std::vector<b3Vec3> vertices, std::vector<int32_t> indices, bool exact) {
+    if (vertices.size()<3 || vertices.size()>kMaxMeshVertices || indices.size()<3 ||
+        indices.size()%3 || indices.size()>3*kMaxMeshTriangles) return nullptr;
+    for (auto v:vertices) if (!finite(v,kMaxCoord)) return nullptr;
+    for (auto i:indices) if (i<0 || size_t(i)>=vertices.size()) return nullptr;
+    if (exact) {
+        const float slop=0.005f*b3GetLengthUnitsPerMeter();
+        for (size_t i=0;i<indices.size();i+=3) {
+            auto a=vertices[indices[i]], b=vertices[indices[i+1]], c=vertices[indices[i+2]];
+            if (0.5f*b3Length(b3Cross(b3Sub(b,a),b3Sub(c,a))) < 0.01f*slop*slop) return nullptr;
+        }
+    }
+    b3MeshDef md{};
+    md.vertices=vertices.data();
+    md.indices=indices.data();
+    md.vertexCount=int(vertices.size());
+    md.triangleCount=int(indices.size()/3);
+    md.weldVertices=!exact;
+    md.weldTolerance=0.001f;
+    md.identifyEdges=true;
+    return b3CreateMesh(&md,nullptr,0);
+}
+
+bool Scene::replaceMesh(BodyHandle h,const std::vector<b3Vec3>& vertices,const std::vector<int32_t>& indices) {
+    auto* s=slot(h);
+    if (!s || s->motion==Motion::Kinematic) return false;
+    auto& cell=slots_[(h & 0xFFFFu)-1];
+    if (!cell.mesh) return false;
+    b3ShapeId shape=b3_nullShapeId;
+    if (b3Body_GetShapes(s->id,&shape,1)!=1 || b3Shape_GetType(shape)!=b3_meshShape) return false;
+    auto* next=cookSceneMesh(vertices,indices,true);
+    if (!next) return false;
+    const bool dynamic=s->motion==Motion::Dynamic;
+    const auto mass=b3Body_GetMassData(s->id);
+    b3Shape_SetMesh(shape,next,{1,1,1}); // resets proxy and wakes affected neighbours
+    if(dynamic){
+        // Recompute broad-phase extents around the same mass centre, preserving both velocities.
+        b3Body_SetMassData(s->id,mass);
+        b3Body_SetAwake(s->id,true);
+    }
+    b3DestroyMesh(cell.mesh);
+    cell.mesh=next;
+    if(auto* sweep=ecs_.tryGet<MeshSweepState>(cell.entity); sweep&&!sweep->indices.empty()){
+        sweep->deferred.clear(); // a new authored edit supersedes an unfinished sweep
+        if(indices!=sweep->indices||vertices.size()!=sweep->vertices.size()){
+            sweep->previous.clear(); // no correspondence across topology changes
+            sweep->indices=indices;
+        }else if(sweep->previous.empty())sweep->previous=std::move(sweep->vertices);
+        sweep->vertices=vertices;
+    }
+    return true;
+}
+
 BodyHandle Scene::create(const BodyDesc& d) {
     if (bodyCount() >= maxBodies_) return kNoBody;
     if (!finite(d.position, kMaxCoord) || !finite(d.linearVelocity, kMaxSpeed) || !finite(d.angularVelocity, kMaxSpeed)) return kNoBody;
@@ -227,7 +294,10 @@ BodyHandle Scene::create(const BodyDesc& d) {
         if (!inRange(d.radius, 0.005f, 1000) || !inRange(d.halfHeight, 0.005f, 1000)) return kNoBody;
         break;
     case ShapeKind::Mesh:
-        if (d.motion != Motion::Static || d.sensor || d.vertices.size() < 3 || d.vertices.size() > kMaxMeshVertices ||
+        if(!validMeshImpactPolicy(d.meshImpactPolicy)||!validMeshImpactLimit(d.meshImpactLimit))return kNoBody;
+        if(d.motion==Motion::Dynamic&&(!inRange(d.meshMass,.001f,1e6f)||
+            !inRange(d.meshInertia,.001f,1e6f)||d.bullet))return kNoBody;
+        if ((d.motion != Motion::Static && d.motion != Motion::Dynamic) || d.sensor || d.vertices.size() < 3 || d.vertices.size() > kMaxMeshVertices ||
             d.indices.size() < 3 || d.indices.size() % 3 || d.indices.size() > 3 * kMaxMeshTriangles) return kNoBody;
         for (auto& v : d.vertices) if (!finite(v, kMaxCoord)) return kNoBody;
         for (auto i : d.indices) if (i < 0 || size_t(i) >= d.vertices.size()) return kNoBody;
@@ -292,18 +362,15 @@ BodyHandle Scene::create(const BodyDesc& d) {
         break;
     }
     case ShapeKind::Mesh: {
-        b3MeshDef md{};
-        std::vector<b3Vec3> verts = d.vertices;
-        std::vector<int32_t> idx = d.indices;
-        md.vertices = verts.data();
-        md.indices = idx.data();
-        md.vertexCount = int(verts.size());
-        md.triangleCount = int(idx.size() / 3);
-        md.weldVertices = true;
-        md.weldTolerance = 0.001f;
-        md.identifyEdges = true;
-        mesh = b3CreateMesh(&md, nullptr, 0);
+        const bool dynamic=d.motion==Motion::Dynamic;
+        if(dynamic)sd.updateBodyMass=false; // open triangle surfaces have no implicit volume
+        mesh = cookSceneMesh(d.vertices,d.indices,d.exactMesh||dynamic);
         if (mesh) shape = b3CreateMeshShape(body, &sd, mesh, {1, 1, 1});
+        if(d.meshPairs&&b3Shape_IsValid(shape))b3Shape_EnableMeshPairs(shape,true);
+        if(dynamic&&b3Shape_IsValid(shape)){
+            const float i=d.meshInertia;
+            b3Body_SetMassData(body,{d.meshMass,{0,0,0},{{i,0,0},{0,i,0},{0,0,i}}});
+        }
         break;
     }
     }
@@ -319,6 +386,16 @@ BodyHandle Scene::create(const BodyDesc& d) {
     s.entity = ecs_.create();
     ecs_.add<SceneBody>(s.entity, SceneBody{body, d.userData, d.motion, {}});
     ecs_.add<Collider>(s.entity, shape);
+    if(mesh&&d.meshPairs&&d.meshCCD){
+        MeshSweepState sweep;
+        if(d.motion==Motion::Dynamic){
+            sweep.meshImpactLimit=d.meshImpactLimit;
+            sweep.meshImpactPolicy=d.meshImpactPolicy;
+        }
+        sweep.vertices=d.vertices;
+        sweep.indices=d.indices;
+        ecs_.add<MeshSweepState>(s.entity, std::move(sweep));
+    }
     return h;
 }
 
@@ -423,9 +500,107 @@ BodyHandle Scene::bodyOfShape(b3ShapeId shape) const {
     return valid(h) ? h : kNoBody;
 }
 
+bool Scene::setMeshImpactLimit(BodyHandle h,int limit){
+    auto* s=ecs_.tryGet<MeshSweepState>(entity(h));
+    if(!s||!s->meshImpactLimit||!validMeshImpactLimit(limit))return false;
+    s->meshImpactLimit=limit;
+    return true;
+}
+
+int Scene::meshImpactLimit(BodyHandle h) const{
+    auto* s=ecs_.tryGetConst<MeshSweepState>(entity(h));
+    return s?s->meshImpactLimit:0;
+}
+
+bool Scene::setMeshImpactPolicy(BodyHandle h,MeshImpactPolicy policy){
+    auto* s=ecs_.tryGet<MeshSweepState>(entity(h));
+    if(!s||!s->meshImpactLimit||!validMeshImpactPolicy(policy))return false;
+    s->meshImpactPolicy=policy;
+    return true;
+}
+
+MeshImpactPolicy Scene::meshImpactPolicy(BodyHandle h) const{
+    auto* s=ecs_.tryGetConst<MeshSweepState>(entity(h));
+    return s?s->meshImpactPolicy:MeshImpactPolicy::None;
+}
+
+#include "SceneMeshSweep.inl"
+
 void Scene::step() {
     auto& solver = *ecs_.resource<Box3DBackend>();
-    b3World_Step(solver.world, dt(), solver.substeps);
+    // GPU-TWIN: exempt — select the native solver cadence before its single
+    // world step. The eventual impact time is unknown until after integration.
+    std::vector<b3ShapeId> guards;
+    int meshCount=0;
+    for(const auto& s:slots_){
+        auto* body=ecs_.tryGetConst<SceneBody>(s.entity);
+        auto* sweep=ecs_.tryGetConst<MeshSweepState>(s.entity);
+        if(!body||!sweep||sweep->indices.empty()||!b3Body_IsEnabled(body->id))continue;
+        ++meshCount;
+        if(sweep->meshImpactPolicy!=MeshImpactPolicy::Continue)continue;
+        b3ShapeId shape;
+        if(b3Body_GetShapes(body->id,&shape,1)==1)guards.push_back(shape);
+    }
+    int intervals=solver.substeps;
+    // The obstacle may leave the mesh bounds entirely before the end of the tick.
+    std::vector<b3WorldTransform> samples;
+    std::vector<b3WorldTransform*> traces;
+    std::vector<b3CurveSample> curveSamples;
+    std::vector<b3CurveSample*> curves;
+    std::vector<b3WorldTransform> starts; // obstacle poses before the step, by native body index
+    if(meshCount>1&&!guards.empty()){
+        size_t count=0,capacity=0;
+        for(auto& s:slots_){
+            auto* body=ecs_.tryGet<SceneBody>(s.entity);
+            if(!body||s.mesh||body->motion==Motion::Static)continue;
+            // Kinematic velocity is prescribed. Only a dynamic body can
+            // turn under forces or constraint impulses during integration.
+            if(intervals==solver.substeps&&body->motion==Motion::Dynamic&&b3Body_IsEnabled(body->id)){
+                b3ShapeId shape;
+                b3ShapeProxy proxy;
+                if(b3Body_GetShapes(body->id,&shape,1)==1&&!b3Shape_IsSensor(shape)&&
+                   std::any_of(guards.begin(),guards.end(),[&](b3ShapeId mesh){
+                       return b3Shape_GetMeshGuardProxy(mesh,shape,&proxy);
+                   }))intervals*=4;
+            }
+            ++count;
+            capacity=std::max(capacity,size_t(body->id.index1));
+        }
+        if(intervals>1){
+            starts.resize(capacity);
+            samples.reserve(count*intervals);
+            traces.resize(capacity);
+            if(intervals>solver.substeps){
+                curveSamples.reserve(count*intervals);
+                curves.resize(capacity);
+            }
+            for(auto& s:slots_){
+                auto* body=ecs_.tryGetConst<SceneBody>(s.entity);
+                if(!body||s.mesh||body->motion==Motion::Static)continue;
+                auto offset=samples.size();
+                starts[body->id.index1-1]=b3Body_GetTransform(body->id);
+                samples.insert(samples.end(),intervals,starts[body->id.index1-1]);
+                traces[body->id.index1-1]=samples.data()+offset;
+                if(!curves.empty()&&body->motion==Motion::Dynamic){
+                    size_t base=curveSamples.size();
+                    curveSamples.resize(base+intervals);
+                    curves[body->id.index1-1]=curveSamples.data()+base;
+                }
+            }
+        }
+    }
+    for(auto& s:slots_){
+        auto* body=ecs_.tryGet<SceneBody>(s.entity);
+        auto* sweep=ecs_.tryGet<MeshSweepState>(s.entity);
+        if(!body||!sweep||sweep->indices.empty())continue;
+        if(!sweep->deferred.empty()){
+            auto target=std::move(sweep->deferred);
+            if(!replaceMesh(handleOf(body->id),target,sweep->indices))sweep->deferred=std::move(target);
+        }
+        sweep->start=b3Body_GetTransform(body->id);
+    }
+    b3World_StepWithCurveTrace(solver.world,dt(),intervals,traces.empty()?nullptr:traces.data(),
+                               curves.empty()?nullptr:curves.data(),int(traces.size()));
     ++solver.tick;
     contactBegins_.clear();
     sensorEvents_.clear();
@@ -461,6 +636,7 @@ void Scene::step() {
         BodyHandle h = BodyHandle(uintptr_t(bodies.moveEvents[i].userData) & 0xFFFFFFFFu);
         if (valid(h)) moved_.push_back({h, bodies.moveEvents[i].fellAsleep});
     }
+    finishMeshSweeps(traces,curves,starts,intervals);
     std::sort(moved_.begin(), moved_.end(), [](const MoveEvent& a, const MoveEvent& b) { return a.body < b.body; });
 }
 

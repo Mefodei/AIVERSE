@@ -1,0 +1,11 @@
+{
+  "sha": "06aac71d1458f5819914f17f8dafcd847d82c3e6",
+  "argv": [
+    "bash",
+    "-ec",
+    "node --check platform/web/static/start.js\nctest --test-dir \"$B\" -R \"^splash_(choice|boot_steps)$|^web_(stage_static|preview_server)$\" -V --no-tests=error --timeout 120 > \"$B/mp-wmap-evidence.log\" 2>&1\ngrep -E \"Test +#|tests passed,|map progress\" \"$B/mp-wmap-evidence.log\"\ngrep -q \"0 tests failed out of 4\" \"$B/mp-wmap-evidence.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/web-map-ready-06aac71d14.log.txt",
+  "sha256": "6abf4cd0cf2bdfd8687180fa94256710aac4ae860bfada7884ab9e099db98291"
+}

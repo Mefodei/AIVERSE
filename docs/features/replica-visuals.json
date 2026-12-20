@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "id": "replica-visuals",
+  "owner": "network",
+  "changed_paths": [
+    "apps/place/PlaceView.cpp",
+    "engine/net/replica/EcsFields.h",
+    "engine/net/replica/EcsEntities.h",
+    "tests/place/place_tests.cpp",
+    "docs/agents/feature-policy.json",
+    "docs/multiplayer-wave-one.md",
+    "skills/network/aiverse-replica/SKILL.md",
+    "examples/place/arena.json",
+    "apps/studio-web/src/panels/ReplicationInspector.tsx",
+    "apps/studio-web/src/panels/replicaFields.ts",
+    "apps/studio-web/tests/replicaFields.test.mjs",
+    "tests/editor/replica_fields_mcp.py",
+    "docs/handoff/studio-html5/replica-visuals.md"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Opt-in public ECS visuals, existing Replica clock and Place renderer.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md",
+        "docs/evidence/replica-visuals-arena.png"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Server projects public transform members only. No local simulation or collider.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "EcsEntities snapshot fields and Client::sample with the entity.v2 schema.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md",
+        "engine/net/replica/EcsEntities.h"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Replica authoring skill includes visual shapes.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md",
+        "skills/network/aiverse-replica/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Existing file operations exercised for a sphere change, stale write, reopen and launch.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md",
+        "tests/editor/replica_fields_mcp.py"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Typechecked, bundled and staged, exercised packaged two-window launch.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md",
+        "docs/handoff/studio-html5/replica-visuals.md"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Visual shape selection on public native positions. Tested 336px component with fixture bridge.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md",
+        "docs/evidence/replica-visuals-inspector.png"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Round trip scene JSON, reject invalid private and duplicate visual bindings.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph nodes. Native field policy and presentation only.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Place server load regression passed. No large visual population benchmark.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Mac native Place Metal capture and Studio production bundle. Other platforms pending before main.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing Replica, EcsFields and Place meshes. Both peers must use entity.v2.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Loopback Place tests and headless concurrent groups.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Arena gate box with explicit scale.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md",
+        "examples/place/arena.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Four network suites, interpolation and privacy, five Studio field tests, packaged client reconnect and MCP save and launch.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md",
+        "docs/evidence/replica-visuals-70f130ccc7.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Tested revision, measurements and next steps recorded.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Shape selection, limits and interpolation in multiplayer-wave-one.",
+      "evidence": [
+        "docs/agent-handoffs/replica-visuals.md",
+        "docs/multiplayer-wave-one.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Public demo and release site pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-replica"
+    ],
+    "mcp_tools": [
+      "game_file_read",
+      "game_file_write"
+    ],
+    "studio_panels": [
+      "inspector"
+    ],
+    "studio_methods": [
+      "studio.placeGroup",
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/replica-visuals-70f130ccc7.json"
+  ]
+}

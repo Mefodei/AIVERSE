@@ -12,6 +12,8 @@
 //
 // Persistent: registerColliderShape(sim) once from the game's setup (idempotent) puts it into saves.
 #pragma once
+#include "GameCore.h"
+#include "DeformationCollision.h"
 #include "../core/Archive.h"
 #include "../core/ECS.h"
 #include "../core/Fixed.h"
@@ -52,15 +54,28 @@ inline Real colliderGap(const ColliderShape& c, Vec3 at, Vec3 p) {
 // Furthest a shape reaches from its entity's position: the hash query widens by this.
 inline Real colliderReach(const ColliderShape& c) { return c.radius + (c.kind == ColliderShape::Capsule ? c.halfLength : Real{}); }
 
+// Read the current ECS shape when querying an entity. Standalone shapes keep
+// the legacy API. A capsule still uses its nearest point along the spine.
+inline DeformedContact colliderDeformation(const World& world,Entity entity){
+    const auto* rules=gameRules(world);
+    return rules?deformationContact(world,*rules,entity):DeformedContact{};
+}
+inline Real colliderGap(const World& world,Entity entity,const ColliderShape& c,Vec3 at,Vec3 p){
+    const auto contact=colliderDeformation(world,entity);
+    if(!contact)return colliderGap(c,at,p);
+    const auto gap=colliderGap(c,at,p);
+    return gap+c.radius-contact.radius({p.x-at.x,Real{},p.z-at.z},c.radius);
+}
+
 // Every collider (on a unit in `hash`) of `layers` whose edge comes within `reach` of p: fn(entity, shape, transform,
 // gap). `maxExtent` = the largest colliderReach of the shapes that may be met (the hash holds unit positions only).
 template <class Fn>
 void forEachColliderNear(const World& world, const SpatialHash& hash, Vec3 p, Real reach, Real maxExtent, uint8_t layers, Fn&& fn) {
-    hash.query(p, reach + maxExtent + Real::fromInt(1), [&](Entity e) {
+    hash.query(p, reach + maxExtent*(world.resourceConst<DeformationContacts>()?2:1) + Real::fromInt(1), [&](Entity e) {
         const auto* c = world.tryGetConst<ColliderShape>(e);
         const auto* t = world.tryGetConst<Transform>(e);
         if (!c || !t || !(c->layer & layers)) return;
-        const Real gap = colliderGap(*c, t->pos, p);
+        const Real gap = colliderGap(world,e,*c,t->pos,p);
         if (gap <= reach) fn(e, *c, *t, gap);
     });
 }
@@ -87,20 +102,21 @@ inline float sweepColliders(const World& world, const SpatialHash& hash, const f
                             float maxDistance, float radius, Real maxExtent, uint8_t layers = 0xFF,
                             const std::function<float(float, float)>& ground = {}) {
     if (!(maxDistance > 0) || !(radius > 0)) return std::max(0.f, maxDistance);
-    struct Shape { float x, y, top, r, half, dx, dz; };
+    struct Shape { float x, y, top, r, half, dx, dz; DeformedContact contact; };
     std::vector<Shape> shapes;
     const float half = maxDistance * 0.5f;
     const auto real = [](float v) { return Real::fromRatio(int64_t(std::llround(double(v) * 1024)), 1024); };
     const Vec3 mid{real(origin[0] + dir[0] * half), real(origin[1] + dir[1] * half), real(origin[2] + dir[2] * half)};
-    const auto gapOf = [](const Shape& s, float x, float z) {
+    const auto gapOf = [&](const Shape& s, float x, float z) {
         float dx = x - s.x, dz = z - s.y;
         if (s.half > 0) {
             const float t = std::clamp(dx * s.dx + dz * s.dz, -s.half, s.half);
             dx -= s.dx * t; dz -= s.dz * t;
         }
-        return std::sqrt(dx * dx + dz * dz) - s.r;
+        const float extent=s.contact?float(s.contact.radius({real(x-s.x),Real{},real(z-s.y)},real(s.r)).toDouble()):s.r;
+        return std::sqrt(dx * dx + dz * dz) - extent;
     };
-    hash.query(mid, real(half + radius) + maxExtent + Real::fromInt(1), [&](Entity e) {
+    hash.query(mid, real(half + radius) + maxExtent*(world.resourceConst<DeformationContacts>()?2:1) + Real::fromInt(1), [&](Entity e) {
         const auto* c = world.tryGetConst<ColliderShape>(e);
         const auto* t = world.tryGetConst<Transform>(e);
         if (!c || !t || !(c->layer & layers)) return;
@@ -108,7 +124,7 @@ inline float sweepColliders(const World& world, const SpatialHash& hash, const f
         Shape s{float(t->pos.x.toDouble()), float(t->pos.z.toDouble()),
                 h > 0 ? float(t->pos.y.toDouble()) + h : INFINITY, float(c->radius.toDouble()),
                 c->kind == ColliderShape::Capsule ? float(c->halfLength.toDouble()) : 0.f,
-                float(c->dir.x.toDouble()), float(c->dir.y.toDouble())};
+                float(c->dir.x.toDouble()), float(c->dir.y.toDouble()),colliderDeformation(world,e)};
         if (gapOf(s, origin[0], origin[2]) < radius && origin[1] <= s.top + radius) return;   // starts touching it
         shapes.push_back(s);
     });

@@ -194,7 +194,7 @@ inline std::optional<PlanetRootSupportOutcome> reconcilePlanetRoots(
     const auto* authority=world.resourceConst<TerraWeaveAuthorityResource>();
     if(bindings.empty())return PlanetRootSupportOutcome{{},{},authority?authority->stateRevision:0};
     if(!authority||!terrainRevision)return {};
-    RootSupportRegistry roots;roots.setSnapshot(authority->rooted);
+    RootSupportRegistry roots;roots.setSnapshot(authority->rooted,/*allowGrassClumps=*/true);
     std::map<AnchoredPlantId,PlanetRootBinding> mapped;
     std::map<AnchoredPlantId,RootState> states;
     for(const auto& binding:bindings){

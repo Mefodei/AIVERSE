@@ -355,25 +355,36 @@ static void verifyLockstep(const std::string& root){
     uint32_t target=first;
     uint64_t predictedHash=0;
     {
+        // A session-bound simulation stays a lockstep peer after its session
+        // ends (Simulation::canAttachSession), so predict on an identical peer
+        // world restored from the same checkpoint. This world stays offline
+        // for the reference replay and the final teardown.
+        auto peerModule=std::make_unique<NativeBuildingModule>(root,true);
+        auto* peerGame=peerModule.get();
+        Simulation peer(cfg,std::move(peerModule));
+        peer.setup(Json::object(),Json::parse(R"({"players":[{"name":"A"},{"name":"B"}]})"));
+        peer.loadState(beforePrediction);
+        auto& peerRuntime=*peerGame->buildings;
+        CHECK(peerRuntime.ready()&&peer.tick()==first&&peer.checksum()==sim.checksum());
         net::SessionConfig options;options.rollbackWindow=8;options.checksumInterval=1;
         options.incrementalWorldSnapshots=true;
         // An empty controlled-slot list means spectator, with prediction
         // intentionally disabled by RollbackSession. Use a real client
         // controlling slot 1; the late authoritative command belongs to 2.
-        net::RollbackSession session(sim,options,{1},
+        net::RollbackSession session(peer,options,{1},
             [](uint32_t,const std::vector<Command>&){},[](uint32_t,uint64_t){});
         CHECK(session.confirmedNext()==first);
         session.update(0.2,1000);
-        target=sim.tick();CHECK(target>first);
+        target=peer.tick();CHECK(target>first);
         CHECK(session.stats().predictedTicks==target-first);
         CHECK(session.confirmedNext()==first);
         session.confirm(first,1,{*late});
         session.update(0.0,1001);
-        CHECK(!session.broken()&&runtime.ready()&&session.stats().rollbacks==1);
-        CHECK(sim.tick()==target);
-        predictedHash=sim.checksum();
+        CHECK(!session.broken()&&peerRuntime.ready()&&session.stats().rollbacks==1);
+        CHECK(peer.tick()==target);
+        predictedHash=peer.checksum();
     }
-    sim.loadState(beforePrediction);CHECK(runtime.ready());
+    CHECK(runtime.ready()&&sim.tick()==first);
     sim.inject(*late);while(sim.tick()<target)step();
     CHECK(sim.checksum()==predictedHash);
     // Release the actual rider at its open landing before final teardown.

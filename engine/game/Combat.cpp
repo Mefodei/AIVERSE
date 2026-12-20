@@ -1,3 +1,4 @@
+#include "DeformationCollision.h"
 #include "ProjectileEvents.h"
 // Combat: target acquisition, weapons (height advantage, misses, squads), projectiles, damage,
 // abilities (autocast, auras, buffs, stuns, summons, blink), hero experience, death (bounty, score,
@@ -314,7 +315,7 @@ void sysWeapons(Simulation& sim) {
                     const auto& targetType = rules.types[cu->type];
                     if (targetType.invulnerable || !weaponTargetMatches(wd, targetType.layer, targetType.tags) ||
                         !targetTagsMatch(targetType.tags, wd.extraTargetTags, wd.extraIgnoreTags)) return;
-                    if (gs.surface && gs.surface->bodyAt(tr.pos) != gs.surface->bodyAt(ct->pos)) return;
+                    if (gs.grid.surf && gs.grid.surf->bodyAt(tr.pos) != gs.grid.surf->bodyAt(ct->pos)) return;
                     if (!weaponHitsTarget(w, u.type, i, cu->type)) return;
                     if (rules.advancedEffects) {
                         const uint32_t flags = core.statusFlags(sim, candidate);
@@ -466,10 +467,14 @@ void sysProjectiles(Simulation& sim) {
             Real step = pr.speed * dt;
             if (e.delivery.collide) {
                 Entity hit;
-                gs.hash.query(tr.pos, kOne, [&](Entity s) {
+                gs.hash.query(tr.pos, contactSpan(w,kOne,Real::fromRatio(1,4)), [&](Entity s) {
                     if (hit.valid() || s == pr.source || !w.has<Unit>(s)) return;
-                    Real r = rules.types[w.get<Unit>(s).type].radius + Real::fromRatio(1, 4);
-                    if (dist2D(w.get<Transform>(s).pos, tr.pos) <= r && core.filterOk(sim, e.filter, s, pr.owner, pr.source)) hit = s;
+                    const auto center=w.get<Transform>(s).pos;
+                    if(gs.grid.surf&&gs.grid.surf->bodyAt(tr.pos)!=gs.grid.surf->bodyAt(center))return;
+                    const auto contact=deformationContact(w,rules,s,gs.grid.surf.get());
+                    const auto toward=gs.grid.surf?gs.grid.surf->tangent(center,tr.pos-center):flat(tr.pos-center);
+                    Real r=contact.radius(toward,rules.types[w.get<Unit>(s).type].radius)+Real::fromRatio(1,4);
+                    if ((gs.grid.surf?(tr.pos-center).length():toward.length()) <= r && core.filterOk(sim, e.filter, s, pr.owner, pr.source)) hit = s;
                 });
                 if (hit.valid()) { pr.target = hit; impacts.push_back(p); return; }
             }

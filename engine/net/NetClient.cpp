@@ -345,6 +345,7 @@ void NetClient::leaveQueue() { Writer w(Msg::QueueLeave); send(w.buf); }
 
 SimConfig NetClient::simConfig() const {
     SimConfig c;
+    c.role = WorldRole::LockstepPeer;
     if (match_) { c.seed = match_->seed; c.tickRate = match_->settings.tickRate; c.inputDelayTicks = match_->settings.inputDelay; }
     return c;
 }
@@ -356,6 +357,11 @@ void NetClient::attach(Simulation& sim) {
         pendingMatch_ = false;
         return;
     }
+    if (!sim.canAttachSession(WorldRole::LockstepPeer)) {
+        event(NetEvent::Kind::Error, NetText("net.error.bad_request"), int32_t(ErrorCode::BadRequest));
+        pendingMatch_ = false;
+        return;
+    }
     // Humans' own names replace the map's; bots ("@net.bot") and unnamed players keep the map's names.
     for (auto& p : match_->players)
         if (auto* pi = sim.player(p.slot); pi && !p.name.empty() && p.name != "@net.bot") pi->name = p.name.rfind("@@", 0) == 0 ? p.name.substr(1) : p.name;
@@ -363,6 +369,14 @@ void NetClient::attach(Simulation& sim) {
     cfg.inputDelay = match_->settings.inputDelay;
     cfg.rollbackWindow = match_->settings.rollbackWindow;
     cfg.checksumInterval = match_->settings.checksumInterval;
+    cfg.retainCheckpoints = payload_ && recoveryId_ && recoveryId_ == payload_->matchId;
+    if (cfg.retainCheckpoints && match_->resumed && recovery_ && recoverySeed_ == match_->seed) {
+        SimSnapshot initial;
+        sim.saveState(initial);
+        sim.loadState(*recovery_);
+        if (sim.checksum() != recoveryHash_) sim.loadState(initial); // replay the full history instead
+    }
+    recovery_.reset();
     sim_ = &sim;
     session_ = std::make_unique<RollbackSession>(
         sim, cfg, match_->localSlot ? match_->controlled : std::vector<uint8_t>{},

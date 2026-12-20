@@ -20,6 +20,104 @@ Meadow grass (species mix, tufts with gaps, macro dry/lush fields, seed heads
 and flowers) is an opt-in `"meadow"` block: see [grass-meadow.md](grass-meadow.md).
 The ground snapshot accepts a top-level `"meadow"` and a per-patch override.
 
+## One plant from a photo (5.1.0 preview)
+
+### Studio
+
+1. Open a flat map. In Assets, import an upright PNG or JPEG under `content/`.
+2. Open **Terrain → Vegetation → Plant from photo**. Choose the file, select
+   **Preview mask** and inspect the stem and the spaces between leaves. Use
+   **Refresh images** after adding files to Assets. Adjust the threshold and preview
+   again if necessary. For a complex background, edit the PNG alpha externally.
+3. Enter a new ID such as `wild_poppy`, the plant height and the texture limit.
+   For a single bloom above a stem, move **Flower head** until the dashed line is
+   at its base. This uses the upper percentage of the cropped image. Zero keeps
+   one cutout. **Stem lean** shifts the tip up to 30° in either direction and
+   keeps the same vertical height and root position.
+4. Choose **Add to palette**. Studio saves `types.wild_poppy.view.model` in the
+   project rules and selects the plant. Add more types to mix them. A weight of
+   three takes three of the 32 available slots. For example, 3 grass slots plus
+   1 flower slot give a 75% grass probability per accepted position.
+5. Adjust density (100 per 100 m² means one per m²), spacing, slope, elevation,
+   scale and rotation. Arm the brush and drag in Scene. Undo the stroke in Map
+   history. Undo type creation separately in Project history. Remove placements
+   first so they retain a defined type. The files remain available for Redo.
+
+To transfer a plant, copy its whole `content/foliage/plant-wild_poppy/` folder
+to the other project's `content/` without copying the source photograph.
+Select its `plant.glb`, choose **Preview pack**, enter a new ID and add it.
+This registers the existing pack in place. Its sidecar and catalog must stay
+beside it. Existing type IDs and output directories are never overwritten.
+
+MCP calls use project-relative paths. First call `terraweave_photo_preview`
+with `{"source":"content/poppy.png","mask":"auto","threshold":48}`. Pass
+the returned `revision`, the same parameters and `"id":"wild_poppy"` to
+`terraweave_photo_import`. Optional settings include `heightCm`, `leanDegrees`,
+`bloomPercent` and `textureSize` (Studio and MCP default to 512). For a pack
+use its `plant.glb` as the source in both calls. To paint, pass for example
+`{"types":["grass","grass","wild_poppy"],"x":8,"z":8,"radius":4,"density":30}`
+to `terrain_scatter` on a flat map that defines both types.
+
+### Command line
+
+Build the desktop target `aiverse_terraweave_vegetation` with tools and tests enabled.
+Photograph a single upright plant on a contrasting, plain background. Leave a margin
+around the leaves and show the stem down to the soil line. Crop out the pot and shadows.
+Alternatively supply a transparent PNG. Orient the pixels upright before import.
+
+```sh
+aiverse_terraweave_vegetation --photo poppy.jpg --out models/poppy --height-cm 65 --threshold 48
+```
+
+The source must be a PNG or JPEG up to 16 MiB and 4096 pixels per side. The bake
+resizes to at most 2048 pixels per side before extracting the silhouette. Height is
+1–1000 cm (default 70). Modeling uses alpha when more than 1% of the pixels have
+alpha below 128. Otherwise it estimates the background from the border. Raise the
+RGB distance threshold (1–255, default 48) if the background survives, or lower it
+if pale flowers disappear. Small disconnected parts can be lost. Inspect the mask
+notes in the catalog and use a transparent source for busy backgrounds.
+
+To review the mask before building a mesh, run the first command below. Edit the
+alpha of `review/preview.png` in a PNG editor if needed, then run the second command.
+
+```sh
+aiverse_terraweave_vegetation --photo poppy.jpg --mode preview --out review --threshold 48
+aiverse_terraweave_vegetation --photo review/preview.png --mask alpha --texture-size 512 --out models/edited --height-cm 65
+```
+
+Preview retains the working frame and writes only the transparent PNG. Pixels removed
+by the mask keep their RGB in the file. Choose `--mask alpha` for corrected transparency
+even below 1%, `color` for background detection or `auto` for the default heuristic.
+The same small-component filter runs on reimport. Check narrow stems at the final size.
+`--texture-size` limits the longest side of both cropped textures to 256, 512, 1024
+or 2048 pixels (default). It never enlarges them. Geometry, pivot and wind weights
+are computed before this reduction.
+
+Use a new directory. Copy the whole folder to reuse the asset in another project.
+
+- `plant.glb` stores a single two-sided cutout material, one color texture and a
+  tangent-space normal map derived from luminance. A scalar thin transmission of
+  0.35 approximates backlighting. The bottom row of the silhouette anchors the plant.
+  By default three crossed cards use the atlas hull up close, two use it below 128 projected
+  pixels and two rectangular cards take over below 32. All tiers share the textures.
+- `plant.glb.wind.json` binds a root-to-tip branch mask through the normal model loader.
+  The host supplies [wind](../wind-masks.md). Loading the GLB alone gives a static plant.
+- `catalog.json` records the relative file names, mask mode, threshold, physical height,
+  texture dimensions, notes and triangle counts under `plants`. No source path, service key or photo is required at runtime.
+
+The host target `aiverse_photo_foliage` exposes `aiverse::terrain_export::bakePhotoFoliage`
+and `previewPhotoFoliage` for in-memory input and `exportPhotoFoliage` for files in `tools/terrain/PhotoFoliage.h`.
+Run CTest `terraweave_photo_foliage` to round-trip through the engine model loader.
+GPU-TWIN: exempt — bounded one-off authoring bake with no per-frame work.
+Classification uses the existing `modeling.silhouette_match` kernel. No simulation data changes.
+Use `--bloom-percent 45 --lean-degrees 8` when the upper 45% of a cropped flower
+is a single flower head. The optional closed mesh revolves the silhouette across
+12, 6 or 3 vertical intervals and uses a separate petal material (transmission
+0.55) and child wind node. This bounded offline mesh construction shares the
+authoring exemption above. The rear reuses front pigment. This approximation
+does not reconstruct individual hidden petals or separate every leaf. Use the
+default mode for multiple blooms or gaps in the upper silhouette.
+
 ## Host exporter
 
 Build target `aiverse_terraweave_vegetation`. Example:

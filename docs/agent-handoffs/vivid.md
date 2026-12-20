@@ -6769,3 +6769,8 @@ Implementation: 36b5536806c4fea0ce6b964537c6d3ea254e3ef3. The lighting branch no
 ### 2026-12-07 — VSM stage 44.5e3 (lighting integration branch)
 
 Implementation 0e7146282e62e99f87af6b95e0abe9b610a4e7e7 and a378bdce50080b966f7b86e92e9c83e5d667ef8e. Exact bounded weight snapshot separates unchanged GPU morph contents from current-frame/fence provenance; palette-only exact matrices still invalidate moved casters. Existing native Metal/Vulkan renderer fixtures now link the real actor and compare colour and directional virtual page depths against shader morph+skin. Source changes pushed; native build/test/readbacks NOT RUN. See [handoff](virtual-sun-shadow-maps-stage-44-5e3.md). Separate VIVID feature branch unchanged.
+
+## Body reference heights and regional proportions (5.1.0)
+
+907e98d0ad7ef546898576e25fb35efb0d94a7f0 adds the first [Humanoit roadmap stage](vivid-humanoit.md).
+Two macOS Debug CTests passed. Next verify the standalone MCP round trip and Studio plugin visually.

@@ -119,8 +119,8 @@ inline std::optional<PlanetBankErosionReceipt> commitPlanetBankErosion(
     const auto* gs=world.resourceConst<game::GameState>();
     const auto* bank=world.tryGetConst<PlanetBankSoilComponent>(entity);
     if(!world.alive(entity)||!bank||world.has<WaterBankSoilComponent>(entity)||
-       !gs||!gs->surface||!gs->grid.hf||gs->planetTerrainRevision!=expectedRevision)return {};
-    const auto source=gs->surface;
+       !gs||!gs->grid.surf||!gs->grid.hf||game::planetSurfaceState(world).revision!=expectedRevision)return {};
+    const auto source=gs->grid.surf;
     const auto plan=planPlanetBankErosion(world,*source,*bank,expectedRevision,tick,dtMs,seconds,wave,slope,shield);
     if(!plan)return {};
     PlanetBankErosionReceipt out;
@@ -129,7 +129,7 @@ inline std::optional<PlanetBankErosionReceipt> commitPlanetBankErosion(
     World staged=world;
     if(plan->geometry){
         if(!core.stagePlanetTerrain(staged,*source,expectedRevision,*plan->geometry->surface))return {};
-        const auto next=staged.resourceConst<game::GameState>()->surface;
+        const auto next=staged.resourceConst<game::GameState>()->grid.surf;
         const auto support=fracture::reconcilePlanetFoundations(staged,*source,*next,foundations,tick);
         if(!support||!core.reconcilePlanetGroundUnits(staged,*source,support->preservePose))return {};
         if(!roots.empty()){

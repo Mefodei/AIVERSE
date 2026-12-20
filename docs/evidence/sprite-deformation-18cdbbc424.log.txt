@@ -1,0 +1,52 @@
+PASS 3D local interior thresholds, invalid controls and persisted recipe
+PASS sprite grids 2-48, independent axes, default grid, row-major UVs, winding and invalid sizes
+PASS sprite deformation 1025 controls, topology, UV, damage, HP, invalid inputs and reopen
+PASS automatic preview and exact seed replay across independent MCP processes
+PASS illustrated 50-resource export and expanded option type checks
+PASS modular frame preview, 17 part PNGs, exact export and option validation
+PASS mixed button modes, 9 part PNGs, patch export and checkbox exclusion
+PASS sprite preview, saved bytes, reopen, duplicate and invalid input checks
+44: collider_shape: 20 checks, 0 failed
+1/9 Test   #44: collider_shape ...................   Passed    1.04 sec
+2/9 Test  #369: ecs_native_persistence_test ......   Passed    0.21 sec
+3/9 Test  #479: physics_runtime ..................   Passed    0.51 sec
+480:   ok   mesh CCD rebounds repeatedly and discards stale paths within one tick
+480:   ok   mesh CCD recooked face launches a neighbour into another mesh
+480:   ok   mesh CCD limits repeated bounces at the last safe pose
+480:   ok   mesh CCD impact limits are per dynamic body and validated on load
+480:   ok   mesh CCD transfers momentum through three dynamic bodies
+480:   ok   mesh CCD sweeps both bodies and both recooks, honors masks and misses
+480:   ok   mesh CCD follows a rotating triangle across a stationary patch
+480:   ok   mesh pairs use actual triangles, filters and stable support after recooking
+480:   ok   mesh pairs reject empty regions and respect bilateral opt-in
+480:   ok   rotated triangle pair crosses at two edges
+480:   ok   dynamic mesh responds to a static convex support
+4/9 Test  #480: physics_scene ....................   Passed    0.45 sec
+612: PASS ECS model CCD impact limit, reset and save/load
+612: PASS ECS model CCD fast pair
+612: PASS ECS sprite CCD impact limit, reset and save/load
+612: PASS ECS sprite CCD fast pair
+612: PASS ECS model mesh pair, two dents, restore, bilateral impulse and release
+612: PASS ECS sprite mesh pair, two dents, restore, bilateral impulse and release
+612: PASS ECS model both deformed surfaces required to close gap
+612: PASS ECS sprite both deformed surfaces required to close gap
+612: PASS Box3D static model triangle count, dynamic contact, HP, query, reset, restore and removal
+612: PASS Box3D static sprite triangle count, dynamic contact, HP, query, reset, restore and removal
+612: PASS Box3D dynamic model triangle count, dynamic contact, HP, query, reset, restore and removal
+612: PASS Box3D dynamic sprite triangle count, dynamic contact, HP, query, reset, restore and removal
+5/9 Test  #612: deformation_mesh .................   Passed    2.15 sec
+613: Metal mesh axes SAT 243 pairs, maximum error 0.00000006 (limit 0.0001)
+613: Metal mesh axes CCD 243 pairs, maximum error 0.00000006 (limit 0.0001)
+613: Metal mesh axes impact 243 pairs, maximum error 0.00000003 (limit 0.0001)
+6/9 Test  #613: deformation_mesh_metal ...........   Passed    0.68 sec
+614: PASS sprite collision enabled=1, directional contact and reset
+614: PASS sprite collision enabled=1, directional contact and reset
+614: PASS model collision enabled=1, directional contact and reset
+614: PASS sprite collision enabled=0, directional contact and reset
+614: PASS model collision enabled=0, directional contact and reset
+7/9 Test  #614: object_deformation ...............   Passed    3.08 sec
+615: Metal 1026 points, max position/tangent/bitangent error 0.00000379 (limit 0.0001)
+615: PASS Metal raster: 38766 changed pixels and exact reset
+8/9 Test  #615: object_deformation_metal .........   Passed    2.58 sec
+9/9 Test #1085: studio_session ...................   Passed   41.21 sec
+100% tests passed, 0 tests failed out of 9

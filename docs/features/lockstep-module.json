@@ -123,7 +123,7 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "engine/net/lockstep/Lockstep.h (facade), ProjectMultiplayer.h, Desync.h, MatchRecord.h, engine/net/LockstepMode.h, engine/sim/ReplayKeyframes.h, Hasher::section, Simulation::checksumSections, RollbackSession::confirmedChecksums, Replay v2.",
+      "note": "Wave eleven adds SessionConfig::retainCheckpoints and RollbackSession::checkpoint for managed battle recovery. See docs/features/multiplayer-wave-eleven.json. engine/net/lockstep/Lockstep.h (facade), ProjectMultiplayer.h, Desync.h, MatchRecord.h, engine/net/LockstepMode.h, engine/sim/ReplayKeyframes.h, Hasher::section, Simulation::checksumSections, RollbackSession::confirmedChecksums, Replay v2.",
       "evidence": [
         "engine/net/lockstep/Lockstep.h",
         "engine/core/Hash.h",

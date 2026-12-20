@@ -20,6 +20,10 @@
 #include "engine/net/Udp.h"
 #include "engine/net/WebSocket.h"
 
+namespace aiverse::place {
+int runStudioGroup(const std::string&,const std::string&,const Json&,const std::string&,bool);
+int runStudioPeer(const char*,const std::string&,const std::string&,const std::string&,bool);
+}
 using namespace aiverse;
 using namespace aiverse::place;
 
@@ -49,7 +53,7 @@ const char* kUsage =
     "                           [--reconnect-seconds 30] [--seconds S]\n"
     "       aiverse_place ticket (--key HEX64 | --key-file F) --player ID [--seconds 3600] [--server host:port]\n"
     "       aiverse_place keygen\n"
-    "       aiverse_place client --connect ADDR [--ticket T | --ticket-file F] [--player NAME] [--insecure] [--lang en|ru]\n"
+    "       aiverse_place client --connect ADDR [--scene LOCAL_FILE] [--ticket T | --ticket-file F] [--player NAME] [--insecure] [--lang en|ru]\n"
     "                            [--suspend-on-focus-loss]\n"
     "       aiverse_place bots --connect ADDR [--count 8] [--seconds 60] [--key HEX64 | --key-file F | --tickets FILE]\n"
     "                          [--insecure] [--prefix bot] [--drop-at S] [--drop-count 1]\n"
@@ -311,6 +315,8 @@ int command(int argc, char** argv) {
     Args a;
     for (int i = 1; i < argc; ++i) a.v.push_back(argv[i]);
     std::string cmd = a.v.empty() ? "" : a.v[0];
+    if (cmd == "studio") return runStudioGroup(argv[0],a.get("--control",""),readScene(a.get("--scene","")),a.get("--scene",""),flag(a,"--headless"));
+    if (cmd == "studio-peer") return runStudioPeer(argv[0],a.get("--control",""),a.get("--seat",""),a.get("--scene",""),flag(a,"--headless"));
     if (cmd == "serve") return serve(a);
     if (cmd == "bots") return bots(a);
     if (cmd == "load") return load(a);
@@ -321,7 +327,9 @@ int command(int argc, char** argv) {
         auto ticket = clientTicket(a);
         std::string address = a.get("--connect", "");
         if (address.empty() && !ticket) throw std::runtime_error(kUsage);
-        return runPlaceClient(linkConfig(address, ticket, a.get("--player", ""), flag(a, "--insecure")), a.get("--lang", ""),
+        auto config=linkConfig(address, ticket, a.get("--player", ""), flag(a, "--insecure"));
+        config.localScene=a.get("--scene","");
+        return runPlaceClient(std::move(config), a.get("--lang", ""),
                               flag(a, "--suspend-on-focus-loss"), argv[0]);
 #else
         throw std::runtime_error("this build has no graphical client (desktop builds only)");

@@ -1,0 +1,11 @@
+{
+  "sha": "051e2bad6d38708247c0bc2736edfa4777dd762a",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3.12 -B tests/editor/ui_sprites_mcp.py \"$B/aiversemcp\" \"$PWD\"\nctest --test-dir \"$B\" -R \"^studio_session$\" --no-tests=error --timeout 250 > \"$B/sprite-ctest.log\" 2>&1\ngrep \"Passed\" \"$B/sprite-ctest.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/sprite-deformation-051e2bad6d.log.txt",
+  "sha256": "dfafe17fe8046ebc5050c41d632879581ff2436427e1887fa4f0c9f0a917b74e"
+}

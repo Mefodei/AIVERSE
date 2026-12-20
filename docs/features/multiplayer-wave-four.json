@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-four",
+  "owner": "network",
+  "changed_paths": [
+    "apps/place/PlaceProtocol.cpp",
+    "apps/place/PlaceServer.cpp",
+    "apps/place/StudioSession.cpp",
+    "apps/studio-native/StudioHost.cpp",
+    "apps/studio-native/StudioPlaceGroup.h",
+    "apps/studio-native/tests/StudioSessionTests.cpp",
+    "apps/studio-web/src/panels/PlaceGroup.tsx",
+    "apps/studio-web/src/panels/ReplicationInspector.tsx",
+    "apps/studio-web/src/panels/replicaFields.ts",
+    "apps/studio-web/src/types.ts",
+    "apps/studio-web/tests/replicaFields.test.mjs",
+    "docs/agents/feature-policy.json",
+    "docs/handoff/studio-html5/replica-network-budgets.md",
+    "docs/multiplayer-wave-one.md",
+    "engine/net/replica/Replica.h",
+    "engine/net/replica/ReplicaServer.cpp",
+    "examples/place/prefabs.json",
+    "skills/network/aiverse-replica/SKILL.md",
+    "tests/editor/replica_fields_mcp.py",
+    "tests/place/place_tests.cpp",
+    "tests/place/studio_group.py",
+    "tests/replica/replica_peer_tests.cpp"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Configure Place snapshot delivery and inspect connections live.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Single server authority using the existing Replica scheduler and Studio group status poll.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Server::peerStats and setPeerBudget. Closing or unwelcomed slots are rejected.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-replica covers host settings and verification.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "game_file_read and game_file_write verified with custom network settings.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Packaged Place client launched two windows and reconnected. The Game panel shows session counters.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Browser component with test bridge saved 24 snapshots/s, 64000 B/s and 8192 B/snapshot.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Reopened scene, rejected stale write and ran scene.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph nodes or graph runtime changed.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Constant-time per-connection counters and bounded 512-byte removal batch test with 900 objects.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS native and Studio web components verified. Other hosts untested.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Reuses Replica, Studio placeGroup and file operations.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Isolated Place groups, peer telemetry and secure tests passed.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Two windmills at 15 snapshots/s and 32000 B/s per client.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Five native suites and 15 Studio web tests, including delivery cadence, cap and peer reuse.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Integration and individual stage notes recorded.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Multiplayer guide includes settings, server runtime example and limits.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-four.md",
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Targets 5.1.0. Release and site publication pending.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-replica"
+    ],
+    "mcp_tools": [
+      "game_file_read",
+      "game_file_write"
+    ],
+    "studio_panels": [
+      "game",
+      "inspector"
+    ],
+    "studio_methods": [
+      "studio.placeGroup",
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+  ]
+}

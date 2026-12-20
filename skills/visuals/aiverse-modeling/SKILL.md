@@ -181,3 +181,5 @@ check a spec with `modeling_outline`.
 To share finished models as a catalog asset pack follow `references/asset-packs.md`: `modeling_pack_save`,
 `modeling_pack_export`, then `modeling_pack_publish` without `confirm`, show the summary to the user and publish
 with the returned token only after the user agrees.
+
+For a separately authorized external FLiTo export, see docs/asset-licenses.md and tools/models/flito_import.py. Verify the project ledger with asset_license_check and the imported model or scan with the existing viewer. No bundled inference or weight download.

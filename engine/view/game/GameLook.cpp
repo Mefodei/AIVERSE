@@ -1,3 +1,4 @@
+#include "ModelPlacement.h"
 #include "engine/view/MaterialLibraryFiles.h"
 // "view" blocks of types: model loading (with shape fallback), placement fix-up, material
 // overrides, clip mapping and procedural animation presets. Problems become warnings with the
@@ -1391,7 +1392,16 @@ Model* GameView::loadModelCached(gfx::Device& dev, const UnitType& t, const std:
     GeometryPolicy policy;
     try { policy = parseGeometryPolicy(t.view["geometry"]); }
     catch (const std::exception& e) { warn(t, e.what()); }
-    const std::string key = path + ((policy.clusters || policy.shadowClusters || policy.occluder) ? "#geometry" : "");
+    const bool deformable=t.view["deformation"].isObject();
+    auto prepareDeformation=[&](Model& model){
+        if(!deformable)return;
+        model.batching.allowGeometryPool=false;
+        model.batching.mergeRigid=false;
+        model.batching.autoLod=false;
+        model.batching.geometryPoolPolicy=Model::Batching::GeometryPoolPolicy::Dedicated;
+        for(auto& node:model.nodes)node.runtimeMutable=true;
+    };
+    const std::string key = path + (deformable?"#deform":"") + ((policy.clusters || policy.shadowClusters || policy.occluder) ? "#geometry" : "");
     if(activeStagedModels_) {
         // Return a speculative Model for repeated choices/attachments in
         // this transaction without creating a resident cache entry.
@@ -1411,9 +1421,10 @@ Model* GameView::loadModelCached(gfx::Device& dev, const UnitType& t, const std:
                 m=loadModel(path,modelReader(read_),&warnings,resources_.textures());
                 if(!m)throw std::runtime_error("appearance Model import failed: "+path);
                 for(const auto& message:warnings)warn(t,message);
-                if(policy.clusters||policy.shadowClusters||policy.occluder)
+                prepareDeformation(*m);
+                if(!deformable&&(policy.clusters||policy.shadowClusters||policy.occluder))
                     prepareGeometry(*m);
-                if(!uploadModel(dev,*m,false,false,resources_.retainPickingGeometry()))
+                if(!uploadModel(dev,*m,false,false,deformable||resources_.retainPickingGeometry()))
                     throw std::runtime_error("appearance Model GPU upload failed: "+path);
                 auto [staged,inserted]=activeStagedModels_->try_emplace(
                     key,std::move(m));
@@ -1433,8 +1444,9 @@ Model* GameView::loadModelCached(gfx::Device& dev, const UnitType& t, const std:
             m = loadModel(path, modelReader(read_), &w, resources_.textures());
             for (auto& s : w) warn(t, s);
             if (!m)throw std::runtime_error("Model load failed: "+path);
-            if (policy.clusters || policy.shadowClusters || policy.occluder) prepareGeometry(*m);
-            if (!uploadModel(dev,*m,false,true,resources_.retainPickingGeometry()))
+            prepareDeformation(*m);
+            if (!deformable&&(policy.clusters || policy.shadowClusters || policy.occluder)) prepareGeometry(*m);
+            if (!uploadModel(dev,*m,false,true,deformable||resources_.retainPickingGeometry()))
                 throw std::runtime_error("Model GPU upload failed: "+path);
         } catch (const std::exception& e) {
             warn(t, e.what());
@@ -1641,20 +1653,8 @@ void GameView::configureChoice(gfx::Device& dev, const UnitType& t, const Json& 
     catch (const std::exception& e) { warn(t, e.what()); }
     // ---- placement: centre on the ground, rotate the model's forward axis to +X, fit, offset
     const std::string fwd = v.getStr("forward", isShape ? "+x" : "+z");
-    float yaw = fwd == "+z" ? 90 * kDeg : fwd == "-z" ? -90 * kDeg : fwd == "-x" ? 180 * kDeg : 0;
     if (fwd != "+x" && fwd != "-x" && fwd != "+z" && fwd != "-z") warn(t, "forward must be +x, -x, +z or -z");
-    yaw += num(v["yaw"], 0) * kDeg;
-    const float3 mn = m.boundsMin, mx = m.boundsMax, ext = mx - mn;
-    mat4 center;
-    if (!isShape && v.getBool("center", true)) center = mat4::translate({-(mn.x + mx.x) * 0.5f, -mn.y, -(mn.z + mx.z) * 0.5f});
-    float fit = 1;
-    const bool sideways = std::fabs(std::sin(yaw)) > 0.7f;
-    if (v.has("height") && ext.y > 1e-5f) fit = num(v["height"], 1) / ext.y;
-    else if (!isShape && t.structure && v.getBool("fit", true)) {
-        const float ex = sideways ? ext.z : ext.x, ez = sideways ? ext.x : ext.z;
-        if (ex > 1e-5f && ez > 1e-5f) fit = std::min(float(t.footprintW) / ex, float(t.footprintH) / ez);
-    }
-    c.fix = mat4::translate(vec3(v["offset"], {0, 0, 0})) * mat4::scale({fit, fit, fit}) * mat4::rotateY(yaw) * center;
+    c.fix = modelPlacement(t,v,m,isShape);
 
     // ---- team colour: "team": "all" | "none" | [material names]; default: names containing "team"
     const Json& team = v["team"];

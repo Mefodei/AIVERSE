@@ -58,6 +58,8 @@ ClassId Schema::add(ClassDef def) {
             if (f.bits != 0 && (f.bits < 4 || f.bits > 20)) fail(def, at + "bits must be 4..20");
             break;
         }
+        if (f.delta && f.kind != FieldKind::String && f.kind != FieldKind::Bytes)
+            fail(def, at + "only reliable strings and bytes support binary patches");
         if (f.interpolate && f.kind != FieldKind::Float && f.kind != FieldKind::Vec3 && f.kind != FieldKind::Quat)
             fail(def, at + "only Float / Vec3 / Quat fields interpolate");
     }
@@ -93,13 +95,43 @@ uint64_t Schema::hash() const {
             std::memcpy(&b, &f.max, 8); h.u64(b);
             std::memcpy(&b, &f.precision, 8); h.u64(b);
             h.u32(f.bits);
-            h.u32(f.reliable ? 1 : 0);
+            h.u32((f.reliable ? 1u : 0u) | (f.delta ? 2u : 0u));
         }
     }
     return h.value();
 }
 
 namespace wire {
+
+// One splice handles size changes in projected ECS JSON without re-encoding
+// its keys, numeric precision or UTF-8. Both endpoints retain the exact bytes.
+bool writeFieldDelta(ByteWriter& w, const std::string& base, const std::string& current) {
+    if (base.empty() || base.size() > kMaxStringBytes || current.size() > kMaxStringBytes) return false;
+    size_t common = std::min(base.size(), current.size()), prefix = 0, suffix = 0;
+    while (prefix < common && base[prefix] == current[prefix]) ++prefix;
+    while (suffix < common - prefix && base[base.size()-1-suffix] == current[current.size()-1-suffix]) ++suffix;
+    size_t n = current.size() - prefix - suffix;
+    // 8-byte baseline checksum, 3 lengths vs the 4-byte normal field length.
+    if (14 + n >= 4 + current.size()) return false;
+    w.u64(fnv1a64(base));
+    w.u16(uint16_t(prefix));
+    w.u16(uint16_t(suffix));
+    w.u16(uint16_t(n));
+    w.buf.insert(w.buf.end(), current.begin() + prefix, current.end() - suffix);
+    return true;
+}
+
+bool readFieldDelta(ByteReader& r, const std::string& base, Value& result) {
+    if (base.empty() || base.size() > kMaxStringBytes || r.u64() != fnv1a64(base)) return false;
+    size_t prefix = r.u16(), suffix = r.u16(), n = r.u16();
+    if (!r.ok() || prefix + suffix > base.size() || prefix + suffix + n > kMaxStringBytes) return false;
+    auto s = base.substr(0, prefix);
+    for (size_t i = 0; i < n; ++i) s.push_back(char(r.u8()));
+    if (!r.ok() || !r.atEnd()) return false;
+    s.append(base, base.size() - suffix, suffix);
+    result.s = std::move(s);
+    return true;
+}
 
 int ClassLayout::fieldBits(int snapIndex) const {
     if (snapIndex >= int(snapFields.size())) return 8;

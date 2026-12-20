@@ -103,6 +103,9 @@ public:
     // from match().map with simConfig(), and must outlive the attachment: destroy the NetClient
     // or call leaveMatch() before destroying the Simulation.
     void attach(Simulation& sim);
+    void enableRecovery(uint64_t id, uint64_t seed, uint64_t hash, std::shared_ptr<const SimSnapshot> snapshot) {
+        recoveryId_ = id; recoverySeed_ = seed; recoveryHash_ = hash; recovery_ = std::move(snapshot);
+    }
     int advance(double seconds);
     void leaveMatch();                               // also detaches
     RollbackSession* session() { return session_.get(); }
@@ -168,6 +171,8 @@ private:
     std::deque<NetEvent> events_;
 
     std::optional<MatchStartMsg> match_;
+    uint64_t recoveryId_ = 0, recoverySeed_ = 0, recoveryHash_ = 0;
+    std::shared_ptr<const SimSnapshot> recovery_;
     bool pendingMatch_ = false;
     std::vector<TickBatchMsg> early_;               // confirmed input that arrived before attach()
     ClockRateMsg earlyRate_; bool haveEarlyRate_ = false;   // Msg::ClockRateSet before attach()

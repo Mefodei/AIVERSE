@@ -8,7 +8,10 @@
 #include "engine/render/MacroReliefGpu.h"
 
 #include "../AlwaysCheck.h"
+#include <chrono>
 #include <cmath>
+#include <filesystem>
+#include <thread>
 #include <cstdint>
 #include <cstring>
 #include <map>
@@ -964,7 +967,101 @@ static void testResidentRasterPassAccounting(){
         stats.originalTriangles[size_t(P::Camera)]==0&&stats.unexpectedPasses==1);
 }
 
+// Mesh pages: the source keeps no VB/IB at all. Vertex records and indices
+// stream from a version 2 archive; the alias binds the vertex arena with
+// base vertex 0 and each primitive names its own arena records.
+static void testMeshPagePortable(gfx::Backend backend) {
+    Recorder dev(backend,false);
+    const Model full=makeModel();
+    Model source=makeModel();
+    std::vector<ModelVertex>().swap(source.vertices);
+    std::vector<uint32_t>().swap(source.indices);
+    const auto asset=makeAsset();
+    const auto folder=std::filesystem::temp_directory_path()/
+        ("strata-portable-mesh-"+std::to_string(
+            std::chrono::steady_clock::now().time_since_epoch().count()));
+    std::filesystem::create_directories(folder);
+    const auto path=(folder/"relief.strataidx").string();
+    std::string error;
+    AIVERSE_TEST_CHECK(DiskIndexPages::writeArchive(path,asset,&error,full.vertices));
+    auto open=[&]{
+        auto disk=std::make_shared<DiskIndexPages>();
+        AIVERSE_TEST_CHECK(disk->open(path,asset,4096,16,&error));
+        return disk;
+    };
+    {
+        PortableSource plain; // no opt-in: a bufferless source is refused
+        AIVERSE_TEST_CHECK(!plain.stage(dev,source,asset,&error,96,true,0,open()));
+        PortableSource noArchive;
+        noArchive.setVertexStreaming(16*60);
+        AIVERSE_TEST_CHECK(!noArchive.stage(dev,source,asset,&error,96,true,0,{}));
+        AIVERSE_TEST_CHECK(!noArchive.stage(dev,source,asset,&error,0,true,0,open()));
+        AIVERSE_TEST_CHECK(dev.data_.empty());
+    }
+    PortableSource staged;
+    staged.setVertexStreaming(16*60);
+    AIVERSE_TEST_CHECK(staged.stage(dev,source,asset,&error,96,true,0,open()));
+    AIVERSE_TEST_CHECK(staged.vertexStreaming() && staged.stats().streamingVertices);
+    AIVERSE_TEST_CHECK(staged.stats().residentVertexBytes==4*60);
+    AIVERSE_TEST_CHECK(dev.allocs==2); // index arena + vertex arena, nothing else
+    PortablePassView fine{mat4::identity(),800,600,true,.01f};
+    Model alias;
+    AIVERSE_TEST_CHECK(staged.prepareModel(mat4::identity(),{fine},false,alias,&error));
+    AIVERSE_TEST_CHECK(alias.vb.valid() && alias.vb!=alias.ib);
+    AIVERSE_TEST_CHECK(alias.ib==staged.indexBuffer() && alias.gpuBaseVertex==0);
+    AIVERSE_TEST_CHECK(alias.meshes[0].primitives.size()==1);
+    AIVERSE_TEST_CHECK(alias.meshes[0].primitives[0].firstVertex==0 &&
+                       alias.meshes[0].primitives[0].vertexCount==4);
+    const auto vertexArena=alias.vb;
+    std::vector<IndexDemand> demands;
+    AIVERSE_TEST_CHECK(staged.collectResidencyDemands(mat4::identity(),{fine},false,demands));
+    bool streamed=false;
+    for(int i=0;i<4000 && !streamed;++i){
+        AIVERSE_TEST_CHECK(staged.updateResidency(demands,&error));
+        AIVERSE_TEST_CHECK(staged.prepareModel(mat4::identity(),{fine},false,alias,&error));
+        streamed=alias.meshes[0].primitives.size()==2;
+        if(!streamed)std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    AIVERSE_TEST_CHECK(streamed);
+    AIVERSE_TEST_CHECK(alias.vb==vertexArena && alias.gpuBaseVertex==0);
+    const auto& left=alias.meshes[0].primitives[0];
+    const auto& right=alias.meshes[0].primitives[1];
+    AIVERSE_TEST_CHECK(left.firstVertex==4 && left.vertexCount==3);
+    AIVERSE_TEST_CHECK(right.firstVertex==7 && right.vertexCount==3);
+    // Every drawn index lands inside its primitive's own records, and the
+    // record there is the exact source vertex of the original triangle.
+    const auto& ib=dev.data_[alias.ib.id];
+    const auto& vb=dev.data_[vertexArena.id];
+    for(const auto* prim:{&left,&right})
+        for(uint32_t k=0;k<prim->indexCount;++k){
+            uint32_t index=0;
+            std::memcpy(&index,ib.data()+size_t(prim->firstIndex+k)*4,4);
+            AIVERSE_TEST_CHECK(index>=prim->firstVertex &&
+                               index<prim->firstVertex+prim->vertexCount);
+            const uint32_t original=asset.primitives[0].geometry.indices[
+                asset.primitives[0].geometry.nodes[prim==&left?1:2].firstIndex+k];
+            AIVERSE_TEST_CHECK(std::memcmp(vb.data()+size_t(index)*60,
+                &full.vertices[original],60)==0);
+        }
+    AIVERSE_TEST_CHECK(staged.stats().residentVertexBytes==10*60);
+    // CPU captures read the source arrays, which do not exist here.
+    PortableCpuIndexCapture captured;
+    AIVERSE_TEST_CHECK(staged.prepareModel(mat4::identity(),{fine},false,alias,&error,nullptr,0,nullptr,&captured));
+    AIVERSE_TEST_CHECK(!captured.valid());
+    alias=Model{};
+    staged.shutdown(dev);
+    AIVERSE_TEST_CHECK(dev.data_.empty());
+    // The immutable GLES3 path cannot stream: refused, host keeps full geometry.
+    Recorder gles(gfx::Backend::GLES3,false);
+    PortableSource fallback;
+    fallback.setVertexStreaming(16*60);
+    AIVERSE_TEST_CHECK(!fallback.stage(gles,source,asset,&error,96,true,0,open()));
+    AIVERSE_TEST_CHECK(gles.data_.empty());
+    std::filesystem::remove_all(folder);
+}
 int main(){
+    testMeshPagePortable(gfx::Backend::Vulkan);
+    testMeshPagePortable(gfx::Backend::Metal);
     testResidentBenchmarkPolicy();
     testResidentRasterPassAccounting();
     testResidentRasterRoles();

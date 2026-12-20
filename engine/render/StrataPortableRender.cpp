@@ -39,12 +39,14 @@ bool safePrimitive(const Model& source,uint32_t mesh,uint32_t primitive,
            mat.alpha==AlphaMode::Opaque && !mat.transparent &&
            !mat.shaderGraph;
 }
-bool safeSource(const Model& source){
+bool safeSource(const Model& source,bool streamedVertices=false){
     // Existing legacy GeometryData is optional source-side acceleration
     // metadata. The portable alias deliberately does NOT borrow that data,
     // so its cluster LOD cannot be applied twice. Many GeometryScene sources
     // have prepareGeometry() enabled before portable Strata staging.
-    if(source.hasPortableImageAlias()||!source.vb.valid()||!source.ib.valid()||
+    // Streamed mesh pages: the source keeps no geometry buffers at all.
+    if(source.hasPortableImageAlias()||
+       (!streamedVertices&&(!source.vb.valid()||!source.ib.valid()))||
        !source.skins.empty()||!source.clips.empty()||
        !source.variants.empty()||source.morphTex.valid()||
        source.nodes.empty()||source.meshes.empty()||
@@ -268,9 +270,10 @@ bool PortableSource::validFor(const Model& source) const {
            asset_ && (indexBuffer_.valid() || sidecarSkipped_) &&
            (!streaming_ ||
             (streaming_->valid() && streaming_->buffer()==indexBuffer_)) &&
+           (!meshPages_ || (streaming_ && streaming_->meshPages())) &&
            sourceGeometryRevision_==source.geometryRevision &&
            sourceMaterialRevision_==source.materialRevision &&
-           source.vb.valid() && source.ib.valid() &&
+           (meshPages_ || (source.vb.valid() && source.ib.valid())) &&
            source.vb==sourceVertexBuffer_ && source.ib==sourceIndexBuffer_ &&
            source.gpuBaseVertex==baseVertex_ &&
            source.gpuFirstIndex==sourceFirstIndex_ &&
@@ -385,8 +388,11 @@ bool PortableSource::stage(gfx::Device& dev,const Model& source,
         dev.info().backend!=gfx::Backend::Vulkan &&
         dev.info().backend!=gfx::Backend::GLES3 &&
         dev.info().backend!=gfx::Backend::GL33) ||
-       !dev.gpuHealthy() || !safeSource(source))
+       !dev.gpuHealthy() || !safeSource(source,vertexBudget_!=0))
         return fail(error,"backend or source is not compatible with portable rigid Strata");
+    if(vertexBudget_ && (!indexBudgetBytes || !preferIncremental ||
+                         !diskPages || !diskPages->meshPages()))
+        return fail(error,"STRATA vertex streaming needs an index budget, incremental RHI and a mesh-page archive");
     if(asset.primitives.empty())
         return fail(error,"no staged Strata primitives");
     // Partial models: unstaged primitives keep the Legacy path, selected by
@@ -435,8 +441,12 @@ bool PortableSource::stage(gfx::Device& dev,const Model& source,
            !validate(entry.geometry.nodes,entry.geometry.roots) ||
            entry.geometry.bounds.size()!=entry.geometry.nodes.size())
             return fail(error,"invalid or duplicate staged rigid material primitive");
+        // A streamed source (index budget given) never uploads or copies the
+        // whole hierarchy; its arena budget is checked by IndexResidency.
         if(entry.geometry.indices.empty() ||
-           stagedIndices+entry.geometry.indices.size()>kMaxIndexBytes/sizeof(uint32_t))
+           (!indexBudgetBytes &&
+            stagedIndices+entry.geometry.indices.size()>kMaxIndexBytes/sizeof(uint32_t)) ||
+           stagedIndices+entry.geometry.indices.size()>uint32_t(-1))
             return fail(error,"portable Strata source index budget exceeded");
         for(uint32_t idx:entry.geometry.indices)
             if(idx>=sourceVertexCeiling)
@@ -479,8 +489,9 @@ bool PortableSource::stage(gfx::Device& dev,const Model& source,
             return fail(error,"Strata leaf frontier does not cover full source primitive");
         offsets.push_back(uint32_t(stagedIndices));
         stagedIndices+=entry.geometry.indices.size();
-        combined.insert(combined.end(),entry.geometry.indices.begin(),
-                        entry.geometry.indices.end());
+        if(!indexBudgetBytes)
+            combined.insert(combined.end(),entry.geometry.indices.begin(),
+                            entry.geometry.indices.end());
     }
     // A regular prepared Model may contain generated alternate LOD meshes
     // appended by upload preparation. They are not independent source
@@ -498,7 +509,7 @@ bool PortableSource::stage(gfx::Device& dev,const Model& source,
                !skippedPrims.count({uint32_t(node.mesh),primitive}))
                 return fail(error,"Strata stage misses a live source primitive");
     }
-    if(combined.empty())return fail(error,"no portable Strata indices");
+    if(!stagedIndices)return fail(error,"no portable Strata indices");
     // Allocate the CPU-only proof before any native sidecar allocation.
     auto proof=std::shared_ptr<const PortableImageAliasProof>(
         new PortableImageAliasProof(source,dev,source.imageAliasEpoch.pin()));
@@ -522,7 +533,7 @@ bool PortableSource::stage(gfx::Device& dev,const Model& source,
         streaming=std::make_unique<IndexResidency>();
         if(!streaming->initialize(dev,asset,indexBudgetBytes,error,
                                   preferIncremental,uploadBudgetBytes,
-                                  std::move(diskPages)))
+                                  std::move(diskPages),vertexBudget_))
             return false;
         buffer=streaming->buffer();
         // The residency manager owns this dedicated index-only buffer.
@@ -587,6 +598,12 @@ bool PortableSource::stage(gfx::Device& dev,const Model& source,
     pooledIndices_=std::move(pooled);
     dedicated_=dedicated;
     streaming_=std::move(streaming);
+    meshPages_=streaming_ && streaming_->meshPages();
+    if(meshPages_){
+        // Leaf proofs and their bindings address the source VB/IB.
+        sunVsmLeafProofs_.clear();sunVsmCoarseProofComplete_=false;
+        sunVsmProofSource_=nullptr;sunVsmProofAsset_=nullptr;
+    }
     if(streaming_&&!sunVsmLeafProofs_.empty())
         try{sunVsmResidencyEpoch_=std::make_shared<const uint8_t>(0);}catch(...){}
 
@@ -598,6 +615,8 @@ bool PortableSource::stage(gfx::Device& dev,const Model& source,
     stats_.pooledIndices=pooledIndices_.valid();
     stats_.dedicatedIndices=dedicated || bool(streaming_);
     stats_.streamingIndices=bool(streaming_);
+    stats_.streamingVertices=meshPages_;
+    stats_.residentVertexBytes=meshPages_ ? streaming_->stats().activeVertexBytes : 0;
     macroClusterPatches_=std::move(macroPatches);macroClusterEpoch_=std::move(macroEpoch);
     stats_.macroClusterCertificates=uint32_t(macroClusterPatches_.size());
     for(const auto& [key,patch]:macroClusterPatches_){(void)key;stats_.macroClusterFaces+=uint32_t(patch->faces.size());}
@@ -687,6 +706,7 @@ bool PortableSource::updateResidency(
     if(!sunVsmLeafProofs_.empty())
         try{sunVsmResidencyEpoch_=std::make_shared<const uint8_t>(0);}catch(...){}
     stats_.residentIndexBytes=streaming_->stats().activeBytes;
+    stats_.residentVertexBytes=meshPages_ ? streaming_->stats().activeVertexBytes : 0;
     return true;
 }
 
@@ -911,7 +931,7 @@ bool PortableSource::prepareModelImpl(
         return fail(error,reason);
     };
     if(!source_ || !imageAliasProof_ || imageAliasProof_->source()!=source_ ||
-       !validFor(*source_) || !safeSource(*source_) ||
+       !validFor(*source_) || !safeSource(*source_,meshPages_) ||
        (!forceFinestForUnspecifiedPass && passes.empty()) ||
        passes.size()>8 ||
        !std::isfinite(hysteresisFraction) || hysteresisFraction<0.f ||
@@ -949,10 +969,11 @@ bool PortableSource::prepareModelImpl(
     for(auto& img:alias.images)img.borrowedTexture=true;
     alias.boundsMin=source_->boundsMin;
     alias.boundsMax=source_->boundsMax;
-    alias.vb=source_->vb;
+    // Mesh pages carry indices already rebased onto the vertex arena.
+    alias.vb=meshPages_ ? streaming_->vertexBuffer() : source_->vb;
     alias.ib=indexBuffer_;
     alias.gpuFirstIndex=firstIndex_;
-    alias.gpuBaseVertex=baseVertex_;
+    alias.gpuBaseVertex=meshPages_ ? 0 : baseVertex_;
     // A dedicated GLES3/Vulkan fallback IB is NOT a shared pool allocation,
     // even if the source VB happens to be pooled. Only an actual pooled
     // auxiliary span may inherit the page for Vulkan canonical draw indexing.
@@ -973,7 +994,7 @@ bool PortableSource::prepareModelImpl(
     std::vector<SelectedCluster> debugPicks; // published only on success
     std::vector<SelectedCluster> capturePicks;
     size_t captureCount=0;
-    bool captureOk=capture&&!partial()&&!source_->vertices.empty()&&
+    bool captureOk=capture&&!partial()&&!meshPages_&&!source_->vertices.empty()&&
                    capture->limit_&&capture->limit_<=PortableCpuIndexCapture::kMaxIndices;
     if(captureOk){
         try{capturePicks.reserve(std::min<size_t>(capture->limit_/3,kMaxSelectedPrimitives));}
@@ -1141,6 +1162,13 @@ bool PortableSource::prepareModelImpl(
                 if(!gpu.valid() || gpu.indexCount!=node.indexCount)
                     return reject("selected Strata node has no GPU-resident index range");
                 prim.firstIndex=gpu.firstIndex;
+                if(meshPages_){
+                    const auto records=streaming_->vertexSpan(uint32_t(i),n);
+                    if(!records.valid())
+                        return reject("selected Strata node has no GPU-resident vertex page");
+                    prim.firstVertex=records.firstVertex;
+                    prim.vertexCount=records.vertexCount;
+                }
             }else{
                 prim.firstIndex=primitiveOffsets_[i]+node.firstIndex;
             }
@@ -1157,6 +1185,13 @@ bool PortableSource::prepareModelImpl(
                out.back().firstIndex+out.back().indexCount==prim.firstIndex){
                 auto& last=out.back();
                 last.indexCount+=prim.indexCount;
+                if(meshPages_){
+                    // Conservative union of both pages' arena records.
+                    const uint64_t end=std::max(uint64_t(last.firstVertex)+last.vertexCount,
+                                                uint64_t(prim.firstVertex)+prim.vertexCount);
+                    last.firstVertex=std::min(last.firstVertex,prim.firstVertex);
+                    last.vertexCount=uint32_t(end-last.firstVertex);
+                }
                 extendMesh(last.meshletRange,prim.meshletRange);
                 last.boundsMin={std::min(last.boundsMin.x,prim.boundsMin.x),std::min(last.boundsMin.y,prim.boundsMin.y),std::min(last.boundsMin.z,prim.boundsMin.z)};
                 last.boundsMax={std::max(last.boundsMax.x,prim.boundsMax.x),std::max(last.boundsMax.y,prim.boundsMax.y),std::max(last.boundsMax.z,prim.boundsMax.z)};
@@ -1375,6 +1410,7 @@ void PortableSource::shutdown(gfx::Device& dev){
     meshTables_.clear();
     meshTableBytes_=0;
     device_=nullptr;source_=nullptr;asset_=nullptr;indexBuffer_={};
+    meshPages_=false;
     sourceVertexBuffer_={};sourceIndexBuffer_={};sourceFirstIndex_=0;
     pooledIndices_={};dedicated_=false;
     firstIndex_=indexCount_=baseVertex_=0;

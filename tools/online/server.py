@@ -31,6 +31,8 @@ It binds 127.0.0.1. Internet deployment needs TLS in front (reverse proxy), rate
 backups and monitoring; see docs/online-backend.md. Request bodies, tokens and tickets are never logged.
 """
 import argparse
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 import base64
 import hashlib
 import hmac
@@ -41,6 +43,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import signal
 import subprocess
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -48,8 +51,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = 2
-MIGRATIONS = ('001_online.sql', '002_parties.sql')   # tools/online/db, applied in order
+SCHEMA = 3
+MIGRATIONS = ('001_online.sql', '002_parties.sql', '003_recovery.sql')   # tools/online/db, applied in order
 CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'   # party join codes: no 0/O or 1/I
 NAME = re.compile(r'^[A-Za-z0-9_.-]{3,32}$')
 SLOT = re.compile(r'^[A-Za-z0-9_.-]{1,64}$')
@@ -109,6 +112,222 @@ class ConfigError(ValueError):
     pass
 
 
+# GPU-TWIN: exempt — signed control I/O, host scheduling and operator telemetry.
+def fleet_nodes(nodes):
+    if not isinstance(nodes, list) or len(nodes) > 16:
+        raise ConfigError('expected up to 16 fleet nodes per queue')
+    result = []
+    for node in nodes:
+        if (not isinstance(node, dict) or set(node) - {'id', 'address', 'control', 'drain', 'region', 'recovery'}
+                or not isinstance(node.get('recovery', False), bool)
+                or ('region' in node and (not isinstance(node['region'], str) or not ID.fullmatch(node['region'])))
+                or not isinstance(node.get('id'), str) or not ID.fullmatch(node['id'])
+                or not isinstance(node.get('drain', False), bool)):
+            raise ConfigError('invalid fleet node')
+        for field in ('address', 'control'):
+            value = node.get(field)
+            if (not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]{0,252}:[1-9][0-9]{0,4}', value)
+                    or int(value.rsplit(':', 1)[1]) > 65535):
+                raise ConfigError('invalid fleet endpoint')
+        if any(node[k] == old[k] for old in result for k in ('id', 'address', 'control')):
+            raise ConfigError('duplicate fleet node or endpoint')
+        result.append(dict(node, drain=node.get('drain', False)))
+    return result
+
+
+class BattleFleet:
+    """Only the main service thread mutates placement state. Probe threads never touch SQLite."""
+    def __init__(self, cfg, key, path=None):
+        self.cfg, self.key, self.path = cfg, key, path
+        self.queues = {k: q['fleet'] for k, q in cfg['queues'].items() if 'fleet' in q}
+        self.workers = ThreadPoolExecutor(max_workers=8)
+        self.pending, self.samples, self.next_probe = {}, {}, {}
+        self.renewals = ThreadPoolExecutor(max_workers=8)
+        self.latencies = {}
+        self.reports = {}
+        self.report_workers = ThreadPoolExecutor(max_workers=4)
+        self.refresh_at = 0
+        self.valid = True
+
+    def close(self):
+        self.workers.shutdown(wait=True)
+        self.report_workers.shutdown(wait=True)
+        self.renewals.shutdown(wait=True)
+
+    def reports_for(self, control):
+        # Reading reports consumes them. Keep one outstanding call per host.
+        job = self.reports.get(control)
+        if job is not None:
+            if not job.done():
+                return None
+            del self.reports[control]
+            return job.result()
+        if len(self.reports) < 32:
+            self.reports[control] = self.report_workers.submit(
+                control_call, self.key, control, {'op': 'reports'}, timeout=1.5, correlate=True)
+        return None
+
+    def probe(self, control):
+        start = time.monotonic()
+        r = control_call(self.key, control, {'op': 'status'}, timeout=1.0, correlate=True)
+        if not r.get('ok') or any(type(r.get(k)) is not int or not 0 <= r[k] <= 2147483647
+                                  for k in ('capacity', 'running', 'clients')) or not r['capacity']:
+            raise ValueError('bad capacity reply')
+        sample = dict(at=start, latencyMs=round((time.monotonic()-start)*1000),
+                      running=r['running'], capacity=r['capacity'], clients=r['clients'])
+        if 'worker' in r:
+            if r['worker'] not in ('running', 'paused', 'idle', 'draining'):
+                raise ValueError('bad worker state')
+            sample['worker'] = r['worker']
+            for field in ('cpuTenths', 'rssKiB'):
+                value = r.get(field, -1)
+                sample[field] = value if type(value) is int and -1 <= value < 2**53 else -1
+        return sample
+
+    def reload(self):
+        # Only node edits for queues opted in at startup are live.
+        if self.path is None:
+            return
+        try:
+            fresh = parse_config(json.loads(self.path.read_text(encoding='utf-8')))
+            if fresh['game'] != self.cfg['game']:
+                raise ConfigError('game changed')
+            self.queues = {k: fresh['queues'][k]['fleet'] for k in self.queues}
+            self.valid = True
+        except (ValueError, KeyError, TypeError, OSError, AttributeError, OverflowError):
+            self.valid = False
+
+    def view(self, node, now):
+        sample = self.samples.get(node['control'])
+        row = dict(id=node['id'], state='offline', capacity=0, running=0, clients=0, latencyMs=0)
+        if not self.valid:
+            row.update(state='config-error')
+        elif sample and now-sample['at'] < 5:
+            row.update({k: sample[k] for k in ('capacity', 'running', 'clients', 'latencyMs')})
+            if 'worker' in sample:
+                row.update({k:sample[k] for k in ('worker','cpuTenths','rssKiB')})
+            row['state'] = ('draining' if node['drain'] or sample.get('worker') in ('paused','draining') else
+                            'full' if row['running'] >= row['capacity'] else 'ready')
+        return row
+
+    def poll(self, db=None):
+        now = time.monotonic()
+        refresh = now >= self.refresh_at
+        if refresh:
+            self.reload()
+            self.refresh_at = now+1
+        controls = {n['control'] for nodes in self.queues.values() for n in nodes}
+        for control, job in list(self.pending.items()):
+            if job.done():
+                del self.pending[control]
+                try:
+                    self.samples[control] = job.result()
+                except (OSError, ValueError, TypeError, AttributeError):
+                    self.samples.pop(control, None)
+        if not refresh:
+            return
+        for control in (set(self.next_probe) | set(self.samples))-controls:
+            self.next_probe.pop(control, None)
+            self.samples.pop(control, None)
+        for control in sorted(controls):
+            if (self.valid and control not in self.pending and len(self.pending) < 32
+                    and now >= self.next_probe.get(control, 0)):
+                self.pending[control] = self.workers.submit(self.probe, control)
+                self.next_probe[control] = now+1
+        if self.path:
+            counts = {}
+            if db is not None:
+                for qid, endpoint, fresh, pending in db.execute("""
+                        SELECT m.queue,r.previous_control,
+                               SUM(m.state='running' AND r.captured_ms BETWEEN ? AND ?),
+                               SUM(m.state='recovering')
+                        FROM online_recovery r JOIN matches m ON m.id=r.match_id
+                        GROUP BY m.queue,r.previous_control""", (now_ms()-15000, now_ms())):
+                    counts[qid, endpoint] = (fresh or 0, pending)
+            rows = []
+            for qid, nodes in self.queues.items():
+                for node in nodes:
+                    row = dict(queue=qid, **self.view(node, now))
+                    if db is not None:
+                        row['checkpoints'], row['recovering'] = counts.get((qid, node['control']), (0, 0))
+                    rows.append(row)
+            path = self.path.with_name('fleet-status.json')
+            if path == self.path:
+                return
+            try:
+                with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, delete=False) as out:
+                    json.dump(dict(schema=1, at=now_ms(), nodes=rows), out)
+                try:
+                    Path(out.name).replace(path)
+                finally:
+                    Path(out.name).unlink(missing_ok=True)
+            except OSError:
+                pass  # read-only deployments can still serve matches
+
+    def probes(self, queue):
+        if not isinstance(queue, str) or queue not in self.queues:
+            raise ApiError(404, 'missing', 'unknown fleet queue')
+        return [dict(id=n['id'], address=n['address'], region=n['region'])
+                for n in self.queues[queue] if self.valid and n.get('region') and not n['drain']]
+
+    def record_latency(self, account, queue, samples):
+        known = {n['id']: n for n in self.probes(queue)}
+        if not isinstance(samples, list) or len(samples) > len(known):
+            raise ApiError(400, 'invalid', 'expected fleet measurements')
+        measured = {}
+        for sample in samples:
+            if not isinstance(sample, dict) or type(sample.get('ms')) is not int or not 0 <= sample['ms'] <= 999:
+                raise ApiError(400, 'invalid', 'invalid ping')
+            node = known.get(str(sample.get('id')))
+            if not node or sample != dict(node, ms=sample['ms']) or node['id'] in measured:
+                raise ApiError(400, 'invalid', 'unexpected game endpoint')
+            measured[node['id']] = (node['address'], node['region'], sample['ms'])
+        key = (account, queue)
+        self.latencies.pop(key, None)
+        if measured:
+            if len(self.latencies) >= 8192:
+                del self.latencies[next(iter(self.latencies))]
+            self.latencies[key] = (time.monotonic(), measured)
+        return {'accepted': len(measured)}
+
+    def candidates(self, queue, accounts=()):
+        eligible = []
+        for n in self.queues[queue]:
+            row = self.view(n, time.monotonic())
+            if row['state'] == 'ready':
+                # Fill warm capacity before asking an idle agent to start another process.
+                eligible.append((row.get('worker') == 'idle', row['running']/row['capacity'],
+                                 row['running'], n['id'], n))
+        # Only compare hosts measured by every human. Never treat a missing ping as zero.
+        now = time.monotonic()
+        reports = [self.latencies.get((a, queue)) for a in accounts]
+        if not all(report and now - report[0] < 60 for report in reports):
+            reports = []
+
+        def rank(entry):
+            idle, load, running, name, node = entry
+            values = []
+            for _, report in reports:
+                sample = report.get(name)
+                if not sample or sample[:2] != (node['address'], node.get('region')):
+                    values = []
+                    break
+                values.append(sample[2])
+            score = max(values) + 40 * load if values else float('inf')
+            return idle, score, sum(values), load, running, name
+
+        return [entry[-1] for entry in sorted(eligible, key=rank)]
+
+    def allocated(self, control):
+        # A probe sent before allocation may still report the old count.
+        sample = self.samples.get(control)
+        if sample:
+            sample['running'] += 1
+            if sample.get('worker') == 'idle':
+                sample['worker'] = 'running'
+        self.pending.pop(control, None)
+
+
 def parse_config(data):
     """Validates online.json (docs/online-backend.md#server-configuration). Returns a normalized dict."""
     if not isinstance(data, dict) or data.get('schema', 1) != 1:
@@ -126,14 +345,18 @@ def parse_config(data):
         'maxSaveBytes': int(data.get('saves', {}).get('maxBytes', 1 << 20)),
         'leaderboards': {},
         'queues': {},
+        'publicRooms': False,
         'partySize': 0,       # 0: parties off
         'voiceRelays': [],    # "host:port" of aiverse_voicerelay instances (party voice)
         'voiceMinutes': 240,
     }
     parties = data.get('parties')
     if parties is not None:
-        if not isinstance(parties, dict) or set(parties) - {'maxSize'}:
-            raise ConfigError('parties: {"maxSize": 4}')
+        if not isinstance(parties, dict) or set(parties) - {'maxSize', 'publicRooms'}:
+            raise ConfigError('parties: {"maxSize": 4, "publicRooms": false}')
+        cfg['publicRooms'] = parties.get('publicRooms', False)
+        if not isinstance(cfg['publicRooms'], bool):
+            raise ConfigError('parties.publicRooms must be boolean')
         cfg['partySize'] = int(parties.get('maxSize', 4))
         if not 2 <= cfg['partySize'] <= 64:
             raise ConfigError('parties.maxSize must be 2..64')
@@ -160,7 +383,7 @@ def parse_config(data):
         cfg['leaderboards'][board] = {'clientScores': bool(spec.get('clientScores', False))}
     for q in data.get('queues') or []:
         keys = {'id', 'mode', 'teams', 'teamSize', 'ratingRange', 'ratingWidenPerSec', 'botFillSec', 'ticketSeconds',
-                'queueTimeoutSec', 'board', 'servers', 'allocate'}
+                'queueTimeoutSec', 'board', 'servers', 'allocate', 'managed', 'fleet'}
         if not isinstance(q, dict) or set(q) - keys or not ID.match(str(q.get('id', ''))):
             raise ConfigError('queues: unknown keys or bad id in %r' % (q.get('id') if isinstance(q, dict) else q))
         queue = {
@@ -174,9 +397,12 @@ def parse_config(data):
             'ticketSeconds': int(q.get('ticketSeconds', 600)),
             'queueTimeoutSec': int(q.get('queueTimeoutSec', 300)),
             'board': q.get('board') or '',
+            'managed': q.get('managed', False),
             'servers': [],
             'allocate': q.get('allocate') or {},
         }
+        if not isinstance(queue['managed'], bool) or (queue['managed'] and q.get('servers')):
+            raise ConfigError('managed must be boolean and cannot enable hosting with external servers')
         if queue['mode'] not in ('lockstep', 'authoritative'):
             raise ConfigError('queue %s: mode must be "lockstep" or "authoritative"' % queue['id'])
         if not (1 <= queue['teams'] <= 16 and 1 <= queue['teamSize'] <= 64 and queue['teams'] * queue['teamSize'] <= 64):
@@ -185,6 +411,10 @@ def parse_config(data):
             raise ConfigError('queue %s: board %s is not in leaderboards' % (queue['id'], queue['board']))
         if not isinstance(queue['allocate'], dict):
             raise ConfigError('queue %s: allocate must be an object (BattleControl allocate fields)' % queue['id'])
+        if 'fleet' in q:
+            if queue['mode'] != 'lockstep' or queue['managed'] or q.get('servers'):
+                raise ConfigError('fleet requires a dedicated lockstep queue')
+            queue['fleet'] = fleet_nodes(q['fleet'])
         for s in q.get('servers') or []:
             if not isinstance(s, dict) or set(s) - {'address', 'control'} or ':' not in str(s.get('address', '')):
                 raise ConfigError('queue %s: servers: [{"address": "host:port", "control": "host:port"}]' % queue['id'])
@@ -192,6 +422,8 @@ def parse_config(data):
         if queue['id'] in cfg['queues']:
             raise ConfigError('queue %s defined twice' % queue['id'])
         cfg['queues'][queue['id']] = queue
+    if sum(len(q.get('fleet', [])) for q in cfg['queues'].values()) > 32:
+        raise ConfigError('maximum 32 fleet registrations across queues')
     return cfg
 
 
@@ -203,7 +435,7 @@ def public_config(cfg):
         'leaderboards': sorted(cfg['leaderboards']),
         'queues': [{'id': q['id'], 'mode': q['mode'], 'teams': q['teams'], 'teamSize': q['teamSize']}
                    for q in cfg['queues'].values()],
-        'parties': {'maxSize': cfg['partySize']} if cfg['partySize'] else None,
+        'parties': {'maxSize': cfg['partySize'], 'publicRooms': cfg['publicRooms']} if cfg['partySize'] else None,
         'voice': bool(cfg['voiceRelays']),
     }
 
@@ -249,7 +481,7 @@ def elo_teams(ratings, teams, winner, k=32.0):
 # Battle servers: signed control lines (engine/net/server/BattleControl.h) and tickets (aiverse_battle ticket)
 
 
-def control_call(key, address, request, timeout=5.0):
+def control_call(key, address, request, timeout=5.0, correlate=False):
     """One signed control request: "<hex keyed BLAKE2b-256> <json>\\n" -> verified JSON reply."""
     request = dict(request, ts=str(now_ms()), nonce=secrets.token_hex(12))
     body = json.dumps(request, separators=(',', ':'))
@@ -258,7 +490,12 @@ def control_call(key, address, request, timeout=5.0):
     with socket.create_connection((host.strip('[]'), int(port)), timeout=timeout) as s:
         s.sendall((mac + ' ' + body + '\n').encode())
         data = b''
+        deadline = time.monotonic()+timeout
         while b'\n' not in data:
+            remaining = deadline-time.monotonic()
+            if remaining <= 0 or len(data) > MAX_BODY:
+                raise OSError('battle response limit')
+            s.settimeout(remaining)
             chunk = s.recv(65536)
             if not chunk:
                 break
@@ -270,7 +507,11 @@ def control_call(key, address, request, timeout=5.0):
     want = hashlib.blake2b(answer.encode(), key=key, digest_size=32).hexdigest()
     if not hmac.compare_digest(want, line[:64]):
         raise OSError('battle server control: bad signature')
-    return json.loads(answer)
+    reply = json.loads(answer)
+    if not isinstance(reply, dict) or (correlate and reply.get('ok') and
+            (reply.get('nonce') != request['nonce'] or reply.get('op') != request['op'])):
+        raise OSError('mismatched battle control response')
+    return reply
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -283,9 +524,134 @@ class ApiError(Exception):
         self.status, self.code, self.detail, self.extra = status, code, detail, extra or {}
 
 
+# GPU-TWIN: exempt — process supervision, signed control I/O and queue lifecycle.
+class BattlePool:
+    """Local hosted-only processes. Only the operator supplies executables and keys."""
+    def __init__(self, binary, server_key, control_key, ports, capacity=4, idle=60):
+        self.binary = str(Path(binary).resolve())
+        self.keys = str(server_key), str(control_key)
+        self.key = read_key(Path(control_key))
+        if not Path(self.binary).is_file() or not 1 <= capacity <= 64 or not 1 <= idle <= 86400:
+            raise ConfigError('invalid worker binary, capacity or idle timeout')
+        flat = [p for pair in ports for p in pair]
+        if not 1 <= len(ports) <= 16 or len(set(flat)) != len(flat) or any(not 1024 <= p <= 65535 for p in flat):
+            raise ConfigError('use 1..16 distinct worker port pairs in 1024..65535')
+        self.ports, self.capacity, self.idle = ports, capacity, idle
+        self.children = {}
+        self.retry = {}
+        self.unused = {}
+        self.starting = {}
+
+    @staticmethod
+    def address(port):
+        return '127.0.0.1:%d' % port
+
+    def stop(self, port):
+        proc = self.children[port]
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+        del self.children[port]
+        self.starting.pop(port, None)
+        self.unused.pop(port, None)
+
+    def close(self, online=None):
+        ports = list(self.children)
+        for port in ports:
+            self.stop(port)
+        if online:
+            # Process-local checkpoints cannot outlive this supervisor.
+            online.hosted.clear()
+            with online.db:
+                online.db.execute("UPDATE match_requests SET state='expired',ticket=NULL WHERE match IN "
+                                  "(SELECT id FROM matches WHERE state='recovering' AND id NOT IN "
+                                  "(SELECT match_id FROM online_recovery))")
+                online.db.execute("UPDATE matches SET state='void' WHERE state='recovering' "
+                                  "AND id NOT IN (SELECT match_id FROM online_recovery)")
+            online.recovering.clear()
+            for port in ports:
+                online.worker_lost(self.address(port))
+
+    def maintain(self, online):
+        now = time.monotonic()
+        for port, proc in list(self.children.items()):
+            control = self.address(port)
+            if proc.poll() is not None:
+                online.worker_lost(control)
+                self.stop(port)
+                self.retry[port] = now + 2
+            elif online.running_on(control):
+                self.unused.pop(port, None)
+            elif now - self.unused.setdefault(port, now) >= self.idle:
+                self.stop(port)
+
+    def launch(self, udp, port, *, public=None, loopback=True):
+        # Never adopt another service already listening on a configured port.
+        with socket.socket() as tcp, socket.socket(type=socket.SOCK_DGRAM) as data:
+            tcp.bind(('127.0.0.1', port))
+            data.bind(('127.0.0.1', udp))
+        self.children[port] = subprocess.Popen([
+            self.binary, '--udp-port', '0', '--ws-port', '0', '--hosted-only', '--quiet',
+            *(['--loopback'] if loopback else ['--control-loopback']),
+            '--battle-port', str(udp), '--server-key-file', self.keys[0],
+            '--control-port', str(port), '--control-key-file', self.keys[1],
+            '--max-matches', str(self.capacity), '--public-address', public or self.address(udp)],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.starting[port] = self.unused[port] = time.monotonic()
+
+    def candidates(self, online):
+        # Prefer the least loaded live worker. Launch at most one more per allocation.
+        live = []
+        for udp, port in self.ports:
+            if port in self.children and self.children[port].poll() is None:
+                control = self.address(port)
+                try:
+                    status = control_call(self.key, control, {'op': 'status'}, timeout=0.25)
+                except (ValueError, OSError):
+                    continue
+                if port in self.starting:
+                    # A newly bound worker cannot contain allocations from an earlier supervisor.
+                    if online.running_on(control):
+                        online.worker_lost(control)
+                    self.starting.pop(port)
+                load = max(online.running_on(control), int(status.get('running', self.capacity)))
+                if load < self.capacity:
+                    live.append((load, port, udp))
+        for _, port, udp in sorted(live):
+            yield dict(address=self.address(udp), control=self.address(port))
+        if any(time.monotonic() - started < 1 for started in self.starting.values()):
+            return
+        for udp, port in self.ports:
+            if port in self.children or time.monotonic() < self.retry.get(port, 0):
+                continue
+            try:
+                self.launch(udp, port)
+            except OSError:
+                self.retry[port] = time.monotonic() + 2
+                continue
+            # Next poll allocates after the signed control listener becomes ready.
+            return
+
+
 class Online:
     def __init__(self, db, cfg, meta=None, battle_tool=None, server_key_file=None, control_key=None, clock=None,
-                 voice_tool=None, voice_key_file=None):
+                 voice_tool=None, voice_key_file=None, pool=None, fleet_path=None):
+        self.pool = pool
+        self.fleet = None
+        if any('fleet' in q for q in cfg['queues'].values()):
+            if not (control_key and battle_tool and server_key_file):
+                raise ConfigError('fleet queues require signed battle control and ticket issuance')
+            self.fleet = BattleFleet(cfg, control_key, fleet_path)
+        if any(q['managed'] for q in cfg['queues'].values()):
+            if not (pool and control_key == pool.key and battle_tool and server_key_file):
+                raise ConfigError('managed queues require a worker pool, battle tool and matching keys')
+            controls = {pool.address(port) for _, port in pool.ports}
+            if any(s['control'] in controls for q in cfg['queues'].values() for s in q['servers']):
+                raise ConfigError('worker control ports overlap external servers')
         self.db, self.cfg, self.meta = db, cfg, meta
         self.voice_tool = str(voice_tool) if voice_tool else None
         self.voice_key_file = str(voice_key_file) if voice_key_file else None
@@ -296,6 +662,10 @@ class Online:
         self.failures = {}       # login name -> [unix ms of recent failures]
         self.profiles = set()    # accounts known to have a meta profile
         self.last_tick = 0
+        self.rooms = {}
+        self.hosted = {}
+        self.recovering = {}
+        self.resume_journal()
 
     # -- sessions -----------------------------------------------------------------------------------------------
 
@@ -576,6 +946,89 @@ class Online:
         row = self.db.execute('SELECT party FROM party_members WHERE account=?', (account,)).fetchone()
         return row[0] if row else None
 
+    # Listings are short-lived presence, never recovered from the party database.
+    # This server processes one request at a time. Both entry paths use _join_party.
+    def _rooms_enabled(self):
+        if not self.cfg['publicRooms']:
+            raise ApiError(403, 'disabled', 'public room discovery is off')
+
+    def _listing(self, pid):
+        room = self.rooms.get(pid)
+        if room and self.clock() >= room['expires']:
+            del self.rooms[pid]
+            return None
+        return room
+
+    def _room_queue(self, qid, compat):
+        queue = self.cfg['queues'].get(qid) if isinstance(qid, str) else None
+        if not queue:
+            raise ApiError(404, 'missing', 'unknown room queue')
+        if not compat:
+            raise ApiError(409, 'party_not_ready', 'a compatible build is required')
+        if queue['mode'] == 'lockstep' and '|numeric:float' in compat:
+            raise ApiError(422, 'numeric_mode', 'this queue requires a deterministic build')
+        return min(queue['teamSize'], self.cfg['partySize'])
+
+    def party_listing(self, body, token):
+        self._rooms_enabled()
+        account, pid = self._leader(token)
+        qid = body.get('queue')
+        if qid == '':
+            self.rooms.pop(pid, None)
+            return self.party_state(account)
+        state = self.party_state(account)[1]
+        if state.get('request'):
+            raise ApiError(409, 'party_busy', 'this party has an active match request')
+        builds = [r[0] for r in self.db.execute('SELECT compat FROM party_members WHERE party=?', (pid,))]
+        if len(set(builds)) != 1:
+            raise ApiError(409, 'party_not_ready', 'members must have the same build')
+        capacity = self._room_queue(qid, builds[0])
+        if len(builds) >= capacity:
+            raise ApiError(409, 'party_full', 'no free team seats')
+        self.rooms = {p: r for p, r in self.rooms.items() if r['expires'] > self.clock()}
+        self.rooms[pid] = dict(room=secrets.token_hex(16), queue=qid, compat=builds[0],
+                               capacity=capacity, expires=self.clock() + 30000)
+        return self.party_state(account)
+
+    def _room(self, pid, compat):
+        listing = self._listing(pid)
+        if not listing or listing['compat'] != compat:
+            return None
+        members = self.db.execute('SELECT m.compat,a.display,m.account=p.leader FROM party_members m '
+                                  'JOIN parties p ON m.party=p.id JOIN accounts a ON m.account=a.id '
+                                  'WHERE m.party=? ORDER BY 3 DESC', (pid,)).fetchall()
+        if (not members or len(members) >= listing['capacity'] or
+                any(m[0] != compat for m in members)):
+            return None
+        return dict(room=listing['room'], queue=listing['queue'], display=members[0][1],
+                    size=len(members), capacity=listing['capacity'])
+
+    def party_browse(self, body, token):
+        self._rooms_enabled()
+        mine = self.party_of(self.player(token))
+        compat = self._compat(body)
+        qid = body.get('queue')
+        self._room_queue(qid, compat)
+        rooms = []
+        for pid, row in list(self.rooms.items()):
+            if pid != mine and row['queue'] == qid:
+                room = self._room(pid, compat)
+                if room:
+                    rooms.append(room)
+                    if len(rooms) == 50:
+                        break
+        return 200, {'rooms': rooms}
+
+    def party_enter(self, body, token):
+        self._rooms_enabled()
+        account = self.player(token)
+        compat = self._compat(body)
+        room = body.get('room')
+        pid = next((p for p, r in self.rooms.items() if r['room'] == room), None)
+        if not pid or not self._room(pid, compat):
+            raise ApiError(404, 'missing', 'no compatible open seat in this room')
+        return self._join_party(account, pid, compat)
+
     def party_state(self, account):
         pid = self.party_of(account)
         if not pid:
@@ -596,6 +1049,11 @@ class Online:
                 fresh = bool(m and queue and self.clock() - m[0] < queue['ticketSeconds'] * 1000)
             if fresh:
                 out['request'] = {'request': row[0], 'queue': row[1], 'state': row[2]}
+        listing = self._listing(pid)
+        if listing:
+            if leader == account:
+                listing['expires'] = self.clock() + 30000
+            out['listing'] = {k: listing[k] for k in ('room', 'queue')}
         return 200, out
 
     def _compat(self, body):
@@ -611,6 +1069,7 @@ class Online:
         pid = self.party_of(account)
         if not pid:
             return
+        self.rooms.pop(pid, None)
         self._cancel_party_requests(pid)   # a queued party cannot play without one of its members
         self.db.execute('DELETE FROM party_members WHERE account=?', (account,))
         rest = self.db.execute('SELECT account FROM party_members WHERE party=? ORDER BY joined,account', (pid,)).fetchall()
@@ -650,7 +1109,9 @@ class Online:
         row = self.db.execute('SELECT id FROM parties WHERE code=?', (code.strip().upper(),)).fetchone()
         if not row:
             raise ApiError(404, 'missing', 'no party with this code (it may have been changed or the party closed)')
-        pid = row[0]
+        return self._join_party(account, row[0], compat)
+
+    def _join_party(self, account, pid, compat):
         if self.party_of(account) == pid:
             self.db.execute('UPDATE party_members SET compat=? WHERE account=?', (compat, account))
             self.db.commit()
@@ -705,6 +1166,7 @@ class Online:
         target = body.get('account')
         if not isinstance(target, str) or self.party_of(target) != pid:
             raise ApiError(404, 'missing', 'account: a member of your party')
+        self.rooms.pop(pid, None)
         self.db.execute('UPDATE parties SET leader=? WHERE id=?', (target, pid))
         self.db.commit()
         return self.party_state(account)
@@ -772,6 +1234,7 @@ class Online:
             if behind:
                 raise ApiError(409, 'party_not_ready', 'every member needs the same build, map and numeric mode as the leader',
                                {'members': behind})
+            self.rooms.pop(pid, None)
             members = [r[0] for r in rows]
             self._cancel_party_requests(pid)
         batch = pid + '/' + secrets.token_hex(6) if pid else None
@@ -800,6 +1263,13 @@ class Online:
             m = self.db.execute('SELECT server,players FROM matches WHERE id=?', (row[4],)).fetchone()
             out.update(match=row[4], slot=row[5], team=row[6], server=m[0] if m else '',
                        players=[{'slot': p['slot'], 'team': p['team'], 'display': p['display']} for p in json.loads(m[1])] if m else [])
+            if row[4] in self.hosted:
+                out['managedLockstep'] = True
+                entry = self.hosted[row[4]]
+                if row[4] in self.recovering:
+                    out['state'] = 'waiting'
+                elif 'restore' in entry:
+                    out['restoreTick'], out['restoreHash'] = entry['restore']
             if row[7]:
                 out['ticket'] = row[7]
         return 200, out
@@ -840,7 +1310,318 @@ class Online:
             free[best] -= size
         return free
 
+    def running_on(self, control):
+        return self.db.execute("SELECT COUNT(*) FROM matches WHERE control=? AND state='running'", (control,)).fetchone()[0]
+
+    # The supervisor keeps only signed relay data, never a client-provided world.
+    # GPU-TWIN: exempt — SQLite recovery journal and remote lease coordination.
+    def persist_fence(self, mid, until):
+        # Record the outer bound BEFORE sending anything that can extend a
+        # relay's authority. A lost reply or process crash cannot shorten it.
+        with self.db:
+            row = self.db.execute("UPDATE online_recovery SET fence_ms=max(fence_ms,?) WHERE match_id=?",
+                                  (until + 1000, mid))
+            if row.rowcount != 1:
+                raise sqlite3.IntegrityError('missing lease journal')
+
+    def persist_checkpoint(self, mid, entry):
+        cp = entry.get('checkpoint')
+        with self.db:
+            self.db.execute("UPDATE online_recovery SET checkpoint=?,captured_ms=? WHERE match_id=?",
+                            (json.dumps(cp, separators=(',', ':')) if cp else None,
+                             entry.get('captured_ms') if cp else None, mid))
+
+    def resume_journal(self):
+        # SQLite is trusted like the account and ticket tables. Never take
+        # destination addresses from storage: only current fleet members qualify.
+        now = now_ms()
+        rows = self.db.execute("""
+            SELECT m.id,m.queue,m.compat,m.players,r.allocation,r.game,r.previous_control,
+                   r.previous_server,r.region,r.fence_ms,r.deadline_ms,r.checkpoint,r.captured_ms
+            FROM matches m LEFT JOIN online_recovery r ON r.match_id=m.id
+            WHERE m.state='recovering' OR (m.state='running' AND
+                  (r.match_id IS NOT NULL OR m.result='{"lease":true}'))
+        """)
+        with self.db:
+            for mid, qid, compat, seats, raw, game, control, server, region, fence, deadline, data, at in rows:
+                try:
+                    if not self.fleet or qid not in self.fleet.queues or game != self.cfg['game']:
+                        raise ValueError('incompatible queue')
+                    if (not data or type(at) is not int or not 0 < at <= now or type(fence) is not int
+                            or not 0 < fence <= now + 8000):
+                        raise ValueError('missing checkpoint or clock moved backwards')
+                    if deadline is None:
+                        if now - at > 15000:
+                            raise ValueError('stale checkpoint')
+                        deadline = now + 60000
+                    if type(deadline) is not int or not now < deadline <= now + 60000:
+                        raise ValueError('expired recovery')
+                    alloc, players, cp = json.loads(raw), json.loads(seats), json.loads(data)
+                    queue = self.cfg['queues'][qid]
+                    expected = dict(queue['allocate'], matchId=mid, compatKey=compat,
+                                    seed=alloc['seed'], players=alloc['players'])
+                    if alloc != expected or len(alloc['players']) != queue['teams'] * queue['teamSize']:
+                        raise ValueError('allocation changed')
+                    humans = [(p['playerId'], p['slot'], p['team']) for p in alloc['players'] if not p.get('bot')]
+                    if not humans or humans != [(p['account'], p['slot'], p['team']) for p in players]:
+                        raise ValueError('inconsistent roster')
+                    entry = dict(queue=qid, allocation=alloc, players=players, lease={}, region=region,
+                                 lost=control, old_address=server, fence_ms=fence)
+                    self.accept_checkpoint(mid, entry, cp)
+                    if ('checkpoint' not in entry or not re.fullmatch('[a-fA-F0-9]+', cp['history'])
+                            or len(cp['history']) % 2 or not re.fullmatch('[0-9]{1,20}', cp['hash'])):
+                        raise ValueError('invalid checkpoint')
+                except (KeyError, TypeError, ValueError, AttributeError, RecursionError):
+                    self.db.execute("UPDATE match_requests SET state='expired',ticket=NULL WHERE match=?", (mid,))
+                    self.db.execute("UPDATE matches SET state='void',result=NULL WHERE id=?", (mid,))
+                    continue
+                entry['captured_ms'] = at
+                entry['captured'] = time.monotonic() - (now - at)/1000
+                self.db.execute("UPDATE matches SET state='recovering',server='',control='' WHERE id=?", (mid,))
+                self.db.execute("UPDATE match_requests SET ticket=NULL WHERE match=?", (mid,))
+                self.db.execute("UPDATE online_recovery SET deadline_ms=? WHERE match_id=?", (deadline, mid))
+                self.hosted[mid] = entry
+                self.recovering[mid] = time.monotonic() + (deadline - now)/1000
+
+    def checkpoint_matches(self):
+        for mid, entry in list(self.hosted.items()):
+            if mid in self.recovering or 'lease' in entry:
+                continue
+            row = self.db.execute("SELECT control FROM matches WHERE id=? AND state='running'", (mid,)).fetchone()
+            if not row:
+                self.hosted.pop(mid, None)
+                continue
+            try:
+                cp = control_call(self.control_key, row[0], {'op': 'checkpoint', 'matchId': mid}, timeout=.25)
+            except (OSError, ValueError):
+                continue
+            self.accept_checkpoint(mid, entry, cp)
+
+    @staticmethod
+    def accept_checkpoint(mid, entry, cp):
+        alloc = entry['allocation']
+        if (isinstance(cp, dict) and cp.get('ok') and cp.get('matchId') == mid and cp.get('seed') == alloc['seed']
+                and cp.get('compatKey') == alloc['compatKey'] and type(cp.get('tick')) is int
+                and 0 < cp['tick'] <= 1000000 and isinstance(cp.get('hash'), str)
+                and isinstance(cp.get('history'), str)
+                and len(cp.get('history', '')) <= 800000):
+            if cp['tick'] > entry.get('checkpoint', {}).get('tick', 0):
+                entry['captured'] = time.monotonic()
+                entry['captured_ms'] = now_ms()
+            entry['checkpoint'] = cp
+        elif 'restore' not in entry or not isinstance(cp, dict) or cp.get('error') == 'checkpoint too large':
+            entry.pop('checkpoint', None)
+
+    # A renewal may reach the relay even if its answer is lost. Fence the latest
+    # deadline ever sent, but only keep sending while a confirmed lease is live.
+    def maintain_leases(self):
+        for mid, entry in list(self.hosted.items()):
+            if 'lease' not in entry or mid in self.recovering:
+                continue
+            row = self.db.execute("SELECT control FROM matches WHERE id=? AND state='running'", (mid,)).fetchone()
+            if not row:
+                del self.hosted[mid]
+                continue
+            lease = entry['lease']
+            now = now_ms()
+            job = lease.get('job')
+            if job and job.done():
+                lease.pop('job')
+                try:
+                    reply = job.result()
+                except (OSError, ValueError):
+                    reply = {}
+                if (reply.get('ok') and reply.get('owner') == lease['owner']
+                        and reply.get('until') == str(lease['sent'])):
+                    lease['confirmed'] = lease['sent']
+                    previous = entry.get('checkpoint', {}).get('tick')
+                    self.accept_checkpoint(mid, entry, reply.get('checkpoint', {}))
+                    if previous != entry.get('checkpoint', {}).get('tick'):
+                        self.persist_checkpoint(mid, entry)
+            if now >= lease['sent'] + 1000:
+                self.worker_lost(row[0], mid)
+            elif now < lease['confirmed'] and now >= lease['sent'] - 5000 and 'job' not in lease:
+                self.persist_fence(mid, now + 6000)
+                lease['sent'] = now + 6000
+                message = dict(op='renew', owner=lease['owner'], until=str(lease['sent']), matchId=mid)
+                lease['job'] = self.fleet.renewals.submit(control_call, self.control_key, row[0],
+                                                         message, timeout=1, correlate=True)
+
+    @staticmethod
+    def new_lease():
+        until = now_ms() + 6000
+        return dict(owner=secrets.token_hex(16), sent=until, confirmed=until)
+
+    def allocate_leased(self, endpoint, allocation, lease, **extra):
+        request = dict(op='allocate-leased', match=allocation, owner=lease['owner'],
+                       until=str(lease['sent']), **extra)
+        reply = control_call(self.control_key, endpoint, request, timeout=1.5, correlate=True)
+        if (not reply.get('ok') or reply.get('owner') != lease['owner']
+                or reply.get('until') != request['until'] or reply.get('matchId') != allocation['matchId']
+                or now_ms() >= lease['sent']):
+            raise OSError('unconfirmed recovery allocation')
+        return reply
+
+    def restore_matches(self):
+        for mid, deadline in list(self.recovering.items()):
+            entry = self.hosted[mid]
+            cp = entry['checkpoint']
+            if time.monotonic() >= deadline:
+                with self.db:
+                    self.db.execute("UPDATE matches SET state='void' WHERE id=? AND state='recovering'", (mid,))
+                    self.db.execute("UPDATE match_requests SET state='expired',ticket=NULL WHERE match=?", (mid,))
+                del self.recovering[mid], self.hosted[mid]
+                continue
+            if now_ms() < entry.get('fence_ms', 0):
+                continue
+            alloc = entry['allocation']
+            queue = self.cfg['queues'][entry['queue']]
+            pending = entry.get('pending')
+            remote = 'lease' in entry
+            if remote and pending:
+                # Never place another copy after an ambiguous reply until its lease is fenced.
+                attempt = entry['attempt']
+                now = now_ms()
+                if now >= attempt['sent'] + 1000:
+                    entry.pop('pending')
+                    entry.pop('attempt')
+                    pending = None
+                elif now < attempt['confirmed'] and now + 6000 > attempt['sent'] and not attempt.get('checked'):
+                    # Only the relay holding this particular lease can acknowledge a renewal.
+                    self.persist_fence(mid, now + 6000)
+                    attempt['checked'] = True
+                    attempt['sent'] = now + 6000
+                    try:
+                        reply = control_call(self.control_key, pending['control'],
+                                             dict(op='renew', owner=attempt['owner'], matchId=mid,
+                                                  until=str(attempt['sent'])), timeout=1, correlate=True)
+                    except (OSError, ValueError):
+                        continue
+                    if (not reply.get('ok') or reply.get('owner') != attempt['owner']
+                            or reply.get('until') != str(attempt['sent'])):
+                        continue
+                    attempt['confirmed'] = attempt['sent']
+                    attempt['verified'] = True
+                elif not attempt.get('verified') or now >= attempt['confirmed']:
+                    continue
+            if pending and not remote:
+                # A dropped allocation reply may already have reserved the last seat.
+                # Resolve that ambiguity through signed status before allocating again.
+                port = int(pending['control'].rpartition(':')[2])
+                if port not in self.pool.children:
+                    entry.pop('pending')
+                    continue
+                try:
+                    status = control_call(self.control_key, pending['control'], {'op': 'status'}, timeout=.25)
+                except (OSError, ValueError):
+                    continue
+                if not any(m.get('matchId') == mid for m in status.get('matches', [])):
+                    entry.pop('pending')
+                    continue
+            if remote and pending:
+                targets = [pending]
+            elif remote:
+                targets = self.fleet.candidates(entry['queue'], [p['account'] for p in entry['players']])
+                targets = [n for n in targets if n.get('recovery') and n['control'] != entry['lost']
+                           and n['address'] != entry['old_address']]
+                if entry.get('region'):
+                    targets.sort(key=lambda n: not n.get('region') or n['region'] == entry['region'])
+            else:
+                targets = [pending] if pending else self.pool.candidates(self)
+            for worker in targets:
+                endpoint = worker['control']
+                try:
+                    tickets = self.issue_tickets(queue, mid, alloc['compatKey'], entry['players'], worker['address'])
+                    # Pin an ambiguous allocation to one endpoint. A lost reply must not create two matches.
+                    if remote:
+                        if not pending:
+                            entry['pending'] = worker
+                            entry['attempt'] = self.new_lease()
+                            self.persist_fence(mid, entry['attempt']['sent'])
+                            self.allocate_leased(endpoint, alloc, entry['attempt'], checkpoint=cp)
+                        elif now_ms() >= entry['attempt']['confirmed']:
+                            break
+                        self.fleet.allocated(endpoint)
+                        entry['lease'] = entry.pop('attempt')
+                        entry['region'] = worker.get('region')
+                    elif not pending:
+                        entry['pending'] = worker
+                        reply = control_call(self.control_key, endpoint,
+                                             {'op': 'allocate', 'match': alloc, 'checkpoint': cp})
+                        if not reply.get('ok'):
+                            entry.pop('pending', None)
+                            continue
+                except (OSError, ValueError, subprocess.SubprocessError, ApiError):
+                    if entry.get('pending'):
+                        break
+                    continue
+                with self.db:
+                    self.db.execute("UPDATE matches SET state='running',server=?,control=?,created=? WHERE id=?",
+                                    (worker['address'], endpoint, self.clock(), mid))
+                    if remote:
+                        self.db.execute("UPDATE online_recovery SET previous_control=?,previous_server=?,region=?,"
+                                        "deadline_ms=NULL WHERE match_id=?",
+                                        (endpoint, worker['address'], entry['region'], mid))
+                    for account, ticket in tickets.items():
+                        self.db.execute("UPDATE match_requests SET ticket=? WHERE match=? AND account=?",
+                                        (ticket, mid, account))
+                entry['restore'] = cp['tick'], cp['hash']
+                entry.pop('pending', None)
+                del self.recovering[mid]
+                break
+
+    def worker_lost(self, control, leased_mid=None):
+        # Reuse request identities, never a lost match or its tickets. A changed party must opt in again.
+        t = self.clock()
+        with self.db:
+            for mid, qid in self.db.execute("SELECT id,queue FROM matches WHERE control=? AND state='running'",
+                                             (control,)).fetchall():
+                if leased_mid is not None:
+                    if mid != leased_mid:
+                        continue
+                elif not self.cfg['queues'].get(qid, {}).get('managed'):
+                    continue
+                entry = self.hosted.get(mid)
+                max_age = 15 if leased_mid else 5
+                if entry and 'checkpoint' in entry and time.monotonic() - entry['captured'] <= max_age:
+                    if leased_mid:
+                        self.db.execute("UPDATE online_recovery SET deadline_ms=? WHERE match_id=?",
+                                        (now_ms()+60000, mid))
+                        entry['lost'] = control
+                        entry['old_address'] = self.db.execute('SELECT server FROM matches WHERE id=?', (mid,)).fetchone()[0]
+                    self.db.execute("UPDATE matches SET state='recovering',server='',control='' WHERE id=?", (mid,))
+                    self.db.execute("UPDATE match_requests SET ticket=NULL WHERE match=?", (mid,))
+                    self.recovering[mid] = time.monotonic() + 60
+                    continue
+                self.hosted.pop(mid, None)
+                rows = self.db.execute("SELECT rowid,account,party,compat FROM match_requests WHERE match=?", (mid,)).fetchall()
+                self.db.execute("UPDATE matches SET state='void',result=? WHERE id=?",
+                                (json.dumps({'reason': 'worker_exit'}), mid))
+                self.db.execute("UPDATE match_requests SET state='expired',match=NULL,slot=NULL,team=NULL,ticket=NULL WHERE match=?", (mid,))
+                for rowid, account, batch, compat in rows:
+                    if self.db.execute('SELECT 1 FROM match_requests WHERE account=? AND rowid>?', (account, rowid)).fetchone():
+                        continue
+                    pid = batch.split('/')[0] if batch else None
+                    if self.party_of(account) != pid:
+                        continue
+                    if pid:
+                        members = set(self.db.execute('SELECT account,compat FROM party_members WHERE party=?', (pid,)))
+                        if members != {(a, c) for _, a, b, c in rows if b == batch}:
+                            continue
+                        if self.db.execute("SELECT 1 FROM match_requests WHERE party LIKE ? AND rowid>?",
+                                           (pid + '/%', max(i for i, _, b, _ in rows if b == batch))).fetchone():
+                            continue
+                        self.rooms.pop(pid, None)
+                    self.db.execute("UPDATE match_requests SET state='waiting',queued=?,polled=? WHERE rowid=?", (t, t, rowid))
+
     def matchmake(self):
+        if self.fleet:
+            self.fleet.poll(self.db)
+            self.maintain_leases()
+        if self.pool:
+            self.pool.maintain(self)
+        if self.recovering:
+            self.restore_matches()
         t = self.clock()
         for queue in self.cfg['queues'].values():
             # Expire requests whose client stopped polling (30 s) or that waited past the queue timeout.
@@ -925,23 +1706,60 @@ class Online:
             for _ in range(queue['teamSize'] - sum(1 for p in players if p['team'] == team)):
                 bots.append({'slot': slot + 1 + len(bots), 'team': team, 'bot': True})
         server, control = '', ''
-        if queue['servers']:
+        lease = None
+        remote = 'fleet' in queue
+        if remote or queue['managed'] or queue['servers']:
             allocation = dict(queue['allocate'])
             allocation.update(matchId=match_id, compatKey=compat, seed=str(random.SystemRandom().randrange(1, 1 << 53)),
                               players=[{'playerId': p['account'], 'slot': p['slot'], 'team': p['team'], 'name': p['display']} for p in players] + bots)
-            for s in queue['servers']:
+            targets = self.pool.candidates(self) if queue['managed'] else queue['servers']
+            if remote:
+                targets = self.fleet.candidates(queue['id'], [p['account'] for p in players])
+            for s in targets:
                 if not s['control'] or not self.control_key:
                     server = s['address']   # pre-allocated / self-seating server: tickets only
                     break
                 try:
-                    reply = control_call(self.control_key, s['control'], {'op': 'allocate', 'match': allocation})
+                    options = dict(timeout=1.5, correlate=True) if remote else {}
+                    if remote and s.get('recovery'):
+                        lease = self.new_lease()
+                        reply = self.allocate_leased(s['control'], allocation, lease)
+                    else:
+                        reply = control_call(self.control_key, s['control'], {'op': 'allocate', 'match': allocation}, **options)
                 except (OSError, ValueError):
+                    if remote:
+                        self.fleet.samples.pop(s['control'], None)
+                        return False  # ambiguous acknowledgement, do not send this ID to another host
                     continue
                 if reply.get('ok'):
+                    if remote:
+                        if str(reply.get('matchId')) != match_id:
+                            return False
+                        self.fleet.allocated(s['control'])
+                        server, control = s['address'], s['control']
+                        break
                     server, control = reply.get('server') or s['address'], s['control']
                     break
             if not server:
                 return False   # every battle server is full or down: the group stays queued
+        tickets = self.issue_tickets(queue, match_id, compat, players, server)
+        if (queue['managed'] or lease) and queue['mode'] == 'lockstep':
+            self.hosted[match_id] = dict(allocation=allocation, players=players, queue=queue['id'])
+        self.db.execute('INSERT INTO matches(id,queue,compat,server,control,players,created,state) VALUES(?,?,?,?,?,?,?,?)',
+                        (match_id, queue['id'], compat, server, control,
+                         json.dumps([{k: p[k] for k in ('account', 'slot', 'team', 'display')} for p in players]), self.clock(), 'running'))
+        if lease:
+            self.hosted[match_id].update(lease=lease, region=s.get('region'))
+            self.db.execute("INSERT INTO online_recovery(match_id,allocation,game,previous_control,"
+                            "previous_server,region,fence_ms) VALUES(?,?,?,?,?,?,?)",
+                            (match_id, json.dumps(allocation), self.cfg['game'], control, server,
+                             s.get('region'), lease['sent'] + 1000))
+        for p in players:
+            self.db.execute("UPDATE match_requests SET state='matched',match=?,slot=?,team=?,ticket=? WHERE id=?",
+                            (match_id, p['slot'], p['team'], tickets.get(p['account']), p['request']))
+        return True
+
+    def issue_tickets(self, queue, match_id, compat, players, server):
         tickets = {}
         if server:
             if not (self.battle_tool and self.server_key_file):
@@ -954,13 +1772,7 @@ class Online:
                 if out.returncode != 0 or not out.stdout.strip():
                     raise ApiError(503, 'unavailable', 'aiverse_battle ticket failed')
                 tickets[p['account']] = out.stdout.strip()
-        self.db.execute('INSERT INTO matches(id,queue,compat,server,control,players,created,state) VALUES(?,?,?,?,?,?,?,?)',
-                        (match_id, queue['id'], compat, server, control,
-                         json.dumps([{k: p[k] for k in ('account', 'slot', 'team', 'display')} for p in players]), self.clock(), 'running'))
-        for p in players:
-            self.db.execute("UPDATE match_requests SET state='matched',match=?,slot=?,team=?,ticket=? WHERE id=?",
-                            (match_id, p['slot'], p['team'], tickets.get(p['account']), p['request']))
-        return True
+        return tickets
 
     def apply_result(self, match_id, winner, valid=True):
         """Rates a finished match once (team Elo) and submits the new ratings to the queue's leaderboard."""
@@ -1005,15 +1817,28 @@ class Online:
         """Pulls MatchReports from the battle servers this server allocated on (BattleControl op "reports")."""
         if not self.control_key:
             return
-        controls = {r[0] for r in self.db.execute("SELECT DISTINCT control FROM matches WHERE state='running' AND control!=''")}
+        controls, remote = set(), set()
+        for control, queue in self.db.execute("SELECT DISTINCT control,queue FROM matches WHERE state='running' AND control!=''"):
+            controls.add(control)
+            if self.fleet and queue in self.fleet.queues:
+                remote.add(control)
+        if self.fleet:
+            for control in set(self.fleet.reports)-controls:
+                if self.fleet.reports[control].done():
+                    del self.fleet.reports[control]
         for control in controls:
             try:
-                reply = control_call(self.control_key, control, {'op': 'reports'})
+                if control in remote:
+                    reply = self.fleet.reports_for(control)
+                    if reply is None or not reply.get('ok'):
+                        continue
+                else:
+                    reply = control_call(self.control_key, control, {'op': 'reports'})
             except (OSError, ValueError):
                 continue
             for report in reply.get('reports', []) or []:
                 mid = str(report.get('matchId', ''))
-                if not self.db.execute("SELECT 1 FROM matches WHERE id=? AND state='running'", (mid,)).fetchone():
+                if not self.db.execute("SELECT 1 FROM matches WHERE id=? AND state='running' AND control=?", (mid, control)).fetchone():
                     continue
                 trusted = (report.get('consensus') or report.get('verified')) and not report.get('desync') and not report.get('aborted')
                 winner = int(report.get('result', 0))
@@ -1027,6 +1852,8 @@ class Online:
         try:
             self.matchmake()
             self.collect_reports()
+            if self.pool:
+                self.checkpoint_matches()
         except (ApiError, sqlite3.Error):
             self.db.rollback()
 
@@ -1076,6 +1903,16 @@ def route(online, method, path, body, token):
         return online.leaderboard(token, p[1], query)
     if len(p) == 3 and p[0] == 'leaderboards' and p[2] == 'scores' and method == 'POST':
         return online.score(body, token, p[1])
+    if method == 'GET' and len(p) == 3 and p[:2] == ['match', 'probes']:
+        online.player(token)
+        if not online.fleet:
+            raise ApiError(404, 'missing', 'no fleet')
+        return 200, {'nodes': online.fleet.probes(p[2])}
+    if method == 'POST' and p == ['match', 'latency']:
+        account = online.player(token)
+        if not online.fleet:
+            raise ApiError(404, 'missing', 'no fleet')
+        return 200, online.fleet.record_latency(account, body.get('queue'), body.get('samples'))
     if method == 'POST' and p == ['match', 'queue']:
         return online.queue_join(body, token)
     if len(p) == 3 and p[:2] == ['match', 'requests'] and method == 'GET':
@@ -1090,7 +1927,8 @@ def route(online, method, path, body, token):
     if p == ['party'] and method == 'POST':
         return online.party_create(body, token)
     if len(p) == 2 and p[0] == 'party' and method == 'POST':
-        action = {'join': online.party_join, 'ready': online.party_ready, 'leave': online.party_leave,
+        action = {'listing': online.party_listing, 'browse': online.party_browse, 'enter': online.party_enter,
+                  'join': online.party_join, 'ready': online.party_ready, 'leave': online.party_leave,
                   'kick': online.party_kick, 'promote': online.party_promote, 'code': online.party_code,
                   'voice': online.party_voice}.get(p[1])
         if action:
@@ -1216,6 +2054,11 @@ def main():
     serve.add_argument('--public-origin', help='exact browser origin behind a TLS proxy, e.g. https://game.example')
     serve.add_argument('--meta-binary', type=Path, help='aiverse_meta_service (leaderboards and /rpc)')
     serve.add_argument('--meta-config', type=Path, help='meta service definition (service.json / service.generated.json)')
+    serve.add_argument('--worker-binary', type=Path, help='local aiverse_server for managed queues')
+    serve.add_argument('--worker-count', type=int, default=2)
+    serve.add_argument('--worker-port', type=int, default=28000, help='first UDP port, paired with TCP port +1')
+    serve.add_argument('--worker-capacity', type=int, default=4)
+    serve.add_argument('--worker-idle', type=int, default=60, help='idle lifetime in seconds')
     serve.add_argument('--battle-tool', type=Path, help='aiverse_battle (match tickets)')
     serve.add_argument('--server-key-file', type=Path, help='key shared with the battle servers (aiverse_battle keygen)')
     serve.add_argument('--control-key-file', type=Path, help='battle servers\' control key')
@@ -1244,13 +2087,35 @@ def main():
             if not args.meta_config:
                 p.error('--meta-binary needs --meta-config')
             meta = meta_server.Host(db, args.meta_binary.resolve(), args.meta_config.resolve())
+        pool = None
+        if any(q['managed'] for q in cfg['queues'].values()):
+            if not (args.worker_binary and args.server_key_file and args.control_key_file and args.battle_tool):
+                p.error('managed queues require --worker-binary, --battle-tool, --server-key-file and --control-key-file')
+            if not 1 <= args.worker_count <= 16:
+                p.error('--worker-count must be 1..16')
+            read_key(args.server_key_file)
+            ports = [(args.worker_port + 2*i, args.worker_port + 2*i + 1) for i in range(args.worker_count)]
+            pool = BattlePool(args.worker_binary, args.server_key_file, args.control_key_file, ports,
+                              args.worker_capacity, args.worker_idle)
         online = Online(db, cfg, meta, args.battle_tool and args.battle_tool.resolve(), args.server_key_file,
                         read_key(args.control_key_file) if args.control_key_file else None,
-                        voice_tool=args.voice_tool and args.voice_tool.resolve(), voice_key_file=args.voice_key_file)
+                        voice_tool=args.voice_tool and args.voice_tool.resolve(), voice_key_file=args.voice_key_file, pool=pool, fleet_path=args.config)
         server = OnlineHTTPServer(('127.0.0.1', args.port), handler(online, args.public_origin))
         server.online = online
         print('Online backend: http://127.0.0.1:%d' % server.server_port, flush=True)
-        server.serve_forever(poll_interval=0.25)
+        def shutdown(*_):
+            raise SystemExit(0)
+
+        if pool or online.fleet:
+            signal.signal(signal.SIGTERM, shutdown)
+        try:
+            server.serve_forever(poll_interval=0.25)
+        finally:
+            server.server_close()
+            if online.fleet:
+                online.fleet.close()
+            if pool:
+                pool.close(online)
 
 
 if __name__ == '__main__':

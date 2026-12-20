@@ -193,20 +193,40 @@ render::PointLight GameLights::glowLight(const Glow& g, float3 ground, float yaw
     return l;
 }
 
-std::vector<GameLights::MapLight> GameLights::parseMapLights(const Json& lights) {
-    std::vector<MapLight> out;
-    for (const Json& j : lights.items()) {
+// GPU-TWIN: exempt — map import. SIMD: exempt — JSON parsing and structural ECS writes.
+World GameLights::parseLightWorld(const Json& lights, size_t limit) {
+    World out;
+    const auto count = std::min(lights.items().size(), limit);
+    for (size_t i = 0; i < count; ++i) {
+        const auto& j = lights[i];
         if (!j.isObject()) continue;
         MapLight m;
+        m.sourceIndex = i;
         static_cast<Glow&>(m) = parseGlow(j);
         const Json& p = j["pos"];
         m.x = p.size() >= 2 ? float(p[0].fx().toDouble()) : num(j, "x", 0);
         m.z = p.size() >= 2 ? float(p[1].fx().toDouble()) : num(j, "z", 0);
         const std::string bake = j.getStr("bake");
         m.bake = bake == "mixed" ? 1 : bake == "baked" ? 2 : 0;
-        out.push_back(m);
+        out.add<Light>(out.create(), m);
     }
     return out;
+}
+
+namespace {
+std::vector<GameLights::MapLight> exportLights(const World& world) {
+    std::vector<GameLights::MapLight> out;
+    world.eachExistingConst<GameLights::Light>([&](Entity, const auto& m) { out.push_back(m); });
+    return out;
+}
+}
+
+std::vector<GameLights::MapLight> GameLights::parseMapLights(const Json& lights) {
+    return exportLights(parseLightWorld(lights));
+}
+
+std::vector<GameLights::MapLight> GameLights::mapLights() const {
+    return mapLights_ ? exportLights(*mapLights_) : std::vector<MapLight>{};
 }
 
 void GameLights::configure(const Json& game, const Json& mapBlock) {
@@ -214,7 +234,7 @@ void GameLights::configure(const Json& game, const Json& mapBlock) {
 }
 
 void GameLights::configure(const Json& game, const Json& map, const Json& lights) {
-    mapLights_ = parseMapLights(lights);
+    mapLights_ = std::make_shared<const World>(parseLightWorld(lights));
     const std::string mapPreset = map.getStr("preset", "");
     preset_ = mapPreset.empty() ? game.getStr("preset", "") : mapPreset;
     const PresetDef* pr = nullptr;

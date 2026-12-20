@@ -73,12 +73,12 @@ public:
         }
         return out;
     }
-    void setSnapshot(const std::vector<AnchoredPlant>& records) {
+    void setSnapshot(const std::vector<AnchoredPlant>& records,bool allowGrassClumps=false) {
         if(records.size()>kMaxAnchors)
             throw std::length_error("TerraWeave rooted plant budget");
         std::map<AnchoredPlantId,AnchoredPlant> validated;
         for(const auto& plant:records) {
-            validate(plant);
+            validate(plant,allowGrassClumps);
             const auto id=identity(plant.anchor);
             if(!validated.emplace(id,plant).second)
                 throw std::invalid_argument("TerraWeave duplicated rooted plant");
@@ -192,6 +192,8 @@ public:
         std::vector<Pending> pending;
         for(const auto& [id,p]:plants_) {
             const auto& anchor=p.anchor;
+            // Planetary clumps share the anchor index but never produce tree falls.
+            if(anchor.roots.habit==PlantHabit::Grass)continue;
             const auto evaluated=evaluate(p);
             if(!evaluated)continue;
             const auto& next=*evaluated;
@@ -257,15 +259,16 @@ private:
     static AnchoredPlantId identity(const RootAnchor& p){
         return {p.speciesId,p.plantKey};
     }
-    static void validate(const AnchoredPlant& plant){
+    static void validate(const AnchoredPlant& plant,bool allowGrassClumps=false){
         const auto& p=plant.anchor;
         if(!p.speciesId || !p.plantKey ||
            p.xCm<-kWorldLimitCm || p.xCm>kWorldLimitCm ||
            p.zCm<-kWorldLimitCm || p.zCm>kWorldLimitCm)
             throw std::invalid_argument("TerraWeave invalid root anchor");
         validateRootProfile(p.roots);
-        if(p.roots.habit==PlantHabit::Grass)
-            throw std::invalid_argument("TerraWeave grass has no rooted ECS records");
+        if(p.roots.habit==PlantHabit::Grass &&
+           (!allowGrassClumps || plant.fallen || plant.support.uprooted))
+            throw std::invalid_argument("TerraWeave invalid grass clump");
         (void)plantAppearance(plant.environment);
         if(plant.support.plantKey &&
            (plant.support.plantKey!=p.plantKey ||

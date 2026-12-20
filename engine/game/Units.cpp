@@ -1,5 +1,6 @@
 // Orders and movement: move/attack-move/patrol, gathering from nodes and fields (with harvesters,
 // reclaim, upkeep), construction in walk/warp/morph modes, repair, entering garrisons, casting.
+#include "DeformationCollision.h"
 #include "Internal.h"
 #include <algorithm>
 #include <map>
@@ -244,7 +245,7 @@ bool GameCore::attackSlot(Simulation& sim, Entity e, Entity target, Real range, 
     Real rT = tt.structure ? Real::fromInt(std::max(tt.footprintW, tt.footprintH)) / 2 : tt.radius;
     Real ring = rT + t.radius + range / 2 + Real::fromRatio(1, 20);
     if (c->slotTarget == target && c->slot >= 0 && sim.tick() < c->slotTick + 20) {
-        const Surface* S0 = state(sim).surface.get();
+        const Surface* S0 = state(sim).grid.surf.get();
         out = S0 ? S0->project(tp + S0->fromPlane(tp, dir32(c->slot) * ring)) : tp + dir32(c->slot) * ring;
         return true;
     }
@@ -254,7 +255,7 @@ bool GameCore::attackSlot(Simulation& sim, Entity e, Entity target, Real range, 
     n = std::clamp(n, 4, 32);
     const int stride = 32 / n;
     n = 32 / stride;
-    const Surface* S = state(sim).surface.get();
+    const Surface* S = state(sim).grid.surf.get();
     Vec3 d = S ? S->toPlane(tp, me - tp) : flat(me - tp);
     if (d.length() == Real{}) d = {kOne, Real{}, Real{}};
     int k0 = 0;
@@ -815,7 +816,7 @@ void sysMovement(Simulation& sim) {
     core.servePathWaits(sim);   // async unit paths (rules movement.pathRequests)
     sysFlowFields(sim);
 
-    if (gs.surface) { core.moveSphere(sim); return; }   // planets (Planets.cpp)
+    if (gs.grid.surf) { core.moveSphere(sim); return; }   // planets (Planets.cpp)
 
     // 1) desired movement along paths
     if (rules.movement.rvo) core.moveAgents(sim);
@@ -887,7 +888,7 @@ void sysMovement(Simulation& sim) {
         anchored[e.index] = anchor;
     });
     const Real deadZone = Real::fromRatio(3, 100);
-    if (!core.genericSeparation) core.mechSeparation(sim, weight, anchored, deadZone, pushes.size(), [&](Entity e, Vec3 d) { pushes.push_back({e, d}); });   // agent-mech BA: same pushes as the loop below, faster in crowds
+    if (!core.genericSeparation && !w.resourceConst<DeformationContacts>()) core.mechSeparation(sim, weight, anchored, deadZone, pushes.size(), [&](Entity e, Vec3 d) { pushes.push_back({e, d}); });   // agent-mech BA: same pushes as the loop below, faster in crowds
     else w.each<Mobile, Unit, Transform>([&](Entity e, Mobile& m, Unit& u, Transform& tr) {
         if (u.flags & kUnitOffMap) return;
         if (rules.lanes.enabled && w.has<LaneWalker>(e)) return; // lane walkers keep strictly to their lane
@@ -895,7 +896,7 @@ void sysMovement(Simulation& sim) {
         Vec3 acc{};
         bool any = false;
         (void)m;
-        gs.hash.query(tr.pos, t.radius * 2 + kOne, [&](Entity o) {
+        gs.hash.query(tr.pos, contactSpan(w,t.radius * 2 + kOne,t.radius), [&](Entity o) {
             if (o == e) return;
             auto* ou = w.tryGet<Unit>(o);
             if (!ou || !w.has<Mobile>(o)) return;
@@ -904,7 +905,8 @@ void sysMovement(Simulation& sim) {
             Vec3 d = flat(tr.pos - w.get<Transform>(o).pos);
             Real len = d.length();
             if (w.get<Unit>(o).flags & kUnitOffMap) return;
-            Real overlap = t.radius + ot.radius - len - deadZone;
+            Real overlap = deformationContact(w,rules,e).radius(d*Real::fromInt(-1),t.radius)
+                         + deformationContact(w,rules,o).radius(d,ot.radius) - len - deadZone;
             if (overlap <= Real{}) return;
             if (len == Real{}) { // exact overlap: deterministic direction from entity indices
                 d = (e.index < o.index) ? Vec3{kOne, Real{}, Real{}} : Vec3{-kOne, Real{}, Real{}};

@@ -1,0 +1,11 @@
+{
+  "sha": "9836dc8d7214dd6706cc3947814be9e14219186d",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3.12 -B tests/editor/ui_sprites_mcp.py \"$B/aiversemcp\" \"$PWD\"\nctest --test-dir \"$B\" -R \"^(ecs_native_persistence_test|deformation_mesh_metal|deformation_mesh|physics_runtime|physics_scene|object_deformation|object_deformation_metal|collider_shape|studio_session)$\" --no-tests=error --timeout 250 -V > \"$B/policy-final.log\" 2>&1\ngrep -E \"CCD|mesh pairs|rotated triangle|PASS ECS|Metal mesh axes|dynamic mesh responds|Passed|PASS Box3D|PASS sprite collision|PASS model collision|Metal 1026|PASS Metal raster|100% tests passed|collider_shape:\" \"$B/policy-final.log\"\ntest $(grep -c \" Passed \" \"$B/policy-final.log\") -eq 9\ntest $(grep -c \"PASS ECS .* CCD fast pair\" \"$B/policy-final.log\") -eq 2\ntest $(grep -c \"PASS ECS .* CCD impact limit\" \"$B/policy-final.log\") -eq 2\ntest $(grep -c \"PASS ECS .* CCD exhaustion policy\" \"$B/policy-final.log\") -eq 2\ngrep -q \"mesh CCD exhaustion policies\" \"$B/policy-final.log\"\ngrep -q \"mesh CCD impact limits are per dynamic body\" \"$B/policy-final.log\"\ngrep -q \"Metal mesh axes impact 243\" \"$B/policy-final.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/sprite-deformation-9836dc8d72.log.txt",
+  "sha256": "d55bde8c83787aa26b90d0f5e3148170cb9989cd25ee61218fe6cfb1d3787291"
+}

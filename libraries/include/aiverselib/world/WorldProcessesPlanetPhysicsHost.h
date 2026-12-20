@@ -126,14 +126,14 @@ inline void installPlanetForestPhysicsAuthority(Simulation& sim,const PlanetFore
     sim.addSystem(SystemAccess::named("worldprocess.planet_forest_physics")
         // Box3D samples PHYSIS gravity, wind and storms at each live body's position.
         .read<physis::GravityField, physis::Atmosphere, physis::WindZone, physis::WindShelter, physis::StormEvent>()
-        .readResource<physis::GravitySettings, physis::State, game::GameState>()
+        .readResource<physis::GravitySettings, physis::State, game::GameState, game::PlanetSurfaceState>()
         .readResource<terraweave::TerraWeaveAuthorityResource, evolve::PlanetRootDeliveryResource,
                       evolve::PlanetDeadwoodResource, terraweave::ForestHarvestResource>()
         .writeResource<PlanetConsequenceResource>()
         .hasOrderedEffects().stage("planet.physics"), [physics,forest](Simulation& current){
         const auto* state=current.world().resourceConst<game::GameState>();
-        if(!state||!state->surface||
-           !physics->step(current.world(),state->surface,state->planetTerrainRevision,
+        if(!state||!state->grid.surf||
+           !physics->step(current.world(),state->grid.surf,game::planetSurfaceState(current.world()).revision,
                           current.tick(),current.tickRate(),current.stateRestoreSerial(),forest))
             throw std::runtime_error("planet forest physics publication failed; stop authoritative host");
     });

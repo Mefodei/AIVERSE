@@ -15,6 +15,36 @@ integrity-checked parts, adds a service worker that supplies COOP/COEP on hosts 
 (GitHub Pages; one reload on the first visit), `_headers` and `.nojekyll`. `tools/web/serve.py <dir>` serves a
 build locally with the headers; `--no-isolation` imitates GitHub Pages.
 
+Standalone player builds without activation pre-JS preload index.wasm and index.data
+as anonymous fetches in the document head. The stager removes these raw hints
+before splitting the archive so the browser never requests both representations.
+
+The static loader preloads JS and WebAssembly concurrently with the integrity-checked data parts
+after isolation succeeds. It reads the manifest embedded in the entry HTML. Keep startup.json for
+old pages. The script executes only after the archive has passed size and integrity checks.
+
+Use `--gzip` with stage_static.py for a host that supports precompressed files (for example
+`gzip_static on` with Nginx). It writes smaller .gz variants of the runtime, shader pack and parts.
+Keep the originals. Serve the original URLs with Content-Encoding gzip for accepting clients,
+Vary Accept-Encoding, and the original MIME type, especially application/wasm. Do not double-compress.
+On a plain file host leave the switch off. Cache content-addressed parts as immutable. Revalidate
+the entry HTML, scripts and other unhashed files on deploy.
+
+For Brotli-capable hosts install the `brotli` command and stage with both
+`--brotli --gzip`. The two options work independently. Brotli quality 10 takes
+extra build time. Enable static Brotli negotiation on the host and serve .br
+variants with Content-Encoding br at the original URLs. Keep gzip and original
+files for other clients. The local HTTP/1.1 preview negotiates both formats and
+uses representation-specific ETags to revalidate files after a rebuild.
+GPU-TWIN: exempt — packaging, browser hints and HTTP I/O.
+
+Preview locally with `python3 tools/web/stage_static.py "$PLAYER" "$SITE" --gzip` then
+`python3 tools/web/serve.py "$SITE"`. The preview server negotiates fresh compressed files and
+revalidates cached responses, so rebuilding can replace a file at the same URL.
+The web map loader reuses the camera footprint within the initial scan. It finishes the progress
+bar once models, shaders and splash images are ready. Boot minimum display time and shader warmup
+settings are unchanged. GPU-TWIN: exempt — asset queue control and HTTP delivery.
+
 ## Toolchain
 
 One Emscripten version: `platform/web/emscripten-version.txt` (CI and releases use the same one).

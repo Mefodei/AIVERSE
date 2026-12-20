@@ -14,7 +14,7 @@ from pathlib import Path
 
 # Stable, already-implemented families; expand this as new universal authoring areas land.
 REQUIRED = {
-    "ui_sprites": ("ui_sprites_preview", "ui_sprites_create"),
+    "ui_sprites": ("object_deformation_preview", "sprite_deformation_preview", "ui_sprites_preview", "ui_sprites_create"),
     "macro": ("macro_material_templates", "macro_surface_validate", "macro_surface_save", "texture_graph_get", "texture_graph_bake_set", "texture_graph_material_variant", "material_apply"),
     "core": ("open_game", "map_validate"),
     "actor_map": ("actor_get", "actor_set"),
@@ -24,7 +24,7 @@ REQUIRED = {
     # Motion Director (4.1.0, CMake AIVERSE_MOTION_DIRECTOR, default ON); an OFF build fails this family by design.
     "motion_director": ("motion_list", "motion_create", "motion_get", "motion_set", "motion_validate", "motion_providers",
                         "motion_sample", "motion_generate", "motion_retarget"),
-    "terrain": ("terrain_season_get", "terrain_season_set", "terrain_sculpt", "terrain_material", "terraweave_meadow_get", "terraweave_meadow_set"),
+    "terrain": ("terrain_season_get", "terrain_season_set", "terraweave_photo_preview", "terraweave_photo_import", "terrain_sculpt", "terrain_material", "terraweave_meadow_get", "terraweave_meadow_set"),
     "planet_forest": ("planet_forest_get", "planet_forest_set", "planet_forest_plant", "planet_forest_move", "planet_forest_remove"),
     "lighting": ("light_list", "scene_light_create", "lightbake_get", "lightbake_set", "lightbake_bake", "lightbake_status"),
     "physis": ("physis_get", "physis_set"),

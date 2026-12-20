@@ -4,6 +4,8 @@
 // commands whose order matters (triggers, scripts and replays see them), so all are marked hasOrderedEffects().
 // A system that changes what it touches updates its entry here; rerun the discovery to regenerate. Reads of the
 // gameplay data components (E4.2) are added by hand where the measured runs had none of that data.
+#include "DeformationCollision.h"
+#include "engine/game/ObjectDeformation.h"
 #include "engine/game/MapZone.h"
 #include "Internal.h"
 #include "Native.h"
@@ -218,6 +220,7 @@ SystemAccess coreSystemAccess(const std::string& name) {
         }},
         {"movement", [] {
             return SystemAccess::named("movement")
+                .read<ObjectDeformation>().readResource<DeformationContacts>()
                 .readResource<RulesConfig>()
                 .read<DamageTaken, SpeedModifier>()   // gameplay data (E4.2)
                 .read<EncBossState, LaneWalker, Retreating, ServiceHold, Transport>()
@@ -246,6 +249,7 @@ SystemAccess coreSystemAccess(const std::string& name) {
         }},
         {"projectiles", [] {
             return SystemAccess::named("projectiles")
+                .read<ObjectDeformation>().readResource<DeformationContacts>()
                 .readResource<RulesConfig>()
                 .read<DamageTaken>()   // gameplay data (E4.2)
                 .read<Retreating>()
@@ -387,6 +391,7 @@ SystemAccess coreSystemAccess(const std::string& name) {
         }},
         {"scripts", [] {
             return SystemAccess::named("scripts")
+                .write<ObjectDeformation>()
                 .read<DamageTaken, DefeatGuard, SendGate, SpeedModifier>()   // gameplay data (E4.2)
                 .read<ResourceStock, Retreating>()
                 .write<AbilityState, Buffs, Cargo, Combat, Mobile, Orders, Owner, PlayerEconomy, PlayerInfo, Production, RaidPlayer, ScriptData, ScriptStats, SideCareer, SidePrompt, SideTerritory, Stance, Statuses, Transform, Unit>()

@@ -1,0 +1,8 @@
+PASS sprite grids 2-48, independent axes, default grid, row-major UVs, winding and invalid sizes
+PASS sprite deformation 1025 controls, topology, UV, damage, HP, invalid inputs and reopen
+PASS automatic preview and exact seed replay across independent MCP processes
+PASS illustrated 50-resource export and expanded option type checks
+PASS modular frame preview, 17 part PNGs, exact export and option validation
+PASS mixed button modes, 9 part PNGs, patch export and checkbox exclusion
+PASS sprite preview, saved bytes, reopen, duplicate and invalid input checks
+1/1 Test #1048: studio_session ...................   Passed   29.96 sec

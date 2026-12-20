@@ -544,6 +544,12 @@ public:
             done(std::move(sources));
         });
     }
+    std::filesystem::path placePlayer() override {
+        return studio::StudioPlaceGroup::executable(exeDir());
+    }
+    PlayerExitStatus launchPlacePlayer(const std::filesystem::path& exe,const std::vector<std::string>& args) override {
+        return launchExecutable(exe,args);
+    }
     PlayerExitStatus launchGamePlayer(const std::vector<std::string>& args) override {
         const auto exe=studio::studioNetworkPlayer(exeDir()/L"AiverseGame.exe");
         return launchExecutable(exe,args);

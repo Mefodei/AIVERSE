@@ -6,6 +6,8 @@ import type { StudioRules } from '../types';
 import { RULE_GROUPS, parseRuleInput, typeValues, type RuleValue } from './rulesSchema';
 import { fuzzyScore } from '../commandSearch';
 import './RulesPanel.css';
+import ObjectDeformation from './ObjectDeformation';
+import SpriteDeformation from './SpriteDeformation';
 import PlanetForestPanel from './PlanetForestPanel';
 
 /** Rules: unit types as a form of known fields (validated by the game loader on every write). */
@@ -154,6 +156,10 @@ export default function RulesPanel({ projectPath, historyVersion, onChanged, ope
             {raw === null ? 'Edit JSON' : 'Form'}</button>
         </div>
         <p className="rules__note">Changes are validated by the game loader and saved to rules.json at once. Blank = inherit / default.</p>
+        {raw===null&&<ObjectDeformation key={projectPath+':3d:'+typeId+':'+JSON.stringify((rules.resolved[typeId] as {view?:unknown})?.view)}
+          project={projectPath} type={rules.resolved[typeId]} busy={busy} save={shape=>write('types.'+typeId+'.view.deformation',shape)}/>}
+        {raw===null&&<SpriteDeformation key={projectPath+':'+typeId+':'+JSON.stringify((rules.resolved[typeId] as {sprite?:unknown})?.sprite)}
+          project={projectPath} type={rules.resolved[typeId]} busy={busy} save={sprite=>write('types.'+typeId+'.sprite',sprite)}/>}
         {raw !== null ? <div className="rules__rawbox">
           <textarea disabled={busy} aria-invalid={!!syntaxError} value={raw} onChange={e => {setError('');setRaw(e.target.value);}} spellCheck={false} aria-label={'JSON of ' + typeId}/>
           <button type="button" disabled={busy||!typeDraftDirty||!!syntaxError} onClick={() => { try { void write('types.' + typeId, JSON.parse(raw)).then(saved=>{if(saved)setRaw(null);}); } catch (e) { setError('JSON: ' + (e instanceof Error ? e.message : String(e))); } }}>Validate &amp; save</button>

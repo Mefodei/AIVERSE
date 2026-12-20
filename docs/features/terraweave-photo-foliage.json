@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "id": "terraweave-photo-foliage",
+  "owner": "terraweave",
+  "changed_paths": [
+    "CMakeLists.txt",
+    "apps/editor/core/ModelingOps.cpp",
+    "apps/editor/core/ModelingOps.h",
+    "apps/editor/core/PhotoFoliageOps.cpp",
+    "apps/studio-native/CMakeLists.txt",
+    "apps/studio-native/StudioHost.cpp",
+    "apps/studio-native/StudioSession.cpp",
+    "apps/studio-native/tests/StudioSessionTests.cpp",
+    "apps/studio-native/StudioTools.h",
+    "apps/studio-web/src/panels/PhotoFoliage.tsx",
+    "apps/studio-web/src/panels/SceneBrushBar.tsx",
+    "apps/studio-web/src/panels/ToolPanel.tsx",
+    "docs/agents/contracts/workflow-parallel.md",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/live/site.json",
+    "docs/devlog/systems.json",
+    "docs/terrain/vegetation-authoring.md",
+    "skills/catalog.json",
+    "skills/world/aiverse-terra-vegetation/SKILL.md",
+    "tests/terraweave_photo_foliage.cpp",
+    "tests/terraweave_photo_mcp.py",
+    "tools/mcp/audit_registry.py",
+    "tools/skills/catalog.py",
+    "tools/terrain/PhotoFoliage.cpp",
+    "tools/terrain/PhotoFoliage.h",
+    "tools/terrain/vegetation.cpp"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "The photo and portable pack workflows, optional single rounded bloom, lean and mixed brush passed native tests. Hidden petals are approximated.",
+      "evidence": [
+        "tools/terrain/PhotoFoliage.cpp",
+        "docs/agent-handoffs/terraweave-photo-foliage-initial.md",
+        "docs/agent-handoffs/terraweave-photo-studio-510.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Host-only adapter over Modeling silhouette, AtlasMesh, GLB and WindRig. No simulation or scene state.",
+      "evidence": [
+        "tools/terrain/PhotoFoliage.cpp",
+        "CMakeLists.txt"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Desktop C++ bake round-tripped through loadModel. The file adapter exported a real JPEG and refused an existing destination.",
+      "evidence": [
+        "tools/terrain/PhotoFoliage.h",
+        "tests/terraweave_photo_foliage.cpp",
+        "docs/terrain/AGENT_HANDOFF.md",
+        "docs/evidence/terraweave-photo-studio-2e3540c8a9.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Catalog and strict audit passed. Russian photo query selects the vegetation workflow.",
+      "evidence": [
+        "skills/catalog.json",
+        "skills/world/aiverse-terra-vegetation/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Built registry audit and standalone MCP preview, import, palette history, mixed placement and copied pack tests passed.",
+      "evidence": [
+        "apps/editor/core/PhotoFoliageOps.cpp",
+        "tests/terraweave_photo_mcp.py",
+        "docs/agent-handoffs/terraweave-photo-studio-510.md"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "StudioSession dispatched real operations, discovered the asset and painted a mixed stroke. WebKit component check used a test bridge.",
+      "evidence": [
+        "apps/studio-web/src/panels/PhotoFoliage.tsx",
+        "apps/studio-native/tests/StudioSessionTests.cpp",
+        "docs/agent-handoffs/terraweave-photo-studio-510.md"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Verified mask, threshold, split and lean controls in WebKit. Native session checked preview and read-back of rules and assets.",
+      "evidence": [
+        "docs/agent-handoffs/terraweave-photo-foliage-initial.md",
+        "docs/agent-handoffs/terraweave-photo-studio-510.md"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Map and type survived save and session reopen. A copied model, catalog and WindRig loaded in a second project without the photo.",
+      "evidence": [
+        "tools/terrain/PhotoFoliage.cpp",
+        "docs/agent-handoffs/terraweave-photo-studio-510.md"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "Consumes the built-in WindRig graph. No editable graph format or graph operations introduced.",
+      "evidence": [
+        "docs/terrain/vegetation-authoring.md"
+      ]
+    },
+    "performance": {
+      "status": "not_run",
+      "note": "Timed 3103 × 2903 JPEG on Mac arm64 Debug. 512 px output took 3.79 s and 483770368 bytes maximum RSS. Runtime GPU frame cost unverified.",
+      "evidence": [
+        "docs/terrain/vegetation-authoring.md",
+        "docs/terrain/AGENT_HANDOFF.md",
+        "docs/agent-handoffs/terraweave-photo-studio-510.md"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Mac arm64 Debug native sessions and Metal captures passed with 35 instances and 53 wind parts. Other platform checks outstanding.",
+      "evidence": [
+        "docs/terrain/vegetation-authoring.md",
+        "docs/agent-handoffs/terraweave-photo-studio-510.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Uses existing host libraries only. No online provider or additional runtime dependency.",
+      "evidence": [
+        "CMakeLists.txt"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "The CPU fixture loads the GLB and WindRig sidecar without a window or graphics device.",
+      "evidence": [
+        "tests/terraweave_photo_foliage.cpp",
+        "docs/terrain/AGENT_HANDOFF.md",
+        "docs/evidence/terraweave-photo-studio-2e3540c8a9.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Studio, MCP, CLI and mixed placement examples in the authoring guide.",
+      "evidence": [
+        "docs/terrain/vegetation-authoring.md"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Mac arm64 Debug CTest passed 3/3. Reran native, standalone MCP and Studio session fixtures on the clean commit.",
+      "evidence": [
+        "tests/terraweave_photo_foliage.cpp",
+        "docs/terrain/AGENT_HANDOFF.md",
+        "docs/evidence/terraweave-photo-studio-2e3540c8a9.json",
+        "docs/agent-handoffs/terraweave-photo-studio-510.md"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "The terrain handoff records planning and implementation SHAs, executed commands, outcomes, limitations and the next step.",
+      "evidence": [
+        "docs/agent-handoffs/terraweave-photo-foliage-initial.md",
+        "docs/terrain/AGENT_HANDOFF.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Desktop usage, constraints, pack contents and limitations documented.",
+      "evidence": [
+        "docs/terrain/vegetation-authoring.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Desktop editor tool. Verified local Metal captures after fixing bloom coverage. Public devlog frames and publication pending before main.",
+      "evidence": [
+        "docs/devlog/systems.json",
+        "docs/agent-handoffs/terraweave-photo-studio-510.md"
+      ]
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-terra-vegetation"
+    ],
+    "mcp_tools": [
+      "terraweave_photo_preview",
+      "terraweave_photo_import",
+      "terrain_scatter"
+    ],
+    "studio_panels": [
+      "terrain"
+    ],
+    "studio_methods": [
+      "studio.op",
+      "studio.sceneBrush",
+      "studio.assets"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/terraweave-photo-studio-2e3540c8a9.json"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "sha": "7538875b7112b36046e5adf915deb7d5956621f7",
+  "argv": [
+    "bash",
+    "-ec",
+    "export SHELL=/bin/zsh;export PYTHONDONTWRITEBYTECODE=1; export ZDOTDIR=$(mktemp -d \"$B/mp-zdot-XXXXXX\")\nctest --test-dir \"$B\" --no-tests=error -R \"^(authority_server_handoff|authority_world_persistence|actor_transport|world_persistence_mcp_stdio|studio_session)$\" -V --timeout 400 > \"$B/mp-w12-result.log\" 2>&1\ngrep -E \"Test +#|PASS (authority|missing world|restored authority)|Remapped checksum section|tests passed,\" \"$B/mp-w12-result.log\"\ngrep -q \"0 tests failed out of 5\" \"$B/mp-w12-result.log\"\ngrep -q \"PASS authority crash recovery\" \"$B/mp-w12-result.log\"\ngrep -q \"PASS restored authority gameplay\" \"$B/mp-w12-result.log\"\nR=\"$B/apps/studio-native/AiverseStudioHTML5.app/Contents/Resources\"\ncmp \"$R/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -qF \"Authority handoff\" \"$R\"/studio-web/assets/*.js\ngrep -aFq \"minimumTick\" \"$R\"/../MacOS/AiverseStudioHTML5\necho \"Verified Studio bundle with authority handoff and native operations\"\nnode --experimental-strip-types --test apps/studio-web/tests/lobbyPolicy.test.mjs apps/studio-web/tests/replicaFields.test.mjs >\"$B/mp-vweb-check.log\" 2>&1\ngrep -E \"^ok|# pass\" \"$B/mp-vweb-check.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . --feature-manifest docs/features/multiplayer-wave-twelve.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/multiplayer-wave-twelve-7538875b71.log.txt",
+  "sha256": "abbb5f4f318134d4473a775b7d9d48eadfd16debf79d925e423e29484214a1a4"
+}

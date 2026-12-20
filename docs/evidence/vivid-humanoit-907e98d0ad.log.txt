@@ -1,0 +1,8 @@
+1/2 Test   #99: vivid_human_appearance ...........   Passed    2.74 sec
+2/2 Test #1045: studio_human_creator .............   Passed    0.37 sec
+100% tests passed, 0 tests failed out of 2
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+Validated 342 skills, 27 intents and isolated library mappings
+Feature gate: 1 manifest(s), 0 error(s)

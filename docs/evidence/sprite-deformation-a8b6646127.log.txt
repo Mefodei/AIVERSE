@@ -1,0 +1,21 @@
+PASS 3D local interior thresholds, invalid controls and persisted recipe
+PASS sprite grids 2-48, independent axes, default grid, row-major UVs, winding and invalid sizes
+PASS sprite deformation 1025 controls, topology, UV, damage, HP, invalid inputs and reopen
+PASS automatic preview and exact seed replay across independent MCP processes
+PASS illustrated 50-resource export and expanded option type checks
+PASS modular frame preview, 17 part PNGs, exact export and option validation
+PASS mixed button modes, 9 part PNGs, patch export and checkbox exclusion
+PASS sprite preview, saved bytes, reopen, duplicate and invalid input checks
+44: collider_shape: 20 checks, 0 failed
+1/4 Test   #44: collider_shape ...................   Passed    0.68 sec
+593: PASS sprite collision enabled=1, directional contact and reset
+593: PASS sprite collision enabled=1, directional contact and reset
+593: PASS model collision enabled=1, directional contact and reset
+593: PASS sprite collision enabled=0, directional contact and reset
+593: PASS model collision enabled=0, directional contact and reset
+2/4 Test  #593: object_deformation ...............   Passed    0.19 sec
+594: Metal 1026 points, max position/tangent/bitangent error 0.00000379 (limit 0.0001)
+594: PASS Metal raster: 38766 changed pixels and exact reset
+3/4 Test  #594: object_deformation_metal .........   Passed    0.29 sec
+4/4 Test #1050: studio_session ...................   Passed   31.50 sec
+100% tests passed, 0 tests failed out of 4

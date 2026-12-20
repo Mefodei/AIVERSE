@@ -4,7 +4,7 @@
 #include "apps/studio-native/StudioPlanetForestDocument.h"
 
 namespace aiverse::studio {
-struct PlanetForestPick { uint32_t species=0;uint64_t key=0;render::float3 ground{},tip{};bool direct=false;std::string markerOwner;render::mat4 world{};uint32_t foliagePermille=1000; };
+struct PlanetForestPick { uint32_t species=0;uint64_t key=0;render::float3 ground{},tip{};bool direct=false;std::string markerOwner;render::mat4 world{};uint32_t foliagePermille=1000;bool grass=false; };
 struct PlanetForestOverlays {
     std::vector<PlanetProcessOverlayLine> lines;
     std::vector<PlanetForestPick> picks;
@@ -90,10 +90,10 @@ inline PlanetForestOverlays buildPlanetForestOverlays(const editor::MapDoc& doc,
             const auto policy=species.find(id);
             if(policy==species.end()){++out.rejected;continue;}
             const auto habit=item.getStr("habit","tree");
-            if(habit!="tree"&&habit!="shrub"){++out.rejected;continue;}
+            if(habit!="tree"&&habit!="shrub"&&habit!="grass"){++out.rejected;continue;}
             tw::AnchoredPlant plant;
             plant.anchor.speciesId=id;
-            plant.anchor.roots=tw::defaultRootProfile(habit=="tree"?tw::PlantHabit::Tree:tw::PlantHabit::Shrub);
+            plant.anchor.roots=tw::defaultRootProfile(habit=="tree"?tw::PlantHabit::Tree:habit=="shrub"?tw::PlantHabit::Shrub:tw::PlantHabit::Grass);
             plant.environment.ageTicks=uint64_t(wp::planetBankInteger(item,"ageTicks",int64_t(policy->second.matureTicks),0,1000000000));
             plant.environment.matureTicks=policy->second.matureTicks;
             plant.environment.lifespanTicks=policy->second.lifespanTicks;
@@ -111,16 +111,16 @@ inline PlanetForestOverlays buildPlanetForestOverlays(const editor::MapDoc& doc,
                 float(tw::plantAppearance(plant.environment).sizePermille)/1000.f*(habit=="shrub"?.25f:1.f);
             const auto tree=trees.find(id);
             const auto roots=plant.anchor.roots;
-            const auto tip=ground+up*(tree!=trees.end()?float(tree->second.heightCm)*size*.01f:0.f);
+            const auto tip=ground+up*(habit=="grass"?.48f*size:tree!=trees.end()?float(tree->second.heightCm)*size*.01f:0.f);
             std::string markerOwner;
             if(item.has("entity")){const auto m=preview.authoredIds.find(item.getStr("entity"));if(m!=preview.authoredIds.end())markerOwner=m->second;}
             render::mat4 frame;
             const render::float3 axes[3]={right,up,forward};
             for(int i=0;i<3;++i){frame.at(0,i)=axes[i].x;frame.at(1,i)=axes[i].y;frame.at(2,i)=axes[i].z;}
             const auto world=render::mat4::translate(ground)*frame*render::mat4::scale({size,size,size});
-            out.picks.push_back({id,key,ground,tip,!item.has("entity"),std::move(markerOwner),world,tw::plantAppearance(plant.environment).foliagePermille});
+            out.picks.push_back({id,key,ground,tip,!item.has("entity"),std::move(markerOwner),world,tw::plantAppearance(plant.environment).foliagePermille,habit=="grass"});
             ++out.plants;
-            if(out.truncated)continue;
+            if(out.truncated||habit=="grass")continue;
             const auto rootColor=render::rgba(225,156,82);
             // Project the root footprint through the same tangent chart used by
             // planetary support; sample authored terrain across cube seams.

@@ -73,6 +73,7 @@
 #include <vector>
 
 #include "engine/data/Json.h"
+#include "engine/data/AssetLicenses.h"
 #include "engine/pack/FileCopy.h"
 #include "engine/pack/Pack.h"
 #include "engine/pack/PackWriter.h"
@@ -335,7 +336,7 @@ void copyDir(const fs::path& from, const fs::path& to) {
     fs::create_directories(to, ec);
     for (auto it = fs::directory_iterator(from, ec); !ec && it != fs::directory_iterator(); it.increment(ec)) {
         const std::string name = it->path().filename().string();
-        if (name == "Builds" || name == "dist" || name == "logs" || name == "Logs" || name == ".aiverse" || name == ".aiverse") continue;
+        if (name == "Builds" || name == "dist" || name == "logs" || name == "Logs" || name == ".aiverse" || name == "asset-licenses.json") continue;
         if (it->path().extension() == ".aiverse" || it->path().extension() == ".rtsproj") continue;   // editor project file (current / legacy)
         std::error_code e2;
         const bool ok = it->is_directory(e2) ? aiverse::pack::copyTree(it->path(), to / name, e2) : aiverse::pack::copyFileReplace(it->path(), to / name, e2);
@@ -591,6 +592,7 @@ fs::path contentPack(Options& o) {
     rules.add(aiverse::build::kWebGpuPackPath); // WGSL pack: web builds ship it next to index.html, fetched only on WebGPU (root only)
     rules.add("mods/*"); // player mods the author tests with (docs/mods.md): installed by players into their user data folder, never shipped
     for (const char* d : {"Builds/", "Logs/", "logs/", "dist/", ".aiverse/", ".aiverse/"}) rules.add(d);   // project outputs and editor state
+    rules.add("asset-licenses.json");
     rules.add("*.aiverse");   // the editor's project file (double-click target), not game content
     rules.add("*.rtsproj");   // its name before the AIVERSE rename
     std::vector<std::string> notes;
@@ -1052,7 +1054,9 @@ static std::string engineModuleSelection(const Options& o);
 // Simulation numeric mode of the whole build (docs/numeric-mode.md) plus the module selection. Always explicit, so a
 // reused CMake cache follows the project: --numeric-mode, else game.json simulation.numericMode, else float.
 std::string engineModuleVars(const Options& o) {
-    return " -DAIVERSE_NUMERIC_MODE=" + (o.numericMode.empty() ? std::string("float") : o.numericMode) + engineModuleSelection(o);
+    const bool meshPhysics=!sceneClient(o)&&projectTextContains(o,{"\"box3dMesh\""});
+    return " -DAIVERSE_NUMERIC_MODE=" + (o.numericMode.empty() ? std::string("float") : o.numericMode) +
+           engineModuleSelection(o) + (meshPhysics?" -DAIVERSE_ENABLE_PHYSICS=ON":" -DAIVERSE_ENABLE_PHYSICS=OFF");
 }
 
 static std::string engineModuleSelection(const Options& o) {
@@ -2081,6 +2085,11 @@ int main(int argc, char** argv) {
         die(std::string("game.json: ") + e.what());
     }
     // Lockstep multiplayer needs the deterministic numeric mode, named explicitly (engine/net/lockstep/Lockstep.h).
+    if (o.config == "Release") {
+        const auto report = aiverse::licenses::audit(o.project, true);
+        if (report.getBool("blocked")) die("asset-licenses.json " + report["issues"].dump(-1));
+        if (!report.getBool("ok")) info("asset-licenses.json " + report["issues"].dump(-1));
+    }
     if (const auto mp = aiverse::net::lockstep::checkProjectMultiplayer(o.gameJson); !mp.ok()) die("game.json: " + mp.error);
     else if (o.numericMode.empty()) o.numericMode = aiverse::numericModeName(mp.numericMode);
     else if (mp.mode == aiverse::net::lockstep::MultiplayerMode::Lockstep && o.numericMode != "deterministic")

@@ -1,0 +1,3 @@
+PASS native GameCore map World Processes hydration, opt-in, persistence, replay and rollback
+planet forest visual fixture PASS
+planet forest MCP authoring/validation/history/save-reopen PASS

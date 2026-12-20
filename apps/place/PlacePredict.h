@@ -11,7 +11,7 @@
 //     pushed by the own character (applyPushes, push action) and by the other characters, stepped by Scene;
 //   - other characters stepped with stepCharacter on a guessed input (they keep moving and turning as in the
 //     snapshot), at most kMaxAheadTicks, then they hold.
-// The boxes and players drawn stay the server's (interpolated); this world is only what the own character meets.
+// Clients may also display the simulated pose of nearby dynamic bodies.
 #pragma once
 #include <map>
 #include <memory>
@@ -20,6 +20,11 @@
 #include "engine/physics/Scene.h"
 
 namespace aiverse::place {
+
+struct BodyPredictionStats {
+    uint64_t corrections = 0; // rewind and replay changed position by more than 1 cm
+    uint64_t pushes = 0;      // simulated push action impulses, including replay
+};
 
 class PredictionWorld {
 public:
@@ -41,12 +46,20 @@ public:
     uint32_t tick() const { return tick_; }
     size_t proxies() const { return proxies_.size(); }
     size_t simulated() const;
+    const BodyPredictionStats& bodyStats() const { return bodyStats_; }
+    void finishBodyReplay();
+    void advanceBodySmoothing(float dtMs);
+    bool bodyPose(const replica::Client& client, replica::ObjectId id, b3Vec3 centre,
+                  b3Vec3& position, b3Quat& rotation) const;
     // Off: kinematic stand-ins extrapolated along their velocity (pushes nudge it) / characters extrapolated.
     bool simulateBodies = true;
     bool stepOthers = true;
 
 private:
+    BodyPredictionStats bodyStats_;
+    float displayRadius_ = 0;
     struct Track {
+        uint64_t incarnation = 0;
         bool character = false;
         int shape = 0;
         b3Vec3 size{1, 1, 1};
@@ -60,6 +73,10 @@ private:
         b3Vec3 charVel{0, 0, 0};
     };
     struct Proxy {
+        uint64_t incarnation = 0;
+        bool correcting = false;
+        b3Vec3 before{}, offset{};
+        b3Quat beforeRot = b3Quat_identity, offsetRot = b3Quat_identity;
         physics::BodyHandle handle = physics::kNoBody;
         bool character = false;
         int shape = 0;

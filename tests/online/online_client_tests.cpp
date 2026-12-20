@@ -2,6 +2,8 @@
 // started by tests/online/online_backend_test.py with a real battle server behind its matchmaker.
 //   aiverse_online_tests --url http://127.0.0.1:PORT --authority TOKEN --server-key-file F --queue duel [--voice-key-file K]
 //   aiverse_online_tests --unit       (no server: save header and mode rules only)
+#include <iostream>
+#include "engine/net/BattleJoin.h"
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -95,6 +97,12 @@ void oddReplyNumbers() {
     };
 
     online::OnlineClient c("http://unit.invalid", fake);
+    bool busy = false, rejected = false;
+    c.probeRegions("duel", [&](const online::Reply& r) { rejected = r.code == "invalid_probes"; });
+    c.probeRegions("duel", [&](const online::Reply& r) { busy = r.code == "busy"; });
+    CHECK(!busy && !rejected);
+    c.pump();
+    CHECK(busy && rejected && !c.pending());
     bool queued = false, polled = false, party = false, loaded = false;
     c.joinQueue("duel", "", [&](const online::Reply& r) { queued = r.ok(); });
     CHECK(safely([&] { c.pump(); }) && queued && c.match().state == "waiting");
@@ -133,6 +141,17 @@ void oddReplyNumbers() {
         lua_getglobal(L, "bigRevision");
         CHECK(lua_toboolean(L, -1));
         lua_pop(L, 1);
+        int joins = 0;
+        host.joinBattle = [&](const std::string&, const std::string&, std::string*) { ++joins; return true; };
+        pollBody = R"({"request":"r1","state":"matched","match":"77","managedLockstep":true,"ticket":"first"})";
+        host.update(2.1); host.update(0);
+        CHECK(joins == 1 && host.managedLockstep);
+        host.lostBattle = [] { return uint64_t(77); };
+        host.update(2.1); host.update(0);
+        CHECK(joins == 1);
+        pollBody = R"({"request":"r1","state":"matched","match":"77","managedLockstep":true,"ticket":"fresh","restoreTick":60,"restoreHash":"18446744073709551615"})";
+        host.update(2.1); host.update(0);
+        CHECK(joins == 2 && host.recoveryTick == 60 && host.recoveryHash == UINT64_MAX);
         *alive = false;
     }
     lua_close(L);
@@ -240,6 +259,9 @@ void endToEnd(const std::string& url, const std::string& authority, const std::s
     // --- matchmaking: lockstep queue, same compatibility key, real allocation and tickets
     r = wait(http, b, [&](online::Done d) { b.signInGuest(online::OnlineClient::newDeviceSecret(), d); });
     CHECK(r.ok());
+    r = wait(http, b, [&](online::Done d) { b.probeRegions("regional", d); });
+    CHECK(r.ok() && online::replyInt(r.data, "accepted") == 1);
+    std::puts("PASS native regional battle UDP probe");
     const std::string compat = net::compatibilityKey("1.0.0", 3, "duel");   // "|numeric:float" in a float build
     r = wait(http, c, [&](online::Done d) { c.signInGuest(online::OnlineClient::newDeviceSecret(), d); });
     r = wait(http, c, [&](online::Done d) { c.joinQueue(queue, "1.0.0|protocol:3|map:duel|numeric:float", d); });
@@ -396,6 +418,27 @@ void partyScenario(const std::string& url, const std::string& voiceKeyFile) {
     const std::string compat = "1.0.0|protocol:3|map:squad", other = "0.9.0|protocol:3|map:squad";
     auto r = wait(http, a, [&](online::Done d) { a.createParty(compat, d); });
     CHECK(r.ok() && a.party().inParty() && a.party().leader == a.session().account && a.party().code.size() == 8);
+    r = wait(http, a, [&](online::Done d) { a.setPartyListing("squad", d); });
+    const auto room = a.party().listingRoom;
+    CHECK(r.ok() && !room.empty() && a.party().listingQueue == "squad");
+    r = wait(http, b, [&](online::Done d) { b.browseRooms("squad", other, d); });
+    CHECK(r.ok() && r.data["rooms"].isArray() && r.data["rooms"].size() == 0);
+    r = wait(http, b, [&](online::Done d) { b.browseRooms("squad", compat, d); });
+    const auto listed = r.data["rooms"][size_t(0)];
+    CHECK(r.ok() && listed.getStr("room") == room && listed.getInt("capacity") == 2 &&
+          listed.getInt("size") == 1 && !listed.has("code") && !b.party().inParty());
+    r = wait(http, a, [&](online::Done d) { a.setPartyListing("", d); });
+    CHECK(r.ok() && a.party().listingRoom.empty());
+    r = wait(http, b, [&](online::Done d) { b.enterRoom(room, compat, d); });
+    CHECK(!r.ok() && !b.party().inParty());
+    r = wait(http, a, [&](online::Done d) { a.setPartyListing("squad", d); });
+    CHECK(r.ok() && !a.party().listingRoom.empty());
+    r = wait(http, b, [&](online::Done d) { b.enterRoom(a.party().listingRoom, compat, d); });
+    CHECK(r.ok() && b.party().party == a.party().party && b.party().members.size() == 2);
+    r = wait(http, b, [&](online::Done d) { b.leaveParty(d); });
+    CHECK(r.ok() && !b.party().inParty());
+    r = wait(http, a, [&](online::Done d) { a.setPartyListing("", d); });
+    CHECK(r.ok());
     std::string lower = a.party().code;
     for (char& ch : lower) ch = char(std::tolower(uint8_t(ch)));
     r = wait(http, b, [&](online::Done d) { b.joinParty(lower, compat, d); });   // codes are case-insensitive
@@ -510,7 +553,14 @@ void partyScenario(const std::string& url, const std::string& voiceKeyFile) {
                 online.createParty(function(p)
                     local party = online.party()
                     created = p.ok and party and #party.code == 8 and party.members[1].leader and party.voice
-                    online.partyVoice(function(v) voiceInfo = v.ok and v.relay ~= nil and v.ticket == nil; step = "voice" end)
+                    online.setPartyListing("squad", function(reply)
+                        local listing = online.party().listing
+                        published = reply.ok and listing and listing.queue == "squad" and #listing.room > 0
+                        online.browseRooms("squad", function(b)
+                            browsed = b.ok and online.party().listing.room == listing.room
+                            online.partyVoice(function(v) voiceInfo = v.ok and v.relay ~= nil and v.ticket == nil; step = "voice" end)
+                        end)
+                    end)
                 end)
             end)
         )LUA";
@@ -520,7 +570,7 @@ void partyScenario(const std::string& url, const std::string& voiceKeyFile) {
         while (nowMs() < end && (tickets.empty() || !global("voiceInfo"))) {
             http.client.update(nowMs()); host.update(0.05); std::this_thread::sleep_for(std::chrono::milliseconds(2));
         }
-        CHECK(global("created") && global("voiceInfo"));
+        CHECK(global("created") && global("published") && global("browsed") && global("voiceInfo"));
         CHECK(tickets.size() == 1 && !tickets[0].empty());                 // the host fetched the party's voice ticket
         CHECK(std::find(events.begin(), events.end(), "party") != events.end());
         luaL_dostring(L, "online.leaveParty(function(r) left = r.ok and online.party() == nil end)");
@@ -533,9 +583,147 @@ void partyScenario(const std::string& url, const std::string& voiceKeyFile) {
     std::printf("online parties: %s\n", failures ? "FAILED" : "ok");
 }
 
+// Two real secure UDP peers. The harness kills their relay between phases.
+struct Progress { uint64_t value = 0; };
+class RecoveryGame final {
+public:
+    std::string name() const { return "recovery"; }
+    void setup(Simulation& s, const Json&, const Json&) {
+        s.world().setResource<Progress>();
+        s.addSystem("progress", [](Simulation& sim) { ++sim.world().resource<Progress>()->value; });
+    }
+    void applyCommand(Simulation&, const Command&) {}
+    void hashState(Simulation& s, Hasher& h) { h.u64(s.world().resource<Progress>()->value); }
+    int result(Simulation&) { return 0; }
+};
+
+static int recoveryPeers(const char* ready, const char* url = nullptr) {
+    Http http;
+    std::unique_ptr<online::OnlineHost> hosts[2];
+    std::string tickets[2];
+    if (url) {
+        online::OnlineHostConfig cfg;
+        cfg.url = url;
+        for (auto& host : hosts) {
+            host = std::make_unique<online::OnlineHost>(cfg, http.transport());
+            online::Session session;
+            if (!(std::cin >> session.token)) return 10;
+            host->client().setSession(std::move(session));
+            // Same protocol fixture as the local worker test, independent of the test runner build.
+            auto& client = host->client();
+            auto reply = wait(http, client, [&](online::Done d) {
+                client.joinQueue("duel", "1.0|protocol:3|map:duel", d);
+            });
+            if (!reply.ok()) return 11;
+        }
+        for (int i = 0; i < 2; ++i) {
+            auto& client = hosts[i]->client();
+            if (!wait(http, client, [&](online::Done d) { client.pollMatch(d); }).ok()) return 12;
+            tickets[i] = client.match().ticket;
+        }
+    }
+    std::unique_ptr<Simulation> sims[2];
+    std::unique_ptr<net::NetClient> peers[2];
+    uint64_t seed = 0, matchId = 0, hash = 0;
+    uint32_t tick = 0;
+    for (int pass = 0; pass < 2; ++pass) {
+        if (pass && url) {
+            std::string fresh[2], requests[2];
+            bool waited[2]{};
+            bool invalid = false;
+            for (int i = 0; i < 2; ++i) {
+                auto& host = *hosts[i];
+                requests[i] = host.client().match().request;
+                host.lostBattle = [matchId] { return matchId; };
+                host.joinBattle = [&, i](const std::string& value, const std::string&, std::string*) {
+                    if (!fresh[i].empty() || value == tickets[i]) invalid = true;
+                    fresh[i] = value;
+                    return true;
+                };
+            }
+            const auto deadline = nowMs() + 30000;
+            auto last = nowMs();
+            while ((fresh[0].empty() || fresh[1].empty()) && nowMs() < deadline) {
+                const auto now = nowMs();
+                http.client.update(now);
+                for (int i = 0; i < 2; ++i) {
+                    hosts[i]->update(double(now - last) / 1000);
+                    const auto& m = hosts[i]->client().match();
+                    if (m.request != requests[i] || m.match != std::to_string(matchId)) return 14;
+                    if (m.state == "waiting" && m.ticket.empty()) waited[i] = true;
+                }
+                last = now;
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            }
+            tick = hosts[0]->recoveryTick;
+            hash = hosts[0]->recoveryHash;
+            for (int i = 0; i < 2; ++i) {
+                hosts[i]->joinBattle = {};
+                if (invalid || !waited[i] || fresh[i].empty() || !hosts[i]->managedLockstep || tick < 20 ||
+                    hosts[i]->recoveryTick != tick || hosts[i]->recoveryHash != hash) return 13;
+                tickets[i] = fresh[i];
+            }
+        } else if (pass && !(std::cin >> tick >> hash)) return 2;
+        for (int i = 0; i < 2; ++i) {
+            std::string ticket;
+            if (url) ticket = tickets[i];
+            else if (!(std::cin >> ticket)) return 3;
+            const auto t = net::ClientTicket::decode(ticket);
+            if (!t || (matchId && matchId != t->claims.matchId)) return 4;
+            matchId = t->claims.matchId;
+            auto state = pass && i == 0 ? peers[i]->session()->checkpoint(tick, hash) : nullptr;
+            if (pass && !i && !state) return 5;
+            peers[i] = net::joinBattle(ticket, {});
+            if (!peers[i]) return 6;
+            peers[i]->enableRecovery(matchId, seed, hash, state);
+            sims[i].reset();
+        }
+        const auto end = nowMs() + 12000;
+        uint64_t seen[2]{};
+        while (nowMs() < end && (!seen[0] || !seen[1])) {
+            for (int i = 0; i < 2; ++i) {
+                auto& p = *peers[i];
+                p.update(nowMs());
+                if (p.matchReady()) {
+                    if ((seed && seed != p.match().seed) || bool(p.match().resumed) != bool(pass)) return 7;
+                    seed = p.match().seed;
+                    sims[i] = std::make_unique<Simulation>(p.simConfig(), std::make_unique<RecoveryGame>());
+                    sims[i]->setup(Json::object(), Json::object());
+                    p.attach(*sims[i]);
+                    if (sims[i]->tick() != (i == 0 ? tick : 0)) return 8;
+                }
+                if (!p.session()) continue;
+                p.advance(.005);
+                for (auto [at, value] : p.session()->confirmedChecksums())
+                    if (at == tick + 20) seen[i] = value;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        if (!seen[0] || seen[0] != seen[1]) {
+            for (int i = 0; i < 2; ++i) {
+                auto* session = peers[i]->session();
+                std::cerr << "phase " << int(peers[i]->phase()) << " attached " << bool(session)
+                          << " simulated " << (session ? session->tick() : 0)
+                          << " confirmed " << (session ? session->confirmedNext() : 0)
+                          << " checksum " << seen[i] << std::endl;
+            }
+            return 9;
+        }
+        // Advance the transport after the last checksum was queued, before blocking for new tickets.
+        for (int n = 0; n < 30; ++n) {
+            for (auto& p : peers) p->update(nowMs());
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        if (!pass) std::ofstream(ready) << "ready";
+    }
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc == 4 && std::strcmp(argv[1], "--regional-peers") == 0) return recoveryPeers(argv[2], argv[3]);
+    if (argc == 3 && std::strcmp(argv[1], "--recovery-peers") == 0) return recoveryPeers(argv[2]);
     unit();
     if (argc > 1 && std::strcmp(argv[1], "--unit") == 0) {
         std::printf("online client unit checks: %s\n", failures ? "FAILED" : "ok");

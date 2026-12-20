@@ -18,6 +18,8 @@
 //   online.match()  online.cancel([fn])  online.rating(queue, fn)  online.compatKey([map])
 //   online.party()                             {party, leader, code, maxSize, voice, members = {{account, display,
 //                                              leader, ready}, ...}, request = {request, queue, state}} or nil
+//   online.setPartyListing(queue [, fn])  -- leader, "" to unlist
+//   online.browseRooms(queue [, {map=}] [, fn])  online.enterRoom(room [, {map=}] [, fn])
 //   online.createParty([{map=}] [, fn])  online.joinParty(code [, {map=}] [, fn])  online.leaveParty([fn])
 //   online.kick(account [, fn])  online.promote(account [, fn])  online.newPartyCode([fn])   (leader only)
 //   online.partyVoice(fn)                      {relay, room, expiresInSec}: the party's voice room (the client joins
@@ -69,6 +71,11 @@ public:
     // before it expires), and with nullptr when the party is gone. The game client connects its voice relay client.
     std::function<void(const VoiceTicket* ticket)> partyVoice;
 
+    // Returns the current hosted match ID only while the secure transport is reconnecting.
+    std::function<uint64_t()> lostBattle;
+    uint32_t recoveryTick = 0;
+    uint64_t recoveryHash = 0;
+    bool managedLockstep = false;
     void update(double dt);                      // pump + matchmaking poll; call every frame on the UI thread
     // Last revision this client saw per slot (online.save without an explicit revision).
     int64_t knownRevision(const std::string& slot) const;
@@ -82,7 +89,7 @@ private:
     OnlineClient client_;
     std::map<std::string, int64_t> revisions_;
     double pollIn_ = 0;
-    bool polling_ = false;
+    bool polling_ = false, immediatePoll_ = false;
     bool joinOnMatch_ = true;
     std::string queueCompat_;
     std::string partyCompat_;            // compatibility key this member sent with createParty / joinParty

@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-nineteen",
+  "owner": "network",
+  "changed_paths": [
+    "apps/editor/core/OnlineOps.cpp",
+    "apps/studio-web/src/panels/LobbySettings.tsx",
+    "docs/agents/feature-policy.json",
+    "docs/online-backend.md",
+    "skills/network/aiverse-online-backend/SKILL.md",
+    "tests/online/online_backend_test.py",
+    "tests/online/online_client_tests.cpp",
+    "tests/online_mcp.py",
+    "tools/online/db/003_recovery.sql",
+    "tools/online/server.py",
+    "engine/compute/ComputeTwinCatalog.h"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "SQLite schema 3 persists the agreed checkpoint, lease bound and pending recovery window.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Existing Online controller, signed relay control and native ECS replay are reused. Single writer.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Existing native autoJoin and checkpoint recovery with fresh tickets. OnlineOps exposes aggregate counts.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Updated aiverse-online-backend restart instructions.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "online_fleet_status returns fresh checkpoint and recovering counts.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Packaged Studio includes counters and native registry.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Chromium registration and recovery counts exercised with a mock bridge.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Cold SQLite reopen, supervisor termination, lease fencing and corrupt record cleanup tested.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph changes.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "One checkpoint write per changed agreement and a deadline update before renewal. No WAN or write throughput benchmark.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Mac native Online and Chromium Studio component tested. Other platforms pending.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing SQLite service, signed control and synchronized clocks.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Killed a relay and an Online HTTP process, recovered on a cold agent, dropped acknowledgement, checked two OnlineHost peers through waiting and fresh HTTP tickets.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Deployment and telemetry in docs/online-backend.md.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Three CTest suites, Node tests, packaged Studio checks and live registry audit.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Stage commits and test results recorded.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide covers deployment, timing, checkpoint loss, requeue and restart.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nineteen.md",
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "5.1.0 development branch only. Publication pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-online-backend"
+    ],
+    "mcp_tools": [
+      "online_rooms_get",
+      "online_rooms_set",
+      "online_fleet_status"
+    ],
+    "studio_panels": [
+      "online"
+    ],
+    "studio_methods": [
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/online-host-recovery-510.json"
+  ]
+}

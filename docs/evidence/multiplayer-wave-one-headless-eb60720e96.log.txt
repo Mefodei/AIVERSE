@@ -1,0 +1,13 @@
+47: 38 tests, 57561 checks, 0 failed
+432:     523 bodies, tick avg 0.832 ms worst 2.811 ms, 28780 B/s per client, convergence: resting bodies worst 0.0069 m, 125 awake mean 0.039 m (missing 0, extra 0)
+432:     500 dynamic bodies: 0 moved > 0.3 m, 0 awake after 10 s, tick avg 0.017 ms
+432:     15 bots pushing piles:       7690 reconciles, 16.18 % over 1 cm, mean 0.0320 m, max 3.458 m
+432: 66 checks, 0 failed
+4/7 Test #432: place ............................   Passed   26.63 sec
+5/7 Test #433: place_input ......................   Passed    0.01 sec
+434: 1260 checks, 0 failed
+6/7 Test #434: place_secure .....................   Passed    4.12 sec
+435: PASS concurrent Place groups on separate ports, independent stop
+435: PASS two clients, same character after reconnect, server port released
+7/7 Test #435: place_studio_group ...............   Passed    2.02 sec
+100% tests passed, 0 tests failed out of 7

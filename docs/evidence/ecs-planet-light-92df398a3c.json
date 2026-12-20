@@ -1,0 +1,11 @@
+{
+  "sha": "92df398a3ca380a8cdd4f038b51ade852c529c7f",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3.12 -B tools/ecs/check_ecs.py;clang++ -std=c++20 -I. -Ilibraries/include -fmodules-cache-path=\"$D\" -Wl,-dead_strip apps/studio-native/tests/StudioAuthoredLightsTests.cpp engine/view/game/GameLightsData.cpp apps/editor/core/MapHistoryPersistence.cpp engine/data/Json.cpp engine/core/Fixed.cpp -o \"$D/light\" 2>\"$D/light.log\";\"$D/light\";clang++ -std=c++20 -I. -Ilibraries/include -fmodules-cache-path=\"$D\" -fsyntax-only -Werror engine/game/Planets.cpp engine/game/Save.cpp 2>\"$D/core.log\";echo \"Planet resource, AVS5 syntax PASS\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecs-planet-light-92df398a3c.log.txt",
+  "sha256": "2f223e57efabb7e4af8c1cf7470ebd3ec6b9c76c9959399d09e1a95707ea6ccf"
+}

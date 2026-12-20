@@ -1,0 +1,11 @@
+{
+  "sha": "00f3da05632f87967b52ac6fcd486142ae82aaf7",
+  "argv": [
+    "bash",
+    "-ec",
+    "export SHELL=/bin/zsh;export PYTHONDONTWRITEBYTECODE=1; export ZDOTDIR=$(mktemp -d \"$B/mp-zdot-XXXXXX\")\nctest --test-dir \"$B\" --no-tests=error -R \"^(aiverse_battle_tests|ecs_cow_rollback_session_test|online_backend|online_mcp|studio_session)$\" -V --timeout 400 > \"$B/mp-w11-result.log\" 2>&1\ngrep -E \"Test +#|PASS confirmed ECS|PASS RollbackSession|PASS Studio managed|PASS Studio lobby|tests passed,|checks,|^318: online.*: ok\" \"$B/mp-w11-result.log\"\ngrep -q \"0 tests failed out of 5\" \"$B/mp-w11-result.log\"\ngrep -q \"online checkpoint: two secure peers\" \"$B/mp-w11-result.log\"\ngrep -q \"lost reply reconciled\" \"$B/mp-w11-result.log\"\nR=\"$B/apps/studio-native/AiverseStudioHTML5.app/Contents/Resources\"\ncmp \"$R/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -qF \"Checkpoint recovery\" \"$R\"/studio-web/assets/*.js\ngrep -aFq \"Remove external servers before enabling managed hosting\" \"$R\"/../MacOS/AiverseStudioHTML5\necho \"Verified Studio bundle with lockstep recovery and native operations\"\nnode --experimental-strip-types --test apps/studio-web/tests/lobbyPolicy.test.mjs apps/studio-web/tests/replicaFields.test.mjs >\"$B/mp-vweb-check.log\" 2>&1\ngrep -E \"^ok|# pass\" \"$B/mp-vweb-check.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . --feature-manifest docs/features/multiplayer-wave-eleven.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/multiplayer-wave-eleven-00f3da0563.log.txt",
+  "sha256": "e5555d0fca56d029da0abb57ed31f1fe9dd31f9e251d97d222fc1dbcb83a0675"
+}

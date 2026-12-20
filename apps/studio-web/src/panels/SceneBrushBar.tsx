@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import PhotoFoliage from './PhotoFoliage';
 import TileAtlasPicker from './TileAtlasPicker';
 import { Brush, Spline } from 'lucide-react';
 import { invoke, onNativeEvent } from '../bridge';
@@ -36,15 +37,25 @@ function Slider({ label, value, min, max, step, onCommit }: { label: string; val
 function ScatterControls({ brush, types, set }: { brush: StudioSceneBrush; types: string[]; set: (patch: Partial<StudioSceneBrush>) => void }) {
   const [filter, setFilter] = useState('');
   const chosen = brush.scatterTypes ?? [];
+  // terrain_scatter samples uniformly from up to 32 slots. Repeated slots give integer weights.
+  const selected = [...new Set(chosen)];
   const toggle = (t: string) => set({ scatterTypes: chosen.includes(t) ? chosen.filter(x => x !== t) : [...chosen, t].slice(0, 32) });
   const shown = types.filter(t => !filter || t.toLowerCase().includes(filter.toLowerCase())).slice(0, 80);
   return <fieldset className="tbrush__stamp"><legend>Vegetation &amp; objects</legend>
-    <div className="tbrush__choice"><span>Types ({chosen.length})</span>
+    <div className="tbrush__choice"><span>Types ({selected.length})</span>
       {types.length > 12 && <input className="au-input tbrush__filter" placeholder="Filter (tree, bush, rock…)" value={filter} onChange={e => setFilter(e.target.value)}/>}
       <div className="tbrush__chips" role="group" aria-label="Scatter types">
-        {shown.map(t => <button key={t} type="button" aria-pressed={chosen.includes(t)} className={chosen.includes(t) ? 'is-on' : ''} onClick={() => toggle(t)}>{t}</button>)}
+        {shown.map(t => <button key={t} type="button" disabled={chosen.length === 32 && !chosen.includes(t)} aria-pressed={chosen.includes(t)} className={chosen.includes(t) ? 'is-on' : ''} onClick={() => toggle(t)}>{t}</button>)}
         {!types.length && <em>none in this project</em>}
       </div></div>
+    {selected.length > 1 && !brush.scatterErase && <div className="au-stack au-stack--tight">
+      <small>Mix weights · {chosen.length} / 32 slots</small>
+      {selected.map(type => {
+        const rest = chosen.filter(t => t !== type);
+        return <Slider key={type} label={type} value={chosen.length - rest.length} min={1} max={32 - rest.length} step={1}
+          onCommit={weight => set({ scatterTypes: selected.flatMap(t => t === type ? Array<string>(weight).fill(t) : chosen.filter(v => v === t)) })}/>;
+      })}
+    </div>}
     <div className="ptp__seg" role="radiogroup" aria-label="Scatter mode">
       <button type="button" role="radio" aria-checked={!brush.scatterErase} className={!brush.scatterErase ? 'is-on' : ''} onClick={() => set({ scatterErase: false })}>Add</button>
       <button type="button" role="radio" aria-checked={!!brush.scatterErase} className={brush.scatterErase ? 'is-on' : ''} onClick={() => set({ scatterErase: true })}>Erase</button>
@@ -248,8 +259,15 @@ export default function SceneBrushBar({ kinds, fields=EMPTY_FIELDS, tileCatalog,
   useEffect(() => {
     // Choices for the active tool, from the same ops the panels use.
     if (kind === 'road') void op('road_types').then(r => setOptions(o => ({ ...o, roads: (r.types ?? []).map((t: any) => t.id ?? t.name).filter(Boolean) }))).catch(() => {});
-    if (kind === 'objects' || kind === 'scatter') void invoke('studio.rules', {}).then((r: any) => setOptions(o => ({ ...o, types: Object.keys(r.types ?? {}).sort() }))).catch(() => {});
-  }, [kind]);
+    if (kind !== 'objects' && kind !== 'scatter') return;
+    let live = true;
+    const reload = () => void invoke('studio.rules', {}).then(r => {
+      if (live) setOptions(o => ({ ...o, types: Object.keys(r.types ?? {}).sort() }));
+    }).catch(() => {});
+    reload();
+    const off = onNativeEvent(event => { if (event === 'rules.changed') reload(); });
+    return () => { live = false; off(); };
+  }, [kind, project]);
   const tileset = tileCatalog?.tilesets?.find(t => t.path === tileCatalog.mapTileset);
   // A tool with nothing chosen yet takes the first choice, so a stroke never fails on an empty setting.
   useEffect(() => {
@@ -368,6 +386,10 @@ export default function SceneBrushBar({ kinds, fields=EMPTY_FIELDS, tileCatalog,
       <Slider label="Owner" value={brush.owner} min={-1} max={8} step={1} onCommit={v => set({ owner: v })}/>
       <Slider label="Per dab" value={brush.count} min={1} max={10} step={1} onCommit={v => set({ count: v })}/>
       <Slider label="Spread" value={brush.spread} min={0} max={8} step={0.5} onCommit={v => set({ spread: v })}/></>}
+    {kind === 'scatter' && <PhotoFoliage key={project} project={project} onAdded={id => {
+      setOptions(o => ({ ...o, types: [id, ...o.types.filter(t => t !== id)] }));
+      set({ scatterTypes: [id], scatterErase: false, armed: false });
+    }}/>}
     {kind === 'scatter' && <ScatterControls brush={brush} types={options.types} set={set}/>}
     {kind === 'road' && <Choice label="Road type" value={brush.roadType} options={options.roads} onChange={v => set({ roadType: v })}/>}
     {kind === 'river' && <Slider label="Width, m" value={brush.width} min={2} max={80} step={1} onCommit={v => set({ width: v })}/>}

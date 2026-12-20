@@ -34,6 +34,7 @@
       "## Cross-agent ownership: PHYSIS / NEREID / TerraWeave (2026-11-18)"
     ],
     "docs/agents/contracts/workflow-parallel.md": [
+      "## Version branches",
       "## Finish before starting: WIP limit, priorities, main gate (owner rule, 2026-11-21)",
       "## Mandatory per-stage handoff protocol (2026-11-18, user instruction)",
       "## 5. Working in parallel",

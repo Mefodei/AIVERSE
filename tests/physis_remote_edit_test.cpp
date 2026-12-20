@@ -117,6 +117,28 @@ void codec() {
     CHECK(!encode(ack,bytes));
 }
 
+void rejectNonAuthorityBeforeJournal() {
+    for(auto role:{WorldRole::LockstepPeer,WorldRole::Mirror,WorldRole::Replay,WorldRole::ReplicaClient}) {
+        SimConfig cfg;cfg.role=role;
+        Simulation sim(cfg,std::make_unique<Host>());
+        sim.setup(Json::object(),map());
+        ServerGateway gateway;
+        auto [client,server]=net::makeLoopbackPair();
+        Packet request;request.kind=Message::Submit;
+        request.clientInstance=123;request.requestId=77;
+        CHECK(encodeFieldEditCommand(edit(Real::fromInt(7)),kEdit,request.command));
+        request.command.player=4;
+        net::Bytes bytes;
+        CHECK(encode(request,bytes));
+        client->send(bytes);
+        gateway.poll(sim,*server,"trusted-editor",readAcl,writeAcl,10);
+        client->update(20);
+        Packet reply;
+        CHECK(client->recv(bytes)&&decode(bytes,reply)&&reply.receipt.result==Result::Rejected);
+        CHECK(gateway.entries().empty()&&sim.pendingCommands().empty());
+    }
+}
+
 void duplicatedPayloadConflict() {
     auto sim=make();
     ServerGateway gateway;
@@ -755,6 +777,7 @@ void conflictAfterServerRestart() {
 }
 int main() {
     codec();
+    rejectNonAuthorityBeforeJournal();
     duplicatedPayloadConflict();
     concurrentAdmissions();
     reconnectAndRestore();

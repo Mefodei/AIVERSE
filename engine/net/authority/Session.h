@@ -3,6 +3,7 @@
 #include "engine/actor/ActorModule.h"
 #include "engine/core/SnapshotDelta.h"
 #include <deque>
+#include <functional>
 #include <filesystem>
 #include <array>
 #include <optional>
@@ -10,6 +11,7 @@
 namespace aiverse::actor { class ActorPersistentSession; }
 
 namespace aiverse::net::authority {
+bool parseWorldId(const std::string&,std::array<uint8_t,16>&);
 constexpr uint32_t kProtocol=6;   // 6: RaceView in snapshots
 uint64_t contentId(const Json& rules,const Json& map);
 // Only the visible pose travels to other players. Contact points, control
@@ -70,6 +72,7 @@ private:
     struct Peer { uint8_t slot=0;std::unique_ptr<Conn> conn;std::deque<actor::Input> inputs;uint32_t lastReceived=0;bool ready=false;uint64_t born=0;lib::delta::DeltaSender delta; };
     Simulation simulation_;
     uint64_t content_=0,rejected_=0;
+    std::array<uint8_t,16> worldId_{};
     SnapshotStats stats_;
     std::vector<Peer> peers_;
     std::unique_ptr<actor::ActorPersistentSession> persistence_;
@@ -84,6 +87,11 @@ private:
 class Client {
 public:
     Client(const Json& rules,const Json& map,std::unique_ptr<Conn> connection,world::AssetReader reader={});
+    // Configure before the first poll. The host supplies trusted endpoints and fresh admission.
+    using Dial=std::function<std::unique_ptr<Conn>()>;
+    bool enableFailover(const std::string& worldId,uint32_t silenceMs,Dial next);
+    bool reconnecting()const{return (retrySince_||retries_)&&!ready_;}
+    uint64_t retries()const{return retries_;}
     void updateStreaming();
     const world::AsyncChunkStream::Status* streamingStatus()const{return streamedCollision_?&streamedCollision_->status():nullptr;}
     void poll(uint64_t now);
@@ -107,6 +115,11 @@ private:
     std::deque<actor::Input> pending_;
     uint32_t sequence_=0;
     bool ready_=false,sentHello_=false;
+    std::array<uint8_t,16> worldId_{};
+    Dial dial_;
+    uint32_t silenceMs_=0;
+    uint64_t retries_=0;
+    std::optional<uint64_t> lastProgress_,retrySince_;
     uint64_t content_=0;
     lib::delta::DeltaReceiver delta_;
     std::unique_ptr<world::CollisionStream> streamedCollision_;

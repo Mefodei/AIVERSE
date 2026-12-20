@@ -91,7 +91,7 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "engine/net/online/Online.h (OnlineClient, Session, CloudSave, saveReadable, inspectSimulationSave, cloudSaveFromSimulation, matchTicket, metaTransport) and OnlineLua.h (OnlineHost, onlineConfigFromManifest, openOnlineLua); targets AIVERSE::online, aiverse_online_lua.",
+      "note": "engine/net/online/Online.h (OnlineClient, Session, CloudSave, saveReadable, inspectSimulationSave, cloudSaveFromSimulation, matchTicket, metaTransport) and OnlineLua.h (OnlineHost, onlineConfigFromManifest, openOnlineLua); targets AIVERSE::online, aiverse_online_lua. Wave nine adds optional party listing fields and browse/entry calls. Existing reply integer fallback is unchanged. See docs/features/multiplayer-wave-nine.json.",
       "evidence": [
         "engine/net/online/Online.h",
         "engine/net/online/OnlineLua.h"

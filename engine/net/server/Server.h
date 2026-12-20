@@ -74,6 +74,14 @@ struct MatchAllocation {
     uint32_t maxDurationSec = 3600;      // hard stop: the server re-simulates / ends the match
     std::vector<uint16_t> allowedCommands;   // empty = any; others are dropped (and counted)
     uint32_t maxCommandsPerTick = 16;    // per player
+    struct Checkpoint {
+        uint32_t tick = 0;
+        uint64_t hash = 0, elapsedMs = 0;
+        std::vector<Command> history;
+        uint64_t seed = 0;
+        std::string compat;
+    };
+    std::optional<Checkpoint> restore;
 };
 
 // Settings tuned for 10-20% loss / 150 ms RTT / jitter (see docs/battle-net.md for the numbers).
@@ -245,6 +253,8 @@ public:
 
     // ---- hosted battles
     bool allocateMatch(const MatchAllocation& a, std::string* error = nullptr);
+    std::optional<MatchAllocation::Checkpoint> hostedCheckpoint(uint64_t matchId) const;
+    void expireHostedLease(uint64_t matchId);                 // interrupt transport for recovery, no final score
     bool releaseMatch(uint64_t matchId);                       // aborts a waiting or running match
     // Would this ticket be seated? (SecureListener's admit callback.)
     bool admits(const TicketClaims& claims) const;

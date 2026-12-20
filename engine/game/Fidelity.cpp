@@ -55,7 +55,7 @@ void GameCore::spawnFidelity(Simulation& sim, Entity e, bool underConstruction) 
             addStatus(sim, e, rules_->stTrapHidden, Real{}, ctx);
         }
     }
-    if (!rules_->foundation.enabled || gs.surface) return;   // flat maps only
+    if (!rules_->foundation.enabled || gs.grid.surf) return;   // flat maps only
     if (g.foundation.size() != g.flags.size()) g.foundation.assign(g.flags.size(), 0);
     auto* f = w.tryGet<Footprint>(e);
     if (!f) return;
@@ -85,7 +85,7 @@ void GameCore::builtFidelity(Simulation& sim, Entity e) {
     Unit& u = w.get<Unit>(e);
     const UnitType& t = rules_->types[u.type];
     if (t.trap >= 0) if (auto* ts = w.tryGet<TrapState>(e)) ts->readyAt = sim.tick() + ticksFor(rules_->traps[size_t(t.trap)].armTime, sim.tickRate());
-    if (!rules_->foundation.enabled || gs.surface) return;
+    if (!rules_->foundation.enabled || gs.grid.surf) return;
     if (t.foundation) {
         auto* f = w.tryGet<Footprint>(e);
         const uint8_t owner = w.get<Owner>(e).player;
@@ -171,7 +171,7 @@ void GameCore::effectFidelity(Simulation& sim, const EffectDef& e, EffectCtx& ct
         return;
     }
     // TeleportGroup
-    if (gs.surface) return;   // flat maps only
+    if (gs.grid.surf) return;   // flat maps only
     const Vec3 casterPos = w.alive(ctx.caster) && w.has<Transform>(ctx.caster) ? flat(w.get<Transform>(ctx.caster).pos) : ctx.origin;
     const Vec3 p2 = ctx.owner < sideEconomySlots(w) ? sideEconomy(w, ctx.owner).point2 : ctx.point;
     auto endOf = [&](uint8_t k) { return k == 1 ? casterPos : k == 2 ? p2 : flat(ctx.point); };

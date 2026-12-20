@@ -163,3 +163,11 @@
 .insp-map__bodies dl > div { display: grid; grid-template-columns: minmax(6em, 1fr) 2fr; gap: 8px; padding: 3px 0; }
 .insp-map__bodies dt, .insp-map__bodies dd { min-width: 0; overflow-wrap: anywhere; }
 .insp-map__bodies dd { margin: 0; }
+
+.insp-replica{flex:none;max-height:65%;overflow:auto;border-bottom:1px solid var(--au-line)}
+.insp-replica summary{padding:5px 8px;background:var(--au-panel-raised);font-weight:600;cursor:pointer}
+.insp-replica fieldset{display:grid;gap:5px;min-width:0;margin:0;padding:7px;border:0}
+.insp-replica fieldset fieldset{border:1px solid var(--au-line)}
+.insp-replica label{display:grid;grid-template-columns:34% minmax(0,1fr);align-items:center;gap:4px}
+.insp-replica :is(input,select){min-width:0;width:100%}
+.insp-replica [role=status]{overflow-wrap:anywhere}

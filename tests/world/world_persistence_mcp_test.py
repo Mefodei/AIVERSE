@@ -14,7 +14,7 @@ with tempfile.TemporaryDirectory(prefix="aiverse-world-mcp-") as tmp:
     (root / "rules.json").write_text(json.dumps({"actor":{"tickRate":60,"maxPlayers":2,"mode":"deathmatch"},"regionOwnership":{}}))
     (root / "map.json").write_text(json.dumps({"players":[{"team":1},{"team":2}],"spawns":[[4,2,4],[8,2,4]],"colliders":[]}))
     proc = subprocess.Popen([server,"--no-editor","--port","0","--engine",engine],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
-    timer = threading.Timer(90,proc.kill)
+    timer = threading.Timer(110,proc.kill)
     timer.start()
     seq = 0
     def request(method, params):
@@ -66,6 +66,9 @@ with tempfile.TemporaryDirectory(prefix="aiverse-world-mcp-") as tmp:
         assert len(page["records"])==2 and not page["resetRequired"],page
         checkpoint=job("world_save_checkpoint",**args,retainRevisions="0")
         assert checkpoint["generation"]=="2",checkpoint
+        assert checkpoint["handoff"]=={"worldId":world,"seed":"1","minimumTick":0}
+        assert job("world_save_status",**args)["handoff"]==checkpoint["handoff"]
+        print("PASS authority handoff metadata from verified checkpoint")
         catalog=job("world_save_backups",**args,verify=True)
         assert catalog["complete"] and all(b["status"]=="recoverable" for b in catalog["backups"]),catalog
         assert job("world_save_fork",**args,generation="1",newWorld=fork)["ok"]
@@ -77,6 +80,62 @@ with tempfile.TemporaryDirectory(prefix="aiverse-world-mcp-") as tmp:
         result=job("world_save_retention_apply",**args,keepPrevious="0",maxBytes="0",expectedGenerations=plan["removeGenerations"])
         assert result["ok"] and result["removed"]==["1"],result
         assert set(call("world_save_list")["worlds"])=={world,fork}
+        pools=call("world_save_pool_status")
+        assert not pools["pools"]
+        if pools["available"]:
+            import os
+            import signal
+            import socket
+            def free_pair(used):
+                for _ in range(50):
+                    with socket.socket(type=socket.SOCK_DGRAM) as udp, socket.socket() as tcp:
+                        udp.bind(("127.0.0.1",0))
+                        port=udp.getsockname()[1]
+                        if port>=65535 or any(abs(port-n)<2 for n in used):
+                            continue
+                        try:
+                            tcp.bind(("127.0.0.1",port+1))
+                            return port
+                        except OSError:
+                            pass
+                raise AssertionError("no loopback port pair")
+            first=free_pair([])
+            second=free_pair([first])
+            launch=dict(**args,minimumTick=0,primary=first,standby=second)
+            pool=call("world_save_pool_start",**launch)
+            call("world_save_pool_start",error=True,**launch)
+            call("world_save_pool_start",error=True,**dict(launch,world=fork))
+            call("world_save_pool_stop",error=True,id="unknown")
+            def monitor(predicate,timeout=15):
+                deadline=time.monotonic()+timeout
+                while True:
+                    pair=next(p for p in call("world_save_pool_status")["pools"] if p["id"]==pool["id"])
+                    if predicate(*pair["workers"]):
+                        return pair["workers"]
+                    assert time.monotonic()<deadline,pair
+                    time.sleep(.1)
+            owner,spare=monitor(lambda a,b:a["state"]=="active" and a["tick"]>0 and b["state"]=="standby")
+            assert owner["pid"]>1 and spare["pid"]>1
+            os.kill(owner["pid"],signal.SIGKILL)
+            spare2,owner2=monitor(lambda a,b:b["state"]=="active" and b["tick"]>owner["tick"] and a["state"]=="standby")
+            assert owner2["pid"]==spare["pid"] and spare2["starts"]==2
+            call("world_save_pool_restart",id=pool["id"],port=second)
+            owner3,spare3=monitor(lambda a,b:a["state"]=="active" and a["tick"]>owner2["tick"] and b["state"]=="standby")
+            assert spare3["starts"]==2 and owner3["pid"]==spare2["pid"]
+            assert spare3["pid"]>1
+            os.kill(spare3["pid"],signal.SIGSTOP)
+            live,replacement=monitor(lambda a,b:b["state"]=="standby" and b["starts"]>spare3["starts"],25)
+            assert live["pid"]==owner3["pid"] and live["tick"]>owner3["tick"] and replacement["reason"]=="timeout"
+            print("PASS authority pool frozen standby replacement without owner interruption")
+            call("world_save_pool_stop",id=pool["id"])
+            monitor(lambda a,b:a["state"]==b["state"]=="stopped" and not a["pid"] and not b["pid"])
+            assert job("world_save_status",**args)["tick"]>=owner3["tick"]
+            print("PASS authority pool crash promotion, reserve replacement, operator restart, stop and offline reopen")
+            pool=call("world_save_pool_start",**dict(launch,seed="2"))
+            monitor(lambda a,b:a["state"]=="failed",40)
+            call("world_save_pool_stop",id=pool["id"])
+            monitor(lambda a,b:a["state"]==b["state"]=="stopped")
+            print("PASS authority pool repeated startup failure limit")
         initial=call("world_simulation_lod_get")
         assert not initial["authored"] and not initial["enabled"]
         keys=("enabled","hotCells","warmCells","warmTicks","coldTicks")

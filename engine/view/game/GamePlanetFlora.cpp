@@ -1,5 +1,6 @@
 // TerraWeave trees and rocks on cube-sphere bodies (GamePlanetFlora.h).
 #include "GamePlanetFlora.h"
+#include "engine/render/TerraWeaveGrassClump.h"
 #include "engine/core/HashPrimitives.h"
 #include "engine/nav/MapGrid.h"
 #include "engine/render/TerraWeaveModelAdapter.h"
@@ -116,9 +117,17 @@ bool collectPlanetForestVisuals(const World& world,const Surface& surface,
         visual.species=id.speciesId;visual.key=id.key;visual.body=body;
         // Explicit built-in fallback palette, not species asset authoring.
         visual.proto=int((id.speciesId-1)%kTreeProtos);
+        if(plant.anchor.roots.habit==tw::PlantHabit::Grass){
+            if(plant.fallen||dead.contains(id))continue;
+            visual.proto=PlanetFlora::grassProto;
+        }
         visual.size=float(appearance.sizePermille)*.001f;
         if(plant.anchor.roots.habit==tw::PlantHabit::Shrub)visual.size*=.25f;
         visual.foliage=float(appearance.foliagePermille)*.001f;
+        if(visual.proto==PlanetFlora::grassProto){
+            const auto tint=tw::grassClumpTint(visual.foliage);
+            visual.tint={tint.x,tint.y,tint.z};
+        }
         visual.local=asFloat(binding.plantedPosition-anchor);
         visual.up=asFloat(frame->up);visual.forward=asFloat(frame->south);
         visual.fallen=plant.fallen;
@@ -292,6 +301,7 @@ bool PlanetFlora::makePrototypes(gfx::Device& dev) {
         tw::RockProfile slab;
         slab.shape = tw::RockShape::Slab; slab.widthCm = 320; slab.heightCm = 110; slab.depthCm = 260;
         protos_.push_back(tw::makeRockModel(slab, 0x77u));
+        protos_.push_back(tw::makePlanetGrassClump());
     } catch (const std::exception& e) {
         std::fprintf(stderr, "[planet] flora prototypes: %s\n", e.what());
         protos_.clear();

@@ -4508,6 +4508,124 @@ cells) and per-bucket (128) budgets, the canopy keeps its 2048-crown saturation 
 entry order) and the shore index takes the maximum shield. Parity against verbatim legacy copies:
 `tests/libraries/spatium_migrations.cpp` (CTest `spatium_migrations`). See the SPATIUM stage 42 handoff.
 
+## 2026-12-16 — photo foliage planning for 5.1.0
+
+Branch `feature/aiv510_photo_foliage`, planning commit `96d61457131b2431b8a021b2a9eb1822fb56c13c`.
+Registered the scope in docs/devlog/{systems.json,live/site.json}, docs/agents/{feature-policy.json,contracts/workflow-parallel.md},
+docs/features/terraweave-photo-foliage.json and docs/agent-handoffs/terraweave-photo-foliage-initial.md.
+No API or save changes. Python 3.10 could not parse the site renderer. With Python 3.12,
+`tools/site/build.py feed` regenerated the feed and `tools/site/build.py check` reported 298 entries,
+0 errors. `python3 tools/agents/check_feature.py docs/features/terraweave-photo-foliage.json`
+reported 0 structural errors. CI and native tests NOT RUN for planning. Next add the local
+photo bake to the existing vegetation exporter and test glTF reload.
+
+## 2026-12-16 — offline photo prototype, 5.1.0 in progress
+
+Branch `feature/aiv510_photo_foliage`, code and verification SHA
+`b5dd669d6a7a7692ca131696d0f7486dcd3ed049` on top of planning handoff `bc396233cb`.
+
+- `tools/terrain/PhotoFoliage.{h,cpp}`, `tools/terrain/vegetation.cpp`, `CMakeLists.txt` and
+  `tests/terraweave_photo_foliage.cpp` add desktop target `aiverse_photo_foliage`, in-memory
+  `bakePhotoFoliage` and file adapter `exportPhotoFoliage`. The existing exporter accepts
+  `--photo IMAGE --out NEW_DIR [--height-cm 70] [--threshold 48]` as a separate input mode.
+  The output is one GLB with shared embedded textures and three authored tiers, its WindRig
+  sidecar and a catalog v1 plants array. No changes to earlier exports, project formats,
+  simulation or saves. The mask uses Modeling's existing classifier and connected components,
+  the geometry uses AtlasMesh. GPU-TWIN: exempt — bounded one-off authoring bake.
+- Updated `docs/terrain/vegetation-authoring.md`, `skills/world/aiverse-terra-vegetation/SKILL.md`,
+  `tools/skills/catalog.py`, `skills/catalog.json` and `docs/features/terraweave-photo-foliage.json`.
+- Mac arm64 Debug. The original build running during edits linked new CLI code with stale CMake
+  dependencies and failed on the missing export function. Direct AppleClang rebuild against
+  the built libraries passed the native fixture. The command-line smoke checks covered PNG alpha,
+  plain JPEG, repeatability, overwrite refusal, empty, corrupt and oversized images, invalid
+  options and limits. A 4096 × 1024 source produced a cropped 2025 × 500 texture.
+- Real input smoke test with [Amada44's flower photo](https://commons.wikimedia.org/wiki/File:Flower_on_white_Background.jpg)
+  ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), local test only.
+  `--photo photo-real-qa.jpg --out real-flower --height-cm 15` converted the 3103 × 2903
+  JPEG to a 6,926,596-byte GLB, 36/24/4 triangles. Independent GLB and PNG inspection
+  found two 1758 × 1758 images, a transparent corner, opaque centre and 53 visible pixels
+  on the bottom row. No photograph or derivative included in the repository.
+- Python 3.12 `tools/skills/catalog.py generate` and `check`, `tools/skills/audit.py --strict`,
+  `tests/skills/catalog_test.py`, `tools/agents/check_contracts.py`, `tools/layers/check_layers.py`
+  and `tools/agents/audit_compliance.py --base origin/main --allow-partial` passed. Live data
+  compared to origin/main after removing the new roadmap item was identical.
+- Build settings with `B="$BUILD_ROOT/aiv510_photo_foliage/mac"`, `TMPDIR="$B/tmp"`,
+  `CLANG_MODULE_CACHE_PATH="$B/modules"`, `CCACHE_DIR="$B/ccache"`, `PYTHONDONTWRITEBYTECODE=1`,
+  `AIVERSE_BACKGROUND=1`. The first Make invocation across CMake regeneration built the CLI
+  but had no rule for the newly added test. A fresh invocation used the regenerated targets.
+  CMake CLI produced byte-identical GLB, sidecar and catalog on the real JPEG.
+
+```sh
+cmake -S . -B "$B" -G 'Unix Makefiles' -DCMAKE_BUILD_TYPE=Debug -DAIVERSE_DEBUG_INFO=none \
+  -DAIVERSE_BUILD_TESTS=ON -DAIVERSE_BUILD_TOOLS=ON -DAIVERSE_BUILD_STUDIO_HTML5=OFF \
+  -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_FETCH_TEMPLATES=OFF -DAIVERSE_PORTABLE_PATHS=ON \
+  -DCMAKE_OSX_ARCHITECTURES=arm64
+cmake --build "$B" --target aiverse_terraweave_vegetation aiverse_terraweave_photo_foliage_test --parallel 10
+ctest --test-dir "$B" --output-on-failure -R '^terraweave_photo_foliage$' --no-tests=error
+```
+
+Both CMake targets built without warnings. CTest passed 1/1 in 0.27 s (0.40 s total).
+The clean-commit report `docs/evidence/terraweave-photo-foliage-b5dd669d6a.json` and matching
+log cover the direct AppleClang build of the same native test (`$B/tmp/test`).
+`tools/agents/check_feature.py docs/features/terraweave-photo-foliage.json --ready` correctly
+blocks release. This is a whole-silhouette card approximation with a luminance normal map
+and scalar backlighting. No per-part generation, complex matte correction or volumetric buds.
+Studio, MCP, scene renders, platform GPU checks, CI, full Mac quick suite and publication NOT RUN.
+Next expose the same bake through a project-contained native import with editable mask preview
+and an undoable palette insertion. Keep the 5.1.0 entry in progress.
+
+## Photo foliage mask review and texture budget, 2026-12-16
+
+Stage `0ca3d270aade195ed7542b16c7e18de651fae111` on `feature/aiv510_photo_foliage` for `5.1.0`.
+Changes in `tools/terrain/PhotoFoliage.{h,cpp}`, `tools/terrain/vegetation.cpp`,
+`tests/terraweave_photo_foliage.cpp`, `docs/terrain/vegetation-authoring.md`,
+`skills/world/aiverse-terra-vegetation/SKILL.md`, the feature manifest and delivery record.
+
+- Built both Mac arm64 Debug targets with the preceding CMake commands. The first
+  CTest failed because the assertion included auxiliary WindRig images. Checking the
+  material's base and normal texture indices passed 1/1 in 1.26 s. The test compares
+  positions, UVs, indices, wind weights and sidecars across sizes and checks a mask
+  with less than 1% transparency. Clean rerun in `docs/evidence/terraweave-photo-foliage-0ca3d270aa.json`.
+- Same local flower JPEG as above, default height. Caps 2048/1024/512/256 gave
+  sides 1758/1024/512/256 and GLB lengths 6926596/2519536/765888/236716 bytes.
+  All reported 36/24/4 triangles and identical wind data. Reimport of the untouched
+  preview with explicit alpha produced byte-identical GLB. Invalid size 300 and
+  an existing preview directory were rejected. No input or derivative published.
+- Skill catalog check and strict audit passed. Studio editing, runtime captures,
+  platform budgets, CI and full Mac quick gate NOT RUN. Next integrate the shared
+  preview and bake with project-local Studio assets and undoable palette insertion.
+
+After syncing the version rules at `5c91fc4d10310d8ec88e12879d5e4259ad0d9447`, the native binary passed again.
+See `docs/evidence/terraweave-photo-foliage-5c91fc4d10.json`. No source changes.
+
+## Studio photo plants, 5.1.0
+
+Implementation `d24247db51d92ad394abea6b18ed4eae3fa3ce92` on `feature/aiv510_photo_foliage`.
+The [stage report](../agent-handoffs/terraweave-photo-studio-510.md) records the affected
+files, timed real-photo bake, WebKit form inspection, standalone MCP and native session
+verification. CTest passed 3/3. Next verify desktop rendering and track remaining release checks.
+
+### Metal follow-up
+
+`2e3540c8a91ffbf7971610ba3b98baca7677ab7f` fixed holes on closed flower heads.
+[Checks and exact paths](../agent-handoffs/terraweave-photo-studio-510.md#metal-verification-and-correction)
+include a clean CTest rerun (3/3), Metal frames of the corrected assets, limits
+and next checks before main.
+
+## 5.1.0 growth and inheritance
+
+Planning `e4f6b8d72db8749fd9a1d60654d4cd5868bbe312`, implementation `ae2f42d428edd36547abf4e7a9f43b7ffb5e7b30`. Extend advanceForestEcology in `engine/world/TerraWeaveForestEcology.h`, Planet Forest pipeline and Studio. See [stage handoff](../agent-handoffs/living-ecosystem-traits.md) for paths, limitations and next steps. Native TerraWeave, planetary GameCore and MCP tests passed on Mac. Cross-platform performance and release validation pending.
+
+### Verification d40675508fbf2adeb9c56a5861c3c2e7748c4d5a
+
+Enabled world_processes in the test project in `apps/studio-native/tests/StudioSessionTests.cpp` and tested repeatable birth variation in `tests/terraweave_review_fixes_test.cpp`. Mac Studio built. All four CTests passed together (terraweave_review_fixes, world_processes_gamecore_native_test, planet_forest_mcp_stdio, studio_session). During evidence recording the GameCore template override hid a Studio fixture. Unsetting those variables before Studio restored the normal CTest environment. All four passed again, recorded in `docs/evidence/ecosystem-traits-d40675508f.json`. Next verify live visuals and performance before main.
+
+## 5.1.0 grass clumps
+
+Implementation b1595ad4d043a624a96fc3279741262e1f15f99d. See docs/terrain/forest-inheritance.md and docs/agent-handoffs/grass-ecosystem-traits.md. GameCore and MCP tests passed. Studio session passed on retry after unrelated local agent timeout. Web suite 530/530. The visual target was absent in this configuration, so the visual fixture was compiled with the game view flags and linked against client libraries. CPU model and growth checks passed. Next verify native Studio packaging, performance and other platforms.
+
+Grass removal correction 45cdbf6fa1c4a149cf96af322fc710dee1b7ff56. EvolvePlanetForestEcology now restores the next stable identity after compaction. The three-clump single-site budget regression passed in world_processes_gamecore_native_test. Native Studio built. Next run the release gates before main.
+
 ## 5.0 seasonal cover verification
 
 Verify the PHYSIS external snow and ice writer across a native save/load and the next tick.

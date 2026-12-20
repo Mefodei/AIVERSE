@@ -1,0 +1,11 @@
+{
+  "sha": "8a80b966c1f40c74cbe860215bb5d93c0cde2d02",
+  "argv": [
+    "bash",
+    "-ec",
+    "grep -q \"^AIVERSE_PLACE_FAST_DEBUG:BOOL=ON\" \"$B/CMakeCache.txt\"\nctest --test-dir \"$B\" --no-tests=error -R \"^(place|place_secure|place_studio_group|aiverse_replica_tests)$\" -V --timeout 400 > \"$B/mp-w2-result.log\" 2>&1\ngrep -E \"Test +#|typed_entity|public_ecs_visuals|prefab_playback|owner_rpc|ECS fields|checks,|tests passed,|tick avg\" \"$B/mp-w2-result.log\"\ngrep -q \"0 tests failed out of 4\" \"$B/mp-w2-result.log\"\ngrep -q \"PASS prefab_playback_late_join\" \"$B/mp-w2-result.log\"\nR=\"$B/apps/studio-native/AiverseStudioHTML5.app/Contents/Resources\"\ncmp \"$R/multiplayer/aiverse_place\" \"$B/aiverse_place\"\ncmp \"$R/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -qF \"Save replication\" \"$R\"/studio-web/assets/*.js\necho \"Verified Studio bundle and packaged Place client\"\nnode --experimental-strip-types --test apps/studio-web/tests/replicaFields.test.mjs >\"$B/mp-vweb-check.log\" 2>&1\ngrep -E \"^ok|# pass\" \"$B/mp-vweb-check.log\"\nexport AIVERSE_NO_FOCUS=1\npython3.12 -B tests/place/studio_group.py \"$R/multiplayer/aiverse_place\" examples/place/prefabs.json --windows\npython3.12 -B tests/editor/replica_fields_mcp.py \"$B/aiversemcp\" \"$PWD\" \"$R/multiplayer/aiverse_place\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/multiplayer-wave-two-8a80b966c1.log.txt",
+  "sha256": "e93865794f727e662144c8673df16502d454b0def0ef5688b76de43e8dbd7059"
+}

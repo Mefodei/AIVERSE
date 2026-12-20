@@ -1,0 +1,26 @@
+{
+  "tickRate": 60,
+  "substeps": 4,
+  "place": {
+    "bodyPredictionRadius": 8,
+    "push": {"lagCompensationMs": 120},
+    "spawns": [[-2, 0.1, 4], [2, 0.1, 4]],
+    "spawnBox": {"burst": 2, "perSecond": 1, "maxPerPlayer": 8}
+  },
+  "worldReplication": [{"target":"gate","fracture":true,"deformation":"mesh"}],
+  "replication": [
+    {"key": "Stats.score", "read": "public", "write": "server", "min": 0, "max": 1000000, "initial": 0},
+    {"key": "Loadout.slot", "read": "owner", "write": "owner", "min": 0, "max": 5, "initial": 1},
+    {"target":"gate","owner":"studio-1","key":"Pose.position","binding":"LocalTransform.position","visual":"box","type":"vec3","read":"public","write":"server","min":-100,"max":100,"initial":[2.4,1,-1]},
+    {"target":"gate","owner":"studio-1","key":"Pose.orientation","binding":"LocalTransform.rotation","type":"quat","read":"public","write":"server","min":-1,"max":1,"initial":[0,0,0,1]},
+    {"target":"gate","owner":"studio-1","key":"Pose.size","binding":"LocalTransform.scale","type":"vec3","read":"public","write":"server","min":0,"max":10,"initial":[2,2,0.2]},
+    {"target":"gate","owner":"studio-1","key":"Gate.open","type":"bool","read":"public","write":"owner","min":0,"max":1,"initial":false},
+    {"target":"gate","owner":"studio-1","key":"Gate.label","prediction":true,"type":"string","read":"owner","write":"owner","min":0,"max":0,"initial":"North gate"},
+    {"target":"gate","owner":"studio-1","key":"Gate.speed","type":"float","read":"public","write":"server","min":0,"max":10,"initial":1.5},
+    {"target":"gate","owner":"studio-1","key":"Gate.offset","type":"vec2","read":"public","write":"server","min":-10,"max":10,"initial":[0.5,-1]}
+  ],
+  "bodies": [
+    {"id": "floor", "motion": "static", "position": [0, -0.5, 0], "size": [24, 1, 24], "color": [0.2, 0.3, 0.4]},
+    {"id": "block", "motion": "dynamic", "position": [0, 0.6, 0], "size": [1, 1, 1], "color": [0.9, 0.5, 0.1]}
+  ]
+}

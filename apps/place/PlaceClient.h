@@ -4,8 +4,10 @@
 // the load test. Used by the graphical client and bots.
 #pragma once
 #include <memory>
+#include <deque>
 #include <optional>
 #include "apps/place/PlacePredict.h"
+#include "engine/net/replica/EcsMirrors.h"
 #include "apps/place/PlaceProtocol.h"
 #include "engine/net/Smoothing.h"
 #include "engine/physics/Scene.h"
@@ -23,7 +25,7 @@ struct PlaceClientStats {
 
 // Input frames are 6 bytes: 8 redundant copies per packet (~4 KB/s up) deliver every frame over SimNet "4g"
 // (docs/replica.md § Numbers); a frame lost in every copy is skipped by the server and costs one corrected step.
-inline replica::ClientOptions defaultClientOptions() { replica::ClientOptions o; o.inputRedundancy = 8; return o; }
+inline replica::ClientOptions defaultClientOptions() { replica::ClientOptions o; o.inputRedundancy = 8; o.adaptiveDelay = true; return o; }
 
 class PlaceClient {
 public:
@@ -33,8 +35,33 @@ public:
     // (when ready). Returns false while not ready.
     bool update(uint64_t nowMs, const Input& input);
     void poll(uint64_t nowMs);                 // network only (e.g. between ticks)
-    void advanceSmoothing(float dtMs) { smoother_.advance(dtMs); cameraSmoother_.advance(dtMs); }
+    void advanceSmoothing(float dtMs) { smoother_.advance(dtMs); cameraSmoother_.advance(dtMs); if (world_) world_->advanceBodySmoothing(dtMs); }
     void spawnBox();
+    uint32_t callRpc(replica::ObjectId id, const std::string& name, const Json& value);
+    std::optional<replica::RpcMessage> takeRpc();
+    replica::ObjectId entityByName(const std::string& name) const;
+    std::optional<Json> fieldValue(replica::ObjectId id, const std::string& key) const;
+    struct PredictionStats { uint64_t pending=0, corrections=0, replays=0; };
+    // Overlay only explicitly public predicted visual bindings, after interpolation.
+    void applyVisualPrediction(replica::ObjectId id, std::array<float,4>& position,
+                               std::array<float,4>& rotation, std::array<float,4>& scale) const;
+    const PredictionStats& predictionStats() const { return predictionStats_; }
+    bool requestValue(replica::ObjectId id, const std::string& key, const Json& value);
+    std::optional<int32_t> playerField(replica::ObjectId id, const std::string& key) const;
+    bool requestField(const std::string& key, int32_t value); // queued, never predicts acceptance
+    // Track an already replicated object by identity, never by reusable name.
+    Entity trackMirror(replica::ObjectId id, replica::EcsFields policy);
+    Entity trackWorldMirror(replica::ObjectId id);
+    void untrackMirror(replica::ObjectId id) { mirrors_.untrack(id); }
+    const replica::EcsMirrors& mirrors() const { return mirrors_; }
+    void forgetPrivateState();
+    // An absent grant is distinct from an empty budget.
+    std::optional<unsigned> spawnCredits(replica::ObjectId id) const {
+        if (id != own_) return {};
+        const auto* grant = ownerState(id);
+        if (!grant) return {};
+        return grant->payload[0];
+    }
 
     bool ready() const;                        // scene received, own character known
     bool connected() const { return client_.connected(); }
@@ -52,6 +79,11 @@ public:
     const std::vector<BodyLook>& staticLooks() const { return looks_; }
     // The prediction world: static and kinematic bodies by their scene ids (+ unnamed proxies).
     physics::Scene* staticScene() { return world_ ? &world_->scene() : nullptr; }
+    bool predictedBodyPose(replica::ObjectId id, b3Vec3& position, b3Quat& rotation) const {
+        return ready() && client_.connected() && simulateBodies && client_.classOf(id)==schema_.body &&
+               world_->bodyPose(client_,id,predicted().position,position,rotation);
+    }
+    BodyPredictionStats bodyPredictionStats() const { return world_ ? world_->bodyStats() : BodyPredictionStats{}; }
     PredictionWorld* predictionWorld() { return world_.get(); }
     // Yaw the ground turned the own character by (rotating platforms) since the last call: add it to the look yaw.
     float takeGroundTurn() { float t = groundTurn_; groundTurn_ = 0; return t; }
@@ -62,6 +94,24 @@ public:
     float dt() const { return world_ ? world_->scene().dt() : 1.0f / 60; }
 
 private:
+    const replica::OwnerState* ownerState(replica::ObjectId id) const {
+        auto* grant = privateState_.get(id);
+        if (!client_.connected() || !client_.slot() || !id || (id!=own_ && client_.classOf(id)!=schema_.entity) || !client_.exists(id) ||
+            client_.ownerOf(id)!=client_.slot() || !grant || grant->payload.empty()) return {};
+        return grant;
+    }
+    struct Assignment {
+        replica::ObjectId id;
+        uint64_t lease;
+        uint32_t seq;
+        std::string key;
+        Json value;
+    };
+    std::deque<Assignment> pending_;
+    uint32_t sequence_ = 0;
+    PredictionStats predictionStats_;
+    void reconcileFields();
+    Json predictionRules(replica::ObjectId id, uint32_t* ack=nullptr) const;
     void reconcile();
     void findOwn();
     void rewindWorld(const physics::CharacterState& from);
@@ -70,6 +120,10 @@ private:
 
     Schema schema_;
     replica::Client client_;
+    void syncMirrors();
+    replica::EcsReplicaCache privateState_;
+    replica::RpcInbox rpcInbox_;
+    replica::EcsMirrors mirrors_;
     physics::CharacterParams params_;
     Json sceneJson_;
     std::unique_ptr<PredictionWorld> world_;

@@ -84,6 +84,12 @@ public:
     std::filesystem::path cacheDir() override { return g_get_user_cache_dir(); }
     void rememberLastProject(const std::string& dir) override { storeStudioLastProject(dir); }
 
+    std::filesystem::path placePlayer() override {
+        return StudioPlaceGroup::executable(std::filesystem::read_symlink("/proc/self/exe").parent_path());
+    }
+    PlayerExitStatus launchPlacePlayer(const std::filesystem::path& exe,const std::vector<std::string>& args) override {
+        return launchStudioChild(exe,args);
+    }
     PlayerExitStatus launchGamePlayer(const std::vector<std::string>& args) override {
         const auto directory = std::filesystem::read_symlink("/proc/self/exe").parent_path();
         return launchStudioChild(studioNetworkPlayer(directory / "aiverse_client"), args);

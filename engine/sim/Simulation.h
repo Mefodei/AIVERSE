@@ -23,6 +23,8 @@
 #include "../core/Random.h"
 #include "../data/Json.h"
 #include "Command.h"
+#include "Execution.h"
+#include <optional>
 #include "LiveData.h"
 #include "LiveEdit.h"
 #include "PersistentEcs.h"
@@ -31,6 +33,7 @@
 
 namespace aiverse {
 
+namespace net { class RollbackSession; }
 class Simulation;
 class ExecutionTrace;
 
@@ -160,6 +163,8 @@ struct SimConfig {
     // Host-only admission: never true on a Fixed lockstep peer. Setting it
     // does not install any physics or make Box3D cross-platform deterministic.
     bool singleAuthorityPhysics = false;
+    // Legacy hosts without a role start offline and may narrow once on network attach.
+    std::optional<WorldRole> role = std::nullopt;
 };
 
 class Simulation {
@@ -168,6 +173,18 @@ public:
 
     Simulation(SimConfig cfg, GameModule module);
 
+    WorldRole role() const noexcept { return cfg_.role.value_or(WorldRole::Offline); }
+    bool hasLocalAuthority() const noexcept { return ownsWorld(role()) && !sink_; }
+    bool canUseSingleAuthorityPhysics() const noexcept {
+        return cfg_.singleAuthorityPhysics && hasLocalAuthority();
+    }
+    // Only session adapters use this compatibility path. An explicit role
+    // is immutable. A disconnected peer remains a peer.
+    bool canAttachSession(WorldRole target) const noexcept {
+        return routesPlayerInput(target) && !sink_ && !cfg_.singleAuthorityPhysics &&
+               (cfg_.role ? role() == target : pending_.empty());
+    }
+    void bindSession(WorldRole target, std::function<uint32_t(Command&&)> sink);
     void setup(const Json& rules, const Json& map);
     // Long-lived storage selection is independent of rollback registration.
     auto persistentSchemas()const{return persistentEcs_.schemas();}
@@ -207,9 +224,13 @@ public:
 
     // Network play: when a sink is set, submit() hands the command to it (stamped with the
     // player's next seq) instead of queuing it; the sink returns the tick it will execute on.
-    // The net session feeds confirmed/predicted commands back through inject().
+    // RollbackSession feeds confirmed/predicted frames through injectSessionFrame().
     using CommandSink = std::function<uint32_t(Command&&)>;
-    void setCommandSink(CommandSink sink) { if(sink)executionTrace_.reset(); sink_ = std::move(sink); }
+    void setCommandSink(CommandSink sink) {
+        if(sink)executionTrace_.reset();
+        sink_ = std::move(sink);
+        if (!sink_) networkLiveEdits_ = liveEditHold_ = false;
+    }
     bool hasCommandSink() const { return bool(sink_); }
     // Lockstep LivePatch (docs/livepatch.md Stage 50): the session lets live edits through its command sink while the
     // whole match is paused for MARKUP at one stop tick; the server relays them so every client applies them there.
@@ -219,9 +240,11 @@ public:
     bool networkLiveEdits() const { return networkLiveEdits_; }
     void setLiveEditHold(bool on) { liveEditHold_ = on; }
     // Live edits may be authored here: no network sink, or this client holds the agreed match pause.
-    bool liveEditsAllowed() const { return !sink_ || (networkLiveEdits_ && liveEditHold_); }
+    bool liveEditsAllowed() const { return hasLocalAuthority() ||
+        (role() == WorldRole::LockstepPeer && sink_ && networkLiveEdits_ && liveEditHold_); }
     // Agreed live commands run here: no network sink, or a session that agrees on them.
-    bool agreedLiveEdits() const { return !sink_ || networkLiveEdits_; }
+    bool agreedLiveEdits() const { return hasLocalAuthority() || role() == WorldRole::Replay ||
+        (role() == WorldRole::LockstepPeer && sink_ && networkLiveEdits_); }
     // Another client's live edits of this tick, relayed by the server: player-0 live commands (kLiveEditCommand,
     // edits and live data chunks) applied NOW at the tick boundary exactly as the step would run them at the start of
     // the tick, and recorded. When the tick is stepped later, the same commands in the confirmed input are not run
@@ -229,7 +252,8 @@ public:
     LiveEditResult applyAgreedLiveCommands(const std::vector<Command>& cmds);
     // Player-0 live commands recorded at the current tick (applied at this boundary, not yet stepped).
     std::vector<Command> boundaryLiveCommands() const;
-    // Queue a command exactly as given (tick and seq kept), bypassing the sink.
+    // Trusted host inputs only (tick and seq kept). Lockstep uses its
+    // dedicated confirmed/predicted frame path. Mirrors never enqueue.
     void inject(Command cmd);
 
     // Advance exactly one fixed tick.
@@ -300,7 +324,7 @@ public:
     }
     // Owner-thread, non-authoritative pause request. Only an explicitly opted-in
     // local host observes it. Never a readiness/command gate or persisted state.
-    void requestDiagnosticPause() noexcept {if(!hasCommandSink())diagnosticPauseRequested_=true;}
+    void requestDiagnosticPause() noexcept {if(hasLocalAuthority())diagnosticPauseRequested_=true;}
     bool consumeDiagnosticPause() noexcept {
         const bool requested=diagnosticPauseRequested_;diagnosticPauseRequested_=false;return requested;
     }
@@ -531,6 +555,8 @@ private:
     void setPlayerSeats(const std::vector<PlayerInfo>& seats);
     bool restorePlayerSeatsAfterLoad(const std::vector<PlayerInfo>& seats);
     std::map<uint8_t, uint32_t> seqByPlayer_;
+    friend class net::RollbackSession;
+    bool injectSessionFrame(Command cmd);
     CommandSink sink_;
     bool networkLiveEdits_ = false, liveEditHold_ = false;
 };

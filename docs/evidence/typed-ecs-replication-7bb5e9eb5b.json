@@ -1,0 +1,11 @@
+{
+  "sha": "7bb5e9eb5ba9113a4db8c5a221ae868c857a4aa4",
+  "argv": [
+    "bash",
+    "-ec",
+    "ctest --test-dir \"$P\" --no-tests=error -R \"^(place|place_secure|place_studio_group|aiverse_replica_tests)$\" -V --timeout 400 > \"$B/mp-final-typed.log\" 2>&1\ngrep -E \"Test +#|typed_entity|ecs_field_policy|checks,|tests passed,|tick avg\" \"$B/mp-final-typed.log\"\ngrep -q \"0 tests failed out of 4\" \"$B/mp-final-typed.log\"\ngrep -q \"PASS typed_entity_replication_tracks_native_components\" \"$B/mp-final-typed.log\"\nunset TMPDIR;ctest --test-dir \"$B\" -R \"^studio_session$\" --no-tests=error -V --timeout 300 > \"$B/mp-project-session.log\" 2>&1 || { tail -9 \"$B/mp-project-session.log\";exit 1; }\ngrep -E \"Test +#|tests passed,\" \"$B/mp-project-session.log\"\nset -e\napp=$(find \"$B/apps\" -type d -name AiverseStudioHTML5.app|head -1)\ntest -n \"$app\"\njs=$(grep -lF \"Reconnect client 2\" \"$app\"/Contents/Resources/studio-web/assets/*.js|head -1)\ntest -n \"$js\"\ncmp \"$js\" \"$B/web-photo/assets/$(basename \"$js\")\"\ngrep -q \"LocalTransform.rotation\" \"$js\"\ngrep -q \"Place replication\" \"$js\"\ncmp \"$app/Contents/Resources/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -qF \"$(basename \"$js\")\" \"$B/web-photo/index.html\"\np=\"$app/Contents/Resources/multiplayer\"\ncmp \"$p/aiverse_place\" \"$B/aiverse_place\"\ncmp \"$p/scene.json\" examples/place/scene.json\ntest -f \"$p/engine/assets/lang/en.json\"\necho \"Verified Studio control bundle, scene, locale and Place binary\"\nunset TMPDIR\npython3.12 -B tests/place/studio_group.py \"$p/aiverse_place\" \"$p/scene.json\"\npython3.12 -B tests/place/studio_group.py \"$p/aiverse_place\" \"examples/place/arena.json\" --windows\npython3.12 -B tests/editor/replica_fields_mcp.py \"$B/aiversemcp\" \"$PWD\" \"$p/aiverse_place\"\ngrep -E \"^ok [0-9]+ - (Place editing|Place policy|typed fields|native fields)\" \"$B/mp-fields-web.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/typed-ecs-replication-7bb5e9eb5b.log.txt",
+  "sha256": "949e0b99b2c87bbab898e60801089e5561070ae17a5676aa441e320ba52bf676"
+}

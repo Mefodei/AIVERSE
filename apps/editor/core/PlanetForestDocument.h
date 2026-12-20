@@ -93,7 +93,7 @@ inline void validateStudioPlanetForest(const editor::MapDoc& doc,const Json& rul
         const auto key=uint64_t(integer(item,"key",0,1,1000000000));
         if(!key||!species.contains(id)||!ids.emplace(id,key).second)throw std::invalid_argument("Invalid or duplicate plant identity");
         const auto habit=item.getStr("habit","tree");
-        if(habit!="tree"&&habit!="shrub")throw std::invalid_argument("Plant habit must be tree or shrub");
+        if(habit!="tree"&&habit!="shrub"&&habit!="grass")throw std::invalid_argument("Plant habit must be tree, shrub or grass");
         (void)integer(item,"ageTicks",0,0,1000000000);
     }
     if(effective.has("weather")&&(!effective["weather"].isArray()||effective["weather"].size()>evolve::kMaxPlanetWeatherMappings))
@@ -129,7 +129,7 @@ inline void placeStudioPlanetForest(editor::MapDoc& doc,const Json& rules,const 
     const auto species=lib::worldprocess::planetBankInteger(params,"species",0,1,1000000);
     if(!species)throw std::invalid_argument("Choose species");
     const auto habit=params.getStr("habit","tree");
-    if(habit!="tree"&&habit!="shrub")throw std::invalid_argument("Invalid habit");
+    if(habit!="tree"&&habit!="shrub"&&habit!="grass")throw std::invalid_argument("Invalid habit");
     std::set<uint64_t> used;
     for(const auto& row:forest["plants"].items())used.insert(uint64_t(row.getInt("key")));
     uint64_t key=1;while(used.contains(key))++key;

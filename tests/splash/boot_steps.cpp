@@ -14,6 +14,31 @@ int main(){
         auto dev=gfx::createCpuDevice();
         const Json block=Json::parse(R"({"base":"engine","minSeconds":0,"fadeOut":0.5})");
         auto noFiles=[](const std::string&,std::string&){return false;};   // logo images missing: background + bar only
+        for(int hz : {30,60,120}) {
+            splash::SplashScreen baseline, fast;
+            const auto spec=Json::parse(R"({"minSeconds":3,"logos":[{"image":"first.png"},{"image":"second.png"}]})");
+            // The CPU device has no splash shader. As in Boot, exercise the
+            // parsed layers and the update clock without drawing.
+            for(auto* bar : {&baseline,&fast})
+                CHECK(bar->init(*dev,spec,noFiles) || bar->error()=="splash shader: missing native CPU shader implementation");
+            const double dt=1.0/hz;
+            for(auto* bar : {&baseline,&fast}) {
+                bar->setProgress(0.9f);
+                bar->update(dt,true);
+                CHECK(!bar->imagesLoaded());
+                bar->finishProgress();
+                CHECK(bar->shownProgress()<1);
+                for(int i=0;i<hz;++i)bar->update(dt,true);
+                CHECK(bar->imagesLoaded() && bar->shownProgress()<0.91f);
+                bar->setProgress(1);
+                bar->update(dt,true);
+            }
+            int frames=0;
+            while(baseline.shownProgress()<0.98f && frames<hz){baseline.update(dt,true);++frames;}
+            fast.finishProgress();
+            CHECK(frames>0 && frames<hz && fast.shownProgress()==1 && !fast.readyToLeave(true));
+            std::printf("map progress at %d Hz: %d extra frames before, 0 after (90 to 100 percent)\n",hz,frames);
+        }
         for(auto mode:{splash::Boot::Mode::Full,splash::Boot::Mode::LoadingOnly}){
             splash::Boot boot;
             std::vector<int> calls;int step1=0,frames=0,afterLoad=0,overlays=0;float lastOpacity=2,lastShown=0;bool fadeOverlay=false;

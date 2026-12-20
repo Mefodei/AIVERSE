@@ -25,7 +25,7 @@ enum class Msg : uint8_t {
     // client -> server
     Hello = 1, Input = 2, Message = 3,
     // server -> client
-    Welcome = 64, Reject = 65, Snapshot = 66, Field = 67, Forget = 68, Remote = 69,
+    Welcome = 64, Reject = 65, Snapshot = 66, Field = 67, Forget = 68, Remote = 69, FieldDelta = 70,
 };
 enum class RejectReason : uint8_t { Protocol = 1, Schema = 2, Full = 3, Timeout = 4, Kicked = 5 };
 
@@ -130,6 +130,10 @@ void dequantize(const FieldLayout& f, const uint64_t* in, Value& out);
 Value normalize(const FieldLayout& f, const Value& v);
 
 // Reliable field values travel byte-aligned.
+// GPU-TWIN: exempt — bounded wire encoding for a single ordered reliable field.
+// A failed write emits no bytes. A failed decode leaves the old baseline intact.
+bool writeFieldDelta(ByteWriter& w, const std::string& base, const std::string& current);
+bool readFieldDelta(ByteReader& r, const std::string& base, Value& result);
 void writeValue(ByteWriter& w, const FieldLayout& f, const Value& v);
 bool readValue(ByteReader& r, const FieldLayout& f, Value& v);
 

@@ -1,0 +1,46 @@
+48:     ECS fields, 100 edits: full=6992 delta=2411 reliable bytes
+48: ok   entity_interest_policy_position_overrides_and_reentry (1 ms)
+48: ok   object_interest_validation_and_reuse (0 ms)
+48: ok   object_interest_absolute_priority_under_snapshot_cap (0 ms)
+48: 43 tests, 58931 checks, 0 failed
+1/4 Test  #48: aiverse_replica_tests ............   Passed    2.47 sec
+495:     523 bodies, tick avg 1.093 ms worst 9.361 ms, 28780 B/s per client, convergence: resting bodies worst 0.0069 m, 125 awake mean 0.039 m (missing 0, extra 0)
+495:     500 dynamic bodies: 0 moved > 0.3 m, 0 awake after 10 s, tick avg 0.021 ms
+495: [place 4/18] START visual_range_owner_rpc_and_reentry
+495: [place 4/18] PASS visual_range_owner_rpc_and_reentry | wall 0.0 s
+495: [place 5/18] START visual_interest_policy_validation
+495: [place 5/18] PASS visual_interest_policy_validation | wall 0.0 s
+495: [place 6/18] START prefab_playback_late_join
+495: [place 6/18] PASS prefab_playback_late_join | wall 0.0 s
+495: [place 7/18] START public_ecs_visuals_interpolate_and_hide_private_members
+495: [place 7/18] PASS public_ecs_visuals_interpolate_and_hide_private_members | wall 0.0 s
+495: [place 8/18] START owner_rpc_replies_events_and_lua
+495: [place 8/18] PASS owner_rpc_replies_events_and_lua | wall 0.0 s
+495: [place 9/18] START owner_rpc_server_tick_limits
+495: [place 9/18] PASS owner_rpc_server_tick_limits | wall 0.0 s
+495: [place 10/18] START typed_entity_replication_tracks_native_components
+495: [place 10/18] PASS typed_entity_replication_tracks_native_components | wall 0.0 s
+495: 334 checks, 0 failed
+2/4 Test #495: place ............................   Passed   34.35 sec
+497: 1260 checks, 0 failed
+3/4 Test #497: place_secure .....................   Passed    4.32 sec
+4/4 Test #498: place_studio_group ...............   Passed    2.80 sec
+100% tests passed, 0 tests failed out of 4
+Verified Studio bundle and packaged Place client
+ok 1 - Place editing preserves unrelated JSON bytes and nested sections
+ok 2 - Place policy rejects unknown keys, unsafe owner writes and invalid ranges
+ok 3 - typed fields round trip without mixing entity scopes
+ok 4 - native fields reject aliases, type confusion and invalid vectors
+ok 5 - visuals require one public native position and survive save and reopen
+ok 6 - RPC and prefab sections edit independently without rewriting unrelated bytes
+ok 7 - RPC signatures resolve owner writes within the correct entity or player
+ok 8 - prefab visuals require the referenced prefab and bounded animation options
+ok 9 - prefab drafts check content paths, earlier parents, vectors and collection bounds
+ok 10 - visual delivery options survive shape changes and clear when the visual goes away
+ok 11 - RPC cooldown requires whole ticks, compatible burst and exclusive target field
+ok 12 - replication limits preserve missing defaults, explicit zeroes and untouched source bytes
+# pass 12
+PASS two clients, same character after reconnect, server port released
+PASS concurrent Place groups on separate ports, independent stop
+PASS two clients, same character after reconnect, server port released
+PASS MCP policy save, stale write rejection, reopen and launch

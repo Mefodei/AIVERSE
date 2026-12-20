@@ -33,3 +33,5 @@ Reference: `docs/overview.md` "Building for platforms - aiversebuild". No Mac/SD
 6. Report per platform: built / launched / played / not verified (signing, store upload, devices not tried). Never claim a platform works because it compiled.
 
 Runtime library: none. Workflow over the engine MCP build tools.
+
+Before Release run asset_license_check on the open project. Review asset and model approvals in asset-licenses.json. Studio checks metadata. Packaging verifies the declared hashes. See docs/asset-licenses.md.

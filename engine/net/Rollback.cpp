@@ -15,13 +15,15 @@ RollbackSession::RollbackSession(Simulation& sim, SessionConfig cfg, std::vector
     : sim_(sim), cfg_(cfg), window_(controlled.empty() ? 0 : cfg.rollbackWindow), controlled_(std::move(controlled)),
       sendFrame_(std::move(sendFrame)), sendChecksum_(std::move(sendChecksum)) {
     requireLockstepMode();   // float build: refuse before touching the simulation (LockstepMode.h)
+    if (!sim_.canAttachSession(WorldRole::LockstepPeer))
+        throw std::invalid_argument("incompatible rollback simulation");
     previousCowSnapshots_=sim_.world().cowSnapshotsEnabled();
     if(cfg_.incrementalWorldSnapshots)sim_.world().enableCowSnapshots(true);
     ring_.resize(window_ + 2);
     ringTick_.assign(ring_.size(), UINT32_MAX);
     confirmedNext_ = sim_.tick();
     nextFrame_ = sim_.tick() + cfg_.inputDelay;
-    sim_.setCommandSink([this](Command&& c) { return submitLocal(std::move(c)); });
+    sim_.bindSession(WorldRole::LockstepPeer, [this](Command&& c) { return submitLocal(std::move(c)); });
 }
 
 RollbackSession::~RollbackSession() {
@@ -107,16 +109,33 @@ bool RollbackSession::stepTick(bool resim) {
         applied_[s] = inputs;
         ++stats_.predictedTicks;
     }
-    for (auto& c : inputs) sim_.inject(c);
+    for (auto& c : inputs) sim_.injectSessionFrame(c);
     });
     if(!advanced)return false;
     const uint32_t now = sim_.tick();
     if(now==s){broken_=true;return false;}
-    if (cfg_.checksumInterval && now % cfg_.checksumInterval == 0) hashes_[now] = sim_.checksum();
+    if (cfg_.checksumInterval && now % cfg_.checksumInterval == 0) {
+        hashes_[now] = sim_.checksum();
+        if (cfg_.retainCheckpoints) {
+            auto& state = recovery_[(now / cfg_.checksumInterval) % 2];
+            if (!state || state.use_count() > 1) state = std::make_shared<SimSnapshot>();
+            sim_.saveState(*state);
+        }
+    }
     if (!result_ && !candResult_) {
         if (int r = sim_.result()) { candResult_ = r; candTick_ = now; candHash_ = sim_.checksum(); }
     }
     return true;
+}
+
+std::shared_ptr<const SimSnapshot> RollbackSession::checkpoint(uint32_t tick, uint64_t hash) const {
+    if (broken_ || !tick || tick > confirmedNext_ || rollbackTo_ != UINT32_MAX) return {};
+    for (const auto& state : recovery_) {
+        if (!state || state->tick != tick) continue;
+        for (auto it = confirmedChecksums_.rbegin(); it != confirmedChecksums_.rend() && it->first >= tick; ++it)
+            if (it->first == tick && it->second == hash) return state;
+    }
+    return {};
 }
 
 void RollbackSession::rollback() {

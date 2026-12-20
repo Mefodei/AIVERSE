@@ -1,0 +1,6 @@
+brotli 1.2.1
+187: web preview HTTP/1.1, Brotli, gzip, cache validation, raw fallback and rebuild passed
+1/2 Test #187: web_preview_server ...............   Passed    0.85 sec
+188: stage_static passed
+2/2 Test #188: web_stage_static .................   Passed    2.03 sec
+100% tests passed, 0 tests failed out of 2

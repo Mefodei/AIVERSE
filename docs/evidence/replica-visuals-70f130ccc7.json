@@ -1,0 +1,11 @@
+{
+  "sha": "70f130ccc78844d83986e745e1d6381720ed2681",
+  "argv": [
+    "bash",
+    "-ec",
+    "grep -q \"^AIVERSE_PLACE_FAST_DEBUG:BOOL=ON\" \"$B/CMakeCache.txt\"\nctest --test-dir \"$B\" --no-tests=error -R \"^(place|place_secure|place_studio_group|aiverse_replica_tests)$\" -V --timeout 400 > \"$B/mp-v-result.log\" 2>&1\ngrep -E \"Test +#|typed_entity|public_ecs_visuals|checks,|tests passed,|tick avg\" \"$B/mp-v-result.log\"\ngrep -q \"0 tests failed out of 4\" \"$B/mp-v-result.log\"\ngrep -q \"PASS public_ecs_visuals_interpolate_and_hide_private_members\" \"$B/mp-v-result.log\"\nR=\"$B/apps/studio-native/AiverseStudioHTML5.app/Contents/Resources\"\ncmp \"$R/multiplayer/aiverse_place\" \"$B/aiverse_place\"\ncmp \"$R/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -qF \"Visual shape\" \"$R\"/studio-web/assets/*.js\necho \"Verified Studio bundle and packaged Place client\"\nnode --experimental-strip-types --test apps/studio-web/tests/replicaFields.test.mjs >\"$B/mp-vweb-check.log\" 2>&1\ngrep -E \"^ok|# pass\" \"$B/mp-vweb-check.log\"\nexport AIVERSE_NO_FOCUS=1\npython3.12 -B tests/place/studio_group.py \"$R/multiplayer/aiverse_place\" examples/place/arena.json --windows\npython3.12 -B tests/editor/replica_fields_mcp.py \"$B/aiversemcp\" \"$PWD\" \"$R/multiplayer/aiverse_place\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/replica-visuals-70f130ccc7.log.txt",
+  "sha256": "3e6a084d2e7477ca6d38effea0bf2d1a34ae132b44394027600523d67889692b"
+}

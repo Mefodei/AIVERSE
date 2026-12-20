@@ -1,0 +1,156 @@
+{
+  "schema": 1,
+  "id": "flito-image-to-3d",
+  "owner": "studio",
+  "changed_paths": [
+    "tools/models/flito_import.py",
+    "docs/agents/feature-policy.json",
+    "docs/asset-licenses.md",
+    "tests/asset_license_audit.cpp",
+    "tests/asset_license_import.py",
+    "skills/visuals/aiverse-modeling/SKILL.md"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "not_run",
+      "note": "Authorized third-party export intake only. Direct inference pending rights review.",
+      "evidence": []
+    },
+    "architecture": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    },
+    "native_api": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Native audit and external export header fixtures only. See scope and limitations in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/flito-license.md",
+        "docs/asset-licenses.md",
+        "docs/evidence/asset-license-ledger-8c3cadf050.json"
+      ]
+    },
+    "mcp": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Project packaging and import workflow outside scene editing.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Native audit and external export header fixtures only. See scope and limitations in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/flito-license.md",
+        "docs/asset-licenses.md",
+        "docs/evidence/asset-license-ledger-8c3cadf050.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "Project packaging and import workflow outside scene editing.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Native audit and external export header fixtures only. See scope and limitations in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/flito-license.md",
+        "docs/asset-licenses.md",
+        "docs/evidence/asset-license-ledger-8c3cadf050.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Native audit and external export header fixtures only. See scope and limitations in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/flito-license.md",
+        "docs/asset-licenses.md",
+        "docs/evidence/asset-license-ledger-8c3cadf050.json"
+      ]
+    },
+    "examples": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Native audit and external export header fixtures only. See scope and limitations in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/flito-license.md",
+        "docs/asset-licenses.md",
+        "docs/evidence/asset-license-ledger-8c3cadf050.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Native audit and external export header fixtures only. See scope and limitations in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/flito-license.md",
+        "docs/asset-licenses.md",
+        "docs/evidence/asset-license-ledger-8c3cadf050.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Native audit and external export header fixtures only. See scope and limitations in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/flito-license.md",
+        "docs/asset-licenses.md",
+        "docs/evidence/asset-license-ledger-8c3cadf050.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-modeling"
+    ],
+    "mcp_tools": [
+      "asset_license_check"
+    ],
+    "studio_panels": [
+      "build"
+    ],
+    "studio_methods": [
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/combined-510-68ef07ad93.json"
+  ]
+}

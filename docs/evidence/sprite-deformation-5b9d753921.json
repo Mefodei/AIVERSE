@@ -1,0 +1,11 @@
+{
+  "sha": "5b9d753921420ddfeb3e2e2950fd2e9528a84d19",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3.12 -B tests/editor/ui_sprites_mcp.py \"$B/aiversemcp\" \"$PWD\"\nctest --test-dir \"$B\" -R \"^(ecs_native_persistence_test|deformation_mesh_metal|deformation_mesh|physics_runtime|physics_scene|object_deformation|object_deformation_metal|collider_shape|studio_session)$\" --no-tests=error --timeout 250 -V > \"$B/intra-final.log\" 2>&1\ngrep -E \"CCD|mesh pairs|rotated triangle|PASS ECS|Metal mesh axes|dynamic mesh responds|Passed|PASS Box3D|PASS sprite collision|PASS model collision|Metal 1026|PASS Metal raster|100% tests passed|collider_shape:\" \"$B/intra-final.log\"\ntest $(grep -c \" Passed \" \"$B/intra-final.log\") -eq 9\ntest $(grep -c \"PASS ECS .* CCD fast pair\" \"$B/intra-final.log\") -eq 2\ntest $(grep -c \"PASS ECS .* CCD impact limit\" \"$B/intra-final.log\") -eq 10\ntest $(grep -c \"PASS ECS .* CCD intra-substep reversal\" \"$B/intra-final.log\") -eq 2\ngrep -q \"mesh CCD intra-substep refinement\" \"$B/intra-final.log\"\ntest $(grep -c \"PASS ECS .* CCD substep reversal\" \"$B/intra-final.log\") -eq 2\ngrep -q \"mesh CCD convex substep reversal\" \"$B/intra-final.log\"\ntest $(grep -c \"PASS ECS .* CCD exhaustion policy\" \"$B/intra-final.log\") -eq 2\ngrep -q \"mesh CCD exhaustion policies\" \"$B/intra-final.log\"\ntest $(grep -c \"PASS ECS .* CCD safe continuation\" \"$B/intra-final.log\") -eq 2\ngrep -q \"mesh CCD safe continuation\" \"$B/intra-final.log\"\ntest $(grep -c \"PASS ECS .* CCD moving convex guard\" \"$B/intra-final.log\") -eq 2\ngrep -q \"mesh CCD moving convex guard\" \"$B/intra-final.log\"\ngrep -q \"mesh CCD impact limits are per dynamic body\" \"$B/intra-final.log\"\ngrep -q \"Metal mesh axes impact 243\" \"$B/intra-final.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/sprite-deformation-5b9d753921.log.txt",
+  "sha256": "6f6b0c25b4f5428700e504faf8548373fed4d662f4b06ca807934d2528f70f84"
+}

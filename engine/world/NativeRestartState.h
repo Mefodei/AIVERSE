@@ -50,8 +50,8 @@ private:
         return a.ok()&&boundedVector(a,c.units,MaxUnits,8)&&boundedVector(a,c.args,MaxArgs,8);
     }
     static bool dataIo(Archive& a,Data& d){
-        uint32_t version=1;a(version);
-        if(!a.ok()||version!=1||!boundedString(a,d.contentIdentity,256)||d.contentIdentity.empty())return false;
+        uint32_t version=2;a(version);
+        if(!a.ok()||(version!=1&&version!=2)||!boundedString(a,d.contentIdentity,256)||d.contentIdentity.empty())return false;
         a(d.seed,d.rngState,d.rngIncrement,d.tick,d.tickRate);
         if(!a.ok()||!d.tickRate||!(d.rngIncrement&1))return false;
         if(a.writing()&&d.players.size()>255)return false;
@@ -63,6 +63,11 @@ private:
             a(p.slot,p.team,alive);
             if(!a.ok()||p.slot!=i+1||alive>1||!boundedString(a,p.name,1024))return false;
             p.alive=alive!=0;
+            // Version 1 had no seat ownership data. Use the engine slot defaults.
+            uint8_t controller=uint8_t(a.writing()?p.controller:defaultController(p.slot));
+            if(version>=2)a(controller);
+            if(!a.ok()||controller>uint8_t(SeatController::Computer))return false;
+            p.controller=SeatController(controller);
         }
         if(a.writing()&&d.sequences.size()>256)return false;
         count=a.count(d.sequences.size(),5);

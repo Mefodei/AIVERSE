@@ -40,7 +40,7 @@ inline void installGameCoreSurfaceTrails(Simulation& sim){
         .readResource<game::GameState>()
         .changesStructure().stage("imprint.surface"), [](Simulation& current){
         const auto* state=current.world().resourceConst<game::GameState>();
-        if(state)if(const auto* surface=state->surface.get())
+        if(state)if(const auto* surface=state->grid.surf.get())
             (void)imprint::stampSurfaceMotion(current.world(),*surface,current.tick());
     });
 }
@@ -68,7 +68,7 @@ inline void installGameCoreSurfaceGranular(Simulation& sim){
         .write<granular::Field>()
         .readResource<game::GameState, physis::GravitySettings>().stage("granular"), [](Simulation& current){
         const auto* state=current.world().resourceConst<game::GameState>();
-        if(state)if(const auto* surface=state->surface.get())
+        if(state)if(const auto* surface=state->grid.surf.get())
             (void)granular::advanceSurfaceFields(current.world(),*surface,current.tick());
     });
 }
@@ -80,7 +80,7 @@ inline void installGameCoreMorphGravity(Simulation& sim){
         .write<morph::Node, morph::Impact>()
         .readResource<game::GameState, physis::GravitySettings>().stage("morph"), [](Simulation& current){
         const auto* state=current.world().resourceConst<game::GameState>();
-        if(state)(void)morph::advanceWithPhysisGravity(current.world(),state->surface.get(),current.tick());
+        if(state)(void)morph::advanceWithPhysisGravity(current.world(),state->grid.surf.get(),current.tick());
     });
 }
 inline void installGameCoreAetherStratification(Simulation& sim){
@@ -90,7 +90,7 @@ inline void installGameCoreAetherStratification(Simulation& sim){
         .write<aether::GasCell>()
         .readResource<game::GameState, physis::GravitySettings>().stage("aether"), [](Simulation& current){
         const auto* state=current.world().resourceConst<game::GameState>();
-        if(state)(void)aether::advanceWithStratification(current.world(),state->surface.get(),current.tick());
+        if(state)(void)aether::advanceWithStratification(current.world(),state->grid.surf.get(),current.tick());
     });
 }
 struct WorldProcessesNativeModule final {

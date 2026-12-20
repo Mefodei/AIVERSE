@@ -1,0 +1,8 @@
+# Place profile control, multiplayer wave five
+
+Stage `1aeff235e84d4bd5858dcd69e9e49336e4166e2d` on `codex/aiv510-wave5-control`, based on `709f5693e1`. Requires the shared profile table from `apps/place/StudioNetwork.h` provided by integration stage `c2de0f27d4`.
+
+- `apps/studio-native/StudioHost.cpp` routes studio.placeGroup simulate requests with generation and profile to `apps/studio-native/StudioPlaceGroup.h`. Only the current ready group accepts requests. The method exclusively creates profile.tmp and closes it before atomically renaming to profile. File contents are one allowed word followed by LF. Cleanup covers both files. Errors contain no file paths or raw input.
+- Status reads the confirmed profile only from the supervisor's version 2 network sample, alongside cumulative sent, dropped, delivered and duplicated counts. Version 1 remains available without simulation data. Peer rows and simulation counters require exact numeric layout, safe integers and valid slot and profile ranges. Bounded control file I/O is GPU-TWIN exempt.
+- `apps/studio-native/tests/StudioSessionTests.cpp` exercises six profile commands, delayed confirmation, invalid generation and group state, bad names, occupied temp file, failed rename, malformed v2 data, v1 compatibility and cleanup.
+- Staged privacy scan and `git diff --check 709f5693e1..HEAD` passed. Checked request and response format against the integrated supervisor source at `c2de0f27d4`. No local build or live session test. Integrator to build aiverse_studio and aiverse_studio_session_tests, run CTest studio_session and place_studio_group, and verify profile confirmation in Studio.

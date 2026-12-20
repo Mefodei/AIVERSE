@@ -1,0 +1,38 @@
+PASS 3D local interior thresholds, invalid controls and persisted recipe
+PASS sprite grids 2-48, independent axes, default grid, row-major UVs, winding and invalid sizes
+PASS sprite deformation 1025 controls, topology, UV, damage, HP, invalid inputs and reopen
+PASS automatic preview and exact seed replay across independent MCP processes
+PASS illustrated 50-resource export and expanded option type checks
+PASS modular frame preview, 17 part PNGs, exact export and option validation
+PASS mixed button modes, 9 part PNGs, patch export and checkbox exclusion
+PASS sprite preview, saved bytes, reopen, duplicate and invalid input checks
+44: collider_shape: 20 checks, 0 failed
+1/8 Test   #44: collider_shape ...................   Passed    0.93 sec
+2/8 Test  #479: physics_runtime ..................   Passed    0.48 sec
+480:   ok   mesh pairs use actual triangles, filters and stable support after recooking
+480:   ok   mesh pairs reject empty regions and respect bilateral opt-in
+480:   ok   rotated triangle pair crosses at two edges
+480:   ok   dynamic mesh responds to a static convex support
+3/8 Test  #480: physics_scene ....................   Passed    0.21 sec
+612: PASS ECS model mesh pair, two dents, restore, bilateral impulse and release
+612: PASS ECS sprite mesh pair, two dents, restore, bilateral impulse and release
+612: PASS ECS model both deformed surfaces required to close gap
+612: PASS ECS sprite both deformed surfaces required to close gap
+612: PASS Box3D static model triangle count, dynamic contact, HP, query, reset, restore and removal
+612: PASS Box3D static sprite triangle count, dynamic contact, HP, query, reset, restore and removal
+612: PASS Box3D dynamic model triangle count, dynamic contact, HP, query, reset, restore and removal
+612: PASS Box3D dynamic sprite triangle count, dynamic contact, HP, query, reset, restore and removal
+4/8 Test  #612: deformation_mesh .................   Passed    1.27 sec
+613: Metal mesh axes 243 pairs, maximum error 0.00000006 (limit 0.0001)
+5/8 Test  #613: deformation_mesh_metal ...........   Passed    0.23 sec
+614: PASS sprite collision enabled=1, directional contact and reset
+614: PASS sprite collision enabled=1, directional contact and reset
+614: PASS model collision enabled=1, directional contact and reset
+614: PASS sprite collision enabled=0, directional contact and reset
+614: PASS model collision enabled=0, directional contact and reset
+6/8 Test  #614: object_deformation ...............   Passed    4.71 sec
+615: Metal 1026 points, max position/tangent/bitangent error 0.00000379 (limit 0.0001)
+615: PASS Metal raster: 38766 changed pixels and exact reset
+7/8 Test  #615: object_deformation_metal .........   Passed    2.75 sec
+8/8 Test #1085: studio_session ...................   Passed   50.50 sec
+100% tests passed, 0 tests failed out of 8

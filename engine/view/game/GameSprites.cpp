@@ -7,7 +7,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include "Game2DView.h"
+#include "engine/render/SpriteDeformation.h"
 #include "GameView.h"
+#include "ObjectDeformationCache.h"
+#include "engine/game/DeformationMotion.h"
 #include "GameTerrainSurface.h"
 
 namespace aiverse::game {
@@ -56,6 +59,14 @@ int clipConvex(const float2* p, int n, const float2* c, int m, float2* out) {
 }
 
 void spriteCorners(const SpriteLook& L, const Basis& B, float3 ground, float3 (&c)[4], float& key) {
+    if(L.meshFrame){
+        for(int i=0;i<4;++i){
+            const float u=(i==1||i==2)?1.f:0.f,v=i>=2?1.f:0.f;
+            c[i]=L.meshFrame->transformPoint({(u-L.anchorX)*L.width,(L.anchorY-v)*L.height,0});
+        }
+        key=-dot(ground,B.up);
+        return;
+    }
     float3 R = B.right, U = B.up;
     if (L.mode == SpriteLook::Upright) U = {0, 1, 0};
     if (L.mode == SpriteLook::Ground) { R = B.gRight; U = -B.gFront; ground.y += 0.02f; }
@@ -254,6 +265,12 @@ void Rts2DView::loadLook(SpriteLook& L, const UnitType& t, const Json& s) {
     std::string mode = s.getStr("mode", "billboard");
     L.mode = mode == "ground" ? SpriteLook::Ground : mode == "upright" ? SpriteLook::Upright : SpriteLook::Billboard;
     const bool flat = L.mode == SpriteLook::Ground;
+    if(!flat && s["deformation"].isObject()){
+        try{L.deformation=std::make_shared<SpriteDeformation>(makeSpriteDeformation(s["deformation"]));}
+        catch(const std::invalid_argument&){L.deformation.reset();} // malformed optional look falls back to the original
+    }
+    // A standalone deformed image uses its full height, including non-square panels.
+    if(L.deformation&&!s.has("frame")&&!s.has("actions")&&L.facings==1)L.frameH=L.tex.height;
     L.rotate = flat && s.getBool("rotate", false);   // vehicles seen from above: one drawing, any heading
     L.anchorX = f(s["anchor"][0], 0.5f);
     L.anchorY = f(s["anchor"][1], flat ? 0.5f : 1.0f);
@@ -440,14 +457,15 @@ void Rts2DView::decalShape(const TextureRef& tex, float4 uv, float3 o, float3 aU
     }
 }
 
-void Rts2DView::emit(const SpriteLook& L, float3 ground, float3 facing, int act, double t0, uint32_t team, uint32_t tint, bool corpse, float fade, const SpriteLook* sourceLook) {
+void Rts2DView::emit(const SpriteLook& L, float3 ground, float3 facing, int act, double t0, uint32_t team, uint32_t tint, bool corpse, float fade, const SpriteLook* sourceLook,float hp) {
     if (!replayingPrepared_)
-        preparedSprites_.push_back({sourceLook, L.width, L.height, ground, facing, act, t0, team, tint, corpse, fade});
+        preparedSprites_.push_back({sourceLook, L.width, L.height, ground, facing, act, t0, team, tint, corpse, fade, hp, L.deformation,L.meshFrame});
     const SpriteLook::Anim& an = L.anims[act];
     int k = an.fps > 0 ? int(std::floor((time_ - t0) * an.fps)) : 0;
     k = an.loop ? ((k % an.count) + an.count) % an.count : std::clamp(k, 0, an.count - 1);
     bool flip;
     int row = facingIndex(L, facing, flip);
+    if(L.meshFrame)flip=false; // the physical frame already rotates the control points
     const float fw = float(L.frameW) / float(L.tex.width), fh = float(L.frameH) / float(L.tex.height);
     float u0 = float(an.start + k) * fw, v0 = float(row) * fh;
     float4 uv{u0, v0, u0 + fw, v0 + fh};
@@ -489,28 +507,76 @@ void Rts2DView::emit(const SpriteLook& L, float3 ground, float3 facing, int act,
         // the fade lies under the drawing and the shadow meets its foot
         const float lead = L.shadow.castDepth > 0 ? -0.25f : 0.0f;
         float3 cc[4];
-        casterAt(offF + lead, cc);
+        if(L.meshFrame)std::copy_n(c,4,cc);else casterAt(offF + lead, cc);
         // the drawn shape: the whole frame, or an atlased frame's trimmed content / mesh (spriteShape)
         SpriteShape sh;
         if (!spriteShape(L.tex, uv, sh)) sh.count = 0;
-        SpriteVertex v[kMaxSpriteShape];
-        float3 cp[kMaxSpriteShape];
-        float2 st[kMaxSpriteShape];
-        for (int i = 0; i < sh.count; ++i) {
-            const float3 rp = bilinear(cc, sh.ab[i]);
-            st[i] = sh.uv(sh.ab[i]);
-            v[i] = {bilinear(c, sh.ab[i]), st[i], tint, team, {rp.x, rp.y, rp.z, 0.15f}};
-            cp[i] = rp;
-        }
-        emittingBatch_->polygon(sh.tex, v, sh.count, layer, key, litFlag);
-        if (sd.cast && fade >= 1 && quality_ != ShadowQuality::Off) {
-            emittingBatch_->casterPolygon(sh.tex, cp, st, sh.count);
-            if (L.shadow.castDepth > 0) {   // back plane: the footprint casts as a box
-                float3 cb[4];
-                casterAt(offF + lead - L.shadow.castDepth, cb);
-                for (int i = 0; i < sh.count; ++i) cp[i] = bilinear(cb, sh.ab[i]);
-                emittingBatch_->casterPolygon(sh.tex, cp, st, sh.count);
+        const bool casts=sd.cast && fade>=1 && quality_!=ShadowQuality::Off;
+        float3 back[4];
+        if(casts && L.shadow.castDepth>0){if(L.meshFrame)std::copy_n(c,4,back);else casterAt(offF+lead-L.shadow.castDepth,back);}
+        const auto submit=[&](const float2* src,const float2* dst,int count){
+            if(count<3)return;
+            SpriteVertex v[kMaxSpriteShape];
+            float3 cp[kMaxSpriteShape];
+            float2 st[kMaxSpriteShape];
+            for(int i=0;i<count;++i){
+                const auto rp=bilinear(cc,dst[i]);
+                st[i]=sh.uv(src[i]);
+                v[i]={bilinear(c,dst[i]),st[i],tint,team,{rp.x,rp.y,rp.z,0.15f}};
+                cp[i]=rp;
             }
+            emittingBatch_->polygon(sh.tex,v,count,layer,key,litFlag);
+            if(!casts)return;
+            emittingBatch_->casterPolygon(sh.tex,cp,st,count);
+            if(L.shadow.castDepth>0){
+                for(int i=0;i<count;++i)cp[i]=bilinear(back,dst[i]);
+                emittingBatch_->casterPolygon(sh.tex,cp,st,count);
+            }
+        };
+        const float amount=L.deformation?L.deformation->amount(hp):0.f;
+        if(!amount||sh.count<3){
+            submit(sh.ab,sh.ab,sh.count);
+        }else{
+            // Clip in source space before displacing. Interpolate the same
+            // three offsets for every cut edge, including rotated atlas frames.
+            const auto& mesh=*L.deformation;
+            if(!L.tex.sprite){
+                // One existing batch quad per cell. Its 0–2 diagonal matches the
+                // preview triangles. No repeated clipping for full frames.
+                for(int y=0;y<mesh.rows;++y)for(int x=0;x<mesh.columns;++x){
+                    const int a=y*(mesh.columns+1)+x;
+                    const int ids[]={a,a+1,a+mesh.columns+2,a+mesh.columns+1};
+                    float2 src[4],dst[4];
+                    for(int i=0;i<4;++i){
+                        const auto& p=mesh.points[ids[i]];
+                        src[i]={flip?1-p.uv.x:p.uv.x,p.uv.y};
+                        dst[i]={src[i].x+amount*(flip?-p.offset.x:p.offset.x),src[i].y+amount*p.offset.y};
+                    }
+                    submit(src,dst,4);
+                }
+            }else mesh.triangles([&](int a,int b,int d){
+                const int ids[]={a,b,d};
+                float2 tri[3],delta[3];
+                for(int i=0;i<3;++i){
+                    const auto& p=mesh.points[ids[i]];
+                    tri[i]={flip?1-p.uv.x:p.uv.x,p.uv.y};
+                    delta[i]={flip?-p.offset.x:p.offset.x,p.offset.y};
+                }
+                float2 clipped[kMaxSpriteShape],dst[kMaxSpriteShape];
+                const int n=clipConvex(tri,3,sh.ab,sh.count,clipped);
+                if(n<3)return;
+                const auto* src=clipped;
+                for(int i=0;i<n;++i){
+                    const float u=(src[i].x-tri[0].x)*mesh.columns*(flip?-1.f:1.f);
+                    const float v=(src[i].y-tri[0].y)*mesh.rows;
+                    const float w1=b==a+1?u-v:u;
+                    const float w2=b==a+1?v:v-u;
+                    const float w0=1-w1-w2;
+                    dst[i]={src[i].x+amount*(w0*delta[0].x+w1*delta[1].x+w2*delta[2].x),
+                            src[i].y+amount*(w0*delta[0].y+w1*delta[1].y+w2*delta[2].y)};
+                }
+                submit(src,dst,n);
+            });
         }
     }
     if (L.shadow.mode != SpriteShadowMode::None && !corpse) {
@@ -525,7 +591,7 @@ void Rts2DView::emit(const SpriteLook& L, float3 ground, float3 facing, int act,
     }
 }
 
-void Rts2DView::addObject(const SceneObject& o, float groundY, const EntityFxValues* fx) {
+void Rts2DView::addObject(const SceneObject& o, float groundY, const EntityFxValues* fx, const std::shared_ptr<const SpriteDeformation>* overrideMesh) {
     struct Acc {   // AIVERSE_SPRITE_STATS
         double& ms; std::chrono::steady_clock::time_point t;
         ~Acc() { ms += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t).count(); }
@@ -547,19 +613,36 @@ void Rts2DView::addObject(const SceneObject& o, float groundY, const EntityFxVal
     double t0 = act == kActBuild && L.anims[kActBuild].defined && !L.anims[kActBuild].loop
                     ? time_ - double(std::clamp(o.build, 0.0f, 1.0f)) * L.anims[kActBuild].count / std::max(0.01f, L.anims[kActBuild].fps)
                     : -double(o.entity.index % 97) * 0.37;   // desynchronise identical units
+    if(o.parented&&rules_&&dynamicDeformationMesh(rules_->types[o.modelType()].view["sprite"]["deformation"])){
+        SpriteLook custom=L;
+        custom.meshFrame=o.parentFrame;
+        if(overrideMesh)custom.deformation=*overrideMesh;
+        const float alpha=std::clamp(o.fade,0.f,1.f)*(fx?std::clamp(fx->opacity(),0.f,1.f):1.f);
+        if(alpha>0)emit(custom,o.pos,o.facing,act,t0,team,tint,false,alpha,&L,o.hp);
+        return;
+    }
+    if(overrideMesh&&L.mode!=SpriteLook::Ground){
+        SpriteLook custom=L;
+        custom.deformation=*overrideMesh;
+        if(fx){custom.width*=fx->scale(0);custom.height*=fx->scale(1);}
+        const float alpha=std::clamp(o.fade,0.f,1.f)*(fx?std::clamp(fx->opacity(),0.f,1.f):1.f);
+        if(alpha>0&&custom.width>0&&custom.height>0)
+            emit(custom,ground,o.facing,act,t0,team,tint,false,alpha,&L,o.hp);
+        return;
+    }
     if (fx) {   // view.entity_fx: width (x) / height (y) scale, opacity
         const float a = std::clamp(fx->opacity(), 0.0f, 1.0f) * std::clamp(o.fade, 0.0f, 1.0f);
         if (a <= 0 || fx->scale(0) <= 0 || fx->scale(1) <= 0) return;
         if (fx->scale(0) != 1 || fx->scale(1) != 1) {
             SpriteLook S = L;
             S.width *= fx->scale(0); S.height *= fx->scale(1);
-            emit(S, ground, o.facing, act, t0, team, tint, false, a, &L);
+            emit(S, ground, o.facing, act, t0, team, tint, false, a, &L,o.hp);
             return;
         }
-        emit(L, ground, o.facing, act, t0, team, tint, false, a, &L);
+        emit(L, ground, o.facing, act, t0, team, tint, false, a, &L,o.hp);
         return;
     }
-    emit(L, ground, o.facing, act, t0, team, tint, false, std::clamp(o.fade, 0.0f, 1.0f), &L);   // route end fade
+    emit(L, ground, o.facing, act, t0, team, tint, false, std::clamp(o.fade, 0.0f, 1.0f), &L,o.hp);   // route end fade
 }
 
 void Rts2DView::endFrame(const MapGrid&) {
@@ -573,7 +656,7 @@ void Rts2DView::endFrame(const MapGrid&) {
         if (age > len + L.corpseTime + 1.0) { it = corpses_.erase(it); continue; }
         float fade = age < len + L.corpseTime ? 1.0f : float(1.0 - (age - len - L.corpseTime));
         float4 tc = GameView::playerColor(it->owner);
-        emit(L, it->pos, it->facing, kActDie, it->start, L.team ? rgbaf({tc.x, tc.y, tc.z, 1}) : 0, rgba(255, 255, 255), true, fade, &L);
+        emit(L, it->pos, it->facing, kActDie, it->start, L.team ? rgbaf({tc.x, tc.y, tc.z, 1}) : 0, rgba(255, 255, 255), true, fade, &L,0.f);
         ++it;
     }
     if (corpses_.size() > 256) corpses_.erase(corpses_.begin(), corpses_.begin() + 64);
@@ -690,17 +773,19 @@ void Rts2DView::submitPrepared(Renderer3D& r) {
         emittingBatch_=&secondaryBatch_;
         for(const auto& packet:preparedSprites_) {
             if(!packet.look)continue;
-            if(packet.width==packet.look->width && packet.height==packet.look->height) {
+            if(!packet.meshFrame&&packet.width==packet.look->width && packet.height==packet.look->height && packet.deformation==packet.look->deformation) {
                 emit(*packet.look,packet.ground,packet.facing,packet.action,
-                     packet.startTime,packet.team,packet.tint,packet.corpse,packet.fade,packet.look);
+                     packet.startTime,packet.team,packet.tint,packet.corpse,packet.fade,packet.look,packet.hp);
             } else {
-                // Scale is the only per-entity override to the canonical look.
+                // Keep the exact immutable override sampled for the primary camera.
                 // Construct this inexpensive temporary only when necessary.
                 SpriteLook scaled=*packet.look;
+                scaled.meshFrame=packet.meshFrame;
+                scaled.deformation=packet.deformation;
                 scaled.width=packet.width;
                 scaled.height=packet.height;
                 emit(scaled,packet.ground,packet.facing,packet.action,
-                     packet.startTime,packet.team,packet.tint,packet.corpse,packet.fade,packet.look);
+                     packet.startTime,packet.team,packet.tint,packet.corpse,packet.fade,packet.look,packet.hp);
             }
         }
         // Primary state is restored by RestoreCamera at scope exit.
@@ -748,9 +833,44 @@ bool Rts2DView::hit(const Camera& cam, const SceneObject& o, float groundY, floa
     const SpriteLook& L = looks_[o.modelType()];
     float3 c[4];
     float key;
-    spriteCorners(L, basisOf(cam), {o.pos.x, groundY, o.pos.z}, c, key);
+    if(o.parented&&rules_&&dynamicDeformationMesh(rules_->types[o.modelType()].view["sprite"]["deformation"])){
+        SpriteLook custom=L;
+        custom.meshFrame=o.parentFrame;
+        spriteCorners(custom,basisOf(cam),o.pos,c,key);
+    }else spriteCorners(L, basisOf(cam), {o.pos.x, groundY, o.pos.z}, c, key);
     float2 s[4];
     for (int i = 0; i < 4; ++i) if (!cam.worldToScreen(c[i], w, h, s[i])) return false;
+    // A non-folding grid is fully described by its perimeter for point picking.
+    if(L.mode!=SpriteLook::Ground&&rules_&&
+       rules_->types[o.modelType()].view["sprite"]["deformation"].getBool("collision",true)){
+        const auto mesh=o.deformation?bakeSpriteOverride(*o.deformation):L.deformation;
+        if(mesh){
+            bool flip=false;
+            if(!o.parented||!dynamicDeformationMesh(rules_->types[o.modelType()].view["sprite"]["deformation"]))
+                facingIndex(L,o.facing,flip);
+            const float amount=mesh->amount(o.hp);
+            auto project=[&](int i,int j,float2& out){
+                const auto& p=mesh->points[size_t(j*(mesh->columns+1)+i)];
+                const float u=p.uv.x+p.offset.x*amount;
+                return cam.worldToScreen(bilinear(c,{flip?1-u:u,p.uv.y+p.offset.y*amount}),w,h,out);
+            };
+            float2 last;
+            if(!project(0,0,last))return false;
+            bool inside=false;
+            auto edge=[&](int i,int j){
+                float2 next;
+                if(!project(i,j,next))return false;
+                if((last.y>sy)!=(next.y>sy)&&sx<last.x+(sy-last.y)*(next.x-last.x)/(next.y-last.y))
+                    inside=!inside;
+                last=next;return true;
+            };
+            for(int i=1;i<=mesh->columns;++i)if(!edge(i,0))return false;
+            for(int j=1;j<=mesh->rows;++j)if(!edge(mesh->columns,j))return false;
+            for(int i=mesh->columns-1;i>=0;--i)if(!edge(i,mesh->rows))return false;
+            for(int j=mesh->rows-1;j>=0;--j)if(!edge(0,j))return false;
+            return inside;
+        }
+    }
     // the drawn frame has transparent margins: accept the inner 70%
     float2 m{(s[0].x + s[2].x) * 0.5f, (s[0].y + s[2].y) * 0.5f};
     for (auto& p : s) p = {m.x + (p.x - m.x) * 0.7f, m.y + (p.y - m.y) * 0.7f};

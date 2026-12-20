@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "id": "project-place",
+  "owner": "network",
+  "changed_paths": [
+    "apps/studio-native/StudioHost.cpp",
+    "apps/studio-native/StudioPlaceGroup.h",
+    "apps/studio-native/tests/StudioSessionTests.cpp",
+    "apps/studio-web/src/mock.ts",
+    "apps/studio-web/src/panels/GamePanel.tsx",
+    "apps/studio-web/src/panels/PlaceGroup.tsx",
+    "apps/studio-web/src/types.ts",
+    "docs/agent-handoffs/project-place.md",
+    "docs/devlog/live/site.json",
+    "docs/devlog/systems.json",
+    "docs/features/project-place.json",
+    "docs/multiplayer-wave-one.md",
+    "examples/place/arena.json",
+    "skills/network/aiverse-place-server/SKILL.md"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Choose a project scene or bundled sample and launch a dedicated server and two players.",
+      "evidence": [
+        "apps/studio-native/StudioPlaceGroup.h",
+        "apps/studio-native/StudioHost.cpp"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Asset discovery and launch are host I/O. Place remains the authority.",
+      "evidence": [
+        "apps/studio-native/StudioPlaceGroup.h"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "StudioPlaceGroup scene discovery and validated start.",
+      "evidence": [
+        "apps/studio-native/StudioPlaceGroup.h"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Place project host instructions.",
+      "evidence": [
+        "skills/network/aiverse-place-server/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Session-only desktop launch has no editable content operation.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Game panel uses typed studio.placeGroup status and start.",
+      "evidence": [
+        "apps/studio-web/src/panels/PlaceGroup.tsx",
+        "apps/studio-web/src/types.ts",
+        "docs/agent-handoffs/project-place.md"
+      ]
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Transient play control has no inspector state.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Read existing JSON scenes. Selection ends with the session and no simulation format changes.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph editing.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Nonrecursive scene discovery limited to idle status and launch. No change to network or simulation tick.",
+      "evidence": [
+        "apps/studio-native/StudioPlaceGroup.h",
+        "apps/studio-native/StudioHost.cpp"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Native macOS tested. Linux and Windows verification pending.",
+      "evidence": [
+        "docs/agent-handoffs/project-place.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Uses existing Place player, Studio and filesystem support.",
+      "evidence": [
+        "apps/studio-native/StudioPlaceGroup.h"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Two concurrent real loopback groups use the example arena.",
+      "evidence": [
+        "docs/evidence/project-place-b466608dd8.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Project arena for two players.",
+      "evidence": [
+        "docs/multiplayer-wave-one.md",
+        "examples/place/arena.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Native Studio session, packaged player, real project launch and web checks.",
+      "evidence": [
+        "docs/evidence/project-place-b466608dd8.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Project selection stage log.",
+      "evidence": [
+        "docs/agent-handoffs/project-place.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Scene format, launch and project switching.",
+      "evidence": [
+        "docs/multiplayer-wave-one.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Public showcase and release gate deferred to main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-place-server"
+    ],
+    "mcp_tools": [],
+    "studio_panels": [
+      "game"
+    ],
+    "studio_methods": [
+      "studio.placeGroup"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/project-place-b466608dd8.json"
+  ]
+}

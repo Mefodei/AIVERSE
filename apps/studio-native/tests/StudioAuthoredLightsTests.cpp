@@ -1,4 +1,5 @@
 #include "apps/studio-native/StudioAuthoredLights.h"
+#include "apps/editor/core/LightBakeCapture.h"
 #include "tests/TestCheck.h"
 #include <iostream>
 using namespace aiverse;
@@ -34,6 +35,13 @@ int main() {
     doc.data.extra = Json::parse(R"({"lights":[{"x":9,"z":8,"height":3,"radius":4}]})"); doc.data.worldSpace = true;
     const auto fps=studio::studioAuthoredLights(doc);
     AIVERSE_TEST_CHECK(fps.size()==1 && fps[0].pos.x==9 && fps[0].pos.y==3);
+    doc.data.extra=Json::parse(R"({"lights":[null,{"pos":[5,8]},{"x":4,"bake":"baked"}]})");
+    const auto filtered=studio::studioAuthoredLights(doc,1.5f,3,true);
+    AIVERSE_TEST_CHECK(filtered.size()==1 && filtered[0].key==2 && filtered[0].pos.x==5 && filtered[0].pos.z==8);
+    bake::CapturedBake capture;
+    editor::captureBakeEnvironment(capture,render::Lighting{},doc.data.extra["lights"],0,0,
+                                   [](float,float){ return 0.f; },false);
+    AIVERSE_TEST_CHECK(capture.lights.size()==1 && capture.lights[0].bakedOnly && capture.lights[0].pos.x==4);
     auto many=Json::array();for(size_t i=0;i<1500;++i)many.push(Json::parse(R"({"radius":4,"intensity":1})"));
     doc.data.extra.set("lights",many);
     AIVERSE_TEST_CHECK(studio::studioAuthoredLights(doc).size()==render::LightSystem::kMaxLights);

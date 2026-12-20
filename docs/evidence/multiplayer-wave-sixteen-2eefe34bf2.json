@@ -1,0 +1,11 @@
+{
+  "sha": "2eefe34bf2e3009f2bebd691bdeb160555f7b418",
+  "argv": [
+    "bash",
+    "-ec",
+    "export SHELL=/bin/zsh;export PYTHONDONTWRITEBYTECODE=1; export ZDOTDIR=$(mktemp -d \"$B/mp-zdot-XXXXXX\")\nctest --test-dir \"$B\" --no-tests=error -R \"^(online_backend|online_mcp|studio_session)$\" -V --timeout 400 > \"$B/mp-w16-result.log\" 2>&1\ngrep -E \"Test +#|PASS (agents|fleet|Studio fleet)|Remapped checksum section|tests passed,\" \"$B/mp-w16-result.log\"\ngrep -q \"0 tests failed out of 3\" \"$B/mp-w16-result.log\"\ngrep -q \"PASS agents signed demand\" \"$B/mp-w16-result.log\"\ngrep -aFq -- \"--control-loopback\" \"$B/aiverse_server\"\ngrep -q \"PASS fleet signed status\" \"$B/mp-w16-result.log\"\ngrep -q \"PASS fleet asynchronous\" \"$B/mp-w16-result.log\"\ngrep -q \"PASS Studio fleet registration\" \"$B/mp-w16-result.log\"\nR=\"$B/apps/studio-native/AiverseStudioHTML5.app/Contents/Resources\"\ncmp \"$R/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -qF \"rssKiB\" \"$R\"/studio-web/assets/*.js\ngrep -aFq \"online_fleet_status\" \"$R/../MacOS/AiverseStudioHTML5\"\necho \"Verified Studio worker metrics, internal control option and native registry\"\nnode --experimental-strip-types --test apps/studio-web/tests/lobbyPolicy.test.mjs apps/studio-web/tests/replicaFields.test.mjs >\"$B/mp-vweb-check.log\" 2>&1\ngrep -E \"^ok|# pass\" \"$B/mp-vweb-check.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . --feature-manifest docs/features/multiplayer-wave-sixteen.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.log.txt",
+  "sha256": "c45a22eede1551aedcf76df572090877c36554908eeba5cd33cbd3bf7926574c"
+}

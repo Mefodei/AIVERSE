@@ -1,0 +1,11 @@
+{
+  "sha": "5c91fc4d10310d8ec88e12879d5e4259ad0d9447",
+  "argv": [
+    "bash",
+    "-c",
+    "\"$B/aiverse_terraweave_photo_foliage_test\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/terraweave-photo-foliage-5c91fc4d10.log.txt",
+  "sha256": "2944a0baa30bde16b2c93cdc8726e859aabdf7d537e275df4c0248436f3f0e39"
+}

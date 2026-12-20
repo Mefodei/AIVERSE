@@ -3,6 +3,7 @@
 // dead or foreign handle gives nil / false, never a crash. Actions go through the module's own paths
 // (spawn, dealDamage, addStatus, applyCommand...) so data rules, events and hashing stay consistent.
 // Reference: docs/scripting.md (keep scriptApiReference() below in sync).
+#include "engine/game/ObjectDeformation.h"
 #include "engine/game/MapZone.h"
 #include "ScriptInternal.h"
 #include "engine/core/ApiVersion.h"
@@ -191,7 +192,7 @@ std::vector<Entity> query(Vm& vm, const Filter& f) {
         if (f.circle && dist2D(t.pos, f.center) > f.radius) return;
         out.push_back(e);
     };
-    if (f.circle && !w.resourceConst<GameState>()->surface && f.radius >= Real{}) {   // bucket grid (flat maps)
+    if (f.circle && !w.resourceConst<GameState>()->grid.surf && f.radius >= Real{}) {   // bucket grid (flat maps)
         if (!vm.spatialOk) buildSpatial(vm);
         const Vm::Spatial& sp = vm.spatial;
         auto bucket = [&](Real v, int n) { return std::clamp(int(v.floorInt()) / sp.cell, 0, n - 1); };
@@ -1248,6 +1249,66 @@ int gSetStatBase(lua_State* L, Vm& vm) {
 }
 // ---- gameplay data for the built-in systems (ECS-only E4.2: what native hooks used to answer). Each setter puts the
 // component on the unit / structure (on the side's seat entity for set_defeat_guard); nil (or false) clears it.
+// Only simulation Lua can publish a shape. Native systems use the same ECS component.
+int gSetDeformation(lua_State* L,Vm& vm){
+    CTX;
+    Entity e;
+    if(!unitArg(L,vm,1,e))return fail(vm,"set_deformation: expected live unit");
+    if(lua_isnil(L,2)){clearObjectDeformation(w,e);return 0;}
+    if(!lua_istable(L,2))return fail(vm,"set_deformation: expected table or nil");
+    bool enabled=false;
+    for(const auto& schema:sim.persistentSchemas())enabled|=schema.id=="game.deformation";
+    if(!enabled)return fail(vm,"Enable objectDeformation in rules first");
+    const auto& view=R.types[w.get<Unit>(e).type].view;
+    const bool sprite=view["sprite"].isObject();
+    const auto& base=sprite?view["sprite"]["deformation"]:view["deformation"];
+    DeformationShape shape;
+    if(auto* current=w.tryGetConst<ObjectDeformation>(e);current&&current->shape)shape=*current->shape;
+    else if(base.isObject()){
+        try{shape=readDeformation(base,sprite);}
+        catch(const std::invalid_argument& ex){return fail(vm,ex.what());}
+    }
+    auto axis=[&](const char* name,int32_t& axisValue){
+        lua_getfield(L,2,name);
+        if(!lua_isnil(L,-1)){
+            if(!lua_isinteger(L,-1)||lua_tointeger(L,-1)<2||lua_tointeger(L,-1)>48)return false;
+            axisValue=int32_t(lua_tointeger(L,-1));
+        }
+        lua_pop(L,1);return true;
+    };
+    if(!axis("columns",shape.columns)||!axis("rows",shape.rows))
+        return fail(vm,"set_deformation: expected grid integers 2..48");
+    lua_getfield(L,2,"byHealth");
+    if(!lua_isnil(L,-1)){
+        if(!lua_isboolean(L,-1))return fail(vm,"set_deformation: expected boolean byHealth");
+        shape.byHealth=lua_toboolean(L,-1);
+    }
+    lua_pop(L,1);
+    lua_getfield(L,2,"points");
+    if(!lua_isnil(L,-1)){
+        if(!lua_istable(L,-1))return fail(vm,"set_deformation: expected points array");
+        shape.points.clear();
+        const auto count=lua_rawlen(L,-1);
+        for(size_t i=0;i<count;++i){
+            lua_rawgeti(L,-1,lua_Integer(i+1));
+            if(!lua_istable(L,-1))return fail(vm,"set_deformation: expected point table");
+            DeformationPoint p;
+            if(sprite)p.x=Real::fromRatio(1,2);
+            auto field=[&](const char* key,Real& value){
+                lua_getfield(L,-1,key);
+                bool ok=lua_isnil(L,-1)||argFx(L,vm,-1,value,key);
+                lua_pop(L,1);return ok;
+            };
+            if(!field("x",p.x)||!field("y",p.y)||!field("z",p.z)||!field("radius",p.radius)||
+               !field("dx",p.dx)||!field("dy",p.dy)||!field("dz",p.dz)||!field("strength",p.strength))return -1;
+            shape.points.push_back(p);lua_pop(L,1);
+        }
+    }
+    lua_pop(L,1);
+    if(!setObjectDeformation(w,e,std::move(shape),sprite))return fail(vm,"set_deformation: invalid control");
+    lua_pushboolean(L,1);return 1;
+}
+
 // game.set_speed_modifier(h, add, mul): Speed stat after the built-in modifiers, (... + add) * mul
 int gSetSpeedModifier(lua_State* L, Vm& vm) {
     CTX;
@@ -1609,7 +1670,7 @@ void openGameApi(Vm& vm) {
         {"set_pos", bind<gSetPos>}, {"teleport", bind<gSetPos>}, {"set_facing", bind<gSetFacing>}, {"impulse", bind<gImpulse>},
         {"knockback", bind<gKnockback>}, {"set_hp", bind<gSetHp>}, {"set_energy", bind<gSetEnergy>}, {"set_garrison", bind<gSetGarrison>}, {"set_ability_cooldown", bind<gSetAbilityCooldown>},
         {"set_stat_base", bind<gSetStatBase>}, {"transform", bind<gTransform>}, {"traffic_report", bind<gTrafficReport>},
-        {"set_speed_modifier", bind<gSetSpeedModifier>}, {"set_send_gate", bind<gSetSendGate>},
+        {"set_deformation", bind<gSetDeformation>}, {"set_speed_modifier", bind<gSetSpeedModifier>}, {"set_send_gate", bind<gSetSendGate>},
         {"set_damage_taken", bind<gSetDamageTaken>}, {"set_defeat_guard", bind<gSetDefeatGuard>},
         {"set_garrison_growth", bind<gSetGarrisonGrowth>}, {"set_upgrade_modifier", bind<gSetUpgradeModifier>}, {nullptr, nullptr}};
     luaL_newlib(L, queries);
@@ -1699,6 +1760,7 @@ Json scriptApiReference() {
     q.push(fn("game.log(...) / print(...)", "to the script log (editor Console)"));
     r.set("queries", q);
     Json a = Json::array();
+    a.push(fn("game.set_deformation(unit, fields | nil)", "Patch ECS deformation points, columns, rows or byHealth. Pass nil to restore the type."));
     a.push(fn("game.attack_event(actor,target)", "emit an attack animation/FX/audio cue only; no damage or orders; false for invalid/dead handles"));
     a.push(fn("game.paint_territory(player,x,z,radius [, connected])", "flat map, radius 0..64: claim ground cell centres in a disk; optional adjacency to pre-brush owned cells; returns changed count, emits normal territory events"));
     a.push(fn("game.set_position(unit,x,z)", "flat-map living mobile unit: place on ground (air units may cross water), preserve visual interpolation, clear orders/movement; false for invalid unit or destination; scripted formations, not pathfinding"));

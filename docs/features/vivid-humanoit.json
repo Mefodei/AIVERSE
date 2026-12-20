@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "id": "vivid-humanoit",
+  "owner": "vivid",
+  "changed_paths": [
+    "engine/compute/ComputeTwinCatalog.h",
+    "engine/character/vivid/HumanAppearance.h",
+    "engine/character/vivid/HumanMaterials.cpp",
+    "tests/vivid/human_appearance.cpp",
+    "apps/editor/core/HumanCreatorOps.cpp",
+    "tests/vivid/portrait_mcp.py",
+    "docs/agents/feature-policy.json",
+    "docs/vivid.md",
+    "skills/editor/aiverse-human-creator/SKILL.md"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "not_run",
+      "note": "First body authoring milestone only. Other Humanoit roadmap tools remain.",
+      "evidence": []
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Reuses VIVID appearance, presentation pass and typed Studio schema. Layer audit passed.",
+      "evidence": [
+        "docs/agent-handoffs/vivid-humanoit.md",
+        "docs/evidence/vivid-humanoit-907e98d0ad.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "C++ measureHumanBody and fitHumanBody tested at two source heights.",
+      "evidence": [
+        "docs/agent-handoffs/vivid-humanoit.md",
+        "docs/evidence/vivid-humanoit-907e98d0ad.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Updated existing aiverse-human-creator recipe. Catalog check passed.",
+      "evidence": [
+        "docs/agent-handoffs/vivid-humanoit.md",
+        "docs/evidence/vivid-humanoit-907e98d0ad.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Tailored body save, invalid overwrite and reopen through native MCP passed.",
+      "evidence": [
+        "docs/agent-handoffs/510-combined-wave19.md",
+        "docs/evidence/combined-510-68ef07ad93.json"
+      ]
+    },
+    "studio": {
+      "status": "not_run",
+      "note": "Existing Studio plugin builds sliders from appearance schema. Interactive preview verification pending.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_run",
+      "note": "Body inspector visual checks pending in installed catalog plugin.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Legacy v1 defaults, double profile round-trip and failed fit rollback checked.",
+      "evidence": [
+        "docs/agent-handoffs/vivid-humanoit.md",
+        "docs/evidence/vivid-humanoit-907e98d0ad.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No new graph domain.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_run",
+      "note": "No large-rig frame benchmark yet.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Mac Debug native tested only.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependencies, imported assets or copied upstream code.",
+      "evidence": [
+        "docs/agent-handoffs/vivid-humanoit.md",
+        "docs/evidence/vivid-humanoit-907e98d0ad.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Two focused CTests on macOS Debug.",
+      "evidence": [
+        "docs/agent-handoffs/vivid-humanoit.md",
+        "docs/evidence/vivid-humanoit-907e98d0ad.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Native and MCP examples in docs/vivid.md and the existing skill.",
+      "evidence": [
+        "docs/agent-handoffs/vivid-humanoit.md",
+        "docs/evidence/vivid-humanoit-907e98d0ad.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "C++ body measurements, duplicated garment rigs, invalid edit, neutral defaults and previous creator tests.",
+      "evidence": [
+        "docs/agent-handoffs/vivid-humanoit.md",
+        "docs/evidence/vivid-humanoit-907e98d0ad.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source SHA, results, risks and next step recorded.",
+      "evidence": [
+        "docs/agent-handoffs/vivid-humanoit.md",
+        "docs/evidence/vivid-humanoit-907e98d0ad.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Body stage and presentation-only limits documented.",
+      "evidence": [
+        "docs/agent-handoffs/vivid-humanoit.md",
+        "docs/evidence/vivid-humanoit-907e98d0ad.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "No plugin release or site publication in this stage.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-human-creator"
+    ],
+    "mcp_tools": [
+      "human_look_schema",
+      "human_look_save",
+      "human_look_get"
+    ],
+    "studio_panels": [
+      "plugin:human-creator/creator"
+    ],
+    "studio_methods": [
+      "studio.humanAppearanceInfo"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/combined-510-68ef07ad93.json"
+  ]
+}

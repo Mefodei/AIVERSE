@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "id": "replica-mirrors",
+  "owner": "network",
+  "changed_paths": [
+    "apps/place/PlaceClient.cpp",
+    "apps/place/PlaceClient.h",
+    "engine/net/replica/EcsFields.h",
+    "engine/net/replica/EcsMirrors.h",
+    "tests/place/place_tests.cpp",
+    "docs/agents/feature-policy.json",
+    "docs/multiplayer-wave-one.md",
+    "skills/network/aiverse-replica/SKILL.md",
+    "engine/net/replica/Replica.h",
+    "engine/net/replica/ReplicaClient.cpp"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Track live object identities and update allowlisted native members after client polling.",
+      "evidence": [
+        "docs/agent-handoffs/replica-mirrors.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Separate read-only mirror World, no authoritative writes, stale subscriptions retired on visibility or lifetime changes.",
+      "evidence": [
+        "docs/agent-handoffs/replica-mirrors.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "EcsMirrors, Client::incarnation and PlaceClient::trackMirror, untrackMirror and mirrors.",
+      "evidence": [
+        "docs/agent-handoffs/replica-mirrors.md",
+        "engine/net/replica/EcsMirrors.h"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Replica skill covers trusted policy, owner changes and visibility.",
+      "evidence": [
+        "docs/agent-handoffs/replica-mirrors.md",
+        "skills/network/aiverse-replica/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Session-local native reader using existing Studio field policies. No new editable data, controls or publication.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "Session-local native reader using existing Studio field policies. No new editable data, controls or publication.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Session-local native reader using existing Studio field policies. No new editable data, controls or publication.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Session-local native reader using existing Studio field policies. No new editable data, controls or publication.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "Session-local native reader using existing Studio field policies. No new editable data, controls or publication.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Cached projections skip unchanged data. Tested 180 updates and standard Place server budget with AIVERSE_PLACE_FAST_DEBUG.",
+      "evidence": [
+        "docs/agent-handoffs/replica-mirrors.md"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Mac native tests, real headless Place groups. Other platforms pending before main.",
+      "evidence": [
+        "docs/agent-handoffs/replica-mirrors.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing Replica, EcsFields and World. No wire or persistence schema changes.",
+      "evidence": [
+        "docs/agent-handoffs/replica-mirrors.md"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Loopback Place tests and headless concurrent groups.",
+      "evidence": [
+        "docs/agent-handoffs/replica-mirrors.md"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Matching crate bindings on server and client.",
+      "evidence": [
+        "docs/agent-handoffs/replica-mirrors.md",
+        "docs/multiplayer-wave-one.md"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Place loopback, secure hosting, client ECS updates, visibility, invalid projection and group reconnect checks.",
+      "evidence": [
+        "docs/agent-handoffs/replica-mirrors.md",
+        "docs/evidence/replica-mirrors-ba843e8d72.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Tested revision, measurements and next steps recorded.",
+      "evidence": [
+        "docs/agent-handoffs/replica-mirrors.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Native host and client subscription example in multiplayer-wave-one.",
+      "evidence": [
+        "docs/agent-handoffs/replica-mirrors.md",
+        "docs/multiplayer-wave-one.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Session-local native reader using existing Studio field policies. No new editable data, controls or publication.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-replica"
+    ],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/replica-mirrors-ba843e8d72.json"
+  ]
+}

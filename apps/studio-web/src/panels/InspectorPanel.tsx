@@ -1,4 +1,5 @@
 import { revealProjectAsset } from '../assetNavigation';
+import { ReplicationInspector } from './ReplicationInspector';
 import { MapRegions } from './MapRegions';
 import { MapInspector } from './MapInspector';
 import { copyText } from '../clipboard';
@@ -243,6 +244,7 @@ export default function InspectorPanel({ inspector: primary, selected, busy, ins
     if (field?.dataset.propertyKey) void lua.open(event, 'inspector.property', field.dataset.propertyKey);
   }}>
     {lua.popup}
+    {snapshot?.project.path&&<ReplicationInspector key={snapshot.project.path} project={snapshot.project.path} disabled={busy}/>}
     {status && <div role="status" className="insp-comp__hint">{status}</div>}
     {mapScope && <nav className="insp__views" aria-label="Inspector views">
       <button type="button" aria-pressed={!showMap} disabled={!selected && !inspector} onClick={()=>setMapView("object")}>Object</button>

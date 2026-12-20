@@ -1,0 +1,11 @@
+{
+  "sha": "eb60720e96d2c7243b61770dcf7781d376f8f9a5",
+  "argv": [
+    "bash",
+    "-ec",
+    "ctest --test-dir \"$P\" -R \"^(place|place_input|place_secure|place_studio_group|aiverse_replica_tests|mp_execution|ecs_cow_rollback_session_test)$\" -V --timeout 400 --no-tests=error >\"$B/mp-headless.log\" 2>&1\ngrep -E \"Test #|tests passed,|checks,|pushing piles|tick avg|PASS two clients|PASS concurrent\" \"$B/mp-headless.log\"\ngrep -q \"0 tests failed out of 7\" \"$B/mp-headless.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/multiplayer-wave-one-headless-eb60720e96.log.txt",
+  "sha256": "8e72ea834350f18ad5d6b6193a376a436bd8c193a663ab5c67c2f4dd4aa385b2"
+}

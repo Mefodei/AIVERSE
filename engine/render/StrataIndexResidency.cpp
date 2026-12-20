@@ -13,6 +13,9 @@ bool fail(std::string* error, const char* why) {
     return false;
 }
 constexpr size_t kMaxBudgetBytes = 64u * 1024u * 1024u;
+// Mesh pages: the vertex arena holds full 60-byte records, larger than the
+// index arena for the same triangles. Bounded like any fixed GPU arena.
+constexpr size_t kMaxVertexBudgetBytes = size_t(1024u) * 1024u * 1024u;
 
 bool validGeometry(const Asset& g) {
     if (!validate(g.nodes, g.roots) ||
@@ -98,7 +101,8 @@ std::vector<SceneIndexBudgetGrant> apportionSceneIndexBudget(
 bool IndexResidency::initialize(gfx::Device& device, const ModelAsset& asset,
                                 size_t budgetBytes, std::string* error,
                                 bool preferIncremental, size_t uploadBudgetBytes,
-                                std::shared_ptr<DiskIndexPages> diskPages) {
+                                std::shared_ptr<DiskIndexPages> diskPages,
+                                size_t vertexBudgetBytes) {
     if (error) error->clear();
     if (device_ || asset_ || buffer_.valid())
         return fail(error, "Strata index residency is already initialized");
@@ -152,13 +156,47 @@ bool IndexResidency::initialize(gfx::Device& device, const ModelAsset& asset,
         (device.info().backend == gfx::Backend::Metal ||
          device.info().backend == gfx::Backend::Vulkan) &&
         device.canUpdateSharedBuffers();
-    if(diskPages && (!useIncremental || !diskPages->valid())) {
+    const auto refuse = [&](const char* why) {
         device_=nullptr;
         asset_=nullptr;
         parent_.clear();
         spans_.clear();
+        vertexSpans_.clear();
+        pageVertices_.clear();
+        meshMode_=false;
         stats_={};
-        return fail(error,"STRATA disk stream requires ready incremental Metal/Vulkan RHI");
+        return fail(error,why);
+    };
+    if(diskPages && (!useIncremental || !diskPages->valid()))
+        return refuse("STRATA disk stream requires ready incremental Metal/Vulkan RHI");
+    const bool mesh = diskPages && diskPages->meshPages();
+    if (mesh != (vertexBudgetBytes != 0))
+        return refuse(mesh ? "STRATA mesh-page archive needs a vertex budget"
+                           : "STRATA vertex streaming needs a mesh-page archive");
+    if (mesh) {
+        if (vertexBudgetBytes < sizeof(ModelVertex) * 3 ||
+            vertexBudgetBytes > kMaxVertexBudgetBytes)
+            return refuse("invalid STRATA vertex residency budget");
+        uint64_t rootVertexBytes = 0;
+        pageVertices_.resize(asset.primitives.size());
+        vertexSpans_.resize(asset.primitives.size());
+        for (uint32_t p = 0; p < asset.primitives.size(); ++p) {
+            const auto& g = asset.primitives[p].geometry;
+            pageVertices_[p].resize(g.nodes.size());
+            vertexSpans_[p].resize(g.nodes.size());
+            for (uint32_t n = 0; n < g.nodes.size(); ++n) {
+                pageVertices_[p][n] = diskPages->pageVertices(p, n);
+                if (!pageVertices_[p][n])
+                    return refuse("STRATA mesh-page archive omits a node");
+            }
+            for (uint32_t root : g.roots)
+                rootVertexBytes += uint64_t(pageVertices_[p][root]) * sizeof(ModelVertex);
+        }
+        if (rootVertexBytes > vertexBudgetBytes)
+            return refuse("pinned Strata root vertices exceed vertex budget");
+        meshMode_ = true;
+        stats_.meshPages = true;
+        stats_.vertexBudgetBytes = vertexBudgetBytes;
     }
     diskPages_=std::move(diskPages);
     if (!(useIncremental ? initializeIncremental(uploadBudgetBytes, error)
@@ -171,6 +209,9 @@ bool IndexResidency::initialize(gfx::Device& device, const ModelAsset& asset,
         asset_ = nullptr;
         parent_.clear();
         spans_.clear();
+        vertexSpans_.clear();
+        pageVertices_.clear();
+        meshMode_ = false;
         stats_ = {};
         return false;
     }
@@ -186,16 +227,21 @@ bool IndexResidency::update(const std::vector<IndexDemand>& demands,
 
     std::vector<std::vector<uint8_t>> wanted;
     wanted.reserve(asset_->primitives.size());
-    uint64_t bytes = 0;
-    for (const auto& entry : asset_->primitives) {
+    uint64_t bytes = 0, vertexBytes = 0;
+    const auto recordBytes = [&](uint32_t p, uint32_t n) -> uint64_t {
+        return meshMode_ ? uint64_t(pageVertices_[p][n]) * sizeof(ModelVertex) : 0;
+    };
+    for (uint32_t p = 0; p < asset_->primitives.size(); ++p) {
+        const auto& entry = asset_->primitives[p];
         wanted.emplace_back(entry.geometry.nodes.size(), 0);
         auto& mask = wanted.back();
         for (uint32_t root : entry.geometry.roots) {
             mask[root] = 1;
             bytes += uint64_t(entry.geometry.nodes[root].indexCount) * 4u;
+            vertexBytes += recordBytes(p, root);
         }
     }
-    if (bytes > stats_.budgetBytes)
+    if (bytes > stats_.budgetBytes || vertexBytes > stats_.vertexBudgetBytes)
         return fail(error, "pinned roots exceed current budget");
 
     // Most important camera/shadow/reflection demands first. Stable key
@@ -227,18 +273,22 @@ bool IndexResidency::update(const std::vector<IndexDemand>& demands,
         bool fulfilled = true;
         for (size_t depth = 1; depth < path.size(); ++depth) {
             const auto& parent = nodes[path[depth - 1]];
-            uint64_t extra = 0;
+            uint64_t extra = 0, extraVertices = 0;
             for (uint32_t child = 0; child < parent.childCount; ++child) {
                 const uint32_t id = parent.firstChild + child;
-                if (!mask[id]) extra += uint64_t(nodes[id].indexCount) * 4u;
+                if (mask[id]) continue;
+                extra += uint64_t(nodes[id].indexCount) * 4u;
+                extraVertices += recordBytes(d.primitive, id);
             }
-            if (extra > stats_.budgetBytes - bytes) {
+            if (extra > stats_.budgetBytes - bytes ||
+                extraVertices > stats_.vertexBudgetBytes - vertexBytes) {
                 fulfilled = false;
                 break;
             }
             for (uint32_t child = 0; child < parent.childCount; ++child)
                 mask[parent.firstChild + child] = 1;
             bytes += extra;
+            vertexBytes += extraVertices;
         }
         if (!fulfilled) ++deferred;
     }
@@ -316,6 +366,12 @@ IndexSpan IndexResidency::span(uint32_t primitive, uint32_t node) const {
     return spans_[primitive][node];
 }
 
+VertexSpan IndexResidency::vertexSpan(uint32_t primitive, uint32_t node) const {
+    if (!meshMode_ || !valid() || primitive >= vertexSpans_.size() ||
+        node >= vertexSpans_[primitive].size()) return {};
+    return vertexSpans_[primitive][node];
+}
+
 void IndexResidency::shutdown(gfx::Device& device) {
     if (device_ && device_ != &device) return;
     if (incremental_) shutdownIncremental(device);
@@ -325,6 +381,9 @@ void IndexResidency::shutdown(gfx::Device& device) {
     device_ = nullptr;
     asset_ = nullptr;
     spans_.clear();
+    vertexSpans_.clear();
+    pageVertices_.clear();
+    meshMode_ = false;
     parent_.clear();
     stats_ = {};
 }

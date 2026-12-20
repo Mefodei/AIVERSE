@@ -89,6 +89,8 @@ namespace aiverse::game {
 
 struct Lane;
 
+struct DeformationShape;
+class ObjectDeformationCache;
 struct SceneObject {
     Entity entity;               // simulation source only, invalid for native bodies and previews
     uint16_t type = 0;
@@ -150,6 +152,7 @@ struct SceneObject {
     float poseY = 0, poseRotX = 0, poseRotZ = 0;
     render::float3 poseScale{1, 1, 1};
     uint16_t upgradeType = kNoType; // optional visual replacement while upgrading
+    std::shared_ptr<const DeformationShape> deformation;
     uint16_t modelType() const { return upgradeType == kNoType ? type : upgradeType; }
 };
 
@@ -1517,6 +1520,7 @@ private:
     std::vector<ViewEvent> events_;
     std::vector<ViewEffect> effects_;
     bool outline_ = true, animLod_ = true;
+    std::unique_ptr<ObjectDeformationCache> deformationCache_;
     std::unique_ptr<Rts2DView> twoD_;
     // Failed staging may retain GPU allocations when device idle is refused.
     // Keep it owned until a host-confirmed idle/recovery, never let a local

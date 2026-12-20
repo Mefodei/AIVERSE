@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-eleven",
+  "owner": "network",
+  "changed_paths": [
+    "apps/client/ClientScript.cpp",
+    "apps/studio-web/src/panels/LobbySettings.tsx",
+    "docs/agents/feature-policy.json",
+    "docs/online-backend.md",
+    "engine/net/NetClient.cpp",
+    "engine/net/NetClient.h",
+    "engine/net/Rollback.cpp",
+    "engine/net/Rollback.h",
+    "engine/net/online/OnlineLua.cpp",
+    "engine/net/online/OnlineLua.h",
+    "engine/net/server/BattleControl.cpp",
+    "engine/net/server/Server.h",
+    "engine/net/server/ServerHosted.cpp",
+    "engine/net/server/ServerMatch.cpp",
+    "skills/network/aiverse-online-backend/SKILL.md",
+    "tests/ecs_cow_rollback_session_test.cpp",
+    "tests/net_mobile/battle_tests.cpp",
+    "tests/online/online_backend_test.py",
+    "tests/online/online_client_tests.cpp",
+    "tools/online/server.py"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": true,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Restore managed lockstep battles on a spare process using agreed input history and client ECS snapshots.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Signed BattleControl relay owns confirmed inputs. Simulation owns local World snapshots, verified by checksum. No new solver.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Server::hostedCheckpoint, MatchAllocation::restore, RollbackSession::checkpoint, NetClient::enableRecovery, OnlineHost::lostBattle.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-online-backend describes recovery and fallback.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Existing online_rooms_get/set managed hosting selection and registry audit.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Packaged Online panel displays checkpoint recovery for managed lockstep.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Dedicated servers section verified in Chromium with a test bridge.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "In-memory checkpoint and SQLite request updates. No support for supervisor loss.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph changes.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Last two checksum snapshots. Relay prefix bounded to 400000 encoded bytes and 10000 commands. No load benchmark.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS deterministic build and Studio web component. Other platforms pending.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing signed control, secure UDP, ECS snapshots and Online service.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Killed a live process between two secure peers. Invalid checkpoint refused. Lost allocation reply reconciled before issuing fresh tickets.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Configuration and API usage in docs/online-backend.md.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Five CTest suites, 28 Studio web tests, registry audit and packaged Studio checks.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Integration record included.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide covers scope, limits, autoJoin and manual recovery.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eleven.md",
+        "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Targets 5.1.0. Release and site publication pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-online-backend"
+    ],
+    "mcp_tools": [
+      "online_server_config_get",
+      "online_server_config_set",
+      "online_rooms_get",
+      "online_rooms_set"
+    ],
+    "studio_panels": [
+      "online"
+    ],
+    "studio_methods": [
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-eleven-00f3da0563.json"
+  ]
+}

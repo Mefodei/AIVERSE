@@ -6,12 +6,16 @@ Extracted verbatim from the previous root AGENTS.md; original section numbering 
 
 - **4.2.0** is out (tag `v4.2.0`, GitHub release, site `releases.html`); **4.1.0** before it. Do not
   change their entries in `docs/devlog/releases.json` and do not move the tags.
-- **The next release is 5.0.0.** Everything merged into `main` from now on goes into 5.0.0:
+- Follow [Version branches](workflow-parallel.md#version-branches) for every release.
+  Each version has its own integration branch named exactly `X.Y.Z`. Work for `5.1.0`
+  targets `5.1.0` even while `5.0.0` is next. Keep the roadmap target on the assigned
+  version. Integration into a version branch does not mark a feature released or done.
+- **The next release is 5.0.0.**
   `next.version` in `docs/devlog/releases.json` is `5.0.0`. A flagship system that reaches
   `main` gets `"release": "5.0.0"` in `docs/devlog/systems.json` (site: «появится в 5.0.0»).
 - Do not bump `project(AIVERSE VERSION ...)` in `CMakeLists.txt` and do not tag or publish
   builds yourself: the integrator (MAIN agent) does it at release time (§8). Write in your
-  handoff what of your work should be mentioned in the 5.0.0 notes, including breaking changes
+  handoff what of your work should be mentioned in the assigned version’s release notes, including breaking changes
   (save/format changes, renamed paths or APIs).
 
 ## Ход разработки на сайте — обязательная запись (2026-11-21, указание пользователя)

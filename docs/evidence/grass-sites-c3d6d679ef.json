@@ -1,0 +1,11 @@
+{
+  "sha": "c3d6d679ef3361cf82fde0c560cba23dd7330248",
+  "argv": [
+    "bash",
+    "-ec",
+    "export AIVERSE_SOURCE_DIR=\"$PWD\"\nexport AIVERSE_TEMPLATES_DIR=\"$(sed -n \"s/^AIVERSE_TEMPLATES_DIR:PATH=//p\" \"$B/CMakeCache.txt\")\"\n\"$B/aiverse_world_processes_gamecore_native_test\"\n\"$B/grass-visual\"\npython3.12 -B tests/editor/planet_forest_mcp.py --binary \"$B/aiversemcp\" --engine ."
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/grass-sites-c3d6d679ef.log.txt",
+  "sha256": "a8f53eb0a777eccc85fbf1d9c54586a38bde27333c64e27e65c3972b7d8402e8"
+}

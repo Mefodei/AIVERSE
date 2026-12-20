@@ -1135,7 +1135,7 @@ public:
     bool submitAuthenticated(uint8_t authenticatedSlot,Command command,
                              uint32_t* scheduled=nullptr,std::string* error=nullptr){
         command.player=authenticatedSlot;
-        if(lockstep()||!command.seq||!validateCommand(command)||sim_->hasCommandSink())
+        if(lockstep()||!command.seq||!validateCommand(command)||!sim_->hasLocalAuthority())
             return fail(error,"Building command authentication or envelope rejected");
         command.tick=0;
         const auto tick=sim_->submit(std::move(command));

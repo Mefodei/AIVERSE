@@ -1,0 +1,11 @@
+{
+  "sha": "3ec41dc17d4769ebbda586f5215d732afc3d93d7",
+  "argv": [
+    "bash",
+    "-ec",
+    "clang++ -std=c++20 -I. tests/asset_license_audit.cpp engine/data/Json.cpp engine/core/Fixed.cpp -o \"$D/audit\" && python3.12 -B tests/asset_license_import.py \"$D/audit\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/asset-license-ledger-3ec41dc17d.log.txt",
+  "sha256": "39c018c17856de8dd0bb20c6a1a549f06823fab50cd63ca48793293f327f2d23"
+}

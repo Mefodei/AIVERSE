@@ -1,0 +1,11 @@
+{
+  "sha": "fb210a429c7f66764aa0518f906e9f2c3fc9d94a",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3.12 -B tests/editor/ui_sprites_mcp.py \"$B/aiversemcp\" \"$PWD\"\nctest --test-dir \"$B\" -R \"^(deformation_mesh|physics_runtime|object_deformation|object_deformation_metal|collider_shape|studio_session)$\" --no-tests=error --timeout 250 -V > \"$B/boxmesh-final.log\" 2>&1\ngrep -E \"Passed|PASS Box3D|PASS sprite collision|PASS model collision|Metal 1026|PASS Metal raster|100% tests passed|collider_shape:\" \"$B/boxmesh-final.log\"\ntest $(grep -c \" Passed \" \"$B/boxmesh-final.log\") -eq 6"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/sprite-deformation-fb210a429c.log.txt",
+  "sha256": "b67587e3d1a78162ca20b24cfe606ab60d3e88bac81011bdfe2b215bf8c7ac95"
+}

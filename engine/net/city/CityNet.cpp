@@ -135,6 +135,7 @@ uint64_t accountId(const std::string& player) { Hasher h; h.str("city-account");
 Server::Server(const Json& rules, const Json& map, uint64_t seed, Options options, AccountStore* accounts)
     : opt_(options), accounts_(accounts), content_(contentId(rules, map)) {
     SimConfig cfg;
+    cfg.role = WorldRole::Authority;
     cfg.seed = seed;
     cfg.inputDelayTicks = 0;
     cfg.recordCommands = false;

@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "web-parallel-bootstrap",
+  "owner": "build",
+  "changed_paths": [
+    "tools/web/stage_static.py",
+    "platform/web/static/start.js",
+    "tests/web/stage_static_test.py",
+    "docs/renderbench-walk-web.md",
+    "docs/agent-handoffs/web-parallel-bootstrap.md",
+    "docs/devlog/systems.json"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Static staging test and Chrome cold and repeat visits documented in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/web-parallel-bootstrap.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Static staging test and Chrome cold and repeat visits documented in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/web-parallel-bootstrap.md"
+      ]
+    },
+    "native_api": {
+      "status": "not_applicable",
+      "note": "Packaging and browser scheduling only, no new engine feature or public deployment.",
+      "evidence": []
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "Packaging and browser scheduling only, no new engine feature or public deployment.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Packaging and browser scheduling only, no new engine feature or public deployment.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "Packaging and browser scheduling only, no new engine feature or public deployment.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Packaging and browser scheduling only, no new engine feature or public deployment.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Packaging and browser scheduling only, no new engine feature or public deployment.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "Packaging and browser scheduling only, no new engine feature or public deployment.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Static staging test and Chrome cold and repeat visits documented in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/web-parallel-bootstrap.md"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Static staging test and Chrome cold and repeat visits documented in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/web-parallel-bootstrap.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Static staging test and Chrome cold and repeat visits documented in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/web-parallel-bootstrap.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "Packaging and browser scheduling only, no new engine feature or public deployment.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "Packaging and browser scheduling only, no new engine feature or public deployment.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Static staging test and Chrome cold and repeat visits documented in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/web-parallel-bootstrap.md"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Static staging test and Chrome cold and repeat visits documented in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/web-parallel-bootstrap.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Static staging test and Chrome cold and repeat visits documented in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/web-parallel-bootstrap.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Packaging and browser scheduling only, no new engine feature or public deployment.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/web-map-ready-06aac71d14.json"
+  ]
+}

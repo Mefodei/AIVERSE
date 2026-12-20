@@ -580,7 +580,7 @@ void fillRow(Simulation& sim, GameCore& mod, const WorldConfig& cfg, const GameS
     if (auto* tr = w.tryGet<Transform>(e)) {
         r.hasPos = true;
         r.x = float(tr->pos.x.toDouble()); r.y = float(tr->pos.y.toDouble()); r.z = float(tr->pos.z.toDouble());
-        if (gs && !gs->surface && !gs->regions.empty()) r.region = mod.regionAt(sim, tr->pos);
+        if (gs && !gs->grid.surf && !gs->regions.empty()) r.region = mod.regionAt(sim, tr->pos);
     }
     if (const auto* region = w.tryGetConst<MapRegion>(e)) {
         r.region = region->slot;

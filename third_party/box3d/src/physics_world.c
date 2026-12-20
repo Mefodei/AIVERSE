@@ -1039,6 +1039,16 @@ static void b3Collide( b3StepContext* context )
 
 void b3World_Step( b3WorldId worldId, float timeStep, int subStepCount )
 {
+	b3World_StepWithTrace( worldId, timeStep, subStepCount, NULL, 0 );
+}
+
+void b3World_StepWithTrace( b3WorldId worldId, float timeStep, int subStepCount, b3WorldTransform** traces, int traceCount )
+{
+	b3World_StepWithCurveTrace( worldId, timeStep, subStepCount, traces, NULL, traceCount );
+}
+
+void b3World_StepWithCurveTrace( b3WorldId worldId, float timeStep, int subStepCount, b3WorldTransform** traces, b3CurveSample** curves, int traceCount )
+{
 	b3World* world = b3GetUnlockedWorldFromId( worldId );
 	if ( world == NULL )
 	{
@@ -1104,6 +1114,9 @@ void b3World_Step( b3WorldId worldId, float timeStep, int subStepCount )
 	b3SolverSet* awakeSet = b3Array_Get( world->solverSets, b3_awakeSet );
 
 	b3StepContext context = { 0 };
+	context.traces = traces;
+	context.curves = curves;
+	context.traceCount = traceCount;
 	context.world = world;
 	context.states = awakeSet->bodyStates.data;
 	context.dt = timeStep;

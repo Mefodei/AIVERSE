@@ -11,6 +11,10 @@
 #include "StrataDebugView.h"
 #include "SunShadowStrataLeaves.h"
 
+// Feature test for hosts that build against several engine pins:
+// PortableSource::setVertexStreaming and mesh-page archives exist.
+#define AIVERSE_STRATA_MESH_PAGES 1
+
 #include <memory>
 #include <map>
 #include <tuple>
@@ -146,7 +150,9 @@ struct PortableRenderStats {
     bool pooledIndices = false;
     bool dedicatedIndices = false;
     bool streamingIndices = false;
+    bool streamingVertices = false; // mesh pages: vertices stream with indices
     uint64_t residentIndexBytes = 0;
+    uint64_t residentVertexBytes = 0;
     uint64_t hysteresisTransitions=0;
     uint32_t macroClusterCertificates=0,macroClusterFaces=0; // staged exact CPU provenance
     bool forcedFinest = false;
@@ -251,6 +257,17 @@ public:
                size_t uploadBudgetBytes = 0,
                std::shared_ptr<DiskIndexPages> diskPages = {});
     bool streamingEnabled() const { return bool(streaming_); }
+    // Opt-in before stage(): stream whole mesh pages (vertex records with
+    // their indices) from a mesh-page archive into a vertex arena of this
+    // many bytes. The source Model then needs no vertex or index buffer:
+    // uploadModel() with empty geometry still provides materials/textures,
+    // and its primitives only declare firstVertex/vertexCount/indexCount.
+    // Requires an index budget, incremental Metal/Vulkan and a mesh-page
+    // archive; refused otherwise, so the host can stage full geometry.
+    // Resident-view packets, CPU captures, compaction, MACRO and VSM leaf
+    // proofs read the source buffers and are unavailable in this mode.
+    void setVertexStreaming(size_t vertexBudgetBytes) { vertexBudget_=vertexBudgetBytes; }
+    bool vertexStreaming() const { return meshPages_; }
     const IndexResidencyStats* residencyStats() const {
         return streaming_ ? &streaming_->stats() : nullptr;
     }
@@ -387,6 +404,8 @@ private:
     uint32_t sourceFirstIndex_ = 0;
     GeometryPoolIndexSpan pooledIndices_;
     std::unique_ptr<IndexResidency> streaming_;
+    size_t vertexBudget_ = 0; // requested before stage
+    bool meshPages_ = false;  // staged with streamed vertex pages
     bool dedicated_ = false;
     uint32_t firstIndex_ = 0, indexCount_ = 0;
     uint32_t baseVertex_ = 0;

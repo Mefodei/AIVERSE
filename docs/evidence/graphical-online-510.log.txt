@@ -1,0 +1,15 @@
+AiverseGame.app/Contents/MacOS/AiverseGame 3e2aa036824ee27262a40dbc78a4231df4381a79abfc017f601d0558a3bc4008  -
+aiverse_server c4d5ac732cf8ce45acfd0b50019688e83b35b60c2c5b13db93bc82d02ee8abc7  -
+aiverse_battle 85773f3513e5bf0ee3103b656f2f53e71310c10c483a43cb2302c71e4dfcce6f  -
+started two graphical clients
+agreed tick 20 checksum 15418743723244327263
+agreed tick 40 checksum 2514785379899410557
+agreed tick 60 checksum 7195281917448168716
+primary stopped
+agreed tick 80 checksum 2428871854491366577
+agreed tick 100 checksum 6765836584695983100
+agreed tick 140 checksum 8260054247073168927
+a slot 1 restore tick 80
+b slot 2 restore tick 80
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums

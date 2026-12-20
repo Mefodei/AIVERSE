@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 server, engine = sys.argv[1:3]
 sys.path.insert(0, str(Path(engine) / 'tools/online'))
@@ -28,7 +29,7 @@ def run(project, requests):
                           input="\n".join(lines) + "\n", capture_output=True, text=True, encoding="utf-8", check=True, timeout=120)
     replies = {r["id"]: r["result"] for r in map(json.loads, (l for l in proc.stdout.splitlines() if l.startswith("{"))) if "id" in r}
     tools = {t["name"] for t in replies[1]["tools"]}
-    want = {"online_project_get", "online_project_set", "online_server_config_set", "online_server_config_get"}
+    want = {"online_project_get", "online_project_set", "online_server_config_set", "online_server_config_get", "online_rooms_get", "online_rooms_set"}
     assert want <= tools, sorted(t for t in tools if t.startswith("online"))
     return [replies[i] for i in range(2, len(requests))]
 
@@ -58,7 +59,7 @@ with tempfile.TemporaryDirectory() as tmp:
         call("online_project_get"),
         call("online_server_config_set", queues=[queue], leaderboards=boards),
         call("lockstep_project_set", mode="lockstep", setDeterministic=True),
-        call("online_server_config_set", queues=[queue, dict(queue, id="coop", mode="authoritative", board="")],
+        call("online_server_config_set", queues=[queue, dict(queue, id="coop", mode="authoritative", board="", servers=[])],
              leaderboards=boards, saves={"slots": 4, "maxBytes": 65536}, parties={"maxSize": 4},
              voice={"relays": ["voice.example.com:27030"], "ticketMinutes": 120}),
         call("online_server_config_get"),
@@ -91,4 +92,63 @@ with tempfile.TemporaryDirectory() as tmp:
     assert payload(r[11])["configured"] is False
     assert game.get("online", {}) == {}
     assert "voice needs parties" in error(r[12])
+    # Narrow lobby edits must preserve queues, voice, custom limits and the meta service.
+    initial = payload(run(project, [call("online_rooms_get")])[0])
+    assert initial["maxSize"] == 4 and not initial["publicRooms"] and initial["revision"]
+    assert initial["queues"][0] == {"id": "duel", "mode": "lockstep", "teams": 2, "teamSize": 1, "external": True, "managed": False}
+    def rooms(size, public, revision=initial["revision"]):
+        return call("online_rooms_set", maxSize=size, publicRooms=public, expectedRevision=revision)
+    edits = run(project, [rooms(65, True), rooms(3.5, True), rooms(4, "yes"), rooms(6, True),
+                          rooms(2, False), call("online_rooms_get"), call("online_server_config_get")])
+    for failed in edits[:3]:
+        assert failed.get("isError")
+    saved = payload(edits[3])
+    assert saved["maxSize"] == 6 and saved["publicRooms"] and saved["revision"] != initial["revision"]
+    assert "changed" in error(edits[4])
+    assert payload(edits[5]) == saved
+    assert payload(edits[6]) == dict(got, config=dict(cfg, parties={"maxSize": 6, "publicRooms": True}))
+    assert online_server.parse_config(payload(edits[6])["config"])["publicRooms"]
+    closed = payload(run(project, [rooms(4, False, saved["revision"])])[0])
+    assert closed["publicRooms"] is False
+    assert payload(run(project, [call("online_rooms_get")])[0]) == closed
+    def host(q):
+        return call("online_rooms_set", queueId=q, managed=True, expectedRevision=closed["revision"])
+    changes = run(project, [host("duel"), host("missing"), host("coop"), host("coop"), call("online_server_config_get")])
+    assert changes[0].get("isError") and changes[1].get("isError") and changes[3].get("isError")
+    assert payload(changes[2])["queues"][1]["managed"]
+    assert online_server.parse_config(payload(changes[4])["config"])["queues"]["coop"]["managed"]
+    print("PASS Studio managed queue routing and external server conflict")
+    node = dict(id="east",recovery=True,region="us-east",address="play.example.com:27017",control="control.example.com:27018",drain=False)
+    args = run(project, [call("online_server_config_set", queues=[dict(queue,servers=[])], leaderboards=boards),
+                         call("online_rooms_get")])
+    revision = payload(args[1])["revision"]
+    def fleet(nodes):
+        return call("online_rooms_set", queueId="duel", fleet=nodes, expectedRevision=revision)
+    replies = run(project, [fleet([node,node]),fleet([dict(node,control="bad")]),fleet([node]),
+                            fleet([]),call("online_server_config_get"),call("online_fleet_status")])
+    assert replies[0].get("isError") and replies[1].get("isError") and replies[3].get("isError")
+    assert payload(replies[2])["queues"][0]["fleet"] == [node]
+    assert online_server.parse_config(payload(replies[4])["config"])["queues"]["duel"]["fleet"] == [node]
+    assert not payload(replies[5])["fresh"]
+    telemetry=project/"online"/"fleet-status.json"
+    snapshot={"schema":1,"at":int(time.time()*1000),"nodes":[dict(node,queue="duel",running=1,capacity=4,state="ready",worker="running",cpuTenths=123,rssKiB=4096,checkpoints=1,recovering=2)]}
+    telemetry.write_text(json.dumps(snapshot))
+    current=payload(run(project,[call("online_fleet_status")])[0])
+    assert current["fresh"] and current["nodes"][0]["running"]==1 and "control" not in current["nodes"][0]
+    assert current["nodes"][0]["cpuTenths"]==123 and current["nodes"][0]["rssKiB"]==4096
+    assert current["nodes"][0]["checkpoints"]==1 and current["nodes"][0]["recovering"]==2
+    print("PASS Studio recovery journal counters")
+    snapshot["at"]-=30000
+    telemetry.write_text(json.dumps(snapshot))
+    assert not payload(run(project,[call("online_fleet_status")])[0])["fresh"]
+    print("PASS Studio fleet registration, duplicate rejection, revision guard and missing telemetry")
+    fresh = Path(tmp) / "new-game"
+    fresh.mkdir()
+    (fresh / "game.json").write_text('{"name":"Lobby","id":"lobby","rules":"rules.json"}')
+    (fresh / "rules.json").write_text('{"types":{"unit":{}}}')
+    empty = payload(run(fresh, [call("online_rooms_get")])[0])
+    assert empty["maxSize"] == 0 and not empty["queues"]
+    assert payload(run(fresh, [rooms(3, True, empty["revision"])])[0])["maxSize"] == 3
+    assert online_server.parse_config(json.loads((fresh / "online/online.json").read_text(encoding="utf-8")))["publicRooms"]
+    print("PASS Studio lobby settings: fresh project, revision conflict, read-back and config preservation")
     print("online_mcp: ok (project block, https rule, lockstep refusal, parties and voice, config written and accepted by server.py)")

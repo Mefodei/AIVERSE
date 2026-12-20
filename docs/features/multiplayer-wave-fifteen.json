@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-fifteen",
+  "owner": "network",
+  "changed_paths": [
+    "apps/editor/core/OnlineOps.cpp",
+    "apps/studio-native/StudioTools.h",
+    "apps/studio-web/src/panels/LobbySettings.tsx",
+    "apps/studio-web/src/panels/ToolPanel.tsx",
+    "apps/studio-web/src/panels/lobbyPolicy.ts",
+    "apps/studio-web/tests/lobbyPolicy.test.mjs",
+    "docs/agents/feature-policy.json",
+    "docs/online-backend.md",
+    "skills/network/aiverse-online-backend/SKILL.md",
+    "tests/online/online_backend_test.py",
+    "tests/online_mcp.py",
+    "tools/online/server.py"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": true,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Register remote lockstep battle servers and route new matches using signed probes and load ratios.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Online owns placement and reports. BattleControl owns match capacity and signed status. No simulation changes.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "OnlineOps lobby configuration, online_fleet_status and existing BattleControl API.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-online-backend describes fleet hosting.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Three online operations registered and exercised on a copied project.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Online lobby settings register hosts, show match utilization and drain or resume servers.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Chromium fixture verified live load rows, registration and drain.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Revision-checked online.json fleet arrays and expiring fleet-status.json snapshots.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph changes.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Bounded background probes, five-second freshness and asynchronous report collection. No large fleet load benchmark.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS native processes, Python backend and Chromium component tested. Other platforms pending.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Running trusted battle servers with compatible content, server key and signed control.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Two server processes with distinct capacities. Tested drain, outage, resume, invalid configuration and capacity exhaustion.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Fleet queue and server launch in docs/online-backend.md.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Four CTest suites, 29 web regression tests, packaged Studio checks and registry audit.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Stage record and test evidence included.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide covers deployment, telemetry, trust boundary and limitations.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fifteen.md",
+        "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Targets 5.1.0. Release and site publication pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-online-backend"
+    ],
+    "mcp_tools": [
+      "online_rooms_get",
+      "online_rooms_set",
+      "online_fleet_status"
+    ],
+    "studio_panels": [
+      "online"
+    ],
+    "studio_methods": [
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-fifteen-bb5a323140.json"
+  ]
+}

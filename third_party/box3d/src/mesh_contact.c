@@ -1701,6 +1701,8 @@ static int b3CollideMeshTriangles( b3Cluster** clustersOut, const b3Shape* shape
 	return clusterCount;
 }
 
+#include "mesh_pair.h"
+
 bool b3ComputeMeshManifolds( b3World* world, int workerIndex, b3Contact* contact, const b3Shape* shapeA,
 							 const uint16_t* materialMap, b3WorldTransform xfA, const b3Shape* shapeB,
 							 b3WorldTransform xfB, bool isFast, b3Arena arena )
@@ -1708,17 +1710,22 @@ bool b3ComputeMeshManifolds( b3World* world, int workerIndex, b3Contact* contact
 	B3_ASSERT( shapeA->type == b3_meshShape || shapeA->type == b3_heightShape );
 	b3TaskContext* context = b3Array_Get( world->taskContexts, workerIndex );
 
-	b3RefreshCache( contact, shapeA, xfA, &shapeB->aabb, arena );
-
-	b3MeshContact* meshContact = &contact->meshContact;
-	b3Transform transformAtoB = b3InvMulWorldTransforms( xfB, xfA );
-	bool enableSpeculative = contact->flags & b3_enableSpeculativePoints;
-	bool handleGhosts = B3_FORCE_GHOST_COLLISIONS == 0;
-
-	b3Cluster* clusters;
-	int clusterCount = b3CollideMeshTriangles( &clusters, shapeA, shapeB, transformAtoB,
-											   meshContact->triangleCache.data, meshContact->triangleCache.count,
-											   enableSpeculative, handleGhosts, isFast, context, &arena );
+    b3Transform transformAtoB = b3InvMulWorldTransforms( xfB, xfA );
+    bool enableSpeculative = contact->flags & b3_enableSpeculativePoints;
+    b3Cluster* clusters;
+    int clusterCount;
+    if ( shapeB->type == b3_meshShape )
+    {
+        clusterCount = b3CollideMeshPair( &clusters, &shapeA->mesh, &shapeB->mesh, transformAtoB, enableSpeculative, &arena );
+    }
+    else
+    {
+        b3RefreshCache( contact, shapeA, xfA, &shapeB->aabb, arena );
+        b3MeshContact* meshContact = &contact->meshContact;
+        clusterCount = b3CollideMeshTriangles( &clusters, shapeA, shapeB, transformAtoB,
+            meshContact->triangleCache.data, meshContact->triangleCache.count, enableSpeculative,
+            B3_FORCE_GHOST_COLLISIONS == 0, isFast, context, &arena );
+    }
 
 	if ( clusterCount == 0 )
 	{

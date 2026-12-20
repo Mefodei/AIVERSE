@@ -1,0 +1,11 @@
+{
+  "sha": "ae2f42d428edd36547abf4e7a9f43b7ffb5e7b30",
+  "argv": [
+    "bash",
+    "-ec",
+    "\n\"$B/aiverse_terraweave_review_fixes_test\"\necho \"TerraWeave PASS\"\n\"$B/aiverse_world_processes_gamecore_native_test\"\necho \"GameCore PASS\"\npython3.12 -B tests/editor/planet_forest_mcp.py --binary \"$B/aiversemcp\" --engine \"$PWD\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecosystem-traits-ae2f42d428.log.txt",
+  "sha256": "ae89dc9d124600076f6ae77d6cef853f775e5ce5c7430f06a205791e4046948b"
+}

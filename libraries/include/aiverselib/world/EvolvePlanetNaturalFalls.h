@@ -21,7 +21,7 @@ inline std::optional<PlanetRootSupportOutcome> reconcilePlanetNaturalFalls(
     if(!remainingThreshold)return result;
     try{
         validateForestEcologyResource(*ecology);
-        RootSupportRegistry roots;roots.setSnapshot(authority->rooted);
+        RootSupportRegistry roots;roots.setSnapshot(authority->rooted,/*allowGrassClumps=*/true);
         std::map<AnchoredPlantId,const PlanetRootBinding*> bindings;
         for(const auto& b:delivery->bindings)
             if(!roots.find(b.id)||!bindings.emplace(b.id,&b).second)return {};

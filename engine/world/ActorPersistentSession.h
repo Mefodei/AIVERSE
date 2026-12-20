@@ -77,7 +77,7 @@ class ActorPersistentSession {
             world::UnifiedResourceSection::adapter(ActorDurableComponents::resourcePolicy(registry_),budget_)};
     }
     bool initialize(){
-        if(initialized_||failed_||finality_||!budget_||identity_.empty()||sim_.tick()!=0||sim_.hasCommandSink())return false;
+        if(initialized_||failed_||finality_||!budget_||identity_.empty()||sim_.tick()!=0||!sim_.hasLocalAuthority())return false;
         const auto* ledger=sim_.world().resourceConst<world::RegionEntityLedger>();
         if(!ledger||!coverage(sim_.world(),*ledger)||!ActorDurableComponents::registerCodecs(codecs_)||
            !codecs_.addCaptureValidator(coverage)){failed_=true;return false;}

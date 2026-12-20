@@ -1134,7 +1134,7 @@ bool GameClient::hostCanControl() const {
         (screen_ == Screen::Playing || screen_ == Screen::Paused);
 }
 bool GameClient::hostCanDebug() const {
-    return (hostCanControl()&&!playback_&&!sim_->hasCommandSink())||netLiveEditHold();
+    return (hostCanControl()&&!playback_&&sim_->hasLocalAuthority())||netLiveEditHold();
 }
 bool GameClient::hostPaused() const {
     return (hostCanControl() && (hostPaused_ || screen_ == Screen::Paused || directControlPaused())) ||

@@ -4,6 +4,7 @@
 // and win/Main.cpp (Win32, WebView2, Vulkan) are thin shells around it: they own windows, web views, native
 // views, dialogs and the timer, and forward bridge messages, input and frame ticks here.
 #include "apps/studio-native/StudioSession.h"
+#include "apps/studio-native/StudioPlaceGroup.h"
 #include "apps/studio-native/StudioScene.h"
 #include "apps/studio-native/StudioLightBakeJob.h"
 #include "apps/studio-native/StudioGameSurface.h"
@@ -99,6 +100,8 @@ public:
     virtual void chooseImportSources(const std::string& startDir, std::function<void(std::vector<std::filesystem::path>)> done) = 0;
     using PlayerExitStatus = std::function<std::optional<int>()>;
     virtual void openProjectStudio(const std::filesystem::path& executable, const std::string& project) = 0;
+    virtual std::filesystem::path placePlayer() { return {}; }
+    virtual PlayerExitStatus launchPlacePlayer(const std::filesystem::path&,const std::vector<std::string>&) { return {}; }
     virtual PlayerExitStatus launchGamePlayer(const std::vector<std::string>& args) = 0;
     virtual void revealInFileManager(const std::filesystem::path& path, bool openFolder) = 0;
     // Per-user cache folder (asset thumbnails) and the last opened project (reopened on the next launch).
@@ -404,6 +407,7 @@ private:
         StudioHostPlatform::PlayerExitStatus exitStatus;
     };
     std::vector<LaunchedPlayer> launchedPlayers_;
+    StudioPlaceGroup placeGroup_;
     double nextPlayerCheck_=0;
     StudioHostPlatform& platform_;
     std::string engineRoot_;

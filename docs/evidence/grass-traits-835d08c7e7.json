@@ -1,0 +1,11 @@
+{
+  "sha": "835d08c7e7c0de94011f8825fd5da6391b9ed5c2",
+  "argv": [
+    "bash",
+    "-ec",
+    "\"$B/grass-visual\" \nctest --test-dir \"$B\" -R \"^(world_processes_gamecore_native_test|planet_forest_mcp_stdio|studio_session)$\" --no-tests=error --timeout 250 > \"$B/grass-ctest.log\" 2>&1\ngrep \"Passed\" \"$B/grass-ctest.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/grass-traits-835d08c7e7.log.txt",
+  "sha256": "11c4649850d52fda04d91bdf78e846c30c1bb36515e2e865a51e31e0e1eedd39"
+}

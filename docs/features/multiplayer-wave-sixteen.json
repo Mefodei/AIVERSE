@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-sixteen",
+  "owner": "network",
+  "changed_paths": [
+    "apps/editor/core/OnlineOps.cpp",
+    "apps/server/main.cpp",
+    "apps/studio-web/src/panels/LobbySettings.tsx",
+    "docs/agents/feature-policy.json",
+    "docs/online-backend.md",
+    "skills/network/aiverse-online-backend/SKILL.md",
+    "tests/online/online_backend_test.py",
+    "tests/online_mcp.py",
+    "tools/online/server.py",
+    "tools/online/worker_agent.py"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Authenticated controller commands and on-demand battle worker lifetime, warm-first scaling and idle shutdown.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Operator-configured process slot using the existing BattlePool, signed BattleControl and host I/O only.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Dedicated server --control-loopback option. Existing OnlineOps now returns optional worker metrics.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-online-backend describes commands and deployment.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "online_fleet_status and lobby operations validated via native stdio.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Studio Online shows worker state, CPU and RSS when present.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Chromium tested registration and drain using a fixture with process metrics.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Existing online.json node settings persist. Worker pause and processes are session-local.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph changes.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Metrics sampled at most every two seconds, warm-first fill and automatic retirement tested. No large-scale load benchmark.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS native processes and Chromium component tested. Other platforms pending.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Python standard library, trusted control tunnel, local server executable and separate operator-managed keys.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Two agents and real game processes covered wrong key, capacity spillover, drain and restart.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Deployment and signed command examples in docs/online-backend.md.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Three CTest suites, 29 web tests, packaged Studio checks and live registry audit.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Stage record and test evidence included.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide covers metrics, transport and process lifetime limits.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-sixteen.md",
+        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Targets 5.1.0. Release and site publication pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-online-backend"
+    ],
+    "mcp_tools": [
+      "online_rooms_get",
+      "online_rooms_set",
+      "online_fleet_status"
+    ],
+    "studio_panels": [
+      "online"
+    ],
+    "studio_methods": [
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+  ]
+}

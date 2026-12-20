@@ -44,6 +44,7 @@ net::Arbiter makeArbiter(std::map<std::string, std::string> gameDirs) {
             const std::string rulesPath = dir + "/" + data.manifest.getStr("rules", "rules.json");
             if (hashGameData(rulesPath, dir + "/" + job.mapFile) != job.dataHash) { res.error = "game data differs from the players'"; return res; }
             SimConfig cfg;
+            cfg.role = WorldRole::Replay;
             cfg.seed = job.seed; cfg.tickRate = job.tickRate; cfg.inputDelayTicks = job.inputDelay;
             auto sim = makeSimulation(data.module, cfg);
             if (!sim) { res.error = "unknown module " + data.module; return res; }

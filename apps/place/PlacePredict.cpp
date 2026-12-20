@@ -39,6 +39,7 @@ PredictionWorld::PredictionWorld(const Json& scene, const physics::CharacterPara
     : params_(params), scene_(physics::Scene::fromJson(scene, physics::Scene::Load::All, 1)) {
     // Kinematic bodies, numbered in JSON order like the server's kBodyKinematic field.
     PlaceConfig config = PlaceConfig::read(scene);
+    displayRadius_ = float(config.bodyPredictionRadius);
     const auto& bodies = scene["bodies"];
     for (size_t i = 0; i < bodies.size(); ++i) {
         if (bodies[i].getStr("motion", "dynamic") != "kinematic") continue;
@@ -63,6 +64,10 @@ void PredictionWorld::record(const replica::Client& c, const Schema& schema, rep
         if ((!character && cls != schema.body) || id == own) continue;
         if (!character && c.latest(id, Schema::kBodyKinematic).i != 0) continue;   // moved locally, exactly
         Track& t = tracks_[id];
+        if (t.incarnation != c.incarnation(id)) {
+            t = Track{};
+            t.incarnation = c.incarnation(id);
+        }
         bool fresh = t.tick == 0;
         b3Vec3 pos = vec(c.latest(id, character ? int(Schema::kCharPos) : int(Schema::kBodyPos)));
         b3Quat rot = character ? b3Quat_identity : normalized(quat(c.latest(id, Schema::kBodyRot)));
@@ -113,6 +118,54 @@ void PredictionWorld::record(const replica::Client& c, const Schema& schema, rep
     newest_ = tick;
 }
 
+// GPU-TWIN: exempt - presentation-only smoothing of existing local Box3D proxies.
+// Correct after replay and before the next input, so a fresh push is visible immediately.
+void PredictionWorld::finishBodyReplay() {
+    if (displayRadius_ <= 0) return;
+    for (auto& [id,p] : proxies_) {
+        if (!p.correcting) continue;
+        p.correcting = false;
+        const auto delta = sub(p.before, scene_->position(p.handle));
+        if (dot(delta,delta) > 0.0001f) ++bodyStats_.corrections;
+        p.offset = add(p.offset,delta);
+        if (!finite(p.offset,3) || dot(p.offset,p.offset) > 9) {
+            p.offset = {};
+            p.offsetRot = b3Quat_identity;
+        } else {
+            p.offsetRot = normalized(b3MulQuat(b3MulQuat(p.offsetRot,p.beforeRot),
+                                               b3Conjugate(scene_->rotation(p.handle))));
+        }
+    }
+}
+
+void PredictionWorld::advanceBodySmoothing(float dtMs) {
+    if (displayRadius_ <= 0 || !(dtMs > 0)) return;
+    const float keep = std::exp2(-dtMs / 50.0f);
+    for (auto& [id,p] : proxies_) {
+        if (!p.simulated) continue;
+        p.offset = mul(p.offset,keep);
+        p.offsetRot = b3NLerp(b3Quat_identity,p.offsetRot,keep);
+    }
+}
+
+bool PredictionWorld::bodyPose(const replica::Client& client, replica::ObjectId id, b3Vec3 centre,
+                               b3Vec3& position, b3Quat& rotation) const {
+    if (displayRadius_ <= 0 || tick_ - newest_ > kMaxAheadTicks || client.latestTick() != newest_) return false;
+    auto it = proxies_.find(id);
+    if (it == proxies_.end()) return false;
+    const Proxy& p = it->second;
+    if (!p.simulated || p.incarnation != client.incarnation(id)) return false;
+    const auto pos = scene_->position(p.handle);
+    const auto d = sub(pos,centre);
+    if (!finite(pos,1e5f) || dot(d,d) >= displayRadius_*displayRadius_) return false;
+    // Fade back into the regular interpolation clock over the outer metre.
+    const float weight = std::min(1.0f, displayRadius_ - std::sqrt(dot(d,d)));
+    position = b3Lerp(vec(client.sample(id,Schema::kBodyPos)),add(pos,p.offset),weight);
+    rotation = b3NLerp(normalized(quat(client.sample(id,Schema::kBodyRot))),
+                       normalized(b3MulQuat(p.offsetRot,scene_->rotation(p.handle))),weight);
+    return true;
+}
+
 size_t PredictionWorld::simulated() const {
     size_t n = 0;
     for (const auto& [id, p] : proxies_) n += p.simulated;
@@ -143,6 +196,8 @@ BodyHandle PredictionWorld::makeProxy(const Track& t, bool simulated) {
 }
 
 void PredictionWorld::rewind(b3Vec3 centre, float reach) {
+    reach = std::max(reach, displayRadius_);
+    const bool continuous = tick_ - newest_ <= kMaxAheadTicks || newest_ - tick_ <= kMaxAheadTicks;
     tick_ = newest_;
     pushTicks_.erase(std::remove_if(pushTicks_.begin(), pushTicks_.end(), [&](uint32_t t) { return int32_t(t - newest_) >= 0 || newest_ - t > 600; }),
                      pushTicks_.end());
@@ -153,7 +208,7 @@ void PredictionWorld::rewind(b3Vec3 centre, float reach) {
     };
     for (auto it = proxies_.begin(); it != proxies_.end();) {
         auto t = tracks_.find(it->first);
-        bool drop = t == tracks_.end() || t->second.character != it->second.character || t->second.shape != it->second.shape ||
+        bool drop = t == tracks_.end() || t->second.incarnation != it->second.incarnation || t->second.character != it->second.character || t->second.shape != it->second.shape ||
                     dot(sub(t->second.size, it->second.size), sub(t->second.size, it->second.size)) > 1e-6f;
         if (!drop) {
             b3Vec3 d = sub(t->second.pos, centre);
@@ -167,6 +222,7 @@ void PredictionWorld::rewind(b3Vec3 centre, float reach) {
             b3Vec3 d = sub(t.pos, centre);
             if (std::sqrt(dot(d, d)) - t.extent > reach) continue;
             Proxy p;
+            p.incarnation = t.incarnation;
             p.character = t.character;
             p.shape = t.shape;
             p.size = t.size;
@@ -174,6 +230,14 @@ void PredictionWorld::rewind(b3Vec3 centre, float reach) {
         }
         Proxy& p = it->second;
         bool sim = simulateBodies && !t.character;
+        p.correcting = displayRadius_ > 0 && continuous && sim && p.simulated;
+        if (p.correcting) {
+            p.before = scene_->position(p.handle);
+            p.beforeRot = scene_->rotation(p.handle);
+        } else {
+            p.offset = {};
+            p.offsetRot = b3Quat_identity;
+        }
         if (p.handle == kNoBody || sim != p.simulated) {
             if (p.handle != kNoBody) { byHandle_.erase(p.handle); scene_->destroy(p.handle); }
             p.handle = makeProxy(t, sim);
@@ -283,7 +347,10 @@ void PredictionWorld::pushAction(const physics::CharacterState& st) {
         if (o == byHandle_.end()) continue;
         Proxy& p = proxies_[o->second];
         float dv = std::min(p.mass, push_.maxMass) * push_.speed / p.mass;
-        if (p.simulated) scene_->applyImpulse(h, mul(dir, dv * p.mass));
+        if (p.simulated) {
+            scene_->applyImpulse(h, mul(dir, dv * p.mass));
+            ++bodyStats_.pushes;
+        }
         else { p.vel = add(p.vel, mul(dir, dv)); p.dirty = true; }
     }
 }

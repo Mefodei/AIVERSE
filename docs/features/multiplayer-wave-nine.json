@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-nine",
+  "owner": "network",
+  "changed_paths": [
+    "apps/editor/core/OnlineOps.cpp",
+    "apps/studio-native/StudioTools.h",
+    "apps/studio-web/src/panels/LobbySettings.tsx",
+    "apps/studio-web/src/panels/ToolPanel.tsx",
+    "apps/studio-web/src/panels/lobbyPolicy.ts",
+    "apps/studio-web/tests/lobbyPolicy.test.mjs",
+    "docs/agents/feature-policy.json",
+    "docs/handoff/studio-html5/online-lobby-settings.md",
+    "docs/online-backend.md",
+    "engine/net/online/Online.cpp",
+    "engine/net/online/Online.h",
+    "engine/net/online/OnlineLua.cpp",
+    "engine/net/online/OnlineLua.h",
+    "skills/network/aiverse-online-backend/SKILL.md",
+    "tests/online/online_backend_test.py",
+    "tests/online/online_client_tests.cpp",
+    "tests/online_mcp.py",
+    "tools/online/server.py"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Public party advertising, compatible room discovery and entry with existing private invites and matchmaking.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Online service owns membership, seat checks and expiring listings. No second matchmaker.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "OnlineClient::setPartyListing, browseRooms, enterRoom and Party listing fields plus Lua callbacks.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-online-backend covers publishing and discovery.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Registry audit and online_rooms_get/set with conflict handling.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Online panel in packaged Studio web assets with native operation registration.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Lobby settings display per-queue capacity. Saved a six-player public configuration using a browser test bridge.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "MCP read-back and conflict rejection preserve other configuration. Public listings expire independently.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph changes.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "At most 50 results and 30-second renewable leases. No production load benchmark.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS native and Studio web component in Chromium. Other hosts pending.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing Online, SQLite, Studio and MCP. No new dependency.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Online backend and MCP CTest suites with local services.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Public rooms configuration and Lua callback in docs/online-backend.md.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Three CTest suites, Studio web tests, registry audit and packaged Studio checks.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Agent and integration records included.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide covers scope, limits, native API and expiry.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-nine.md",
+        "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Targets 5.1.0. Release and site publication pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-online-backend"
+    ],
+    "mcp_tools": [
+      "online_server_config_get",
+      "online_server_config_set",
+      "online_rooms_get",
+      "online_rooms_set"
+    ],
+    "studio_panels": [
+      "online"
+    ],
+    "studio_methods": [
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.json"
+  ]
+}

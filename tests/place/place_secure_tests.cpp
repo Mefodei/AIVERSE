@@ -34,7 +34,7 @@ Json flatScene() {
 float dist(b3Vec3 a, b3Vec3 b) { return std::sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z)); }
 
 // A place server with a SecureListener and a PlaceGate on a SimNet, players as PlaceLinks, on a virtual 60 Hz clock.
-struct World {
+struct PlaceFixture {
     net::SimNetwork net{5};
     net::Key key = net::randomKey();
     uint64_t now = 1000, ticks = 0;
@@ -49,7 +49,7 @@ struct World {
     std::function<Input(size_t)> input = [](size_t) { return Input{}; };
     std::string profile = "wifi";
 
-    explicit World(double reconnectSeconds = 30, const Json& scene = flatScene()) : server(scene), gate([this] {
+    explicit PlaceFixture(double reconnectSeconds = 30, const Json& scene = flatScene()) : server(scene), gate([this] {
         GateConfig g;
         g.key = key;
         g.clock = [this] { return kUnix + now; };
@@ -126,12 +126,12 @@ Input walk() { Input in; in.move.moveZ = 1; in.move.yaw = 0; return in; }
 }
 
 TEST(secure_udp_tickets_admit_and_reject) {
-    World w;
+    PlaceFixture w;
     auto& good = w.add(w.secureLink(w.ticket("alice"), 1));
     // Expired, wrong place, other key: SecureListener answers nothing (no oracle); they never play.
     auto& expired = w.add(w.secureLink(w.ticket("bob", -1), 2));
     auto& wrong = w.add(w.secureLink(w.ticket("carol", 3600, 99), 3));
-    World other;
+    PlaceFixture other;
     auto& forged = w.add(w.secureLink(other.ticket("mallory"), 4));
     w.run(3);
     CHECK(good.playing());
@@ -143,7 +143,7 @@ TEST(secure_udp_tickets_admit_and_reject) {
 }
 
 TEST(gate_tickets_proof_guests_and_rate_limit) {
-    World w;
+    PlaceFixture w;
     auto& good = w.add(w.gateLink(w.ticket("alice"), 1));
     auto noTicket = w.add(w.gateLink(std::nullopt, 2)).status();
     (void)noTicket;
@@ -207,7 +207,7 @@ TEST(gate_tickets_proof_guests_and_rate_limit) {
 }
 
 TEST(blackout_10s_resumes_the_same_character) {
-    World w(30);
+    PlaceFixture w(30);
     w.input = [&](size_t) { return w.ticks < 60 * 3 ? walk() : Input{}; };
     auto& link = w.add(w.secureLink(w.ticket("alice"), 1));
     CHECK(w.runUntil(3, [&] { return link.playing(); }));
@@ -240,7 +240,7 @@ TEST(blackout_10s_resumes_the_same_character) {
 }
 
 TEST(character_removed_after_the_reconnect_window) {
-    World w(5);
+    PlaceFixture w(5);
     auto& keep = w.add(w.secureLink(w.ticket("keeper"), 1));
     w.add(w.secureLink(w.ticket("leaver"), 2));
     CHECK(w.runUntil(3, [&] { return keep.playing() && w.links[1]->playing(); }));
@@ -265,7 +265,7 @@ TEST(character_removed_after_the_reconnect_window) {
 
 TEST(ticket_reuse_by_another_connection_takes_over) {
     // SecureUdp: the same ticket from a second device; the newest connection gets the character.
-    World w;
+    PlaceFixture w;
     auto t = w.ticket("alice");
     auto& first = w.add(w.secureLink(t, 1));
     CHECK(w.runUntil(3, [&] { return first.playing(); }));
@@ -284,7 +284,7 @@ TEST(ticket_reuse_by_another_connection_takes_over) {
     std::printf("    secure: %llu takeovers, then contested (%llu refused handshakes)\n", (unsigned long long)w.server.stats().replaced,
                 (unsigned long long)w.listener->stats().rejectedTickets);
     // Over the gate the displaced client hears why and stops (no reconnect fight).
-    World g;
+    PlaceFixture g;
     auto gt = g.ticket("bob");
     auto& a = g.add(g.gateLink(gt, 1));
     CHECK(g.runUntil(2, [&] { return a.playing(); }));
@@ -299,7 +299,7 @@ TEST(ticket_reuse_by_another_connection_takes_over) {
 }
 
 TEST(app_suspend_and_resume_reconnects_at_once) {
-    World w;
+    PlaceFixture w;
     auto& link = w.add(w.secureLink(w.ticket("phone"), 1));
     CHECK(w.runUntil(3, [&] { return link.playing(); }));
     replica::ObjectId character = w.server.characterOfPlayer("phone");

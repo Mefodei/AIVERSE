@@ -444,7 +444,7 @@ void setupEncounters(Simulation& sim, GameCore& m, const Json& rulesJson, const 
     EncounterConfig EC;
     EC.rules = parseEncounters(rulesJson["encounters"], m.rules(), sim.tickRate());
     if (!EC.rules.enabled) { w.eraseResource<EncounterConfig>(); w.eraseResource<EncounterStore>(); w.eraseResource<EncounterCasts>(); w.eraseResource<EncPreferred>(); return; }
-    if (m.state(sim).surface) throw std::runtime_error("encounters: planet maps are not supported (flat maps only)");
+    if (m.state(sim).grid.surf) throw std::runtime_error("encounters: planet maps are not supported (flat maps only)");
     const Rules& r = m.rules();
     EC.statusKinds.assign(r.statuses.size(), EncStatusKind::Other);
     for (size_t i = 0; i < r.statuses.size(); ++i) {

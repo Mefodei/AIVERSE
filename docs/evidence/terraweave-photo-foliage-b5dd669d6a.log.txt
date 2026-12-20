@@ -1,0 +1,1 @@
+Photo foliage PNG alpha and color, cutout, normals, wind, LOD and negative cases passed.

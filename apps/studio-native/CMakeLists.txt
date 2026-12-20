@@ -130,6 +130,13 @@ if(TARGET aiverse_studio_web_bundle)
     add_dependencies(aiverse_studio_web_assets aiverse_studio_web_bundle)
 endif()
 if(TARGET aiverse_studio)
+    if(TARGET aiverse_authority_worker)
+        add_custom_target(aiverse_studio_authority_worker
+            COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:aiverse_studio>"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:aiverse_actor_server>" "$<TARGET_FILE_DIR:aiverse_studio>/$<TARGET_FILE_NAME:aiverse_actor_server>"
+            DEPENDS aiverse_actor_server VERBATIM)
+        add_dependencies(aiverse_studio aiverse_studio_authority_worker)
+    endif()
     option(AIVERSE_STUDIO_MARKUP_LOCAL_OBJECT "Native-confirmed local MARKUP Object transaction (Debug only)" ON)
     if(AIVERSE_STUDIO_MARKUP_LOCAL_OBJECT)
         target_compile_definitions(aiverse_studio PRIVATE AIVERSE_STUDIO_MARKUP_LOCAL_OBJECT=1)
@@ -338,7 +345,7 @@ if(AIVERSE_BUILD_TESTS AND APPLE)
     set_tests_properties(studio_light_preview_math PROPERTIES LABELS "EDITOR")
     add_executable(aiverse_studio_authored_lights_tests tests/StudioAuthoredLightsTests.cpp)
     target_include_directories(aiverse_studio_authored_lights_tests PRIVATE "${PROJECT_SOURCE_DIR}")
-    target_link_libraries(aiverse_studio_authored_lights_tests PRIVATE aiverse_editor_core)
+    target_link_libraries(aiverse_studio_authored_lights_tests PRIVATE aiverse_editor_core aiverse_game_view)
     add_test(NAME studio_authored_lights COMMAND aiverse_studio_authored_lights_tests)
     set_tests_properties(studio_authored_lights PROPERTIES LABELS "EDITOR")
     add_executable(aiverse_studio_pbr_adapter_tests tests/StudioPbrMaterialPreviewTests.cpp)
@@ -536,6 +543,10 @@ if(AIVERSE_BUILD_TESTS AND APPLE)
     add_test(NAME pulse_studio COMMAND aiverse_studio_session_tests --pulse "${PROJECT_SOURCE_DIR}")
     set_tests_properties(pulse_studio PROPERTIES LABELS "EDITOR")
     add_test(NAME studio_session COMMAND aiverse_studio_session_tests)
+    if(Python3_EXECUTABLE AND TARGET aiversemcp)
+        add_test(NAME terraweave_photo_studio COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/terraweave_photo_mcp.py
+            $<TARGET_FILE:aiversemcp> ${PROJECT_SOURCE_DIR} $<TARGET_FILE:aiverse_studio_session_tests>)
+    endif()
     # The recovery test opens "fixture" by ID from its temporary engine root.
     # An inherited package catalog would redirect that lookup outside the fixture.
     set_tests_properties(studio_session PROPERTIES

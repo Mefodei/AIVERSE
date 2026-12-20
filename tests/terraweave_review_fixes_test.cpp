@@ -469,6 +469,92 @@ void canopyBucketOvercrowdingDoesNotThrow() {
     CHECK(index.lightAt(plants.front(),1000)<1000);
 }
 
+void ecologyInheritance() {
+    ForestEcologySpecies s;
+    s.speciesId=1;s.matureTicks=100;s.lifespanTicks=10000;
+    s.seedIntervalTicks=1;s.seedSpreadCm=5000;
+    ForestEcologySettings cfg;
+    cfg.intervalTicks=1;cfg.maxTrackedPlants=2;
+    const auto soil=[](int64_t,int64_t)->std::optional<int32_t>{return 0;};
+    auto founder=tree(10,0,0);
+    founder.environment.matureTicks=100;
+    std::vector<AnchoredPlant> roots{founder};
+    ForestEcologyResource state;
+    auto step=[&](uint64_t t,uint32_t water){
+        return advanceForestEcology(state,roots,t,{s},soil,[water](const auto&){
+            return ForestEcologyClimate{1000,0,water,1000};
+        },cfg);
+    };
+    auto bytes=[&](){
+        std::string data;Archive out(&data);out(state);CHECK(out.ok());return data;
+    };
+    step(0,1000);step(1,1000);
+    const auto legacy=bytes();
+    CHECK(state.version==1 && legacy.size()==41+54);
+    Archive old(legacy);old(state);CHECK(old.ok() && !old.remaining());
+    const auto start=state;
+    const auto initial=roots;
+    s.inheritancePermille=1000;s.variationPermille=200;
+    step(2,1000);
+    const auto wet=roots.front().environment.matureTicks;
+    const auto parent=state.plants.front().lineage;
+    CHECK(wet==96 && parent.established);
+    CHECK(parent.maturityFactor==960 && parent.waterFactor==919);
+    state=start;roots=initial;step(2,100);
+    CHECK(roots.front().environment.matureTicks==183);
+    CHECK(state.plants.front().lineage==parent);
+    const auto maturity=roots.front().environment.matureTicks;
+    const auto established=state;
+    const auto dryPopulation=roots;
+    const auto variedBirth=step(maturity,1000);
+    CHECK(variedBirth.born.size()==1);
+    const auto variedId=variedBirth.born.front().id;
+    const auto varied=state.plants[state.plants.front().id==variedId?0:1].lineage;
+    CHECK(varied.maturityFactor!=parent.maturityFactor || varied.waterFactor!=parent.waterFactor);
+    state=established;roots=dryPopulation;
+    const auto repeated=step(maturity,1000);
+    CHECK(repeated.born.size()==1 && repeated.born.front().id==variedId);
+    CHECK(state.plants[state.plants.front().id==variedId?0:1].lineage==varied);
+    state=established;roots=dryPopulation;
+    s.variationPermille=0;
+    CHECK(step(maturity-1,1000).born.empty());
+    auto birth=step(maturity,1000);
+    CHECK(birth.born.size()==1 && state.version==2);
+    const auto child=birth.born.front().id;
+    const auto saved=bytes();
+    const auto population=roots;
+    Archive reader(saved);reader(state);CHECK(reader.ok() && !reader.remaining());
+    CHECK(bytes()==saved);
+    const auto& g=state.plants[state.plants.front().id==child?0:1].lineage;
+    CHECK(g.parentKey==10 && g.generation==1 && !g.established);
+    CHECK(g.waterFactor==parent.waterFactor && g.maturityFactor==parent.maturityFactor);
+    step(maturity+1,1000);
+    const auto replay=bytes();
+    CHECK(roots[roots.front().anchor.plantKey==child.key?0:1].environment.matureTicks==wet);
+    Archive restore(saved);restore(state);roots=population;step(maturity+1,1000);
+    CHECK(replay==bytes());
+    // Remove the founder. The child's own site has no canopy competition.
+    roots.erase(std::remove_if(roots.begin(),roots.end(),[](const auto& p){
+        return p.anchor.plantKey==10;
+    }),roots.end());
+    s.inheritancePermille=500;
+    s.minSoilWaterPermille=500;
+    const auto threshold=parent.waterFactor/2;
+    step(maturity+2,threshold-1);
+    CHECK(state.plants.size()==1 && state.plants.front().droughtStressTicks==1);
+    step(maturity+3,threshold);
+    CHECK(state.plants.front().droughtStressTicks==0);
+    CHECK(step(maturity+wet-1,1000).born.empty());
+    const auto second=step(maturity+wet,1000);
+    CHECK(second.born.size()==1);
+    const auto& descendant=state.plants[state.plants.front().id==child?1:0].lineage;
+    CHECK(descendant.generation==2 && descendant.parentKey==child.key);
+    CHECK(int(descendant.waterFactor)==1000+(int(parent.waterFactor)-1000)/2);
+    CHECK(int(descendant.maturityFactor)==1000+(int(parent.maturityFactor)-1000)/2);
+    state.plants[0].lineage.waterFactor=1501;
+    const auto bad=bytes();Archive corrupt(bad);corrupt(state);CHECK(!corrupt.ok());
+}
+
 void ecologyFirstSeenAndCursor() {
     ForestEcologySpecies s;
     s.speciesId=1;
@@ -633,6 +719,7 @@ int main() {
         windOverlayNeedsCheckedWrites();
         canopyBucketOvercrowdingDoesNotThrow();
         ecologyFirstSeenAndCursor();
+        ecologyInheritance();
         terrainTilesFeedDynamicGi();
         clipmapRosterUsesActualResidentGeometry();
         maskedLumaFallbackUsesActualResidentSelection();

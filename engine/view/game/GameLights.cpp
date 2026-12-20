@@ -153,25 +153,26 @@ void GameLights::draw(Renderer3D& r, const GameScene& s, double time, const std:
             ls.add(l);
         }
     }
-    for (size_t mi = 0; mi < mapLights_.size(); ++mi) { // decorative lights: once the cell has been explored
-        const MapLight& m = mapLights_[mi];
+    uint32_t nextKey = 0x40000000u;
+    if (mapLights_) mapLights_->eachExistingConst<Light>([&](Entity, const Light& m) {
+        const auto key = nextKey++;
         if (vision && !vision->empty()) {
             int x = int(std::floor(m.x)), y = int(std::floor(m.z));
-            if (!grid.inside(x, y) || (*vision)[size_t(grid.index(x, y))] == 0) continue;
+            if (!grid.inside(x, y) || (*vision)[size_t(grid.index(x, y))] == 0) return;
         }
         const float mph = m.x * 1.7f + m.z * 2.3f;
         const float lvl = glowLevel(m, tt, mph, 1.0f, true, std::max(night_, dusk_));
-        if (lvl <= 0.01f) continue;
+        if (lvl <= 0.01f) return;
         PointLight l = glowLight(m, {m.x, view.heightAt(grid, m.x, m.z), m.z}, 0.0f, 1.0f, tt, mph);
         l.intensity *= lvl; l.halo *= std::sqrt(lvl);
         l.intensity *= glowK;
         if (m.bake == 2 && r.bakedActive()) l.intensity = 0;   // in the lightmap already (agent-lightbake)
         l.priority = 0.3f;
-        l.key = 0x40000000u + uint32_t(mi);
+        l.key = key;
         l.haloAlpha = haloK;
         l.beam = m.spot ? m.beam * haloK * lvl : 0.0f;
         ls.add(l);
-    }
+    });
     active_.emit(float(time), [&](const PointLight& light) { ls.add(light); });
 }
 

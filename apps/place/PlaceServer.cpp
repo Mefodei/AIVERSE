@@ -1,4 +1,5 @@
 #include "apps/place/PlaceServer.h"
+#include "engine/net/replica/WorldReplica.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -17,6 +18,28 @@ float num(const Json& j, const char* key, float def, float lo, float hi) {
     double v = j[key].isNumber() ? j[key].toDouble() : NAN;
     if (!std::isfinite(v) || v < lo || v > hi) fail(std::string(key) + " must be a number in [" + std::to_string(lo) + ", " + std::to_string(hi) + "]");
     return float(v);
+}
+// GPU-TWIN: exempt — parse the optional host policy once when opening a scene.
+replica::ServerOptions deliveryOptions(const Json& scene, replica::ServerOptions options,
+                                       int tickRate, float relevance) {
+    options.tickRate = tickRate;
+    options.defaultRadius = relevance;
+    if (!scene.has("network")) return options;
+    const auto& policy = scene["network"];
+    if (!policy.isObject()) fail("network must be an object");
+    for (const auto& [key, value] : policy.members()) {
+        auto bounded = [&](int low, int high) {
+            const double n = value.isNumber() ? value.toDouble(NAN) : NAN;
+            if (!(n >= low && n <= high && n == std::floor(n)))
+                fail("network." + key + " must be an integer in [" + std::to_string(low) + ", " + std::to_string(high) + "]");
+            return int(n);
+        };
+        if (key == "snapshotRate") options.snapshotRate = std::min(tickRate, bounded(1,120));
+        else if (key == "bytesPerSecond") options.bytesPerSecond = bounded(4096,10000000);
+        else if (key == "maxSnapshotBytes") options.maxSnapshotBytes = bounded(512,120000);
+        else fail("unknown network property");
+    }
+    return options;
 }
 b3Vec3 vec(const Json& j, const std::string& what) {
     if (!j.isArray() || j.size() != 3) fail(what + " must be an array of three numbers");
@@ -40,6 +63,14 @@ PlaceConfig PlaceConfig::read(const Json& scene) {
     const Json& p = scene["place"];
     if (p.isNull()) return c;
     if (!p.isObject()) fail("\"place\" must be an object");
+    auto whole = [](const Json& j, const char* key, int limit) {
+        if (!j.has(key)) return 0;
+        double n = j[key].isNumber() ? j[key].toDouble(NAN) : NAN;
+        if (!(n >= 0 && n <= limit && n == std::floor(n)))
+            fail(std::string(key) + " must be an integer in [0, " + std::to_string(limit) + "]");
+        return int(n);
+    };
+    c.bodyPredictionRadius = whole(p, "bodyPredictionRadius", 25);
     if (p.has("spawns")) {
         const auto& s = p["spawns"];
         if (!s.isArray() || s.size() == 0 || s.size() > 256) fail("spawns must be an array of 1..256 points");
@@ -59,7 +90,9 @@ PlaceConfig PlaceConfig::read(const Json& scene) {
         c.maxBodies = int(num(box, "maxBodies", float(c.maxBodies), 1, 65000));
     }
     const auto& push = p["push"];
+    if (p.has("push") && !push.isObject()) fail("place.push must be an object");
     if (push.isObject()) {
+        c.pushLagCompensationMs = whole(push, "lagCompensationMs", 250);
         c.pushSpeed = num(push, "speed", c.pushSpeed, 0, 50);
         c.pushRadius = num(push, "radius", c.pushRadius, 0.1f, 10);
         c.pushReach = num(push, "reach", c.pushReach, 0, 10);
@@ -80,8 +113,43 @@ PlaceConfig PlaceConfig::read(const Json& scene) {
 }
 
 PlaceServer::PlaceServer(const Json& scene, replica::ServerOptions options, int workers)
-    : config_(PlaceConfig::read(scene)), params_(characterParams()), scene_(physics::Scene::fromJson(scene, physics::Scene::Load::All, workers)),
-      server_(schema_.schema, [&] { options.tickRate = scene_->tickRate(); options.defaultRadius = config_.relevance; return options; }()) {
+    : rpcCatalog_(scene), config_(PlaceConfig::read(scene)), params_(characterParams()), scene_(physics::Scene::fromJson(scene, physics::Scene::Load::All, workers)),
+      server_(schema_.schema, deliveryOptions(scene,options,scene_->tickRate(),config_.relevance)) {
+    (void)replica::readPrefabs(scene); // validate declarations before binding entity IDs
+    if (scene.has("replication")) {
+        const auto& rows = scene["replication"];
+        if (!rows.isArray()) fail("replication must be an array");
+        std::map<std::string,Json> groups;
+        std::map<std::string,std::string> owners;
+        for (auto row : rows.items()) {
+            const auto target = row.getStr("target");
+            if ((row.has("target") && (target.empty() || target.size()>64 ||
+                 target.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") != std::string::npos)) ||
+                (row.has("owner") && (target.empty() || !row["owner"].isString() || row.getStr("owner").size()>64)))
+                fail("invalid entity target or owner");
+            auto [it, inserted] = owners.emplace(target,row.getStr("owner"));
+            if (!inserted && it->second != row.getStr("owner")) fail("conflicting entity owners");
+            if (row.getBool("prediction") && (target.empty() || row.getStr("owner").empty()))
+                fail("prediction requires a named entity and owner");
+            row.erase("target");
+            row.erase("owner");
+            groups.try_emplace(target,Json::array()).first->second.push(std::move(row));
+        }
+        for (const auto& [target, group] : groups) {
+            Json config = Json::object();
+            config.set("replication",group);
+            auto fields = replica::EcsFields::read(config);
+            if (target.empty()) {
+                if (fields.bound()) fail("native transform bindings require a named entity");
+                fieldDefaults_ = std::move(fields);
+            } else {
+                Entity e = world_.create();
+                if (!fields.sync(world_,e,true) || !entities_.bind(e,target,std::move(fields),owners.at(target)))
+                    fail("cannot bind replicated entity");
+            }
+        }
+    }
+    streams_=std::make_unique<replica::WorldReplica>(world_,entities_,bridge_,scene);
     std::string text = staticPart(scene).dump(0);
     staticScene_.assign(text.begin(), text.end());
     int64_t kinematic = 0;
@@ -102,6 +170,19 @@ PlaceServer::PlaceServer(const Json& scene, replica::ServerOptions options, int 
     server_.onJoin = [this](uint8_t slot) { join(slot); };
     server_.onLeave = [this](uint8_t slot) { leave(slot); };
     server_.onInput = [this](uint8_t slot, uint32_t seq, const net::Bytes& b) { input(slot, seq, b); };
+    // Retire refusals on the same ordered stream. No JSON decode or mutation of
+    // gameplay state here. The next flush coalesces replies per entity.
+    server_.onRateLimited = [this](uint8_t slot, uint16_t ch, const net::Bytes& b) {
+        if (ch!=kChannelPrediction || b.size()>1112) return;
+        ByteReader reader(b.data(),b.size());
+        const auto id=reader.u32();
+        const auto lease=reader.u64();
+        const auto key=reader.str();
+        reader.str();
+        const auto seq=reader.u32();
+        if (reader.ok() && reader.atEnd() && key.size()<=64)
+            entities_.acknowledgePrediction(id,slot,lease,seq,key);
+    };
     server_.onMessage = [this](uint8_t slot, uint16_t ch, const net::Bytes& b) { message(slot, ch, b); };
 }
 
@@ -167,6 +248,7 @@ void PlaceServer::respawn(Player& p, uint8_t slot) {
     b3Vec3 base = config_.spawns[size_t(slot) % config_.spawns.size()];
     // Spread players that share a spawn point over a small grid so the capsules do not start inside each other.
     int k = int(slot / config_.spawns.size());
+    p.pushHistory.clear();
     p.state = {};
     p.state.position = add(base, {float(k % 4) * 1.2f - 1.8f, 0, float((k / 4) % 4) * 1.2f - 1.8f});
     scene_->moveCharacter(p.proxy, p.state, true);
@@ -181,34 +263,22 @@ bool PlaceServer::admits(const std::string& player) const {
 
 uint8_t PlaceServer::attach(std::unique_ptr<net::Conn> connection, const std::string& player) {
     if (!connection) return 0;
+    bool takeover = false;
     if (!player.empty()) {
         if (!admits(player)) { ++stats_.contested; connection->close(); return 0; }
-        // Newest wins: the old connection may be half dead (Wi-Fi handover, a phone that slept), or the player
-        // opened a second client. Either way the character moves to the new link (join takes it over).
-        bool taken = false;
-        for (auto& [slot, p] : players_)
-            if (p.id == player && !kicking_.count(slot)) {
-                server_.send(slot, kChannelNotice, {kNoticeReplaced});
-                kicking_[slot] = tick_ + uint64_t(scene_->tickRate() / 2);   // let the notice arrive first
-                taken = true;
-            }
+        // SecureUdp can retire the previous connection before Hello reaches join.
+        for (const auto& entry : players_) if (entry.second.id == player) takeover = true;
+        // A pending Hello must never displace a playing client.
         for (auto it = attached_.begin(); it != attached_.end();) {   // not welcomed yet: nothing to tell
-            if (it->second != player) { ++it; continue; }
+            if (it->second.id != player) { ++it; continue; }
+            takeover |= it->second.takeover;
             uint8_t slot = it->first;
             it = attached_.erase(it);
             server_.kick(slot);
-            taken = true;
-        }
-        if (taken) {
-            ++stats_.replaced;
-            auto& t = takeovers_[player];
-            t.push_back(tick_);
-            const uint64_t window = uint64_t(scene_->tickRate()) * 60;
-            while (t.size() > 3 || (!t.empty() && tick_ - t.front() >= window)) t.pop_front();
         }
     }
     uint8_t slot = server_.attach(std::move(connection));
-    if (slot) attached_[slot] = player;
+    if (slot) attached_[slot] = {player, takeover};
     return slot;
 }
 
@@ -236,15 +306,59 @@ std::string PlaceServer::describe(const Player& p, const std::string& what) cons
     return "player " + (p.id.empty() ? std::string("(anonymous)") : p.id) + " " + what + at;
 }
 
+void PlaceServer::publishPlayerFields(Player& p) {
+    int credits = int(world_.get<SpawnBudget>(p.entity).tokens);
+    auto lease = bridge_.lease(p.entity);
+    if (!fieldDefaults_.empty()) {
+        std::string shared, owner;
+        if (world_.get<replica::EcsFields>(p.entity).project(shared, owner)) {
+            if (!shared.empty()) server_.set(p.object, Schema::kCharFields, text(std::move(shared)));
+            if (owner != p.privateFields) {
+                p.privateFields = std::move(owner);
+                p.lastCredits = -1;
+            }
+        }
+    }
+    if (!lease || (p.lastCredits == credits && p.publishedLease == lease)) return;
+    net::Bytes payload{uint8_t(credits)};
+    payload.insert(payload.end(), p.privateFields.begin(), p.privateFields.end());
+    if (bridge_.publishOwner(p.entity, payload)) {
+        p.lastCredits = credits;
+        p.publishedLease = lease;
+    }
+}
+
 void PlaceServer::join(uint8_t slot) {
     std::string id;
-    if (auto it = attached_.find(slot); it != attached_.end()) { id = it->second; attached_.erase(it); }
+    bool takeover = false;
+    if (auto it = attached_.find(slot); it != attached_.end()) {
+        id = std::move(it->second.id);
+        takeover = it->second.takeover;
+        attached_.erase(it);
+    }
+    entities_.joined(id,slot);
     Player* kept = nullptr;
     std::optional<Player> moving;
     if (!id.empty()) {
         if (auto it = away_.find(id); it != away_.end()) { moving = std::move(it->second); away_.erase(it); }
         else for (auto pit = players_.begin(); pit != players_.end(); ++pit)
-            if (pit->second.id == id && pit->first != slot) { moving = std::move(pit->second); players_.erase(pit); break; }   // taken over
+            if (pit->second.id == id && pit->first != slot) {
+                // Commit takeover only once the replacement passed schema negotiation.
+                server_.send(pit->first, kChannelNotice, {kNoticeReplaced});
+                kicking_[pit->first] = tick_ + uint64_t(scene_->tickRate() / 2);
+                moving = std::move(pit->second);
+                players_.erase(pit);
+                takeover = true;
+                break;
+            }
+        if (moving && takeover) {
+            ++stats_.replaced;
+            auto& history = takeovers_[id];
+            history.push_back(tick_);
+            const uint64_t window = uint64_t(scene_->tickRate()) * 60;
+            while (history.size() > 3 || (!history.empty() && tick_ - history.front() >= window))
+                history.pop_front();
+        }
         if (moving) kept = &*moving;
     }
     if (kept) {
@@ -253,13 +367,17 @@ void PlaceServer::join(uint8_t slot) {
         p.slot = slot;
         p.awayUntilTick = 0;
         p.lastInputTick = tick_;
+        world_.get<replica::RpcInbox>(p.entity) = {};
+        p.pushHistory.clear();
         p.inputs.clear();          // the new connection numbers its input frames from the start
         p.buffering = true;
         p.applied = 0;
-        server_.setOwner(p.object, slot);
+        p.lastCredits = -1;
+        if (!bridge_.setOwner(p.entity, slot)) fail("missing reconnect binding");
         players_[slot] = std::move(p);
         ++stats_.resumed;
         if (onEvent) onEvent(describe(players_[slot], "back on slot " + std::to_string(slot) + ", same character"));
+        publishPlayerFields(players_.at(slot));
         server_.send(slot, kChannelScene, staticScene_);
         server_.send(slot, kChannelNotice, {kNoticeResumed});
         return;
@@ -268,21 +386,26 @@ void PlaceServer::join(uint8_t slot) {
     p.id = id;
     p.slot = slot;
     p.proxy = scene_->createCharacter(params_, {0, 0, 0}, slot);
-    p.object = server_.create(schema_.character);
-    p.spawnTokens = config_.spawnBurst;
+    p.entity = world_.create();
+    if (!fieldDefaults_.empty()) world_.add<replica::EcsFields>(p.entity) = fieldDefaults_;
+    world_.add<replica::RpcInbox>(p.entity);
+    world_.add<SpawnBudget>(p.entity).tokens = config_.spawnBurst;
+    p.object = bridge_.bind(p.entity, schema_.character);
     p.lastInputTick = tick_;
     respawn(p, slot);
-    server_.setOwner(p.object, slot);
+    if (!bridge_.setOwner(p.entity, slot)) fail("missing player binding");
     server_.set(p.object, Schema::kCharName, text(id.empty() ? "Player " + std::to_string(slot) : id));
     server_.set(p.object, Schema::kCharColor, integer(kPalette[slot % (sizeof(kPalette) / sizeof(kPalette[0]))]));
     players_[slot] = std::move(p);
     ++stats_.joined;
     if (onEvent) onEvent(describe(players_[slot], "joined on slot " + std::to_string(slot)));
+    publishPlayerFields(players_.at(slot));
     server_.send(slot, kChannelScene, staticScene_);
 }
 
 void PlaceServer::destroyPlayer(Player& p) {
-    server_.destroy(p.object);
+    bridge_.unbind(p.entity);
+    world_.destroy(p.entity);
     scene_->destroy(p.proxy);   // boxes it spawned stay in the world
 }
 
@@ -292,9 +415,10 @@ void PlaceServer::leave(uint8_t slot) {
     auto it = players_.find(slot);
     if (it == players_.end()) return;
     Player& p = it->second;
+    world_.get<replica::RpcInbox>(p.entity) = {};
     if (!p.id.empty() && reconnectTicks_) {
         // Keep the character: nobody owns it now, it stands (idle steps: gravity, platforms) until the player is back.
-        server_.setOwner(p.object, 0);
+        bridge_.setOwner(p.entity, 0);
         p.awayUntilTick = tick_ + reconnectTicks_;
         p.slot = 0;
         if (onEvent) onEvent(describe(p, "dropped, character kept " + std::to_string(reconnectTicks_ / uint64_t(scene_->tickRate())) + " s"));
@@ -355,23 +479,70 @@ void PlaceServer::apply(Player& p, const Input& in) {
     }
 }
 
+PlaceServer::PushSample PlaceServer::pushPose(const Player& p) const {
+    b3Vec3 fwd{-std::sin(p.state.yaw), 0, -std::cos(p.state.yaw)};
+    auto centre = add(add(p.state.position, mul(fwd, config_.pushReach)), {0, params_.height * 0.5f, 0});
+    return {tick_, centre, fwd, {}};
+}
+
+// GPU-TWIN: exempt — bounded per-connection contact history. Geometry stays in the existing Box3D query.
+void PlaceServer::recordPushContacts(Player& p) {
+    const auto window = uint64_t(config_.pushLagCompensationMs * scene_->tickRate() / 1000);
+    if (!window) return;
+    auto& history = p.pushHistory;
+    while (!history.empty() && tick_ - history.front().tick > window) history.pop_front();
+    auto sample = pushPose(p);
+    physics::QueryFilter filter;
+    filter.mask = physics::kCategoryDynamic;
+    // overlapSphere returns unique handles in stable order. Dense crowds retain
+    // normal live queries even if their historical candidate list is truncated.
+    for (auto h : scene_->overlapSphere(sample.centre, config_.pushRadius, filter)) {
+        if (sample.contacts.size() == 32) break;
+        sample.contacts.emplace_back(h, scene_->position(h));
+    }
+    history.push_back(std::move(sample));
+}
+
 void PlaceServer::push(Player& p) {
     ++stats_.pushes;
-    float s = std::sin(p.state.yaw), c = std::cos(p.state.yaw);
-    b3Vec3 fwd{-s, 0, -c};
-    b3Vec3 centre = add(add(p.state.position, mul(fwd, config_.pushReach)), {0, params_.height * 0.5f, 0});
+    const auto pose = pushPose(p);
     physics::QueryFilter f;
     f.mask = physics::kCategoryDynamic;
-    b3Vec3 dir{fwd.x * 0.94f, 0.34f, fwd.z * 0.94f};
-    for (BodyHandle h : scene_->overlapSphere(centre, config_.pushRadius, f)) {
+    b3Vec3 dir{pose.forward.x * 0.94f, 0.34f, pose.forward.z * 0.94f};
+    auto impulse = [&](BodyHandle h) {
         float mass = b3Body_GetMass(scene_->native(h));
         scene_->applyImpulse(h, mul(dir, std::min(mass, config_.pushMaxMass) * config_.pushSpeed));
         ++stats_.pushedBodies;
+    };
+    const auto live = scene_->overlapSphere(pose.centre, config_.pushRadius, f);
+    for (auto h : live) impulse(h);
+    if (p.pushHistory.empty()) return;
+
+    // Select exactly one past tick from host measurements, never a client timestamp.
+    const auto hz = uint64_t(scene_->tickRate());
+    const auto rtt = server_.rttMs(p.slot);
+    if (!rtt) return;
+    const auto age = std::min(config_.pushLagCompensationMs * hz / 1000,
+                              (rtt * hz + 1000) / 2000 + kInputBuffer - 1);
+    if (!age || age >= p.pushHistory.size()) return;
+    const auto& past = p.pushHistory[p.pushHistory.size() - 1 - age];
+    auto nearby = [&](b3Vec3 a, b3Vec3 b) {
+        float x = a.x-b.x, y = a.y-b.y, z = a.z-b.z;
+        return x*x + y*y + z*z <= config_.pushRadius * config_.pushRadius;
+    };
+    if (past.tick + age != tick_ || !nearby(pose.centre, past.centre) ||
+        pose.forward.x*past.forward.x + pose.forward.z*past.forward.z < 0.9f) return;
+    for (const auto& [h, position] : past.contacts) {
+        if (!scene_->valid(h) || std::binary_search(live.begin(), live.end(), h) ||
+            !nearby(position, scene_->position(h))) continue;
+        impulse(h);
+        ++stats_.compensatedBodies;
     }
 }
 
 void PlaceServer::spawnBox(uint8_t slot, Player& p) {
-    if (p.spawnTokens < 1 || int(reps_.size()) >= config_.maxBodies || config_.maxSpawnedPerPlayer == 0) {
+    double& tokens = world_.get<SpawnBudget>(p.entity).tokens;
+    if (tokens < 1 || int(reps_.size()) >= config_.maxBodies || config_.maxSpawnedPerPlayer == 0) {
         ++stats_.spawnDenied;
         server_.send(slot, kChannelSpawnDenied, {});
         return;
@@ -388,7 +559,7 @@ void PlaceServer::spawnBox(uint8_t slot, Player& p) {
     d.position = add(p.state.position, {-s * 1.6f, params_.height + 0.8f, -c * 1.6f});
     BodyHandle h = scene_->create(d);
     if (h == kNoBody) { ++stats_.spawnDenied; server_.send(slot, kChannelSpawnDenied, {}); return; }
-    p.spawnTokens -= 1;
+    tokens -= 1;
     BodyLook look;
     look.shape = Shape::Box;
     look.size = {d.size.x, d.size.y, d.size.z};
@@ -398,10 +569,134 @@ void PlaceServer::spawnBox(uint8_t slot, Player& p) {
     ++stats_.spawned;
 }
 
+std::optional<Json> PlaceServer::playerValue(uint8_t slot, const std::string& key) const {
+    auto it = players_.find(slot);
+    if (it == players_.end()) return {};
+    const auto* fields = world_.tryGetConst<replica::EcsFields>(it->second.entity);
+    return fields ? fields->value(key) : std::nullopt;
+}
+
+bool PlaceServer::setPlayerValue(uint8_t slot, const std::string& key, const Json& value) {
+    auto it = players_.find(slot);
+    return !fieldDefaults_.empty() && it != players_.end() &&
+        world_.get<replica::EcsFields>(it->second.entity).write(key,value,replica::EcsFields::Origin::Server);
+}
+
+bool PlaceServer::setPlayerField(uint8_t slot, const std::string& key, int64_t value) {
+    auto it = players_.find(slot);
+    return !fieldDefaults_.empty() && it != players_.end() &&
+        world_.get<replica::EcsFields>(it->second.entity).set(key, value, replica::EcsFields::Origin::Server);
+}
+
+std::optional<int32_t> PlaceServer::playerField(uint8_t slot, const std::string& key) const {
+    auto it = players_.find(slot);
+    if (fieldDefaults_.empty() || it == players_.end()) return {};
+    const auto* fields = world_.tryGetConst<replica::EcsFields>(it->second.entity);
+    return fields ? fields->get(key) : std::nullopt;
+}
+
+void PlaceServer::rpc(Player& p, const net::Bytes& payload) {
+    replica::RpcMessage m;
+    if (!replica::decodeRpc(payload,m) || !m.request || m.accepted) { ++stats_.badMessages; return; }
+    auto& inbox = world_.get<replica::RpcInbox>(p.entity);
+    const auto* route = rpcCatalog_.call(m.name);
+    if (m.request > inbox.lastRequest && server_.ownerOf(m.object)==p.slot && server_.ownerLease(m.object)==m.lease) {
+        inbox.lastRequest = m.request; // reliable and ordered, consume refusals too
+        // Preview the charge. Bad arguments, wrong targets and failed writes
+        // neither consume tokens nor count as rate-limited calls.
+        replica::RpcBucket next;
+        auto allow=[&] {
+            if (!route->cooldownTicks) return true;
+            if (!route->checked(m.value)) return false;
+            if (auto it=inbox.buckets.find(m.name);it!=inbox.buckets.end()) next=it->second;
+            if (next.spend(m.object,m.lease,tick_,route->cooldownTicks,route->burst)) return true;
+            ++stats_.rpcRateLimited;
+            return false;
+        };
+        if (route && route->target.empty() && m.object == p.object && bridge_.accepts(p.entity,p.slot,m.lease) && allow()) {
+            auto* fields = world_.tryGet<replica::EcsFields>(p.entity);
+            m.accepted = fields && fields->write(route->field,m.value,replica::EcsFields::Origin::VerifiedOwner);
+            if (m.accepted) m.value = *fields->value(route->field);
+        } else if (route && !route->target.empty() && entities_.find(route->target)==m.object && allow()) {
+            m.accepted = entities_.request(m.object,p.slot,m.lease,route->field,m.value);
+            if (m.accepted) m.value = *entities_.value(m.object,route->field);
+        }
+        if (m.accepted && route->cooldownTicks) inbox.buckets[m.name]=next;
+    }
+    if (!m.accepted) {
+        ++stats_.badMessages;
+        m.value = Json{};
+    }
+    server_.send(p.slot,kChannelRpcReply,replica::encodeRpc(m));
+    if (!m.accepted) return;
+    inbox.push(m);
+    m.name = route->event;
+    server_.send(p.slot,kChannelRpcEvent,replica::encodeRpc(m));
+}
+
+std::optional<replica::RpcMessage> PlaceServer::takeRpc(uint8_t slot) {
+    auto it = players_.find(slot);
+    if (it==players_.end()) return {};
+    return world_.get<replica::RpcInbox>(it->second.entity).take([&](const auto& m) {
+        return server_.ownerOf(m.object)==slot && server_.ownerLease(m.object)==m.lease;
+    });
+}
+
+bool PlaceServer::emitEvent(replica::ObjectId id, const std::string& name, const Json& value) {
+    const auto* route = rpcCatalog_.event(name);
+    if (!route || !id) return false;
+    auto slot = server_.ownerOf(id);
+    auto lease = server_.ownerLease(id);
+    if (!slot || !lease || !players_.contains(slot)) return false;
+    if ((route->target.empty()?characterOf(slot):entities_.find(route->target))!=id) return false;
+    auto checked = route->checked(value);
+    if (!checked) return false;
+    server_.send(slot,kChannelRpcEvent,replica::encodeRpc({id,lease,0,name,*checked,true,true}));
+    return true;
+}
+
 void PlaceServer::message(uint8_t slot, uint16_t channel, const net::Bytes& payload) {
     auto it = players_.find(slot);
     if (it == players_.end()) return;
-    if (channel == kChannelSpawnBox && payload.empty()) spawnBox(slot, it->second);
+    if (channel == kChannelRpc) { rpc(it->second,payload); return; }
+    if ((channel == kChannelTypedField || channel == kChannelPrediction) && payload.size() <= 1112) {
+        ByteReader reader(payload.data(),payload.size());
+        const auto id = reader.u32();
+        const auto token = reader.u64();
+        const auto key = reader.str();
+        const auto encoded = reader.str();
+        const auto seq = channel == kChannelPrediction ? reader.u32() : 0;
+        bool accepted = false;
+        if (reader.ok() && reader.atEnd() && key.size() <= 64 && encoded.size() <= 1024) {
+            try {
+                const auto value = Json::parse(encoded);
+                auto& p = it->second;
+                if (rpcCatalog_.protects(key,[&](const std::string& target) {
+                    return id==(target.empty()?p.object:entities_.find(target));
+                })) { ++stats_.badMessages; return; }
+                if (channel == kChannelPrediction)
+                    accepted = entities_.predict(id,slot,token,seq,key,value);
+                else if (id == p.object && !fieldDefaults_.empty() && bridge_.accepts(p.entity,slot,token))
+                    accepted = world_.get<replica::EcsFields>(p.entity).write(key,value,replica::EcsFields::Origin::VerifiedOwner);
+                else accepted = entities_.request(id,slot,token,key,value);
+            } catch (const JsonError&) {}
+        }
+        if (!accepted) ++stats_.badMessages;
+    } else if (channel == kChannelField && !fieldDefaults_.empty() && payload.size() <= 84) {
+        ByteReader reader(payload.data(), payload.size());
+        const auto token = reader.u64();
+        const auto key = reader.str();
+        const auto value = reader.i64();
+        const auto entity = it->second.entity; // never take a target entity from the client
+        if (!reader.ok() || !reader.atEnd() || !bridge_.accepts(entity, slot, token) ||
+            rpcCatalog_.protects(key,[](const std::string& target){return target.empty();}) ||
+            !world_.get<replica::EcsFields>(entity).set(key, value, replica::EcsFields::Origin::VerifiedOwner))
+            ++stats_.badMessages;
+    } else if (channel == kChannelSpawnBox && payload.size() == 8) {
+        ByteReader reader(payload.data(), payload.size());
+        if (bridge_.accepts(it->second.entity, slot, reader.u64())) spawnBox(slot, it->second);
+        else ++stats_.badMessages;
+    }
     else if (channel == kChannelPing && payload.size() == 8) server_.send(slot, kChannelPing, payload);
     else ++stats_.badMessages;
 }
@@ -414,6 +709,10 @@ void PlaceServer::syncBodies() {
         b3Vec3 pos = scene_->position(r.handle);
         if (pos.y < config_.killY) {
             if (r.spawnedBy) { fallen.push_back(r.handle); continue; }
+            // Resetting a fallen body preserves its handle but breaks contact continuity.
+            for (auto& [slot, player] : players_)
+                for (auto& sample : player.pushHistory)
+                    std::erase_if(sample.contacts, [&](const auto& item) { return item.first == r.handle; });
             scene_->setTransform(r.handle, r.start, r.startRot);
             scene_->setLinearVelocity(r.handle, {0, 0, 0});
             scene_->setAngularVelocity(r.handle, {0, 0, 0});
@@ -448,7 +747,7 @@ void PlaceServer::syncCharacters() {
             {Schema::kCharVelocity, vec3(st.velocity.x, st.velocity.y, st.velocity.z)},
             {Schema::kCharGrounded, integer(st.grounded)},
         };
-        server_.setFields(p.object, fields);
+        bridge_.publish(p.entity, fields);
     }
     for (auto& [slot, p] : players_) {
         const auto& st = p.state;
@@ -459,7 +758,8 @@ void PlaceServer::syncCharacters() {
             {Schema::kCharGrounded, integer(st.grounded)},
             {Schema::kCharInput, integer(int64_t(p.applied & 0xFFFFu))},
         };
-        server_.setFields(p.object, fields);
+        bridge_.publish(p.entity, fields);
+        publishPlayerFields(p);
         server_.setViewer(slot, {st.position.x, st.position.y, st.position.z});
     }
 }
@@ -490,6 +790,7 @@ void PlaceServer::update(uint64_t nowMs) {
     expire();
     for (auto& [id, p] : away_) keepStanding(p);
     for (auto& [slot, p] : players_) {
+        if (config_.pushLagCompensationMs) recordPushContacts(p);
         if (p.inputs.empty()) { if (!p.buffering) ++stats_.inputUnderruns; p.buffering = true; }
         else if (p.buffering && p.inputs.size() >= kInputBuffer) p.buffering = false;
         if (p.buffering) continue;
@@ -504,7 +805,12 @@ void PlaceServer::update(uint64_t nowMs) {
     }
     for (auto& [slot, p] : players_) {
         keepStanding(p);
-        p.spawnTokens = std::min<double>(config_.spawnBurst, p.spawnTokens + config_.spawnPerSecond * dt);
+        std::erase_if(world_.get<replica::RpcInbox>(p.entity).buckets,[&](const auto& entry) {
+            const auto& bucket=entry.second;
+            return server_.ownerOf(bucket.object)!=slot || server_.ownerLease(bucket.object)!=bucket.lease;
+        });
+        double& tokens = world_.get<SpawnBudget>(p.entity).tokens;
+        tokens = std::min<double>(config_.spawnBurst, tokens + config_.spawnPerSecond * dt);
     }
     for (const auto& m : movers_) {
         scene_->moveKinematic(m.handle, moverPosition(m.start, m.offset, m.period, tick_ + 1, dt), m.rot);
@@ -515,6 +821,8 @@ void PlaceServer::update(uint64_t nowMs) {
     ++tick_;
     syncBodies();
     syncCharacters();
+    entities_.flush();
+    streams_->flush();
     if (tick_ % 30 == 0 || tick_ == 1) {
         server_.set(game_, Schema::kGameTick, integer(int64_t(tick_)));
         server_.set(game_, Schema::kGamePlayers, integer(int64_t(players_.size())));

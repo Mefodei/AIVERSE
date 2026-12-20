@@ -1,3 +1,4 @@
+#include "DeformationCollision.h"
 #include "ProjectileEvents.h"
 // Ordered projectile programs on flat maps and planetary surfaces. All structural ECS edits occur outside world.each.
 #include "Internal.h"
@@ -99,7 +100,7 @@ void GameCore::initProjectileProgram(Simulation& sim, Projectile& p, Vec3 start)
     p.start=start;
     const auto* f=projectileFlight(p);
     if (!f || !f->enabled) return;
-    const auto* surface=sim.world().resource<GameState>()->surface.get();
+    const auto* surface=sim.world().resource<GameState>()->grid.surf.get();
     Vec3 toward=surface ? fxNormalize(surface->tangent(start,p.aim-start)) : direction(p.aim-start);
     projectile::initialize(p.program,p.speed,*f,toward);
     if (f->arc) {
@@ -131,7 +132,7 @@ void sysProjectilePrograms(Simulation& sim, const std::vector<Entity>& projectil
     const Rules& rules = *gameRules(w);
     struct Spawn { Projectile p; Vec3 at; };
     std::vector<Spawn> spawns;
-    const auto* surface=gs.surface.get();
+    const auto* surface=gs.grid.surf.get();
     Real maxRadius=Real::fromRatio(6,10);
     for (const auto& t:rules.types) maxRadius=fxMax(maxRadius,t.radius);
     for (Entity entity:projectiles) {
@@ -345,9 +346,14 @@ void sysProjectilePrograms(Simulation& sim, const std::vector<Entity>& projectil
             struct Hit { Real distance; Entity target; };
             std::vector<Hit> hits;
             Vec3 centre=position+heading*(length/2);
-            gs.hash.query(centre,length/2+s.radius+maxRadius,[&](Entity t) {
+            gs.hash.query(centre,length/2+s.radius+contactSpan(w,maxRadius),[&](Entity t) {
                 if (!eligible(t)) return;
-                auto d=diskHit(position,heading,length,spatial?centreOf(t):w.get<Transform>(t).pos,s.radius+fxMax(spatial?Real::fromRatio(6,10):Real{},rules.types[w.get<Unit>(t).type].radius),spatial);
+                const Vec3 origin=spatial?centreOf(t):w.get<Transform>(t).pos;
+                const auto contact=deformationContact(w,rules,t,surface);
+                const Real base=fxMax(spatial?Real::fromRatio(6,10):Real{},rules.types[w.get<Unit>(t).type].radius);
+                auto d=diskHit(position,heading,length,origin,s.radius+(contact?base*2:base),spatial);
+                if(d&&contact)d=sweptDeformation(contact,spatial?position-origin:flat(position-origin),
+                                                 heading,length,base,s.radius,*d);
                 if (d && (!wall || *d<*wall)) hits.push_back({*d,t}); // wall wins an exact tie
             });
             std::sort(hits.begin(),hits.end(),[](const Hit& a,const Hit& b){return a.distance!=b.distance ? a.distance<b.distance : a.target.index<b.target.index;});

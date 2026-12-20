@@ -1,0 +1,11 @@
+{
+  "sha": "907e98d0ad7ef546898576e25fb35efb0d94a7f0",
+  "argv": [
+    "bash",
+    "-ec",
+    "cmake --build \"$R/build\" --parallel 4 --target aiverse_vivid_human_appearance_tests aiverse_studio_human_creator_tests > \"$R/rebuild.log\" 2>&1\nctest --test-dir \"$R/build\" --no-tests=error -R \"^(vivid_human_appearance|studio_human_creator)$\" --output-on-failure >\"$R/retest.log\" 2>&1\ngrep -E \"Test +#|tests passed,\" \"$R/retest.log\"\ngrep -q \"0 tests failed out of 2\" \"$R/retest.log\"\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/skills/catalog.py check\npython3.12 -B tools/agents/check_feature.py docs/features/vivid-humanoit.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/vivid-humanoit-907e98d0ad.log.txt",
+  "sha256": "e44c102859446683776fc48c334171f92f86176fa70183e2a070a9df6947cd01"
+}

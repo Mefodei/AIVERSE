@@ -190,6 +190,9 @@ inline PlanetForestPipelineConfig parsePlanetForestConfig(const Json& json,const
         s.matureTicks=uint64_t(number(item,"matureTicks",120000,1,1000000000));
         s.lifespanTicks=uint64_t(number(item,"lifespanTicks",2400000,2,1000000000));
         s.seedIntervalTicks=uint64_t(number(item,"seedIntervalTicks",24000,1,1000000000));
+        s.inheritancePermille=uint32_t(number(item,"inheritancePermille",0,0,1000));
+        s.variationPermille=uint32_t(number(item,"variationPermille",0,0,500));
+        s.minSoilWaterPermille=uint32_t(number(item,"minSoilWaterPermille",150,0,1000));
         s.seedSpreadCm=uint32_t(number(item,"seedSpreadCm",700,50,20000));
         s.shadeDeathTicks=uint64_t(number(item,"shadeDeathTicks",240000,1,1000000000));
         s.floodDeathTicks=uint64_t(number(item,"floodDeathTicks",80000,1,1000000000));
@@ -239,13 +242,13 @@ inline PlanetForestPipelineConfig installPlanetForestPipeline(game::GameCore& co
     using namespace evolve;
     auto& world=sim.world();
     const auto* gs=world.resourceConst<game::GameState>();
-    if(!json.isObject()||!gs||!gs->surface||!gs->grid.hf||
+    if(!json.isObject()||!gs||!gs->grid.surf||!gs->grid.hf||
        world.resourceConst<TerraWeaveAuthorityResource>()||
        world.resourceConst<ForestEcologyResource>()||world.resourceConst<ForestDeadwoodResource>()||
        !json["species"].isArray()||!json["species"].size()||json["species"].size()>64||
        !json["plants"].isArray()||json["plants"].size()>kMaxPlanetRootBindings)
         throw std::invalid_argument("planetForest requires heightfield and exclusive rooted authority");
-    const auto surface=gs->surface;
+    const auto surface=gs->grid.surf;
     auto cfg=parsePlanetForestConfig(json,core.matchMap());
     for(const auto& body:surface->bodies)cfg.floraScales.try_emplace(body.id,Real::fromRatio(6,100));
     const auto number=[](const Json& j,const std::string& key,int64_t def,int64_t lo,int64_t hi){
@@ -302,8 +305,8 @@ inline PlanetForestPipelineConfig installPlanetForestPipeline(game::GameCore& co
             throw std::invalid_argument("planetForest plant identity");
         AnchoredPlant p;p.anchor.speciesId=species;p.anchor.plantKey=key;
         const auto habit=item.getStr("habit","tree");
-        if(habit!="tree"&&habit!="shrub")throw std::invalid_argument("planetForest plant habit");
-        p.anchor.roots=defaultRootProfile(habit=="tree"?PlantHabit::Tree:PlantHabit::Shrub);
+        if(habit!="tree"&&habit!="shrub"&&habit!="grass")throw std::invalid_argument("planetForest plant habit");
+        p.anchor.roots=defaultRootProfile(habit=="tree"?PlantHabit::Tree:habit=="shrub"?PlantHabit::Shrub:PlantHabit::Grass);
         const auto raw=q16(surface->altitude(ground))*100;
         p.anchor.plantedHeightCm=int32_t(raw>=0?(raw+kQ16One/2)/kQ16One:-((-raw+kQ16One/2)/kQ16One));
         const auto& policy=policies.at(species);
@@ -351,8 +354,8 @@ inline PlanetForestPipelineConfig installPlanetForestPipeline(game::GameCore& co
         .hasOrderedEffects().stage("planet.forest"), // publishes the entire staged World
         [cfg](Simulation& current){
         const auto* state=current.world().resourceConst<game::GameState>();
-        if(!state||!state->surface)return;
-        const auto surface=state->surface;
+        if(!state||!state->grid.surf)return;
+        const auto surface=state->grid.surf;
         (void)runPlanetForestPipeline(current.world(),*surface,current.tick(),cfg);
     });
     return cfg;

@@ -5,6 +5,7 @@
 #include "apps/studio-native/StudioLightPreviewMath.h"
 #include "apps/studio-native/StudioTerrainGeometry.h"
 #include "engine/render/Renderer3D.h"
+#include "engine/view/game/GameLights.h"
 #include "engine/render/SunDirection.h"
 #include "engine/render/VirtualShadowHostSettings.h"
 #include <algorithm>
@@ -50,16 +51,19 @@ inline std::vector<render::PointLight> studioAuthoredLights(
     if (!list.isArray()) return lights;
     const size_t count=std::min(list.size(),limit);
     lights.reserve(count);
-    for(size_t i=0;i<count;++i) {
+    const auto world=game::GameLights::parseLightWorld(list,count);
+    world.eachExistingConst<game::GameLights::Light>([&](Entity, const auto& component) {
+        if((bakedActive && component.bake==2) || (component.nightOnly && day.night<=.5f))return;
+        const auto i=component.sourceIndex;
         const Json& item=list[i];
-        if(!item.isObject() || (bakedActive && item.getStr("bake")=="baked"))continue;
-        if(item.getBool("nightOnly") && day.night<=.5f)continue;
-        const float x=lightScalar(item,"x",0);
-        const float z=lightScalar(item,"z",0);
+        // Keep full-precision authoring coordinates for large world-space maps.
+        const bool pair=item["pos"].size()>=2;
+        const float x=pair ? component.x : lightScalar(item,"x",0);
+        const float z=pair ? component.z : lightScalar(item,"z",0);
         const float height=lightScalar(item,"height",1);
         const float radius=lightScalar(item,"radius",4);
         const float intensity=lightScalar(item,"intensity",1.5f);
-        if(radius<=0 || radius>100000 || intensity<0 || intensity>10000)continue;
+        if(radius<=0 || radius>100000 || intensity<0 || intensity>10000)return;
         render::PointLight light;
         light.pos={x,height+(doc.data.worldSpace ? 0.f : terrainPreviewHeight(doc.data,x,z,levelHeight)),z};
         light.radius=radius;
@@ -101,7 +105,7 @@ inline std::vector<render::PointLight> studioAuthoredLights(
                            std::clamp(lightScalar(item,"softness",.6f),.02f,1.f));
         }
         lights.push_back(light);
-    }
+    });
     return lights;
 }
 } // namespace aiverse::studio

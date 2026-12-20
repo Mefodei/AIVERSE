@@ -1,0 +1,11 @@
+{
+  "sha": "282070db4c0eadde88db732e4334502ff2f67321",
+  "argv": [
+    "bash",
+    "-ec",
+    "export SHELL=/bin/zsh;export PYTHONDONTWRITEBYTECODE=1; export ZDOTDIR=$(mktemp -d \"$B/mp-zdot-XXXXXX\")\nctest --test-dir \"$B\" --no-tests=error -R \"^(authority_server_handoff|authority_world_persistence|actor_transport|world_persistence_mcp_stdio|studio_session)$\" -V --timeout 400 > \"$B/mp-w13-result.log\" 2>&1\ngrep -E \"Test +#|PASS (authority|missing world|restored authority)|Remapped checksum section|tests passed,\" \"$B/mp-w13-result.log\"\ngrep -q \"0 tests failed out of 5\" \"$B/mp-w13-result.log\"\ngrep -q \"PASS authority automatic UDP failover\" \"$B/mp-w13-result.log\"\ngrep -q \"PASS authority silence deadline\" \"$B/mp-w13-result.log\"\ngrep -q \"PASS authority crash recovery\" \"$B/mp-w13-result.log\"\ngrep -q \"PASS restored authority gameplay\" \"$B/mp-w13-result.log\"\nR=\"$B/apps/studio-native/AiverseStudioHTML5.app/Contents/Resources\"\ncmp \"$R/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -aFq -- \"--standby\" \"$B/AiverseGame.app/Contents/MacOS/AiverseGame\"\ngrep -qF \"Recover on owner loss\" \"$R\"/studio-web/assets/*.js\ngrep -aFq \"minimumTick\" \"$R\"/../MacOS/AiverseStudioHTML5\necho \"Verified game client option, Studio failover panel and native operations\"\nnode --experimental-strip-types --test apps/studio-web/tests/lobbyPolicy.test.mjs apps/studio-web/tests/replicaFields.test.mjs >\"$B/mp-vweb-check.log\" 2>&1\ngrep -E \"^ok|# pass\" \"$B/mp-vweb-check.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . --feature-manifest docs/features/multiplayer-wave-thirteen.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/multiplayer-wave-thirteen-282070db4c.log.txt",
+  "sha256": "d3a7790a7897109ac61089686b2a16aa6abafc937f2130718cdb07886a433286"
+}

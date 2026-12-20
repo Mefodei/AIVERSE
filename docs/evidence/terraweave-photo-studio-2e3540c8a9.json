@@ -1,0 +1,11 @@
+{
+  "sha": "2e3540c8a91ffbf7971610ba3b98baca7677ab7f",
+  "argv": [
+    "bash",
+    "-ec",
+    "\"$B/aiverse_terraweave_photo_foliage_test\"\npython3.12 -B tests/terraweave_photo_mcp.py \"$B/aiversemcp\" \"$PWD\"\npython3.12 -B tests/terraweave_photo_mcp.py \"$B/aiversemcp\" \"$PWD\" \"$B/apps/studio-native/aiverse_studio_session_tests\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/terraweave-photo-studio-2e3540c8a9.log.txt",
+  "sha256": "29e0b1c7cb88174d76049e3e6810f9d0c3d9f46353680f50e879dcd0aca0588f"
+}

@@ -1,0 +1,11 @@
+{
+  "sha": "9390c668ea4ba7885083428c8a26c9bad37bbb62",
+  "argv": [
+    "bash",
+    "-ec",
+    "unset TMPDIR;ctest --test-dir \"$B\" -R \"^(mp_execution|ecs_cow_rollback_session_test|physis_remote_edit|place_input|place_studio_group|aiverse_net_tests|studio_session)$\" -V --timeout 350 --no-tests=error >\"$B/mp-btests.log\" 2>&1\ngrep -E \"Test +#|tests passed,|checks, [0-9]+ failed\" \"$B/mp-btests.log\"\ngrep -q \"0 tests failed out of 7\" \"$B/mp-btests.log\"\nset -e\napp=$(find \"$B/apps\" -type d -name AiverseStudioHTML5.app|head -1)\ntest -n \"$app\"\njs=$(grep -lF \"Reconnect client 2\" \"$app\"/Contents/Resources/studio-web/assets/*.js|head -1)\ntest -n \"$js\"\ncmp \"$js\" \"$B/web-photo/assets/$(basename \"$js\")\"\ngrep -q \"studio.placeGroup\" \"$js\"\ncmp \"$app/Contents/Resources/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -qF \"$(basename \"$js\")\" \"$B/web-photo/index.html\"\np=\"$app/Contents/Resources/multiplayer\"\ncmp \"$p/aiverse_place\" \"$B/aiverse_place\"\ncmp \"$p/scene.json\" examples/place/scene.json\ntest -f \"$p/engine/assets/lang/en.json\"\necho \"Verified Studio control bundle, scene, locale and Place binary\"\nunset TMPDIR\npython3.12 -B tests/place/studio_group.py \"$p/aiverse_place\" \"$p/scene.json\"\npython3.12 -B tests/place/studio_group.py \"$p/aiverse_place\" \"$p/scene.json\" --windows\n\"$B/mp-controller\" \"$p/aiverse_place\" >\"$B/mp-controller-final.log\" 2>&1\ngrep \"^PASS real StudioPlaceGroup\" \"$B/mp-controller-final.log\"\ngrep -q \"0 failed\" \"$B/mp-web.log\" || grep -q \"^# fail 0\" \"$B/mp-web.log\"\necho \"Studio web build verified in native bundle\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/multiplayer-wave-one-desktop-9390c668ea.log.txt",
+  "sha256": "cc0273a4b1b768607f9a2c595e4a305191af295d1e796d8bd2a853b30e834281"
+}

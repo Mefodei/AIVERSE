@@ -2,6 +2,7 @@
 // baked or posed skinning, dissolve, selection outline, attachments on sockets, effect anchors;
 // projectiles leaving muzzles; building ghosts and previews for portraits / editor.
 #include "GameViewParts.h"
+#include "ObjectDeformationCache.h"
 #include "engine/view/CameraModelSnapshot.h"
 #include "engine/view/VisibilityField.h"
 #include "GamePreviewRenderProvider.h"
@@ -400,6 +401,10 @@ void GameView::drawObject(Renderer3D& r, EntityAnim& st, const SceneObject& o, f
         // every hit; LOD, animated or mutable-node models fall back safely.
         // The renderer itself never depends on unit types or game rules.
         d.staticPacketRevision = 1;
+    }
+    if(t.view["deformation"].isObject()&&!d.baked&&d.model){
+        deformationCache_->apply(*dev_,d.persistentId,frame_,show->modelGeneration,
+                                 o.deformation,t.view["deformation"],o.hp,d);
     }
     const bool checkVsm=sunVsmActorFrame_&&r.wantsSunVsmCasterSources();
     const ::aiverse::view::View::FinalModelCheck checkFinal=[&](ModelDraw& finalDraw,bool exactPose){

@@ -739,6 +739,37 @@ void bakeHumanAppearance(render::Model& model,const HumanAppearance& look,int si
     appearanceImpl(model,look,size);
 }
 
+// GPU-TWIN: exempt — authoring conversion for three reference landmarks.
+// SIMD: exempt — constant-size scalar authoring controls.
+HumanBodyMeasurements measureHumanBody(const HumanAppearance& look,float sourceCm) {
+    if(!std::isfinite(sourceCm)||sourceCm<=0||sourceCm>1000)
+        throw std::invalid_argument("Invalid source height");
+    const float h=sourceCm*look.get("body.height"), legs=look.get("body.legs");
+    return {sourceCm,h*(1.f+(legs-1.f)*.52f+(look.get("body.torso")-1.f)*.34f),
+            h*legs*.28f*look.get("body.kneeLine"),h*legs*.52f*look.get("body.hipLine")};
+}
+
+void fitHumanBody(HumanAppearance& look,HumanBodyMeasurements m) {
+    if(!std::isfinite(m.heightCm)||!std::isfinite(m.kneeCm)||!std::isfinite(m.hipCm)||
+       !(m.heightCm>m.hipCm&&m.hipCm>m.kneeCm&&m.kneeCm>0))
+        throw std::invalid_argument("Expected knee < hip < stature above the floor");
+    auto next=look;
+    next.values["body.height"]=next.values["body.hipLine"]=next.values["body.kneeLine"]=1;
+    const auto base=measureHumanBody(next,m.sourceCm);
+    const float scale=m.heightCm/base.heightCm;
+    auto set=[&](const char* key,float value) {
+        for(const auto& f:appearanceFields)if(std::string_view(key)==f.key&&value>=f.min-1e-6f&&value<=f.max+1e-6f) {
+            next.values[key]=std::clamp(value,f.min,f.max);
+            return;
+        }
+        throw std::invalid_argument(std::string("Measurements exceed ")+key+" range");
+    };
+    set("body.height",scale);
+    set("body.kneeLine",m.kneeCm/(scale*base.kneeCm));
+    set("body.hipLine",m.hipCm/(scale*base.hipCm));
+    look=std::move(next);
+}
+
 void applyHumanBody(const render::Model& model,const HumanAppearance& look,
                     std::span<render::mat4> world) {
     if(world.size()!=model.nodes.size())throw std::invalid_argument("Body pose size mismatch");
@@ -748,20 +779,33 @@ void applyHumanBody(const render::Model& model,const HumanAppearance& look,
     const auto a=model.boundsMin,b=model.boundsMax;
     const float h=b.y-a.y;if(!(h>1e-5f))throw std::invalid_argument("Body bounds have no height");
     const float cx=(a.x+b.x)*.5f,cz=(a.z+b.z)*.5f;
+    // Piecewise linear offsets keep feet, upper chest and crown anchored.
+    const float legs=look.get("body.legs");
+    const float knee=(look.get("body.kneeLine")-1)*.28f*legs;
+    const float hip=(look.get("body.hipLine")-1)*.52f*legs;
+    const float neck=look.get("body.neck")-1, neckZ=look.get("body.neckDepth")-1;
+    const float thighs=look.get("body.thighs")-1, thighsZ=look.get("body.thighDepth")-1;
+    const float calves=look.get("body.calves")-1, calvesZ=look.get("body.calfDepth")-1;
+    const bool local=neck||neckZ||thighs||thighsZ||calves||calvesZ;
     auto field=[&](render::float3 p) {
         const float y=std::clamp((p.y-a.y)/h,0.f,1.f);
         auto bell=[&](float center,float width){const float d=(y-center)/width;return std::exp(-d*d);};
+        const float n=local?bell(.865f,.028f):0.f;
+        const float t=local?bell(.39f,.075f):0.f;
+        const float c=local?bell(.17f,.065f):0.f;
         const float width=look.get("body.width")*(1+(look.get("body.hips")-1)*bell(.49f,.10f)
           +(look.get("body.waist")-1)*bell(.61f,.07f)+(look.get("body.chest")-1)*bell(.73f,.08f)
-          +(look.get("body.shoulders")-1)*bell(.82f,.06f)+(look.get("body.head")-1)*bell(.94f,.06f));
+          +(look.get("body.shoulders")-1)*bell(.82f,.06f)+(look.get("body.head")-1)*bell(.94f,.06f)+neck*n+thighs*t+calves*c);
         const float yp=(p.y-a.y)/h;
-        const float shapedY=yp+(look.get("body.legs")-1)*std::min(yp,.52f)
+        const float shift=y<.28f?knee*y/.28f:y<.52f?std::lerp(knee,hip,(y-.28f)/.24f)
+                          :hip*std::clamp((.86f-y)/.34f,0.f,1.f);
+        const float shapedY=yp+shift+(legs-1)*std::min(yp,.52f)
           +(look.get("body.torso")-1)*std::clamp(yp-.52f,0.f,.34f);
         return render::float3{cx+(p.x-cx)*width,a.y+h*shapedY*look.get("body.height"),
           cz+(p.z-cz)*look.get("body.depth")*(1+(look.get("body.head")-1)*bell(.94f,.06f)
             +(look.get("body.chestDepth")-1)*bell(.73f,.08f)
             +(look.get("body.waistDepth")-1)*bell(.61f,.07f)
-            +(look.get("body.hipDepth")-1)*bell(.49f,.10f))};
+            +(look.get("body.hipDepth")-1)*bell(.49f,.10f)+neckZ*n+thighsZ*t+calvesZ*c)};
     };
     // Warp only actual skin joints (not mesh owner nodes as well: that would
     // apply deformation twice). All duplicate clothing skeletons are included.

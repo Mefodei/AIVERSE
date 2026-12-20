@@ -1,0 +1,75 @@
+48:     ECS fields, 100 edits: full=6992 delta=2411 reliable bytes
+48: ok   entity_interest_policy_position_overrides_and_reentry (0 ms)
+48: ok   object_interest_validation_and_reuse (0 ms)
+48: ok   object_interest_absolute_priority_under_snapshot_cap (0 ms)
+48: ok   peer_snapshot_cap_splits_large_removal_batches (4 ms)
+48: ok   peer_snapshot_budget_isolated_and_live_stats_match_server (1 ms)
+48: ok   peer_budget_and_counters_are_scoped_to_welcomed_connection (0 ms)
+48: ok   simulated_port_udp_loopback_and_live_disable (9 ms)
+48: ok   simulated_port_loss_and_duplicates_both_directions (0 ms)
+48: ok   simulated_port_seed_matches_mobile_endpoint (0 ms)
+48: ok   simulated_port_bounded_queues_and_pump (2 ms)
+48: 50 tests, 65979 checks, 0 failed
+1/5 Test   #48: aiverse_replica_tests ............   Passed    1.82 sec
+495: [place 1/21] START ecs_owner_prediction_under_asymmetric_load
+495:   prediction load: 240 writes, 14 outstanding before drain, 156.4 / 75.0 ms interpolation
+495: [place 1/21] PASS ecs_owner_prediction_under_asymmetric_load | wall 0.1 s
+495:     523 bodies, tick avg 0.779 ms worst 9.053 ms, 28881 B/s per client, convergence: resting bodies worst 0.0068 m, 126 awake mean 0.025 m (missing 0, extra 0)
+495:     500 dynamic bodies: 0 moved > 0.3 m, 0 awake after 10 s, tick avg 0.016 ms
+495: [place 5/21] START place_snapshot_delivery_policy
+495: [place 5/21] PASS place_snapshot_delivery_policy | wall 0.0 s
+495: [place 6/21] START visual_range_owner_rpc_and_reentry
+495: [place 6/21] PASS visual_range_owner_rpc_and_reentry | wall 0.0 s
+495: [place 7/21] START visual_interest_policy_validation
+495: [place 7/21] PASS visual_interest_policy_validation | wall 0.0 s
+495: [place 8/21] START prefab_playback_late_join
+495: [place 8/21] PASS prefab_playback_late_join | wall 0.0 s
+495: [place 9/21] START public_ecs_visuals_interpolate_and_hide_private_members
+495: [place 9/21] PASS public_ecs_visuals_interpolate_and_hide_private_members | wall 0.0 s
+495: [place 10/21] START owner_rpc_replies_events_and_lua
+495: [place 10/21] PASS owner_rpc_replies_events_and_lua | wall 0.0 s
+495: [place 11/21] START owner_rpc_server_tick_limits
+495: [place 11/21] PASS owner_rpc_server_tick_limits | wall 0.0 s
+495: [place 12/21] START owner_prediction_replays_assignments_and_retires_lease
+495: [place 12/21] PASS owner_prediction_replays_assignments_and_retires_lease | wall 0.0 s
+495: [place 13/21] START typed_entity_replication_tracks_native_components
+495: [place 13/21] PASS typed_entity_replication_tracks_native_components | wall 0.0 s
+495: 1382 checks, 0 failed
+2/5 Test  #495: place ............................   Passed   24.17 sec
+497: 1260 checks, 0 failed
+3/5 Test  #497: place_secure .....................   Passed    4.35 sec
+498: PASS live profile changes, measured loss and recovery on the same connection group
+498: PASS independent client loss, profile recovery and reconnect
+4/5 Test  #498: place_studio_group ...............   Passed   10.73 sec
+5/5 Test #1089: studio_session ...................   Passed   26.09 sec
+100% tests passed, 0 tests failed out of 5
+Verified Studio bundle and packaged Place client
+ok 1 - Place editing preserves unrelated JSON bytes and nested sections
+ok 2 - Place policy rejects unknown keys, unsafe owner writes and invalid ranges
+ok 3 - typed fields round trip without mixing entity scopes
+ok 4 - native fields reject aliases, type confusion and invalid vectors
+ok 5 - visuals require one public native position and survive save and reopen
+ok 6 - RPC and prefab sections edit independently without rewriting unrelated bytes
+ok 7 - RPC signatures resolve owner writes within the correct entity or player
+ok 8 - prefab visuals require the referenced prefab and bounded animation options
+ok 9 - prefab drafts check content paths, earlier parents, vectors and collection bounds
+ok 10 - visual delivery options survive shape changes and clear when the visual goes away
+ok 11 - RPC cooldown requires whole ticks, compatible burst and exclusive target field
+ok 12 - replication limits preserve missing defaults, explicit zeroes and untouched source bytes
+ok 13 - scene network settings are optional and only patch the root object
+ok 14 - snapshot budgets require known integer fields within server bounds
+ok 15 - Place status reports live slots and session counters separately from byte budgets
+ok 16 - simulation controls require a ready group with native support and preserve generation exactly
+ok 17 - confirmation waits for the requested profile, survives reconnect and never follows a new group
+ok 18 - simulation labels show cumulative group packets and confirmed profile without changing scene settings
+ok 19 - owner prediction persists for individual named ECS fields only
+ok 20 - each client confirms its own independent network profile
+# pass 20
+PASS live profile changes, measured loss and recovery on the same connection group
+PASS independent client loss, profile recovery and reconnect
+PASS two clients, same character after reconnect, server port released
+PASS concurrent Place groups on separate ports, independent stop
+PASS live profile changes, measured loss and recovery on the same connection group
+PASS independent client loss, profile recovery and reconnect
+PASS two clients, same character after reconnect, server port released
+PASS MCP policy save, stale write rejection, reopen and launch

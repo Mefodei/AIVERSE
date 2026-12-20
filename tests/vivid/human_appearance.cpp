@@ -387,6 +387,44 @@ void test() {
         expect(std::abs(pose[1].m[14]-.23f)<.0001f && pose[1].m[12]==.1f &&
                pose[1].m[13]==2*y && pose[0].m[14]==0,"local depth changed unrelated axes");
     }
+    // Two models, one target stature. Both duplicate garment rigs must follow.
+    for(float sourceCm:{160.f,200.f}) {
+        auto body=HumanAppearance::fromJson(Json::parse(R"({"version":1,"values":{"body.legs":1},"materials":{}})"));
+        expect(body.get("body.kneeLine")==1&&body.get("body.thighs")==1,"legacy profile defaults");
+        fitHumanBody(body,{sourceCm,180,52,98});
+        body=HumanAppearance::fromJson(body.toJson());
+        const auto measured=measureHumanBody(body,sourceCm);
+        expect(std::abs(measured.heightCm-180)<.001f&&std::abs(measured.kneeCm-52)<.001f&&
+               std::abs(measured.hipCm-98)<.001f,"body profile round trip");
+        render::Model rig;
+        rig.boundsMin={-1,-.3f,-1};rig.boundsMax={1,sourceCm*.01f-.3f,1};
+        rig.nodes.resize(10);
+        std::vector<render::mat4> pose;
+        for(int i=0;i<2;++i){
+            render::Skin layer;
+            for(float fraction:{0.f,.28f,.52f,.86f,1.f}){
+                layer.joints.push_back(int(pose.size()));
+                pose.push_back(render::mat4::translate({.1f,sourceCm*.01f*fraction-.3f,.2f}));
+            }
+            rig.skins.push_back(layer);
+        }
+        applyHumanBody(rig,body,pose);
+        for(int i=0;i<5;++i){
+            const float cm=(pose[i].m[13]+.3f)*100;
+            const float expected[]={0.f,52.f,98.f,154.8f,180.f};
+            expect(std::abs(cm-expected[i])<.001f&&pose[i].m[13]==pose[i+5].m[13],"body and garment landmark mismatch");
+        }
+        const auto beforeFit=body.toJson();
+        bool failed=false;
+        try{fitHumanBody(body,{sourceCm,180,87,98});}catch(const std::invalid_argument&){failed=true;}
+        expect(failed&&beforeFit==body.toJson(),"invalid measurements changed look");
+    }
+    for(auto [key,y]:{std::pair{"body.neckDepth",.865f},std::pair{"body.thighDepth",.39f},std::pair{"body.calfDepth",.17f}}){
+        auto pose=original;pose[1]=render::mat4::translate({.1f,2*y,.2f});
+        HumanAppearance depth;depth.values[key]=1.15f;
+        applyHumanBody(source,depth,pose);
+        expect(std::abs(pose[1].m[14]-.23f)<.0001f&&pose[1].m[12]==.1f,"regional depth");
+    }
     look.values["body.height"]=1.2f;applyHumanBody(source,look,world);
     expect(std::abs(world[1].m[13]-1.2f)<.001f && world[0].m[13]==1.f,"body deformation double applied or absent");
     expect(source.nodes[1].t.y==0,"body mutated source skeleton");

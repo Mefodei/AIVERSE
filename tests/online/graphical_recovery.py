@@ -1,0 +1,159 @@
+"""Manual Mac acceptance: two real AiverseGame processes and a regional relay failure."""
+import json
+import os
+from pathlib import Path
+import shutil
+import socket
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+from contextlib import ExitStack, closing
+
+from online_backend_test import ROOT, free_port, wait_port
+
+
+def run(build, out, stack):
+    client = build / 'AiverseGame.app/Contents/MacOS/AiverseGame'
+    game = out/'game'
+    shutil.copytree(ROOT/'demos/selection-targeting', game)
+    # The stock client has no project-specific oak selection extension.
+    rules = json.loads((game/'rules.json').read_text())
+    del rules['nativeModules'], rules['commands']
+    (game/'rules.json').write_text(json.dumps(rules))
+    (game/'engine').symlink_to(ROOT/'engine/assets', target_is_directory=True)
+    (game/'ui').mkdir(exist_ok=True)
+    port = free_port()
+    manifest = json.loads((game/'game.json').read_text())
+    manifest['online'] = dict(url=f'http://127.0.0.1:{port}', protocol=3, map='duel', autoJoin=True)
+    (game/'game.json').write_text(json.dumps(manifest))
+    (game/'ui/main.lua').write_text("""
+local joins = {}
+game.on("online", function(e)
+    if e.event == "matched" then
+        table.insert(joins, {match=e.match, slot=e.slot, team=e.team, tick=e.restoreTick})
+        storage.save("joins", joins)
+    elseif e.event == "joinFailed" then storage.save("failure", {step="join"}) end
+end)
+game.on("battleFailed", function(e) storage.save("failure", {step="battle", reason=e.reason}) end)
+online.signIn(function(r)
+    if not r.ok then storage.save("failure", {step="login", code=r.code}) return end
+    online.queue("duel", function(q)
+        if not q.ok then storage.save("failure", {step="queue", code=q.code}) end
+    end)
+end)
+""")
+
+    def launch(name, argv, **env):
+        log = stack.enter_context((out/(name+'.log')).open('wb'))
+        p = subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, **env))
+        def stop():
+            if p.poll() is None:
+                p.kill()
+                p.wait()
+        stack.callback(stop)
+        return p
+
+    keys = []
+    for name in ('server', 'control'):
+        path = out/(name+'.key')
+        path.write_bytes(subprocess.check_output([build/'aiverse_battle', 'keygen']))
+        path.chmod(0o600)
+        stack.callback(path.unlink, missing_ok=True)
+        keys.extend(['--'+name+'-key-file', path])
+    nodes, relays = [], []
+    for i in range(2):
+        udp, tcp = free_port(socket.SOCK_DGRAM), free_port()
+        address = f'127.0.0.1:{udp}'
+        node = dict(id=f'relay{i}', address=address, control=f'127.0.0.1:{tcp}',
+                    region=('east', 'west')[i], recovery=True)
+        nodes.append(node)
+        p = launch(node['id'], [build/'aiverse_server', '--loopback', '--udp-port', '0', '--ws-port', '0',
+                   '--hosted-only', '--battle-port', str(udp), '--public-address', address,
+                   '--control-port', str(tcp), *keys])
+        wait_port(tcp, p, node['id'])
+        relays.append(p)
+    alloc = dict(gameId=manifest['id'], mapId='duel', tickRate=20, joinTimeoutMs=30000,
+                 map=dict(file='maps/range.json', dataHash='1f', slotTeams=[1, 2]))
+    queue = dict(id='duel', mode='lockstep', teams=2, teamSize=1, fleet=nodes, allocate=alloc)
+    config = out/'online.json'
+    config.write_text(json.dumps(dict(schema=1, game=manifest['id'], queues=[queue])))
+    db = out/'online.sqlite'
+    online = launch('online', [sys.executable, '-B', ROOT/'tools/online/server.py', '--db', db,
+                    'serve', '--config', config, '--port', str(port), '--battle-tool', build/'aiverse_battle', *keys])
+    wait_port(port, online, 'Online')
+    conn = stack.enter_context(closing(sqlite3.connect(f'{db.as_uri()}?mode=ro', uri=True)))
+    players = []
+    for name in ('a', 'b'):
+        save = out/name
+        save.mkdir()
+        players.append(launch(name, [client, '--project', game, '--size', '640x400'],
+                              AIVERSE_UI_SAVE_DIR=str(save), AIVERSE_BACKGROUND='1', AIVERSE_FRAME_TRACE='1'))
+    print('started two graphical clients', flush=True)
+    def frames(name):
+        return (out/(name+'.log')).read_bytes().count(b'[mac-frame] avg/120')
+
+    def checkpoint(previous=None):
+        end = time.monotonic()+80
+        last = None
+        resumed_frames = None
+        while time.monotonic() < end:
+            time.sleep(.25)
+            for name, p in zip(('a','b'), players):
+                assert p.poll() is None, (name, p.returncode)
+                failure = out/name/'failure.json'
+                assert not failure.exists(), (name, failure.read_text())
+            row = conn.execute("SELECT m.id,m.server,r.checkpoint FROM matches m JOIN online_recovery r "
+                               "ON m.id=r.match_id WHERE m.state='running'").fetchone()
+            assert not conn.execute("SELECT 1 FROM matches WHERE state='void'").fetchone(), 'void match'
+            if not row or not row[2]:
+                continue
+            mid, server, raw = row
+            cp = json.loads(raw)
+            if previous and server == previous[1]:
+                continue
+            if last != cp['tick']:
+                print('agreed tick', cp['tick'], 'checksum', cp['hash'], flush=True)
+                last = cp['tick']
+            if previous:
+                events = [json.loads((out/n/'joins.json').read_text()) for n in ('a', 'b')]
+                if any(len(j) < 2 for j in events):
+                    continue
+                restore = events[0][1]['tick']
+                assert restore == events[1][1]['tick'] and restore >= previous[2]
+                if resumed_frames is None:
+                    resumed_frames = [frames(n) for n in ('a', 'b')]
+                if cp['tick'] < restore+60 or not all(frames(n) > k for n, k in zip(('a','b'), resumed_frames)):
+                    continue
+            elif cp['tick'] < 60 or not all(frames(n) for n in ('a','b')):
+                continue
+            return mid, server, cp['tick'], cp['seed']
+        raise AssertionError('no advancing checkpoint')
+    before = checkpoint()
+    primary = next(i for i, n in enumerate(nodes) if n['address'] == before[1])
+    relays[primary].kill()
+    relays[primary].wait()
+    print('primary stopped', flush=True)
+    after = checkpoint(before)
+    assert before[0] == after[0] and before[3] == after[3]
+    assert after[1] == nodes[1-primary]['address']
+    seats = []
+    for name in ('a','b'):
+        joins = json.loads((out/name/'joins.json').read_text())
+        assert len(joins) == 2 and joins[0]['tick'] == 0 and joins[1]['tick'] >= before[2]
+        assert all(j['match'] == before[0] for j in joins)
+        assert all(joins[0][k] == joins[1][k] for k in ('slot','team'))
+        seats.append(joins[1]['slot'])
+        print(name, 'slot', seats[-1], 'restore tick', joins[1]['tick'], flush=True)
+    assert sorted(seats) == [1,2]
+    print('PASS both Metal clients rendered before and after autoJoin')
+    print('PASS same match and seed on spare, two distinct seats, advancing checksums')
+
+
+if __name__ == '__main__':
+    build = Path(sys.argv[1]).resolve()
+    if not __debug__:
+        sys.exit('Run without -O so assertions are enabled')
+    with tempfile.TemporaryDirectory(prefix='graphic-recovery-', dir=build) as temp, ExitStack() as stack:
+        run(build, Path(temp), stack)

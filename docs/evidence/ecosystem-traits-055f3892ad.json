@@ -1,0 +1,11 @@
+{
+  "sha": "055f3892ada8afd6d1c4d96dc0c5e816ad5d82d5",
+  "argv": [
+    "bash",
+    "-ec",
+    "\n\"$B/aiverse_terraweave_review_fixes_test\"\necho \"TerraWeave PASS\"\n\"$B/aiverse_world_processes_gamecore_native_test\"\necho \"GameCore PASS\"\npython3.12 -B tests/editor/planet_forest_mcp.py --binary \"$B/aiversemcp\" --engine \"$PWD\"\nunset AIVERSE_SOURCE_DIR AIVERSE_TEMPLATES_DIR\nctest --test-dir \"$B\" -R \"^studio_session$\" --no-tests=error --timeout 250 > \"$B/eco-studio-verification.log\" 2>&1\necho \"Studio session PASS\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ecosystem-traits-055f3892ad.log.txt",
+  "sha256": "da4e61f1f45ec2a4c320e568c0f9d34ca12cb78568e5ba8b0660506434de60df"
+}

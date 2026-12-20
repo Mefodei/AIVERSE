@@ -7,6 +7,7 @@
 #include <vector>
 #include "engine/data/Json.h"
 #include "engine/net/replica/Replica.h"
+#include "engine/net/replica/EcsRpc.h"
 #include "engine/physics/Character.h"
 
 namespace aiverse::place {
@@ -15,7 +16,7 @@ namespace replica = net::replica;
 // Field indices are fixed by the order in makeSchema (checked there).
 struct Schema {
     replica::Schema schema;
-    replica::ClassId body = 0, character = 0, game = 0;
+    replica::ClassId body = 0, character = 0, game = 0, entity = 0;
     // kBodyKinematic: 0 for a dynamic body; i + 1 for the i-th kinematic body of the scene JSON (the client has
     // it from the scene message and moves it itself: prediction uses its exact pose, not the snapshot's).
     // kBodyVelocity: linear velocity; kBodyDensity / kBodyFriction: material (reliable). For the owner's
@@ -25,7 +26,7 @@ struct Schema {
     // kCharInput: low 16 bits of the sequence of the last input frame the place server applied to this character
     // (it applies one per tick from a short buffer, so the owner's replay knows which tick each pending input
     // meets; replica's lastAppliedInput counts frames delivered to that buffer).
-    enum CharacterField { kCharPos, kCharYaw, kCharVelocity, kCharGrounded, kCharName, kCharColor, kCharInput };
+    enum CharacterField { kCharPos, kCharYaw, kCharVelocity, kCharGrounded, kCharName, kCharColor, kCharInput, kCharFields };
     enum GameField { kGameTick, kGamePlayers, kGameBodies };
     Schema();
 };
@@ -35,9 +36,16 @@ enum class Shape : uint8_t { Box, Sphere, Capsule };
 // Remote message channels.
 enum Channel : uint16_t {
     kChannelScene = 1,      // s->c: static + kinematic part of the scene JSON (prediction collisions + drawing)
-    kChannelSpawnBox = 2,   // c->s: spawn a box in front of my character (rate-limited)
+    kChannelSpawnBox = 2,   // c->s: u64 current ownership lease, spawn a box in front of my character (rate-limited)
     kChannelSpawnDenied = 3,// s->c: the last spawn request was refused (rate limit / cap)
     kChannelPing = 4,       // both: u64 client time, echoed by the server (RTT on the HUD)
+    kChannelOwner = 6,      // server -> owner only, lease + spawn credits + optional private field JSON
+    kChannelRpc = 9,       // c->s: target, owner lease, request sequence, allowlisted name, typed argument
+    kChannelRpcReply = 10, // s->owner: correlated acceptance or refusal
+    kChannelRpcEvent = 11, // s->owner: named event, request zero for independent events
+    kChannelPrediction = 12, // typed owner assignment plus u32 sequence, ack via kChannelOwner
+    kChannelTypedField = 8, // object, lease, key, typed JSON value
+    kChannelField = 7,      // owner request: lease, qualified key and signed value
     kChannelNotice = 5,     // s->c: u8 notice (kNotice*), place hosting (PlaceServer::attach)
 };
 constexpr uint8_t kNoticeReplaced = 1;   // the same player connected again elsewhere: do not reconnect

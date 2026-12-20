@@ -2726,6 +2726,55 @@ Sprites are batched (one draw call per sheet), alpha-tested, depth-tested agains
 painter-sorted; textures are read with `platform::readContentFile`. Types without `sprite` keep
 their 3D `view`, so a map can mix both.
 
+### Sprite deformation
+
+See [runtime ECS and 3D deformation](object-deformation.md) for per-entity edits, model interiors and Lua.
+Each sprite point accepts optional `strength` in 0–1 (default 1) to scale the push.
+
+Set `types.<id>.sprite` to a sprite such as this one.
+
+```json
+{
+  "sheet": "sprites/plate.png",
+  "mode": "upright",
+  "deformation": {
+    "columns": 20,
+    "rows": 5,
+    "byHealth": true,
+    "points": [
+      {"x": 0.12, "y": 0, "radius": 0.45, "dx": 0, "dy": 1},
+      {"x": 0.81, "y": 0.68, "radius": 0.3, "dx": -0.7, "dy": 0.2}
+    ]
+  }
+}
+```
+
+In Studio open Rules → Types → Sprite deformation. Click within the original frame to add a point,
+drag a dot or edit its coordinates, and select overlapping points by number. The three damage presets
+move only the selected point. Hide Edit points and Show mesh to inspect the texture. Apply to sprite
+saves the entire list. Remove deformation restores the normal sprite. Explicit frame sheets preview
+as a mesh in Studio. Verify their texture and animation in Play.
+
+A nonempty list accepts any number of controls within normal document and memory limits.
+The single-point shorthand places the fields directly in `deformation`. Coordinates run from
+top left (0,0) to bottom right (1,1), default (0.5,0). Radius is 0.15–1 (default 0.45).
+Push components dx and dy are each −1 to 1 (default 0,1), right and down positive.
+Each push reaches up to 44% of its radius and fades smoothly. Contributions add in the original
+frame. Strong overlaps reduce the overall scale to prevent folded triangles. In Studio, Mesh detail → Columns and Rows set the grid resolution independently for each sprite type.
+Both fields accept integers from 2 to 48. Missing fields default to 12 columns and 8 rows.
+Reset grid restores these defaults while retaining the control points and health settings.
+Apply to sprite saves the resolution. Changing resolution resamples the same normalized controls.
+A very coarse grid can miss small or narrow dents. Increase the resolution along the affected axis.
+Each cell contributes two triangles before atlas clipping. A 20×5 grid uses 126 mesh nodes and 200 triangles.
+The maximum 48×48 grid uses 4,608 triangles per deformed sprite, so check frame time for repeated sprites. UVs stay attached to the original vertices.
+The shape applies to all instances of a type. By default it is static. With `byHealth` the displacement
+is multiplied by the fraction of health lost per instance. GameCore contacts and sprite picking follow deformation by default. Set `collision: false` inside the deformation recipe to opt out. See [runtime contacts](object-deformation.md#runtime-contacts). In offline physics builds, `box3dMesh: true` in the same recipe additionally enables [triangle replacement](object-deformation.md#exact-box3d-triangles-in-510).
+
+Billboard and upright modes support this effect. Standalone deformed images without frame or actions
+and with one facing use the full image height. Ground projections and invalid recipes keep the ordinary
+sprite. GPU-TWIN: exempt — preparation happens once per look on load, sampling the recipe at up to 2,401 nodes.
+Rendering uses the existing sprite batch and shadows.
+
 ### Sprite shadows and lighting (`sprites` block)
 
 Game-wide defaults in `game.json` (wins) or `rules.json`:

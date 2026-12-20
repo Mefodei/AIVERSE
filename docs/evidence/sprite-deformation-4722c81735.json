@@ -1,0 +1,11 @@
+{
+  "sha": "4722c817350fb2211bb3567100c6f337cbb6298e",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3.12 -B tests/editor/ui_sprites_mcp.py \"$B/aiversemcp\" \"$PWD\"\nctest --test-dir \"$B\" -R \"^studio_session$\" --no-tests=error --timeout 250 > \"$B/grid-verified-ctest.log\" 2>&1\ngrep \"Passed\" \"$B/grid-verified-ctest.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/sprite-deformation-4722c81735.log.txt",
+  "sha256": "b85736d37c79c06e3af4776de083480fa8ef29ebce75b6ada6e52eb2b42649d9"
+}

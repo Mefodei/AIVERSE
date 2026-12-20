@@ -1,0 +1,11 @@
+{
+  "sha": "8020bb5bfa48b093e7f431a1999e3c8f00343cba",
+  "argv": [
+    "bash",
+    "-ec",
+    "export SHELL=/bin/zsh;export PYTHONDONTWRITEBYTECODE=1; export ZDOTDIR=$(mktemp -d \"$B/mp-zdot-XXXXXX\")\nctest --test-dir \"$B\" --no-tests=error -R \"^(online_backend|online_mcp|studio_session)$\" -V --timeout 400 > \"$B/mp-w17-result.log\" 2>&1\ngrep -E \"Test +#|PASS (native regional|regional group|fleet|Studio fleet)|Remapped checksum section|tests passed,\" \"$B/mp-w17-result.log\"\ngrep -q \"0 tests failed out of 3\" \"$B/mp-w17-result.log\"\ngrep -q \"PASS native regional battle UDP probe\" \"$B/mp-w17-result.log\"\ngrep -q \"PASS regional group latency\" \"$B/mp-w17-result.log\"\ngrep -q \"PASS fleet signed status\" \"$B/mp-w17-result.log\"\ngrep -q \"PASS fleet asynchronous\" \"$B/mp-w17-result.log\"\ngrep -q \"PASS Studio fleet registration\" \"$B/mp-w17-result.log\"\nR=\"$B/apps/studio-native/AiverseStudioHTML5.app/Contents/Resources\"\ncmp \"$R/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -qF \"Region (optional)\" \"$R\"/studio-web/assets/*.js\ngrep -aFq \"online_fleet_status\" \"$R/../MacOS/AiverseStudioHTML5\"\necho \"Verified Studio region control and native registry\"\nnode --experimental-strip-types --test apps/studio-web/tests/lobbyPolicy.test.mjs apps/studio-web/tests/replicaFields.test.mjs >\"$B/mp-vweb-check.log\" 2>&1\ngrep -E \"^ok|# pass\" \"$B/mp-vweb-check.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . --feature-manifest docs/features/multiplayer-wave-seventeen.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.log.txt",
+  "sha256": "6ac749a5dea9e2c7633933dec44acf4d27fa971769ab5fd452368beaadde5b3d"
+}

@@ -36,9 +36,44 @@ static const MatchAllocation::Player* allocPlayer(const MatchAllocation& a, cons
     return nullptr;
 }
 
+// GPU-TWIN: exempt — copy an agreed prefix of the relay log for signed control I/O.
+std::optional<MatchAllocation::Checkpoint> Server::hostedCheckpoint(uint64_t id) const {
+    Room* r = impl_->hostedRoom(id);
+    if (!r || r->hosted->done || !r->match || !r->hosted->alloc.seed) return {};
+    const auto& m = *r->match;
+    if (m.concluding || m.desync || m.paused || m.systemInput || m.agreed.empty()) return {};
+    for (const auto& member : m.members) if (member.left || member.reported) return {};
+    const auto [tick, hash] = *m.agreed.rbegin();
+    if (!tick || tick > m.confirmedNext || tick > 1000000) return {};
+    MatchAllocation::Checkpoint cp;
+    cp.seed = m.seed;
+    cp.compat = r->hosted->alloc.compatKey;
+    cp.tick = tick;
+    cp.hash = hash;
+    cp.elapsedMs = impl_->now - r->hosted->startedMs;
+    if (r->hosted->alloc.restore) cp.elapsedMs += r->hosted->alloc.restore->elapsedMs;
+    for (const auto& c : m.history) {
+        if (c.tick >= tick) break;
+        if (cp.history.size() >= 10000) return {};
+        cp.history.push_back(c);
+    }
+    return cp;
+}
+
 bool Server::allocateMatch(const MatchAllocation& a, std::string* error) {
     auto& i = *impl_;
     auto fail = [&](const std::string& e) { if (error) *error = e; return false; };
+    if (a.restore) {
+        const auto& cp = *a.restore;
+        if (a.seed != cp.seed || a.compatKey != cp.compat || !cp.tick || cp.tick > 1000000 || !a.seed || i.cfg.systemInputFactory ||
+            cp.history.size() > 10000 || (a.maxDurationSec && cp.elapsedMs >= uint64_t(a.maxDurationSec)*1000))
+            return fail("invalid hosted checkpoint");
+        uint32_t last = 0;
+        for (const auto& c : cp.history) {
+            if (c.tick < last || c.tick >= cp.tick || c.player > a.map.players()) return fail("invalid checkpoint input");
+            last = c.tick;
+        }
+    }
     if (!a.matchId) return fail("matchId is 0");
     if (i.hostedRoom(a.matchId)) return fail("match " + std::to_string(a.matchId) + " already allocated");
     if (a.map.players() == 0 || a.map.file.empty()) return fail("map has no player slots");
@@ -115,6 +150,17 @@ std::vector<HostedMatchInfo> Server::hostedMatches() const {
 }
 
 std::vector<MatchReport> Server::takeReports() { auto out = std::move(impl_->reports); impl_->reports.clear(); return out; }
+
+void Server::expireHostedLease(uint64_t matchId) {
+    auto& i = *impl_;
+    Room* room = i.hostedRoom(matchId);
+    if (!room || room->hosted->done) return;
+    // Disconnect before release so clients recover instead of accepting a final result.
+    for (auto& [id, c] : i.clients) if (c->roomId == room->id) c->conn->close();
+    const auto count = i.reports.size();
+    releaseMatch(matchId);
+    if (i.reports.size() > count && i.reports.back().matchId == matchId) i.reports.pop_back();
+}
 
 bool Server::releaseMatch(uint64_t matchId) {
     auto& i = *impl_;
@@ -247,7 +293,7 @@ void Server::Impl::hostedUpdate() {
             }
             if (changed && !anyHuman) { endMatch(*r, 0, NetText("net.end.everyone_left"), M.confirmedNext, 0, false); continue; }
         }
-        if (H.alloc.maxDurationSec && now - H.startedMs > uint64_t(H.alloc.maxDurationSec) * 1000) {
+        if (H.alloc.maxDurationSec && now - H.startedMs + (H.alloc.restore ? H.alloc.restore->elapsedMs : 0) > uint64_t(H.alloc.maxDurationSec) * 1000) {
             log("hosted %llu: time limit", (unsigned long long)H.alloc.matchId);
             requestVerdict(*r, NetText("net.end.time_limit"));
         }

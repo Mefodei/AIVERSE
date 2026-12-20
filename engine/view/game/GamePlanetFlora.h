@@ -79,7 +79,9 @@ public:
     void shutdown(gfx::Device& dev);
     // Called at map publication boundary, not from per-frame terrain rebuild.
     void setAuthoredSpecies(gfx::Device& dev,const Json& manifest,const render::FileReader& reader);
+    static constexpr int grassProto=7; // five trees and two rocks precede the clump
     const render::Model* forestProto(uint32_t species,int fallback)const {
+        if(fallback==grassProto)return proto(fallback);
         const auto it=authored_.find(species);
         return it==authored_.end()?proto(fallback):it->second.get();
     }

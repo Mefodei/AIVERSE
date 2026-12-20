@@ -934,6 +934,7 @@ bool StudioHost::retirePreviewRenderer(){
     });
 }
 void StudioHost::shutdown() {
+    placeGroup_.shutdown();
     wizardDictation_.cancel();
     *alive_ = false;
     previewPackageScopes_.revokeAll();
@@ -2466,6 +2467,7 @@ void StudioHost::tickSceneGamepad(){
     applySceneNavigationActions(sceneNavigation_.resolvePad(sample,seconds,globe));
 }
 void StudioHost::tick() {
+    placeGroup_.tick(platform_.now());
     if (closeAfterBuild_ && !session_->workspace().building()) { closeAfterBuild_ = false; platform_.requestClose(); }
     if(!projectLoading_)expireSceneInputLease();
     publishBuildingPanelFrame();
@@ -6343,7 +6345,7 @@ bool StudioHost::handleHostMethod(const Json& req,StudioPreviewWebOwners::View s
             if(action!="plant"&&action!="pick"&&action!="move")throw std::runtime_error("Invalid forest Scene action");
             if(action!="pick"&&(!params["species"].isNumber()||params["species"].integer()<1||params["species"].integer()>1000000||
                params["species"].fx()!=Real::fromInt(params["species"].integer())))throw std::runtime_error("Invalid forest species");
-            if(action=="plant"&&params.getStr("habit")!="tree"&&params.getStr("habit")!="shrub")
+            if(action=="plant"&&params.getStr("habit")!="tree"&&params.getStr("habit")!="shrub"&&params.getStr("habit")!="grass")
                 throw std::runtime_error("Invalid planting habit");
             if(action=="move"&&(!params["key"].isNumber()||params["key"].integer()<1||params["key"].integer()>1000000000||
                params["key"].fx()!=Real::fromInt(params["key"].integer())))throw std::runtime_error("Invalid plant key");
@@ -6673,6 +6675,50 @@ bool StudioHost::handleHostMethod(const Json& req,StudioPreviewWebOwners::View s
     });
     if (method == "studio.spectraPreview")
         return answer([&]{return runSpectraPreview(params);});
+    if(method=="studio.placeGroup")return answer([&]{
+        const auto action=params.getStr("action");
+        const auto& ws=session_->workspace();
+        const auto lifetime=std::to_string(ws.projectLifetime());
+        const auto project=StudioPlaceGroup::fromUtf8(ws.project.dir);
+        if(action=="start"){
+            const auto name=params.getStr("scene");
+            if(params.has("scene") && (name.empty() || ws.project.dir.empty() ||
+                params.getStr("project")!=ws.project.dir || params.getStr("lifetime")!=lifetime))
+                throw std::runtime_error("Project changed. Choose a Place scene again.");
+            placeGroup_.start(platform_.placePlayer(),platform_.now(),[&](const auto& exe,const auto& args){
+                return platform_.launchPlacePlayer(exe,args);
+            },project,name,lifetime);
+        }else if(action=="stop")placeGroup_.stop(params.getStr("generation"));
+        else if(action=="reconnect")placeGroup_.reconnect(params.getStr("generation"),platform_.now());
+        else if(action=="simulate"){
+            int client=0;
+            if(params.has("client")){
+                const auto seat=params["client"].dump(-1);
+                if(seat!="1" && seat!="2")throw std::runtime_error("Invalid Place client.");
+                client=seat=="1"?1:2;
+            }
+            placeGroup_.simulate(params.getStr("generation"),params.getStr("profile"),client);
+        }
+        else if(action!="status")throw std::runtime_error("Unknown multiplayer group operation.");
+        Json result=Json::object();
+        Json scenes=Json::array();
+        if(action=="status" && (placeGroup_.state()=="idle" || placeGroup_.state()=="failed") &&
+           params.getStr("project")==ws.project.dir && !ws.project.dir.empty())
+            for(const auto& name:StudioPlaceGroup::scenes(project))scenes.push(Json::string(name));
+        result.set("scenes",std::move(scenes));
+        result.set("lifetime",Json::string(lifetime));
+        result.set("scene",Json::string(placeGroup_.sceneName()));
+        result.set("previousProject",Json::fromBool(!placeGroup_.sourceLifetime().empty() &&
+                                                  placeGroup_.sourceLifetime()!=lifetime));
+        result.set("generation",Json::string(placeGroup_.generation()));
+        result.set("state",Json::string(placeGroup_.state()));
+        result.set("port",Json::number(int64_t(placeGroup_.port())));
+        if(action=="status"){
+            if(auto network=placeGroup_.network())result.set("network",std::move(*network));
+        }
+        result.set("error",Json::string(placeGroup_.error()));
+        return result;
+    });
     if(method=="studio.networkPlay" || method=="studio.standalonePlay")return answer([&]{
         const auto& ws=session_->workspace();
         const bool standalone=method=="studio.standalonePlay";
@@ -7862,7 +7908,11 @@ void StudioHost::afterSessionReply(const Json& req, const Json& reply) {
         mapSnapshot_.reset(); rulesSnapshot_.reset();
     }
     if(method=="studio.materialCreate"||method=="studio.materialsToFiles"||method=="studio.materialPatch"||
-       (method=="studio.op"&&req["params"].getStr("op")=="shader_graph_apply"))sendEvent("assets.changed","");
+       (method=="studio.op"&&(req["params"].getStr("op")=="shader_graph_apply" ||
+                              req["params"].getStr("op")=="terraweave_photo_import")))sendEvent("assets.changed","");
+    if(method=="studio.projectHistoryStep" || method=="studio.rulesSet" ||
+       (method=="studio.op" && req["params"].getStr("op")=="terraweave_photo_import"))
+        sendEvent("rules.changed","");
     if (method == "studio.materialPreview") {
         materialSurface_.error.clear();
         sendEvent("material.preview", req["params"].getStr("name"));

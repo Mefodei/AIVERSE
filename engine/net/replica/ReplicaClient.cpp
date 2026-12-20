@@ -50,7 +50,9 @@ Value slerp(const Value& a, const Value& b, float t) {
 
 struct Client::Impl {
     struct Sample { double t; std::vector<Value> v; };   // v: snapshot fields in layout order
+    uint64_t nextIncarnation = 0;
     struct Obj {
+        uint64_t incarnation = 0;
         ClassId cls = 0;
         uint8_t owner = 0, gen = 0;
         std::vector<Value> v;                            // every field (reliable ones from the store)
@@ -154,7 +156,7 @@ struct Client::Impl {
         welcomed = true; slot = s; tickRate = tr; snapRate = sr;
     }
 
-    void handleField(const Bytes& m) {
+    void handleField(const Bytes& m, bool delta = false) {
         ByteReader r(m.data() + 1, m.size() - 1);
         ObjectId id = r.u32();
         ClassId cls = r.u16();
@@ -163,7 +165,16 @@ struct Client::Impl {
         if (!r.ok() || id == 0 || id >= kMaxObjectId || cls >= layout.classes.size() || f >= layout.classes[cls].fields.size() ||
             layout.classes[cls].fields[f].snapshot) { ++stats.dropped; return; }
         Value v;
-        if (!readValue(r, layout.classes[cls].fields[f], v) || !r.atEnd()) { ++stats.dropped; return; }
+        if (delta) {
+            auto base = reliable.find(id);
+            if (!schema.cls(cls).fields[f].delta || base == reliable.end() ||
+                base->second.cls != cls || base->second.gen != gen) { ++stats.dropped; return; }
+            auto value = base->second.v.find(f);
+            if (value == base->second.v.end() || !readFieldDelta(r, value->second.s, v)) {
+                ++stats.dropped;
+                return;
+            }
+        } else if (!readValue(r, layout.classes[cls].fields[f], v) || !r.atEnd()) { ++stats.dropped; return; }
         auto& rs = reliable[id];
         if (rs.cls != cls || rs.gen != gen) { rs.v.clear(); rs.cls = cls; rs.gen = gen; }
         rs.v[f] = v;
@@ -295,6 +306,7 @@ struct Client::Impl {
             }
             if (it == objs.end()) {
                 Obj o;
+                o.incarnation = ++nextIncarnation;
                 o.cls = e.cls;
                 o.gen = e.gen;
                 o.v.assign(L.fields.size(), Value{});
@@ -385,6 +397,7 @@ void Client::poll(uint64_t nowMs) {
         case Msg::Reject: I.rejected = true; I.conn->close(); break;
         case Msg::Snapshot: I.handleSnapshot(m); break;
         case Msg::Field: I.handleField(m); break;
+        case Msg::FieldDelta: I.handleField(m, true); break;
         case Msg::Forget: I.handleForget(m); break;
         case Msg::Remote: I.handleRemote(m); break;
         default: ++I.stats.dropped; break;
@@ -427,6 +440,10 @@ std::vector<ObjectId> Client::objects() const {
     return out;
 }
 
+uint64_t Client::incarnation(ObjectId id) const {
+    auto it = impl_->objs.find(id);
+    return it == impl_->objs.end() ? 0 : it->second.incarnation;
+}
 bool Client::exists(ObjectId id) const { return impl_->objs.count(id) != 0; }
 ClassId Client::classOf(ObjectId id) const { auto it = impl_->objs.find(id); return it == impl_->objs.end() ? 0 : it->second.cls; }
 uint8_t Client::ownerOf(ObjectId id) const { auto it = impl_->objs.find(id); return it == impl_->objs.end() ? 0 : it->second.owner; }

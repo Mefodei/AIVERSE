@@ -35,7 +35,7 @@ inline const std::vector<StudioToolGroup>& studioToolGroups() {
         {"splats", {"rules_list", "splat_list", "splat_info", "splat_preview", "splat_convert", "splat_proxy", "splat_light", "splat_place"}},
         {"pulse_profiler", {"pulse_summary", "pulse_hotspots", "pulse_situations", "pulse_frame", "pulse_compare", "pulse_experiment_report", "pulse_survey_report", "pulse_reproduction_report"}},
         {"feature_readiness", {"feature_readiness_get", "feature_readiness_query", "feature_readiness_status_get", "feature_readiness_refresh"}},
-        {"terrain", {"terrain_ground_cover", "terrain_season_get", "terrain_season_set", "terraweave_clipmap_get", "terraweave_clipmap_set", "map_info", "planet_info", "terrain_sculpt", "terraweave_sparse_paint", "terrain_level", "terrain_height", "terrain_heights", "terrain_paint",
+        {"terrain", {"terrain_ground_cover", "terrain_season_get", "terrain_season_set", "terraweave_photo_preview", "terraweave_photo_import", "terraweave_clipmap_get", "terraweave_clipmap_set", "map_info", "planet_info", "terrain_sculpt", "terraweave_sparse_paint", "terrain_level", "terrain_height", "terrain_heights", "terrain_paint",
                      "terraweave_meadow_get", "terraweave_meadow_set", "terrain_paint_material", "terrain_material", "terrain_layer_tiling", "terrain_detail", "heightmap_import", "heightmap_export"}},
         {"caverns", {"terraweave_caverns_paint","terraweave_caverns_pick"}},
         {"water", {"water_types", "water_network", "water_set", "water_delete", "water_shores", "water_bake", "nereid_water_state"}},
@@ -54,7 +54,7 @@ inline const std::vector<StudioToolGroup>& studioToolGroups() {
         {"models", {"asset_list", "model_info", "material_techniques_get", "material_techniques_set", "geometry_catalog", "geometry_analyze", "strata_capabilities", "strata_model_analyze", "geometry_proxy_analyze", "geometry_proxy_bake", "geometry_proxy_lod"}},
         {"scripts", {"script_api", "script_list", "script_read", "script_write", "script_check"}},
         {"overlays", {"overlay_plan_preview", "overlay_placement_preview", "overlay_templates", "overlay_list", "overlay_get", "overlay_set", "overlay_delete", "overlay_preview"}},
-        {"branding", {"branding_get", "branding_set", "splash_preview", "icons_preview", "ui_sprites_preview", "ui_sprites_create"}},
+        {"branding", {"branding_get", "branding_set", "splash_preview", "icons_preview", "object_deformation_preview", "sprite_deformation_preview", "ui_sprites_preview", "ui_sprites_create"}},
         {"fields", {"field_list", "field_get", "field_paint", "field_set_rules", "region_paint", "territory_paint"}},
         {"physis", {"physis_zone_group", "physis_zone", "physis_demo", "physis_get", "physis_validate", "physis_set"}},
         {"actor", {"actor_get", "actor_set", "lens_scene_get", "lens_camera_presets", "lens_scene_validate", "lens_scene_set", "lens_camera_set", "lens_camera_delete"}},
@@ -63,7 +63,8 @@ inline const std::vector<StudioToolGroup>& studioToolGroups() {
         {"xr", {"xr_bindings", "xr_ar_recording_info", "xr_ar_recording_hit"}},
         {"liqua", {"liqua_presets", "liqua_list", "liqua_get", "liqua_set", "liqua_delete", "liqua_preview"}},
         {"lockstep", {"lockstep_project_get", "lockstep_project_set", "lockstep_replay_verify", "lockstep_desync_report", "lockstep_desync_diff"}},
-        {"online", {"online_project_get", "online_project_set", "online_server_config_set", "online_server_config_get"}},
+        {"build", {"asset_license_check"}},
+        {"online", {"online_project_get", "online_project_set", "online_server_config_set", "online_server_config_get", "online_rooms_get", "online_rooms_set", "online_fleet_status"}},
         {"mods", {"mods_policy_get", "mods_policy_set", "mods_resolve", "mods_preview_file", "mods_new", "mods_manifest_update"}},
         {"playtest", {"playtest_report_get", "playtest_run"}},   // agent playtest (docs/playtest.md)
         {"balance", {"balance_curve_catalog", "balance_curve_evaluate", "balance_curve_trial", "balance_curve_get", "balance_curve_preview", "balance_curve_set", "balance_curve_study", "balance_curve_experiment", "balance_stats", "balance_duel", "balance_matrix", "balance_batch", "match_run", "scenario_run", "rules_lint", "number_format_preview", "prestige_preview"}},
@@ -91,6 +92,7 @@ inline const std::vector<StudioToolGroup>& studioToolGroups() {
         {"project_data", {"game_file_read", "game_file_write"}},
         {"project", {"game_info", "set_manifest", "web_graphics"}},
         {"world_persistence", {"world_save_list", "world_save_status", "world_save_page", "world_save_backups",
+            "world_save_pool_start", "world_save_pool_status", "world_save_pool_stop", "world_save_pool_restart",
             "world_save_create", "world_save_checkpoint", "world_save_retention_preview", "world_save_retention_apply", "world_save_fork",
             "world_job_start", "world_job_status", "world_job_cancel", "world_job_release",
             "world_simulation_lod_get", "world_simulation_lod_validate", "world_simulation_lod_set",
@@ -120,6 +122,8 @@ inline bool studioToolAllowed(const std::string& op) {
 // Ops that never change the project or the map: the panel runs them without an undo step or a
 // document refresh.
 inline bool studioToolReadOnly(const std::string& op) {
+    if (op=="asset_license_check") return true;
+    if (op=="terraweave_photo_preview") return true;
     if(op=="balance_curve_study"||op=="balance_curve_evaluate"||op=="balance_curve_trial"||op=="balance_curve_catalog")return true;
     if(op=="animation_graph_edit"||op=="animation_graph_preview"||op=="animation_ragdoll_generate"||op=="animation_root_motion_generate")return true;
     if(op=="editor_select"||op=="ai_policy_train")return true;

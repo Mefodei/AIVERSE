@@ -34,6 +34,7 @@
 #include "apps/studio-native/StudioPlanetLiveTerrain.h"
 #include "engine/render/TerraWeaveModelAdapter.h"
 #include "engine/render/TerraWeaveRootModel.h"
+#include "engine/render/TerraWeaveGrassClump.h"
 #include "engine/render/TerraWeaveArborWind.h"
 #include "engine/render/TerraWeaveBotanicalForest.h"
 #include "engine/world/TerraWeaveForestSpeciesManifest.h"
@@ -1823,10 +1824,11 @@ void StudioScene::syncPlanetForestModels(const editor::MapDoc& doc,const std::st
             }
             if(row.getBool("fallen")||row.getBool("harvested"))continue;
             const auto id=uint32_t(row.getInt("species"));if(!id)continue;
+            if(row.getStr("habit")=="grass"){needed.insert(0);continue;}
             needed.insert(id);
             if(const auto tier=studioForestRootTier(row);tier)rootsNeeded.emplace(id,row.getStr("habit")=="shrub",tier);
         }
-    }else if(!planetForestOverlays_.invalid)for(const auto& plant:planetForestOverlays_.picks)needed.insert(plant.species);
+    }else if(!planetForestOverlays_.invalid)for(const auto& plant:planetForestOverlays_.picks)needed.insert(plant.grass?0:plant.species);
     const auto dir=catalog.getStr("botanicalTextures");
     constexpr size_t budget=192u*1024u*1024u;
     // Generate at most one new model per Scene frame. Shared renderer owns LOD and batching.
@@ -1839,6 +1841,24 @@ void StudioScene::syncPlanetForestModels(const editor::MapDoc& doc,const std::st
         if(strictPreviewAssets_&&!ok)previewAssetAudit_.fail(name,"ARBOR texture unavailable");
         return ok;
     };
+    // Species IDs are positive. Slot zero shares one clump across all grass species.
+    if(needed.count(0)&&!planetForestModels_.count(0)&&!planetForestRejectedModels_.count(0)){
+        std::unique_ptr<render::Model> model;
+        try{
+            model=tw::makePlanetGrassClump();
+            const auto bytes=model->vertices.size()*sizeof(render::ModelVertex)+model->indices.size()*sizeof(uint32_t);
+            if(bytes>budget-planetForestModelBytes_||planetForestModels_.size()>=16)
+                throw std::length_error("Studio grass prototype budget");
+            render::prepareModelUpload(*model);
+            if(!render::uploadModel(*device_,*model,false,false))throw std::runtime_error("Studio grass upload");
+            planetForestModels_.emplace(0,std::move(model));planetForestModelBytes_+=bytes;
+        }catch(const std::exception&){
+            if(model)releasePreviewModel(*model);
+            planetForestRejectedModels_.insert(0);
+        }
+        planetForestModelsPending_=true;
+        return;
+    }
     for(const auto id:logsNeeded){
         if(planetForestLogModels_.count(id)||planetForestRejectedLogs_.count(id))continue;
         if(planetForestLogModels_.size()>=16||planetForestModelBytes_>=budget){planetForestRejectedLogs_.insert(id);continue;}
@@ -2228,13 +2248,23 @@ void StudioScene::drawLivePlanetForestMeshes(const editor::MapDoc& doc,const std
             draw.world=*frame*render::mat4::scale({radius*2,(half+radius)*2,radius*2});
             renderer_.drawModel(draw);++rendered;continue;
         }
-        if(row.getBool("fallen")||row.getBool("harvested")||row.getStr("habit")=="grass")continue;
+        if(row.getBool("fallen")||row.getBool("harvested"))continue;
         const auto origin=studioForestVec(row["position"]),up=studioForestVec(row["up"]),east=studioForestVec(row["east"]);
         const auto size=row.getInt("sizePermille",-1);
         if(!origin||!up||!east||size<=0||size>1000){++missing;continue;}
         const auto frame=studioForestFrame(*origin,*up,*east);
         if(!frame){++missing;continue;}
         const auto id=uint32_t(row.getInt("species"));
+        if(row.getStr("habit")=="grass"){
+            if(row.getBool("dead"))continue;
+            const auto clump=planetForestModels_.find(0);
+            if(clump==planetForestModels_.end()){++missing;continue;}
+            const float scale=flora*float(size)*.001f;
+            render::ModelDraw draw;draw.model=clump->second.get();
+            draw.world=*frame*render::mat4::scale({scale,scale,scale});
+            draw.tint=terraweave::grassClumpTint(float(row.getInt("foliagePermille"))*.001f);
+            renderer_.drawModel(draw);++rendered;continue;
+        }
         const bool shrub=row.getStr("habit")=="shrub";
         const float factor=flora*float(size)*.001f*(shrub?.25f:1.f);
         const auto model=planetForestModels_.find(id);
@@ -5737,7 +5767,7 @@ bool StudioScene::preparePlanetPreview(const editor::MapDoc& doc,const std::stri
         if(!planetForestRejectedModels_.empty()||!planetForestRejectedRoots_.empty()||!planetForestRejectedLogs_.empty())
             previewAssetAudit_.fail("ARBOR","Prototype budget or upload rejection");
         if(!planetForestModelsPending_)for(const auto& plant:planetForestOverlays_.picks)
-            if(!planetForestModels_.count(plant.species))
+            if(!planetForestModels_.count(plant.grass?0:plant.species))
                 previewAssetAudit_.fail("ARBOR","Required authored prototype missing");
         for(const auto& [id,model]:planetForestModels_)if(model)
             for(size_t i=0;i<model->images.size();++i)
@@ -5900,7 +5930,7 @@ void StudioScene::framePlanet(int width,int height,const editor::MapDoc& doc,con
                 forestSelection_.getStr("expectedRevision")==std::to_string(doc.revision);
             for(const auto& plant:planetForestOverlays_.picks){
                 if(!plant.markerOwner.empty()&&hidden_.count(plant.markerOwner))continue;
-                const auto model=planetForestModels_.find(plant.species);
+                const auto model=planetForestModels_.find(plant.grass?0:plant.species);
                 if(model==planetForestModels_.end())continue;
                 render::ModelDraw draw;draw.model=model->second.get();draw.world=plant.world;
                 const bool dragging=forestDragPreview_.getStr("project")==projectPath&&forestDragPreview_.getStr("mapPath")==doc.path&&
@@ -5925,7 +5955,8 @@ void StudioScene::framePlanet(int width,int height,const editor::MapDoc& doc,con
                         if(frame){draw.world=*frame*render::mat4::scale({scale,scale,scale});draw.outline={1.f,.8f,.2f,.025f};}
                     }
                 }
-                if(!plant.foliagePermille)draw.materialMask=&barkOnly;
+                if(plant.grass)draw.tint=terraweave::grassClumpTint(float(plant.foliagePermille)*.001f);
+                else if(!plant.foliagePermille)draw.materialMask=&barkOnly;
                 draw.useVertexParameters=true;draw.vertexParameters={0,0,0,0};draw.maxVertexOffsetMetres=.01f;
                 if(!cleanMapOutput()&&current&&forestSelection_.getInt("species")==int64_t(plant.species)&&forestSelection_.getInt("key")==int64_t(plant.key))
                     draw.outline={1.f,.8f,.2f,.025f};

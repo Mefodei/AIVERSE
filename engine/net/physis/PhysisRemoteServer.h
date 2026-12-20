@@ -96,6 +96,7 @@ public:
     // Must be called after each authoritative Simulation::step, independent
     // of connection liveness. Pending queue state is not gameplay authority.
     void observe(const Simulation& sim) {
+        if(!sim.hasLocalAuthority())return;
         const auto* state=sim.world().resourceConst<FieldRuntimeState>();
         bool changed=false;
         for(auto& [key,entry]:entries_) {
@@ -207,6 +208,8 @@ public:
             if(authenticatedPrincipal.empty() ||
                !canRead(authenticatedPrincipal)) {
                 answer(Result::Denied,"PHYSIS remote status access denied");
+            } else if(!simulation.hasLocalAuthority()) {
+                answer(Result::Rejected,"PHYSIS server requires authoritative Simulation");
             } else {
                 const Key key{authenticatedPrincipal,request.clientInstance,request.requestId};
                 const auto existing=entries_.find(key);
@@ -239,7 +242,7 @@ public:
                            journalHealthy_ && !hasPendingEdit()) {
                             const auto* state=simulation.world().resourceConst<FieldRuntimeState>();
                             if(state && state->revision==existing->second.expectedRevision &&
-                               !simulation.hasCommandSink()) {
+                               simulation.hasLocalAuthority()) {
                                 std::uint32_t tick=0;
                                 std::string error;
                                 if(admitAuthorizedFieldEdit(simulation,
@@ -301,7 +304,7 @@ public:
                         // Explicitly refuse client-controlled CommandSinks on
                         // authoritative server; this must enter the server's
                         // own Simulation command queue, not prediction.
-                        if(simulation.hasCommandSink()) {
+                        if(!simulation.hasLocalAuthority()) {
                             answer(Result::Rejected,"PHYSIS server requires authoritative Simulation");
                         } else if(!admitAuthorizedFieldEdit(simulation,
                             request.command,request.command.type,

@@ -50,8 +50,9 @@ void captureBakeEnvironment(bake::CapturedBake& input, const render::Lighting& l
     input.sky.sky = linear(lighting.skyColor);
     input.sky.ground = linear(lighting.groundColor);
     input.lights.clear();
-    for (const auto& source : game::GameLights::parseMapLights(lights)) {
-        if (!source.bake) continue;
+    const auto world = game::GameLights::parseLightWorld(lights);
+    world.eachExistingConst<game::GameLights::Light>([&](Entity, const auto& source) {
+        if (!source.bake) return;
         const auto light = game::GameLights::glowLight(source, {source.x, height(source.x,source.z), source.z}, 0, 1, 0, 0);
         bake::BakeLight output;
         output.pos = light.pos;
@@ -62,7 +63,7 @@ void captureBakeEnvironment(bake::CapturedBake& input, const render::Lighting& l
         output.cosInner = light.cosInner;
         output.bakedOnly = source.bake == 2;
         input.lights.push_back(output);
-    }
+    });
     if (!captureTerrain) {
         input.ex = input.ez = 0;
         input.nx = input.nz = 0;

@@ -131,6 +131,7 @@ std::string output(const Workspace &ws, const std::string &name) {
 }
 } // namespace
 void registerModelingOps(Workspace &ws) {
+    registerPhotoFoliageOps(ws);
     registerStudioPlugins(ws);
     registerModelingGeneratorOps(ws);
     registerModelingPackOps(ws);   // asset packs for the package catalog

@@ -1,0 +1,11 @@
+{
+  "sha": "2a5eedd70d7884ca11115293fff1871e6329182a",
+  "argv": [
+    "bash",
+    "-ec",
+    "export SHELL=/bin/zsh;export PYTHONDONTWRITEBYTECODE=1; export ZDOTDIR=$(mktemp -d \"$B/mp-zdot-XXXXXX\")\nctest --test-dir \"$B\" --no-tests=error -R \"^(online_backend|online_mcp|studio_session)$\" -V --timeout 400 > \"$B/mp-w10-result.log\" 2>&1\ngrep -E \"Test +#|PASS Studio managed|PASS Studio lobby|tests passed,|checks,|^318: online.*: ok\" \"$B/mp-w10-result.log\"\ngrep -q \"0 tests failed out of 3\" \"$B/mp-w10-result.log\"\nR=\"$B/apps/studio-native/AiverseStudioHTML5.app/Contents/Resources\"\ncmp \"$R/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -qF \"Enable pool\" \"$R\"/studio-web/assets/*.js\ngrep -aFq \"Remove external servers before enabling managed hosting\" \"$R\"/../MacOS/AiverseStudioHTML5\necho \"Verified Studio bundle with dedicated pool settings and native operations\"\nnode --experimental-strip-types --test apps/studio-web/tests/lobbyPolicy.test.mjs apps/studio-web/tests/replicaFields.test.mjs >\"$B/mp-vweb-check.log\" 2>&1\ngrep -E \"^ok|# pass\" \"$B/mp-vweb-check.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . --feature-manifest docs/features/multiplayer-wave-ten.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/multiplayer-wave-ten-2a5eedd70d.log.txt",
+  "sha256": "eb692bb76cf53a12e8b50b994956f8facae28188bd212fd102ee1037057e22c7"
+}

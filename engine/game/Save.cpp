@@ -642,40 +642,41 @@ bool GameCore::serializeState(Simulation& sim, Archive& a) {
     // v12 was selected only for edited spherical terrain. From v13, other
     // capabilities can require the same outer version, so tag this payload.
     // Read canonical corners before native consumers or path rebuilding.
-    bool hasPlanetTerrain=gs.planetTerrainRevision!=0;
+    const auto& planet = planetSurfaceState(w);
+    bool hasPlanetTerrain=planet.revision!=0;
     if(a.formatVersion>=13)a(hasPlanetTerrain);
     else hasPlanetTerrain=a.formatVersion==12 || a.legacyPlanetV11;
     if(hasPlanetTerrain){
-        if(!gs.authoredSurface||!gs.grid.hf){a.fail();return false;}
-        uint64_t revision=gs.planetTerrainRevision;
-        uint64_t recipe=planetSurfaceRecipeHash(*gs.authoredSurface);
+        if(!planet.authoredSurface||!gs.grid.hf){a.fail();return false;}
+        uint64_t revision=planet.revision;
+        uint64_t recipe=planetSurfaceRecipeHash(*planet.authoredSurface);
         a(revision,recipe);
-        if(!a.ok()||!revision||recipe!=planetSurfaceRecipeHash(*gs.authoredSurface)){
+        if(!a.ok()||!revision||recipe!=planetSurfaceRecipeHash(*planet.authoredSurface)){
             a.fail();return false;
         }
         if(a.writing()){
-            if(!gs.surface||!validPlanetSurfaceCorners(*gs.authoredSurface,gs.surface->corners)){
+            if(!planet.surface||!validPlanetSurfaceCorners(*planet.authoredSurface,planet.surface->corners)){
                 a.fail();return false;
             }
-            auto corners=gs.surface->corners;
+            auto corners=planet.surface->corners;
             a(corners);
         }else{
-            const size_t expected=gs.authoredSurface->corners.size();
+            const size_t expected=planet.authoredSurface->corners.size();
             const auto count=a.count(0,sizeof(int16_t));
-            if(!a.ok()||count!=expected||gs.grid.w!=gs.authoredSurface->W||
-               gs.grid.h!=gs.authoredSurface->H){a.fail();return false;}
-            auto next=std::make_shared<Surface>(*gs.authoredSurface);
+            if(!a.ok()||count!=expected||gs.grid.w!=planet.authoredSurface->W||
+               gs.grid.h!=planet.authoredSurface->H){a.fail();return false;}
+            auto next=std::make_shared<Surface>(*planet.authoredSurface);
             for(auto& corner:next->corners)a(corner);
-            if(!a.ok()||!validPlanetSurfaceCorners(*gs.authoredSurface,next->corners)){
+            if(!a.ok()||!validPlanetSurfaceCorners(*planet.authoredSurface,next->corners)){
                 a.fail();return false;
             }
-            bindPlanetSurface(gs,std::move(next),revision);
+            bindPlanetSurface(w,gs,std::move(next),revision);
             gs.grid.invalidateSphereTerrain();
         }
-    }else if(!a.writing()&&gs.authoredSurface){
+    }else if(!a.writing()&&planet.authoredSurface){
         // Loading an older unedited save into an already edited match.
-        const bool changed=gs.planetTerrainRevision!=0;
-        bindPlanetSurface(gs,gs.authoredSurface,0);
+        const bool changed=planet.revision!=0;
+        bindPlanetSurface(w,gs,planet.authoredSurface,0);
         if(changed)gs.grid.invalidateSphereTerrain();
     }
     ioRoutes(a, gs);   // Routes.cpp: only when the map / rules use routes, groups or a screen

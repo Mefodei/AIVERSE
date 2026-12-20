@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-five",
+  "owner": "network",
+  "changed_paths": [
+    "apps/place/StudioNetwork.h",
+    "apps/place/StudioSession.cpp",
+    "apps/studio-native/StudioHost.cpp",
+    "apps/studio-native/StudioPlaceGroup.h",
+    "apps/studio-native/tests/StudioSessionTests.cpp",
+    "apps/studio-web/src/panels/PlaceGroup.tsx",
+    "apps/studio-web/src/panels/replicaFields.ts",
+    "apps/studio-web/src/types.ts",
+    "apps/studio-web/tests/replicaFields.test.mjs",
+    "docs/agents/feature-policy.json",
+    "docs/handoff/studio-html5/place-live-simulation.md",
+    "docs/multiplayer-wave-one.md",
+    "engine/net/SimNet.cpp",
+    "engine/net/SimNet.h",
+    "skills/network/aiverse-replica/SKILL.md",
+    "tests/place/studio_group.py",
+    "tests/replica/replica_simulated_port_tests.cpp"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Live UDP profiles on the secure Studio Place group.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-five.md",
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "One server, one simulated datagram adapter, no second ECS authority.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-five.md",
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "SimulatedPort advance, setProfile and stats on the transport thread.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-five.md",
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-replica includes a recovery exercise.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-five.md",
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+      ]
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Ephemeral group control only. File operations cannot switch live profiles.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Game panel with confirmed profile and cumulative counters. Native command and browser component verified separately.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-five.md",
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+      ]
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "No authored property.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Session only. Profile retained across reconnect and isolated from other groups.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-five.md",
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph nodes or graph runtime changed.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Bounded queue and pump regression plus existing Place load test.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-five.md",
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS native and Studio web components verified. Other hosts untested.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-five.md",
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing Replica, link presets and studio.placeGroup.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-five.md",
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Secure loopback, isolation and reconnect passed.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-five.md",
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Use examples/place/prefabs.json in the multiplayer guide.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-five.md",
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Five native suites including 50 Replica tests plus 18 Studio web tests.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-five.md",
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Agent and integration records included.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-five.md",
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide includes profile table, host API, limits and recovery.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-five.md",
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Desktop Place session control. Release and site publication pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-replica"
+    ],
+    "mcp_tools": [],
+    "studio_panels": [
+      "game"
+    ],
+    "studio_methods": [
+      "studio.placeGroup"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+  ]
+}

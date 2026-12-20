@@ -21,7 +21,7 @@ inline bool surfaceCrowdEligible(const game::GameCore& host,const World& read,En
 // Legacy Agent x/z/speed/radius are not a second position/motion authority.
 inline bool advanceGameCoreSurfaceCrowd(game::GameCore& host,Simulation& sim,bool gravitySupport=false){
     const auto* state=sim.world().resourceConst<game::GameState>();
-    const auto* surface=state?state->surface.get():nullptr;
+    const auto* surface=state?state->grid.surf.get():nullptr;
     if(!surface)return false;
     auto& world=sim.world();
     const World& read=world;

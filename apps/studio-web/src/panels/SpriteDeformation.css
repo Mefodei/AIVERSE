@@ -1,0 +1,10 @@
+.sprite-dent summary{cursor:pointer;padding:6px 0;color:var(--au-text)}
+.sprite-dent fieldset{border:0;min-width:0;margin:0;padding:4px 0;display:grid;gap:7px}
+.sprite-dent canvas{touch-action:none;cursor:crosshair;width:100%;display:block;border-radius:6px;background:repeating-conic-gradient(#172435 0 25%,#203149 0 50%) 0 0/24px 24px}
+.sprite-dent label,.sprite-dent__actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sprite-dent input[type=range],.sprite-dent select{flex:1;min-width:65px;max-width:100%}
+.sprite-dent output{width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.sprite-dent small{color:var(--au-text-muted)}
+.sprite-dent__fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}
+.sprite-dent__fields label{display:grid;gap:3px}
+.sprite-dent__fields input{width:100%;min-width:0;box-sizing:border-box}

@@ -1,0 +1,8 @@
+1/4 Test #187: web_preview_server ...............   Passed    0.98 sec
+2/4 Test #188: web_stage_static .................   Passed    1.84 sec
+3/4 Test #260: splash_choice ....................   Passed    0.01 sec
+261: map progress at 30 Hz: 5 extra frames before, 0 after (90 to 100 percent)
+261: map progress at 60 Hz: 11 extra frames before, 0 after (90 to 100 percent)
+261: map progress at 120 Hz: 23 extra frames before, 0 after (90 to 100 percent)
+4/4 Test #261: splash_boot_steps ................   Passed    0.02 sec
+100% tests passed, 0 tests failed out of 4

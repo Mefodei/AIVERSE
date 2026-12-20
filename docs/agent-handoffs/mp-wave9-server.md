@@ -1,0 +1,4 @@
+# Public room discovery
+d6e15e5bdefb2b5ff39dc29ff29cba55a8b38408 — tools/online/server.py and tests/online/online_backend_test.py. The optional parties.publicRooms flag enables authenticated listing, compatible browse and entry via opaque ID. Temporary listings expire after 30 seconds without the leader refreshing party state. Browse returns up to 50 entries. Joining uses the existing party membership path. Queueing, promotion and departure revoke listings. Invitation codes stay separate.
+
+Python 3.12 room_checks passed in process against a fresh database and a 2v2 queue, including expiry, privacy, compatibility, capacity and match allocation. Staged whitespace and private path scans passed. Next run online_backend with C++ and Lua and online_mcp on the integrated branch. No deployed service tested.

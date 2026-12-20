@@ -30,6 +30,8 @@ public:
     // Per frame: advances the clocks and decodes at most one pending image.
     void update(double dt, bool stillLoading);
     void setProgress(float p);             // 0..1, real loading progress (shown smoothed, never backwards)
+    // Complete the bar only. Boot timing, fades and pending image work stay intact.
+    void finishProgress() { if (imagesLoaded()) shown_ = progress_ = 1.0f; }
     void skip() { if (spec_.skippable) skipped_ = true; }
     bool readyToLeave(bool loaded) const { return splash::readyToLeave(spec_, elapsed_, loaded && imagesLoaded(), skipped_); }
     bool imagesLoaded() const { return nextImage_ >= int(pending_.size()); }

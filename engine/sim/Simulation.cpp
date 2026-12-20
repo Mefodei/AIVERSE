@@ -60,7 +60,15 @@ Command readCommand(ByteReader& r) {
 
 Simulation::Simulation(SimConfig cfg, GameModule module)
     : cfg_(cfg), module_(std::move(module)), rng_(cfg.seed), tickRate_(cfg.tickRate ? cfg.tickRate : 20),
-      dt_(Real::fromRatio(1, tickRate_)) {}
+      dt_(Real::fromRatio(1, tickRate_)) {
+    if (!ownsWorld(role())) cfg_.singleAuthorityPhysics = false;
+}
+
+void Simulation::bindSession(WorldRole target, CommandSink sink) {
+    if (!sink || !canAttachSession(target)) throw std::invalid_argument("incompatible simulation session role");
+    cfg_.role = target;
+    setCommandSink(std::move(sink));
+}
 
 void Simulation::setup(const Json& rules, const Json& map) {
     ++stateRestoreSerial_;diagnosticPauseRequested_=false;executionTrace_.reset();
@@ -101,6 +109,7 @@ bool Simulation::addStepGate(StepGate gate){
     stepGates_.push_back(std::move(gate));return true;
 }
 bool Simulation::readyToStep(){
+    if (!runsSimulation(role()) || (role() == WorldRole::LockstepPeer && !sink_)) return false;
     if(!module_.readyToStep(*this))return false;
     for(auto& gate:stepGates_)if(!gate(*this))return false;
     return true;
@@ -295,7 +304,7 @@ std::vector<Command> Simulation::boundaryLiveCommands() const{
 }
 LiveEditResult Simulation::applyAgreedLiveCommands(const std::vector<Command>& cmds){
     if(!setupComplete_)return LiveEditResult::NotReady;
-    if(!agreedLiveEdits())return LiveEditResult::Hosted;
+    if(role()==WorldRole::Replay||!agreedLiveEdits())return LiveEditResult::Hosted;
     if(!cfg_.recordCommands)return LiveEditResult::NotReady;
     if(cmds.empty())return LiveEditResult::Malformed;
     for(const auto& c:cmds)if(c.player||c.type!=kLiveEditCommand)return LiveEditResult::Malformed;
@@ -384,6 +393,11 @@ void Simulation::endDelivery() {
 }
 
 uint32_t Simulation::submit(Command cmd) {
+    if (routesPlayerInput(role())) {
+        if (!sink_ || !cmd.player || cmd.type == kSetSeatController || cmd.type == kLiveEditCommand) return 0;
+        return sink_(std::move(cmd));
+    }
+    if (!ownsWorld(role())) return 0;
     if (sink_) return sink_(std::move(cmd));
     if (cmd.tick <= tick_) cmd.tick = tick_ + cfg_.inputDelayTicks;
     if (cmd.seq == 0) cmd.seq = ++seqByPlayer_[cmd.player];
@@ -394,7 +408,14 @@ uint32_t Simulation::submit(Command cmd) {
     return t;
 }
 
+bool Simulation::injectSessionFrame(Command cmd) {
+    if (role() != WorldRole::LockstepPeer || !sink_) return false;
+    pending_[cmd.tick].push_back(std::move(cmd));
+    return true;
+}
+
 void Simulation::inject(Command cmd) {
+    if (!hasLocalAuthority() && role() != WorldRole::Replay) return;
     const uint32_t t = cmd.tick;
     auto& bucket=pending_[t];
     if(executionTrace_)executionTrace_->submitted(cmd,bucket);

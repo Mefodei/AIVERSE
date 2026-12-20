@@ -1,6 +1,7 @@
 #ifndef __EMSCRIPTEN__
 #include "SimNet.h"
 #include <algorithm>
+#include <array>
 #include <queue>
 
 namespace aiverse::net {
@@ -8,10 +9,26 @@ namespace aiverse::net {
 namespace {
 struct Packet {
     uint64_t at, order;
-    Address from;
+    Address address;
     std::vector<uint8_t> data;
     bool operator<(const Packet& o) const { return at != o.at ? at > o.at : order > o.order; } // min-heap
 };
+bool linkLoss(const LinkProfile& profile, uint32_t& burstLeft, Random& rng) {
+    if (burstLeft) { --burstLeft; return true; }
+    if (profile.burstPercent && rng.below(1000) < profile.burstPercent * 10) {
+        burstLeft = profile.burstLength;
+        return true;
+    }
+    return profile.lossPercent && rng.below(100) < profile.lossPercent;
+}
+
+uint64_t linkDelay(const LinkProfile& p, Random& rng) {
+    return uint64_t(p.latencyMs) + (p.jitterMs ? rng.below(p.jitterMs + 1) : 0);
+}
+
+uint32_t duplicateDelay(uint32_t percent, Random& rng) {
+    return percent && rng.below(100) < percent ? 1 + rng.below(20) : 0;
+}
 } // namespace
 
 struct SimNetwork::Endpoint {
@@ -76,10 +93,7 @@ void SimNetwork::rebind(const Address& endpoint, const std::string& ip, uint16_t
 void SimNetwork::setSuspended(const Address& endpoint, bool s) { if (auto* e = find(endpoint)) e->suspended = s; }
 
 bool SimNetwork::lose(Endpoint& e) {
-    if (e.suspended) return true;
-    if (e.burstLeft) { --e.burstLeft; return true; }
-    if (e.profile.burstPercent && rng_.below(1000) < e.profile.burstPercent * 10) { e.burstLeft = e.profile.burstLength; return true; }
-    return e.profile.lossPercent && rng_.below(100) < e.profile.lossPercent;
+    return e.suspended || linkLoss(e.profile, e.burstLeft, rng_);
 }
 
 void SimNetwork::send(Endpoint& from, const Address& to, const uint8_t* data, size_t n) {
@@ -87,11 +101,13 @@ void SimNetwork::send(Endpoint& from, const Address& to, const uint8_t* data, si
     stats_.bytes += n;
     Endpoint* dst = find(to);
     if (lose(from) || !dst || lose(*dst)) { ++stats_.dropped; return; }
-    auto delay = [&](const LinkProfile& p) { return uint64_t(p.latencyMs) + (p.jitterMs ? rng_.below(p.jitterMs + 1) : 0); };
-    const uint64_t at = now_ + delay(from.profile) + delay(dst->profile);
+    const uint64_t at = now_ + linkDelay(from.profile, rng_) + linkDelay(dst->profile, rng_);
     std::vector<uint8_t> bytes(data, data + n);
     const uint32_t dup = from.profile.duplicatePercent + dst->profile.duplicatePercent;
-    if (dup && rng_.below(100) < dup) { ++stats_.duplicated; dst->queue.push({at + 1 + rng_.below(20), order_++, from.addr, bytes}); }
+    if (const auto extra = duplicateDelay(dup, rng_)) {
+        ++stats_.duplicated;
+        dst->queue.push({at + extra, order_++, from.addr, bytes});
+    }
     dst->queue.push({at, order_++, from.addr, std::move(bytes)});
 }
 
@@ -101,12 +117,135 @@ int SimNetwork::recv(Endpoint& at, Address& from, uint8_t* buf, size_t cap) {
         at.queue.pop();
         if (at.suspended) { ++stats_.dropped; continue; }
         ++stats_.delivered;
-        from = p.from;
+        from = p.address;
         const size_t n = std::min(cap, p.data.size());
         std::copy(p.data.begin(), p.data.begin() + long(n), buf);
         return int(n);
     }
     return -1;
+}
+
+struct SimulatedPort::Impl {
+    static constexpr size_t kMaxPackets = 2048, kMaxBytes = 4 * 1024 * 1024;
+    static constexpr size_t kBatch = 512;
+    struct Queue {
+        std::priority_queue<Packet> packets;
+        size_t bytes = 0;
+        bool ready(uint64_t now) const { return !packets.empty() && packets.top().at <= now; }
+        void pop() {
+            bytes -= packets.top().data.size();
+            packets.pop();
+        }
+    };
+    Queue incoming, outgoing;
+    std::unique_ptr<DatagramPort> port;
+    std::array<uint8_t, 65535> buffer;
+    Random rng;
+    uint64_t now = 0, order = 0;
+    LinkProfile profile;
+    uint32_t burstLeft = 0;
+    bool enabled = false;
+    SimNetStats stats;
+
+    Impl(std::unique_ptr<DatagramPort> p, uint64_t seed) : port(std::move(p)), rng(seed) {}
+
+    void count(size_t n) {
+        ++stats.sent;
+        stats.bytes += n;
+    }
+
+    bool transmit(const Address& to, const uint8_t* data, size_t n) {
+        if (!port->sendTo(to, data, n)) { ++stats.dropped; return false; }
+        ++stats.delivered;
+        return true;
+    }
+
+    void enqueue(Queue& q, uint64_t delay, const Address& address, const uint8_t* data, size_t n) {
+        if (q.packets.size() >= kMaxPackets || n > kMaxBytes - q.bytes) {
+            ++stats.dropped;
+            return;
+        }
+        Packet p{now + std::min(delay, UINT64_MAX - now), order++, address, {}};
+        if (n) p.data.assign(data, data + n);
+        q.packets.push(std::move(p));
+        q.bytes += n;
+    }
+
+    // One radio link, including a shared burst state, as for a SimNetwork endpoint.
+    // Simulated losses and tail drops look like successful UDP sends to the caller.
+    bool route(bool outbound, const Address& address, const uint8_t* data, size_t n) {
+        count(n);
+        if (!enabled) return transmit(address, data, n);
+        if (linkLoss(profile, burstLeft, rng)) { ++stats.dropped; return true; }
+        const auto delay = linkDelay(profile, rng);
+        const auto extra = duplicateDelay(profile.duplicatePercent, rng);
+        auto& q = outbound ? outgoing : incoming;
+        if (outbound && !delay) {
+            if (!transmit(address, data, n)) return false;
+        } else enqueue(q, delay, address, data, n);
+        if (extra) {
+            ++stats.duplicated;
+            enqueue(q, delay + extra, address, data, n);
+        }
+        return true;
+    }
+};
+
+SimulatedPort::SimulatedPort(std::unique_ptr<DatagramPort> port, uint64_t seed)
+    : impl_(std::make_unique<Impl>(std::move(port), seed)) {}
+SimulatedPort::~SimulatedPort() = default;
+
+uint16_t SimulatedPort::localPort() const { return impl_->port ? impl_->port->localPort() : 0; }
+const SimNetStats& SimulatedPort::stats() const { return impl_->stats; }
+
+void SimulatedPort::setProfile(LinkProfile profile) {
+    auto& i = *impl_;
+    if (profile.burstPercent != i.profile.burstPercent || profile.burstLength != i.profile.burstLength)
+        i.burstLeft = 0;
+    i.profile = profile;
+    i.enabled = profile.lossPercent || profile.burstPercent || profile.latencyMs ||
+                profile.jitterMs || profile.duplicatePercent;
+}
+
+void SimulatedPort::advance(uint64_t nowMs) {
+    auto& i = *impl_;
+    if (!i.port) return;
+    i.now = std::max(i.now, nowMs);
+    for (size_t j = 0; j < Impl::kBatch && i.outgoing.ready(i.now); ++j) {
+        const auto& p = i.outgoing.packets.top();
+        i.transmit(p.address, p.data.data(), p.data.size());
+        i.outgoing.pop();
+    }
+    if (!i.enabled) return;
+    for (size_t j = 0; j < Impl::kBatch; ++j) {
+        Address from;
+        int n = i.port->recvFrom(from, i.buffer.data(), i.buffer.size());
+        if (n < 0) break;
+        i.route(false, from, i.buffer.data(), size_t(n));
+    }
+}
+
+bool SimulatedPort::sendTo(const Address& to, const uint8_t* data, size_t n) {
+    auto& i = *impl_;
+    if (!i.port || (n && !data) || (i.enabled && n > i.buffer.size())) return false;
+    return i.route(true, to, data, n);
+}
+
+int SimulatedPort::recvFrom(Address& from, uint8_t* buf, size_t cap) {
+    auto& i = *impl_;
+    if (i.incoming.ready(i.now)) {
+        const auto& p = i.incoming.packets.top();
+        from = p.address;
+        const size_t n = std::min(cap, p.data.size());
+        if (n) std::copy_n(p.data.begin(), n, buf);
+        i.incoming.pop();
+        ++i.stats.delivered;
+        return int(n);
+    }
+    if (i.enabled || !i.port) return -1;
+    const int n = i.port->recvFrom(from, buf, cap);
+    if (n >= 0) { i.count(size_t(n)); ++i.stats.delivered; }
+    return n;
 }
 
 } // namespace aiverse::net

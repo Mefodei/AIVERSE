@@ -141,7 +141,7 @@ NativeBuildPlan planNativeBuild(const std::string& engineDir, const std::string&
         "-DAIVERSE_BUILD_TESTS=OFF", "-DAIVERSE_BUILD_SERVER=OFF",
         // the client with the project's modules: run on the project folder (AIVERSE_CONTENT), no content copy
         "-DAIVERSE_BUILD_CLIENT=ON", "-DAIVERSE_CLIENT_BUNDLE_CONTENT=OFF", "-DAIVERSE_GAME_EXECUTABLE=AiverseGame"});
-    p.configureArgs.insert(p.configureArgs.end(), {"-DAIVERSE_BUILD_STUDIO_HTML5=ON", "-DAIVERSE_BUILD_EDITOR=OFF"});
+    p.configureArgs.insert(p.configureArgs.end(), {"-DAIVERSE_BUILD_STUDIO_HTML5=ON", "-DAIVERSE_BUILD_EDITOR=OFF", "-DAIVERSE_ENABLE_PHYSICS=ON"});
     if (host == "macos") p.configureArgs.push_back("-DAIVERSE_STUDIO_BUNDLE_ID=com.aiverse.studio.html5.project");
     p.buildArgs = {"--build", p.buildDir, "--config", "Release", "--target", "aiverse_studio", "aiverse_headless", "aiverse_client"};
     if (jobs > 0) p.buildArgs.insert(p.buildArgs.end(), {"--parallel", std::to_string(jobs)});

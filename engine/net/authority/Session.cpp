@@ -4,11 +4,25 @@
 #include "engine/mechanics/VehiclePersistence.h"
 #include <algorithm>
 #include <utility>
+#include <charconv>
 
 namespace aiverse::net::authority {
+bool parseWorldId(const std::string& text,std::array<uint8_t,16>& out){
+    if(text.size()!=32)return false;
+    std::array<uint8_t,16> staged{};
+    for(size_t i=0;i<staged.size();++i){
+        unsigned value=0;
+        const char* first=text.data()+i*2;
+        auto [end,err]=std::from_chars(first,first+2,value,16);
+        if(err!=std::errc{}||end!=first+2||value>255)return false;
+        staged[i]=uint8_t(value);
+    }
+    if(std::none_of(staged.begin(),staged.end(),[](auto b){return b!=0;}))return false;
+    out=staged;return true;
+}
 namespace {
 constexpr uint32_t magic=0x46505331;
-enum class Message:uint8_t { Hello=1,Input=2,Snapshot=3,SnapshotDelta=4 };
+enum class Message:uint8_t { Hello=1,Input=2,Snapshot=3,SnapshotDelta=4,WorldHello=5 };
 Bytes bytes(const std::string& s){return Bytes(s.begin(),s.end());}
 std::string string(const Bytes& b){return std::string(b.begin(),b.end());}
 void header(Archive& a,Message& type) {uint32_t m=magic,v=kProtocol;a(m,v,type);if(m!=magic||v!=kProtocol)a.fail();}
@@ -112,7 +126,7 @@ bool recordsSnapshot(const lib::delta::RecordSet& records,Snapshot& out) {
     out.locomotion=std::move(locomotion);return true;
 }
 Server::Server(const Json& rules,const Json& map,uint64_t seed,world::AssetReader reader):
-    simulation_({seed,actor::readConfig(rules).tickRate,0,false},std::make_unique<game::GameCore>()),content_(contentId(rules,map)) {
+    simulation_({seed,actor::readConfig(rules).tickRate,0,false,false,WorldRole::Authority},std::make_unique<game::GameCore>()),content_(contentId(rules,map)) {
     persistenceSupported_=rules.has("regionOwnership");
     persistenceIdentity_="aiverse.actor.portable.v1:"+std::to_string(content_);
     if(map["world"].getBool("async")){
@@ -132,7 +146,7 @@ bool Server::enablePersistence(const std::filesystem::path& directory,const std:
     try{
         if(!verifyPersistenceContent())return false;
         persistence_=std::make_unique<actor::ActorPersistentSession>(simulation_,module(),persistenceIdentity_,budget);
-        if(persistence_->start(directory,uuid,resume,async)){contentPending_=bool(persistenceAssets_);return true;}
+        if(persistence_->start(directory,uuid,resume,async)){worldId_=uuid;contentPending_=bool(persistenceAssets_);return true;}
     }catch(...){}
     persistenceFailed_=true;return false;
 }
@@ -144,7 +158,7 @@ Server::RecoveryStatus Server::beginPersistenceRecovery(const std::filesystem::p
         persistence_=std::make_unique<actor::ActorPersistentSession>(simulation_,module(),persistenceIdentity_,budget);
         const auto result=persistence_->beginRecovery(directory,uuid,async);
         if(result==actor::ActorPersistentSession::RecoveryResult::Loading){
-            recoveringPersistence_=true;return RecoveryStatus::Loading;
+            worldId_=uuid;recoveringPersistence_=true;return RecoveryStatus::Loading;
         }
         persistenceFailed_=true;
         return result==actor::ActorPersistentSession::RecoveryResult::Busy?RecoveryStatus::Busy:RecoveryStatus::Failed;
@@ -253,8 +267,14 @@ void Server::poll(uint64_t now) {
         while(count++<64&&p.conn->recv(packet)) {
             if(packet.size()>256){++rejected_;p.conn->close();break;}
             auto data=string(packet);Archive a(data);Message type{};header(a,type);
-            if(type==Message::Hello&&!p.ready) {
+            if((type==Message::Hello||type==Message::WorldHello)&&!p.ready) {
                 uint64_t id=0;a(id);
+                if(type==Message::WorldHello){
+                    std::array<uint8_t,16> expected{};
+                    for(auto& byte:expected)a(byte);
+                    uint32_t tick=0,ack=0;a(tick,ack);
+                    if(!persistence_||expected!=worldId_||tick>finalizedTick()||ack>p.lastReceived)a.fail();
+                }
                 if(!a.ok()||a.remaining()||id!=content_){++rejected_;p.conn->close();break;}
                 p.ready=true;continue;
             }
@@ -268,6 +288,7 @@ void Server::poll(uint64_t now) {
         }
     }
     for(auto it=peers_.begin();it!=peers_.end();)if(it->conn->state()==ConnState::Closed) {
+        if(!it->ready){it=peers_.erase(it);continue;}
         auto actor=module().character(std::as_const(simulation_),it->slot);
         // Release through the same authoritative input path, never leave a disconnected trigger held.
         actor::Input release;release.sequence=actor.lastSequence+1;release.yaw=actor.yaw;release.pitch=actor.pitch;
@@ -362,7 +383,7 @@ void Server::broadcast() {
     }
 }
 Client::Client(const Json& rules,const Json& map,std::unique_ptr<Conn> conn,world::AssetReader reader):config_(actor::readConfig(rules)),conn_(std::move(conn)),content_(contentId(rules,map)) {
-    Simulation local({1,config_.tickRate,0},std::make_unique<game::GameCore>());local.setup(rules,map);
+    Simulation local({1,config_.tickRate,0,true,false,WorldRole::ReplicaClient},std::make_unique<game::GameCore>());local.setup(rules,map);
     collision_=actor::host(local).collision();
     locomotionMap_=actor::host(local).locomotionMap();
     if(map["world"].getBool("async")){if(!reader)throw JsonError("world: client content reader required");streamedCollision_=std::make_unique<world::CollisionStream>(map["world"],std::move(reader),collision_);predicted_.pos=world::worldVector(map["spawns"][0],100000_fx);}
@@ -384,10 +405,29 @@ void Client::predict(const actor::Input& input) {
     if(config_.locomotion)actor::moveActorModes(predicted_,predictedLocomotion_,input,config_.motor,*config_.locomotion,collision_,Real::fromRatio(1,config_.tickRate),config_.worldLimit,locomotionMap_.get());
     else actor::moveActor(predicted_,input,config_.motor,collision_,Real::fromRatio(1,config_.tickRate),config_.worldLimit);
 }
+bool Client::enableFailover(const std::string& worldId,uint32_t silenceMs,Dial next){
+    if(sentHello_||dial_||!next||silenceMs<500||silenceMs>60000||!parseWorldId(worldId,worldId_))return false;
+    silenceMs_=silenceMs;dial_=std::move(next);return true;
+}
+// GPU-TWIN: exempt — network connection lifecycle and wall-clock timers.
 void Client::poll(uint64_t now) {
+    if(retrySince_){
+        if(now-*retrySince_<250)return;
+        retrySince_=now;++retries_;
+        auto next=dial_();
+        if(!next)return;
+        conn_=std::move(next);retrySince_.reset();lastProgress_=now;
+    }
+    if(dial_&&!lastProgress_)lastProgress_=now;
     conn_->update(now);
     if(!sentHello_&&conn_->state()==ConnState::Connected) {
-        std::string s;Archive a(&s);Message type=Message::Hello;header(a,type);a(content_);conn_->send(bytes(s));sentHello_=true;
+        std::string s;Archive a(&s);Message type=dial_?Message::WorldHello:Message::Hello;
+        header(a,type);a(content_);
+        if(dial_){
+            for(auto& byte:worldId_)a(byte);
+            a(latest_.tick,latest_.ack);
+        }
+        conn_->send(bytes(s));sentHello_=true;
     }
     Bytes packet;
     for(int count=0;count<64&&conn_->recv(packet);++count) {
@@ -396,7 +436,7 @@ void Client::poll(uint64_t now) {
         {Archive a(data);Message type{};header(a,type);
          if(a.ok()&&type==Message::SnapshotDelta&&data.size()>=9&&data.size()<=131072){auto records=delta_.decode(std::string_view(data).substr(9));ok=records&&recordsSnapshot(*records,s);}
          else ok=decodeSnapshot(packet,s);}
-        if(!ok|| (ready_&&(s.tick<=latest_.tick||s.localSlot!=latest_.localSlot||s.ack<latest_.ack)))continue;
+        if(!ok|| (latest_.localSlot&&(s.tick<=latest_.tick||s.localSlot!=latest_.localSlot||s.ack<latest_.ack)))continue;
         if(ready_&&s.ack>sequence_)continue;
         latest_=std::move(s);
         auto own=std::find_if(latest_.characters.begin(),latest_.characters.end(),[&](const auto& p){return p.slot==latest_.localSlot;});
@@ -410,6 +450,13 @@ void Client::poll(uint64_t now) {
         while(!pending_.empty()&&pending_.front().sequence<=latest_.ack)pending_.pop_front();
         for(const auto& input:pending_)predict(input);
         ready_=true;
+        if(dial_)lastProgress_=now;
+    }
+    if(dial_&&(conn_->state()==ConnState::Closed||now-*lastProgress_>=silenceMs_)){
+        // Keep only the confirmed floor. Never replay speculative fire/use after reconnect.
+        conn_->close();ready_=sentHello_=false;retrySince_=now;
+        delta_.reset();pending_.clear();sequence_=latest_.ack;
+        for(const auto& actor:latest_.characters)if(actor.slot==latest_.localSlot)predicted_=actor;
     }
 }
 bool Client::submit(actor::Input input) {

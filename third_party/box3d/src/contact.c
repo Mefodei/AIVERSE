@@ -134,6 +134,7 @@ void b3InitializeContactRegisters( void )
 		b3AddType( b3_meshShape, b3_sphereShape );
 		b3AddType( b3_meshShape, b3_capsuleShape );
 		b3AddType( b3_meshShape, b3_hullShape );
+		b3AddType( b3_meshShape, b3_meshShape );
 		b3AddType( b3_heightShape, b3_sphereShape );
 		b3AddType( b3_heightShape, b3_capsuleShape );
 		b3AddType( b3_heightShape, b3_hullShape );
@@ -151,7 +152,12 @@ void b3CreateContact( b3World* world, b3Shape* shapeA, b3Shape* shapeB, int chil
 
 	if ( s_registers[typeA][typeB].supported == false )
 	{
-		// For example, no mesh vs mesh collision
+		return;
+	}
+
+	if ( typeA == b3_meshShape && typeB == b3_meshShape &&
+		 ( shapeA->flags & shapeB->flags & b3_enableMeshPairs ) == 0 )
+	{
 		return;
 	}
 
@@ -226,7 +232,8 @@ void b3CreateContact( b3World* world, b3Shape* shapeA, b3Shape* shapeB, int chil
 	}
 
 	// todo impose these restrictions to make life easier
-	B3_ASSERT( shapeB->type == b3_sphereShape || shapeB->type == b3_capsuleShape || shapeB->type == b3_hullShape );
+	B3_ASSERT( shapeB->type == b3_sphereShape || shapeB->type == b3_capsuleShape || shapeB->type == b3_hullShape ||
+			   ( typeA == b3_meshShape && typeB == b3_meshShape ) );
 	// B3_ASSERT( bodyB->type != b3_staticBody );
 
 	// Is either body static?
@@ -249,7 +256,8 @@ void b3CreateContact( b3World* world, b3Shape* shapeA, b3Shape* shapeB, int chil
 	}
 
 	// Disabling speculative collision also disables recycling.
-	if ( ( bodyA->flags & b3_enableContactRecycling ) != 0 && ( bodyB->flags & b3_enableContactRecycling ) != 0 &&
+	// Two thin surfaces can cross within the recycle tolerance. Query them every step.
+	if ( typeB != b3_meshShape && ( bodyA->flags & b3_enableContactRecycling ) != 0 && ( bodyB->flags & b3_enableContactRecycling ) != 0 &&
 		 ( contact->flags & b3_enableSpeculativePoints ) != 0 )
 	{
 		contact->flags |= b3_contactRecycleFlag;

@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-eight",
+  "owner": "network",
+  "changed_paths": [
+    "apps/place/PlaceClient.cpp",
+    "apps/place/PlaceClient.h",
+    "apps/place/PlaceProtocol.cpp",
+    "apps/place/PlaceServer.cpp",
+    "apps/place/PlaceServer.h",
+    "apps/studio-web/src/panels/ReplicationInspector.tsx",
+    "apps/studio-web/src/panels/replicaFields.ts",
+    "apps/studio-web/tests/replicaFields.test.mjs",
+    "docs/agents/feature-policy.json",
+    "docs/handoff/studio-html5/place-world-state.md",
+    "docs/multiplayer-wave-one.md",
+    "engine/net/replica/DamageReplica.h",
+    "engine/net/replica/EcsEntities.h",
+    "engine/net/replica/EcsMirrors.h",
+    "engine/net/replica/PlantReplica.h",
+    "engine/net/replica/WorldReplica.h",
+    "examples/place/arena.json",
+    "skills/network/aiverse-replica/SKILL.md",
+    "tests/editor/replica_fields_mcp.py",
+    "tests/place/place_tests.cpp"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": true,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Selected public FRACTURE, deformation and TerraWeave plant streams on named entities.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Authoritative ECS projection to reliable fields with identity, delta patches, digest and observer scope.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "WorldReplica::read, trackWorldMirror, WorldSample, DamageReplica and PlantReplica.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-replica covers subscriptions, limits and lifecycle.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Registry audited. game_file_read and game_file_write switched deformation mode and added a full-width plant key, reopened and launched.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Packaged Place clients ran the configured arena and reconnected.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "World state saved fracture, Sprite and plant species 7 with the largest uint64 key through a test file bridge.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Saved and reopened policy through MCP. Authoritative state remains with the subsystem owners.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph nodes or graph runtime changed.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Up to 64 targets. Unchanged immutable deformation bypasses encoding. 145-point updates, oversize refusal, existing 16-client 4G regression.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS native and Studio web components verified. Other hosts untested.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing Replica, EcsMirrors, ObjectDeformation, FRACTURE and TerraWeave resources.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Native two-client world stream updates, late join, removal, invalid policies and malformed payloads passed.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "examples/place/arena.json and server and client code in the multiplayer guide.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Five native suites, 50 Replica tests, 24 Node tests, graphical reconnect and MCP scene launch.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Agent and integration records included.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide covers scope, limits, native API and verification.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eight.md",
+        "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Targets 5.1.0. Release and site publication pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-replica"
+    ],
+    "mcp_tools": [
+      "game_file_read",
+      "game_file_write"
+    ],
+    "studio_panels": [
+      "game",
+      "inspector"
+    ],
+    "studio_methods": [
+      "studio.placeGroup",
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-eight-2994df56e9.json"
+  ]
+}

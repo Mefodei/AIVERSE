@@ -35,6 +35,8 @@ struct ForestEcologySpecies {
     uint32_t minSoilWaterPermille=150;
     uint32_t crownRadiusFactorPermille=3000; // multiplier of root radius
     uint32_t seedSpreadCm=700;
+    uint32_t inheritancePermille=0; // zero keeps the original lifecycle
+    uint32_t variationPermille=0;   // founder and per-birth deviation
 };
 
 inline void validateForestEcologySpecies(const ForestEcologySpecies& s) {
@@ -49,6 +51,7 @@ inline void validateForestEcologySpecies(const ForestEcologySpecies& s) {
        s.floodTolerancePermille>1000 ||
        s.minSoilWaterPermille>1000 ||
        s.crownRadiusFactorPermille<100 || s.crownRadiusFactorPermille>10000 ||
+       s.inheritancePermille>1000 || s.variationPermille>500 ||
        s.seedSpreadCm<50 || s.seedSpreadCm>20000)
         throw std::invalid_argument("TerraWeave invalid forest ecology species");
 }
@@ -72,6 +75,14 @@ inline void validateForestEcologySettings(const ForestEcologySettings& s) {
         throw std::invalid_argument("TerraWeave invalid forest ecology settings");
 }
 
+struct ForestLineage {
+    uint64_t parentKey=0;
+    uint32_t generation=0;
+    uint32_t maturityFactor=1000,waterFactor=1000;
+    bool established=false;
+    bool operator==(const ForestLineage&) const = default;
+};
+
 struct ForestEcologyPlantState {
     AnchoredPlantId id{};
     uint64_t lastEvaluatedTick=0;
@@ -80,7 +91,30 @@ struct ForestEcologyPlantState {
     uint64_t lastSeedEpoch=0;
     bool dead=false;
     bool recruited=false; // new procedural-age sapling, not an old scatter tree
+    ForestLineage lineage{};
 };
+
+// GPU-TWIN: exempt — discrete founder and accepted birth events only.
+// Keep the site penalty out of the genes inherited by the next generation.
+inline ForestLineage forestLineage(const ForestEcologySpecies& s,AnchoredPlantId id,
+                                   const ForestEcologyPlantState* parent) {
+    const auto gene=[&](uint32_t inherited,uint64_t salt){
+        const auto hash=detail::mix64(id.key^(uint64_t(id.speciesId)<<32)^salt);
+        const int mutation=int(hash%(2*s.variationPermille+1))-int(s.variationPermille);
+        const int bias=(int(inherited)-1000)*int(s.inheritancePermille)/1000;
+        return uint32_t(std::clamp(1000+bias+mutation,500,1500));
+    };
+    ForestLineage result;
+    if(parent){
+        if(parent->lineage.generation==UINT32_MAX)
+            throw std::overflow_error("TerraWeave forest generation");
+        result.parentKey=parent->id.key;
+        result.generation=parent->lineage.generation+1;
+    }
+    result.maturityFactor=gene(parent?parent->lineage.maturityFactor:1000,0x67726f77);
+    result.waterFactor=gene(parent?parent->lineage.waterFactor:1000,0x77617472);
+    return result;
+}
 
 struct ForestEcologyResource {
     uint32_t version=1;
@@ -93,12 +127,19 @@ struct ForestEcologyResource {
 };
 
 inline void validateForestEcologyResource(const ForestEcologyResource& state) {
-    if(state.version!=1 || state.plants.size()>262144u ||
+    if((state.version!=1 && state.version!=2) || state.plants.size()>262144u ||
        (state.initialized && state.lastStepTick<state.initialTick))
         throw std::invalid_argument("TerraWeave invalid forest ecology resource");
     AnchoredPlantId last{};
     bool started=false;
     for(const auto& item:state.plants) {
+        const auto& g=item.lineage;
+        if((state.version==1 && g!=ForestLineage{}) ||
+           g.maturityFactor<500 || g.maturityFactor>1500 ||
+           g.waterFactor<500 || g.waterFactor>1500 ||
+           bool(g.parentKey)!=bool(g.generation) || g.parentKey==item.id.key ||
+           (g.parentKey && !item.recruited))
+            throw std::invalid_argument("TerraWeave malformed forest lineage");
         if(!item.id.key || !item.id.speciesId ||
            (started && !(last<item.id)) ||
            (state.initialized && item.lastEvaluatedTick>state.lastStepTick))
@@ -114,10 +155,18 @@ inline void io(Archive& a,ForestEcologyPlantState& p) {
 inline void io(Archive& a,ForestEcologyResource& state) {
     a(state.version,state.initialTick,state.lastStepTick,
       state.cursor,state.revision,state.initialized);
-    uint32_t count=a.count(state.plants.size(),54);
+    if(state.version!=1 && state.version!=2){a.fail();return;}
+    uint32_t count=a.count(state.plants.size(),state.version==2?75:54);
     if(!a.ok() || count>262144u){a.fail();return;}
     if(!a.writing())state.plants.assign(count,{});
-    for(auto& p:state.plants)if(a.ok())a(p);
+    for(auto& p:state.plants) {
+        if(!a.ok())break;
+        a(p);
+        if(state.version==2){
+            auto& g=p.lineage;
+            a(g.parentKey,g.generation,g.maturityFactor,g.waterFactor,g.established);
+        }
+    }
     if(!a.writing() && a.ok()) {
         try{validateForestEcologyResource(state);}
         catch(const std::exception&){a.fail();}
@@ -290,6 +339,7 @@ struct ForestEcologyResult {
 struct ForestEcologyGeometry {
     std::function<uint32_t(const AnchoredPlant&,uint32_t)> light;
     std::function<std::optional<RootAnchor>(const AnchoredPlant&,AnchoredPlantId,int64_t,int64_t)> recruit;
+    bool allowGrassClumps=false; // mapped aggregate patches only, no individual blades
 };
 
 // Plants must be a stable, rooted, interactable subset. O(N) index creation
@@ -341,7 +391,9 @@ inline ForestEcologyResult advanceForestEcology(
     for(size_t i=0;i<plants.size();++i){
         const auto& p=plants[i];
         if(!p.anchor.speciesId || !p.anchor.plantKey ||
-           p.anchor.roots.habit==PlantHabit::Grass ||
+           (p.anchor.roots.habit==PlantHabit::Grass &&
+            (!geometry || !geometry->allowGrassClumps || p.fallen ||
+             p.anchor.roots!=defaultRootProfile(PlantHabit::Grass))) ||
            (i && p.anchor.speciesId==plants[i-1].anchor.speciesId &&
             p.anchor.plantKey==plants[i-1].anchor.plantKey))
             throw std::invalid_argument("TerraWeave invalid rooted ecology population");
@@ -400,6 +452,20 @@ inline ForestEcologyResult advanceForestEcology(
         if(availableLight>environment.sunPermille)throw std::invalid_argument("TerraWeave invalid canopy light");
         const PlantEnvironment before=plant.environment;
         auto& env=plant.environment;
+        auto& genes=history.lineage;
+        if(policy.inheritancePermille && !genes.established){
+            // GPU-TWIN: exempt — one-time establishment decision at first site sample.
+            next.version=2;
+            if(!genes.parentKey)genes=forestLineage(policy,id,nullptr);
+            const auto resources=std::min({availableLight,environment.waterPermille,
+                                           environment.nutrientsPermille});
+            const auto ticks=policy.matureTicks*genes.maturityFactor*(2000-resources);
+            const auto maturity=std::clamp<uint64_t>((ticks+999999)/1000000,1,policy.lifespanTicks-1);
+            // Preserve authored adults, including implicit mature legacy trees.
+            if(!env.matureTicks)env.ageTicks=std::max(env.ageTicks,policy.matureTicks);
+            env.matureTicks=env.ageTicks>=env.matureTicks?std::min(env.ageTicks,maturity):maturity;
+            genes.established=true;
+        }
         if(env.matureTicks==0){
             // Legacy authoring defined matureTicks==0 as already mature.
             // Opting such a tree into ecology must not unexpectedly shrink
@@ -434,14 +500,15 @@ inline ForestEcologyResult advanceForestEcology(
         history.floodStressTicks=stressStep(history.floodStressTicks,
             environment.floodedPermille>policy.floodTolerancePermille);
         history.droughtStressTicks=stressStep(history.droughtStressTicks,
-            environment.waterPermille<policy.minSoilWaterPermille);
+            environment.waterPermille<std::min(1000u,policy.minSoilWaterPermille*
+                (policy.inheritancePermille?genes.waterFactor:1000u)/1000));
         if(env.ageTicks>=policy.lifespanTicks ||
            history.shadeStressTicks>=policy.shadeDeathTicks ||
            history.floodStressTicks>=policy.floodDeathTicks ||
            history.droughtStressTicks>=policy.droughtDeathTicks) {
             history.dead=true;
             result.died.push_back({id,completedTick});
-        }else if(env.ageTicks>=policy.matureTicks &&
+        }else if(env.ageTicks>=(policy.inheritancePermille?env.matureTicks:policy.matureTicks) &&
                  availableLight>=policy.shadeTolerancePermille &&
                  env.waterPermille>=cfg.minimumSoilWaterPermille &&
                  env.nutrientsPermille>=cfg.minimumSoilNutrientsPermille &&
@@ -486,6 +553,9 @@ inline ForestEcologyResult advanceForestEcology(
                     AnchoredPlant newborn;newborn.anchor=*placement;
                     newborn.environment={0,policy.matureTicks,policy.lifespanTicks,availableLight,
                         env.waterPermille,env.nutrientsPermille};
+                    ForestEcologyPlantState record{child,completedTick,0,0,0,0,false,true};
+                    if(policy.inheritancePermille)record.lineage=forestLineage(policy,child,&history);
+                    histories.insert_or_assign(child,record);
                     seedlings.push_back(newborn);occupiedIds.insert(child);
                     result.born.push_back({child,id,placement->xCm,placement->zCm,completedTick});
                 }
@@ -519,13 +589,10 @@ inline ForestEcologyResult advanceForestEcology(
         next.cursor=uint64_t(at-plants.begin())%plants.size();
     }
     next.plants.clear();
-    next.plants.reserve(histories.size()+seedlings.size());
+    next.plants.reserve(histories.size());
     for(const auto& [id,record]:histories) {
         if(occupiedIds.contains(id))next.plants.push_back(record);
     }
-    for(const auto& child:seedlings)
-        next.plants.push_back({{child.anchor.speciesId,
-                               child.anchor.plantKey},completedTick,0,0,0,0,false,true});
     std::sort(next.plants.begin(),next.plants.end(),
         [](const auto& a,const auto& b){return a.id<b.id;});
     if(next.revision==UINT64_MAX)

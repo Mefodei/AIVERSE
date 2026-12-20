@@ -179,6 +179,21 @@ inline Json sampleStudioPlanetForest(const World& ecs,const game::Surface& surfa
         }catch(const std::exception&){++rejected;}
         row.set("rootRadiusCm",Json::number(int64_t(plant.anchor.roots.radiusCm)));
         row.set("rootDepthCm",Json::number(int64_t(plant.anchor.roots.depthCm)));
+        row.set("matureTicks",Json::string(std::to_string(plant.environment.matureTicks)));
+        if(history && history->version==2){
+            const auto entry=std::lower_bound(history->plants.begin(),history->plants.end(),id,
+                [](const auto& p,auto key){return p.id<key;});
+            if(entry!=history->plants.end() && entry->id==id){
+                const auto& g=entry->lineage;
+                if(g.established || g.parentKey){
+                    row.set("generation",Json::number(int64_t(g.generation)));
+                    row.set("parentKey",Json::string(std::to_string(g.parentKey)));
+                    row.set("established",Json::fromBool(g.established));
+                    row.set("maturityFactor",Json::number(int64_t(g.maturityFactor)));
+                    row.set("waterFactor",Json::number(int64_t(g.waterFactor)));
+                }
+            }
+        }
         row.set("ageTicks",Json::string(std::to_string(plant.environment.ageTicks)));
         row.set("supportPermille",Json::number(int64_t(plant.support.supportPermille)));
         row.set("dead",Json::fromBool(dead.contains(id)));row.set("fallen",Json::fromBool(plant.fallen));

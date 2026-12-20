@@ -1,0 +1,11 @@
+{
+  "sha": "c6652910aa63004bfe6955f4c2156428fdf10f4d",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3.12 -B tests/editor/ui_sprites_mcp.py \"$B/aiversemcp\" \"$PWD\"\nctest --test-dir \"$B\" -R \"^(ecs_native_persistence_test|deformation_mesh_metal|deformation_mesh|physics_runtime|physics_scene|object_deformation|object_deformation_metal|collider_shape|studio_session)$\" --no-tests=error --timeout 250 -V > \"$B/moving-final.log\" 2>&1\ngrep -E \"CCD|mesh pairs|rotated triangle|PASS ECS|Metal mesh axes|dynamic mesh responds|Passed|PASS Box3D|PASS sprite collision|PASS model collision|Metal 1026|PASS Metal raster|100% tests passed|collider_shape:\" \"$B/moving-final.log\"\ntest $(grep -c \" Passed \" \"$B/moving-final.log\") -eq 9\ntest $(grep -c \"PASS ECS .* CCD fast pair\" \"$B/moving-final.log\") -eq 2\ntest $(grep -c \"PASS ECS .* CCD impact limit\" \"$B/moving-final.log\") -eq 6\ntest $(grep -c \"PASS ECS .* CCD exhaustion policy\" \"$B/moving-final.log\") -eq 2\ngrep -q \"mesh CCD exhaustion policies\" \"$B/moving-final.log\"\ntest $(grep -c \"PASS ECS .* CCD safe continuation\" \"$B/moving-final.log\") -eq 2\ngrep -q \"mesh CCD safe continuation\" \"$B/moving-final.log\"\ntest $(grep -c \"PASS ECS .* CCD moving convex guard\" \"$B/moving-final.log\") -eq 2\ngrep -q \"mesh CCD moving convex guard\" \"$B/moving-final.log\"\ngrep -q \"mesh CCD impact limits are per dynamic body\" \"$B/moving-final.log\"\ngrep -q \"Metal mesh axes impact 243\" \"$B/moving-final.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/sprite-deformation-c6652910aa.log.txt",
+  "sha256": "09e37a99d901b996ff6a77d0104a35976b8448cf4b1ac5b405aabdbc6ff08044"
+}

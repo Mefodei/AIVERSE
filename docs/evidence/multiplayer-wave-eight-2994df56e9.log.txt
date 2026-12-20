@@ -1,0 +1,124 @@
+48:     ECS fields, 100 edits: full=6992 delta=2411 reliable bytes
+48: ok   entity_interest_policy_position_overrides_and_reentry (0 ms)
+48: ok   object_interest_validation_and_reuse (0 ms)
+48: ok   object_interest_absolute_priority_under_snapshot_cap (0 ms)
+48: ok   peer_snapshot_cap_splits_large_removal_batches (5 ms)
+48: ok   peer_snapshot_budget_isolated_and_live_stats_match_server (8 ms)
+48: ok   peer_budget_and_counters_are_scoped_to_welcomed_connection (0 ms)
+48: ok   simulated_port_udp_loopback_and_live_disable (14 ms)
+48: ok   simulated_port_loss_and_duplicates_both_directions (1 ms)
+48: ok   simulated_port_seed_matches_mobile_endpoint (1 ms)
+48: ok   simulated_port_bounded_queues_and_pump (2 ms)
+48: 50 tests, 65979 checks, 0 failed
+1/5 Test   #48: aiverse_replica_tests ............   Passed    3.67 sec
+495: [place 1/27] START ecs_owner_prediction_under_asymmetric_load
+495:   prediction load: 240 writes, 14 outstanding before drain, 156.4 / 75.0 ms interpolation
+495: [place 1/27] PASS ecs_owner_prediction_under_asymmetric_load | wall 0.1 s
+495:     523 bodies, tick avg 1.151 ms worst 13.346 ms, 28881 B/s per client, convergence: resting bodies worst 0.0068 m, 126 awake mean 0.025 m (missing 0, extra 0)
+495:     500 dynamic bodies: 0 moved > 0.3 m, 0 awake after 10 s, tick avg 0.021 ms
+495: [place 4/27] START place_world_streams_late_join_and_clear
+495: [place 4/27] PASS place_world_streams_late_join_and_clear | wall 0.2 s
+495: [place 5/27] START place_world_stream_validation
+495: [place 5/27] PASS place_world_stream_validation | wall 0.0 s
+495: [place 11/27] START place_snapshot_delivery_policy
+495: [place 11/27] PASS place_snapshot_delivery_policy | wall 0.0 s
+495: [place 12/27] START visual_range_owner_rpc_and_reentry
+495: [place 12/27] PASS visual_range_owner_rpc_and_reentry | wall 0.0 s
+495: [place 13/27] START visual_interest_policy_validation
+495: [place 13/27] PASS visual_interest_policy_validation | wall 0.0 s
+495: [place 14/27] START prefab_playback_late_join
+495: [place 14/27] PASS prefab_playback_late_join | wall 0.0 s
+495: [place 15/27] START public_ecs_visuals_interpolate_and_hide_private_members
+495: [place 15/27] PASS public_ecs_visuals_interpolate_and_hide_private_members | wall 0.0 s
+495: [place 16/27] START owner_rpc_replies_events_and_lua
+495: [place 16/27] PASS owner_rpc_replies_events_and_lua | wall 0.1 s
+495: [place 17/27] START owner_rpc_server_tick_limits
+495: [place 17/27] PASS owner_rpc_server_tick_limits | wall 0.0 s
+495: [place 18/27] START owner_prediction_replays_assignments_and_retires_lease
+495: [place 18/27] PASS owner_prediction_replays_assignments_and_retires_lease | wall 0.0 s
+495: [place 19/27] START typed_entity_replication_tracks_native_components
+495: [place 19/27] PASS typed_entity_replication_tracks_native_components | wall 0.0 s
+495: 1502 checks, 0 failed
+2/5 Test  #495: place ............................   Passed   41.92 sec
+497: 1260 checks, 0 failed
+3/5 Test  #497: place_secure .....................   Passed    4.52 sec
+498: PASS live profile changes, measured loss and recovery on the same connection group
+498: PASS independent client loss, profile recovery and reconnect
+4/5 Test  #498: place_studio_group ...............   Passed   10.61 sec
+5/5 Test #1089: studio_session ...................   Passed   46.83 sec
+100% tests passed, 0 tests failed out of 5
+Verified Studio bundle and packaged Place client
+ok 1 - Place editing preserves unrelated JSON bytes and nested sections
+ok 2 - Place policy rejects unknown keys, unsafe owner writes and invalid ranges
+ok 3 - typed fields round trip without mixing entity scopes
+ok 4 - native fields reject aliases, type confusion and invalid vectors
+ok 5 - visuals require one public native position and survive save and reopen
+ok 6 - RPC and prefab sections edit independently without rewriting unrelated bytes
+ok 7 - RPC signatures resolve owner writes within the correct entity or player
+ok 8 - prefab visuals require the referenced prefab and bounded animation options
+ok 9 - prefab drafts check content paths, earlier parents, vectors and collection bounds
+ok 10 - visual delivery options survive shape changes and clear when the visual goes away
+ok 11 - RPC cooldown requires whole ticks, compatible burst and exclusive target field
+ok 12 - replication limits preserve missing defaults, explicit zeroes and untouched source bytes
+ok 13 - scene network settings are optional and only patch the root object
+ok 14 - snapshot budgets require known integer fields within server bounds
+ok 15 - Place status reports live slots and session counters separately from byte budgets
+ok 16 - simulation controls require a ready group with native support and preserve generation exactly
+ok 17 - confirmation waits for the requested profile, survives reconnect and never follows a new group
+ok 18 - simulation labels show cumulative group packets and confirmed profile without changing scene settings
+ok 19 - owner prediction persists for individual named ECS fields only
+ok 20 - each client confirms its own independent network profile
+ok 21 - network physics persists independently and leaves unowned Place data intact
+ok 22 - network physics rejects invalid values on open and save
+ok 23 - world channels round trip without rounding plant keys or editing unrelated data
+ok 24 - reject invalid public world channels both on open and on save
+# pass 24
+registered=730, required_families=36
+PASS ui_sprites: object_deformation_preview, sprite_deformation_preview, ui_sprites_preview, ui_sprites_create
+PASS macro: macro_material_templates, macro_surface_validate, macro_surface_save, texture_graph_get, texture_graph_bake_set, texture_graph_material_variant, material_apply
+PASS core: open_game, map_validate
+PASS actor_map: actor_get, actor_set
+PASS scene: scene_entity_list, scene_component_set
+PASS camera: lens_scene_get, lens_camera_set
+PASS animation: animation_graph_list, animation_graph_set
+PASS motion_director: motion_list, motion_create, motion_get, motion_set, motion_validate, motion_providers, motion_sample, motion_generate, motion_retarget
+PASS terrain: terraweave_photo_preview, terraweave_photo_import, terrain_sculpt, terrain_material, terraweave_meadow_get, terraweave_meadow_set
+PASS planet_forest: planet_forest_get, planet_forest_set, planet_forest_plant, planet_forest_move, planet_forest_remove
+PASS lighting: light_list, scene_light_create, lightbake_get, lightbake_set, lightbake_bake, lightbake_status
+PASS physis: physis_get, physis_set
+PASS haptics: haptics_get, haptics_validate, haptics_set, haptics_preview
+PASS neural: neural_model_list, neural_model_info, neural_run, neural_benchmark, neural_dataset_info
+PASS xr: xr_bindings, xr_ar_recording_info, xr_ar_recording_hit
+PASS lockstep: lockstep_project_get, lockstep_project_set, lockstep_replay_verify, lockstep_desync_report, lockstep_desync_diff
+PASS online: online_project_get, online_project_set, online_server_config_set, online_server_config_get
+PASS mods: mods_policy_get, mods_policy_set, mods_resolve, mods_preview_file, mods_new, mods_manifest_update
+PASS difficulty: balance_curve_catalog, balance_curve_evaluate, balance_curve_trial, balance_curve_get, balance_curve_preview, balance_curve_set, balance_curve_study, balance_curve_experiment
+PASS playtest: playtest_run, playtest_report_get
+PASS timetravel: timetravel_open, timetravel_status, timetravel_seek, timetravel_state, timetravel_commands, timetravel_find_divergence, timetravel_trace_write, timetravel_trace_compare, timetravel_restore_check, timetravel_close
+PASS liqua: liqua_presets, liqua_list, liqua_get, liqua_set, liqua_delete, liqua_preview
+PASS spectrafx: fx_graph_list, fx_graph_set
+PASS postfx: postfx_get
+PASS geometry: modeling_inspector_preview, geometry_catalog, strata_capabilities
+PASS human: human_schema, human_create, human_look_schema, human_look_save, human_look_get
+PASS building: building_graph_diagnostics, building_list_styles, building_generate, bridge_generate, building_module_simulate, building_module_list
+PASS strategic_diplomacy: strategic_diplomacy, strategic_load, strategic_state, strategic_order, strategic_bots, strategic_campaign_state, strategic_campaign_apply
+PASS ai_graphs: ai_graph_list, ai_graph_get, ai_graph_validate, ai_graph_catalog, ai_graph_set, ai_graph_history_status, ai_graph_history_step, ai_policy_train, studio_runtime_ai_dataset, ai_model_list, ai_model_get, ai_model_validate, ai_model_set
+PASS graphs: graph_catalog, graph_list, graph_get, graph_node_catalog, graph_validate, graph_edit, graph_save, graph_diagnostics, graph_dependencies, graph_property_schema, graph_asset_dependencies, graph_runtime_capabilities, graph_runtime_probe, graph_live_snapshot, graph_live_watch, graph_live_profile, graph_gpu_profile, graph_debug_session, texture_graph_catalog, texture_graph_list, texture_graph_get, texture_graph_validate, texture_graph_set, texture_graph_preview, texture_graph_bake, texture_graph_templates, texture_graph_bake_set, texture_graph_cache, texture_graph_publications_get, texture_graph_publication_finalize, texture_graph_publication_quarantine, texture_graph_quarantine_get, texture_graph_quarantine_restore, texture_graph_publication_resume, texture_graph_material_variant, texture_graph_gpu_preview
+PASS pulse: pulse_summary, pulse_hotspots, pulse_situations, pulse_frame, pulse_compare, pulse_experiment_report, pulse_survey_report, pulse_reproduction_report
+PASS mcp: mcp_registry, feature_readiness_get, feature_readiness_query, feature_readiness_status_get, feature_readiness_refresh
+PASS simulation: simulation_budget_plan, time_series_preview, scenario_timeline_preview
+PASS studio_preview: studio_preview_session
+PASS studio_planet_view: studio_planet_forest_live, studio_planet_scene_get, studio_planet_scene_body_set, studio_planet_scene_camera_set
+PASS studio_assets: studio_asset_history, studio_asset_catalog, studio_asset_meta_patch, studio_asset_folder_create, studio_asset_dependencies, studio_asset_recovery_storage, studio_asset_trash_list, studio_asset_trash_restore_review, studio_asset_trash_restore, studio_asset_delete, studio_asset_recovery_quota_set, studio_asset_trash_cleanup_review, studio_asset_move_preview, studio_asset_move_commit, studio_agent_history_list, studio_agent_history_step, studio_agent_batch_preview, studio_agent_batch_apply, studio_history_capabilities, studio_owner_history, studio_owner_history_step, studio_save_documents, studio_asset_history_reset_review
+PASS Studio linked-only metadata and standalone refusal
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+FEATURE {"declared_status": "not_run", "id": "multiplayer-wave-eight", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["game_file_read", "game_file_write"]}
+NOTE: authoring and GPU validation still need dedicated per-system tests.
+PASS live profile changes, measured loss and recovery on the same connection group
+PASS independent client loss, profile recovery and reconnect
+PASS two clients, same character after reconnect, server port released
+PASS concurrent Place groups on separate ports, independent stop
+PASS live profile changes, measured loss and recovery on the same connection group
+PASS independent client loss, profile recovery and reconnect
+PASS two clients, same character after reconnect, server port released
+PASS MCP policy save, stale write rejection, reopen and launch

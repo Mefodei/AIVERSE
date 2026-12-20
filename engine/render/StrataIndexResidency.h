@@ -38,6 +38,11 @@ struct IndexSpan {
     uint32_t firstIndex = 0, indexCount = 0;
     bool valid() const { return indexCount != 0; }
 };
+// Mesh-page mode only: the node's records in the streamed vertex arena.
+struct VertexSpan {
+    uint32_t firstVertex = 0, vertexCount = 0;
+    bool valid() const { return vertexCount != 0; }
+};
 struct IndexResidencyStats {
     uint64_t activeBytes = 0, pinnedRootBytes = 0, budgetBytes = 0;
     // Stage 15.2: the arena is a fixed GPU allocation, activeBytes counts
@@ -56,6 +61,10 @@ struct IndexResidencyStats {
     uint64_t generations = 0, uploads = 0, evictions = 0;
     uint64_t deferredDemands = 0, failedUploads = 0;
     uint32_t residentNodes = 0;
+    // Mesh-page mode: live vertex records and the reserved vertex arena.
+    // uploadedBytes/gpuTransferBytes include the vertex payload too.
+    uint64_t activeVertexBytes = 0, vertexBudgetBytes = 0, vertexArenaBytes = 0;
+    bool meshPages = false;
 };
 // Stage18.2: difference of monotonic source counters before/after one
 // residency attempt. Failed attempts can still transfer orphan GPU bytes.
@@ -93,7 +102,13 @@ public:
                     size_t budgetBytes, std::string* error = nullptr,
                     bool preferIncremental = false,
                     size_t uploadBudgetBytes = 0,
-                    std::shared_ptr<DiskIndexPages> diskPages = {});
+                    std::shared_ptr<DiskIndexPages> diskPages = {},
+                    size_t vertexBudgetBytes = 0);
+    // Mesh-page mode (vertexBudgetBytes > 0, mesh-page archive, incremental
+    // Metal/Vulkan only): vertices stream from disk with their indices into
+    // a second fixed arena; indices are rebased onto that arena, so draws
+    // bind vertexBuffer() with base vertex 0 and never read the source VB.
+    bool meshPages() const { return vertexBuffer_.valid(); }
     bool incrementalEnabled() const { return bool(incremental_); }
     // Atomic compact/repack: requests promote complete sibling groups along
     // each path (parent->children). Rejected requests retain a drawable
@@ -109,8 +124,13 @@ public:
     bool resident(uint32_t primitive, uint32_t node) const {
         return span(primitive,node).valid();
     }
+    VertexSpan vertexSpan(uint32_t primitive, uint32_t node) const;
     gfx::BufferHandle buffer() const { return buffer_; }
-    bool valid() const { return device_ && device_->gpuHealthy() && buffer_.valid(); }
+    gfx::BufferHandle vertexBuffer() const { return vertexBuffer_; }
+    bool valid() const {
+        return device_ && device_->gpuHealthy() && buffer_.valid() &&
+               (!meshMode_ || vertexBuffer_.valid());
+    }
     const IndexResidencyStats& stats() const { return stats_; }
     void shutdown(gfx::Device& device);
 
@@ -118,7 +138,11 @@ private:
     const ModelAsset* asset_ = nullptr; // immutable borrowed CPU backing data
     gfx::Device* device_ = nullptr; // borrowed RHI, never cross-device destroy
     gfx::BufferHandle buffer_{};
+    gfx::BufferHandle vertexBuffer_{}; // mesh-page mode only
+    bool meshMode_ = false;
     std::vector<std::vector<IndexSpan>> spans_;
+    std::vector<std::vector<VertexSpan>> vertexSpans_;
+    std::vector<std::vector<uint32_t>> pageVertices_; // archive directory
     std::vector<std::vector<uint32_t>> parent_;
     // Implementation lives in StrataIndexPages.cpp. Only Metal/Vulkan with
     // checked storage uploads use stable index offsets. GLES3/GL33 retain

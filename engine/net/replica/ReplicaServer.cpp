@@ -46,6 +46,9 @@ struct Server::Impl {
         ClassId cls = 0;
         uint8_t owner = 0;
         uint8_t gen = 0;                         // bumped on every create with this id (kept across destroy)
+        uint64_t birth = 0, lease = 0;
+        uint16_t privateChannel = 0;
+        bool sentPrivate = false;
         uint32_t refs = 0;                       // clients tracking it (id reuse waits for 0)
         std::vector<Value> values;
         // quantized snapshot slots + owner (L.slots), then per snapshot field + owner the epoch of its newest
@@ -56,11 +59,19 @@ struct Server::Impl {
         std::vector<std::pair<uint8_t, bool>> vis;
         uint64_t relDirty = 0;                   // reliable fields changed since the last broadcast
         std::array<float, 3> pos{};
+        int positionField = -1;
+        float radius = 0, priority = 1;
+        void readPosition(const FieldLayout& f) {
+            Value n;
+            dequantize(f, &q[size_t(f.slot)], n);
+            pos = {n.f[0], n.f[1], n.f[2]};
+        }
     };
     struct Track {
         uint32_t stamp = 0;                      // relevance pass / change-log dedup stamp of the snapshot being built
         bool on = false;                         // tracked: the client has it or a create is on the way
         bool rel = false;                        // relevant now (on && !rel: removing, in Peer::leaving)
+        uint64_t deferredFields = 0;
         bool settled = false;                    // every send confirmed: nothing to repair, only changes matter
         bool inWork = false, inLeaving = false;
         uint8_t cst = kPending, rst = kPending;  // create / removal state
@@ -77,6 +88,7 @@ struct Server::Impl {
     struct Rec { uint32_t seq = 0; uint64_t at = 0; bool acked = false; };
     struct Peer {
         std::unique_ptr<Conn> conn;
+        PeerStats stats;
         uint8_t slot = 0;
         bool welcomed = false, closing = false;
         uint64_t attachedAt = 0, lastPoll = 0, lastTokenAt = 0;
@@ -109,6 +121,7 @@ struct Server::Impl {
     ServerOptions opt;
     Layout layout;
     Server* self = nullptr;
+    uint64_t nextToken = 0;
     std::vector<Obj> objs{1};                    // index = id; 0 unused
     std::vector<uint64_t> vers{0};               // by id: epoch of the newest quantized change (snapshot field or owner)
     // Change log: ids created / destroyed / moved / changed / re-owned / re-visibility'd, once per epoch each.
@@ -116,7 +129,6 @@ struct Server::Impl {
     uint64_t logStart = 0;                       // absolute index of changeLog[0]
     std::vector<uint64_t> logged{0};             // by id: epoch it was last logged
     float slack = 0;                             // viewer movement that does not need a full relevance pass
-    bool gridBuilt = false;
     std::vector<ObjectId> freeIds;               // FIFO: oldest freed first
     size_t freeHead = 0;
     std::array<std::unique_ptr<Peer>, 256> peers;
@@ -124,6 +136,9 @@ struct Server::Impl {
     uint64_t epoch = 1;                          // ++ after every broadcast; set() stamps changes with it
     ServerStats stats;
     std::vector<ObjectId> relDirty;
+    // The ordered stream guarantees one shared base for continuously eligible
+    // peers. Only retain pre-change values until this broadcast.
+    std::map<std::pair<ObjectId, int>, std::string> deltaBases;
     bool inPoll = false;
     float maxRadius = 0, cell = 32;
     aiverse::spatial::SparseCellBuckets<3, GridEnt> cells;   // SPATIUM persistent cell buckets
@@ -146,9 +161,6 @@ struct Server::Impl {
         maxRadius = opt.defaultRadius;
         for (size_t c = 0; c < schema.size(); ++c) maxRadius = std::max(maxRadius, schema.cls(ClassId(c)).radius);
         cell = std::max(opt.cellSize > 0 ? opt.cellSize : 32.0f, maxRadius * kHysteresis / 64.0f);
-        float minRadius = opt.defaultRadius;
-        for (size_t c = 0; c < schema.size(); ++c) if (schema.cls(ClassId(c)).radius > 0) minRadius = std::min(minRadius, schema.cls(ClassId(c)).radius);
-        slack = minRadius * kViewSlack;
     }
 
     void logChange(ObjectId id) {
@@ -169,7 +181,11 @@ struct Server::Impl {
     }
 
     // ---------------------------------------------------------------- sending helpers
-    void sendReliable(Peer& p, const Bytes& b) { p.conn->send(b); stats.reliableBytes += b.size(); }
+    void sendReliable(Peer& p, const Bytes& b) {
+        p.conn->send(b);
+        p.stats.reliableBytes += b.size();
+        stats.reliableBytes += b.size();
+    }
     void sendField(Peer& p, ObjectId id, const Obj& o, int f) {
         ByteWriter w;
         w.u8(uint8_t(Msg::Field)); w.u32(id); w.u16(o.cls); w.u8(o.gen); w.u8(uint8_t(f));
@@ -182,6 +198,16 @@ struct Server::Impl {
         p.closing = true;
     }
 
+    void invalidateOwner(ObjectId id, Obj& o) {
+        if (o.sentPrivate && o.owner) {
+            ByteWriter w;
+            w.u32(id); w.u64(o.lease); w.u8(0); // ordered revocation on the same reliable stream
+            self->send(o.owner, o.privateChannel, w.buf);
+        }
+        o.sentPrivate = false;
+        o.lease = ++nextToken;
+    }
+
     // ---------------------------------------------------------------- peers
     void drop(uint8_t slot) {
         auto& pp = peers[slot];
@@ -190,6 +216,13 @@ struct Server::Impl {
         for (ObjectId id : pp->tracked) release(id);
         pp->conn->close();
         pp.reset();
+        // A newly authenticated peer may immediately reuse this numeric slot.
+        for (ObjectId id = 1; id < objs.size(); ++id) {
+            Obj& o = objs[id];
+            if (!o.alive) continue;
+            if (o.owner == slot) self->setOwner(id, 0);
+            if (!o.vis.empty() && visOf(o, slot) >= 0) self->resetVisibility(id, slot);
+        }
         if (was && self->onLeave) self->onLeave(slot);
     }
 
@@ -271,7 +304,11 @@ struct Server::Impl {
         uint16_t channel = r.u16();
         Bytes payload;
         if (!readBytes(r, payload, opt.maxMessageBytes) || !r.atEnd()) { ++stats.rejected; return; }
-        if (p.msgTokens < 1) { ++stats.rejected; return; }
+        if (p.msgTokens < 1) {
+            ++stats.rejected;
+            if (self->onRateLimited) self->onRateLimited(p.slot, channel, payload);
+            return;
+        }
         p.msgTokens -= 1;
         if (self->onMessage) self->onMessage(p.slot, channel, payload);
     }
@@ -291,7 +328,8 @@ struct Server::Impl {
         const double interval = 1000.0 / opt.snapshotRate;
         p.nextSnap = double(now) + std::fmod(p.slot * 7.0, interval);   // spread clients over the interval
         p.lastTokenAt = now;
-        p.tokens = double(opt.bytesPerSecond) / opt.snapshotRate;
+        p.stats.bytesPerSecond = opt.bytesPerSecond;
+        p.tokens = double(p.stats.bytesPerSecond) / opt.snapshotRate;
         p.msgTokens = opt.maxMessagesPerSecond;
         p.full = true;
         p.logPos = logEnd();
@@ -335,6 +373,10 @@ struct Server::Impl {
 
     void buildGrid() {
         // cells and their index persist (no per-broadcast allocation); a world that moved far away resets them
+        // Recompute reach and movement tolerance in the existing pass. SparseCellBuckets
+        // visits occupied cells for large ranges, including radii above the class default.
+        maxRadius = 0;
+        float minRadius = opt.defaultRadius;
         cells.beginFrame(objs.size());
         always.clear(); forced.clear();
         for (auto& o : owned) o.clear();
@@ -342,16 +384,18 @@ struct Server::Impl {
         for (ObjectId id = 1; id < objs.size(); ++id) {
             const Obj& o = objs[id];
             if (!o.alive) continue;
-            const ClassDef& c = schema.cls(o.cls);
-            if (c.alwaysRelevant || c.positionField < 0) always.push_back(id);
+            if (o.radius == 0) always.push_back(id);
             else {
+                maxRadius = std::max(maxRadius, o.radius);
+                minRadius = std::min(minRadius, o.radius);
                 const int32_t cx = cellOf(o.pos[0]), cy = cellOfY(o.pos[1]), cz = cellOf(o.pos[2]);
                 minCy = std::min(minCy, cy); maxCy = std::max(maxCy, cy);
-                cells.insert({cx, cy, cz}, {id, o.pos[0], o.pos[1], o.pos[2], radiusOf(o.cls), !o.vis.empty()});
+                cells.insert({cx, cy, cz}, {id, o.pos[0], o.pos[1], o.pos[2], o.radius, !o.vis.empty()});
             }
             if (o.owner) owned[o.owner].push_back(id);
             if (!o.vis.empty()) forced.push_back(id);
         }
+        slack = minRadius * kViewSlack;
     }
 
     void markRelevant(Peer& p, ObjectId id, float d) {
@@ -397,9 +441,8 @@ struct Server::Impl {
         if (!o) return false;
         const int vis = o->vis.empty() ? -1 : visOf(*o, p.slot);
         if (vis >= 0) return vis == 1;
-        const ClassDef& c = schema.cls(o->cls);
-        if (c.alwaysRelevant || c.positionField < 0 || o->owner == p.slot) return true;
-        float r = radiusOf(o->cls);
+        if (o->radius == 0 || o->owner == p.slot) return true;
+        float r = o->radius;
         const Track& t = p.tracks[id];
         if (t.on && t.rel) r *= kHysteresis;
         float best = -1;
@@ -454,6 +497,13 @@ struct Server::Impl {
             if (!t.on) startTrack(p, id);
             else if (!t.rel) { t.settled = false; if (t.rseq) t.cst = kPending; }   // removal cancelled
             t.rel = true;
+            // Removal can be cancelled before its ACK. Replay only the current
+            // values withheld while hidden, including values reset to empty.
+            if (t.deferredFields) {
+                for (int f : layout.classes[objs[id].cls].reliableFields)
+                    if (t.deferredFields & (uint64_t(1) << f)) sendField(p, id, objs[id], f);
+                t.deferredFields = 0;
+            }
             if (!(t.settled && vers[id] <= t.syncVer)) addWork(p, id);
         } else if (t.on && t.rel) {
             t.rel = false; t.settled = false; t.rseq = 0; t.rst = kPending;
@@ -476,7 +526,6 @@ struct Server::Impl {
         if (p.tracks.size() < objs.size()) p.tracks.resize(objs.size());
         const uint64_t pending = logEnd() - std::min(p.logPos, logEnd());
         if (p.full || p.logPos < logStart || pending > p.tracked.size() + 64 || viewersMoved(p)) {
-            if (!gridBuilt) { buildGrid(); gridBuilt = true; }
             collectRelevant(p);
             for (ObjectId id : p.tracked) if (p.tracks[id].stamp != p.stamp) setRel(p, id, false, 0);
             for (ObjectId id : rel) setRel(p, id, true, p.tracks[id].dist);
@@ -572,8 +621,8 @@ struct Server::Impl {
     }
 
     void snapshot(Peer& p, uint64_t now) {
-        const double perSnap = double(opt.bytesPerSecond) / opt.snapshotRate;
-        p.tokens = std::min(p.tokens + double(opt.bytesPerSecond) * double(now - std::min(now, p.lastTokenAt)) / 1000.0,
+        const double perSnap = double(p.stats.bytesPerSecond) / opt.snapshotRate;
+        p.tokens = std::min(p.tokens + double(p.stats.bytesPerSecond) * double(now - std::min(now, p.lastTokenAt)) / 1000.0,
                             2 * perSnap);
         p.lastTokenAt = now;
         updateRelevance(p);
@@ -617,10 +666,12 @@ struct Server::Impl {
                 uint32_t bits = 0;
                 if (!evaluate(p, id, pk, bits)) continue;
             }
-            t.acc += schema.cls(o.cls).priority * (1.0f / (1.0f + t.dist / radiusOf(o.cls))) + 1e-6f;
+            t.acc += o.priority * (o.radius > 0 ? 1.0f / (1.0f + t.dist / o.radius) : 1.0f) + 1e-6f;
             cands.push_back({o.owner == p.slot ? 1e30f : t.acc, id});
         }
-        stats.relevant += p.tracked.size() - p.leaving.size();
+        p.stats.relevant = p.tracked.size() - p.leaving.size();
+        stats.relevant += p.stats.relevant;
+        uint64_t starved = 0;
 
         // budget: best first (accumulated priority, then id). Owned objects go first and may use the whole
         // maxSnapshotBytes. A few candidates (the budget likely fits them all) are evaluated in work order and
@@ -628,8 +679,22 @@ struct Server::Impl {
         // pops, stopping when even the smallest entry seen cannot fit or after kMaxMisses misses in a row.
         const uint64_t hardBits = uint64_t(opt.maxSnapshotBytes) * 8;
         const uint64_t budgetBits = std::min<uint64_t>(uint64_t(std::max(0.0, p.tokens) * 8), hardBits);
-        uint64_t used = 8 + 96 + 12;
-        { uint32_t prev = 0; for (ObjectId id : removals) { used += uint64_t(BitWriter::varBits(prev ? id - prev - 1 : id)); prev = id; } }
+        // Reserve both variable-width counts before selecting payloads. Removed
+        // IDs are delta-coded in sorted order. Keep the overflow pending until
+        // another snapshot instead of marking unsent removals as in flight.
+        std::sort(removals.begin(), removals.end());
+        uint64_t used = 8 + 96 + BitWriter::varBits(uint32_t(cands.size()))
+                               + BitWriter::varBits(uint32_t(removals.size()));
+        ObjectId previous = 0;
+        size_t included = 0;
+        for (ObjectId id : removals) {
+            const uint64_t bits = BitWriter::varBits(previous ? id - previous - 1 : id);
+            if (used + bits > hardBits) break;
+            used += bits;
+            previous = id;
+            ++included;
+        }
+        removals.resize(included);
         taken.clear();
         auto worse = [](const Cand& a, const Cand& b) { return a.key != b.key ? a.key < b.key : a.id > b.id; };
         const auto fits = [&](const Cand& c, uint32_t bits) { return used + bits <= (c.key >= 1e29f ? hardBits : budgetBits); };
@@ -649,7 +714,7 @@ struct Server::Impl {
                 std::sort(evals.begin(), evals.end(), [&](const Eval& a, const Eval& b) { return worse(b.c, a.c); });
                 for (auto& e : evals) {
                     if (fits(e.c, e.bits)) { taken.push_back(e.pick); used += e.bits; }
-                    else ++stats.starved;
+                    else ++starved;
                 }
             }
         } else {
@@ -667,13 +732,12 @@ struct Server::Impl {
                 if (!evaluate(p, end->id, pk, bits)) continue;   // changed back to what the client has
                 minBits = minBits ? std::min(minBits, bits) : bits;
                 if (fits(*end, bits)) { taken.push_back(pk); used += bits; misses = 0; }
-                else { ++stats.starved; ++misses; }
+                else { ++starved; ++misses; }
             }
-            stats.starved += uint64_t(end - cands.begin());
+            starved += uint64_t(end - cands.begin());
         }
         p.lastTaken = taken.size();
         std::sort(taken.begin(), taken.end(), [](const Pick& a, const Pick& b) { return a.id < b.id; });
-        std::sort(removals.begin(), removals.end());
 
         // write
         const uint32_t seq = ++p.seq;
@@ -737,6 +801,10 @@ struct Server::Impl {
         p.ring[seq & p.ringMask] = Rec{seq, now, false};
         p.tokens -= double(out.size());
         p.conn->sendLatest(out);
+        ++p.stats.snapshots;
+        p.stats.snapshotBytes += out.size();
+        p.stats.starved += starved;
+        stats.starved += starved;
         ++stats.snapshots;
         stats.snapshotBytes += out.size();
     }
@@ -759,13 +827,36 @@ struct Server::Impl {
         for (ObjectId id : relDirty) {
             Obj* o = obj(id);
             if (!o || !o->relDirty) continue;
+            std::map<int, Bytes> patches;
+            for (auto it = deltaBases.lower_bound({id, 0}); it != deltaBases.end() && it->first.first == id; ++it) {
+                int f = it->first.second;
+                if (!(o->relDirty & (uint64_t(1) << f))) continue;
+                ByteWriter w;
+                w.u8(uint8_t(Msg::FieldDelta)); w.u32(id); w.u16(o->cls); w.u8(o->gen); w.u8(uint8_t(f));
+                if (writeFieldDelta(w, it->second, o->values[size_t(f)].s)) patches.emplace(f, std::move(w.buf));
+            }
             for (auto& pp : peers) {
                 if (!pp || !pp->welcomed || pp->closing || id >= pp->tracks.size() || !pp->tracks[id].on) continue;
-                for (int f = 0; f < 64; ++f) if (o->relDirty & (uint64_t(1) << f)) sendField(*pp, id, *o, f);
+                Track& t = pp->tracks[id];
+                float dist;
+                if (!t.rel || !relevantTo(*pp, id, dist)) {
+                    t.deferredFields |= o->relDirty;
+                    continue;
+                }
+                for (int f : layout.classes[o->cls].reliableFields) {
+                    const uint64_t bit = uint64_t(1) << f;
+                    if (!(o->relDirty & bit)) continue;
+                    auto patch = patches.find(f);
+                    // Never leak the hidden baseline, even via its checksum.
+                    if (patch != patches.end() && !(t.deferredFields & bit)) sendReliable(*pp, patch->second);
+                    else sendField(*pp, id, *o, f);
+                }
+                t.deferredFields &= ~o->relDirty;
             }
             o->relDirty = 0;
         }
         relDirty.clear();
+        deltaBases.clear();
     }
 };
 
@@ -795,6 +886,7 @@ ObjectId Server::create(ClassId cls) {
     const uint8_t gen = uint8_t(o.gen + 1);
     o = Impl::Obj{};
     o.alive = true;
+    o.birth = ++I.nextToken;
     o.cls = cls;
     o.gen = gen;
     I.vers[id] = I.epoch;
@@ -802,8 +894,11 @@ ObjectId Server::create(ClassId cls) {
     o.q.assign(size_t(L.slots + L.maskBits), I.epoch);
     std::fill(o.q.begin(), o.q.begin() + L.slots, 0);
     for (int f : L.snapFields) quantize(L.fields[size_t(f)], o.values[size_t(f)], &o.q[size_t(L.fields[size_t(f)].slot)]);
-    int pf = I.schema.cls(cls).positionField;
-    if (pf >= 0) { Value n = normalize(L.fields[size_t(pf)], Value{}); o.pos = {n.f[0], n.f[1], n.f[2]}; }
+    const ClassDef& c = I.schema.cls(cls);
+    o.positionField = c.positionField;
+    o.priority = c.priority;
+    if (!c.alwaysRelevant && c.positionField >= 0) o.radius = I.radiusOf(cls);
+    if (o.positionField >= 0) o.readPosition(L.fields[size_t(o.positionField)]);
     I.logChange(id);
     return id;
 }
@@ -812,6 +907,9 @@ void Server::destroy(ObjectId id) {
     auto& I = *impl_;
     auto* o = I.obj(id);
     if (!o) return;
+    I.invalidateOwner(id, *o);
+    if (o->relDirty)
+        I.deltaBases.erase(I.deltaBases.lower_bound({id, 0}), I.deltaBases.upper_bound({id, 63}));
     const uint32_t refs = o->refs;
     const uint8_t gen = o->gen;
     *o = Impl::Obj{};
@@ -844,16 +942,14 @@ static void setResolvedField(Server::Impl& I, Server::Impl::Obj& o,
             o.fver(L)[f.snap] = I.epoch;
             I.logChange(id);
         }
-        if (changed && field == I.schema.cls(o.cls).positionField) {
-            Value n;
-            dequantize(f, &o.q[size_t(f.slot)], n);
-            o.pos = {n.f[0], n.f[1], n.f[2]};
-        }
+        if (changed && field == o.positionField) o.readPosition(f);
         cur = v;
         return;
     }
     Value n = normalize(f, v);
     if (normalize(f, cur) == n) { cur = v; return; }
+    if (!(o.relDirty & (uint64_t(1) << field)) && I.schema.cls(o.cls).fields[size_t(field)].delta && !cur.s.empty())
+        I.deltaBases.emplace(std::make_pair(id, field), std::move(cur.s));
     cur = (f.kind == FieldKind::String || f.kind == FieldKind::Bytes) ? n : v;
     if (!o.relDirty) I.relDirty.push_back(id);
     o.relDirty |= uint64_t(1) << field;
@@ -882,10 +978,32 @@ const Value& Server::get(ObjectId id, int field) const {
     return o->values[size_t(field)];
 }
 
+bool Server::setInterest(ObjectId id, float radius, float priority, int positionField) {
+    auto& I = *impl_;
+    auto* o = I.obj(id);
+    if (!o || !std::isfinite(radius) || !std::isfinite(priority) ||
+        (radius != 0 && (radius < 0.1f || radius > 1024)) || priority < 0.1f || priority > 10 ||
+        positionField < -1) return false;
+    if (positionField == -1) positionField = o->positionField;
+    if (positionField < 0 && radius > 0) return false;
+    if (positionField != o->positionField) {
+        const auto& fields = I.schema.cls(o->cls).fields;
+        const size_t index = size_t(positionField);
+        if (index >= fields.size() || fields[index].kind != FieldKind::Vec3 || fields[index].reliable) return false;
+        o->positionField = positionField;
+        o->readPosition(I.layout.classes[o->cls].fields[index]);
+    } else if (o->radius == radius && o->priority == priority) return true;
+    o->radius = radius;
+    o->priority = priority;
+    I.logChange(id);
+    return true;
+}
+
 void Server::setOwner(ObjectId id, uint8_t slot) {
     auto* o = impl_->obj(id);
     if (!o || o->owner == slot) return;
     const auto& L = impl_->layout.classes[o->cls];
+    impl_->invalidateOwner(id, *o);
     o->owner = slot;
     o->q[size_t(L.ownerSlot)] = slot;
     impl_->vers[id] = impl_->epoch;
@@ -895,9 +1013,34 @@ void Server::setOwner(ObjectId id, uint8_t slot) {
 
 uint8_t Server::ownerOf(ObjectId id) const { auto* o = impl_->obj(id); return o ? o->owner : 0; }
 
+uint64_t Server::incarnation(ObjectId id) const {
+    auto* o = impl_->obj(id);
+    return o ? o->birth : 0;
+}
+
+uint64_t Server::ownerLease(ObjectId id) const {
+    auto* o = impl_->obj(id);
+    if (!o || !o->owner || Impl::visOf(*o, o->owner) == 0) return 0;
+    const auto& peer = impl_->peers[o->owner];
+    return peer && peer->welcomed && !peer->closing ? o->lease : 0;
+}
+
+bool Server::sendOwner(ObjectId id, uint16_t channel, const Bytes& payload) {
+    auto* o = impl_->obj(id);
+    if (!ownerLease(id) || payload.size() > 4096 || (o->sentPrivate && o->privateChannel != channel)) return false;
+    ByteWriter w;
+    w.u32(id); w.u64(o->lease); w.u8(1);
+    writeBytes(w, payload);
+    send(o->owner, channel, w.buf);
+    o->sentPrivate = true;
+    o->privateChannel = channel;
+    return true;
+}
+
 void Server::setVisibleTo(ObjectId id, uint8_t slot, bool on) {
     auto* o = impl_->obj(id);
     if (!o || slot == 0) return;
+    if (!on && o->owner == slot && Impl::visOf(*o, slot) != 0) impl_->invalidateOwner(id, *o);
     impl_->logChange(id);
     for (auto& [s, v] : o->vis) if (s == slot) { v = on; return; }
     o->vis.push_back({slot, on});
@@ -944,6 +1087,22 @@ std::vector<uint8_t> Server::clients() const {
     std::vector<uint8_t> out;
     for (auto& p : impl_->peers) if (p && p->welcomed && !p->closing) out.push_back(p->slot);
     return out;
+}
+
+std::optional<PeerStats> Server::peerStats(uint8_t slot) const {
+    const auto& p = impl_->peers[slot];
+    if (!p || !p->welcomed || p->closing) return std::nullopt;
+    return p->stats;
+}
+
+bool Server::setPeerBudget(uint8_t slot, int bytesPerSecond) {
+    auto& p = impl_->peers[slot];
+    if (!p || !p->welcomed || p->closing) return false;
+    if (bytesPerSecond != 0 && (bytesPerSecond < 4096 || bytesPerSecond > 10000000)) return false;
+    p->stats.bytesPerSecond = bytesPerSecond ? bytesPerSecond : impl_->opt.bytesPerSecond;
+    // Preserve debt, and never grant fresh credit just for changing a setting.
+    p->tokens = std::min(p->tokens, 2.0 * p->stats.bytesPerSecond / impl_->opt.snapshotRate);
+    return true;
 }
 
 void Server::setViewers(uint8_t slot, const std::vector<std::array<float, 3>>& points) {
@@ -1027,7 +1186,6 @@ void Server::broadcast(uint64_t now) {
         if (pp->nextSnap <= double(now)) pp->nextSnap = double(now) + interval;
         pp->conn->update(now);
     }
-    I.gridBuilt = false;
     I.trimLog();
     ++I.epoch;
 }

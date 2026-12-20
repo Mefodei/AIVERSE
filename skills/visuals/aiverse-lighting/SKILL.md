@@ -5,6 +5,8 @@ description: Configure and integrate AIVERSE Light entities, probe GI and Luma d
 
 # AIVERSE lighting
 
+Read authored map light entities through `GameLights::parseLightWorld`. Keep source indices for Studio and preserve mixed and baked inclusion when capturing the bake.
+
 Read `AGENTS.md`, `docs/studio-light-entities.md`, `docs/dynamic-gi.md`,
 `docs/luma-native-lighting.md` and the latest lighting handoff. Use PRISMA's
 existing image pipeline for post-processing; do not build a second renderer.

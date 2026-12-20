@@ -1,0 +1,27 @@
+ 1/11 Test  #100: vivid_human_appearance .................   Passed    1.47 sec
+ 2/11 Test  #285: asset_license_import ...................   Passed    2.34 sec
+338: PASS Online process killed during recovery with waiting clients
+338: PASS durable checkpoint across two Online restarts with original lease fence
+338: PASS regional crash, drain, cold agent restore, fresh tickets and two ECS peers
+ 3/11 Test  #338: online_backend .........................   Passed   40.43 sec
+ 4/11 Test  #392: ecs_native_persistence_test ............   Passed    0.04 sec
+ 5/11 Test  #408: ecs_library_surface_access_test ........   Passed    0.05 sec
+411: PASS native GameCore map World Processes hydration, opt-in, persistence, replay and rollback
+ 6/11 Test  #411: world_processes_gamecore_native_test ...   Passed    0.82 sec
+412: PASS planetary cave region set, edit isolation, save and rollback
+ 7/11 Test  #412: terraweave_caverns_planet_authority ....   Passed    2.51 sec
+775: PASS Studio recovery journal counters
+ 8/11 Test  #775: online_mcp .............................   Passed    4.88 sec
+ 9/11 Test #1092: studio_human_creator ...................   Passed    0.49 sec
+10/11 Test #1100: studio_authored_lights .................   Passed    0.35 sec
+11/11 Test #1138: studio_session .........................   Passed   36.09 sec
+100% tests passed, 0 tests failed out of 11
+PASS native MCP portrait and body measurements
+PASS combined Studio web assets
+compute_twin_catalog: OK, 276 algorithms (62 bit-exact, 59 tolerance/conservative, 155 exempt), 40 support headers
+Agent contract routing: 0 error(s)
+Validated 342 skills, 27 intents and isolated library mappings
+Feature compliance: 5 manifest(s), 0 error(s)
+PASS Release rejects a denied asset before packaging
+PASS Release web estimate for a project without a ledger
+PASS native MCP asset licence refusal

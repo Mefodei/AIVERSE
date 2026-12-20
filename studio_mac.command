@@ -26,7 +26,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
   ( cd apps/studio-web && { cmp -s package.json node_modules/.aiverse-package.json || { npm install --no-package-lock --no-audit --no-fund && cp package.json node_modules/.aiverse-package.json; }; } && npx vite build ) || { echo "WEB BUILD FAILED"; exit 1; }
   GEN=""; command -v ninja >/dev/null && GEN="-G Ninja"
   echo "== configure"
-  cmake -S . -B build/mac $GEN -DCMAKE_BUILD_TYPE=Release -DAIVERSE_BUILD_STUDIO_HTML5=ON -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_CLIENT=ON "-DAIVERSE_STUDIO_WEB_DIST=$PWD/apps/studio-web/dist" || { echo "CONFIGURE FAILED"; exit 1; }
+  cmake -S . -B build/mac $GEN -DCMAKE_BUILD_TYPE=Release -DAIVERSE_BUILD_STUDIO_HTML5=ON -DAIVERSE_ENABLE_PHYSICS=ON -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_CLIENT=ON "-DAIVERSE_STUDIO_WEB_DIST=$PWD/apps/studio-web/dist" || { echo "CONFIGURE FAILED"; exit 1; }
   echo "== build"
   cmake --build build/mac --target aiverse_studio -j 8 || { echo "BUILD FAILED"; exit 1; }
   echo "== open"

@@ -107,7 +107,73 @@ static Result run(bool incremental) {
         return {sim.checksum(),sim.tick(),session.stats().rollbacks};
     }
 }
+static void sessionRoleChecks() {
+    Simulation sim({},std::make_unique<Toy>());
+    sim.setup(Json::object(),Json::object());
+    Command input;
+    input.player=1;input.seq=1;input.type=1;input.param=35;
+    auto receive=[](uint32_t,const std::vector<Command>&){};
+    auto checksum=[](uint32_t,uint64_t){};
+    {
+        RollbackSession session(sim,{}, {1}, receive,checksum);
+        AIVERSE_TEST_CHECK(sim.role()==WorldRole::LockstepPeer && !sim.hasLocalAuthority());
+        auto other=input;other.player=2;
+        AIVERSE_TEST_CHECK(sim.submit(other)==0);
+        sim.inject(input); // caller cannot bypass the lockstep buffer
+        session.confirm(0,1,{input});
+        session.update(.05,0);
+        AIVERSE_TEST_CHECK(sim.tick()==1 && sim.executedCommands().size()==1);
+        AIVERSE_TEST_CHECK(sim.world().resource<Score>()->points==36);
+    }
+    const auto tick=sim.tick();
+    sim.step();
+    AIVERSE_TEST_CHECK(sim.tick()==tick && !sim.hasLocalAuthority() && sim.submit(input)==0);
+    AIVERSE_TEST_CHECK(!sim.canAttachSession(WorldRole::Mirror));
+    for(auto role:{WorldRole::Authority,WorldRole::Offline,WorldRole::Mirror,WorldRole::Replay,WorldRole::ReplicaClient}){
+        SimConfig cfg;cfg.role=role;
+        Simulation incompatible(cfg,std::make_unique<Toy>());
+        bool refused=false;
+        try { RollbackSession session(incompatible,{}, {1},receive,checksum); }
+        catch(const std::invalid_argument&) { refused=true; }
+        AIVERSE_TEST_CHECK(refused && incompatible.role()==role && !incompatible.hasCommandSink());
+    }
+}
+
+static void checkpointRecovery() {
+    SimConfig conf{99,20,1,true};
+    Simulation source(conf,std::make_unique<Toy>()), restored(conf,std::make_unique<Toy>());
+    source.setup(Json::object(),Json::object());
+    restored.setup(Json::object(),Json::object());
+    SessionConfig cfg;
+    cfg.checksumInterval=2;
+    cfg.retainCheckpoints=true;
+    auto frame=[](uint32_t,const std::vector<Command>&){};
+    auto checksum=[](uint32_t,uint64_t){};
+    RollbackSession a(source,cfg,{1},frame,checksum);
+    a.update(.1,100);
+    AIVERSE_TEST_CHECK(!a.checkpoint(2,source.checksum()));
+    Command c;
+    c.player=1;c.seq=1;c.tick=1;c.type=1;c.param=41;
+    a.confirm(0,2,{c});
+    a.update(0,100);
+    const auto hash=source.checksum();
+    AIVERSE_TEST_CHECK(!a.checkpoint(2,hash^1));
+    auto state=a.checkpoint(2,hash);
+    AIVERSE_TEST_CHECK(state && state->tick==2);
+    restored.loadState(*state);
+    RollbackSession b(restored,cfg,{1},frame,checksum);
+    AIVERSE_TEST_CHECK(restored.checksum()==hash && b.confirmedNext()==2);
+    a.confirm(2,4,{});
+    b.confirm(0,6,{c});
+    a.update(.2,300);
+    b.update(.2,300);
+    AIVERSE_TEST_CHECK(source.tick()==6 && restored.tick()==6 && restored.checksum()==source.checksum());
+    std::cout<<"PASS confirmed ECS checkpoint after correction and exact continuation\n";
+}
+
 int main(){
+    checkpointRecovery();
+    sessionRoleChecks();
     static_assert(!std::is_polymorphic_v<GameModule>);
     static_assert(!std::is_copy_constructible_v<GameModule>);
     auto installer = std::make_unique<Toy>();

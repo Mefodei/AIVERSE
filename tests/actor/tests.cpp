@@ -1,4 +1,5 @@
 #include "engine/net/authority/Session.h"
+#include "engine/platform/TemplatesDir.h"
 #include "engine/pack/Sha256.h"
 #include "engine/game/GameCore.h"
 #include "engine/net/Rollback.h"
@@ -12,6 +13,7 @@
 #include <thread>
 #include "engine/net/LatestChannel.h"
 #include "engine/world/ChunkScene.h"
+#include "engine/world/NativeRestartState.h"
 #include "engine/net/Udp.h"
 #include "engine/render/CameraBehavior.h"
 #include <stdexcept>
@@ -576,7 +578,36 @@ void network(Json rules,Json map) {
 }
 // Real authority server lifecycle: disk creation, WAL replay, checkpoint
 // rotation, content mismatch refusal and fail-closed publication.
+static void restartControllers(){
+    using Restart=world::NativeRestartState;
+    Restart::Data d,decoded;
+    d.contentIdentity="fixture";d.rngIncrement=1;d.tickRate=60;
+    d.players.resize(2);
+    d.players[0].slot=1;d.players[0].controller=SeatController::Computer;
+    d.players[1].slot=2;d.players[1].controller=SeatController::Empty;
+    std::string bytes;
+    CHECK(Restart::encode(d,bytes)&&Restart::decode(bytes,decoded));
+    CHECK(decoded.players.at(0).controller==SeatController::Computer);
+    CHECK(decoded.players.at(1).controller==SeatController::Empty);
+    for(uint32_t version:{1u,2u}){
+        std::string fixture;
+        Archive a(&fixture);
+        a(version,d.contentIdentity,d.seed,d.rngState,d.rngIncrement,d.tick,d.tickRate);
+        a.count(d.players.size());
+        for(auto& p:d.players){
+            uint8_t alive=1,invalid=255;
+            a(p.slot,p.team,alive,p.name);
+            if(version==2)a(invalid);
+        }
+        a.count(0);a.count(0);
+        CHECK(a.ok());
+        CHECK(Restart::decode(fixture,decoded)==(version==1));
+        CHECK(decoded.players.at(0).controller==SeatController::Human);
+        CHECK(decoded.players.at(1).controller==SeatController::Computer);
+    }
+}
 static void durableAuthorityRestart(bool async=false){
+    restartControllers();
 #if defined(__unix__) || defined(__APPLE__) || defined(_WIN32)
     namespace fs=std::filesystem;
     struct Temp {
@@ -612,6 +643,7 @@ static void durableAuthorityRestart(bool async=false){
         CHECK(server.finalizedTick()==tick+1);
     };
     actor::CharacterSnapshot expected;
+    HashSections beforeRestore;
     uint64_t rng=0;
     {
         Server server(rules,map,1);
@@ -634,6 +666,7 @@ static void durableAuthorityRestart(bool async=false){
         advance(server);
         expected=server.module().snapshot(server.simulation(),1);
         rng=server.simulation().rng().state();
+        beforeRestore=server.simulation().checksumSections();
         CHECK(server.simulation().tick()==5);
         Server duplicate(rules,map,1);
         CHECK(!duplicate.enablePersistence(temp.dir,uuid,true));
@@ -681,6 +714,19 @@ static void durableAuthorityRestart(bool async=false){
         CHECK(restored.simulation().tick()==5);
         CHECK(restored.simulation().rng().state()==rng);
         CHECK(restored.module().snapshot(restored.simulation(),1)==expected);
+        const auto after=restored.simulation().checksumSections();
+        CHECK(after.entries.size()==beforeRestore.entries.size());
+        for(size_t i=0;i<after.entries.size();++i){
+            const auto& section=after.entries[i];
+            CHECK(section.name==beforeRestore.entries[i].name);
+            // The component archive includes process-local Entity indices.
+            // Portable checkpoints compare this mapping by persistent ID instead.
+            if(section.hash!=beforeRestore.entries[i].hash){
+                std::printf("Remapped checksum section %s\n",section.name.c_str());
+                CHECK(section.name=="ecs.persistent.aiverse.world.region_stable_identity");
+            }
+        }
+        std::puts("PASS restored authority gameplay, RNG and resource sections");
         advance(restored);
         CHECK(restored.simulation().tick()==6);
         struct UnsupportedResource{int value=7;};

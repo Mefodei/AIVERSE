@@ -1400,6 +1400,16 @@ static void b3ResetProxy( b3World* world, b3Shape* shape, bool wakeBodies, bool 
 	b3ValidateSolverSets( world );
 }
 
+void b3Shape_EnableMeshPairs( b3ShapeId shapeId, bool enabled )
+{
+    b3World* world = b3GetUnlockedWorld( shapeId.world0 );
+    if ( world == NULL ) return;
+    b3Shape* shape = b3GetShape( world, shapeId );
+    if ( shape->type != b3_meshShape || ((shape->flags & b3_enableMeshPairs) != 0) == enabled ) return;
+    shape->flags = enabled ? shape->flags | b3_enableMeshPairs : shape->flags & ~b3_enableMeshPairs;
+    b3ResetProxy( world, shape, true, true );
+}
+
 void b3Shape_SetFilter( b3ShapeId shapeId, b3Filter filter, bool invokeContacts )
 {
 	b3World* world = b3GetUnlockedWorld( shapeId.world0 );

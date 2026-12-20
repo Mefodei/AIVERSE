@@ -32,7 +32,7 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "Adds online::replyInt(const Json&, const char* key, int64_t def) to Online.h; existing declarations are unchanged.",
+      "note": "Adds online::replyInt(const Json&, const char* key, int64_t def) to Online.h; existing declarations are unchanged. Wave nine adds optional party listing fields and browse/entry calls. Existing reply integer fallback is unchanged. See docs/features/multiplayer-wave-nine.json.",
       "evidence": [
         "engine/net/online/Online.h"
       ]

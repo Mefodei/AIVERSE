@@ -4,6 +4,22 @@ Written by MAIN as stage 0 for the agents `agent-planet-sim`, `agent-planet-rend
 Everything here is additive: a map without `world` / `generate` loads, plays and looks exactly as before
 (checksums of every game in `templates/` must not change).
 
+## ECS ownership in 5.1.0
+
+Read `game::planetSurfaceState(world)` for the immutable authored recipe, current surface
+and terrain revision. Use `GameCore::stagePlanetTerrain` for validated edits.
+The grid and spatial hash receive the same immutable surface from `bindPlanetSurface`.
+World copies share unchanged geometry. Saves retain the previous recipe, revision and
+corner encoding. Flat worlds have no geometry and a zero revision.
+
+Decorative map lights remain presentation data. `GameLights::parseLightWorld` imports
+each authored object as a `GameLights::Light` component in a presentation World.
+Runtime, Studio preview and light baking use this importer. Source indices preserve
+editor selection across invalid and filtered rows. No light enters simulation hashes.
+
+GPU-TWIN: exempt — map import and binding immutable references.
+SIMD: exempt — JSON parsing and structural ECS writes.
+
 ## 1. Bodies
 
 A map either describes today's flat battlefield (implicitly one body of kind `plane`), or has a `world` block:

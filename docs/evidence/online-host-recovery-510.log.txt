@@ -1,0 +1,3 @@
+3/3 Test #1138: studio_session ...................   Passed   74.46 sec
+100% tests passed, 0 tests failed out of 3
+Total Test time (real) = 120.25 sec

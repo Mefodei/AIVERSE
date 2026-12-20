@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "id": "ecs-planet-surface-lights",
+  "owner": "ecs",
+  "changed_paths": [
+    "apps/client/GameClientMatch.cpp",
+    "apps/client/Lobby.cpp",
+    "apps/editor/core/LightBakeCapture.h",
+    "apps/editor/core/WorldInspect.cpp",
+    "apps/headless/main.cpp",
+    "apps/studio-native/CMakeLists.txt",
+    "apps/studio-native/StudioAuthoredLights.h",
+    "apps/studio-native/tests/StudioAuthoredLightsTests.cpp",
+    "docs/agents/feature-policy.json",
+    "docs/planets.md",
+    "engine/compute/ComputeTwinCatalog.h",
+    "engine/game/Combat.cpp",
+    "engine/game/DirectControl.cpp",
+    "engine/game/Encounters.cpp",
+    "engine/game/Fidelity.cpp",
+    "engine/game/GameCore.cpp",
+    "engine/game/GameState.h",
+    "engine/game/PlanetSurfaceState.h",
+    "engine/game/Planets.cpp",
+    "engine/game/ProjectilePrograms.cpp",
+    "engine/game/Save.cpp",
+    "engine/game/ScriptApi.cpp",
+    "engine/game/Units.cpp",
+    "engine/game/Vision.cpp",
+    "engine/view/game/GameLights.cpp",
+    "engine/view/game/GameLights.h",
+    "engine/view/game/GameLightsData.cpp",
+    "engine/view/game/GameView.cpp",
+    "libraries/include/aiverselib/world/CrowdGameCoreSurface.h",
+    "libraries/include/aiverselib/world/GranularGameCorePlanetSoil.h",
+    "libraries/include/aiverselib/world/NereidPlanetBankErosion.h",
+    "libraries/include/aiverselib/world/NereidPlanetSedimentTransport.h",
+    "libraries/include/aiverselib/world/WorldProcessesNativeModule.h",
+    "libraries/include/aiverselib/world/WorldProcessesPlanetBankPipeline.h",
+    "libraries/include/aiverselib/world/WorldProcessesPlanetForestPipeline.h",
+    "libraries/include/aiverselib/world/WorldProcessesPlanetPhysicsHost.h",
+    "skills/visuals/aiverse-lighting/SKILL.md",
+    "skills/world/aiverse-planets/SKILL.md",
+    "tests/ecs_library_surface_access_test.cpp",
+    "tests/tests_view.cpp",
+    "tests/world_processes_gamecore_native_test.cpp"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": true,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "World planet resource and presentation Light component integrated.",
+      "evidence": [
+        "docs/evidence/ecs-planet-light-92df398a3c.json",
+        "docs/agent-handoffs/ecs-planet-surface-lights.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Existing grid and spatial hash share immutable geometry. ECS audit passed.",
+      "evidence": [
+        "docs/evidence/ecs-planet-light-92df398a3c.json",
+        "docs/agent-handoffs/ecs-planet-surface-lights.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "planetSurfaceState and parseLightWorld are covered by native compilation and component checks.",
+      "evidence": [
+        "docs/evidence/ecs-planet-light-92df398a3c.json",
+        "docs/agent-handoffs/ecs-planet-surface-lights.md"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Updated aiverse-lighting and aiverse-planets guidance.",
+      "evidence": [
+        "docs/evidence/ecs-planet-light-92df398a3c.json",
+        "docs/agent-handoffs/ecs-planet-surface-lights.md"
+      ]
+    },
+    "mcp": {
+      "status": "not_run",
+      "note": "Integrated mcp verification pending on the version branch.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Studio authored lights and Studio session tests passed.",
+      "evidence": [
+        "docs/agent-handoffs/510-combined-wave19.md",
+        "docs/evidence/combined-510-68ef07ad93.json"
+      ]
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Internal data ownership migration. No new graph or widget.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Native persistence, planetary cave save and rollback and GameCore replay passed.",
+      "evidence": [
+        "docs/agent-handoffs/510-combined-wave19.md",
+        "docs/evidence/combined-510-68ef07ad93.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "Internal data ownership migration. No new graph or widget.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_run",
+      "note": "Integrated performance verification pending on the version branch.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Integrated platforms verification pending on the version branch.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Uses the existing World, editor core and game view.",
+      "evidence": [
+        "docs/evidence/ecs-planet-light-92df398a3c.json",
+        "docs/agent-handoffs/ecs-planet-surface-lights.md"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Native Studio projection and bake adapter tested without a display.",
+      "evidence": [
+        "docs/evidence/ecs-planet-light-92df398a3c.json",
+        "docs/agent-handoffs/ecs-planet-surface-lights.md"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Resource access and light component examples in native fixtures.",
+      "evidence": [
+        "docs/evidence/ecs-planet-light-92df398a3c.json",
+        "docs/agent-handoffs/ecs-planet-surface-lights.md"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Focused native projection and bake passed. Full AVS5 and rollback integration pending.",
+      "evidence": [
+        "docs/evidence/ecs-planet-light-92df398a3c.json",
+        "docs/agent-handoffs/ecs-planet-surface-lights.md"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Stage log records tests, paths and outstanding acceptance.",
+      "evidence": [
+        "docs/evidence/ecs-planet-light-92df398a3c.json",
+        "docs/agent-handoffs/ecs-planet-surface-lights.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Resource ownership and migration documented in docs/planets.md.",
+      "evidence": [
+        "docs/evidence/ecs-planet-light-92df398a3c.json",
+        "docs/agent-handoffs/ecs-planet-surface-lights.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Integrated publishing verification pending on the version branch.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-lighting",
+      "aiverse-planets"
+    ],
+    "mcp_tools": [
+      "lightbake_get",
+      "lightbake_set",
+      "lightbake_bake",
+      "lightbake_status"
+    ],
+    "studio_panels": [
+      "lightbake"
+    ],
+    "studio_methods": [
+      "studio.lightBakeJob",
+      "studio.lightBakeDisplay"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/combined-510-68ef07ad93.json"
+  ]
+}

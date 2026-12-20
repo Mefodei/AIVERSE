@@ -37,8 +37,9 @@ inline bool validPlanetSurfaceCorners(const Surface& source,const std::vector<in
     }
     return true;
 }
-inline void bindPlanetSurface(GameState& gs,std::shared_ptr<const Surface> surface,uint64_t revision){
-    gs.surface=surface;gs.grid.surf=surface;gs.hash.surf=std::move(surface);
-    gs.planetTerrainRevision=revision;
+inline void bindPlanetSurface(World& world, GameState& gs,std::shared_ptr<const Surface> surface,uint64_t revision){
+    auto& planet = *world.resource<PlanetSurfaceState>();
+    planet.surface=surface;gs.grid.surf=surface;gs.hash.surf=std::move(surface);
+    planet.revision=revision;
 }
 } // namespace aiverse::game

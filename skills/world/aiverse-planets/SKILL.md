@@ -5,6 +5,8 @@ description: Make AIVERSE planet and orbit battle maps - world bodies, planet ge
 
 # Planets and orbits
 
+Read `game::planetSurfaceState(world)` for the live surface, authored recipe and revision. Stage edits with `GameCore::stagePlanetTerrain` so rollback, grid and hash bindings agree.
+
 Contract: `docs/planets.md`. A map without `world` / `generate` behaves exactly as before.
 
 1. Bodies: the map's `world.bodies` (star, planet, moon: id, kind, radius, orbit, visual) via `map_set`; `planet_info` reports what the engine sees.

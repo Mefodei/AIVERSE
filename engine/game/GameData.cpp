@@ -1,3 +1,4 @@
+#include "engine/game/ObjectDeformation.h"
 #include "engine/data/ProjectKeys.h"
 #include "GameData.h"
 #include "engine/mechanics/MultiTargetSelection.h"
@@ -759,6 +760,7 @@ Rules loadRules(const Json& j) {
         }
         t.score = tj.getFx("score", t.structure ? Real::fromInt(5) : Real::fromInt(1));
         t.view = tj["view"];
+        if(t.view.has("deformation"))(void)readDeformation(t.view["deformation"],false);
         if (t.view.has("showUpgradeTarget") && t.view["showUpgradeTarget"].type() != Json::Type::Bool)
             fail(where + " view.showUpgradeTarget", "expected boolean");
         if (const Json& sp = tj["sprite"]; !sp.isNull()) { // 2D games: presentation only, kept with the view block

@@ -1,0 +1,11 @@
+{
+  "sha": "b5dd669d6a7a7692ca131696d0f7486dcd3ed049",
+  "argv": [
+    "bash",
+    "-c",
+    "\"$B/tmp/test\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/terraweave-photo-foliage-b5dd669d6a.log.txt",
+  "sha256": "e337618cd004f25263b3d35294d38c35fe155f907c9cd687320c0871145628f8"
+}

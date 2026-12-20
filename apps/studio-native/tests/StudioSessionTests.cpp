@@ -9,6 +9,7 @@
 #include "tests/TestCheck.h"
 #include "apps/studio-native/StudioGameLaunch.h"
 #include "apps/studio-native/StudioNetworkPlay.h"
+#include "apps/studio-native/StudioPlaceGroup.h"
 #include "engine/actor/Project.h"
 #include "engine/bake/LightmapData.h"
 #include "engine/game/gen/MapGen.h"
@@ -21,6 +22,7 @@
 #include "apps/studio-native/StudioAgentHistoryPolicy.h"
 #include "apps/studio-native/StudioAssetCatalog.h"
 #include "apps/studio-native/StudioPlanetForestDocument.h"
+#include "apps/studio-native/StudioPlanetForestSnapshot.h"
 #include "apps/studio-native/StudioMaterialPublicationJournal.h"
 #include "apps/editor/core/ProjectAssetWriteLock.h"
 #include <iostream>
@@ -1067,7 +1069,7 @@ void planetWorldProcessAuthoringWorkflow(){
     const auto root=fs::canonical(fs::temp_directory_path())/("studio-planet-wp-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     const auto project=root/"fixture";fs::create_directories(project/"maps");
     fixtureFile(project/"game.json")<<R"({"module":"game","rules":"rules.json","maps":[{"file":"maps/scene.json"}]})";
-    fixtureFile(project/"rules.json")<<R"({"types":{"tree":{"health":{"max":100}}}})";
+    fixtureFile(project/"rules.json")<<R"({"types":{"tree":{"health":{"max":100}}},"nativeModules":[{"id":"world_processes","config":{}}]})";
     fixtureFile(project/"maps/scene.json")<<R"({"players":[{"name":"Blue","team":1},{"name":"Red","team":2}],
         "world":{"start":"terra","bodies":[{"id":"terra","kind":"planet","radius":64,"faceSize":8},
         {"id":"moon","kind":"moon","radius":32,"faceSize":4},{"id":"sun","kind":"star","radius":100}]},
@@ -1080,6 +1082,36 @@ void planetWorldProcessAuthoringWorkflow(){
         Json request=Json::object();request.set("id",Json::number(int64_t(1)));
         request.set("method",Json::string(method));request.set("params",Json::parse(params));return session.dispatch(request);
     };
+    {
+        namespace tw=aiverse::terraweave;
+        aiverse::game::Surface surface;
+        aiverse::game::BodyDef planet;
+        planet.id="terra";planet.radius=Real::fromInt(64);planet.faceSize=8;
+        surface.bodies.push_back(planet);surface.build();
+        aiverse::World ecs;
+        tw::TerraWeaveAuthorityResource roots;
+        tw::AnchoredPlant sapling;
+        sapling.anchor.speciesId=1;sapling.anchor.plantKey=17;
+        sapling.anchor.roots=tw::defaultRootProfile(tw::PlantHabit::Grass);
+        sapling.environment.matureTicks=210;
+        roots.rooted={sapling};
+        ecs.setResource<tw::TerraWeaveAuthorityResource>(roots);
+        ecs.setResource<evolve::PlanetRootDeliveryResource>();
+        std::vector<evolve::PlanetRootBinding> bindings{{{1,17},"terra",surface.cellCenter(surface.gridCell(0,0,2,3))}};
+        AIVERSE_TEST_CHECK(evolve::setPlanetRootBindings(ecs,surface,bindings));
+        AIVERSE_TEST_CHECK(evolve::initializePlanetDeadwood(ecs,surface));
+        tw::ForestEcologyResource eco;eco.version=2;
+        tw::ForestEcologyPlantState record;record.id={1,17};record.recruited=true;
+        record.lineage={UINT64_MAX,2,1050,930,true};
+        eco.plants.push_back(record);
+        ecs.setResource<tw::ForestEcologyResource>(eco);
+        const auto snapshot=studio::sampleStudioPlanetForest(ecs,surface,10);
+        const auto& row=snapshot["plants"][0];
+        AIVERSE_TEST_CHECK(row.getStr("habit")=="grass");
+        AIVERSE_TEST_CHECK(row.getStr("parentKey")=="18446744073709551615");
+        AIVERSE_TEST_CHECK(row.getStr("matureTicks")=="210" && row.getBool("established"));
+        AIVERSE_TEST_CHECK(row.getInt("generation")==2 && row.getInt("waterFactor")==930);
+    }
     const auto forest=call("studio.planetForest");
     Json badPlant=Json::object();badPlant.set("mapPath",forest["result"]["mapPath"]);
     badPlant.set("expectedRevision",forest["result"]["revision"]);
@@ -1088,15 +1120,16 @@ void planetWorldProcessAuthoringWorkflow(){
     const auto beforePlant=session.workspace().map.undoDepth();
     AIVERSE_TEST_CHECK(call("studio.planetForestPlant",badPlant.dump(-1).c_str()).has("error"));
     AIVERSE_TEST_CHECK(session.workspace().map.undoDepth()==beforePlant);
-    AIVERSE_TEST_CHECK(!forest.has("error")&&forest["result"].getBool("available"));
+    AIVERSE_TEST_CHECK(!forest.has("error")&&forest["result"].getBool("available")&&forest["result"].getBool("moduleEnabled"));
     Json forestPatch=Json::object();forestPatch.set("mapPath",forest["result"]["mapPath"]);
     forestPatch.set("expectedRevision",forest["result"]["revision"]);
-    forestPatch.set("forest",Json{});
+    forestPatch.set("forest",Json::parse(R"({"species":[{"id":1,"inheritancePermille":800,"variationPermille":100,"minSoilWaterPermille":300}],"plants":[{"species":1,"key":45,"habit":"grass","ageTicks":0,"at":{"body":"terra","face":0,"x":2,"y":3}}]})"));
     forestPatch.set("catalog",Json::parse(R"({"species":[{"id":1,"preset":"oak"}]})"));
     const auto depth=session.workspace().map.undoDepth();
     AIVERSE_TEST_CHECK(!call("studio.planetForestSet",forestPatch.dump(-1).c_str()).has("error"));
     AIVERSE_TEST_CHECK(session.workspace().map.undoDepth()==depth+1);
     AIVERSE_TEST_CHECK(session.workspace().map.data.worldExtra["terraweaveForest"]["species"].size()==1);
+    AIVERSE_TEST_CHECK(call("studio.planetForest")["result"]["forest"]==forestPatch["forest"]);
     AIVERSE_TEST_CHECK(call("studio.planetForestSet",forestPatch.dump(-1).c_str()).has("error"));
     AIVERSE_TEST_CHECK(!call("studio.undo").has("error")&&!session.workspace().map.data.worldExtra.has("terraweaveForest"));
     AIVERSE_TEST_CHECK(!call("studio.redo").has("error")&&session.workspace().map.data.worldExtra.has("terraweaveForest"));
@@ -1170,6 +1203,28 @@ void uiButtonSetWorkflow(aiverse::studio::StudioSession& session, const std::fil
     using namespace aiverse;
     namespace fs = std::filesystem;
     const auto output = project/"ui/sprites/controls";
+    auto local=Json::parse(R"({"id":10,"method":"studio.op","params":{"op":"object_deformation_preview","params":{"recipe":{"points":[{"radius":1,"strength":0.5}],"interiors":[{"node":"left","x":0},{"node":"right","x":2}]}}}})");
+    local.member("params").set("expectedProject",Json::string(session.workspace().project.dir));
+    const auto probe=session.dispatch(local);
+    AIVERSE_TEST_CHECK(!probe.has("error")&&!probe["result"].getBool("changed",true));
+    const auto& zones=probe["result"]["result"]["interiors"];
+    AIVERSE_TEST_CHECK(zones.size()==2&&zones[0].getBool("visible")&&!zones[1].getBool("visible"));
+    auto dent=Json::parse(R"({"id":9,"method":"studio.op","params":{"op":"sprite_deformation_preview","params":{"recipe":{"points":[{"x":0.5,"y":0,"dy":1},{"x":0.8,"y":0.8,"dx":1,"dy":0}],"byHealth":true},"hp":0.5}}})");
+    dent.member("params").set("expectedProject",Json::string(session.workspace().project.dir));
+    const auto mesh=session.dispatch(dent);
+    AIVERSE_TEST_CHECK(!mesh.has("error")&&!mesh["result"].getBool("changed",true));
+    const auto& grid=mesh["result"]["result"];
+    AIVERSE_TEST_CHECK(grid["points"].size()==117&&grid["indices"].size()==576);
+    AIVERSE_TEST_CHECK(grid["points"][6][3].toDouble()>.09&&grid["points"][6][3].toDouble()<.11);
+    AIVERSE_TEST_CHECK(grid["points"][88][2].toDouble()>.85);
+    auto& recipe=dent.member("params").member("params").member("recipe");
+    recipe.set("columns",Json::number(int64_t(20)));
+    recipe.set("rows",Json::number(int64_t(5)));
+    const auto custom=session.dispatch(dent);
+    AIVERSE_TEST_CHECK(!custom.has("error")&&!custom["result"].getBool("changed",true));
+    const auto& customGrid=custom["result"]["result"];
+    AIVERSE_TEST_CHECK(customGrid.getInt("columns")==20&&customGrid.getInt("rows")==5);
+    AIVERSE_TEST_CHECK(customGrid["points"].size()==126&&customGrid["indices"].size()==600);
     auto request = Json::parse(R"({"id":2,"method":"studio.op","params":{"op":"ui_sprites_preview","params":{"style":"modern","component":{"kind":"buttons"}}}})");
     auto& params = request.member("params");
     params.set("expectedProject", Json::string(session.workspace().project.dir));
@@ -1292,6 +1347,9 @@ void worldPersistenceWorkflow() {
                 std::this_thread::sleep_for(std::chrono::milliseconds(5));
             }
         };
+        AIVERSE_TEST_CHECK(call("world_save_pool_status",Json::object())["pools"].isArray());
+        for(auto name:{"world_save_pool_status","world_save_pool_start","world_save_pool_restart","world_save_pool_stop"})
+            AIVERSE_TEST_CHECK(dispatch(name,Json::object(),"different-project").has("error"));
         if(reopen){
             AIVERSE_TEST_CHECK(call("world_save_list",Json::object())["worlds"].size()==2);
             AIVERSE_TEST_CHECK(job("world_save_status",scope).getStr("generation")=="2");
@@ -3884,8 +3942,230 @@ static int runStudioSessionTests() {
 }
 
 // Windows reports an uncaught exception only as 0xc0000409: print it first.
+static void testPlaceGroup() {
+    namespace fs=std::filesystem;
+    using Group=aiverse::studio::StudioPlaceGroup;
+    const auto root=fs::canonical(fs::temp_directory_path())/
+        ("studio-place-test-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    AIVERSE_TEST_CHECK(fs::create_directory(root));
+    auto binary=Group::executable(root);
+    fixtureFile(binary)<<"fixture";
+    fixtureFile(root/"scene.json")<<"{}";
+    fs::path control;
+    std::optional<int> exit;
+    auto launch=[&](const fs::path& exe,const std::vector<std::string>& args){
+        AIVERSE_TEST_CHECK(exe==binary&&args.size()==5&&args[0]=="studio"&&args[1]=="--scene"&&args[3]=="--control");
+        AIVERSE_TEST_CHECK(fs::path(std::u8string(args[2].begin(),args[2].end()))==root/"scene.json");
+        control=fs::path(std::u8string(args[4].begin(),args[4].end()));
+        AIVERSE_TEST_CHECK(fs::is_directory(control));
+        return [&]{return exit;};
+    };
+    Group group;
+    group.start(binary,0,launch);
+    const auto first=group.generation();
+    const auto firstControl=control;
+    auto rejectsProfile=[&](const std::string& id,const std::string& profile){
+        try{group.simulate(id,profile);}catch(const std::runtime_error&){return true;}
+        return false;
+    };
+    AIVERSE_TEST_CHECK(rejectsProfile(first,"wifi")&&!fs::exists(control/"profile"));
+    bool duplicate=false;
+    try{group.start(binary,0,launch);}catch(const std::runtime_error&){duplicate=true;}
+    AIVERSE_TEST_CHECK(duplicate);
+    fixtureFile(control/"ready")<<"65536";
+    group.tick(1);
+    AIVERSE_TEST_CHECK(group.state()=="starting");
+    fixtureFile(control/"ready")<<"27300";
+    group.tick(2);
+    AIVERSE_TEST_CHECK(group.state()=="ready"&&group.port()==27300);
+    AIVERSE_TEST_CHECK(!group.network());
+    const std::string sample="1 100 375 2 2\n1 10 101 20 3 6 32000\n2 12 102 21 4 7 64000\n";
+    fixtureFile(control/"network")<<sample;
+    const auto stats=group.network();
+    AIVERSE_TEST_CHECK(stats&&stats->getInt("tick")==100&&(*stats)["tickMs"].toDouble()==.375&&
+                       stats->getInt("rpcRateLimited")==2&&(*stats)["peers"].size()==2&&
+                       (*stats)["peers"][size_t(0)].getInt("bytesPerSecond")==32000);
+    AIVERSE_TEST_CHECK(stats&&!stats->has("simulation"));
+    AIVERSE_TEST_CHECK(rejectsProfile(first+"0","lan"));
+    for(auto invalid:{"","WiFi","edge","off ","lan\n4g","../bad"})
+        AIVERSE_TEST_CHECK(rejectsProfile(first,invalid));
+    AIVERSE_TEST_CHECK(!fs::exists(control/"profile")&&!fs::exists(control/"profile.tmp"));
+    const auto v2="2"+sample.substr(1);
+    int index=0;
+    for(const std::string profile:{"off","lan","wifi","4g","3g","bad"}){
+        group.simulate(first,profile);
+        AIVERSE_TEST_CHECK(!fs::exists(control/"profile.tmp"));
+        std::ifstream command(control/"profile",std::ios::binary);
+        std::string bytes((std::istreambuf_iterator<char>(command)),std::istreambuf_iterator<char>());
+        AIVERSE_TEST_CHECK(bytes==profile+"\n");
+        const auto previous=group.network();
+        AIVERSE_TEST_CHECK(previous&&(!index ? !previous->has("simulation") :
+            (*previous)["simulation"].getStr("profile")!=profile));
+        fixtureFile(control/"network")<<v2<<index++<<" 12 3 10 1\n";
+        const auto current=group.network();
+        AIVERSE_TEST_CHECK(current&&current->has("simulation")&&(*current)["peers"].size()==2);
+        const auto& simulation=(*current)["simulation"];
+        AIVERSE_TEST_CHECK(simulation.getStr("profile")==profile&&simulation.getInt("sent")==12&&
+                           simulation.getInt("dropped")==3&&simulation.getInt("delivered")==10&&
+                           simulation.getInt("duplicated")==1);
+    }
+    group.simulate(first,"wifi",1);
+    group.simulate(first,"bad",2);
+    AIVERSE_TEST_CHECK(fs::file_size(control/"profile1")==5&&fs::file_size(control/"profile2")==4);
+    bool invalidSeat=false;
+    try{group.simulate(first,"bad",3);}catch(const std::runtime_error&){invalidSeat=true;}
+    AIVERSE_TEST_CHECK(invalidSeat&&!fs::exists(control/"profile3"));
+    fixtureFile(control/"client1")<<"2 30 1 27 0 3 4 5\n";
+    fixtureFile(control/"client2")<<"5 20 2 15 1 6 7 8\n";
+    const auto combined=group.network();
+    AIVERSE_TEST_CHECK(combined&&(*combined)["clients"].size()==2);
+    const auto& seat=(*combined)["clients"][1];
+    AIVERSE_TEST_CHECK(seat.getInt("client")==2&&seat["simulation"].getStr("profile")=="bad"&&
+                       seat.getInt("pending")==6&&seat.getInt("corrections")==7&&seat.getInt("replays")==8);
+    fixtureFile(control/"client2")<<"5 20 2 15 1 6 7 9007199254740992\n";
+    const auto partial=group.network();
+    AIVERSE_TEST_CHECK(partial&&!partial->has("clients")&&partial->has("simulation"));
+    fixtureFile(control/"profile.tmp")<<"occupied";
+    AIVERSE_TEST_CHECK(rejectsProfile(first,"off")&&fs::file_size(control/"profile.tmp")==8);
+    fs::remove(control/"profile.tmp");
+    fs::remove(control/"profile");
+    AIVERSE_TEST_CHECK(fs::create_directory(control/"profile"));
+    AIVERSE_TEST_CHECK(rejectsProfile(first,"off")&&!fs::exists(control/"profile.tmp"));
+    fs::remove(control/"profile");
+    group.simulate(first,"off");
+    for(const std::string& bad:std::vector<std::string>{
+            v2,v2+"0 1 0 1\n",v2+"6 0 0 0 0\n",v2+"5 1 0 -1 0\n",v2+"0 0 0 0 9007199254740992\n",
+            v2+"0 1\n0 0 0\n",v2+"0 1 0 1 0 0\n",v2+"0 0 0 0 0",sample+"0 0 0 0 0\n","3 0 0 0 0\n",
+            "1 5 1 1 2\n", "1 -1 0 0 0\n", "2 4 0 0 0\n", "1 4 0 0 3\n",
+            "1 4 0 0 0 0\n", "1 4 0 0 2\n1 0 0 0 0 0 0\n1 0 0 0 0 0 0\n",
+            "1 9007199254740992 1 0 0\n",sample+"private\n",std::string(512,'0')+"\n"}){
+        fixtureFile(control/"network")<<bad;
+        AIVERSE_TEST_CHECK(!group.network());
+    }
+    fixtureFile(control/"network")<<sample;
+    group.reconnect(first,3);
+    AIVERSE_TEST_CHECK(rejectsProfile(first,"3g"));
+    AIVERSE_TEST_CHECK(!group.network());
+    group.tick(4);
+    AIVERSE_TEST_CHECK(group.state()=="reconnecting"&&fs::exists(control/"reconnect"));
+    fs::remove(control/"ready");
+    fs::remove(control/"reconnect");
+    group.tick(5);
+    AIVERSE_TEST_CHECK(group.state()=="reconnecting");
+    fixtureFile(control/"ready")<<"27300";
+    group.tick(6);
+    AIVERSE_TEST_CHECK(group.state()=="ready");
+    group.stop(first);
+    AIVERSE_TEST_CHECK(rejectsProfile(first,"3g"));
+    fixtureFile(control/"profile.tmp")<<"stale";
+    AIVERSE_TEST_CHECK(!group.network());
+    AIVERSE_TEST_CHECK(fs::exists(control/"stop"));
+    exit=0;
+    group.tick(7);
+    AIVERSE_TEST_CHECK(!fs::exists(control)&&group.state()=="idle");
+    exit.reset();
+    group.start(binary,8,launch);
+    AIVERSE_TEST_CHECK(control!=firstControl);
+    bool stale=false;
+    try{group.stop(first);}catch(const std::runtime_error&){stale=true;}
+    AIVERSE_TEST_CHECK(stale&&!fs::exists(control/"stop"));
+    group.tick(69);
+    AIVERSE_TEST_CHECK(fs::exists(control/"stop"));
+    exit=0;
+    group.tick(70);
+    AIVERSE_TEST_CHECK(group.state()=="failed"&&!fs::exists(control));
+    exit.reset();
+    group.start(binary,71,launch);
+    fixtureFile(control/"error")<<"internal message";
+    group.tick(72);
+    AIVERSE_TEST_CHECK(fs::exists(control/"stop")&&group.error().find("internal")==std::string::npos);
+    exit=1;
+    group.tick(73);
+    AIVERSE_TEST_CHECK(group.state()=="failed"&&!fs::exists(control));
+    const auto project=root/Group::fromUtf8("Project with spaces \xC3\xA9");
+    const auto folder=project/"place";
+    fs::create_directories(folder);
+    fixtureFile(folder/"arena 2.json")<<"{}";
+    fixtureFile(folder/"arena 1.json")<<"{}";
+    fixtureFile(folder/"notes.txt")<<"ignored";
+    fs::create_directory(folder/"directory.json");
+#ifndef _WIN32
+    fs::create_symlink(root/"scene.json",folder/"linked.json");
+    fs::create_directories(root/"other");
+    fs::create_directory_symlink(folder,root/"other"/"place");
+    AIVERSE_TEST_CHECK(Group::scenes(root/"other").empty());
+#endif
+    const std::vector<std::string> expected{"arena 1.json","arena 2.json"};
+    AIVERSE_TEST_CHECK(Group::scenes(project)==expected);
+    fs::remove(folder/"arena 1.json");
+    for(const auto* name:{"arena 1.json","../../scene.json","linked.json","directory.json"}){
+        bool refused=false;
+        try{group.start(binary,74,launch,project,name,"8");}catch(const std::runtime_error&){refused=true;}
+        AIVERSE_TEST_CHECK(refused);
+    }
+    exit.reset();
+    group.start(binary,75,[&](const auto&,const auto& args){
+        const auto path=[](const auto& text){return fs::path(std::u8string(text.begin(),text.end()));};
+        AIVERSE_TEST_CHECK(path(args[2])==folder/"arena 2.json");
+        control=path(args[4]);
+        return [&]{return exit;};
+    },project,"arena 2.json","8");
+    AIVERSE_TEST_CHECK(group.sceneName()=="arena 2.json"&&group.sourceLifetime()=="8");
+    group.stop(group.generation());
+    exit=0;
+    group.tick(76);
+    AIVERSE_TEST_CHECK(group.state()=="idle"&&!fs::exists(control));
+    removeFixtureRoot(root);
+}
+
 int main(int argc, char** argv) {
     try {
+        testPlaceGroup();
+        if (argc == 4 && std::string(argv[1]) == "--photo-foliage") {
+            using namespace aiverse;
+            studio::StudioSession session(argv[2], argv[3]);
+            auto call = [&](const std::string& method, const Json& args = Json::object()) {
+                auto request = Json::parse(R"({"id":1})");
+                request.set("method", Json::string(method));
+                request.set("params", args);
+                return session.dispatch(request);
+            };
+            auto op = Json::parse(R"({"op":"terraweave_photo_preview","params":{"source":"content/leaf.png"}})");
+            AIVERSE_TEST_CHECK(call("studio.op", op).has("error"));
+            op.set("expectedProject", Json::string(session.workspace().project.dir));
+            const auto review = call("studio.op", op);
+            AIVERSE_TEST_CHECK(!review["result"].getBool("changed", true));
+            AIVERSE_TEST_CHECK(review["result"]["result"].getStr("image").starts_with("data:image/png;base64,"));
+            op.set("op", Json::string("terraweave_photo_import"));
+            op.member("params").set("id", Json::string("poppy"));
+            op.member("params").set("revision", review["result"]["result"]["revision"]);
+            const auto imported = call("studio.op", op);
+            AIVERSE_TEST_CHECK(imported["result"].getBool("changed"));
+            AIVERSE_TEST_CHECK(call("studio.rules")["result"]["types"]["poppy"]["view"].getStr("model") ==
+                               "content/foliage/plant-poppy/plant.glb");
+            bool found = false;
+            const auto assets = call("studio.assets");
+            for (const auto& file : assets["result"]["files"].items())
+                if (file.getStr("path") == "foliage/plant-poppy/plant.glb") found = true;
+            AIVERSE_TEST_CHECK(found);
+            const auto brush = Json::parse(R"({"kind":"scatter","scatterTypes":["poppy","tree"],"armed":true,"radius":5,"density":30,"spacing":0.25})");
+            AIVERSE_TEST_CHECK(!call("studio.sceneBrush", brush).has("error"));
+            std::string error;
+            AIVERSE_TEST_CHECK(session.strokeBegin(8, 8, &error) && session.strokeEnd(&error));
+            bool tree = false, poppy = false;
+            for (const auto& entity : session.workspace().map.data.entities) {
+                tree |= entity.type == "tree";
+                poppy |= entity.type == "poppy";
+            }
+            AIVERSE_TEST_CHECK(tree && poppy);
+            AIVERSE_TEST_CHECK(!call("studio.undo").has("error") && session.workspace().map.data.entities.empty());
+            AIVERSE_TEST_CHECK(!call("studio.redo").has("error") && !session.workspace().map.data.entities.empty());
+            AIVERSE_TEST_CHECK(!call("studio.save").has("error"));
+            studio::StudioSession reopened(argv[2], argv[3]);
+            AIVERSE_TEST_CHECK(reopened.workspace().project.rules.findType("poppy") >= 0);
+            AIVERSE_TEST_CHECK(reopened.workspace().map.data.entities.size() == session.workspace().map.data.entities.size());
+            return 0;
+        }
         if(argc==2 && std::string(argv[1])=="--hierarchy-groups"){hierarchyGroupContract();return 0;}
         if(argc==4 && std::string(argv[1])=="--pulse-map"){
             using namespace aiverse;

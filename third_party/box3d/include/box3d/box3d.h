@@ -56,6 +56,26 @@ B3_API bool b3World_IsValid( b3WorldId id );
 /// accuracy. Usually 4.
 B3_API void b3World_Step( b3WorldId worldId, float timeStep, int subStepCount );
 
+/// Optional output table indexed by bodyId.index1 - 1. Each non-null entry
+/// receives subStepCount integrated poses before continuous correction for awake bodies.
+/// Sleeping bodies leave the caller's initial poses untouched.
+B3_API void b3World_StepWithTrace( b3WorldId worldId, float timeStep, int subStepCount, b3WorldTransform** traces, int traceCount );
+
+/// Free velocity before constraint impulses and COM offset coefficient for
+/// lerp(start, end, u) + bend * u * (1-u). Zero-initialize sleeping entries.
+typedef struct b3CurveSample
+{
+	b3Vec3 freeVelocity;
+	b3Vec3 bend;
+	/// Net velocity jump at the solve barrier before position integration.
+	b3Vec3 constraintDelta;
+	/// Entry zero only. Fraction of the world step reached by native CCD (1 if clear).
+	float stopFraction;
+} b3CurveSample;
+
+/// Optional curves use the same body indexing and interval count as traces.
+B3_API void b3World_StepWithCurveTrace( b3WorldId worldId, float timeStep, int subStepCount, b3WorldTransform** traces, b3CurveSample** curves, int traceCount );
+
 /// Call this to draw shapes and other debug draw data
 B3_API void b3World_Draw( b3WorldId worldId, b3DebugDraw* draw, uint64_t maskBits );
 
@@ -885,8 +905,8 @@ B3_API b3ShapeId b3CreateTransformedHullShape( b3BodyId bodyId, const b3ShapeDef
 											   b3Transform transform, b3Vec3 scale );
 
 /// Create a mesh hull shape and attach it to a body. The shape definition is fully cloned but the
-/// mesh is not. Contacts are not created until the next time step. Mesh collision only creates
-/// contacts on static bodies.
+/// mesh is not. Contacts are not created until the next time step. AIVERSE dynamic
+/// meshes require explicit mass data. Both meshes must opt into mesh pair contacts.
 /// @warning this holds reference to the input mesh data which must remain valid for the lifetime of
 /// this shape
 /// @return the shape id for accessing the shape
@@ -1058,6 +1078,15 @@ B3_API void b3Shape_SetHull( b3ShapeId shapeId, const b3HullData* hull );
 /// This does not modify the mass properties.
 /// @see b3Body_ApplyMassFromShapes
 B3_API void b3Shape_SetMesh( b3ShapeId shapeId, const b3MeshData* meshData, b3Vec3 scale );
+
+/// AIVERSE extension. Enable discrete mesh-mesh contacts between consenting shapes.
+B3_API void b3Shape_EnableMeshPairs( b3ShapeId shapeId, bool enabled );
+
+/// Check both mesh flags and the native broad-phase filters before a sweep.
+B3_API bool b3Shape_CanSweepMeshPair( b3ShapeId a, b3ShapeId b );
+
+/// Borrow a filtered convex proxy for a mesh guard query. Valid until shape mutation.
+B3_API bool b3Shape_GetMeshGuardProxy( b3ShapeId mesh, b3ShapeId obstacle, b3ShapeProxy* result );
 
 /// Get the maximum capacity required for retrieving all the touching contacts on a shape
 B3_API int b3Shape_GetContactCapacity( b3ShapeId shapeId );

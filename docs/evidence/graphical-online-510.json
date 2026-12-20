@@ -1,0 +1,11 @@
+{
+  "sha": "7b229542fb9346be848c9f8d19ac1da500d4ac63",
+  "argv": [
+    "bash",
+    "-ec",
+    "for name in AiverseGame.app/Contents/MacOS/AiverseGame aiverse_server aiverse_battle;do printf \"%s \" \"$name\";shasum -a 256 < \"$B/$name\";done\npython3.12 -B tests/online/graphical_recovery.py \"$B\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/graphical-online-510.log.txt",
+  "sha256": "33c073eccd7212c6fe8b17b80ea73673e7ee516ce47fae1a5bb124b35ced9263"
+}

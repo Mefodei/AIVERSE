@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Database, RefreshCw } from 'lucide-react';
 import { invoke, nativeConnected } from '../bridge';
+import {AuthorityMonitor} from './WorldHandoff';
 import type { StudioWorldOps, StudioWorldStatus, StudioWorldBackup, StudioWorldRetention, StudioWorldPage, StudioWorldJob, StudioSimulationLodConfig, StudioSimulationLodSettings, StudioRegionResidencyConfig, StudioRegionResidencySettings } from '../types';
 import {
   StudioPanel, StudioSection, StudioButton, StudioIconButton, StudioField, StudioInput, StudioSelect,
@@ -289,7 +290,7 @@ function WorldPersistenceBody({projectPath}:{projectPath:string}) {
     if(alive.current){setPage(r);if(r.resetRequired)setNotice('History changed or compacted. Refresh status and restart bootstrap.');}
   }
   return <StudioPanel title="World Persistence" eyebrow="WORLD / STORAGE"
-    subtitle="Offline save maintenance"
+    subtitle="Local servers and offline save maintenance"
     actions={<StudioIconButton aria-label="Refresh world list" icon={<RefreshCw size={15}/>} disabled={!!busy||checking||!projectPath} onClick={()=>void check()}/>}
     footer={<StudioBadge tone={error?'danger':available?'success':'neutral'}>{busy|| (available?'Offline tools ready':'Unavailable')}</StudioBadge>}>
     <div className="au-stack world-persistence">
@@ -316,6 +317,7 @@ function WorldPersistenceBody({projectPath}:{projectPath:string}) {
           items={[{id:'overview',label:'Overview'},{id:'backups',label:'Backups'},{id:'retention',label:'Retention'},{id:'entities',label:'Entities'},{id:'simulation',label:'Simulation LOD'}]}/>
         {tab==='simulation'&&<SimulationLodSettings projectPath={projectPath} disabled={!!busy||!!jobState} onSaved={clearSelectionData}/>}
         {tab==='simulation'&&<RegionResidencySettings projectPath={projectPath} disabled={!!busy||!!jobState} onSaved={clearSelectionData}/>}
+        {tab==='overview'&&<AuthorityMonitor project={projectPath} call={worldOp} handoff={status?.handoff} disabled={!selected}/>}
         {tab==='overview'&&<StudioSection title="Finalized state">
           {!status?<StudioEmptyState title="No inspected save" description="Select a world and inspect it."/>:<>
             <dl className="world-persistence-stats">
@@ -328,6 +330,7 @@ function WorldPersistenceBody({projectPath}:{projectPath:string}) {
             <RegionMap status={status}/>
             <StudioField label="Retain revisions" htmlFor="wp-revisions"><StudioInput id="wp-revisions" disabled={!!busy} value={retain} onChange={e=>setRetain(e.target.value)}/></StudioField>
             <StudioButton disabled={!selected||!isCounter(retain)} onClick={()=>void run('Writing checkpoint…',async()=>{setPlan(null);setPage(null);setBackups([]);setGeneration('');setStatus(null);const r=await execute('world_save_checkpoint',{...scope,retainRevisions:retain});if(alive.current)setStatus(r);})}>Create checkpoint</StudioButton>
+
           </>}
         </StudioSection>}
         {tab==='backups'&&<StudioSection title="Backup generations">

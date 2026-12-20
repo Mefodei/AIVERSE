@@ -16,10 +16,10 @@ inline std::optional<PlanetSoilTransferResult> transferGameCorePlanetSoil(
         evolve::PlanetRootSupportOutcome* rootOutput=nullptr){
     if(!roots.empty()&&!rootOutput)return {};
     const auto* gs=world.resourceConst<game::GameState>();
-    if(!gs||!gs->surface||!gs->grid.hf||
-       gs->planetTerrainRevision!=request.expectedTerrainRevision)return {};
+    if(!gs||!gs->grid.surf||!gs->grid.hf||
+       game::planetSurfaceState(world).revision!=request.expectedTerrainRevision)return {};
     // Retain the original Surface across the staged World replacement.
-    const auto surface=gs->surface;
+    const auto surface=gs->grid.surf;
     World stagedWorld=world;
     auto result=transferPlanetSoil(stagedWorld,*surface,request,completedTick,
         [&](World& staged,const PlanetSoilTarget& target)->std::optional<PlanetSoilOwnerChange>{
@@ -31,7 +31,7 @@ inline std::optional<PlanetSoilTransferResult> transferGameCorePlanetSoil(
     evolve::PlanetRootSupportOutcome rootChanges;
     if(result->terrain.movedVolumeCm3){
         const auto* current=stagedWorld.resourceConst<game::GameState>();
-        const auto nextSurface=current->surface;
+        const auto nextSurface=current->grid.surf;
         const auto support=fracture::reconcilePlanetFoundations(stagedWorld,*surface,*nextSurface,foundations,completedTick);
         if(!support||!core.reconcilePlanetGroundUnits(stagedWorld,*surface,support->preservePose))return {};
         if(!roots.empty()){
@@ -46,7 +46,7 @@ inline std::optional<PlanetSoilTransferResult> transferGameCorePlanetSoil(
            !std::binary_search(support->preservePose.begin(),support->preservePose.end(),request.field.packed())){
             auto& tr=stagedWorld.get<Transform>(request.field);
             const auto* next=stagedWorld.resourceConst<game::GameState>();
-            tr.pos=tr.pos+surface->up(tr.pos)*(next->surface->heightAt(tr.pos)-surface->heightAt(tr.pos));
+            tr.pos=tr.pos+surface->up(tr.pos)*(next->grid.surf->heightAt(tr.pos)-surface->heightAt(tr.pos));
         }
     }
     if(rootOutput)*rootOutput=std::move(rootChanges);

@@ -5,6 +5,7 @@
 // Match maps: bodies, orbits, corner heights and cell flags come from the simulation's Surface
 // (setSimWorld); objects carry their body and body-local position (sceneFromSphere), units in transit their
 // world position. Editor maps without a simulation read the map JSON (setWorld).
+#include "engine/game/ObjectDeformation.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -546,6 +547,7 @@ void GameView::drawPlanets(Renderer3D& r, const GameScene& s, double time, const
             }
             md.world=matrix;md.tint={plant.tint.x,plant.tint.y,plant.tint.z,1};
             if(planetNoShadow_)md.flags|=kDrawNoCastShadow;
+            if(plant.proto==PlanetFlora::grassProto){r.drawModel(md);continue;}
             md.primitiveMaterialFilter=0; // shared bark material
             r.drawModel(md);
             // Shared foliage geometry; vigor tint and threshold, no per-tree
@@ -717,6 +719,7 @@ void sceneFromSphere(Simulation& sim, GameCore& m, const Surface& S, GameScene& 
     w.each<Unit, Owner, Transform>([&](Entity e, Unit& u, Owner& o, Transform& t) {
         SceneObject so;
         so.entity = e; so.type = u.type; so.owner = o.player;
+        if(const auto* controls=w.tryGetConst<ObjectDeformation>(e))so.deformation=controls->shape;
         const UnitType& ut = R.types[u.type];
         if (auto* tx = w.tryGet<Transit>(e)) { // between bodies: world position (interpolated like worldPosition)
             const float span = float(std::max<uint32_t>(1, tx->arrive - tx->depart));

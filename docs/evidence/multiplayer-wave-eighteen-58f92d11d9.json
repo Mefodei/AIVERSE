@@ -1,0 +1,11 @@
+{
+  "sha": "58f92d11d96216b4d376157f2b34b11cefa4e150",
+  "argv": [
+    "bash",
+    "-ec",
+    "export SHELL=/bin/zsh;export PYTHONDONTWRITEBYTECODE=1; export ZDOTDIR=$(mktemp -d \"$B/mp-zdot-XXXXXX\")\nctest --test-dir \"$B\" --no-tests=error -R \"^(online_backend|online_mcp|studio_session)$\" -V --timeout 400 > \"$B/mp-w18-result.log\" 2>&1\ngrep -E \"Test +#|PASS (expired lease|regional|fleet|Studio fleet)|Remapped checksum section|tests passed,\" \"$B/mp-w18-result.log\"\ngrep -q \"0 tests failed out of 3\" \"$B/mp-w18-result.log\"\ngrep -q \"PASS regional crash\" \"$B/mp-w18-result.log\"\ngrep -q \"PASS regional lost allocation\" \"$B/mp-w18-result.log\"\ngrep -q \"PASS expired lease\" \"$B/mp-w18-result.log\"\ngrep -q \"PASS regional supervisor restart\" \"$B/mp-w18-result.log\"\ngrep -q \"PASS Studio fleet registration\" \"$B/mp-w18-result.log\"\nR=\"$B/apps/studio-native/AiverseStudioHTML5.app/Contents/Resources\"\ncmp \"$R/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -qF \"Enable recovery\" \"$R\"/studio-web/assets/*.js\ngrep -aFq \"drain,region?,recovery?\" \"$R/../MacOS/AiverseStudioHTML5\"\necho \"Verified Studio recovery control and native registry\"\nnode --experimental-strip-types --test apps/studio-web/tests/lobbyPolicy.test.mjs apps/studio-web/tests/replicaFields.test.mjs >\"$B/mp-vweb-check.log\" 2>&1\ngrep -E \"^ok|# pass\" \"$B/mp-vweb-check.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . --feature-manifest docs/features/multiplayer-wave-eighteen.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.log.txt",
+  "sha256": "69808c41fa260826c3c849dfc8ed26202a675cd3398c32eb5d31c45704076fd3"
+}

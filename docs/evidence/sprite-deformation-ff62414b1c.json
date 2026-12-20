@@ -1,0 +1,11 @@
+{
+  "sha": "ff62414b1c100e8f61bfe1c4a891c54dd136e219",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3.12 -B tests/editor/ui_sprites_mcp.py \"$B/aiversemcp\" \"$PWD\"\nctest --test-dir \"$B\" -R \"^(object_deformation|object_deformation_metal|lens_sprite_gpu_faults|studio_session)$\" --no-tests=error --timeout 250 -V > \"$B/rt-ecs-evidence.log\" 2>&1\ngrep -E \"Passed|PASS map,|PASS per-instance|Metal 1026|PASS Metal raster|100% tests passed\" \"$B/rt-ecs-evidence.log\"\ntest $(grep -c \" Passed \" \"$B/rt-ecs-evidence.log\") -eq 4"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/sprite-deformation-ff62414b1c.log.txt",
+  "sha256": "7201670eadac6929848a2a1f5ca4bb86bd5bf126c65f0b6b24f099509df5d95d"
+}

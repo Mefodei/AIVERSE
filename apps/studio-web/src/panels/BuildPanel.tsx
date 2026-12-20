@@ -93,6 +93,29 @@ function PackageLimit({field, original, inherited, disabled, save}: {
 }
 
 /** Publish: package the open game for a platform with aiversebuild (background run, streamed log). */
+type LicenceReport={ok:boolean;blocked:boolean;count:number;issues:string[]};
+function AssetLicences({project}:{project:string}) {
+  const [report,setReport]=useState<LicenceReport>();
+  const [error,setError]=useState('');
+  const [busy,setBusy]=useState(false);
+  async function check(){
+    setBusy(true);setError('');setReport(undefined);
+    try {
+      const {result}=await invoke('studio.op',{expectedProject:project,op:'asset_license_check',params:{}});
+      setReport(result as LicenceReport);
+    } catch (e) {setError(String(e));} finally {setBusy(false);}
+  }
+  return <section className="au-stack au-stack--tight">
+    <div className="au-row"><strong>Asset licences</strong>
+      <StudioButton disabled={busy} size="sm" onClick={()=>void check()}>Check declarations</StudioButton></div>
+    <small>Release verifies file hashes for declared assets. FLiTo exports require a separate grant.</small>
+    {error&&<StudioAlert tone="danger">{error}</StudioAlert>}
+    {report&&<StudioAlert tone={report.blocked?'danger':report.ok?'neutral':'warning'} title={report.count+' declared assets'+(report.blocked?' · Release blocked':'')}>
+      {!report.ok?report.issues.map((s,i)=><div key={i}>{s}</div>):report.count?'Metadata checks passed.':'No assets declared in asset-licenses.json.'}
+    </StudioAlert>}
+  </section>;
+}
+
 export default function BuildPanel({ snapshot, commitSnapshot }: {
   snapshot: StudioSnapshot | null; commitSnapshot: (next: StudioSnapshot) => void;
 }) {
@@ -402,6 +425,7 @@ export default function BuildPanel({ snapshot, commitSnapshot }: {
         </section>}
         {info?.project===projectPath&&<BuildGameWindow info={info} project={projectPath} target={target} disabled={state.running}
           failed={setError} saved={async next=>{commitSnapshot(next);await refreshInfo();}}/>}
+        <AssetLicences key={projectPath} project={projectPath}/>
         {info?.project===projectPath&&<BuildProtection info={info} project={projectPath} target={target} config={config}
           disabled={state.running} failed={setError} saved={async next=>{commitSnapshot(next);await refreshInfo();queueEstimate();}}/>}
         {info?.project===projectPath&&<BuildSize info={info} project={projectPath} target={target}

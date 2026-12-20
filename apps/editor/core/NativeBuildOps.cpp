@@ -1,4 +1,5 @@
 #include "NativeBuildOps.h"
+#include "engine/data/AssetLicenses.h"
 #include "engine/platform/EngineDir.h"
 
 #include <chrono>
@@ -176,6 +177,12 @@ void registerNativeSimulationCheck(Workspace& ws, Workspace::Op op) {
 
 void registerNativeBuildOps(Workspace& ws, const std::string& engineExe) {
     Workspace* w = &ws;
+    ws.registerOp({"asset_license_check",
+        "Check declared assets and model rights in asset-licenses.json. Release also verifies file digests.",
+        Json::parse("{}"), [w](const Json&) {
+            if (w->project.dir.empty()) throw std::runtime_error("No project open");
+            return licenses::audit(w->project.dir, false);
+        }, false});
     ws.registerOp({"native_status",
         "C++ modules of the open project (rules.json nativeModules) against what this editor binary has compiled in: "
         "required, compiled, missing; the per-project editor build (<project>/Builds/.temp/editor-<host>): buildDir, editor / headless "

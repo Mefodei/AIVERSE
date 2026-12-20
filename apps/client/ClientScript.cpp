@@ -28,6 +28,7 @@ extern "C" {
 #include "GameClient.h"
 #include "MatchFiles.h"
 #include "engine/net/online/OnlineLua.h"
+#include "engine/net/MatchTicket.h"
 #include "engine/game/InitialVars.h"
 #include "engine/services/Ads.h"
 #include "engine/services/ServicesLua.h"
@@ -658,9 +659,22 @@ void GameClient::openOnline() {
     } catch (const std::exception& e) { std::fprintf(stderr, "[online] %s\n", e.what()); }
     online_ = std::make_unique<online::OnlineHost>(cfg);
     online_->emit = [this](const char* name, const Json& e) { luaEmit(name, e); };
+    online_->lostBattle = [this]() -> uint64_t {
+        return battle_ && net_ && net_->phase() == net::NetClient::Phase::Reconnecting && net_->matchPayload()
+            ? net_->matchPayload()->matchId : 0;
+    };
     online_->joinBattle = [this](const std::string& ticket, const std::string& compat, std::string* why) {
         const auto& s = online_->client().session();
-        return joinBattle(ticket, s.display, compat, why);
+        const auto id = online_->lostBattle();
+        const auto seed = id && net_->inMatch() ? net_->match().seed : 0;
+        const auto hash = online_->recoveryHash;
+        auto snapshot = id && net_->session() ? net_->session()->checkpoint(online_->recoveryTick, hash) : nullptr;
+        const auto claims = net::ClientTicket::decode(ticket);
+        const bool managed = online_->managedLockstep;
+        if (!joinBattle(ticket, s.display, compat, why)) return false;
+        if (managed && claims && net_)
+            net_->enableRecovery(claims->claims.matchId, seed, hash, id == claims->claims.matchId ? snapshot : nullptr);
+        return true;
     };
     online_->matchSavePath = [this](const std::string& slot) {
         if (!MatchFiles::validName(slot)) return std::string();

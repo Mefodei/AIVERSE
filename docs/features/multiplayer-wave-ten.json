@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-ten",
+  "owner": "network",
+  "changed_paths": [
+    "apps/editor/core/OnlineOps.cpp",
+    "apps/studio-web/src/panels/LobbySettings.tsx",
+    "apps/studio-web/src/panels/lobbyPolicy.ts",
+    "apps/studio-web/tests/lobbyPolicy.test.mjs",
+    "docs/agents/feature-policy.json",
+    "docs/online-backend.md",
+    "skills/network/aiverse-online-backend/SKILL.md",
+    "tests/online/online_backend_test.py",
+    "tests/online_mcp.py",
+    "tools/online/server.py"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Local worker pool, capacity-aware allocation and rematch after observed process exit.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Online owns queues, membership and ticket issuance. Managed processes use existing signed BattleControl and hosted matches.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Existing aiverse_server, BattleControl status and allocate operations plus the Online request poll API. No new game-side calls.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-online-backend describes enabling workers and polling after loss.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Registry audit, revision checked queue edit and conflict refusal.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Online panel with per-queue hosting status and controls in the packaged Studio web bundle.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Dedicated servers section verified in Chromium with a test bridge. External endpoints cannot be overridden.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "MCP read-back parsed by the service. In-flight allocations are voided on worker loss, not restored from snapshots.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph changes.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Bounded pool, signed status checks, saturation test and idle scale down. No production load test.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS and Chromium. Other hosts pending.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing battle server, ticket tool, Python subprocess and SQLite.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Two real workers, forced exit, fresh tickets, unaffected allocation and no Elo update.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Launch command in docs/online-backend.md.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Three CTest suites, 28 Studio web tests, registry audit and packaged Studio checks.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Integration record included.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide covers scope, limits and recovery semantics.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-ten.md",
+        "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Targets 5.1.0. Release and site publication pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-online-backend"
+    ],
+    "mcp_tools": [
+      "online_server_config_get",
+      "online_server_config_set",
+      "online_rooms_get",
+      "online_rooms_set"
+    ],
+    "studio_panels": [
+      "online"
+    ],
+    "studio_methods": [
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-ten-2a5eedd70d.json"
+  ]
+}

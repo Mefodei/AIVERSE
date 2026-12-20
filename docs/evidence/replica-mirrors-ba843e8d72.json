@@ -1,0 +1,11 @@
+{
+  "sha": "ba843e8d72fd1ce7e374c9825c455782b56679b6",
+  "argv": [
+    "bash",
+    "-ec",
+    "grep -q \"^AIVERSE_PLACE_FAST_DEBUG:BOOL=ON\" \"$B/CMakeCache.txt\"\nctest --test-dir \"$B\" --no-tests=error -R \"^(place|place_secure|place_studio_group|aiverse_replica_tests)$\" -V --timeout 400 > \"$B/mp-mir-result.log\" 2>&1\ngrep -E \"Test +#|typed_entity|ecs_mirrors|checks,|tests passed,|tick avg\" \"$B/mp-mir-result.log\"\ngrep -q \"0 tests failed out of 4\" \"$B/mp-mir-result.log\"\ngrep -q \"PASS ecs_mirrors_revoke_private_components_and_reject_invalid_updates\" \"$B/mp-mir-result.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/replica-mirrors-ba843e8d72.log.txt",
+  "sha256": "0eac8316b9e518259d9a5bd7a6788c34fc77ebd5836e15d0678b9a97b37eba2f"
+}

@@ -1,0 +1,280 @@
+{
+  "schema": 1,
+  "id": "sprite-deformation",
+  "owner": "ui",
+  "changed_paths": [
+    "CMakeLists.txt",
+    "apps/client/GameClientMatch.cpp",
+    "apps/editor/core/NativeBuild.cpp",
+    "apps/editor/core/UiOps.cpp",
+    "apps/studio-native/StudioTools.h",
+    "apps/studio-native/tests/StudioSessionTests.cpp",
+    "apps/studio-web/src/panels/DeformationBody.tsx",
+    "apps/studio-web/src/panels/ObjectDeformation.tsx",
+    "apps/studio-web/src/panels/RulesPanel.tsx",
+    "apps/studio-web/src/panels/SpriteDeformation.css",
+    "apps/studio-web/src/panels/SpriteDeformation.tsx",
+    "docs/agents/contracts/workflow-parallel.md",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/live/site.json",
+    "docs/devlog/systems.json",
+    "docs/game-format.md",
+    "docs/object-deformation.md",
+    "docs/physics.md",
+    "docs/scripting.md",
+    "engine/game/ColliderShape.h",
+    "engine/game/Combat.cpp",
+    "engine/game/DeformationCollision.h",
+    "engine/game/DeformationMotion.h",
+    "engine/game/DirectControl.cpp",
+    "engine/game/GameCore.cpp",
+    "engine/game/GameCoreAccess.cpp",
+    "engine/game/GameData.cpp",
+    "engine/game/ObjectDeformation.h",
+    "engine/game/Planets.cpp",
+    "engine/game/ProjectilePrograms.cpp",
+    "engine/game/ScriptApi.cpp",
+    "engine/game/Units.cpp",
+    "engine/physics/MeshImpact.inl",
+    "engine/physics/MeshImpactLimit.h",
+    "engine/physics/MeshPairCompute.h",
+    "engine/physics/MeshSweep.h",
+    "engine/physics/MeshSweep.inl",
+    "engine/physics/Scene.cpp",
+    "engine/physics/Scene.h",
+    "engine/physics/SceneMeshSweep.inl",
+    "engine/render/PointDeformation.h",
+    "engine/render/SpriteDeformation.h",
+    "engine/view/game/DeformationMesh.cpp",
+    "engine/view/game/DeformationMesh.h",
+    "engine/view/game/DeformationProjection.h",
+    "engine/view/game/Game2DView.h",
+    "engine/view/game/GameLook.cpp",
+    "engine/view/game/GamePlanetView.cpp",
+    "engine/view/game/GameSprites.cpp",
+    "engine/view/game/GameView.cpp",
+    "engine/view/game/GameView.h",
+    "engine/view/game/GameViewDraw.cpp",
+    "engine/view/game/ModelPlacement.h",
+    "engine/view/game/ObjectDeformationCache.h",
+    "skills/gameplay/aiverse-physics/SKILL.md",
+    "skills/world/aiverse-morph/SKILL.md",
+    "skills/world/aiverse-tiles-2d/SKILL.md",
+    "studio_mac.command",
+    "studio_windows.cmd",
+    "tests/editor/ui_sprites_mcp.py",
+    "tests/physics/deformation_mesh.cpp",
+    "tests/physics/scene_tests.cpp",
+    "tests/render/object_deformation.cpp",
+    "third_party/box3d/include/box3d/box3d.h",
+    "third_party/box3d/src/contact.c",
+    "third_party/box3d/src/mesh_contact.c",
+    "third_party/box3d/src/mesh_pair.h",
+    "third_party/box3d/src/mesh_pair_axes.h",
+    "third_party/box3d/src/mesh_pair_axes.inl",
+    "third_party/box3d/src/physics_world.c",
+    "third_party/box3d/src/shape.c",
+    "third_party/box3d/src/shape.h",
+    "third_party/box3d/src/solver.c",
+    "third_party/box3d/src/solver.h",
+    "tools/aiversebuild/main.cpp",
+    "tools/mcp/audit_registry.py"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Continue uses solver velocity jumps and native fast-body stop fractions to query the moving and held phases of convex trajectories.",
+      "evidence": [
+        "third_party/box3d/src/solver.c",
+        "engine/physics/SceneMeshSweep.inl",
+        "tests/physics/scene_tests.cpp",
+        "tests/physics/deformation_mesh.cpp",
+        "docs/evidence/sprite-deformation-d6ca00b370.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "One world step per tick. The guard keeps the bend transverse to the net constraint jump and uses native AABB rejection before TOI.",
+      "evidence": [
+        "engine/game/ObjectDeformation.h",
+        "engine/render/PointDeformation.h",
+        "tests/render/object_deformation.cpp",
+        "engine/game/DeformationCollision.h",
+        "engine/view/game/DeformationMesh.cpp",
+        "apps/client/GameClientMatch.cpp",
+        "engine/game/DeformationMotion.h",
+        "third_party/box3d/src/mesh_pair_axes.inl",
+        "engine/physics/MeshPairCompute.h",
+        "engine/physics/MeshSweep.inl",
+        "engine/physics/MeshSweep.h",
+        "engine/physics/MeshImpact.inl",
+        "engine/physics/MeshImpactLimit.h",
+        "engine/game/GameCore.cpp"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Native ECS updates and immutable scene projection.",
+      "evidence": [
+        "engine/game/ObjectDeformation.h",
+        "tests/render/object_deformation.cpp",
+        "engine/view/game/DeformationMesh.h",
+        "engine/physics/Scene.h",
+        "third_party/box3d/include/box3d/box3d.h"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Runtime integration and model authoring guidance.",
+      "evidence": [
+        "skills/world/aiverse-morph/SKILL.md",
+        "skills/world/aiverse-tiles-2d/SKILL.md",
+        "skills/gameplay/aiverse-physics/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Verified authoring through stdio.",
+      "evidence": [
+        "tests/editor/ui_sprites_mcp.py",
+        "docs/evidence/sprite-deformation-d6ca00b370.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Continue safely describes sliding and native stop timing for sprites and models. Checked packaged entry, static rendering and rules round trip.",
+      "evidence": [
+        "apps/studio-web/src/panels/ObjectDeformation.tsx",
+        "docs/handoff/studio-html5/510-sprite-deformation.md",
+        "docs/handoff/studio-html5/deformation-studio.png",
+        "apps/studio-web/src/panels/SpriteDeformation.tsx",
+        "apps/studio-web/src/panels/DeformationBody.tsx"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Type recipes expose deformation controls and collision opt-out.",
+      "evidence": [
+        "apps/studio-web/src/panels/ObjectDeformation.tsx",
+        "apps/studio-web/src/panels/SpriteDeformation.tsx",
+        "apps/studio-web/src/panels/DeformationBody.tsx"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "ECS save/load, checksums and MCP rules reopen.",
+      "evidence": [
+        "tests/render/object_deformation.cpp",
+        "docs/evidence/sprite-deformation-d6ca00b370.json",
+        "tests/physics/deformation_mesh.cpp",
+        "engine/game/DeformationMotion.h"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph editor or new graph operations.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Mac Debug, one worker. Checked 1000 spheres and 2048 triangles at exhaustion over 24 timed steps after four warmups. Median and p95 in attached log. No release frame budget inferred.",
+      "evidence": [
+        "tests/physics/scene_tests.cpp",
+        "docs/evidence/sprite-deformation-d6ca00b370.json"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Mac development build only. Other platforms pending.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Extends the existing vendored Box3D contact path.",
+      "evidence": [
+        "engine/render/SpriteDeformation.h",
+        "CMakeLists.txt",
+        "third_party/box3d/src/contact.c",
+        "third_party/box3d/src/broad_phase.c"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Native verification without graphics hardware.",
+      "evidence": [
+        "docs/evidence/sprite-deformation-d6ca00b370.json",
+        "tests/editor/ui_sprites_mcp.py"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Reproducible Metal plate, script and native ECS examples.",
+      "evidence": [
+        "docs/object-deformation.md",
+        "tests/render/object_deformation.cpp"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Focused native verification and web tests logged.",
+      "evidence": [
+        "docs/evidence/sprite-deformation-d6ca00b370.json",
+        "docs/handoff/studio-html5/510-sprite-deformation.md",
+        "tests/physics/deformation_mesh.cpp",
+        "tests/physics/scene_tests.cpp"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Stage, tested commit and remaining validation recorded.",
+      "evidence": [
+        "docs/agent-handoffs/sprite-deformation.md",
+        "docs/handoff/studio-html5/510-sprite-deformation.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Model requirements, scripting, data and compatibility.",
+      "evidence": [
+        "docs/object-deformation.md",
+        "docs/game-format.md",
+        "docs/scripting.md",
+        "docs/physics.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Public demo and release site pending main integration.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-morph",
+      "aiverse-physics",
+      "aiverse-tiles-2d"
+    ],
+    "mcp_tools": [
+      "rules_set",
+      "sprite_deformation_preview",
+      "object_deformation_preview"
+    ],
+    "studio_panels": [
+      "rules"
+    ],
+    "studio_methods": [
+      "studio.rulesSet",
+      "studio.op",
+      "studio.panelInput"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/sprite-deformation-d6ca00b370.json"
+  ]
+}

@@ -1,3 +1,4 @@
+import {LobbySettings} from './LobbySettings';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import ModelingWorkbench from './ModelingWorkbench';
 import ModelingPackExport from './ModelingPackExport';
@@ -149,7 +150,7 @@ export default function ToolPanel({ panel, snapshot, commitSnapshot, openAttachm
   const season = state.terrain_season_get as SeasonSettings | undefined;
   const groundCover = panel==='terrain' && ops.some(op => op.name==='terrain_ground_cover');
   const showGroundCover = groundCover && (!q || 'terrain_ground_cover ground cover models moss grass подлесок покров трава мох'.includes(q));
-  const shown = ops.filter(o => o.name!=='terrain_ground_cover' && !o.name.startsWith('terrain_season_') && !o.name.startsWith('terraweave_clipmap_') && o.name!=='physis_demo' && !o.name.startsWith('physis_zone') && !(panel==='project_import' && (o.name==='port_scan'||o.name==='port_import')) && !o.name.startsWith('material_techniques_') && !spec.state.includes(o.name) && (!q || opLabel(o.name, spec.prefix).toLowerCase().includes(q) || o.name.includes(q) || o.description.toLowerCase().includes(q)));
+  const shown = ops.filter(o => o.name!=='terrain_ground_cover' && !['online_rooms_get','online_rooms_set','online_fleet_status'].includes(o.name) && !o.name.startsWith('terraweave_photo_') && !o.name.startsWith('terrain_season_') && !o.name.startsWith('terraweave_clipmap_') && o.name!=='physis_demo' && !o.name.startsWith('physis_zone') && !(panel==='project_import' && (o.name==='port_scan'||o.name==='port_import')) && !o.name.startsWith('material_techniques_') && !spec.state.includes(o.name) && (!q || opLabel(o.name, spec.prefix).toLowerCase().includes(q) || o.name.includes(q) || o.description.toLowerCase().includes(q)));
   const operationCards=<>
       {Object.entries(state).filter(([name]) => name !== 'terrain_season_get' || !season?.fields).map(([name, value]) => <div key={name} className="tool__state">
         <JsonTree value={value} name={opLabel(name, spec.prefix)} open={false}/>
@@ -169,6 +170,7 @@ export default function ToolPanel({ panel, snapshot, commitSnapshot, openAttachm
     </div>
     {error && <div className="tool__error" role="alert">{error}</div>}
     <div className="tool__scroll">
+      {panel==='online'&&<LobbySettings key={projectPath} project={projectPath} onChanged={()=>done(true)}/>}
       {panel==='modeling'&&<ModelingWorkbench key={'workbench:'+projectPath} projectPath={projectPath} onChanged={()=>done(true)}/>}
       {panel==='modeling'&&<ModelingPackExport key={'packs:'+projectPath} projectPath={projectPath}/>}
       {panel==='model_anim'&&<ImportedClipPreview key={projectPath} project={projectPath}/>}

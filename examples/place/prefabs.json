@@ -1,0 +1,151 @@
+{
+  "tickRate": 60,
+  "substeps": 4,
+  "network": {"snapshotRate": 15, "bytesPerSecond": 32000, "maxSnapshotBytes": 4096},
+  "place": {
+    "spawns": [
+      [-1.2, 0.1, 5.25],
+      [1.2, 0.1, 5.25]
+    ],
+    "spawnBox": {
+      "burst": 2,
+      "perSecond": 1,
+      "maxPerPlayer": 8
+    }
+  },
+  "rpc": [
+    {"name": "selectSlot", "field": "Loadout.slot", "event": "slotChanged", "cooldownTicks": 30, "burst": 2}
+  ],
+  "replication": [
+    {
+      "key": "Stats.score",
+      "read": "public",
+      "write": "server",
+      "min": 0,
+      "max": 1000000,
+      "initial": 0
+    },
+    {
+      "key": "Loadout.slot",
+      "read": "owner",
+      "write": "owner",
+      "min": 0,
+      "max": 5,
+      "initial": 1
+    },
+    {
+      "target": "mill1",
+      "owner": "studio-1",
+      "key": "Pose.position",
+      "binding": "LocalTransform.position",
+      "radius": 24,
+      "priority": 2,
+      "visual": "prefab",
+      "type": "vec3",
+      "read": "public",
+      "write": "server",
+      "min": -100,
+      "max": 100,
+      "initial": [-2.62, 0, 0],
+      "prefab": "harbourMill",
+      "clip": "Run",
+      "speed": 1,
+      "loop": true,
+      "fade": 0.15
+    },
+    {
+      "target": "mill1",
+      "owner": "studio-1",
+      "key": "Pose.orientation",
+      "binding": "LocalTransform.rotation",
+      "type": "quat",
+      "read": "public",
+      "write": "server",
+      "min": -1,
+      "max": 1,
+      "initial": [0, 0, 0, 1]
+    },
+    {
+      "target": "mill1",
+      "owner": "studio-1",
+      "key": "Pose.size",
+      "binding": "LocalTransform.scale",
+      "type": "vec3",
+      "read": "public",
+      "write": "server",
+      "min": 0,
+      "max": 10,
+      "initial": [1.12, 1.12, 1.12]
+    },
+    {
+      "target": "mill2",
+      "radius": 16,
+      "priority": 1,
+      "owner": "studio-2",
+      "key": "Pose.position",
+      "binding": "LocalTransform.position",
+      "visual": "prefab",
+      "type": "vec3",
+      "read": "public",
+      "write": "server",
+      "min": -100,
+      "max": 100,
+      "initial": [2.52, 0, -1.7],
+      "prefab": "harbourMill",
+      "clip": "Run",
+      "speed": 0.59,
+      "loop": true,
+      "fade": 0.15
+    },
+    {
+      "target": "mill2",
+      "owner": "studio-2",
+      "key": "Pose.orientation",
+      "binding": "LocalTransform.rotation",
+      "type": "quat",
+      "read": "public",
+      "write": "server",
+      "min": -1,
+      "max": 1,
+      "initial": [0, 0, 0, 1]
+    },
+    {
+      "target": "mill2",
+      "owner": "studio-2",
+      "key": "Pose.size",
+      "binding": "LocalTransform.scale",
+      "type": "vec3",
+      "read": "public",
+      "write": "server",
+      "min": 0,
+      "max": 10,
+      "initial": [1.06, 1.06, 1.06]
+    }
+  ],
+  "bodies": [
+    {
+      "id": "floor",
+      "motion": "static",
+      "position": [0, -0.5, 0],
+      "size": [24, 1, 24],
+      "color": [0.15, 0.32, 0.37]
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "harbourMill",
+      "parts": [
+        {
+          "model": "network/mill.gltf"
+        },
+        {
+          "sprite": "network/sign.png",
+          "parent": 0,
+          "offset": [0, 0.8, 1.055],
+          "scale": [0.74, 0.74, 0.74],
+          "rotation": [0, 0, 0, 1]
+        }
+      ]
+    }
+  ]
+}

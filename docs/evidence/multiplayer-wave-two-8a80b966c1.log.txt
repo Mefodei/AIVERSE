@@ -1,0 +1,34 @@
+48:     ECS fields, 100 edits: full=6992 delta=2411 reliable bytes
+48: 40 tests, 58860 checks, 0 failed
+1/4 Test  #48: aiverse_replica_tests ............   Passed    1.81 sec
+495:     523 bodies, tick avg 0.788 ms worst 2.733 ms, 28780 B/s per client, convergence: resting bodies worst 0.0069 m, 125 awake mean 0.039 m (missing 0, extra 0)
+495:     500 dynamic bodies: 0 moved > 0.3 m, 0 awake after 10 s, tick avg 0.017 ms
+495: [place 4/15] START prefab_playback_late_join
+495: [place 4/15] PASS prefab_playback_late_join | wall 0.0 s
+495: [place 5/15] START public_ecs_visuals_interpolate_and_hide_private_members
+495: [place 5/15] PASS public_ecs_visuals_interpolate_and_hide_private_members | wall 0.0 s
+495: [place 6/15] START owner_rpc_replies_events_and_lua
+495: [place 6/15] PASS owner_rpc_replies_events_and_lua | wall 0.0 s
+495: [place 7/15] START typed_entity_replication_tracks_native_components
+495: [place 7/15] PASS typed_entity_replication_tracks_native_components | wall 0.0 s
+495: 231 checks, 0 failed
+2/4 Test #495: place ............................   Passed   24.83 sec
+497: 1260 checks, 0 failed
+3/4 Test #497: place_secure .....................   Passed    4.15 sec
+4/4 Test #498: place_studio_group ...............   Passed    2.51 sec
+100% tests passed, 0 tests failed out of 4
+Verified Studio bundle and packaged Place client
+ok 1 - Place editing preserves unrelated JSON bytes and nested sections
+ok 2 - Place policy rejects unknown keys, unsafe owner writes and invalid ranges
+ok 3 - typed fields round trip without mixing entity scopes
+ok 4 - native fields reject aliases, type confusion and invalid vectors
+ok 5 - visuals require one public native position and survive save and reopen
+ok 6 - RPC and prefab sections edit independently without rewriting unrelated bytes
+ok 7 - RPC signatures resolve owner writes within the correct entity or player
+ok 8 - prefab visuals require the referenced prefab and bounded animation options
+ok 9 - prefab drafts check content paths, earlier parents, vectors and collection bounds
+# pass 9
+PASS two clients, same character after reconnect, server port released
+PASS concurrent Place groups on separate ports, independent stop
+PASS two clients, same character after reconnect, server port released
+PASS MCP policy save, stale write rejection, reopen and launch

@@ -1,6 +1,7 @@
 // Planets (docs/planets.md §3): the map `world` block, placement on cube-sphere bodies, movement on surfaces
 // and orbit shells, vision over the sphere (horizon included), interplanetary transit. Flat maps never get
-// here: every entry point is guarded by GameState::surface.
+// here: every entry point is guarded by the planet surface binding.
+#include "DeformationCollision.h"
 #include "engine/game/MapZone.h"
 #include "Internal.h"
 #include "PlanetSurfaceState.h"
@@ -27,8 +28,10 @@ BodyKind parseKind(const std::string& k, const std::string& where) {
 } // namespace
 
 const Surface* GameCore::surface(Simulation& sim) const {
-    auto* gs = sim.world().resource<GameState>();
-    return gs ? gs->surface.get() : nullptr;
+    // Existing tick systems already declare the grid owner. Avoid an undeclared
+    // resource read here by using the binding installed by bindPlanetSurface.
+    const auto* gs = sim.world().resourceConst<GameState>();
+    return gs ? gs->grid.surf.get() : nullptr;
 }
 
 uint32_t GameCore::minimumSaveVersion(const Simulation& sim) const {
@@ -46,13 +49,13 @@ uint32_t GameCore::minimumSaveVersion(const Simulation& sim) const {
         provenance |= p.program.origin != projectile::FlightOrigin::Unknown;
     });
     if(provenance)return 13;
-    return gs&&gs->planetTerrainRevision?12u:0u;
+    return planetSurfaceState(sim.world()).revision?12u:0u;
 }
 bool GameCore::stagePlanetTerrain(World& staged,const Surface& expected,
         uint64_t expectedRevision,const Surface& candidate) const {
     const auto* current=staged.resourceConst<GameState>();
-    if(systems_||!current||!current->grid.hf||!current->surface||
-       current->surface.get()!=&expected||current->planetTerrainRevision!=expectedRevision||
+    if(systems_||!current||!current->grid.hf||planetSurfaceState(staged).surface.get()!=&expected||
+       current->grid.surf.get()!=&expected||planetSurfaceState(staged).revision!=expectedRevision||
        expectedRevision==UINT64_MAX||candidate.tab!=expected.tab||
        candidate.corners==expected.corners||
        !validPlanetSurfaceCorners(expected,candidate.corners))return false;
@@ -62,9 +65,9 @@ bool GameCore::stagePlanetTerrain(World& staged,const Surface& expected,
     next->corners=candidate.corners;
     if(!reconcilePlanetSeaVolumes(staged,expected,*next))return false;
     auto* gs=staged.resource<GameState>();
-    bindPlanetSurface(*gs,std::move(next),expectedRevision+1);
+    bindPlanetSurface(staged,*gs,std::move(next),expectedRevision+1);
     gs->grid.enableSphereHeights(rules_->levelHeight);
-    if(!refreshPlanetSeaGrid(staged,*gs->surface,gs->grid))return false;
+    if(!refreshPlanetSeaGrid(staged,*gs->grid.surf,gs->grid))return false;
     gs->grid.invalidateSphereTerrain();
     gs->visionToken=0;
     laneNetwork(staged).lanesDirty=true;
@@ -73,9 +76,9 @@ bool GameCore::stagePlanetTerrain(World& staged,const Surface& expected,
 bool GameCore::reconcilePlanetGroundUnits(World& staged,const Surface& previous,
         const std::vector<uint64_t>& preservePose) const {
     const auto* gs=staged.resourceConst<GameState>();
-    if(systems_||!gs||!gs->surface||gs->surface->tab!=previous.tab||
+    if(systems_||!gs||!gs->grid.surf||gs->grid.surf->tab!=previous.tab||
        !std::is_sorted(preservePose.begin(),preservePose.end()))return false;
-    const auto next=gs->surface;
+    const auto next=gs->grid.surf;
     struct Move {Entity entity;Vec3 position;};
     std::vector<Move> moves;
     staged.eachExistingConst<Unit>([&](Entity e,const Unit& u){
@@ -350,7 +353,7 @@ void GameCore::setupWorld(Simulation& sim, const Json& map) {
                     auto& world = s.world();
                     const auto& gs = *world.resourceConst<GameState>();
                     const auto& rules = *gameRules(world);
-                    const auto& surface = *gs.surface;
+                    const auto& surface = *gs.grid.surf;
                     const auto& grid = gs.grid;
                     const Real seconds = s.dt() * Real::fromInt(s.tick());
                     auto advance = [&](Transform& tr) {
@@ -391,7 +394,7 @@ void GameCore::setupWorld(Simulation& sim, const Json& map) {
             nw::SphereWaterSampler sampler;
             if(rules_->terrain.heightfield())sampler=[](const World& read,Vec3 position,Real seconds){
                 const auto* state=read.resourceConst<GameState>();
-                return state&&state->surface?samplePlanetTerrainWater(read,*state->surface,position,seconds):
+                return state&&state->grid.surf?samplePlanetTerrainWater(read,*state->grid.surf,position,seconds):
                     nw::SphereWaterSample{};
             };
             SystemAccess samplerAccess;
@@ -415,11 +418,8 @@ void GameCore::setupWorld(Simulation& sim, const Json& map) {
         }
     }
     std::shared_ptr<const Surface> cs = surf;
-    gs.surface = cs;
-    gs.authoredSurface = cs;
-    gs.planetTerrainRevision = 0;
-    g.surf = cs;
-    gs.hash.surf = cs;
+    sim.world().resource<PlanetSurfaceState>()->authoredSurface = cs;
+    bindPlanetSurface(sim.world(), gs, cs, 0);
     if (rules_->terrain.heightfield()) {
         const TerrainRules& tr = rules_->terrain;
         g.slopeLimit[0] = MapGrid::slopeUnits(tr.maxSlopeGround);
@@ -432,7 +432,7 @@ void GameCore::setupWorld(Simulation& sim, const Json& map) {
         if(!refreshPlanetSeaGrid(sim.world(),*cs,g))throw std::runtime_error("invalid conserved sea grid");
         sim.addStateRestoredHook([](Simulation& restored){
             auto* state=restored.world().resource<GameState>();
-            if(state&&state->surface&&!refreshPlanetSeaGrid(restored.world(),*state->surface,state->grid))
+            if(state&&state->grid.surf&&!refreshPlanetSeaGrid(restored.world(),*state->grid.surf,state->grid))
                 throw std::runtime_error("invalid restored conserved sea grid");
         });
     }
@@ -444,7 +444,7 @@ void GameCore::moveSphere(Simulation& sim) {
     World& w = sim.world();
     GameState& gs = state(sim);
     MapGrid& g = gs.grid;
-    const Surface& S = *gs.surface;
+    const Surface& S = *gs.grid.surf;
     const Real dt = sim.dt();
     auto place = [&](const UnitType& t, Vec3 p) {   // keep a position on its layer
         if (t.layer & kLayerOrbit) return S.toShell(p, S.bodies[size_t(S.bodyAt(p))].shellRadius());
@@ -521,7 +521,7 @@ void GameCore::moveSphere(Simulation& sim) {
         const UnitType& t = rules_->types[u.type];
         Vec3 acc{};
         bool any = false;
-        gs.hash.query(tr.pos, t.radius * 2 + kOne, [&](Entity o) {
+        gs.hash.query(tr.pos, contactSpan(w,t.radius * 2 + kOne,t.radius), [&](Entity o) {
             if (o == e) return;
             auto* ou = w.tryGet<Unit>(o);
             if (!ou || !w.has<Mobile>(o) || (ou->flags & kUnitInHand)) return;
@@ -529,7 +529,8 @@ void GameCore::moveSphere(Simulation& sim) {
             if (((ot.layer ^ t.layer) & kLayerOrbit) || !(ot.layer & t.layer)) return;
             Vec3 d = S.tangent(tr.pos, tr.pos - w.get<Transform>(o).pos);
             Real len = d.length();
-            const Real overlap = t.radius + ot.radius - len - Real::fromRatio(3, 100);
+            const Real overlap = deformationContact(w,*rules_,e,&S).radius(d*Real::fromInt(-1),t.radius)
+                         + deformationContact(w,*rules_,o,&S).radius(d,ot.radius) - len - Real::fromRatio(3, 100);
             if (overlap <= Real{}) return;
             if (len == Real{}) {
                 Vec3 east, south;
@@ -625,14 +626,14 @@ void sysTransit(Simulation& sim) {
 
 void GameCore::hashWorld(Simulation& sim, Hasher& h) {
     World& w = sim.world();
-    const Surface& S = *state(sim).surface;
+    const Surface& S = *state(sim).grid.surf;
     h.u32(uint32_t(S.bodies.size()));
     for (auto& b : S.bodies) { h.u32(uint32_t(b.faceSize)); h.fx(b.radius); h.fx(b.orbitPeriod); }
     for (size_t i = 0; i < S.corners.size(); i += 17) h.i32(S.corners[i]);
-    const auto& gs=state(sim);
-    if(gs.planetTerrainRevision){
-        h.str("game.planet.terrain.v1");h.u64(gs.planetTerrainRevision);
-        h.u64(planetSurfaceRecipeHash(*gs.authoredSurface));
+    const auto& planet = planetSurfaceState(w);
+    if(planet.revision){
+        h.str("game.planet.terrain.v1");h.u64(planet.revision);
+        h.u64(planetSurfaceRecipeHash(*planet.authoredSurface));
         h.u64(uint64_t(S.corners.size()));
         for(auto corner:S.corners)h.i32(corner);
     }

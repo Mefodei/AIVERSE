@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "id": "strata-vertex-pages",
+  "owner": "strata",
+  "changed_paths": [
+    "CMakeLists.txt",
+    "docs/agent-handoffs/strata-mesh-page-codec.md",
+    "docs/agent-handoffs/strata-vertex-pages-initial.md",
+    "docs/agents/feature-policy.json",
+    "docs/agents/strata.md",
+    "docs/devlog/systems.json",
+    "docs/strata.md",
+    "engine/render/StrataDiskPages.cpp",
+    "engine/render/StrataDiskPages.h",
+    "engine/render/StrataIndexPages.cpp",
+    "engine/render/StrataIndexResidency.cpp",
+    "engine/render/StrataIndexResidency.h",
+    "engine/render/StrataPortableRender.cpp",
+    "engine/render/StrataPortableRender.h",
+    "tests/render/strata_disk_pages.cpp",
+    "tests/render/strata_portable.cpp"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "not_run",
+      "note": "Mesh-page archive v2, vertex arena in IndexResidency, PortableSource::setVertexStreaming; compact archive v3 (MeshPageCodec::Compact: shared grid, octahedral normals, byte planes, zstd). Built and run on Linux (recording RHI, lavapipe Vulkan); Mac Metal not run.",
+      "evidence": []
+    },
+    "architecture": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    },
+    "native_api": {
+      "status": "not_run",
+      "note": "DiskIndexPages::writeArchive(vertices, codec), MeshPageCodec, DiskIndexPages::compactCompression, MeshPage, IndexResidency vertexBudgetBytes/vertexBuffer/vertexSpan, PortableSource::setVertexStreaming.",
+      "evidence": []
+    },
+    "skill": {
+      "status": "not_run",
+      "note": "Not applicable yet: runtime streaming mode of an existing STRATA source; GeometryScene/MCP opt-in is a follow-up.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_run",
+      "note": "Not applicable yet: runtime streaming mode of an existing STRATA source; GeometryScene/MCP opt-in is a follow-up.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_run",
+      "note": "Not applicable yet: runtime streaming mode of an existing STRATA source; GeometryScene/MCP opt-in is a follow-up.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_run",
+      "note": "Not applicable yet: runtime streaming mode of an existing STRATA source; GeometryScene/MCP opt-in is a follow-up.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_run",
+      "note": "Not applicable yet: runtime streaming mode of an existing STRATA source; GeometryScene/MCP opt-in is a follow-up.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Metal/Vulkan incremental path only; GLES3/WebGL2/GL33 refuse the mode and keep full geometry.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    },
+    "headless": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "not_run",
+      "note": "All 17 aiverse_strata_*_tests built and exited 0 on Linux x86_64 GCC Release, including runMeshPages, runCompactPages and testMeshPagePortable. No evidence report recorded yet; Mac quick gate pending.",
+      "evidence": []
+    },
+    "handoff": {
+      "status": "not_run",
+      "note": "docs/agent-handoffs/strata-vertex-pages-initial.md, docs/agent-handoffs/strata-mesh-page-codec.md",
+      "evidence": []
+    },
+    "documentation": {
+      "status": "not_run",
+      "note": "docs/strata.md sections 'Mesh pages' and 'Compact pages'; docs/agents/strata.md owner note.",
+      "evidence": []
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Pending implementation and verification.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": []
+}

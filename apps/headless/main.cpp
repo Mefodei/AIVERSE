@@ -356,7 +356,7 @@ static int benchGroup(Simulation& sim, const Args& a) {
     int goal = -1;
     const int side = int(std::ceil(std::sqrt(double(a.benchGroup)) * 1.6));
     if (g.surf) {
-        const int body = gs.surface->startBody, N = g.surf->bodies[size_t(body)].faceSize;
+        const int body = gs.grid.surf->startBody, N = g.surf->bodies[size_t(body)].faceSize;
         for (int y = 0; y < N && int(cells.size()) < a.benchGroup * 3; ++y)
             for (int x = 0; x < N; ++x) {
                 const int c = g.surf->gridCell(body, 4, (N - std::min(side, N)) / 2 + x % std::min(side, N), (N - std::min(side, N)) / 2 + y);

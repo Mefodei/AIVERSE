@@ -1,0 +1,196 @@
+{
+  "schema": 1,
+  "id": "grass-ecosystem-traits",
+  "owner": "terraweave",
+  "changed_paths": [
+    "apps/editor/core/PlanetForestDocument.h",
+    "apps/editor/core/PlanetOps.cpp",
+    "apps/studio-native/StudioHost.cpp",
+    "apps/studio-native/StudioPlanetForestOverlays.h",
+    "apps/studio-native/StudioScene.cpp",
+    "apps/studio-native/tests/StudioSessionTests.cpp",
+    "apps/studio-web/src/panels/PlanetForestPanel.tsx",
+    "apps/studio-web/src/panels/planetForestSchema.ts",
+    "apps/studio-web/src/types.ts",
+    "apps/studio-web/tests/planetForestSchema.test.mjs",
+    "docs/agents/contracts/workflow-parallel.md",
+    "docs/agents/feature-policy.json",
+    "docs/agents/terraweave.md",
+    "docs/devlog/live/site.json",
+    "docs/devlog/systems.json",
+    "docs/terrain/AGENT_HANDOFF.md",
+    "docs/terrain/forest-inheritance.md",
+    "engine/render/TerraWeaveGrassClump.h",
+    "engine/view/game/GamePlanetFlora.cpp",
+    "engine/view/game/GamePlanetFlora.h",
+    "engine/view/game/GamePlanetView.cpp",
+    "engine/world/EvolvePlanetRootSupport.h",
+    "engine/world/TerraWeaveForestEcology.h",
+    "engine/world/TerraWeaveRootEvents.h",
+    "libraries/include/aiverselib/world/EvolvePlanetForestEcology.h",
+    "libraries/include/aiverselib/world/EvolvePlanetNaturalFalls.h",
+    "libraries/include/aiverselib/world/EvolvePlanetNutrients.h",
+    "libraries/include/aiverselib/world/WorldProcessesPlanetForestPipeline.h",
+    "skills/world/aiverse-evolve/SKILL.md",
+    "tests/editor/planet_forest_mcp.py",
+    "tests/planet_forest_visual_test.cpp",
+    "tests/world_processes_gamecore_native_test.cpp"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": true,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Grass birth, lineage, expiry, site reuse and timeline restore verified.",
+      "evidence": [
+        "libraries/include/aiverselib/world/EvolvePlanetForestEcology.h",
+        "tests/world_processes_gamecore_native_test.cpp"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Shared ECS lifecycle with one binding per clump, no blade entities.",
+      "evidence": [
+        "libraries/include/aiverselib/world/EvolvePlanetForestEcology.h"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Exercised by the native fixture.",
+      "evidence": [
+        "libraries/include/aiverselib/world/EvolvePlanetForestEcology.h",
+        "tests/world_processes_gamecore_native_test.cpp"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Authoring instructions and example updated.",
+      "evidence": [
+        "skills/world/aiverse-evolve/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Verified authoring through stdio.",
+      "evidence": [
+        "tests/editor/planet_forest_mcp.py",
+        "docs/evidence/grass-sites-c3d6d679ef.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Native and web checks recorded.",
+      "evidence": [
+        "apps/studio-web/src/panels/PlanetForestPanel.tsx",
+        "docs/handoff/studio-html5/510-grass.md"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Exposes controls and inspection in the existing panel.",
+      "evidence": [
+        "apps/studio-web/src/panels/PlanetForestPanel.tsx"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Authored data round trip tested.",
+      "evidence": [
+        "tests/editor/planet_forest_mcp.py",
+        "docs/evidence/grass-sites-c3d6d679ef.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph editor or new graph operations.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_run",
+      "note": "Large scene benchmarks pending.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Mac development build only. Other platforms pending.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Uses existing engine and Studio dependencies.",
+      "evidence": [
+        "libraries/include/aiverselib/world/EvolvePlanetForestEcology.h"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Native verification without graphics hardware.",
+      "evidence": [
+        "docs/evidence/grass-sites-c3d6d679ef.json",
+        "tests/world_processes_gamecore_native_test.cpp"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Editable example and native fixtures included.",
+      "evidence": [
+        "docs/terrain/forest-inheritance.md",
+        "tests/world_processes_gamecore_native_test.cpp"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Focused native verification and web tests logged.",
+      "evidence": [
+        "docs/evidence/grass-sites-c3d6d679ef.json",
+        "docs/handoff/studio-html5/510-grass.md"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Stage, tested commit and remaining validation recorded.",
+      "evidence": [
+        "docs/agent-handoffs/grass-ecosystem-traits.md",
+        "docs/handoff/studio-html5/510-grass.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Setup, runtime behavior and limitations documented.",
+      "evidence": [
+        "docs/terrain/forest-inheritance.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Public demo and release site pending main integration.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-evolve"
+    ],
+    "mcp_tools": [
+      "planet_forest_get",
+      "planet_forest_set",
+      "studio_planet_forest_live",
+      "planet_forest_plant"
+    ],
+    "studio_panels": [
+      "rules"
+    ],
+    "studio_methods": [
+      "studio.planetForest",
+      "studio.planetForestSet",
+      "studio.planetForestLive"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/grass-sites-c3d6d679ef.json"
+  ]
+}

@@ -143,8 +143,8 @@ inline std::optional<PlanetSedimentReceipt> transportGameCorePlanetSediment(
         World& world,uint64_t expectedTerrainRevision,uint32_t tick,uint32_t dtMs,
         Real seconds,PlanetSedimentSettings settings={}){
     const auto* gs=world.resourceConst<game::GameState>();
-    if(!gs||!gs->surface||gs->planetTerrainRevision!=expectedTerrainRevision)return {};
-    const auto surface=gs->surface;
+    if(!gs||!gs->grid.surf||game::planetSurfaceState(world).revision!=expectedTerrainRevision)return {};
+    const auto surface=gs->grid.surf;
     return transportPlanetSediment(world,*surface,tick,dtMs,seconds,settings);
 }
 } // namespace aiverse::lib::nereid

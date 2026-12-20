@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-fourteen",
+  "owner": "network",
+  "changed_paths": [
+    "apps/actor/server.cpp",
+    "apps/editor/core/AuthorityPools.h",
+    "apps/editor/core/WorldPersistenceOps.cpp",
+    "apps/studio-native/CMakeLists.txt",
+    "apps/studio-native/StudioTools.h",
+    "apps/studio-native/tests/StudioSessionTests.cpp",
+    "apps/studio-web/src/panels/WorldHandoff.tsx",
+    "apps/studio-web/src/panels/WorldPersistencePanel.tsx",
+    "apps/studio-web/src/types.ts",
+    "docs/agents/feature-policy.json",
+    "docs/online-backend.md",
+    "engine/actor/CMakeLists.txt",
+    "skills/world/aiverse-persistent-world/SKILL.md",
+    "tests/world/world_persistence_mcp_test.py"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": true,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Launch and supervise up to four local owner and standby pairs per workspace.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "A dedicated host thread uses the exclusive world lock and durable actor server. No independent simulation or replicated authority.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "editor::AuthorityPools start, control and status. Managed actor worker monitors parent lifetime.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-persistent-world describes templates and operations.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Four world_save_pool operations in the workspace registry, tested with real subprocesses.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "World Persistence Overview launches local pairs, monitors tick and process status and restarts or stops workers.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Chromium component test with a simulated bridge and native Studio session tests.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Existing checkpoint and WAL owners. Pool settings are session-local.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph changes.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "100 ms host poll, bounded pipe reads, delayed retries, eight-second standby deadline and fifteen-second tick stall deadline.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS native processes and Chromium component tested. Linux untested. Other platforms expose unavailable status.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Bundled local actor worker and private project save with exclusive filesystem lock.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "MCP process tests cover owner crash, reserve promotion and replacement, restart, stalled standby, retry exhaustion and offline recovery.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Studio steps and MCP examples in docs/online-backend.md.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Five CTest suites, 28 Studio regression tests, packaged worker comparison and registry audit.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Stage record and test evidence included.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide covers operations, timeouts and supervision lifetime.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-fourteen.md",
+        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Targets 5.1.0. Release and site publication pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-persistent-world"
+    ],
+    "mcp_tools": [
+      "world_save_pool_start",
+      "world_save_pool_status",
+      "world_save_pool_stop",
+      "world_save_pool_restart"
+    ],
+    "studio_panels": [
+      "world_persistence"
+    ],
+    "studio_methods": [
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+  ]
+}

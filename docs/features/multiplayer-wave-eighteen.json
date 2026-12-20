@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-eighteen",
+  "owner": "network",
+  "changed_paths": [
+    "apps/editor/core/OnlineOps.cpp",
+    "apps/server/main.cpp",
+    "apps/studio-web/src/panels/LobbySettings.tsx",
+    "apps/studio-web/src/panels/lobbyPolicy.ts",
+    "apps/studio-web/tests/lobbyPolicy.test.mjs",
+    "docs/agents/feature-policy.json",
+    "docs/online-backend.md",
+    "engine/net/server/BattleControl.cpp",
+    "engine/net/server/BattleControl.h",
+    "engine/net/server/Server.h",
+    "engine/net/server/ServerHosted.cpp",
+    "skills/network/aiverse-online-backend/SKILL.md",
+    "tests/online/online_backend_test.py",
+    "tests/online_mcp.py",
+    "tools/online/server.py",
+    "tools/online/worker_agent.py"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Signed match leases, expiry and checkpoint recovery on a distinct fleet host.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "The Online scheduler retains authority. Existing hosted lockstep checkpoint and ECS replay paths are reused.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "BattleControl allocate-leased and renew, Server::expireHostedLease and existing Online autoJoin recovery.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Updated aiverse-online-backend deployment and failure tests.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "online_rooms_get and online_rooms_set round-trip node recovery and region.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Packaged Studio includes recovery controls and native registry.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Chromium registration and two recovery toggles exercised using a fixture with mock bridge.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Studio stores node policy. Online restart expires orphan requests without rating. Checkpoints remain in memory.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph changes.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Renewals use eight background workers and one pending job per match. No high-load WAN benchmark.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Mac native Online and Chromium Studio component tested. Other platforms pending.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing signed control, synchronized clocks, updated battle binaries and agents with compatible ticket keys.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Killed the primary, restored through a cold agent, dropped acknowledgement, checked peers and lease expiry.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Fleet recovery node and deployment steps in docs/online-backend.md.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Three CTest suites, 29 web tests, packaged Studio checks and live registry audit.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Stage commits and test results recorded.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide covers deployment, timing, checkpoint loss, requeue and restart.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-eighteen.md",
+        "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "5.1.0 development branch only. Publication pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-online-backend"
+    ],
+    "mcp_tools": [
+      "online_rooms_get",
+      "online_rooms_set",
+      "online_fleet_status"
+    ],
+    "studio_panels": [
+      "online"
+    ],
+    "studio_methods": [
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-eighteen-58f92d11d9.json"
+  ]
+}

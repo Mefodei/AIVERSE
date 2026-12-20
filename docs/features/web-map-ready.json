@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "id": "web-map-ready",
+  "owner": "client",
+  "changed_paths": [
+    "apps/client/ClientLoading.cpp",
+    "engine/splash/SplashScreen.h",
+    "tests/splash/boot_steps.cpp",
+    "tools/web/serve.py",
+    "tests/web/serve_test.py",
+    "CMakeLists.txt",
+    "docs/agents/feature-policy.json"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Single footprint per initial scan and immediate web progress completion after loading.",
+      "evidence": [
+        "docs/agent-handoffs/web-map-ready.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Existing client queues and splash clocks, no simulation or authority changes.",
+      "evidence": [
+        "docs/agent-handoffs/web-map-ready.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "SplashScreen::finishProgress in the existing client path.",
+      "evidence": [
+        "docs/agent-handoffs/web-map-ready.md"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "Internal loading and preview optimization with no new authoring surface, saved data or publication.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Internal loading and preview optimization with no new authoring surface, saved data or publication.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "Internal loading and preview optimization with no new authoring surface, saved data or publication.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Internal loading and preview optimization with no new authoring surface, saved data or publication.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Internal loading and preview optimization with no new authoring surface, saved data or publication.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "Internal loading and preview optimization with no new authoring surface, saved data or publication.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Progress timing and real HTTP payload sizes recorded in handoff.",
+      "evidence": [
+        "docs/agent-handoffs/web-map-ready.md"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Mac client built and WebAssembly translation unit compiled. Chrome benchmark uses an existing Release binary.",
+      "evidence": [
+        "docs/agent-handoffs/web-map-ready.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Python standard library only, existing HTTP and splash dependencies.",
+      "evidence": [
+        "docs/agent-handoffs/web-map-ready.md"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "CPU splash clock and HTTP loopback checks passed.",
+      "evidence": [
+        "docs/agent-handoffs/web-map-ready.md"
+      ]
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "Internal loading and preview optimization with no new authoring surface, saved data or publication.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Four focused CTest regressions passed on the combined tree.",
+      "evidence": [
+        "docs/agent-handoffs/web-map-ready.md"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Build, timing and integration evidence recorded.",
+      "evidence": [
+        "docs/agent-handoffs/web-map-ready.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Preview and deployment instructions in docs/renderbench-walk-web.md.",
+      "evidence": [
+        "docs/agent-handoffs/web-map-ready.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Internal loading and preview optimization with no new authoring surface, saved data or publication.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/web-map-ready-06aac71d14.json"
+  ]
+}

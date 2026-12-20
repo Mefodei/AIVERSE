@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-three",
+  "owner": "network",
+  "changed_paths": [
+    "apps/place/PlaceServer.cpp",
+    "apps/place/PlaceServer.h",
+    "apps/studio-web/src/panels/ReplicationInspector.tsx",
+    "apps/studio-web/src/panels/replicaFields.ts",
+    "apps/studio-web/tests/replicaFields.test.mjs",
+    "docs/agents/feature-policy.json",
+    "docs/handoff/studio-html5/replica-range-rpc-limits.md",
+    "docs/multiplayer-wave-one.md",
+    "engine/net/replica/EcsEntities.h",
+    "engine/net/replica/EcsFields.h",
+    "engine/net/replica/EcsReplica.h",
+    "engine/net/replica/EcsRpc.h",
+    "engine/net/replica/Replica.h",
+    "engine/net/replica/ReplicaServer.cpp",
+    "examples/place/prefabs.json",
+    "skills/network/aiverse-replica/SKILL.md",
+    "tests/editor/replica_fields_mcp.py",
+    "tests/place/place_tests.cpp",
+    "tests/replica/replica_interest_tests.cpp"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Replica per-object interest and server tick command budgets.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "One server ECS authority. Reuse Replica grid, snapshot scheduler and existing field policies.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Server::setInterest, EcsEntities::setInterest and PlaceServerStats::rpcRateLimited.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-replica describes setup and mirror renewal.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "game_file_read and game_file_write verified with range, priority, cooldown and burst.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Packaged Place client launched two windows and reconnected.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Browser component with test bridge saved 35, 2.5, 45, 3. Captures in docs/evidence.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Reopened scene, rejected stale write and ran scene.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph nodes or graph runtime changed.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "43 Replica tests including snapshot pressure and priority. Place Debug server tick budget passed.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS Metal and Studio web component verified. Other hosts untested.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing grid, ECS, Place and Replica dependencies.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Isolated Place groups and secure tests passed.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Two windmills at radii 24 and 16 and player command selectSlot.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Four network suites and twelve Studio tests passed, including re-entry, rate limits and direct channel protection.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Integration and individual stage notes recorded.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Multiplayer guide includes settings, server runtime example and limits.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-three.md",
+        "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Targets 5.1.0. Native Place requires a local server. Public feature release pending.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-replica"
+    ],
+    "mcp_tools": [
+      "game_file_read",
+      "game_file_write"
+    ],
+    "studio_panels": [
+      "inspector"
+    ],
+    "studio_methods": [
+      "studio.placeGroup",
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-three-6d13cbc018.json"
+  ]
+}

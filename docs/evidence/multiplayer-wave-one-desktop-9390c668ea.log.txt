@@ -1,0 +1,15 @@
+1/7 Test   #46: mp_execution .....................   Passed    0.04 sec
+2/7 Test   #47: ecs_cow_rollback_session_test ....   Passed    0.04 sec
+221: 1016 checks, 0 failed
+3/7 Test  #221: aiverse_net_tests ................   Passed   70.58 sec
+4/7 Test  #495: place_input ......................   Passed    0.02 sec
+5/7 Test  #497: place_studio_group ...............   Passed    2.58 sec
+6/7 Test  #684: physis_remote_edit ...............   Passed    0.04 sec
+7/7 Test #1088: studio_session ...................   Passed   29.52 sec
+100% tests passed, 0 tests failed out of 7
+Verified Studio control bundle, scene, locale and Place binary
+PASS concurrent Place groups on separate ports, independent stop
+PASS two clients, same character after reconnect, server port released
+PASS two clients, same character after reconnect, server port released
+PASS real StudioPlaceGroup graphical launch reconnect stop cleanup
+Studio web build verified in native bundle

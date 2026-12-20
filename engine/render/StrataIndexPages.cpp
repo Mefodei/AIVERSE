@@ -7,6 +7,8 @@
 #include <algorithm>
 #include <cstdint>
 #include <limits>
+#include <span>
+#include <unordered_map>
 #include <utility>
 
 namespace aiverse::render::strata {
@@ -20,8 +22,56 @@ struct IndexResidency::IncrementalStorage {
     std::vector<Range> retired;
     uint32_t highWater = 0;
     uint32_t capacity = 0;
+    // Mesh-page mode: the same allocator over vertex RECORD offsets.
+    std::vector<Range> vertexFree;
+    std::vector<Range> vertexRetired;
+    uint32_t vertexHighWater = 0;
+    uint32_t vertexCapacity = 0;
     size_t uploadBudget = 0; // 0 means unthrottled
 };
+
+namespace {
+// A mesh page stores the node's triangles relabelled in first-use order.
+// With the CPU hierarchy still holding absolute indices, the page must be
+// exactly that relabelling: same triangles, same corner order, same count
+// of unique vertices. Vertex payload integrity is the archive checksum.
+bool matchesFirstUse(std::span<const uint32_t> source, const MeshPage& page) {
+    if (source.size() != page.indices.size()) return false;
+    std::unordered_map<uint32_t, uint32_t> local;
+    local.reserve(page.vertices.size());
+    for (size_t i = 0; i < source.size(); ++i) {
+        const auto [it, added] = local.emplace(source[i], uint32_t(local.size()));
+        (void)added;
+        if (it->second != page.indices[i]) return false;
+    }
+    return local.size() == page.vertices.size();
+}
+// Release fenced ranges and merge adjacent completed holes; never coalesce
+// across live or un-fenced retired spans.
+template <class Range>
+void settleRanges(std::vector<Range>& free, std::vector<Range>& retired,
+                  uint64_t completed) {
+    if (completed) {
+        for (auto it = retired.begin(); it != retired.end();) {
+            if (it->frame && it->frame <= completed) {
+                free.push_back({it->first, it->count, 0});
+                it = retired.erase(it);
+            } else ++it;
+        }
+    }
+    std::sort(free.begin(), free.end(),
+              [](const Range& a, const Range& b) { return a.first < b.first; });
+    std::vector<Range> holes;
+    for (const auto& range : free) {
+        if (!range.count) continue;
+        if (!holes.empty() &&
+            uint64_t(holes.back().first) + holes.back().count == range.first)
+            holes.back().count += range.count;
+        else holes.push_back(range);
+    }
+    free = std::move(holes);
+}
+} // namespace
 
 IndexResidency::IndexResidency() = default;
 IndexResidency::~IndexResidency() = default;
@@ -40,8 +90,16 @@ bool IndexResidency::initializeIncremental(size_t uploadBudgetBytes,
         if (error) *error = "STRATA incremental capacity too small";
         return false;
     }
+    const auto vertexCapacity =
+        uint32_t(std::min<uint64_t>(stats_.vertexBudgetBytes / sizeof(ModelVertex),
+                                    std::numeric_limits<uint32_t>::max()));
+    if (meshMode_ && !vertexCapacity) {
+        if (error) *error = "STRATA vertex arena capacity too small";
+        return false;
+    }
     auto pages = std::make_unique<IncrementalStorage>();
     pages->capacity = capacity;
+    pages->vertexCapacity = meshMode_ ? vertexCapacity : 0;
     pages->uploadBudget = uploadBudgetBytes;
 
     // Full arena reserved once; only root contents are transferred now.
@@ -59,15 +117,61 @@ bool IndexResidency::initializeIncremental(size_t uploadBudgetBytes,
         return false;
     }
 
+    // Mesh pages: a second fixed arena of whole vertex records. Vulkan
+    // Storage carries VERTEX usage; Metal binds any MTLBuffer as vertices.
+    gfx::BufferHandle vertexHandle{};
+    if (meshMode_) {
+        gfx::BufferDesc vertexDesc{};
+        vertexDesc.type = gfx::BufferType::Storage;
+        vertexDesc.usage = gfx::Usage::Dynamic;
+        vertexDesc.size = size_t(vertexCapacity) * sizeof(ModelVertex);
+        vertexDesc.label = "STRATA incremental vertex page arena";
+        vertexHandle = device_->createBuffer(vertexDesc);
+        if (!vertexHandle.valid()) {
+            device_->destroyBuffer(handle);
+            ++stats_.failedUploads;
+            if (error) *error = "STRATA vertex arena creation failed";
+            return false;
+        }
+    }
+    const auto abandon = [&](const char* why) {
+        device_->destroyBuffer(handle);
+        if (vertexHandle.valid()) device_->destroyBuffer(vertexHandle);
+        ++stats_.failedUploads;
+        if (error && error->empty()) *error = why;
+        return false;
+    };
+
     std::vector<std::vector<IndexSpan>> initial = spans_;
-    uint32_t at = 0, roots = 0;
+    std::vector<std::vector<VertexSpan>> initialVertices = vertexSpans_;
+    uint32_t at = 0, vertexAt = 0, roots = 0;
+    uint64_t rootVertexBytes = 0;
     for (size_t p = 0; p < asset_->primitives.size(); ++p) {
         const auto& geometry = asset_->primitives[p].geometry;
         for (uint32_t root : geometry.roots) {
             const auto& node = geometry.nodes[root];
             std::vector<uint32_t> diskRoot;
             const uint32_t* bytes=geometry.indices.data()+node.firstIndex;
-            if (diskPages_) {
+            if (meshMode_) {
+                MeshPage page;
+                if (!diskPages_->readRoot(uint32_t(p), root, page, error) ||
+                    page.vertices.size() != pageVertices_[p][root] ||
+                    !matchesFirstUse({bytes, node.indexCount}, page))
+                    return abandon("STRATA pinned mesh root page is invalid");
+                const auto count = uint32_t(page.vertices.size());
+                if (count > vertexCapacity - vertexAt ||
+                    !device_->updateSharedBufferChecked(
+                        vertexHandle, page.vertices.data(),
+                        size_t(count) * sizeof(ModelVertex),
+                        size_t(vertexAt) * sizeof(ModelVertex)))
+                    return abandon("STRATA root vertex page upload failed");
+                diskRoot = std::move(page.indices);
+                for (uint32_t& index : diskRoot) index += vertexAt;
+                initialVertices[p][root] = {vertexAt, count};
+                vertexAt += count;
+                rootVertexBytes += uint64_t(count) * sizeof(ModelVertex);
+                bytes = diskRoot.data();
+            } else if (diskPages_) {
                 if (!diskPages_->readRoot(uint32_t(p),root,diskRoot,error) ||
                     diskRoot.size()!=node.indexCount||
                     !std::equal(diskRoot.begin(),diskRoot.end(),bytes)) {
@@ -84,10 +188,8 @@ bool IndexResidency::initializeIncremental(size_t uploadBudgetBytes,
                     handle, bytes,
                     size_t(node.indexCount) * sizeof(uint32_t),
                     size_t(at) * sizeof(uint32_t))) {
-                device_->destroyBuffer(handle);
-                ++stats_.failedUploads;
-                if (error) *error = "STRATA incremental root page upload failed";
-                return false;
+                if (error) error->clear();
+                return abandon("STRATA incremental root page upload failed");
             }
             initial[p][root] = {at, node.indexCount};
             stats_.gpuTransferBytes += uint64_t(node.indexCount)*sizeof(uint32_t);
@@ -96,16 +198,24 @@ bool IndexResidency::initializeIncremental(size_t uploadBudgetBytes,
         }
     }
     pages->highWater = at;
+    pages->vertexHighWater = vertexAt;
     incremental_ = std::move(pages);
     spans_ = std::move(initial);
     buffer_ = handle;
+    if (meshMode_) {
+        vertexSpans_ = std::move(initialVertices);
+        vertexBuffer_ = vertexHandle;
+        stats_.vertexArenaBytes = uint64_t(vertexCapacity) * sizeof(ModelVertex);
+        stats_.activeVertexBytes = rootVertexBytes;
+        stats_.gpuTransferBytes += rootVertexBytes;
+    }
     stats_.incremental = true;
     stats_.arenaBytes = desc.size;
     stats_.activeBytes = uint64_t(at) * sizeof(uint32_t);
     stats_.residentNodes = roots;
     stats_.uploads = roots;
     stats_.uploadCalls = roots;
-    stats_.uploadedBytes = stats_.activeBytes;
+    stats_.uploadedBytes = stats_.activeBytes + rootVertexBytes;
     stats_.generations = 1;
     if(diskPages_){
         const auto disk=diskPages_->stats();
@@ -140,36 +250,22 @@ bool IndexResidency::updateIncremental(
     // Work against drafts: a failed upload MUST retain the live offsets and
     // old GPU renderable frontier, even if earlier fresh-slot writes succeeded.
     auto next = spans_;
+    auto nextVertices = vertexSpans_;
     auto free = incremental_->free;
     auto retired = incremental_->retired;
+    auto vertexFree = incremental_->vertexFree;
+    auto vertexRetired = incremental_->vertexRetired;
     uint32_t highWater = incremental_->highWater;
+    uint32_t vertexHighWater = incremental_->vertexHighWater;
     const uint64_t frame = device_->frameSerial();
     const uint64_t completed = device_->completedFrameSerial();
 
-    if (completed) {
-        for (auto it = retired.begin(); it != retired.end();) {
-            if (it->frame && it->frame <= completed) {
-                free.push_back({it->first, it->count, 0});
-                it = retired.erase(it);
-            } else ++it;
-        }
-    }
-    std::sort(free.begin(), free.end(),
-              [](const Range& a, const Range& b) { return a.first < b.first; });
-    // Merge adjacent completed holes; never coalesce across live or un-fenced
-    // retired spans. Count/offset arithmetic stays inside capacity.
-    std::vector<Range> holes;
-    for (const auto& range : free) {
-        if (!range.count) continue;
-        if (!holes.empty() &&
-            uint64_t(holes.back().first) + holes.back().count == range.first)
-            holes.back().count += range.count;
-        else holes.push_back(range);
-    }
-    free = std::move(holes);
+    // Count/offset arithmetic stays inside each arena's capacity.
+    settleRanges(free, retired, completed);
+    if (meshMode_) settleRanges(vertexFree, vertexRetired, completed);
 
     uint64_t evicted = 0;
-    std::vector<Range> newlyRetired;
+    std::vector<Range> newlyRetired, newlyRetiredVertices;
     for (size_t p = 0; p < next.size(); ++p)
         for (size_t n = 0; n < next[p].size(); ++n) {
             const auto span = next[p][n];
@@ -179,6 +275,12 @@ bool IndexResidency::updateIncremental(
             // the old geometry may be read by an in-flight GPU submission.
             newlyRetired.push_back({span.firstIndex, span.indexCount, frame});
             next[p][n] = {};
+            if (meshMode_) {
+                const auto records = nextVertices[p][n];
+                newlyRetiredVertices.push_back(
+                    {records.firstVertex, records.vertexCount, frame});
+                nextVertices[p][n] = {};
+            }
             ++evicted;
         }
 
@@ -193,8 +295,9 @@ bool IndexResidency::updateIncremental(
 
     struct Job {
         uint32_t primitive = 0, node = 0;
-        Range range{};
+        Range range{}, vertices{};
         std::vector<uint32_t> diskIndices;
+        std::vector<ModelVertex> diskVertices; // mesh pages only
     };
     std::vector<Job> jobs;
     uint64_t newBytes = 0, bandwidthDeferrals = 0;
@@ -204,7 +307,7 @@ bool IndexResidency::updateIncremental(
     // Used only on temporary drafts; a rejected whole sibling group rolls
     // back its allocations in one assignment.
     auto allocate = [&](std::vector<Range>& available, uint32_t& cursor,
-                        uint32_t count, Range& result) {
+                        uint32_t capacity, uint32_t count, Range& result) {
         for (size_t i = 0; i < available.size(); ++i) {
             if (available[i].count < count) continue;
             result = {available[i].first, count, 0};
@@ -213,7 +316,7 @@ bool IndexResidency::updateIncremental(
             if (!available[i].count) available.erase(available.begin() + long(i));
             return true;
         }
-        if (count > incremental_->capacity - cursor) return false;
+        if (count > capacity - cursor) return false;
         result = {cursor, count, 0};
         cursor += count;
         return true;
@@ -239,8 +342,11 @@ bool IndexResidency::updateIncremental(
             for (uint32_t child = 0; child < parent.childCount; ++child) {
                 const uint32_t id = parent.firstChild + child;
                 if (!wanted[p][id]) { allWanted = false; break; }
-                if (!next[p][id].valid())
+                if (!next[p][id].valid()) {
                     bytes += uint64_t(nodes[id].indexCount) * sizeof(uint32_t);
+                    if (meshMode_)
+                        bytes += uint64_t(pageVertices_[p][id]) * sizeof(ModelVertex);
+                }
             }
             if (!allWanted) break;
             if (!bytes) continue;
@@ -249,7 +355,35 @@ bool IndexResidency::updateIncremental(
             // budget/slot availability. Queue all missing siblings, but do
             // not block the renderer thread or expose an incomplete group.
             std::map<uint32_t,std::vector<uint32_t>> payloads;
-            if(diskPages_){
+            std::map<uint32_t,MeshPage> meshPayloads;
+            if(meshMode_){
+                bool readyGroup=true;
+                const auto& indices=asset_->primitives[p].geometry.indices;
+                for(uint32_t child=0;child<parent.childCount;++child){
+                    const uint32_t id=parent.firstChild+child;
+                    if(next[p][id].valid())continue;
+                    MeshPage page;
+                    if(!diskPages_->ready(p,id,page)){
+                        (void)diskPages_->request(p,id);
+                        readyGroup=false;
+                    }else if(page.vertices.size()!=pageVertices_[p][id]||
+                        page.indices.size()!=nodes[id].indexCount||
+                        // The CPU index payload may be discarded after load;
+                        // then only the archive checksum vouches for a page.
+                        (!indices.empty()&&
+                         (size_t(nodes[id].firstIndex)>indices.size()||
+                          nodes[id].indexCount>indices.size()-nodes[id].firstIndex||
+                          !matchesFirstUse({indices.data()+nodes[id].firstIndex,
+                                            nodes[id].indexCount},page)))){
+                        if(error)*error="STRATA mesh page differs from retained CPU hierarchy";
+                        return false;
+                    }else meshPayloads.emplace(id,std::move(page));
+                }
+                if(!readyGroup){
+                    ++diskDeferrals;
+                    break; // existing coarse parent remains drawable
+                }
+            }else if(diskPages_){
                 bool readyGroup=true;
                 for(uint32_t child=0;child<parent.childCount;++child){
                     const uint32_t id=parent.firstChild+child;
@@ -284,19 +418,34 @@ bool IndexResidency::updateIncremental(
             }
             auto draftFree = free;
             uint32_t draftCursor = highWater;
+            auto draftVertexFree = vertexFree;
+            uint32_t draftVertexCursor = vertexHighWater;
             std::vector<Job> group;
             bool fits = true;
             for (uint32_t child = 0; child < parent.childCount; ++child) {
                 const uint32_t id = parent.firstChild + child;
                 if (next[p][id].valid()) continue;
-                Range range;
-                if (!allocate(draftFree, draftCursor, nodes[id].indexCount,
-                              range)) {
+                Range range, records;
+                if (!allocate(draftFree, draftCursor, incremental_->capacity,
+                              nodes[id].indexCount, range) ||
+                    (meshMode_ &&
+                     !allocate(draftVertexFree, draftVertexCursor,
+                               incremental_->vertexCapacity,
+                               pageVertices_[p][id], records))) {
                     fits = false;
                     break;
                 }
-                Job job{p,id,range,{}};
-                if(diskPages_){
+                Job job{p,id,range,records,{},{}};
+                if(meshMode_){
+                    auto payload=meshPayloads.find(id);
+                    if(payload==meshPayloads.end()){
+                        if(error)*error="STRATA disk sibling payload disappeared";
+                        return false;
+                    }
+                    job.diskVertices=std::move(payload->second.vertices);
+                    job.diskIndices=std::move(payload->second.indices);
+                    for(uint32_t& index:job.diskIndices)index+=records.first;
+                }else if(diskPages_){
                     auto payload=payloads.find(id);
                     if(payload==payloads.end()){
                         if(error)*error="STRATA disk sibling payload disappeared";
@@ -312,10 +461,15 @@ bool IndexResidency::updateIncremental(
             }
             free = std::move(draftFree);
             highWater = draftCursor;
-            for (const Job& job : group) {
+            vertexFree = std::move(draftVertexFree);
+            vertexHighWater = draftVertexCursor;
+            for (Job& job : group) {
                 next[job.primitive][job.node] =
                     {job.range.first, job.range.count};
-                jobs.push_back(job);
+                if (meshMode_)
+                    nextVertices[job.primitive][job.node] =
+                        {job.vertices.first, job.vertices.count};
+                jobs.push_back(std::move(job));
             }
             newBytes += bytes;
         }
@@ -328,6 +482,19 @@ bool IndexResidency::updateIncremental(
     for (const Job& job : jobs) {
         const auto& geometry = asset_->primitives[job.primitive].geometry;
         const auto& node = geometry.nodes[job.node];
+        // Vertices first: the rebased indices of this page only ever point
+        // into records written by this same transaction.
+        if (meshMode_) {
+            const size_t vertexBytes = job.diskVertices.size() * sizeof(ModelVertex);
+            if (!device_->updateSharedBufferChecked(
+                    vertexBuffer_, job.diskVertices.data(), vertexBytes,
+                    size_t(job.vertices.first) * sizeof(ModelVertex))) {
+                ++stats_.failedUploads;
+                if (error) *error = "STRATA incremental vertex page upload rejected by RHI";
+                return false;
+            }
+            stats_.gpuTransferBytes += vertexBytes;
+        }
         const uint32_t* bytes=diskPages_ ? job.diskIndices.data()
                                         : geometry.indices.data()+node.firstIndex;
         if (!device_->updateSharedBufferChecked(
@@ -343,10 +510,16 @@ bool IndexResidency::updateIncremental(
 
     for (const Range& range : newlyRetired)
         retired.push_back(range);
+    for (const Range& range : newlyRetiredVertices)
+        vertexRetired.push_back(range);
     incremental_->free = std::move(free);
     incremental_->retired = std::move(retired);
     incremental_->highWater = highWater;
+    incremental_->vertexFree = std::move(vertexFree);
+    incremental_->vertexRetired = std::move(vertexRetired);
+    incremental_->vertexHighWater = vertexHighWater;
     spans_ = std::move(next);
+    if (meshMode_) vertexSpans_ = std::move(nextVertices);
     // Only after all GPU writes and the residency table are published can
     // verified disk pages be removed from the bounded staging cache.
     if(diskPages_)
@@ -362,6 +535,13 @@ bool IndexResidency::updateIncremental(
                 active += uint64_t(span.indexCount) * sizeof(uint32_t);
             }
     stats_.activeBytes = active;
+    if (meshMode_) {
+        uint64_t records = 0;
+        for (const auto& primitive : vertexSpans_)
+            for (const auto& span : primitive)
+                records += span.vertexCount;
+        stats_.activeVertexBytes = records * sizeof(ModelVertex);
+    }
     stats_.residentNodes = count;
     stats_.evictions += evicted;
     stats_.uploads += jobs.size();
@@ -387,7 +567,9 @@ bool IndexResidency::updateIncremental(
 void IndexResidency::shutdownIncremental(gfx::Device& device) {
     if (device_ != &device) return;
     if (buffer_.valid()) device.destroyBuffer(buffer_);
+    if (vertexBuffer_.valid()) device.destroyBuffer(vertexBuffer_);
     buffer_ = {};
+    vertexBuffer_ = {};
     incremental_.reset();
 }
 } // namespace aiverse::render::strata

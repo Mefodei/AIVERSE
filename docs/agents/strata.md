@@ -727,6 +727,32 @@ Stages 44.5f10e5g/h: optional LENS per-view GPU scope timing uses the existing d
 
 Stage 44.5f10e5i retains immutable view timing context until routed GPU completion: exact projection matrix bits, camera/target/viewport/mask, world/geometry/visual epoch, actual mode and clean/matched/admitted status, camera/shadow triangles, packet/record retention and atlas page writes. Renderer-owned known texture/buffer bytes, unknown counts, multiversion buffers and deferred motion reported separately after scope closes; never total VRAM. Completion callback detach refusal invalidates sample. No automatic workload certificate or quality approval inferred from this diagnostic. NOT RUN.
 
+## STRATA mesh pages — streamed vertices (2026-12-17, target 5.1.0)
+
+Feature manifest `docs/features/strata-vertex-pages.json`. Archive version 2
+(`kMeshVersion`) stores per-node vertex records plus local indices; the
+directory's former reserved word is the page's vertex count. `IndexResidency`
+gains a vertex arena (`vertexBudgetBytes`, `vertexBuffer()`, `vertexSpan()`),
+allocated, fenced and retired exactly like the index arena; the wanted mask
+honours both budgets. `PortableSource::setVertexStreaming()` lets a source
+without VB/IB stage; aliases bind the vertex arena with base vertex 0.
+Owner rules: mesh pages are Metal/Vulkan incremental only; never fall back to
+a source VB that does not exist (stage refuses, the host uploads geometry);
+indices in the arena are always rebased by the page's arena offset before
+upload. GPU-TWIN: not applicable, page residency is control and I/O code.
+Compact pages (version 3, `MeshPageCodec::Compact`): one archive-wide grid
+for positions (24 bit) and UVs (20 bit) written after the directory, so shared
+border records decode identically in every page; octahedral 2×16-bit normals
+and tangents; delta-coded byte planes, zstd per page when the build has the
+encoder (`AIVERSE_STRATA_ZSTD_WRITE`, from `aiverse_zstd`, which
+`AIVERSE_ZSTD_ENCODER=ON` also brings into packaged builds). Directory
+offsets are contiguous and a page's stored size is the gap to the next one.
+Owner rules: checksums cover decoded records (the writer decodes before
+hashing); never key a grid per page; staging budgets stay on decoded bytes.
+GPU-TWIN: not applicable, archive encoding is offline I/O.
+Open: `GeometryScene` opt-in and `SceneStaging::writeDiskArchives` mesh mode,
+Mac Metal run, hardware residency-pressure orbit.
+
 ## Diagnostic SPATIUM selection on physical GPUs (2026-12-16, #545)
 
 Build `aiverse_strata_spatial_benchmark` in Release with

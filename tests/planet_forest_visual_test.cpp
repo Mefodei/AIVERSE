@@ -1,5 +1,6 @@
 // CPU snapshot regression: no graphics device or simulation mutation.
 #include "engine/view/game/GamePlanetFlora.h"
+#include "engine/render/TerraWeaveGrassClump.h"
 #include "engine/world/PlanetConsequenceOwner.h"
 #include "engine/world/EvolvePlanetDeadwood.h"
 #include <cmath>
@@ -35,6 +36,24 @@ int main(){
         ev::PlanetRootDeliveryResource delivery;
         const tw::AnchoredPlantId id{1,42};
         delivery.bindings.push_back({id,"terra",ground});
+        {
+            const auto grass=tw::makePlanetGrassClump();
+            check(grass&&!grass->vertices.empty()&&grass->boundsMin.x<0&&grass->boundsMax.x>0,"centered grass model");
+            World meadow;
+            auto patch=authority;
+            auto& clump=patch.rooted.front();
+            clump.fallen=false;clump.anchor.roots=tw::defaultRootProfile(tw::PlantHabit::Grass);
+            clump.environment.matureTicks=100;
+            meadow.setResource<tw::TerraWeaveAuthorityResource>(patch);
+            meadow.setResource<ev::PlanetRootDeliveryResource>(delivery);
+            game::PlanetForestVisualSnapshot young,mature;
+            check(game::collectPlanetForestVisuals(meadow,surface,young)&&young.plants.size()==1,"young clump");
+            clump.environment.ageTicks=100;
+            meadow.setResource<tw::TerraWeaveAuthorityResource>(patch);
+            check(game::collectPlanetForestVisuals(meadow,surface,mature)&&mature.plants.size()==1,"mature clump");
+            check(mature.plants[0].proto==game::PlanetFlora::grassProto&&
+                  mature.plants[0].size>young.plants[0].size,"grass growth and prototype");
+        }
         ev::PlanetPlantFall oldFall;oldFall.event.id=id;oldFall.event.tick=1;oldFall.event.sourceSoilRevision=1;
         oldFall.bodyId="terra";oldFall.plantedPosition=ground;
         auto current=oldFall;current.event.tick=2;current.event.sourceSoilRevision=2;

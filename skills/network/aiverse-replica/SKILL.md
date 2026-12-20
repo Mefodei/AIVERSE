@@ -12,6 +12,68 @@ wire format, numbers and limits: `docs/replica.md`. Tests: `tests/replica` (`aiv
 `apps/place/PlaceProtocol.cpp`, server loop in `apps/place/PlaceServer.cpp`, prediction in
 `apps/place/PlaceClient.cpp`).
 
+## Typed ECS fields in Place
+
+Use Inspector → Network · Place replication, or use `game_file_read` on
+`place/arena.json` and `game_file_write` with the original `expectedText`.
+Preserve all unrelated scene data. Group rows by target and remove target/owner before validating each group
+with `EcsFields::read`. Each row has key, min, initial, max, read and write.
+Use type int, float, bool, string, vec2, vec3 or quat. For named targets
+select an optional Transform, LocalTransform or Rotation member binding.
+Only bind existing components in the host World. For automatic updates,
+call PlaceClient::trackMirror(id, trustedLocalPolicy) once fields arrive.
+Read mirrors().entity(id) and mirrors().world() after polling. Reacquire
+the handle after ownership changes and register again after visibility
+loss or reconnect. Use applyToMirror for one-off updates to a separate
+client world. Verify owner transfer, reused IDs and component removal.
+Keep writes server-only unless any in-range choice by the owner is safe.
+See `docs/multiplayer-wave-one.md` and `tests/editor/replica_fields_mcp.py`.
+Verify another observer cannot read personal values, reconnect, then check
+the former owner loses access. Run both ends with character.v4 and entity.v4.
+For a model or sprite hierarchy use examples/place/prefabs.json with matching
+content/network assets on each peer. Choose Prefab on the public bound position,
+set clip, loop, speed and fade and save replication. Pass --scene to standalone
+clients. Change tracks with server.entities().play. RPC methods target a single
+owner-writable field. Drain takeRpc on the client and takeRpc(slot) on the server.
+See docs/multiplayer-wave-one.md for Lua registration and owner-only events.
+Keep the reliable public delta option identical on both peers.
+For an interpolated Place primitive set visual to box or sphere on one
+public native position per entity with bounds inside ±1024. Use only public
+rotation and scale for presentation. Check two clients and disappearance
+after unbind. Collision is independent. See examples/place/arena.json.
+
+Set radius (0 global or 0.1 to 1024 units) and priority (0.1 to 10)
+on the public visual position to control an entire named replica. Runtime
+changes use server.entities().setInterest(id, radius, priority). Check an
+owner and observer across exit and re-entry. Re-register retired mirrors.
+For limited RPCs use cooldownTicks (1 to 3600) and burst (1 to 16).
+Use callRpc instead of direct requests on those fields. Inspect the reply
+and server.stats().rpcRateLimited. See examples/place/prefabs.json.
+
+Use Network / Place replication / Snapshot budget for the scene's optional
+network object (snapshotRate, bytesPerSecond, maxSnapshotBytes). Restart the
+Place group and inspect Network in Game. Compare changes in per-connection
+counters over time. Reliable payload is separate from the snapshot budget.
+Use server.replica().peerStats(slot) and setPeerBudget(slot, bytesPerSecond)
+on the host thread. Zero restores the configured budget. Verify isolation,
+a reconnect, and cleanup when the group stops.
+
+## Replicate selected world state
+
+In Studio use Network · Place replication → World state on named targets only. Choose public FRACTURE member flags, sprite or mesh deformation controls and a TerraWeave plant by species ID and full decimal string key. Read [native world streams](../../../docs/multiplayer-wave-one.md#public-world-state-in-place) for the JSON, 1023-point wire limit, and server fixture. The host must supply live ECS state. Capture on the existing entity, never rerun the authoritative simulation on a client. Use `trackWorldMirror` or a regular native mirror. Verify late join, removal, invalid shapes and ID lifetime with `place_world_streams_late_join_and_clear` and `place_world_stream_validation`.
+
+## Check predicted Place contacts
+
+Set `place.bodyPredictionRadius` (0–25 m) and `place.push.lagCompensationMs` (0–250 ms) under Network physics. Start a new group. Both default to zero. Test with one impaired client and one clean client. Compare `PlaceClient::predictedBodyPose` against the server's settled pose and check `PlaceServer::stats().compensatedBodies`. Use the [network physics guide](../../../docs/multiplayer-wave-one.md#place-network-physics) and the Place tests for predicted contact transfer, expiry and delayed pushes. The server compensates push actions only.
+
+## Predict an owner assignment
+
+Use `prediction:true` only on an owner-writable named ECS row with an owner and no RPC. In Studio select Owner sync → Predict and reconcile. Call `requestValue`, read `fieldValue` and check `predictionStats()`. Validate the confirmed server state after pending commands drain. See [owner prediction](../../../docs/multiplayer-wave-one.md#owner-prediction-for-named-ecs-fields) for the lease, replay and budget rules. Test unequal links with the group profile off and different profiles on clients 1 and 2. Run `ecs_owner_prediction_under_asymmetric_load` to check throttling and adaptive interpolation.
+
+## Check a local Place session under loss
+
+In desktop Studio launch the two-client prefabs example. Open Game → Network after join. Select Poor link, wait for the server to confirm, then verify the group drop counter grows. Switch to Off, let queued traffic drain and check both slots resume snapshot delivery. Reconnect client 2 and verify identity. The group profile covers both clients and directions. Additional client profiles apply independently. Do not write it into scene JSON. For automation run `tests/place/studio_group.py` with the Place executable and scene as arguments. See the [profile table](../../../docs/multiplayer-wave-one.md#live-network-simulation-in-studio).
+
 ## Choose the model first
 
 | Need | Use |
@@ -102,3 +164,15 @@ build/.temp/replica/aiverse_replica_tests --bench
   `-DAIVERSE_ENABLE_PHYSICS=ON`) green, with `-Wall -Wextra` clean, and once under ASan + UBSan.
 - Report what you measured (tick ms, bytes per client, underruns) and what you did not run (real devices,
   WebSocket path, web build: `SecureUdp` and listeners are native).
+
+## ECS owner data
+
+Use `engine/net/replica/EcsReplica.h` to bind a live ECS entity or attach an
+existing replica. Publish only public fields through the schema. Reserve a
+reliable channel for `publishOwner` and `EcsReplicaCache::receive`. Recheck
+the sender slot and grant lease with `accepts` at command application.
+Rebuild bindings after restore, prune destroyed entities before broadcast,
+clear client caches on disconnect and republish the owner projection after
+authenticated reconnect. Cover two clients, hidden updates, cancelled
+removal, slot reuse and stale commands with `tests/replica/replica_ecs_tests.cpp`.
+See `docs/replica.md` for ownership and visibility ordering.

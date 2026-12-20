@@ -1,0 +1,11 @@
+{
+  "sha": "18cdbbc424e138543abdcf3dff82139631b46f47",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3.12 -B tests/editor/ui_sprites_mcp.py \"$B/aiversemcp\" \"$PWD\"\nctest --test-dir \"$B\" -R \"^(ecs_native_persistence_test|deformation_mesh_metal|deformation_mesh|physics_runtime|physics_scene|object_deformation|object_deformation_metal|collider_shape|studio_session)$\" --no-tests=error --timeout 250 -V > \"$B/limit-final.log\" 2>&1\ngrep -E \"CCD|mesh pairs|rotated triangle|PASS ECS|Metal mesh axes|dynamic mesh responds|Passed|PASS Box3D|PASS sprite collision|PASS model collision|Metal 1026|PASS Metal raster|100% tests passed|collider_shape:\" \"$B/limit-final.log\"\ntest $(grep -c \" Passed \" \"$B/limit-final.log\") -eq 9\ntest $(grep -c \"PASS ECS .* CCD fast pair\" \"$B/limit-final.log\") -eq 2\ntest $(grep -c \"PASS ECS .* CCD impact limit\" \"$B/limit-final.log\") -eq 2\ngrep -q \"mesh CCD impact limits are per dynamic body\" \"$B/limit-final.log\"\ngrep -q \"Metal mesh axes impact 243\" \"$B/limit-final.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/sprite-deformation-18cdbbc424.log.txt",
+  "sha256": "f57113c0d00369623dd31d0b68e1a93f623c66306b32dcd72c7867906cbfa4ed"
+}

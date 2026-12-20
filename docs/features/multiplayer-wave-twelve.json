@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-twelve",
+  "owner": "network",
+  "changed_paths": [
+    "apps/actor/server.cpp",
+    "apps/editor/core/WorldPersistenceOps.cpp",
+    "apps/studio-web/src/panels/WorldHandoff.tsx",
+    "apps/studio-web/src/panels/WorldPersistencePanel.tsx",
+    "apps/studio-web/src/types.ts",
+    "docs/agents/feature-policy.json",
+    "docs/online-backend.md",
+    "engine/actor/CMakeLists.txt",
+    "engine/world/NativeRestartState.h",
+    "skills/world/aiverse-persistent-world/SKILL.md",
+    "tests/actor/authority_handoff.py",
+    "tests/actor/tests.cpp",
+    "tests/actor/vehicles.inc",
+    "tests/world/world_persistence_mcp_test.py"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": true,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Transfer an authoritative actor world at a selected tick or resume from durable state after owner loss.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "One lifetime world lock, NativeWorldFinality and Unified WAL. Simulation owns seat controllers and ECS.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Server::enablePersistence, NativeRestartState v2, actor server standby and handoff options.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-persistent-world covers handoff and legacy data.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "World persistence operations expose verified world ID, seed and tick.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "World persistence Overview generates owner and standby commands.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Verified Studio form in Chromium with fixture data, including uint64 seed and invalid cutover.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Checkpoint and WAL replay restore seat controllers. Legacy data uses engine defaults.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph changes.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Bounded wait for the world lock. No throughput benchmark.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS server processes and Studio. Other platforms pending.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Requires shared storage with reliable cross-host locking and identical project data.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Planned and crash recovery checkpoint bytes matched the continuous run. Tested refusal before bind.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Server command examples in docs/online-backend.md.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Five CTest suites, 28 web regression tests, packaged Studio checks and registry audit.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Stage record and test evidence included.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide covers requirements, recovery, operator routing and compatibility.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-twelve.md",
+        "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Targets 5.1.0. Release and site publication pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-persistent-world"
+    ],
+    "mcp_tools": [
+      "world_save_status",
+      "world_save_checkpoint",
+      "world_job_start",
+      "world_job_status"
+    ],
+    "studio_panels": [
+      "world_persistence"
+    ],
+    "studio_methods": [
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-twelve-7538875b71.json"
+  ]
+}

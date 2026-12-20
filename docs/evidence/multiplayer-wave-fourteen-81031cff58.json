@@ -1,0 +1,11 @@
+{
+  "sha": "81031cff5892d5a7fe921fc04726e73394da2821",
+  "argv": [
+    "bash",
+    "-ec",
+    "export SHELL=/bin/zsh;export PYTHONDONTWRITEBYTECODE=1; export ZDOTDIR=$(mktemp -d \"$B/mp-zdot-XXXXXX\")\nctest --test-dir \"$B\" --no-tests=error -R \"^(authority_server_handoff|authority_world_persistence|actor_transport|world_persistence_mcp_stdio|studio_session)$\" -V --timeout 400 > \"$B/mp-w14-result.log\" 2>&1\ngrep -E \"Test +#|PASS (authority|missing world|restored authority)|Remapped checksum section|tests passed,\" \"$B/mp-w14-result.log\"\ngrep -q \"0 tests failed out of 5\" \"$B/mp-w14-result.log\"\ngrep -q \"PASS authority automatic UDP failover\" \"$B/mp-w14-result.log\"\ngrep -q \"PASS authority silence deadline\" \"$B/mp-w14-result.log\"\ngrep -q \"PASS authority crash recovery\" \"$B/mp-w14-result.log\"\ngrep -q \"PASS restored authority gameplay\" \"$B/mp-w14-result.log\"\nR=\"$B/apps/studio-native/AiverseStudioHTML5.app/Contents/Resources\"\ncmp \"$R/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -aFq -- \"--standby\" \"$B/AiverseGame.app/Contents/MacOS/AiverseGame\"\ngrep -qF \"Start managed pair\" \"$R\"/studio-web/assets/*.js\ngrep -aFq \"minimumTick\" \"$R\"/../MacOS/AiverseStudioHTML5\ngrep -qF \"PASS authority pool frozen standby\" \"$B/mp-w14-result.log\"\ngrep -qF \"PASS authority pool crash promotion\" \"$B/mp-w14-result.log\"\ngrep -qF \"PASS authority pool repeated startup failure\" \"$B/mp-w14-result.log\"\ntest -x \"$R/../MacOS/aiverse_actor_server\"\ncmp \"$B/aiverse_actor_server\" \"$R/../MacOS/aiverse_actor_server\"\ngrep -aFq \"world_save_pool_start\" \"$R/../MacOS/AiverseStudioHTML5\"\necho \"Verified Studio managed pair controls, native registry and matching worker executable\"\nnode --experimental-strip-types --test apps/studio-web/tests/lobbyPolicy.test.mjs apps/studio-web/tests/replicaFields.test.mjs >\"$B/mp-vweb-check.log\" 2>&1\ngrep -E \"^ok|# pass\" \"$B/mp-vweb-check.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . --feature-manifest docs/features/multiplayer-wave-fourteen.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/multiplayer-wave-fourteen-81031cff58.log.txt",
+  "sha256": "9898f132e63120e09a756241512fe5c72b78646cc5408a627b8b28591b2bed16"
+}

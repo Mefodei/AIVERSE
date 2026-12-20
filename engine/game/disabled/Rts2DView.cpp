@@ -24,7 +24,7 @@ bool Rts2DView::shutdownAfterGpuIdle(gfx::Device&) { return true; }
 std::shared_ptr<Rts2DView::PreparedFrame> Rts2DView::beginFramePreparation() { return {}; }
 void Rts2DView::commitFramePreparation(const std::shared_ptr<PreparedFrame>&) noexcept {}
 void Rts2DView::beginFrame(const render::Camera&, double, const render::Renderer3D&, const MapGrid*, float) {}
-void Rts2DView::addObject(const SceneObject&, float, const EntityFxValues*) {}
+void Rts2DView::addObject(const SceneObject&, float, const EntityFxValues*, const std::shared_ptr<const render::SpriteDeformation>*) {}
 void Rts2DView::endFrame(const MapGrid&) {}
 void Rts2DView::submit(render::Renderer3D&, const MapGrid&, float) {}
 void Rts2DView::submitPrepared(render::Renderer3D&) {}

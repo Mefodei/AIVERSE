@@ -152,6 +152,426 @@ player's meta profile on first use. Everything else of the meta service (economy
 
 The battle server's `reports` op hands each report out once, so give a battle server to one matchmaker only.
 
+## Remote battle servers
+
+Use **Studio → Online → Lobby settings → Remote servers** on a lockstep queue
+without local managed workers or static servers. Start each battle server under
+the operator's supervisor. Register its node ID, client-facing UDP address and
+private TCP control endpoint. Supply compatible game content and the same server
+and control keys to the trusted hosts and matchmaker. Keep control behind a
+private network or tunnel. Signed BattleControl messages do not encrypt payloads.
+Keep the operator configuration and keys out of client builds.
+
+Example for the first host, with the key files supplied by the operator.
+
+```sh
+aiverse_server --hosted-only --udp-port 0 --ws-port 0 \
+  --battle-port 27017 --public-address east.example.com:27017 \
+  --control-port 27018 --max-matches 4 \
+  --server-key-file "$SERVER_KEY" --control-key-file "$CONTROL_KEY"
+```
+
+Set the queue's `fleet` in `online/online.json` and use the normal Online serve
+command with the battle tool and both keys. The following entries replace
+static `servers` on an existing lockstep queue with its allocation settings.
+
+```json
+{
+  "fleet": [
+    {"id":"east","region":"eu-east","address":"east.example.com:27017","control":"east.internal:27018","drain":false},
+    {"id":"west","region":"eu-west","address":"west.example.com:27017","control":"west.internal:27018","drain":false}
+  ]
+}
+```
+
+* Register up to 16 distinct nodes per queue and 32 entries overall. Use DNS
+  names or IPv4 with decimal ports. Endpoints are trusted operator input.
+* Restart Online when enabling or disabling fleet hosting. On an existing fleet
+  queue the service rereads node lists about once a second. Changes must reach
+  the matchmaker's configuration file. A missing or malformed fleet disables
+  placement until repaired. An empty array keeps players waiting.
+* Signed probes sample running matches, capacity, connected clients and round-trip
+  time. Without usable player measurements choose the smallest running/capacity ratio, then fewer running matches,
+  then node ID. Account for each successful allocation before the next probe.
+  Full, draining, unreachable and stale nodes receive no new matches. Samples
+  expire after five seconds. The battle server enforces the final capacity limit.
+* **Drain** leaves existing matches on the node. Wait for zero running matches
+  before removing or shutting it down. **Resume placement** restores eligibility.
+  The service collects signed reports in the background and checks their origin
+  against each match's assigned control address.
+* Online atomically publishes `fleet-status.json` beside its config. Reserve
+  that filename and give the service write access for monitoring. Studio reads
+  the same file through `online_fleet_status` and ignores data older than ten
+  seconds. With separate operator and service filesystems, synchronize the
+  configuration to Online and the status file back to Studio.
+* For on-demand processes and CPU/RAM telemetry use the optional agent below.
+  Machine provisioning and migration of live matches require separate tooling. The local persistent actor pool
+  and managed lockstep checkpoint recovery remain independent.
+
+GPU-TWIN: exempt — configuration, signed network I/O and match scheduling.
+
+### Regional placement
+
+In Studio Online, register the public game address and an optional region ID
+(1–64 letters, digits or `_.:-`). Leave the region blank to keep that endpoint
+out of discovery. Never register the private control listener as a game address.
+Only enable probes with a trusted Online service and use HTTPS in production.
+
+Call `OnlineClient::probeRegions(queue, done)` before `joinQueue`. For parties
+each player probes before ready and the leader queues after the group is ready.
+A solo Lua example follows.
+
+```lua
+online.probeRegions("duel", function(result)
+    -- A failed probe still permits ordinary placement.
+    online.queue("duel", {map = "duel"})
+end)
+```
+
+Authenticated GET `/v1/match/probes/duel` supplies `nodes` with id, region and
+game address only. The native worker resolves up to 16 hosts and sends two
+UDP pings per host over 480 ms, excluding DNS and HTTP. One batch per client
+can run at a time. Overlap returns `busy` and browser clients return `unsupported`
+through the normal pump. POST `/v1/match/latency` accepts a queue and a
+`samples` array of those same objects with integer `ms` (0–999). The response
+counts accepted samples in `accepted`. An empty list clears the report.
+
+Online keeps at most 8192 account/queue reports in memory. Reports expire
+for selection after 60 seconds. Within each warm or idle tier, prefer nodes
+measured by all human participants at their current address and region.
+Minimize the worst player RTT plus 40 ms times the occupied fraction, then
+the sum of RTTs, then normal load ordering. If there is no shared measurement,
+use load. The region is a label, not a geographic restriction. Client hints
+cannot authorize a match, override drain or raise capacity. The Studio control
+round trip measures a separate path. Old clients can continue queueing directly.
+
+GPU-TWIN: exempt — bounded network I/O on public game ports and scheduling.
+
+### Regional lockstep recovery
+
+In Studio Online > Remote servers choose **Enable recovery** on at least two
+updated hosts in the same queue. For MCP read `online_rooms_get`, preserve
+the other fields and submit the full fleet with `online_rooms_set`, queue ID
+and expected revision. Example node in a fleet array follows.
+
+```json
+{"id":"east","region":"eu-east","address":"east.example.com:27017","control":"east.internal:27018","drain":false,"recovery":true}
+```
+
+* Update Online, all participating battle binaries and any worker agents first.
+  Use one Online supervisor, matching game builds, compatible ticket keys,
+  private signed control links and synchronized clocks. Keep the difference
+  between hosts below one second and avoid clock jumps. Test renewal latency
+  under peak load before enabling. The setting is off by default. Only new
+  matches allocated to enabled nodes receive protection.
+* Online grants a six-second lease via `allocate-leased`. About once per second
+  it requests a signed `renew` bound to the same owner and match. This also
+  returns the latest agreed checkpoint. A relay that loses its lease closes
+  the match before advancing simulation without producing a scored result.
+  Slow control links, overloaded workers or a stalled supervisor can trigger
+  this safeguard even when gameplay traffic is healthy.
+* Online waits until one second past the last deadline **sent**, including
+  requests whose replies were lost. It withdraws the old tickets and prefers
+  a different region among enabled, ready spares with a different game and
+  control address. A spare in the same region can serve if needed. During
+  recovery clients poll the original request. A lost allocation reply is
+  checked by renewing the same lease before tickets are released.
+* Recovery preserves the match ID, seed, players, slots and teams. Use
+  `autoJoin` or the [manual recovery flow](#lockstep-worker-recovery).
+  Progress after the agreed tick may be lost. Online accepts a checkpoint
+  that advanced in the last 15 seconds, including the fencing delay.
+  Without one, eligible players requeue for a new match. Without capacity,
+  recovery expires after 60 seconds. Neither failure awards Elo.
+* Online schema 3 automatically adds a SQLite recovery journal for leased
+  remote matches. The existing recovery toggle enables this without new
+  client settings. Keep the same database, game configuration and keys on
+  restart. Use a single Online writer. Protect the database and its backups
+  like player saves and credentials. Do not copy a live SQLite file alone.
+* Online records the original allocation and the last confirmed input prefix.
+  Before transmitting an extension or a restore attempt it commits the latest
+  possible lease expiry plus the clock margin. A restart withdraws the old
+  tickets, waits for that deadline and restores on a different eligible host.
+  Repeated restarts preserve the original recovery timeout. A running match
+  needs a checkpoint that advanced within 15 seconds of restart. A pending
+  recovery can use its stored checkpoint until its existing 60-second timeout.
+  Missing, incompatible or unreadable records expire the request without Elo.
+  Finished and void matches discard the journal entry.
+* Studio Online and MCP `online_fleet_status` show per-node `checkpoints`
+  (running matches with fresh saved progress) and `recovering` (waiting for
+  replacement, attributed to the previous node). The status file contains
+  counts only. Tickets and checkpoint contents stay out of telemetry.
+* Local pools still keep their own checkpoints in memory. Online database
+  replication, active standby and authoritative world handoff are separate.
+  The tests use local processes to model two regions.
+
+GPU-TWIN: exempt — signed control I/O, SQLite recovery journal and remote lease coordination.
+
+### On-demand battle workers
+
+Install one agent per preconfigured process slot on a trusted host. The agent
+starts an existing battle binary when Online assigns a match. It accepts no
+executable, shell command, filesystem path or port from control requests.
+Slots are independent. This example starts a development slot on loopback.
+Generate three separate key files with the existing battle key generator.
+Online uses the controller key for probes and the server key to issue tickets.
+Keep the worker control key local to the agent and its child process.
+
+```sh
+python3 tools/online/worker_agent.py --port 28101 --worker-port 28102 \
+  --battle-port 28100 --public-address 127.0.0.1:28100 --loopback \
+  --worker-binary "$BIN/aiverse_server" --capacity 2 --idle 60 \
+  --control-key-file "$CONTROL_KEY" --worker-key-file "$WORKER_KEY" \
+  --server-key-file "$SERVER_KEY"
+```
+
+Register the game address and **agent** endpoint (28101 here) in the fleet
+queue. Never register the child's private control endpoint (28102). For a
+remote host, omit `--loopback` to expose game UDP, set the reachable game
+address consistently on both sides and use a private authenticated tunnel
+forwarding the agent's loopback TCP endpoint to the operator and matchmaker.
+The agent always binds locally. The child's `--control-loopback` keeps its
+own signed control endpoint local even when the game port is public.
+Run the agent under an OS supervisor with child cleanup. Avoid overlapping
+ports and keep keys outside game builds.
+
+Send a signed command through the local or forwarded agent port:
+
+```sh
+python3 tools/online/worker_agent.py --port 28101 --control-key-file "$CONTROL_KEY" --command status
+```
+
+| Command | Behavior |
+| --- | --- |
+| `worker-start` | Resume admission and prewarm one process. The idle timeout still applies. |
+| `worker-stop` | Pause admission, wait for running matches and clients to leave, then stop the process. |
+| `worker-auto` | Resume on-demand admission without starting an idle process. |
+| `status` | Read worker state, capacity, running matches and process metrics when available. |
+
+Online fills warm slots first by utilization and starts a cold slot when no warm
+capacity remains. Scaling follows complete match requests, so waiting solo players
+do not launch a server. Studio's **Drain** excludes a node from new allocations.
+The agent retires an unused process after the idle timeout. Its separate command
+pause lasts until resume or agent restart. A stopped agent cannot protect a live
+match. Drain before shutting down the agent itself.
+
+Studio Online and `online_fleet_status` expose optional `worker`, `cpuTenths`
+(tenths of a percent) and `rssKiB` fields. The agent reads the child process
+using the system ps utility at most once per two seconds. CPU averaging follows
+the host OS. A negative value means unavailable. These are process statistics,
+not host totals. Built-in fixed servers still report their original fields.
+Outstanding reports buffered during retirement are held in memory. Agent
+configuration, pause state and live matches are not migrated between hosts.
+
+GPU-TWIN: exempt — process supervision and I/O only.
+SIMD: exempt — process lifecycle and signed control I/O.
+
+## Managed local battle servers
+
+Studio > Online > Lobby settings > Dedicated servers > Enable pool saves `managed: true`
+on that queue. Restart Online to apply. Keep the existing allocation (game, map, tick rate)
+and remove external servers first. This also works without parties. MCP authors can pass
+`managed` in an `online_server_config_set` queue, or read `online_rooms_get` and call
+`online_rooms_set` with `queueId`, boolean `managed` and `expectedRevision` alone.
+The operator supplies keys and binaries. A project cannot select executables or ports.
+
+For a local test with an existing config and two distinct key files, run
+
+```sh
+python3 tools/online/server.py --db online.sqlite serve --config online/online.json \
+  --battle-tool "$BIN/aiverse_battle" --server-key-file server.key --control-key-file control.key \
+  --worker-binary "$BIN/aiverse_server" --worker-count 2 --worker-port 28000 \
+  --worker-capacity 4 --worker-idle 60
+```
+
+All managed queues share one loopback pool. The example reserves UDP 28000 and 28002
+for matches and TCP 28001 and 28003 for signed control. Allow 1-16 processes, 1-64 matches
+each and 1-86400 idle seconds. The matchmaker prefers the least occupied available worker,
+starts one when needed and keeps requests waiting at capacity. Normal queue expiry applies.
+The first allocation can require another poll while the listener starts. Idle workers exit.
+Use externally configured servers for remote clients.
+
+### Lockstep worker recovery
+
+In Studio select a lockstep queue in Online > Dedicated servers and enable the pool.
+The Checkpoint recovery badge appears automatically. Use at least two workers for a spare
+endpoint. Managed authoritative queues keep the fresh match policy. For MCP use the
+same revision-checked hosting edit as above.
+
+The relay confirms inputs. ECS runs on the lockstep clients. About once per second the
+supervisor asks each managed lockstep relay for a signed `checkpoint`. It retains the
+original allocation, seed, match identity, elapsed time, last agreed checksum and input
+history through that tick. A signed `allocate` on a replacement process supplies the
+original match with its checkpoint. The supervisor issues fresh tickets for the same
+players, slots and teams. Unconfirmed actions and progress after the checkpoint can be lost.
+
+The regional recovery regression exercises two native Online hosts on loopback. It signals transport loss after the first agreed checksum and checks the replacement tickets through the original HTTP requests.
+
+With `autoJoin` enabled the game client polls the original request during transport
+reconnection. It uses the new ticket once the endpoint is ready. Custom clients can poll
+`OnlineClient::pollMatch`, read `managedLockstep`, `restoreTick` and the decimal string
+`restoreHash` in the reply and use `net::joinBattle`. Keep ticket text private.
+`RollbackSession::checkpoint(tick, hash)` returns a locally confirmed snapshot from the
+last two checksum intervals. Pass it to `NetClient::enableRecovery` with match ID, seed and
+hash before attach. Missing or mismatched state falls back to replay from tick zero.
+The ECS world, RNG and pending commands use the existing Simulation snapshot path.
+
+The pool is local and checkpoints are in memory. The supervisor accepts progress observed
+within five seconds, up to 10000 commands, 400000 encoded bytes and 1000000 ticks.
+Restoration waits up to 60 seconds for capacity, then expires the requests without rating.
+Without a recent usable checkpoint, failure voids the match without Elo and eligible players
+requeue for a fresh match. No checkpoint is exported for paused, concluding, desynced or
+custom system-input simulations. Supervisor loss, hung workers and cross-host replication
+are outside this recovery path.
+
+GPU-TWIN: exempt — process supervision, signed control I/O and queue lifecycle.
+
+## Authoritative world handoff
+
+For persistent Actor projects, use `aiverse_actor_server` on both hosts. This path uses
+`net::authority::Server` and the unified checkpoint and write-ahead log (WAL) for
+finalized simulation ticks. The Online battle pool above runs its own relay protocol.
+It does not start Actor authorities.
+
+### Prepare a transfer
+
+1. Enable `regionOwnership` in the saved project rules. Create or inspect a world in
+   Studio under World persistence > Overview. The Authority handoff section prepares
+   launch commands using the world UUID, original seed and inspected tick.
+   MCP `world_save_status` and `world_save_checkpoint` return these as
+   `handoff.worldId`, `handoff.seed` (decimal text) and `handoff.minimumTick`.
+   Perform maintenance with both servers stopped.
+2. Install compatible builds and identical project content on both hosts. Give them
+   access to the **same private world directory** on storage with coherent file locks,
+   durable flush and atomic file publication across machines. A replicated folder
+   or independent copies cannot enforce one writer. Never remove the session lock.
+3. Set `PROJECT`, `SHARED_WORLD`, `WORLD_ID`, `SEED`, `MIN_TICK` and a future
+   `CUT` from the inspected world. Start the owner first. This example uses local
+   listeners, suitable behind a separately managed gateway.
+
+```sh
+aiverse_actor_server --loopback --project "$PROJECT" --world-dir "$SHARED_WORLD" \
+  --world-id "$WORLD_ID" --world-seed "$SEED" --world-min-tick "$MIN_TICK" \
+  --world-checkpoint-ticks 300 --world-handoff-tick "$CUT"
+```
+
+4. Once the owner is listening, start the standby on the other host. Choose a wait
+   long enough to reach the cut. For planned transfer use the cut as the minimum.
+   For crash takeover use the last acceptable durable tick instead.
+
+```sh
+aiverse_actor_server --loopback --project "$PROJECT" --world-dir "$SHARED_WORLD" \
+  --world-id "$WORLD_ID" --world-seed "$SEED" --world-min-tick "$CUT" \
+  --world-standby-seconds 120 --world-checkpoint-ticks 300
+```
+
+The owner stops after publishing the handoff checkpoint, including any asynchronous
+write receipt. The standby waits up to 1-86400 seconds for exclusive access, then
+reopens the checkpoint and replays complete WAL frames under the lifetime lock.
+No listener opens before content admission and the tick floor check. Missing manifests,
+wrong UUID or seed, incompatible content, invalid WAL and lost lock races fail closed.
+Use the normal admission file and audience on both hosts for authenticated sessions.
+Route clients manually or configure automatic failover below. Transport connections,
+admission files, pending input outside a committed tick and arbitrary unregistered
+components are not transferred. This does not handle a partitioned lock service.
+
+Native restart metadata v2 records each seat controller in checkpoints and WAL frames.
+Upgrade both servers before writing v2. Older binaries cannot read it. When reading
+v1, the engine assumes a human in slot one and computers in later slots. Custom
+assignments were absent in v1 and must be checked before admitting players.
+
+For verification compare the portable checkpoint bytes at the same tick, UUID and
+retention settings. The process checksum can include local ECS handles remapped on load.
+See `tests/actor/authority_handoff.py` and `authority_world_persistence`.
+
+GPU-TWIN: exempt - host coordination and durable I/O only.
+
+### Automatic client failover
+
+Studio World persistence > Overview > Authority handoff generates commands for a
+local actor project with an existing verified save. Choose **Recover on owner loss**
+for a warm standby or **Transfer at tick** for a scheduled cut. A planned standby
+rejects an earlier recovery if the owner dies before the chosen tick. The crash
+mode uses the verified save tick as its minimum. Start the owner, wait for the
+listener, then launch the standby and client. The wait timeout limits standby
+lifetime before takeover. Restart an expired standby under your supervisor.
+
+For example, with local UDP listeners on 27100 and 27200, use the same UUID as
+both servers. The server also reserves the following port for WebSocket.
+
+```sh
+AiverseGame --project "$PROJECT" --connect udp://127.0.0.1:27100 \
+  --standby udp://127.0.0.1:27200 --world-id "$WORLD_ID" --failover-ms 3000
+```
+
+With a live primary, the standby only waits for the exclusive world lock. A
+network outage alone cannot promote a second authority. Configure trusted
+endpoints, identical content and world seed. UUID and content checks identify
+the save and project, they do not authenticate a remote server. Use a protected
+network and authenticated admission for real players. Both endpoints must accept
+the same audience and map each principal to the same seat. Supply
+`--session-token-file` for the client and refresh it externally when needed.
+The game rereads it on each dial. Use anonymous loopback for one player only.
+
+Native hosts call `net::authority::Client::enableFailover(worldId, silenceMs, dial)`
+before polling. The optional world hello requires an upgraded persistent server.
+Ordinary clients still use the original hello. On close or 500–60000 ms without
+an accepted snapshot (default 3000), the client stops submitting input, clears
+delta history and discards unconfirmed actions. The game alternates addresses
+with a 250 ms pause before each attempt. A failed dial can return null. Recovery
+requires a newer tick, the original assigned slot and a nondecreasing input
+acknowledgement. Input numbering resumes from the new snapshot. The client keeps
+retrying while running. This does not provision servers, renew tickets, or
+transfer an active connection. The Online lockstep pool has its own recovery path.
+
+GPU-TWIN: exempt — network connection lifecycle and wall-clock timers.
+
+### Local authority pool
+
+In Studio open **World Persistence**, inspect an existing actor save offline and
+choose **Overview → Local authority pool → Recover on owner loss**. Pick two UDP
+ports from 1024 through 65534, leaving the following port free for each WebSocket
+listener. **Start managed pair** launches the local owner. After its first tick
+report the host launches a reserve. Use the displayed client command with the
+saved project. **Restart** on an active worker deliberately transfers ownership
+when a healthy reserve exists. **Stop pair** disables replacement for both
+workers. Wait until the pair disappears before running offline maintenance.
+Reinspect the save for current metrics after stopping.
+
+The host embeds `editor::AuthorityPools`. The workspace owns up to four pairs
+across open projects. Return to the originating project to manage its pairs.
+The server executable is a fixed sibling of the host. The supervisor uses
+argument arrays and opens loopback listeners only. This is a local trusted
+development setup with anonymous seats, suitable for a single test client.
+Use the separate manual commands for protected deployments. macOS and Linux
+builds with the authority worker support process control. Status reports
+`available=false` on unsupported hosts. Each standalone MCP process and Studio
+workspace owns its own pool. Closing the host ends supervision and workers check
+their parent. Restarting the host requires starting the pairs again.
+
+Use the same attached workspace for these MCP calls. Replace the sample values
+with the selected world's verified handoff parameters and returned pool ID.
+
+| Operation | Example arguments |
+| --- | --- |
+| `world_save_pool_start` | `{"world":"00000000000000000000000000000001","seed":"1","minimumTick":0,"primary":27100,"standby":27200}` |
+| `world_save_pool_status` | `{}` |
+| `world_save_pool_restart` | `{"id":"1","port":27200}` |
+| `world_save_pool_stop` | `{"id":"1"}` |
+
+Start returns an asynchronous receipt. Poll for one `active` worker with advancing
+finalized ticks and one `standby` before testing failover. Both roles require
+the existing exclusive world lock for simulation. A stopped or crashed worker
+rejoins as reserve after the peer takes over. The host checks for missing reserve
+reports after eight seconds and stalled active ticks after fifteen. It allows
+five seconds for graceful exit before forcing termination. Each slot backs off
+for 1, 2, 4 and 8 seconds, then stops at five consecutive short failures. Review
+the last stop reason, world parameters and port availability before retrying.
+A busy filesystem or slow recovery can trigger timeouts. Corrupt WAL data
+still requires operator intervention. No remote deployment, host redundancy,
+network partition recovery or persistent pool scheduling is provided.
+
+GPU-TWIN: exempt — local process management and health timers only.
+
 ## Parties
 
 A party is a group of players who play and talk together. It lives on the server, so it survives restarts and works
@@ -174,6 +594,40 @@ polls it like a solo request; each receives its own ticket. The matchmaker treat
 one team, its rating is the members' average, and teams are filled biggest unit first onto the weakest team that has
 room (solo-only matches keep the snake order). One member cancelling or not polling for 30 s takes the whole party out of
 the queue, and nobody can join a queued party.
+
+### Public rooms
+
+In Studio open Online → Lobby settings. Save the project configuration and restart the online server.
+For example, set `"parties": {"maxSize": 6, "publicRooms": true}` in `online/online.json`.
+Public discovery defaults to off. Private codes keep working. Read `online_rooms_get {}` first,
+then call `online_rooms_set` with `maxSize` (2–64), `publicRooms` and the read revision as
+`expectedRevision`. Reload before retrying a conflicting edit.
+
+Authenticated requests use the existing party and matchmaker. The leader publishes a ready party
+with `POST /v1/party/listing {queue}` (empty queue withdraws it). The leader polls
+`GET /v1/party` to renew the 30-second lease. Queueing, leadership changes and server restart
+invalidate listings. The underlying party is persistent. `POST /v1/party/browse {queue, compatibilityKey}`
+returns up to 50 compatible open rooms with opaque room ID, queue, display name, size and capacity.
+Capacity is the smaller of maxSize and teamSize. Solo queues cannot host parties.
+`POST /v1/party/enter {room, compatibilityKey}` rechecks availability. Refresh after a stale result.
+Invite codes and account IDs stay out of the directory.
+
+In C++ use `OnlineClient::setPartyListing`, `browseRooms` (read `Reply.data["rooms"]`) and
+`enterRoom`. Read `party().listingRoom` and `listingQueue` for current publication.
+In Lua the leader calls `online.setPartyListing("squad", callback)`. Another player can use
+
+```lua
+online.browseRooms("squad", function(reply)
+    if reply.ok and reply.rooms and reply.rooms[1] then
+        online.enterRoom(reply.rooms[1].room, onJoined)
+    end
+end)
+```
+
+The leader queues the group through the existing match flow. These endpoints use Online
+battle tickets. They do not issue Place tickets.
+
+GPU-TWIN: exempt — lobby control and network I/O.
 
 **Voice.** All members get tickets for the same room on the same relay (the room picks the relay), so they hear each
 other outside matches; inside a match the match server's voice takes over (lobby and team voice, `docs/voice-chat.md`).

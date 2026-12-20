@@ -220,7 +220,7 @@
     },
     "documentation": {
       "status": "pass",
-      "note": "The delivery contract specifies manifest shape, dependencies, partial versus strict audit, integration references and evidence freshness.\n2026-12-05: Test evidence provenance section documents the squash-aware link rule, feature-path tree comparison and record paths.",
+      "note": "The delivery contract specifies manifest shape, dependencies, partial versus strict audit, integration references and evidence freshness.\n2026-12-05: Test evidence provenance section documents the squash-aware link rule, feature-path tree comparison and record paths.\nVersioned work targets the matching X.Y.Z branch for task PRs and compliance comparisons before the final main gate.",
       "evidence": [
         "docs/agents/feature-contract.md"
       ]

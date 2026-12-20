@@ -25,7 +25,7 @@ public:
     bool syncBeforePhysics(aiverse::Simulation& sim,Token&& token,Asset&& asset) {
         if(&sim!=&sim_)return false;
         // Never feed this float backend into a Fixed lockstep/network peer.
-        if(!sim.config().singleAuthorityPhysics||sim.hasCommandSink()){
+        if(!sim.canUseSingleAuthorityPhysics()){
             invalidate();return false;
         }
         return barrier_.sync(sim.stateRestoreSerial(),bindings_,std::forward<Token>(token),std::forward<Asset>(asset));
@@ -50,7 +50,7 @@ void insertStaticBoxPhysicsSystem(aiverse::Simulation& sim,std::size_t at,
         Token token,Asset asset,Step step,Failure onFailure,
         aiverse::SystemAccess callbackAccess = {}) {
     if(sim.setupComplete()||!binding||!binding->belongsTo(sim)||at>sim.systemCount()||
-       !sim.config().singleAuthorityPhysics||sim.hasCommandSink())
+       !sim.canUseSingleAuthorityPhysics())
         throw std::invalid_argument("static box system requires setup of its single-authority physics host");
     for(std::size_t i=0;i<sim.systemCount();++i)
         if(sim.systemName(i)=="physics.static-box-host")

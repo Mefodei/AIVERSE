@@ -381,6 +381,14 @@ public:
             (*cb)(std::move(sources));
         }];
     }
+    std::filesystem::path placePlayer() override {
+        const std::filesystem::path bundle=NSBundle.mainBundle.bundlePath.UTF8String;
+        const auto embedded=studio::StudioPlaceGroup::executable(bundle/"Contents/Resources/multiplayer");
+        return std::filesystem::is_regular_file(embedded)?embedded:studio::StudioPlaceGroup::executable(bundle.parent_path());
+    }
+    PlayerExitStatus launchPlacePlayer(const std::filesystem::path& exe,const std::vector<std::string>& args) override {
+        return launchExecutable(exe,args);
+    }
     PlayerExitStatus launchGamePlayer(const std::vector<std::string>& args) override {
         const std::filesystem::path bundle=NSBundle.mainBundle.bundlePath.UTF8String;
         const auto player=std::filesystem::path("AiverseGame.app/Contents/MacOS/AiverseGame");

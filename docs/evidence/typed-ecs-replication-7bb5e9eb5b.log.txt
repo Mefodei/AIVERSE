@@ -1,0 +1,27 @@
+47: 38 tests, 57561 checks, 0 failed
+1/4 Test  #47: aiverse_replica_tests ............   Passed    1.85 sec
+432:     523 bodies, tick avg 0.808 ms worst 10.241 ms, 28780 B/s per client, convergence: resting bodies worst 0.0069 m, 125 awake mean 0.039 m (missing 0, extra 0)
+432:     500 dynamic bodies: 0 moved > 0.3 m, 0 awake after 10 s, tick avg 0.016 ms
+432: [place 4/11] START typed_entity_replication_tracks_native_components
+432: [place 4/11] PASS typed_entity_replication_tracks_native_components | wall 0.0 s
+432: [place 5/11] START ecs_field_policy_validates_and_filters_player_data
+432: [place 5/11] PASS ecs_field_policy_validates_and_filters_player_data | wall 0.0 s
+432: 137 checks, 0 failed
+2/4 Test #432: place ............................   Passed   25.53 sec
+434: 1260 checks, 0 failed
+3/4 Test #434: place_secure .....................   Passed    4.29 sec
+4/4 Test #435: place_studio_group ...............   Passed    2.13 sec
+100% tests passed, 0 tests failed out of 4
+1/1 Test #1088: studio_session ...................   Passed   30.10 sec
+100% tests passed, 0 tests failed out of 1
+Verified Studio control bundle, scene, locale and Place binary
+PASS concurrent Place groups on separate ports, independent stop
+PASS two clients, same character after reconnect, server port released
+PASS two clients, same character after reconnect, server port released
+PASS concurrent Place groups on separate ports, independent stop
+PASS two clients, same character after reconnect, server port released
+PASS MCP policy save, stale write rejection, reopen and launch
+ok 17 - Place editing preserves unrelated JSON bytes and nested sections
+ok 18 - Place policy rejects unknown keys, unsafe owner writes and invalid ranges
+ok 19 - typed fields round trip without mixing entity scopes
+ok 20 - native fields reject aliases, type confusion and invalid vectors

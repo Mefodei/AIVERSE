@@ -364,6 +364,7 @@ void GameClient::saveDesyncDiagnosis(uint32_t tick) {
         Json rules, map; std::string mapText, err;
         if (!netMatchData(rules, map, mapText, err)) throw std::runtime_error(err);
         SimConfig cfg = net_->simConfig();
+        cfg.role = WorldRole::Replay;
         cfg.seed = r.seed; cfg.tickRate = r.tickRate; cfg.inputDelayTicks = r.inputDelay;
         auto sim = std::make_unique<Simulation>(cfg, std::make_unique<GameCore>());
         sim->setup(rules, map);
@@ -439,7 +440,7 @@ void GameClient::startNetMatch() {
     try { view_->setTerrainDetail(Json::parse(mapText)); } catch (...) {}
     const Json* gm = mod().generatedMap();   // generated maps: world / material of the map the sim was built from
     if (gm) view_->setTerrainMaterial((*gm)["terrainMaterial"], mod().state(*sim_).grid.w, mod().state(*sim_).grid.h);
-    if (mod().surface(*sim_)) view_->setSimWorld(mod().state(*sim_).surface, mod().state(*sim_).grid, gm ? *gm : Json());   // planets
+    if (mod().surface(*sim_)) view_->setSimWorld(mod().state(*sim_).grid.surf, mod().state(*sim_).grid, gm ? *gm : Json());   // planets
     else view_->setWorld(gm && (*gm)["world"].isObject() ? *gm : Json());
     view_->buildTerrain(*dev_, mod().state(*sim_).grid);
     sceneFromSim(*sim_, *scene_, 0, spectator_ ? 0 : human_);

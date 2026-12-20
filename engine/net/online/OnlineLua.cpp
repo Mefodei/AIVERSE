@@ -10,6 +10,7 @@ extern "C" {
 #include <cstdio>
 #include <new>
 #include <chrono>
+#include <charconv>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -146,6 +147,12 @@ static Json partyJson(const PartyStatus& p) {
         ms.push(std::move(e));
     }
     j.set("members", std::move(ms));
+    if (!p.listingRoom.empty()) {
+        Json listing = Json::object();
+        listing.set("room", Json::string(p.listingRoom));
+        listing.set("queue", Json::string(p.listingQueue));
+        j.set("listing", std::move(listing));
+    }
     if (!p.request.empty()) {
         Json r = Json::object();
         r.set("request", Json::string(p.request));
@@ -212,14 +219,29 @@ void OnlineHost::updateParty(double dt) {
 void OnlineHost::update(double dt) {
     client_.pump();
     updateParty(dt);
-    if (client_.match().state != "waiting" || polling_) return;
+    const auto& current = client_.match();
+    const uint64_t lost = lostBattle && joinOnMatch_ ? lostBattle() : 0;
+    const bool restoring = lost && current.match == std::to_string(lost);
+    if ((!restoring && current.state != "waiting" && !(immediatePoll_ && current.state == "matched")) || polling_) return;
     pollIn_ -= dt;
     if (pollIn_ > 0) return;
     pollIn_ = 2.0;
     polling_ = true;
-    client_.pollMatch([this](const Reply& r) {
+    client_.pollMatch([this, id = restoring ? lost : 0, previous = current.ticket](const Reply& r) {
         polling_ = false;
-        if (!r.ok() || client_.match().state == "waiting" || !emit) return;
+        if (!r.ok() || client_.match().state == "waiting") return;
+        if (id && (!lostBattle || lostBattle() != id || client_.match().ticket == previous)) return;
+        immediatePoll_ = false;
+        managedLockstep = r.data.getBool("managedLockstep");
+        recoveryTick = 0;
+        recoveryHash = 0;
+        if (id && managedLockstep && client_.match().match == std::to_string(id)) {
+            const auto tick = replyInt(r.data, "restoreTick", 0);
+            const auto hash = r.data.getStr("restoreHash");
+            const auto parsed = std::from_chars(hash.data(), hash.data()+hash.size(), recoveryHash);
+            if (tick > 0 && tick <= 1000000 && parsed.ec == std::errc{} && parsed.ptr == hash.data()+hash.size())
+                recoveryTick = uint32_t(tick);
+        }
         const auto& m = client_.match();
         Json e = Json::object();
         e.set("event", Json::string(m.state == "matched" ? "matched" : "queue"));
@@ -228,14 +250,15 @@ void OnlineHost::update(double dt) {
         e.set("slot", Json::number(int64_t(m.slot)));
         e.set("team", Json::number(int64_t(m.team)));
         e.set("players", m.players);
-        emit("online", e);
+        e.set("restoreTick", Json::number(int64_t(recoveryTick)));
+        if (emit) emit("online", e);
         if (m.state == "matched" && joinOnMatch_ && joinBattle && !m.ticket.empty()) {
             std::string why;
             if (!joinBattle(m.ticket, queueCompat_, &why)) {
                 Json f = Json::object();
                 f.set("event", Json::string("joinFailed"));
                 f.set("reason", Json::string(why));
-                emit("online", f);
+                if (emit) emit("online", f);
             }
         }
     });
@@ -422,6 +445,10 @@ struct OnlineLuaApi {
         ctx(L).host->client().submitScore(board, score, op, done(L, 3));
         return 0;
     }
+    static int probeRegions(lua_State* L) {
+        ctx(L).host->client().probeRegions(luaL_checkstring(L, 1), done(L, lastFn(L)));
+        return 0;
+    }
     static int queue(lua_State* L) {
         auto* h = ctx(L).host;
         const std::string q = luaL_checkstring(L, 1);
@@ -436,7 +463,10 @@ struct OnlineLuaApi {
         }
         h->queueCompat_ = h->compatKey(map);
         h->pollIn_ = 2.0;
-        h->client().joinQueue(q, h->queueCompat_, done(L, lastFn(L)));
+        h->client().joinQueue(q, h->queueCompat_, [h, cb = done(L, lastFn(L))](const Reply& r) {
+            h->immediatePoll_ = r.ok() && r.data.getStr("state") == "matched";
+            if (cb) cb(r);
+        });
         return 0;
     }
     static int match(lua_State* L) {
@@ -487,6 +517,29 @@ struct OnlineLuaApi {
         h->client().joinParty(code, h->partyCompat_, partyDone(L, h, lastFn(L)));
         return 0;
     }
+    static int setPartyListing(lua_State* L) {
+        auto* h = ctx(L).host;
+        const std::string queue = luaL_checkstring(L, 1);
+        h->client().setPartyListing(queue, partyDone(L, h, 2));
+        return 0;
+    }
+    static int browseRooms(lua_State* L) {
+        auto* h = ctx(L).host;
+        const std::string queue = luaL_checkstring(L, 1);
+        h->client().browseRooms(queue, h->compatKey(mapOption(L, 2)), done(L, lastFn(L)));
+        return 0;
+    }
+    static int enterRoom(lua_State* L) {
+        auto* h = ctx(L).host;
+        const std::string room = luaL_checkstring(L, 1);
+        const auto key = h->compatKey(mapOption(L, 2));
+        auto cb = partyDone(L, h, lastFn(L));
+        h->client().enterRoom(room, key, [h, key, cb](const Reply& r) {
+            if (r.ok()) h->partyCompat_ = key;
+            cb(r);
+        });
+        return 0;
+    }
     static int leaveParty(lua_State* L) { auto* h = ctx(L).host; h->client().leaveParty(partyDone(L, h, 1)); return 0; }
     static int kick(lua_State* L) { auto* h = ctx(L).host; h->client().kickFromParty(luaL_checkstring(L, 1), partyDone(L, h, 2)); return 0; }
     static int promote(lua_State* L) { auto* h = ctx(L).host; h->client().promoteInParty(luaL_checkstring(L, 1), partyDone(L, h, 2)); return 0; }
@@ -522,8 +575,9 @@ void openOnlineLua(lua_State* L, OnlineHost& host, std::shared_ptr<bool> alive) 
         {"available", A::available}, {"account", A::account}, {"signIn", A::signIn}, {"register", A::registerAccount},
         {"login", A::login}, {"logout", A::logout}, {"saves", A::saves}, {"save", A::save}, {"load", A::load},
         {"uploadMatch", A::uploadMatch}, {"downloadMatch", A::downloadMatch}, {"leaderboard", A::leaderboard},
-        {"submitScore", A::submitScore}, {"queue", A::queue}, {"match", A::match}, {"cancel", A::cancel},
+        {"submitScore", A::submitScore}, {"probeRegions", A::probeRegions}, {"queue", A::queue}, {"match", A::match}, {"cancel", A::cancel},
         {"rating", A::rating}, {"compatKey", A::compatKey}, {"party", A::party}, {"createParty", A::createParty},
+        {"setPartyListing", A::setPartyListing}, {"browseRooms", A::browseRooms}, {"enterRoom", A::enterRoom},
         {"joinParty", A::joinParty}, {"leaveParty", A::leaveParty}, {"kick", A::kick}, {"promote", A::promote},
         {"newPartyCode", A::newPartyCode}, {"partyVoice", A::partyVoice}};
     lua_newtable(L);

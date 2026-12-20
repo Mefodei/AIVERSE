@@ -1,0 +1,11 @@
+{
+  "sha": "3e6d5810cebe10d9472efb48e8fdecf41595e193",
+  "argv": [
+    "python3.12",
+    "-B",
+    "tests/web/stage_static_test.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/web-parallel-bootstrap-3e6d5810ce.log.txt",
+  "sha256": "d3fd4e7090220be735b094d204c13bf88f7cb8165b47c6ff877d2e5763b4cbed"
+}

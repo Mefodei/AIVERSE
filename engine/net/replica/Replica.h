@@ -22,6 +22,7 @@
 #include <deque>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -52,6 +53,7 @@ struct FieldDef {
     uint8_t bits = 0;               // Quat bits per component; 0 = default
     bool reliable = false;          // force the reliable path (rarely changing values)
     bool interpolate = false;       // Float / Vec3 / Quat: client blends between snapshots
+    bool delta = false;             // reliable String / Bytes: allow binary patches on ordered channels
 };
 
 struct ClassDef {
@@ -106,8 +108,16 @@ struct ServerOptions {
     uint32_t helloTimeoutMs = 5000;
     // Interest grid on x/y/z (towers, multi-floor buildings, space): only cells near a viewer are visited. Off:
     // x/z columns (every object above or below a viewer is distance-checked). The relevance test is the same
-    // 3D sphere of the class radius either way; this only changes what it costs.
+    // 3D sphere of the effective object radius either way; this only changes what it costs.
     bool interest3d = true;
+};
+
+// Replica payloads since connection (includes the reliable Welcome). Transport
+// headers and retries are excluded, matching ServerStats.
+struct PeerStats {
+    uint64_t snapshots = 0, snapshotBytes = 0, reliableBytes = 0, starved = 0;
+    uint64_t relevant = 0;          // objects relevant at the latest snapshot
+    int bytesPerSecond = 0;         // effective snapshot budget
 };
 
 struct ServerStats {
@@ -138,15 +148,29 @@ public:
     void setFields(ObjectId id, std::span<const FieldUpdate> updates);
     const Value& get(ObjectId id, int field) const;
     void setOwner(ObjectId id, uint8_t slot);               // 0 = nobody; the owner gets ownedState for prediction
+    // Server-only interest policy. Radius 0 is global, otherwise [0.1,1024] world units.
+    // Absolute budget priority [0.1,10]. -1 keeps the current position field (initially
+    // the class default). Positive radii require a non-reliable Vec3. Explicit visibility
+    // wins over ownership, ownership over distance. Invalid requests leave policy unchanged.
+    bool setInterest(ObjectId id, float radius, float priority, int positionField = -1);
     void setVisibleTo(ObjectId id, uint8_t slot, bool on);  // per-client override (hidden info); default: by interest
     void resetVisibility(ObjectId id, uint8_t slot = 0);    // back to interest (slot 0: every override)
     uint8_t ownerOf(ObjectId id) const;
+    // Local to this server session. Neither token is an authentication credential.
+    uint64_t incarnation(ObjectId id) const;
+    uint64_t ownerLease(ObjectId id) const; // zero for absent, hidden or disconnected owners
+    bool sendOwner(ObjectId id, uint16_t channel, const Bytes& payload);
 
     // ---- clients
     // The host authenticates `connection` before handing it over. Returns the slot (1..255), 0 when full.
     uint8_t attach(std::unique_ptr<Conn> connection);
     void kick(uint8_t slot);
     std::vector<uint8_t> clients() const;
+    // Both operations require a live, welcomed peer. Reusing the slot starts a new session.
+    std::optional<PeerStats> peerStats(uint8_t slot) const;
+    // Snapshot budget [4096,10000000] bytes/s, or 0 to restore ServerOptions::bytesPerSecond.
+    // Reliable traffic is separate. Owned updates may still use the full hard snapshot cap.
+    bool setPeerBudget(uint8_t slot, int bytesPerSecond);
     // Where the client looks from (its character, camera); several viewers per client are allowed.
     void setViewers(uint8_t slot, const std::vector<std::array<float, 3>>& points);
     // Single-viewer fast path for character-driven cameras: same finite
@@ -157,6 +181,8 @@ public:
     std::function<void(uint8_t slot)> onJoin, onLeave;
     // Input frames in sequence order, at most maxInputsPerTick per tick; `seq` is the client's counter.
     std::function<void(uint8_t slot, uint32_t seq, const Bytes& input)> onInput;
+    // Only retire speculative commands. This callback must never execute game requests.
+    std::function<void(uint8_t slot, uint16_t channel, const Bytes& payload)> onRateLimited;
     // Remote events from clients (channel = game-defined id). Rate-limited, size-limited.
     std::function<void(uint8_t slot, uint16_t channel, const Bytes& payload)> onMessage;
     void send(uint8_t slot, uint16_t channel, const Bytes& payload);   // reliable; slot 0 = everybody
@@ -222,6 +248,9 @@ public:
     bool exists(ObjectId id) const;
     ClassId classOf(ObjectId id) const;
     uint8_t ownerOf(ObjectId id) const;
+    // Local lifetime token. Changes on every observed create, even if an ID
+    // retires and returns during one poll. Never compare across clients.
+    uint64_t incarnation(ObjectId id) const;
     // Value at render time (interpolated for `interpolate` fields, else the newest at or before it).
     Value sample(ObjectId id, int field) const;
     // Newest authoritative value (for the owner's reconciliation).

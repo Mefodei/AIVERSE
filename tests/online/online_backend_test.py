@@ -5,7 +5,7 @@ Also checks the server's HTTP surface directly: config validation, body limits, 
 through a signed control channel, and authority-only endpoints.
 
 Parties: join codes, leader-only queueing, party seating on one team, a member dropping out takes the party out of the
-queue, voice tickets from aiverse_voicerelay, schema migration 1 -> 2.
+queue, voice tickets from aiverse_voicerelay, schema migration 1 -> 3.
 
 Usage: online_backend_test.py --client aiverse_online_tests --battle aiverse_battle --server aiverse_server --meta aiverse_meta_service
        --voice aiverse_voicerelay
@@ -90,7 +90,7 @@ def config_checks():
     for bad in ({'schema': 2}, {'nope': 1}, {'queues': [{'id': 'q', 'mode': 'peer'}]},
                 {'queues': [{'id': 'q', 'board': 'missing'}]}, {'queues': [{'id': 'q', 'teams': 0}]},
                 {'saves': {'maxBytes': 1 << 30}}, {'queues': [{'id': 'q'}, {'id': 'q'}]},
-                {'parties': {'maxSize': 1}}, {'parties': {'size': 4}}, {'voice': {'relays': ['127.0.0.1:1']}},
+                {'parties': {'publicRooms': 'yes'}}, {'parties': {'maxSize': 1}}, {'parties': {'size': 4}}, {'voice': {'relays': ['127.0.0.1:1']}},
                 {'parties': {}, 'voice': {'relays': []}}, {'parties': {}, 'voice': {'relays': ['nohost']}}):
         try:
             online.parse_config(bad)
@@ -135,6 +135,557 @@ class FakeControl(threading.Thread):
                 answer = json.dumps(reply)
                 mac = hashlib.blake2b(answer.encode(), key=self.key, digest_size=32).hexdigest()
                 conn.sendall((mac + ' ' + answer + '\n').encode())
+
+
+def agent_checks(tmp, cfg, a, connect):
+    key = online.read_key(tmp / 'control.key')
+    nodes, agents, fleet = [], [], None
+    private = tmp / 'agent-worker.key'
+    private.write_bytes(os.urandom(32).hex().encode())
+    os.chmod(private, 0o600)
+    used = set()
+
+    def port(kind=socket.SOCK_STREAM):
+        n = free_port(kind)
+        while n in used:
+            n = free_port(kind)
+        used.add(n)
+        return n
+
+    def rpc(i, op, **args):
+        return online.control_call(key, nodes[i]['control'], dict(op=op, **args), correlate=True)
+
+    def wait(test):
+        deadline = time.monotonic()+12
+        while not test():
+            assert time.monotonic() < deadline, 'agent timeout'
+            time.sleep(.1)
+
+    try:
+        for i in range(2):
+            udp, tcp, internal = port(socket.SOCK_DGRAM), port(), port()
+            node = dict(id='slot%d' % i, address='127.0.0.1:%d' % udp, control='127.0.0.1:%d' % tcp)
+            nodes.append(node)
+            proc = subprocess.Popen([sys.executable, '-B', str(ROOT/'tools/online/worker_agent.py'),
+                '--worker-binary', a.server, '--control-key-file', str(tmp/'control.key'),
+                '--worker-key-file', str(private), '--server-key-file', str(tmp/'server.key'),
+                '--battle-port', str(udp), '--port', str(tcp), '--worker-port', str(internal),
+                '--public-address', node['address'], '--loopback', '--capacity', '2', '--idle', '2'],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            agents.append(proc)
+            wait_port(tcp, proc, 'worker agent')
+            assert rpc(i, 'status')['worker'] == 'idle'
+        try:
+            online.control_call(online.read_key(private), nodes[0]['control'], {'op':'worker-start'})
+            raise AssertionError('wrong key accepted')
+        except OSError:
+            pass
+        assert rpc(0, 'status')['worker']=='idle'
+        assert not rpc(0, 'unknown')['ok']
+        queue = dict(cfg['queues'][0], managed=False, servers=[], fleet=nodes)
+        svc = online.Online(connect(tmp/'agents.sqlite'), online.parse_config(dict(cfg, queues=[queue])),
+                            None, a.battle, tmp/'server.key', key)
+        fleet = svc.fleet
+
+        def ready():
+            fleet.poll()
+            return len(fleet.candidates('duel'))==2
+
+        wait(ready)
+        matches = []
+        for i in range(6):
+            user = svc.guest({'device':'s%031d' % i}, None)[1]
+            result = svc.queue_join({'queue':'duel','compatibilityKey':'1.0|protocol:3|map:duel'},user['token'])[1]
+            if i%2:
+                assert result['server']==nodes[i//4]['address'] and result['ticket']
+                matches.append(result['match'])
+                if i==3:
+                    assert rpc(1,'status')['worker']=='idle'
+        assert rpc(0,'status')['running']==2 and rpc(1,'status')['running']==1
+        status = fleet.probe(nodes[1]['control'])
+        assert status['worker']=='running'
+        if sys.platform in ('darwin','linux'):
+            assert status['rssKiB']>0 and status['cpuTenths']>=0
+        assert rpc(0,'worker-stop')['worker']=='draining'
+        assert rpc(0,'status')['running']==2
+        for i, mid in enumerate(matches):
+            assert rpc(i//2,'release',matchId=mid)['ok']
+        wait(lambda:rpc(0,'status')['worker']=='paused' and rpc(1,'status')['worker']=='idle')
+        assert rpc(0,'worker-start')['worker']=='running'
+        assert rpc(0,'worker-stop')['worker']=='paused'
+        assert rpc(0,'worker-auto')['worker']=='idle'
+        print('PASS agents signed demand, warm capacity, overflow, CPU/RAM, drain, idle retirement and restart')
+    finally:
+        if fleet:
+            fleet.close()
+        for proc in agents:
+            if proc.poll() is None:
+                proc.terminate()
+            proc.wait(timeout=8)
+
+
+def fleet_checks(tmp, cfg, a, connect):
+    nodes, processes = [], []
+    path = tmp / 'fleet-config.json'
+    fleet = None
+    try:
+        for i in range(2):
+            udp, tcp = free_port(socket.SOCK_DGRAM), free_port()
+            node = dict(id='host%d' % i, region='zone%d' % i, address='127.0.0.1:%d' % udp, control='127.0.0.1:%d' % tcp)
+            nodes.append(node)
+            proc = subprocess.Popen([a.server, '--udp-port', '0', '--ws-port', '0', '--hosted-only', '--loopback',
+                                     '--quiet', '--battle-port', str(udp), '--server-key-file', str(tmp / 'server.key'),
+                                     '--control-port', str(tcp), '--control-key-file', str(tmp / 'control.key'),
+                                     '--max-matches', str(2+2*i), '--public-address', node['address']],
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            processes.append(proc)
+            wait_port(tcp, proc, 'registered server')
+        queue = dict(cfg['queues'][0], managed=False, servers=[], fleet=nodes)
+        config = dict(cfg, queues=[queue])
+        path.write_text(json.dumps(config))
+        parsed = online.parse_config(config)
+        assert 'control' not in json.dumps(online.public_config(parsed))
+        db = connect(tmp / 'fleet.sqlite')
+        svc = online.Online(db, parsed, None, a.battle, tmp / 'server.key',
+                            online.read_key(tmp / 'control.key'), fleet_path=path)
+        fleet = svc.fleet
+
+        def wait_ready(count):
+            until = time.monotonic()+8
+            while time.monotonic() < until:
+                fleet.poll()
+                if len(fleet.candidates('duel')) == count:
+                    return
+                time.sleep(.05)
+            raise AssertionError('unexpected fleet capacity')
+
+        def match(i):
+            for j in (2*i, 2*i+1):
+                guest = svc.guest({'device': 'f%031d' % j}, None)[1]
+                if i == 0:
+                    fleet.record_latency(guest['account'], 'duel', reports[j])
+                result = svc.queue_join({'queue':'duel','compatibilityKey':'1.0|protocol:3|map:duel'},guest['token'])[1]
+            return result
+
+        wait_ready(2)
+        public = fleet.probes('duel')
+        assert len(public) == 2 and 'control' not in json.dumps(public)
+        reports = [[dict(n, ms=ms) for n, ms in zip(public, times)] for times in ((5, 65), (110, 65))]
+        for bad in ([dict(public[0], ms=True)], [dict(public[0], ms=-1)],
+                    [dict(public[0], address='fake:1', ms=1)], [reports[0][0]]*2):
+            try:
+                fleet.record_latency('test', 'duel', bad)
+                raise AssertionError('accepted invalid measurement')
+            except online.ApiError:
+                pass
+        def first():
+            return fleet.candidates('duel', ['a', 'b'])[0]['id']
+        fleet.record_latency('b', 'duel', reports[1])
+        assert first() == 'host0'  # no report for a
+        fleet.record_latency('a', 'duel', reports[0])
+        assert first() == 'host1'  # lower worst ping despite higher average
+        fleet.latencies['b','duel'] = (time.monotonic()-61, fleet.latencies['b','duel'][1])
+        assert first() == 'host0'
+        assert match(0)['server'] == nodes[1]['address']
+        assert match(1)['server'] == nodes[0]['address']
+        for player in ('a', 'b'):
+            fleet.record_latency(player, 'duel', [dict(n, ms=ms) for n, ms in zip(public, (15, 20))])
+        assert first() == 'host1'  # a 5 ms gain cannot justify 25% more load
+        print('PASS regional group latency, stale fallback, endpoint validation and load')
+        assert match(2)['server'] == nodes[1]['address']  # 1/4 beats 1/2
+        svc.collect_reports()
+        assert len(fleet.reports) == 2
+        for task in fleet.reports.values():
+            assert task.result(timeout=3)['ok']
+        svc.collect_reports()
+        assert not fleet.reports
+        print('PASS fleet asynchronous signed report collection')
+        nodes[0]['drain'] = True
+        path.write_text(json.dumps(config))
+        wait_ready(1)
+        assert match(3)['server'] == nodes[1]['address']
+        assert svc.running_on(nodes[0]['control']) == 1
+        processes[1].kill()
+        processes[1].wait(timeout=5)
+        wait_ready(0)
+        assert match(4)['state'] == 'waiting'
+        nodes[0]['drain'] = False
+        path.write_text(json.dumps(config))
+        wait_ready(1)
+        svc.matchmake()
+        assert svc.running_on(nodes[0]['control']) == 2 and not fleet.candidates('duel')
+        path.write_text('{')
+        fleet.refresh_at = 0
+        fleet.poll()
+        assert not fleet.valid and not fleet.candidates('duel')
+        status = json.loads((tmp/'fleet-status.json').read_text())
+        assert len(status['nodes']) == 2 and 'control' not in json.dumps(status)
+        print('PASS fleet signed status, fractional placement, drain, outage, resume, capacity and invalid reload')
+    finally:
+        if fleet:
+            fleet.close()
+        for proc in processes:
+            if proc.poll() is None:
+                proc.kill()
+            proc.wait(timeout=5)
+
+
+def regional_recovery(tmp, cfg, a, connect):
+    key = online.read_key(tmp/'control.key')
+    nodes, procs, fleet = [], [], None
+    api = None
+
+    def wait_for(test, timeout=20):
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            svc.matchmake()
+            if test():
+                return
+            time.sleep(.08)
+        raise AssertionError('regional recovery timed out')
+
+    try:
+        # Primary is a dedicated relay. The other region has a cold agent.
+        for i in range(2):
+            udp, tcp = free_port(socket.SOCK_DGRAM), free_port()
+            node = dict(id='relay%d' % i, address='127.0.0.1:%d' % udp, control='127.0.0.1:%d' % tcp,
+                        region=('east', 'west')[i], recovery=True)
+            nodes.append(node)
+            common = ['--loopback', '--battle-port', str(udp), '--public-address', node['address'],
+                      '--server-key-file', str(tmp/'server.key'), '--control-key-file', str(tmp/'control.key')]
+            if not i:
+                cmd = [a.server, '--udp-port', '0', '--ws-port', '0', '--hosted-only', '--control-port', str(tcp)]
+            else:
+                internal = free_port()
+                while internal == tcp:
+                    internal = free_port()
+                cmd = [sys.executable, '-B', str(ROOT/'tools/online/worker_agent.py'), '--worker-binary', a.server,
+                       '--port', str(tcp), '--worker-port', str(internal), '--worker-key-file', str(tmp/'agent-worker.key')]
+            procs.append(subprocess.Popen(cmd+common, stdout=subprocess.PIPE, stderr=subprocess.STDOUT))
+            wait_port(tcp, procs[-1], 'regional host')
+        queue = dict(cfg['queues'][0], managed=False, servers=[], fleet=nodes)
+        db = connect(tmp/'regional.sqlite')
+        svc = online.Online(db, online.parse_config(dict(cfg, queues=[queue])), None, a.battle, tmp/'server.key', key)
+        fleet = svc.fleet
+        wait_for(lambda: len(fleet.candidates('duel')) == 2)
+        users = [svc.guest({'device':'r%031d' % i}, None)[1] for i in range(2)]
+        api = online.OnlineHTTPServer(('127.0.0.1', 0), online.handler(svc))
+        api.timeout = .05
+        url = 'http://127.0.0.1:%d' % api.server_port
+        ready = tmp/'regional-ready'
+        with subprocess.Popen([a.client, '--regional-peers', str(ready), url], stdin=subprocess.PIPE, text=True) as peers:
+            try:
+                # Supply guest sessions only. Both tickets and the restore metadata must come over HTTP.
+                print(users[0]['token'], users[1]['token'], file=peers.stdin, flush=True)
+
+                def serve_until(test, timeout=18):
+                    end = time.monotonic() + timeout
+                    while not test():
+                        if peers.poll() is not None:
+                            assert test(), peers.returncode
+                            return
+                        assert time.monotonic() < end, 'regional OnlineHost timeout'
+                        api.handle_request()
+                        svc.matchmake()
+
+                serve_until(ready.exists)
+                requests = [db.execute('SELECT id FROM match_requests WHERE account=?',
+                                       (u['account'],)).fetchone()[0] for u in users]
+
+                def state(i):
+                    return svc.request_state(users[i]['account'], requests[i])[1]
+
+                old = state(0)
+                mid = old['match']
+                assert old['managedLockstep'] and old['server'] == nodes[0]['address']
+                entry = svc.hosted[mid]
+                assert not online.control_call(key, nodes[0]['control'], dict(op='renew', owner='wrong', matchId=mid,
+                                               until=str(online.now_ms()+6500)))['ok']
+                wait_for(lambda: 'checkpoint' in entry)
+                assert db.execute('SELECT captured_ms FROM online_recovery WHERE match_id=?', (mid,)).fetchone()[0] > 0
+                procs[0].kill()
+                procs[0].wait(timeout=5)
+                fence = entry['lease']['sent'] + 1000
+                # Simulate an Online restart with a fresh connection, then restart
+                # again during recovery. Neither restart can shorten the fence or
+                # reset the time available for obtaining a spare.
+                for restart in range(2):
+                    fleet.close()
+                    db.close()
+                    if restart:
+                        path = tmp/'restart.json'
+                        path.write_text(json.dumps(dict(cfg, queues=[queue])))
+                        port = free_port()
+                        cmd = [sys.executable, '-B', str(ROOT/'tools/online/server.py'), '--db',
+                               str(tmp/'regional.sqlite'), 'serve', '--config', str(path), '--port', str(port),
+                               '--battle-tool', a.battle, '--server-key-file', str(tmp/'server.key'),
+                               '--control-key-file', str(tmp/'control.key')]
+                        with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as supervisor:
+                            try:
+                                wait_port(port, supervisor, 'restart supervisor')
+                                url = 'http://127.0.0.1:%d/v1/match/requests/%s' % (port, requests[0])
+                                status, request = http(url, token=users[0]['token'])
+                                assert status == 200 and request['state'] == 'waiting' and 'ticket' not in request
+                                snapshot = json.loads((tmp/'fleet-status.json').read_text())
+                                assert any(n['id']=='relay0' and n['recovering']==1 for n in snapshot['nodes'])
+                            finally:
+                                supervisor.kill()
+                                supervisor.wait(timeout=5)
+                        print('PASS Online process killed during recovery with waiting clients')
+                    db = connect(tmp/'regional.sqlite')
+                    svc = online.Online(db, svc.cfg, None, a.battle, tmp/'server.key', key)
+                    fleet = svc.fleet
+                    entry = svc.hosted[mid]
+                    assert mid in svc.recovering and 'ticket' not in state(0) and state(1)['state'] == 'waiting'
+                    saved = db.execute('SELECT fence_ms,deadline_ms FROM online_recovery WHERE match_id=?',
+                                       (mid,)).fetchone()
+                    if restart:
+                        assert saved == original and saved[0] == fence
+                    original = saved
+                    wait_for(lambda: bool(fleet.candidates('duel')))
+                    assert state(0)['state'] == 'waiting'
+                print('PASS durable checkpoint across two Online restarts with original lease fence')
+                fleet.queues['duel'][1]['drain'] = True
+                api.RequestHandlerClass = online.handler(svc)
+                # Keep the spare drained through a complete host polling interval even on slow restarts.
+                until = max(fence, online.now_ms() + 2500)
+                serve_until(lambda: online.now_ms() >= until)
+                assert state(0)['state'] == 'waiting'
+                fleet.queues['duel'][1]['drain'] = False
+                deliver, attempts = online.control_call, []
+
+                def drop_restore(key, addr, message, **kwargs):
+                    reply = deliver(key, addr, message, **kwargs)
+                    if message['op'] == 'allocate-leased' and reply.get('ok'):
+                        attempts.append(addr)
+                        raise OSError('lost cold host acknowledgement')
+                    return reply
+
+                online.control_call = drop_restore
+                try:
+                    wait_for(lambda: state(0)['state'] == 'matched')
+                finally:
+                    online.control_call = deliver
+                assert attempts == [nodes[1]['control']]
+                print('PASS regional lost allocation reply reconciled with a single lease')
+                resumed = state(0)
+                assert resumed['match'] == mid and resumed['server'] == nodes[1]['address']
+                assert resumed['ticket'] != old['ticket'] and resumed['restoreTick'] >= 20
+                assert resumed['team'] == old['team'] and resumed['slot'] == old['slot']
+                serve_until(lambda: peers.poll() is not None)
+                assert peers.returncode == 0, peers.returncode
+                print('PASS two OnlineHost autoJoin callbacks via original HTTP requests')
+                print('PASS regional crash, drain, cold agent restore, fresh tickets and two ECS peers')
+            finally:
+                if peers.poll() is None:
+                    peers.kill()
+        # Isolate a still-running worker from the supervisor. A late renewal cannot restart it.
+        lease = entry['lease']
+        target = nodes[1]['control']
+        time.sleep(max(0, (lease['sent']-online.now_ms())/1000)+.3)
+        assert online.control_call(key, target, dict(op='status'))['running'] == 0
+        assert not online.control_call(key, target, dict(op='renew', matchId=mid, owner=lease['owner'],
+                                                        until=str(online.now_ms()+6000)))['ok']
+        assert not online.control_call(key, target, dict(op='reports'))['reports']
+        assert not db.execute('SELECT COUNT(*) FROM ratings').fetchone()[0]
+        print('PASS expired lease fences old relay without rating or late renewal')
+        db.execute('UPDATE online_recovery SET checkpoint=? WHERE match_id=?', ('broken', mid))
+        db.commit()
+        restarted = online.Online(db, svc.cfg, None, a.battle, tmp/'server.key', key)
+        try:
+            assert state(0)['state'] == 'expired' and 'ticket' not in state(0)
+            assert restarted.apply_result(mid, 1)['state'] == 'void'
+            assert not db.execute('SELECT 1 FROM online_recovery').fetchone()
+        finally:
+            restarted.fleet.close()
+        print('PASS malformed checkpoint expires orphan requests and removes journal')
+    finally:
+        if api:
+            api.server_close()
+        if fleet:
+            fleet.close()
+        for proc in procs:
+            if proc.poll() is None:
+                proc.terminate()
+                proc.wait(timeout=6)
+
+
+def worker_checks(tmp, cfg, a, connect):
+    ports = [(free_port(socket.SOCK_DGRAM), free_port()) for _ in range(2)]
+    while len({p for pair in ports for p in pair}) != 4:
+        ports = [(free_port(socket.SOCK_DGRAM), free_port()) for _ in range(2)]
+    queue = dict(cfg['queues'][0], managed=True, servers=[])
+    db = connect(tmp / 'pool.sqlite')
+    pool = online.BattlePool(a.server, tmp / 'server.key', tmp / 'control.key', ports, capacity=1, idle=1)
+    svc = online.Online(db, online.parse_config(dict(cfg, queues=[queue])), None, a.battle,
+                        tmp / 'server.key', pool.key, pool=pool)
+    users = [svc.guest({'device': 'w%031d' % i}, None)[1] for i in range(6)]
+    reqs = []
+
+    def join(i):
+        reqs.append(svc.queue_join({'queue': 'duel', 'compatibilityKey': '1.0|protocol:3|map:duel'},
+                                   users[i]['token'])[1]['request'])
+
+    def wait(i):
+        end = time.monotonic() + 12
+        while time.monotonic() < end:
+            reply = svc.queue_poll(users[i]['token'], reqs[i])[1]
+            if reply['state'] == 'matched':
+                return reply
+            time.sleep(.1)
+        raise AssertionError('managed match allocation timeout')
+
+    try:
+        join(0)
+        check(not pool.children, 'no processes before demand')
+        join(1)
+        first = wait(0)
+        check(len(pool.children) == 1, 'one worker per initial demand')
+        join(2)
+        join(3)
+        second = wait(2)
+        check(second['server'] != first['server'], 'overflow uses next worker')
+        join(4)
+        join(5)
+        check(len(pool.children) == 2 and svc.request_state(users[4]['account'], reqs[4])[1]['state'] == 'waiting',
+              'capacity bounds queue')
+        for i in (4, 5):
+            svc.queue_cancel(users[i]['token'], reqs[i])
+        worker = pool.children[ports[0][1]]
+        worker.kill()
+        worker.wait(timeout=5)
+        pool.maintain(svc)
+        pending = svc.request_state(users[0]['account'], reqs[0])[1]
+        check(pending['state'] == 'waiting' and 'ticket' not in pending, 'stale ticket withdrawn')
+        check(svc.apply_result(first['match'], 1)['state'] == 'void', 'late result cannot rate lost match')
+        replacement = wait(0)
+        check(replacement['match'] != first['match'] and replacement['ticket'] != first['ticket'], 'fresh allocation')
+        check(wait(1)['match'] == replacement['match'] and wait(2)['match'] == second['match'], 'unaffected match preserved')
+        check(not db.execute('SELECT COUNT(*) FROM ratings').fetchone()[0], 'no phantom rating')
+        for match in (second, replacement):
+            svc.apply_result(match['match'], 0, valid=False)
+        pool.maintain(svc)
+        time.sleep(1.1)
+        pool.maintain(svc)
+        check(not pool.children, 'idle pool scales to zero')
+        # Reuse the now-empty pool. Two authenticated clients play through a real process switch.
+        reqs.clear()
+        join(0)
+        join(1)
+        old = wait(0)
+        ready = tmp / 'peers-ready'
+        with subprocess.Popen([a.client, '--recovery-peers', str(ready)], stdin=subprocess.PIPE, text=True) as peers:
+            try:
+                print(old['ticket'], wait(1)['ticket'], file=peers.stdin, flush=True)
+                until = time.monotonic() + 16
+                while time.monotonic() < until and peers.poll() is None:
+                    if ready.exists():
+                        svc.checkpoint_matches()
+                        if 'checkpoint' in svc.hosted[old['match']]:
+                            break
+                    time.sleep(.05)
+                check(peers.poll() is None and 'checkpoint' in svc.hosted[old['match']], 'peers did not checkpoint, exit=%s ready=%s' % (peers.poll(), ready.exists()))
+                saved = svc.hosted[old['match']]
+                captured = saved['captured']
+                svc.checkpoint_matches()
+                check(saved['captured'] == captured, 'unchanged agreement must not refresh checkpoint age')
+                proc = next(iter(pool.children.values()))
+                proc.kill()
+                proc.wait(timeout=5)
+                # A mismatched seed or damaged log must not reserve a seat. Drop the
+                # first successful restore reply and reconcile via signed status.
+                deliver = online.control_call
+                attempts = []
+
+                def lossy(key, addr, message, **kwargs):
+                    if 'checkpoint' not in message:
+                        return deliver(key, addr, message, **kwargs)
+                    cp = message['checkpoint']
+                    attempts.append(addr)
+                    for invalid in [dict(cp, seed='0'), dict(cp, history='ff')]:
+                        rejected = deliver(key, addr, dict(message, checkpoint=invalid))
+                        check(not rejected.get('ok'), 'invalid checkpoint accepted')
+                    reply = deliver(key, addr, message)
+                    check(reply.get('ok'), 'restore rejected')
+                    raise OSError('simulated dropped allocation reply')
+
+                online.control_call = lossy
+                try:
+                    resumed = wait(0)
+                finally:
+                    online.control_call = deliver
+                check(len(attempts) == 1, 'allocation repeated after lost reply')
+                print('online checkpoint: invalid seed and history refused, lost reply reconciled: ok')
+                check(resumed['match'] == old['match'] and resumed['server'] != old['server'], 'same match on spare')
+                check(resumed['ticket'] != old['ticket'] and resumed['restoreTick'] >= 20, 'checkpoint ticket')
+                print(resumed['restoreTick'], resumed['restoreHash'], resumed['ticket'], wait(1)['ticket'],
+                      file=peers.stdin, flush=True)
+                check(peers.wait(timeout=18) == 0, 'peer continuation failed: %s' % peers.returncode)
+                print('online checkpoint: two secure peers, spare worker, ECS snapshot and replay agree: ok')
+            finally:
+                if peers.poll() is None:
+                    peers.kill()
+        print('online managed workers: demand, capacity, crash, fresh tickets, idle shutdown: ok')
+    finally:
+        pool.close()
+        db.close()
+
+
+def room_checks(tmp, cfg, connect):
+    clock = [1_000_000]
+    svc = online.Online(connect(tmp / 'rooms.sqlite'), online.parse_config(cfg), clock=lambda: clock[0])
+    t = [svc.guest({'device': 'r%031d' % i}, None)[1] for i in range(4)]
+    compat = '1.0|protocol:3|map:squad'
+
+    def action(i, name, **body):
+        return online.route(svc, 'POST', '/v1/party/' + name, body, t[i]['token'])[1]
+
+    def denied(status, i, name, **body):
+        try:
+            action(i, name, **body)
+        except online.ApiError as ex:
+            check(ex.status == status, 'unexpected status %d' % ex.status)
+        else:
+            raise SystemExit('FAIL: unexpected success ' + name)
+
+    def rooms():
+        return action(2, 'browse', compatibilityKey=compat, queue='squad')['rooms']
+
+    svc.party_create({'compatibilityKey': compat}, t[0]['token'])
+    check(not rooms(), 'private parties are hidden')
+    first = action(0, 'listing', queue='squad')['listing']['room']
+    check(set(rooms()[0]) == {'room', 'display', 'size', 'capacity', 'queue'}, 'public fields only')
+    check(not action(2, 'browse', compatibilityKey='other', queue='squad')['rooms'], 'build filter')
+    denied(404, 2, 'enter', room=first, compatibilityKey='other')
+    clock[0] += 20000
+    online.route(svc, 'GET', '/v1/party', {}, t[0]['token'])
+    clock[0] += 20000
+    check(rooms()[0]['room'] == first, 'leader renewed listing')
+    clock[0] += 10001
+    denied(404, 2, 'enter', room=first, compatibilityKey=compat)
+    check(not rooms(), 'expired')
+    stale = action(0, 'listing', queue='squad')['listing']['room']
+    action(0, 'listing', queue='')
+    denied(404, 2, 'enter', room=stale, compatibilityKey=compat)
+    room = action(0, 'listing', queue='squad')['listing']['room']
+    entered = action(1, 'enter', room=room, compatibilityKey=compat)
+    check(len(entered['members']) == 2 and not rooms(), 'capacity matches team size')
+    denied(403, 1, 'listing', queue='')
+    denied(404, 2, 'enter', room=room, compatibilityKey=compat)
+    action(0, 'promote', account=t[1]['account'])
+    check('listing' not in svc.party_state(t[1]['account'])[1], 'leader change closes listing')
+    action(0, 'leave')
+    room = action(1, 'listing', queue='squad')['listing']['room']
+    action(0, 'enter', room=room, compatibilityKey=compat)
+    join = {'queue':'squad', 'compatibilityKey':compat}
+    check(svc.queue_join(join, t[1]['token'])[1]['state'] == 'waiting', 'queued party')
+    denied(409, 1, 'listing', queue='squad')
+    denied(404, 2, 'enter', room=room, compatibilityKey=compat)
+    svc.queue_join(join, t[2]['token'])
+    check(svc.queue_join(join, t[3]['token'])[1]['state'] == 'matched', 'matched discovered room')
+    denied(409, 1, 'listing', queue='squad')
+    check(not online.parse_config({'parties': {}})['publicRooms'], 'discovery off by default')
+    print('online rooms: ok')
 
 
 def party_checks(tmp, cfg, voice_tool, connect):
@@ -201,7 +752,7 @@ def party_checks(tmp, cfg, voice_tool, connect):
         raise SystemExit('FAIL: voice ticket without voice config')
     except online.ApiError as e:
         check(e.code == 'disabled', 'voice off')
-    # Schema 1 databases migrate to 2 (parties) in place.
+    # Schema 1 databases gain parties and the recovery journal in place.
     old = tmp / 'schema1.sqlite'
     with closing(online.meta_server.database(old)) as db:
         db.execute('CREATE TABLE online_schema (version INTEGER PRIMARY KEY)')
@@ -209,8 +760,9 @@ def party_checks(tmp, cfg, voice_tool, connect):
         db.execute('INSERT INTO online_schema VALUES(1)')
         db.commit()
     db = connect(old)
-    check(db.execute('SELECT MAX(version) FROM online_schema').fetchone()[0] == 2 and
-          'party' in [r[1] for r in db.execute('PRAGMA table_info(match_requests)')], 'migration 1 -> 2')
+    check(db.execute('SELECT MAX(version) FROM online_schema').fetchone()[0] == 3 and
+          'fence_ms' in [r[1] for r in db.execute('PRAGMA table_info(online_recovery)')] and
+          'party' in [r[1] for r in db.execute('PRAGMA table_info(match_requests)')], 'migration 1 -> 3')
     print('online parties (in process): ok')
 
 
@@ -249,10 +801,12 @@ def main():
                         'allocate': {'gameId': 'org.aiverse.online-test', 'mapId': 'duel', 'tickRate': 20, 'joinTimeoutMs': 30000,
                                      'map': {'file': 'maps/duel.json', 'dataHash': '1f', 'slotTeams': [1, 2]}}},
                        {'id': 'squad', 'mode': 'authoritative', 'teams': 2, 'teamSize': 2}],
-            'parties': {'maxSize': 3},
+            'parties': {'maxSize': 3, 'publicRooms': True},
             'voice': {'relays': ['127.0.0.1:%d' % relay_port], 'ticketMinutes': 60},
         }
-        (tmp / 'online.json').write_text(json.dumps(cfg))
+        regional = dict(cfg['queues'][0], id='regional', servers=[],
+                        fleet=[dict(cfg['queues'][0]['servers'][0], id='local', region='test')])
+        (tmp / 'online.json').write_text(json.dumps(dict(cfg, queues=cfg['queues']+[regional])))
         (tmp / 'player').mkdir()
         db = tmp / 'online.sqlite'
         tool = [sys.executable, str(ROOT / 'tools/online/server.py'), '--db', str(db)]
@@ -276,6 +830,7 @@ def main():
             wait_port(http_port, srv, 'online server')
             url = 'http://127.0.0.1:%d' % http_port
 
+            check(http(url + '/v1/match/probes/regional')[0] == 401, 'probe discovery needs a session')
             # HTTP surface
             st, health = http(url + '/v1/health')
             check(st == 200 and health['leaderboards'] and health['battles'] and health['parties'] and health['voice'], 'health %r' % health)
@@ -350,6 +905,11 @@ def main():
         fake.reports = [{'matchId': reqs[1]['match'], 'result': 1, 'consensus': True, 'desync': True, 'aborted': False}]
         svc.collect_reports()
         check(db2.execute('SELECT state FROM matches WHERE id=?', (reqs[1]['match'],)).fetchone()[0] == 'void', 'desync voids')
+        agent_checks(tmp, cfg, a, connect)
+        fleet_checks(tmp, cfg, a, connect)
+        regional_recovery(tmp, cfg, a, connect)
+        worker_checks(tmp, cfg, a, connect)
+        room_checks(tmp, cfg, connect)
         party_checks(tmp, cfg, a.voice, connect)
     print('online_backend: ok')
 

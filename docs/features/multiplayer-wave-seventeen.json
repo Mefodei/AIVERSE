@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-seventeen",
+  "owner": "network",
+  "changed_paths": [
+    "apps/editor/core/OnlineOps.cpp",
+    "apps/studio-web/src/panels/LobbySettings.tsx",
+    "apps/studio-web/src/panels/lobbyPolicy.ts",
+    "apps/studio-web/tests/lobbyPolicy.test.mjs",
+    "docs/agents/feature-policy.json",
+    "docs/online-backend.md",
+    "engine/net/online/Online.cpp",
+    "engine/net/online/Online.h",
+    "engine/net/online/OnlineLua.cpp",
+    "skills/network/aiverse-online-backend/SKILL.md",
+    "tests/online/online_backend_test.py",
+    "tests/online/online_client_tests.cpp",
+    "tests/online_mcp.py",
+    "tools/online/server.py"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Registered game endpoints, authenticated latency reports and group-aware load ordering.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "The existing Online scheduler owns placement. No change to simulation or battle authority.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "OnlineClient::probeRegions and Lua binding. Native HTTP/UDP probe and overlapping requests tested.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Updated aiverse-online-backend regional instructions.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "online_rooms_set and online_rooms_get round-trip a region ID through the project config.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Packaged Studio includes the region field and native fleet operations.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Chromium registration and drain exercised with a mock bridge. See the attached capture.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Studio stores optional region IDs. Account measurements stay in memory and age out of selection.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph changes.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "One active probe batch per client, 16 endpoints per queue, 8192 reports. No WAN load benchmark.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Mac native Online and Chromium Studio component tested. Browsers cannot issue raw UDP probes.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing network and Online APIs, Python standard library, trusted configured game addresses.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Loopback game servers and synthetic regional RTT inputs exercise real placement.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Lua queueing and sample regional fleet in docs/online-backend.md.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Three CTest suites, 29 web tests, packaged Studio checks and live registry audit.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Stage commits and test results recorded.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide covers opt-in endpoint visibility, group scoring, validity and fallback.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-seventeen.md",
+        "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "5.1.0 development branch only. Publication pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-online-backend"
+    ],
+    "mcp_tools": [
+      "online_rooms_get",
+      "online_rooms_set",
+      "online_fleet_status"
+    ],
+    "studio_panels": [
+      "online"
+    ],
+    "studio_methods": [
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-seventeen-8020bb5bfa.json"
+  ]
+}

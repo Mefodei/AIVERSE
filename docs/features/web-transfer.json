@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "id": "web-transfer",
+  "owner": "build",
+  "changed_paths": [
+    "CMakeLists.txt",
+    "cmake/WebPlayerShell.cmake",
+    "tools/web/stage_static.py",
+    "tools/web/serve.py",
+    "tests/web/serve_test.py",
+    "tests/web/stage_static_test.py",
+    "docs/agents/feature-policy.json",
+    "docs/renderbench-walk-web.md"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Raw standalone hints, Brotli staging and HTTP/1.1 validators.",
+      "evidence": [
+        "docs/agent-handoffs/web-transfer.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "No player protocol changes. Static deployments remove raw hints and preserve isolation.",
+      "evidence": [
+        "docs/agent-handoffs/web-transfer.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Existing staging entry point and command line with optional Brotli.",
+      "evidence": [
+        "docs/agent-handoffs/web-transfer.md"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "Build and local serving optimization only. No new game state, authoring controls or publication.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Build and local serving optimization only. No new game state, authoring controls or publication.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "Build and local serving optimization only. No new game state, authoring controls or publication.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Build and local serving optimization only. No new game state, authoring controls or publication.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Build and local serving optimization only. No new game state, authoring controls or publication.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "Build and local serving optimization only. No new game state, authoring controls or publication.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Release Valley cold and repeat visits compared with Chrome CDP.",
+      "evidence": [
+        "docs/agent-handoffs/web-transfer.md"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Mac, local Chrome, existing Release player. Other browsers pending.",
+      "evidence": [
+        "docs/agent-handoffs/web-transfer.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Optional brotli CLI only when requested. Default staging remains stdlib.",
+      "evidence": [
+        "docs/agent-handoffs/web-transfer.md"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Chrome headless and loopback HTTP tests.",
+      "evidence": [
+        "docs/agent-handoffs/web-transfer.md"
+      ]
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "Build and local serving optimization only. No new game state, authoring controls or publication.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "CTest web_stage_static and web_preview_server passed, decoded files and negotiated validators verified.",
+      "evidence": [
+        "docs/agent-handoffs/web-transfer.md",
+        "docs/evidence/web-transfer-b3787ba96b.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Test revision and transfer measurements recorded.",
+      "evidence": [
+        "docs/agent-handoffs/web-transfer.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Deployment settings and formats in docs/renderbench-walk-web.md.",
+      "evidence": [
+        "docs/agent-handoffs/web-transfer.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Build and local serving optimization only. No new game state, authoring controls or publication.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/web-transfer-b3787ba96b.json"
+  ]
+}

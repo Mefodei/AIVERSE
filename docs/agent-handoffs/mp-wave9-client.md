@@ -1,0 +1,3 @@
+# Online client public parties
+
+0854d5a869d2ad47c166f3d5a3da18de679744fa - engine/net/online/Online.h, Online.cpp, OnlineLua.h, OnlineLua.cpp and tests/online/online_client_tests.cpp. Added setPartyListing, browseRooms and enterRoom for C++ and Lua. The existing party event includes listing when available. Browse uses the selected map compatibility key without changing membership. Staged whitespace and private path scans passed. Next integrate the reference server with publicRooms enabled, build aiverse_online_tests and run online_backend, including Lua, compatible room filtering, stale entry refusal, invitations and group queueing. Native testing belongs to the integration run.

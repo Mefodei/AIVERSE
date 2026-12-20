@@ -47,7 +47,7 @@ int main(int argc, char** argv) {
     uint16_t battlePort = 0, controlPort = 0;
     std::string serverKeyFile, controlKeyFile, publicAddress;
     uint32_t maxMatches = 64;
-    bool loopback = false;
+    bool loopback = false, controlLoopback = false;
     std::vector<std::pair<std::string, std::string>> extensionArgs;   // name, config file
     for (int i = 1; i < argc; ++i) {
         std::string k = argv[i];
@@ -71,11 +71,12 @@ int main(int argc, char** argv) {
         else if (k == "--public-address") publicAddress = next();
         else if (k == "--hosted-only") cfg.hostedOnly = true;
         else if (k == "--loopback") loopback = true;
+        else if (k == "--control-loopback") controlLoopback = true;
         else {
             std::printf("usage: aiverse_server [--config server.json] [--udp-port N] [--ws-port N] [--replays DIR] [--ratings FILE] [--quiet]\n"
                         "       extensions: --extension name[=config.json]  (repeatable)\n"
                         "       battle mode: --battle-port N --server-key-file F [--control-port N --control-key-file F]\n"
-                        "                    [--max-matches N] [--public-address host:port] [--hosted-only] [--loopback]\n");
+                        "                    [--max-matches N] [--public-address host:port] [--hosted-only] [--loopback] [--control-loopback]\n");
             return 2;
         }
     }
@@ -125,7 +126,7 @@ int main(int argc, char** argv) {
             bc.maxMatches = maxMatches;
             bc.publicAddress = publicAddress.empty() ? "127.0.0.1:" + std::to_string(server.securePort()) : publicAddress;
             control = std::make_unique<net::BattleControl>(server, bc, cfg.gameDirs);
-            if (!control->listen(controlPort, loopback, &err)) { std::fprintf(stderr, "error: %s\n", err.c_str()); return 1; }
+            if (!control->listen(controlPort, loopback || controlLoopback, &err)) { std::fprintf(stderr, "error: %s\n", err.c_str()); return 1; }
         }
         std::printf("battle mode: secure udp %u, control %u, capacity %u matches%s\n", server.securePort(), control ? control->port() : 0,
                     maxMatches, cfg.hostedOnly ? ", hosted only" : "");
@@ -141,8 +142,8 @@ int main(int argc, char** argv) {
     uint64_t lastStats = net::nowMs();
     while (!g_stop) {
         const uint64_t now = net::nowMs();
+        if (control) control->update(now);  // Fence expired matches before advancing simulation.
         server.update(now);
-        if (control) control->update(now);
         for (auto& e : extensions) e->update(now);
         if (now - lastStats >= 60000) {
             lastStats = now;

@@ -14,7 +14,7 @@ fc /b package.json node_modules\.aiverse-package.json >nul 2>nul || (call npm in
 call npx vite build || (popd & echo WEB BUILD FAILED & exit /b 1)
 popd
 echo == configure
-cmake -S . -B build\windows -G "Visual Studio 17 2022" -A x64 -DAIVERSE_BUILD_STUDIO_HTML5=ON -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_CLIENT=ON "-DAIVERSE_STUDIO_WEB_DIST=%CD%\apps\studio-web\dist" || (echo CONFIGURE FAILED & exit /b 1)
+cmake -S . -B build\windows -G "Visual Studio 17 2022" -A x64 -DAIVERSE_BUILD_STUDIO_HTML5=ON -DAIVERSE_ENABLE_PHYSICS=ON -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_CLIENT=ON "-DAIVERSE_STUDIO_WEB_DIST=%CD%\apps\studio-web\dist" || (echo CONFIGURE FAILED & exit /b 1)
 echo == build
 cmake --build build\windows --config Release --target aiverse_studio --parallel || (echo BUILD FAILED & exit /b 1)
 set "EXE=build\windows\apps\studio-native\Release\AiverseStudio.exe"

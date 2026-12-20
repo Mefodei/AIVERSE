@@ -2749,3 +2749,98 @@ The opt-in native test `strata_metal_spatium_icb_probe` (enable `AIVERSE_STRATA_
 `Renderer3D::queueStrataMetalIcbProbe` explicitly queues an independently gated Metal selection after the ordinary `drawModel` and before `render`. The caller retains the staged source, verified selector and probe through the last GPU fence. `StrataSpatialBatchMask::verifiedMetalSelector` borrows the selector only for a matching current-fence receipt. This first tier requires exactly one renderer ModelItem, one seam-certified rigid opaque PBR primitive, the main view, no shadows/reflections/VT/GI/deformation/MACRO/AO replay or special passes, physical Metal GPU ICB, and explicit selection/raster/cost gates. The renderer packs its own exact 36-float row, prepares through its existing pre-pass command generation, binds the existing PBR GPU-instance permutation via a checked pipeline bind, and executes the private ICB only in the main opaque loop. Successful execution replaces the original draw; recoverable refusal falls through to the ordinary item with reset pipeline/material cache. No fallback draw is attempted on unhealthy GPU. Requests expire at view boundaries. Separate prepared/submitted/fallback counters are CPU encode telemetry, not completed GPU evidence.
 
 Opt-in native `strata_metal_spatium_pbr_probe` requires `AIVERSE_STRATA_METAL_GPU_TESTS=ON` and `AIVERSE_SPATIUM_METAL_PBR_PROBE_TESTS=ON`; uses the existing Metal raster fixture with original PBR source, selected ICB and overflow-fallback ICB in separate steady frames, requires actual ICB submission counters and pixel equality. Test-only gates are not production acceptance. Authored, not compiled or executed. No automatic GeometryScene Metal routing or measured Metal cost admission yet.
+
+## Mesh pages — vertices stream with their indices (5.1.0)
+
+Index pages (Stage 15.3) stream only triangle indices; every vertex of the
+source still lives in its resident vertex buffer. For very large surfaces,
+such as a whole terrain relief, that buffer is the real cost. **Mesh pages**
+move the vertices onto disk too: each cluster node stores its own full
+vertex records (position, normal, UV, tangent, colour, joints, weights:
+the 60-byte `ModelVertex`) followed by its triangles as indices local to
+those records.
+
+### Writing a mesh-page archive
+
+```cpp
+// Before the CPU arrays are released: asset from SceneStaging, vertices
+// are the source Model's vertex array the asset indices refer to.
+std::string error;
+DiskIndexPages::writeArchive(path, asset, &error, model.vertices);
+```
+
+Passing vertices selects archive version 2. Each page's vertices are
+gathered in first-use order, so a node's local indices are an exact
+relabelling of its absolute indices. Pages shared by neighbouring clusters
+duplicate their border vertices; that is the price of independent pages.
+Archives without vertices remain version 1 and behave as before.
+
+### Streaming
+
+```cpp
+PortableSource source;
+source.setVertexStreaming(vertexBudgetBytes);         // before stage()
+auto pages = std::make_shared<DiskIndexPages>();
+pages->open(path, asset);
+source.stage(device, model, asset, &error,
+             indexBudgetBytes, /*preferIncremental*/ true,
+             uploadBudgetBytes, pages);
+```
+
+The source `Model` may be uploaded without any geometry: `uploadModel()`
+with empty `vertices` and `indices` still creates its textures, and its
+primitives only declare `firstVertex`, `vertexCount` and `indexCount`.
+`IndexResidency` then keeps two fixed GPU arenas, one for indices and one
+for vertex records, with the same fenced free and retired ranges. A page
+upload writes its vertices first, then its indices rebased onto the arena
+records, so the prepared alias binds the vertex arena with base vertex 0.
+Each drawn primitive names its own arena records in `firstVertex` and
+`vertexCount`. Whole sibling groups are admitted only when both arenas
+have room, so a parent never disappears behind a partly loaded child set.
+Root pages are pinned and must fit both budgets.
+
+Checks at load and on every streamed page: the archive checksum covers the
+vertex bytes and the indices; while the CPU hierarchy still holds its
+indices, the page must be their exact first-use relabelling. The CPU index
+payload may still be discarded after staging.
+
+### Compact pages
+
+```cpp
+DiskIndexPages::writeArchive(path, asset, &error, model.vertices,
+                             MeshPageCodec::Compact);
+```
+
+`MeshPageCodec::Compact` writes archive version 3. It is lossy and stays crack
+free between pages:
+
+| Field | Stored as |
+| --- | --- |
+| Position | 24-bit grid over the asset's largest extent, one grid for the whole archive |
+| UV | 20-bit grid over the UV extent, one grid for the whole archive |
+| Normal, tangent direction | 2×16-bit octahedral, renormalised on read; a zero vector stays zero |
+| Tangent w, colour, joints, weights | Exact |
+| Local indices | Exact |
+
+Because every page uses the same grid, a border vertex that two pages share
+decodes to the same floats in both. Each field is delta coded against the
+previous record and split into byte planes. Where the writer has the zstd
+encoder, each page is then compressed on its own. Host tool and test builds
+have it; a packaged game enables it with `-DAIVERSE_ZSTD_ENCODER=ON`
+(`DiskIndexPages::compactCompression()` reports it). Without the encoder the
+planes are stored uncompressed (45 bytes per vertex instead of 60). Every
+build can read both forms.
+
+The checksum covers the decoded records, so a damaged page fails its read
+like any other. The staging budget still counts decoded bytes. On the lunar
+regional relief (157k clusters) the archive went from 1.30 GB raw to 335 MB,
+and frames matched the raw archive to a mean of 0.015/255.
+
+### Limits
+
+Mesh pages need the incremental Metal or Vulkan path. GLES3, WebGL2 and
+GL33 refuse `stage()` in this mode, so the host keeps full geometry there.
+Resident-view packets, CPU index captures, compacted submission, MACRO
+replay and Sun VSM leaf proofs read the source buffers and are unavailable
+for a mesh-page source. The vertex arena is capped at 1 GiB per source.
+`GeometryScene` does not opt in yet; hosts use `PortableSource` directly.

@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-two",
+  "owner": "network",
+  "changed_paths": [
+    "CMakeLists.txt",
+    "apps/place/PlaceClient.cpp",
+    "apps/place/PlaceClient.h",
+    "apps/place/PlaceLink.h",
+    "apps/place/PlacePrefabs.h",
+    "apps/place/PlaceProtocol.cpp",
+    "apps/place/PlaceProtocol.h",
+    "apps/place/PlaceServer.cpp",
+    "apps/place/PlaceServer.h",
+    "apps/place/PlaceView.cpp",
+    "apps/place/StudioSession.cpp",
+    "apps/place/main.cpp",
+    "apps/studio-web/src/panels/ReplicationInspector.tsx",
+    "apps/studio-web/src/panels/replicaFields.ts",
+    "apps/studio-web/tests/replicaFields.test.mjs",
+    "docs/agents/feature-policy.json",
+    "docs/handoff/studio-html5/replica-rpc-prefabs.md",
+    "docs/multiplayer-wave-one.md",
+    "engine/net/replica/EcsEntities.h",
+    "engine/net/replica/EcsFields.h",
+    "engine/net/replica/EcsReplica.h",
+    "engine/net/replica/EcsRpc.h",
+    "engine/net/replica/EcsRpcLua.h",
+    "engine/net/replica/Replica.h",
+    "engine/net/replica/ReplicaClient.cpp",
+    "engine/net/replica/ReplicaPrefab.h",
+    "engine/net/replica/ReplicaSchema.cpp",
+    "engine/net/replica/ReplicaServer.cpp",
+    "engine/net/replica/ReplicaWire.h",
+    "examples/content/network/mill.gltf",
+    "examples/content/network/sign.png",
+    "examples/place/prefabs.json",
+    "skills/network/aiverse-replica/SKILL.md",
+    "tests/editor/replica_fields_mcp.py",
+    "tests/place/place_tests.cpp",
+    "tests/replica/replica_ecs_delta_tests.cpp"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Place prefab catalog, playback, field RPCs and reliable deltas.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "One server ECS authority, client-only presentation and local asset lookup.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "EcsEntities::play, PlaceClient::callRpc, PlaceServer::emitEvent and takeRpc.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-replica describes setup and client requirements.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "game_file_read and game_file_write verified with prefab and RPC settings.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Packaged Place client launched two windows and reconnected.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Loop changed to Play once in the Studio browser component with a test bridge.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Reopened saved project, rejected stale write and ran scene.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph nodes or graph runtime changed.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "100 public edits required 2411 reliable bytes versus 6992 for full updates.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS arm64 Metal and Studio web component verified. Other hosts untested.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing renderer, Lua VM, Place and Replica dependencies.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Isolated Place groups and secure tests passed.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Two windmills, animated model parts and child sprite signs.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Four network suites and nine Studio tests passed, including late join and owner RPCs.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Integration and individual stage notes recorded.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Multiplayer guide includes setup, ownership, events and API usage.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-two.md",
+        "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Network changes target 5.1.0. Native Place requires a local server. Public feature release pending.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-replica"
+    ],
+    "mcp_tools": [
+      "game_file_read",
+      "game_file_write"
+    ],
+    "studio_panels": [
+      "inspector"
+    ],
+    "studio_methods": [
+      "studio.placeGroup",
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-two-8a80b966c1.json"
+  ]
+}

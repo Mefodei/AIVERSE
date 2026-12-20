@@ -2,6 +2,10 @@
 export type ForestRecord=Record<string,unknown>;
 export const object=(x:unknown):ForestRecord=>x&&typeof x==='object'&&!Array.isArray(x)?x as ForestRecord:{};
 export const rows=(x:unknown):ForestRecord[]=>Array.isArray(x)?x.map(object):[];
+export function grassSpecies(species:ForestRecord[]){
+  return {id:nextId(species,'id'),matureTicks:240,lifespanTicks:4800,seedIntervalTicks:160,
+    seedSpreadCm:320,inheritancePermille:800,variationPermille:100,minSoilWaterPermille:200};
+}
 export function patchRow(doc:ForestRecord,key:string,index:number,patch:ForestRecord):ForestRecord{
   const list=rows(doc[key]);return {...doc,[key]:list.map((r,i)=>i===index?{...r,...patch}:r)};
 }

@@ -1,0 +1,11 @@
+{
+  "sha": "b3787ba96bfc0dc55f6b049d72e9253304476d9a",
+  "argv": [
+    "bash",
+    "-ec",
+    "brotli --version\nctest --test-dir \"$B\" --no-tests=error -R \"^web_(preview_server|stage_static)$\" -V --timeout 120 > \"$B/mp-tr-final.log\" 2>&1\ngrep -E \"Test +#|stage_static passed|web preview HTTP|tests passed,\" \"$B/mp-tr-final.log\"\ngrep -q \"0 tests failed out of 2\" \"$B/mp-tr-final.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/web-transfer-b3787ba96b.log.txt",
+  "sha256": "8d9f3ff70aab37d6c5b6116fedb2f59b3c8a4ca4e04a35af672910eb1e22deb9"
+}

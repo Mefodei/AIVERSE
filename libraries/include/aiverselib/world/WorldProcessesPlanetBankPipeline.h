@@ -44,8 +44,8 @@ inline bool runPlanetBankPipeline(game::GameCore& core,World& world,
     if(config.banks.empty()||config.banks.size()>kMaxScheduledPlanetBanks||
        !config.dtMs||config.dtMs>1000||report.successfulBatches==UINT64_MAX)return reject();
     const auto* gs=world.resourceConst<game::GameState>();
-    if(!gs||!gs->surface||!gs->grid.hf)return reject();
-    const auto surface=gs->surface;
+    if(!gs||!gs->grid.surf||!gs->grid.hf)return reject();
+    const auto surface=gs->grid.surf;
     std::vector<evolve::PlanetRootBinding> rootBindings;
     if(const auto* roots=world.resourceConst<terraweave::TerraWeaveAuthorityResource>();
        roots&&!roots->rooted.empty()){
@@ -96,13 +96,13 @@ inline bool runPlanetBankPipeline(game::GameCore& core,World& world,
     World staged=world;
     uint64_t moved=0;
     for(const auto& entry:banks){
-        const auto revision=staged.resourceConst<game::GameState>()->planetTerrainRevision;
+        const auto revision=game::planetSurfaceState(staged).revision;
         const auto receipt=commitPlanetBankErosion(core,staged,entry.entity,revision,tick,
             config.dtMs,seconds,entry.wave,entry.slope,entry.shield,config.foundations,rootBindings);
         if(!receipt||receipt->movedVolumeCm3>UINT64_MAX-moved)return reject();
         moved+=receipt->movedVolumeCm3;
     }
-    const auto revision=staged.resourceConst<game::GameState>()->planetTerrainRevision;
+    const auto revision=game::planetSurfaceState(staged).revision;
     const auto transport=transportGameCorePlanetSediment(staged,revision,tick,config.dtMs,seconds,config.transport);
     if(!transport)return reject();
     report.lastSuccess=tick;++report.successfulBatches;
@@ -120,13 +120,13 @@ inline int64_t planetBankInteger(const Json& j,const std::string& key,int64_t fa
 inline void installPlanetBankPipeline(game::GameCore& core,Simulation& sim,const Json& json){
     using namespace nereid;
     const auto* gs=sim.world().resourceConst<game::GameState>();
-    if(!json.isObject()||!gs||!gs->surface||!gs->grid.hf||
+    if(!json.isObject()||!gs||!gs->grid.surf||!gs->grid.hf||
        !json["banks"].isArray()||!json["banks"].size()||json["banks"].size()>kMaxScheduledPlanetBanks)
         throw std::invalid_argument("planetBanks requires a heightfield planet and 1..16 banks");
     for(const auto& [key,value]:json.members())
         if(key!="intervalTicks"&&key!="maxTransferCm3"&&key!="banks"&&key!="foundations"&&key!="rootFalls")
             throw std::invalid_argument("planetBanks unknown key: "+key);
-    const auto surface=gs->surface;
+    const auto surface=gs->grid.surf;
     PlanetBankPipelineConfig cfg;
     if(json.has("rootFalls")&&json["rootFalls"].type()!=Json::Type::Bool)
         throw std::invalid_argument("planetBanks rootFalls must be Boolean");
@@ -224,7 +224,7 @@ inline void installPlanetBankPipeline(game::GameCore& core,Simulation& sim,const
         .readResource<physis::GravitySettings>()
         .write<nereid::PlanetBankSoilComponent, nereid::PlanetBankSedimentTransportComponent>()
         .write<nereid::WaterSphereComponent, game::PlanetSeaVolumeComponent, fracture::Member, fracture::Collapse, Transform>()
-        .writeResource<PlanetBankPipelineState, game::GameState, evolve::PlanetRootDeliveryResource,
+        .writeResource<PlanetBankPipelineState, game::GameState, game::PlanetSurfaceState, evolve::PlanetRootDeliveryResource,
                        terraweave::TerraWeaveAuthorityResource>()
         .hasOrderedEffects().stage("planet.bank"), // publishes the entire staged World
         [cfg=std::move(cfg)](Simulation& current){

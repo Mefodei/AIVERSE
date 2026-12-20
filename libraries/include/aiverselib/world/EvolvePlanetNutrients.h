@@ -51,7 +51,7 @@ inline std::optional<terraweave::ForestNutrientCycleOutcome> advancePlanetNutrie
         const auto frame=lib::worldprocess::surfaceFrame(&surface,it->second->plantedPosition);
         if(!frame||surface.bodies[size_t(frame->body)].id!=it->second->bodyId)return {};
         if(!p.fallen&&!dead.contains(id)&&(!harvested||!isForestHarvested(*harvested,id)))
-            demands[frame->cell]+=p.anchor.roots.habit==PlantHabit::Shrub?1u:2u;
+            demands[frame->cell]+=p.anchor.roots.habit==PlantHabit::Tree?2u:1u;
     }
     struct Sample {
         int cell=-1,body=-1;

@@ -1497,6 +1497,15 @@ TEST(lighting_type_and_map_data) {
         }
     }
     const auto ml = game::GameLights::parseMapLights(Json::parse(R"([{"x": 1, "z": 2}, {"pos": [3, 4], "radius": 6, "halo": false}, 7])"));
+    game::GameLights authored;
+    authored.configure(Json{}, Json{}, Json::parse(R"([{"x":1},7,{"x":3,"bake":"mixed"}])"));
+    const auto* entities = authored.lightWorld();
+    CHECK(entities && entities->countExisting<game::GameLights::Light>() == 2);
+    const auto copy = authored;
+    authored.configure(Json{}, Json{});
+    CHECK(authored.mapLights().empty());
+    const auto prior = copy.mapLights();
+    CHECK(prior.size() == 2 && prior[0].x == 1 && prior[1].x == 3 && prior[1].bake == 1);
     CHECK(ml.size() == 2);
     CHECK(ml[0].x == 1 && ml[0].z == 2 && ml[0].radius == 4 && ml[0].halo > 0);
     CHECK(ml[1].x == 3 && ml[1].z == 4 && ml[1].radius == 6 && ml[1].halo == 0);

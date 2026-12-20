@@ -9,6 +9,8 @@
 //   ui_preview        renders one screen (or the game's start) in the real client on a device size -> PNG
 // Everything stays inside the open game's folder; engine files are only read.
 #include "UiOps.h"
+#include "engine/render/SpriteDeformation.h"
+#include "engine/view/game/DeformationProjection.h"
 #include "tools/art2d/UiSprites.h"
 #include "ShellCommand.h"
 #include "BrandingOps.h"            // base64Encode
@@ -323,6 +325,48 @@ void registerUiOps(Workspace& ws) {
         }
         return art2d::bakeUiSprites(recipe);
     };
+    ws.registerOp({"object_deformation_preview",
+        "Sample a local 3D deformation at interior anchors. Save recipe to types.<id>.view.deformation. Positions and radii use mesh-local units.",
+        Json::parse(R"({"type":"object","properties":{"recipe":{"type":"object"},"hp":{"type":"number","minimum":0,"maximum":1}},"required":["recipe"]})"),
+        [](const Json& args){
+            const auto& recipe=args["recipe"];
+            const double hp=args.has("hp")?args["hp"].toDouble(NAN):0;
+            if(!(hp>=0&&hp<=1))throw std::invalid_argument("Invalid preview health");
+            auto shape=game::readDeformation(recipe,false);
+            const auto pushes=game::deformationPushes(shape,float(hp));
+            Json out=Json::object(),zones=Json::array();
+            for(const auto& zone:recipe["interiors"].items()){
+                Json row=Json::object();
+                row.set("node",Json::string(zone.getStr("node")));
+                row.set("visible",Json::fromBool(game::interiorVisible(zone,pushes)));
+                zones.push(std::move(row));
+            }
+            out.set("interiors",std::move(zones));
+            out.set("activePoints",Json::number(int64_t(pushes.size())));
+            return out;
+        }});
+    ws.registerOp({"sprite_deformation_preview",
+        "Preview sprite deformation with any number of points [{x,y,radius,dx,dy}] in normalized frame coordinates and optional byHealth, columns and rows (integers 2-48, default 12 by 8). Returns source UV and displaced XY for each point and triangle indices. Save recipe to types.<id>.sprite.deformation via rules_set.",
+        Json::parse(R"({"type":"object","properties":{"recipe":{"type":"object"},"hp":{"type":"number","minimum":0,"maximum":1}},"required":["recipe"]})"),
+        [](const Json& args){
+            const auto mesh=render::makeSpriteDeformation(args["recipe"]);
+            const double hp=args.has("hp")?args["hp"].toDouble(NAN):0;
+            if(!std::isfinite(hp)||hp<0||hp>1)throw std::invalid_argument("Invalid preview health");
+            Json out=Json::object(),points=Json::array(),indices=Json::array();
+            const auto amount=mesh.amount(float(hp));
+            for(const auto& p:mesh.points){
+                Json point=Json::array();
+                for(float n:{p.uv.x,p.uv.y,p.uv.x+p.offset.x*amount,p.uv.y+p.offset.y*amount})
+                    point.push(Json::number(double(n),7));
+                points.push(std::move(point));
+            }
+            mesh.triangles([&](int a,int b,int c){
+                for(int i:{a,b,c})indices.push(Json::number(int64_t(i)));
+            });
+            out.set("columns",Json::number(int64_t(mesh.columns)));
+            out.set("rows",Json::number(int64_t(mesh.rows)));
+            out.set("points",std::move(points));out.set("indices",std::move(indices));return out;
+        }});
     ws.registerOp({"ui_sprites_preview",
         "Preview a UI atlas. Optional component selects a modular widget or a 16-role button set. Reuse the seed and options for creation.",
         spriteSchema, [bake](const Json& args) {

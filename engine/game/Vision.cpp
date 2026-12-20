@@ -193,18 +193,18 @@ void visionPass(Simulation& sim, const Rules& rules, const GameCore& queries) {
         game::sideOf<game::SideVisibleCells>(sim.world(), p).cells.clear();
     }
     const int dbg = queries.visionReference() ? 1 : visionDebugMode();
-    if (dbg == 1) { if (gs.surface) visionSphereRef(sim, rules, queries); else visionFlatRef(sim, rules, queries); return; }
+    if (dbg == 1) { if (gs.grid.surf) visionSphereRef(sim, rules, queries); else visionFlatRef(sim, rules, queries); return; }
     if (dbg == 2) {   // check: fast, then the reference from the same start; any difference aborts
         World& vw = sim.world();
         const auto vis0 = gatherSides(vw, &SideVision::cells); const auto cells0 = gatherSides(vw, &SideVisibleCells::cells);
         const auto base0 = gs.visionBase, occ0 = gs.visionOcc;
-        if (gs.surface) visionSphereFast(sim, rules, queries); else visionFlatFast(sim, rules, queries);
+        if (gs.grid.surf) visionSphereFast(sim, rules, queries); else visionFlatFast(sim, rules, queries);
         const auto vis1 = gatherSides(vw, &SideVision::cells); const auto cells1 = gatherSides(vw, &SideVisibleCells::cells);
         const auto base1 = gs.visionBase, occ1 = gs.visionOcc;
         const uint64_t tok = gs.visionToken;
         { auto v = vis0; auto c = cells0; scatterSides(vw, std::move(v), &SideVision::cells); scatterSides(vw, std::move(c), &SideVisibleCells::cells); }
         gs.visionBase = base0; gs.visionOcc = occ0;
-        if (gs.surface) visionSphereRef(sim, rules, queries); else visionFlatRef(sim, rules, queries);
+        if (gs.grid.surf) visionSphereRef(sim, rules, queries); else visionFlatRef(sim, rules, queries);
         gs.visionToken = tok;
         const auto visRef = gatherSides(vw, &SideVision::cells); const auto cellsRef = gatherSides(vw, &SideVisibleCells::cells);
         if (visRef != vis1 || cellsRef != cells1 || gs.visionBase != base1 || gs.visionOcc != occ1) {
@@ -214,7 +214,7 @@ void visionPass(Simulation& sim, const Rules& rules, const GameCore& queries) {
         }
         return;
     }
-    if (gs.surface) visionSphereFast(sim, rules, queries); else visionFlatFast(sim, rules, queries);
+    if (gs.grid.surf) visionSphereFast(sim, rules, queries); else visionFlatFast(sim, rules, queries);
 }
 
 // ----------------------------------------------------------------- flat maps
@@ -434,7 +434,7 @@ void visionSphereFast(Simulation& sim, const Rules& rules, const GameCore& queri
     World& w = sim.world();
     GameState& gs = *sim.world().resource<GameState>();
     const MapGrid& g = gs.grid;
-    const Surface& S = *gs.surface;
+    const Surface& S = *gs.grid.surf;
     const size_t np = game::sideCount<game::SideVision>(w);
     const size_t n = g.flags.size();
     std::vector<std::vector<uint8_t>> sharers(np);
@@ -725,7 +725,7 @@ void visionSphereRef(Simulation& sim, const Rules& rules, const GameCore& querie
     World& w = sim.world();
     GameState& gs = *sim.world().resource<GameState>();
     const MapGrid& g = gs.grid;
-    const Surface& S = *gs.surface;
+    const Surface& S = *gs.grid.surf;
     const size_t np = game::sideCount<game::SideVision>(w);
     std::vector<std::vector<uint8_t>> sharers(np);
     for (size_t p = 1; p < np; ++p) for (size_t q = 1; q < np; ++q) if (q == p || (rules.fog.shareAllies && sim.allied(uint8_t(p), uint8_t(q)))) sharers[p].push_back(uint8_t(q));

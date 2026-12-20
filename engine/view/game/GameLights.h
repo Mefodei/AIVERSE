@@ -50,6 +50,7 @@
 // At night emissive materials glow brighter (Renderer3D::lights.setNightGlow).
 #pragma once
 #include <cstdint>
+#include "engine/core/ECS.h"
 #include <string>
 #include <vector>
 #include "../../data/Json.h"
@@ -90,13 +91,16 @@ public:
     static float glowLevel(const Glow& g, float t, float phase, float hp, bool powered, float night);
     // "bake": "mixed" (realtime light, its bounce goes into the baked lightmap) | "baked" (only in the lightmap and
     // the light probes: its realtime light and halo are off while a bake is loaded). agent-lightbake
-    struct MapLight : Glow { float x = 0, z = 0; uint8_t bake = 0; };
+    struct Light : Glow { float x = 0, z = 0; uint8_t bake = 0; size_t sourceIndex = 0; };
+    using MapLight = Light;
     static Glow parseGlow(const Json& j);
     // The renderer light of a Glow standing on `ground`, facing `yaw` (radians, 0 = +X) at time t
     // (flicker, sweep; `phase` desynchronises objects). Intensity before day/night scaling.
     static render::PointLight glowLight(const Glow& g, render::float3 ground, float yaw, float scale, float t, float phase);
     static std::vector<MapLight> parseMapLights(const Json& lights);
-    const std::vector<MapLight>& mapLights() const { return mapLights_; }
+    static World parseLightWorld(const Json& lights, size_t limit = SIZE_MAX);
+    const World* lightWorld() const { return mapLights_.get(); }
+    std::vector<MapLight> mapLights() const; // compatibility export, never stored beside ECS
     float night() const { return night_; }
     float lightning() const { return lightning_; }   // current lightning flash 0..1
     float timeOfDay() const { return timeOfDay_; }
@@ -152,7 +156,7 @@ private:
     Palette day_, night_p_;
     bool preview_ = false;
     float previewTime_ = 0.5f, previewClouds_ = 0, previewStorm_ = 0;
-    std::vector<MapLight> mapLights_;
+    std::shared_ptr<const World> mapLights_;
     float night_ = 0, dusk_ = 0, timeOfDay_ = 0.5f;
     bool haveBase_ = false, touched_ = false;
     render::Lighting base_;

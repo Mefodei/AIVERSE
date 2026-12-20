@@ -1,0 +1,11 @@
+{
+  "sha": "bb5a32314029b8d18054db4643f20cc86017b068",
+  "argv": [
+    "bash",
+    "-ec",
+    "export SHELL=/bin/zsh;export PYTHONDONTWRITEBYTECODE=1; export ZDOTDIR=$(mktemp -d \"$B/mp-zdot-XXXXXX\")\nctest --test-dir \"$B\" --no-tests=error -R \"^(online_backend|online_mcp|aiverse_battle_tests|studio_session)$\" -V --timeout 400 > \"$B/mp-w15-result.log\" 2>&1\ngrep -E \"Test +#|PASS (fleet|Studio fleet)|Remapped checksum section|tests passed,\" \"$B/mp-w15-result.log\"\ngrep -q \"0 tests failed out of 4\" \"$B/mp-w15-result.log\"\ngrep -q \"PASS fleet signed status\" \"$B/mp-w15-result.log\"\ngrep -q \"PASS fleet asynchronous\" \"$B/mp-w15-result.log\"\ngrep -q \"PASS Studio fleet registration\" \"$B/mp-w15-result.log\"\nR=\"$B/apps/studio-native/AiverseStudioHTML5.app/Contents/Resources\"\ncmp \"$R/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -qF \"Register server\" \"$R\"/studio-web/assets/*.js\ngrep -aFq \"online_fleet_status\" \"$R/../MacOS/AiverseStudioHTML5\"\necho \"Verified Studio remote server controls and native registry\"\nnode --experimental-strip-types --test apps/studio-web/tests/lobbyPolicy.test.mjs apps/studio-web/tests/replicaFields.test.mjs >\"$B/mp-vweb-check.log\" 2>&1\ngrep -E \"^ok|# pass\" \"$B/mp-vweb-check.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . --feature-manifest docs/features/multiplayer-wave-fifteen.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/multiplayer-wave-fifteen-bb5a323140.log.txt",
+  "sha256": "0bc4f9cff0e970675271e854e1f50485cdac8d710fbf2832be66045b8cfc7174"
+}

@@ -12,12 +12,14 @@ Real cell(uint16_t q) { return fromQ16(int64_t(q) << (kQ16FracBits - 6)); }
 }
 
 Mirror::Mirror(Simulation& local, Client& client) : sim_(local), client_(client) {
+    if (!sim_.canAttachSession(WorldRole::Mirror))
+        throw std::invalid_argument("incompatible mirror simulation");
     // Both worlds were set up from the same map: at the start a unit has the same index here and there.
     const auto& types = mod(sim_).rules().types;
     sim_.world().each<game::Unit, Transform>([&](Entity e, game::Unit& u, Transform&) {
         if (u.type < types.size() && !types[u.type].structure) map_[e.index] = e;
     });
-    sim_.setCommandSink([this](Command&& c) {
+    sim_.bindSession(WorldRole::Mirror, [this](Command&& c) {
         if (c.type == kCmdHeroInput) {   // the stick: remembered, to draw the hero ahead of the server's word
             const direct_control::Input in = direct_control::unpack(c.param);
             double speed = 0;

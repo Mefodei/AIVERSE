@@ -1,0 +1,11 @@
+{
+  "sha": "d639c04dae26c1db2581d0db10afb52c636f4e21",
+  "argv": [
+    "bash",
+    "-ec",
+    "ctest --test-dir \"$P\" --no-tests=error -R \"^(place|place_secure|place_studio_group|aiverse_replica_tests)$\" -V --timeout 400 > \"$B/mp-final-fields.log\" 2>&1\ngrep -E \"Test +#|ecs_field_policy|checks,|tests passed,|tick avg\" \"$B/mp-final-fields.log\"\ngrep -q \"0 tests failed out of 4\" \"$B/mp-final-fields.log\"\ngrep -q \"PASS ecs_field_policy\" \"$B/mp-final-fields.log\"\nunset TMPDIR;ctest --test-dir \"$B\" -R \"^studio_session$\" --no-tests=error -V --timeout 300 > \"$B/mp-project-session.log\" 2>&1 || { tail -9 \"$B/mp-project-session.log\";exit 1; }\ngrep -E \"Test +#|tests passed,\" \"$B/mp-project-session.log\"\nset -e\napp=$(find \"$B/apps\" -type d -name AiverseStudioHTML5.app|head -1)\ntest -n \"$app\"\njs=$(grep -lF \"Reconnect client 2\" \"$app\"/Contents/Resources/studio-web/assets/*.js|head -1)\ntest -n \"$js\"\ncmp \"$js\" \"$B/web-photo/assets/$(basename \"$js\")\"\ngrep -q \"Place replication\" \"$js\"\ncmp \"$app/Contents/Resources/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -qF \"$(basename \"$js\")\" \"$B/web-photo/index.html\"\np=\"$app/Contents/Resources/multiplayer\"\ncmp \"$p/aiverse_place\" \"$B/aiverse_place\"\ncmp \"$p/scene.json\" examples/place/scene.json\ntest -f \"$p/engine/assets/lang/en.json\"\necho \"Verified Studio control bundle, scene, locale and Place binary\"\nunset TMPDIR\npython3.12 -B tests/place/studio_group.py \"$p/aiverse_place\" \"$p/scene.json\"\npython3.12 -B tests/place/studio_group.py \"$p/aiverse_place\" \"examples/place/arena.json\" --windows\npython3.12 -B tests/editor/replica_fields_mcp.py \"$B/aiversemcp\" \"$PWD\" \"$p/aiverse_place\"\ngrep -E \"^ok [0-9]+ - Place (editing|policy)\" \"$B/mp-fields-web.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/replica-fields-d639c04dae.log.txt",
+  "sha256": "734ed0e0e2200044bbf75f9d8359faa29cc21e7e5c23fe5e797fd39b266c916a"
+}

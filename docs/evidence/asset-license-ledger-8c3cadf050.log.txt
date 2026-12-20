@@ -1,0 +1,15 @@
+In file included from tests/asset_license_audit.cpp:1:
+./engine/data/AssetLicenses.h:61:39: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+   61 |                 const auto file = fs::u8path(path);
+      |                                       ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__filesystem/u8path.h:78:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   78 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:761:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+  761 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+1 warning generated.
+PASS legacy project, advisory and denied policies, FLiTo grant, digest, GLB/PLY/SPZ headers and collisions

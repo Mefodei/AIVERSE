@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-six",
+  "owner": "network",
+  "changed_paths": [
+    "apps/place/PlaceClient.cpp",
+    "apps/place/PlaceClient.h",
+    "apps/place/PlaceProtocol.h",
+    "apps/place/PlaceServer.cpp",
+    "apps/place/PlaceView.cpp",
+    "apps/place/StudioSession.cpp",
+    "apps/studio-native/StudioHost.cpp",
+    "apps/studio-native/StudioPlaceGroup.h",
+    "apps/studio-native/tests/StudioSessionTests.cpp",
+    "apps/studio-web/src/panels/PlaceGroup.tsx",
+    "apps/studio-web/src/panels/ReplicationInspector.tsx",
+    "apps/studio-web/src/panels/replicaFields.ts",
+    "apps/studio-web/src/types.ts",
+    "apps/studio-web/tests/replicaFields.test.mjs",
+    "docs/agents/feature-policy.json",
+    "docs/handoff/studio-html5/place-prediction.md",
+    "docs/multiplayer-wave-one.md",
+    "engine/net/replica/EcsEntities.h",
+    "engine/net/replica/EcsFields.h",
+    "engine/net/replica/EcsRpc.h",
+    "engine/net/replica/Replica.h",
+    "engine/net/replica/ReplicaServer.cpp",
+    "examples/place/arena.json",
+    "skills/network/aiverse-replica/SKILL.md",
+    "tests/editor/replica_fields_mcp.py",
+    "tests/place/place_tests.cpp",
+    "tests/place/studio_group.py"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": true,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Owner-predicted assignments with authoritative replay and separate link conditions.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Authoritative ECS grants, ordered acknowledgements, explicit rejection and lease retirement.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "PlaceClient::requestValue, fieldValue, applyVisualPrediction and predictionStats.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "aiverse-replica covers owner prediction and asymmetric links.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "game_file_read and game_file_write switched prediction from Gate.label to Gate.speed, reopened and launched.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Packaged Place clients reconnected. Browser component verified separate profiles with live UDP via test bridge.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Inspector saved Gate.open with Predict and reconcile in the browser fixture.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Saved and reopened scene through MCP. Link controls remain transient.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph nodes or graph runtime changed.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "240 writes at 60 Hz with asymmetric latency and loss. Bounded queue, rate refusal and recovery. Existing 16-client load test.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS native and Studio web components verified. Other hosts untested.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing Replica, EcsFields, client clocks and studio.placeGroup.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Secure groups, isolated impairment, field and lease tests passed.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "examples/place/arena.json and client code in the multiplayer guide.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Five native suites, 50 Replica tests, 20 Node tests, graphical reconnect and MCP scene launch.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Agent and integration records included.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide covers rollback scope, rate limits, API and verification.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-six.md",
+        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Targets 5.1.0. Release and site publication pending before main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-replica"
+    ],
+    "mcp_tools": [
+      "game_file_read",
+      "game_file_write"
+    ],
+    "studio_panels": [
+      "game",
+      "inspector"
+    ],
+    "studio_methods": [
+      "studio.placeGroup",
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-six-5171b29990.json"
+  ]
+}

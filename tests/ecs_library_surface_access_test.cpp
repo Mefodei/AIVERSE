@@ -1,5 +1,6 @@
-// Exercise the four native surface registrations against the canonical GameState resource.
+// Exercise the four native surface registrations against the World planet resource.
 #include "tests/AlwaysCheck.h"
+#include "engine/game/PlanetSurfaceState.h"
 #include "tests/ecs_library_access_check.h"
 #include <aiverselib/world/WorldProcessesNativeModule.h>
 #include <iostream>
@@ -20,7 +21,9 @@ struct SurfaceHost final {
         auto surface = std::make_shared<game::Surface>();
         surface->bodies.emplace_back().faceSize = 4;
         surface->build();
-        world.setResource<game::GameState>().surface = surface;
+        auto& gs = world.setResource<game::GameState>();
+        world.setResource<game::PlanetSurfaceState>().authoredSurface = surface;
+        game::bindPlanetSurface(world, gs, surface, 0);
         cell = world.create();
         other = world.create();
         world.add<Transform>(cell).pos = surface->cellCenter(0);

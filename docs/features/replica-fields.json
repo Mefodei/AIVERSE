@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "id": "replica-fields",
+  "owner": "network",
+  "changed_paths": [
+    "apps/place/PlaceClient.cpp",
+    "apps/place/PlaceClient.h",
+    "apps/place/PlaceProtocol.cpp",
+    "apps/place/PlaceProtocol.h",
+    "apps/place/PlaceServer.cpp",
+    "apps/place/PlaceServer.h",
+    "apps/studio-web/package.json",
+    "apps/studio-web/src/panels/InspectorPanel.css",
+    "apps/studio-web/src/panels/InspectorPanel.tsx",
+    "apps/studio-web/src/panels/ReplicationInspector.tsx",
+    "apps/studio-web/src/panels/replicaFields.ts",
+    "apps/studio-web/tests/replicaFields.test.mjs",
+    "docs/agent-handoffs/replica-fields.md",
+    "docs/devlog/live/site.json",
+    "docs/devlog/systems.json",
+    "docs/features/replica-fields.json",
+    "docs/multiplayer-wave-one.md",
+    "engine/net/replica/EcsFields.h",
+    "examples/place/arena.json",
+    "skills/network/aiverse-place-server/SKILL.md",
+    "skills/network/aiverse-replica/SKILL.md",
+    "tests/editor/replica_fields_mcp.py",
+    "tests/place/place_tests.cpp"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": true,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Bounded integer field projections on Place player ECS entities.",
+      "evidence": [
+        "engine/net/replica/EcsFields.h",
+        "apps/place/PlaceServer.cpp"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Existing Replica ACLs and leases, server-owned World, CPU control and message I/O.",
+      "evidence": [
+        "engine/net/replica/EcsFields.h",
+        "apps/place/PlaceServer.cpp"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Read state and submit requests through Place. Bind the dynamic component in other hosts explicitly.",
+      "evidence": [
+        "engine/net/replica/EcsFields.h",
+        "apps/place/PlaceClient.h",
+        "apps/place/PlaceServer.h"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Place and Replica host instructions.",
+      "evidence": [
+        "skills/network/aiverse-replica/SKILL.md",
+        "skills/network/aiverse-place-server/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Existing game file read and write with optimistic concurrency and reopen.",
+      "evidence": [
+        "tests/editor/replica_fields_mcp.py",
+        "docs/evidence/replica-fields-d639c04dae.json"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Inspector reads project scene names and edits JSON through native operations.",
+      "evidence": [
+        "apps/studio-web/src/panels/ReplicationInspector.tsx",
+        "apps/studio-web/src/panels/InspectorPanel.tsx"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Field key, audience, write authority, bounds and initial value.",
+      "evidence": [
+        "apps/studio-web/src/panels/ReplicationInspector.tsx",
+        "apps/studio-web/tests/replicaFields.test.mjs"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Persist definitions in the scene and retain live values through reconnect grace.",
+      "evidence": [
+        "tests/place/place_tests.cpp",
+        "tests/editor/replica_fields_mcp.py"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph editor or node changes.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Dirty projection and 32-field budget tested. Place Fast Debug load is a baseline without custom fields.",
+      "evidence": [
+        "docs/evidence/replica-fields-d639c04dae.json"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Native macOS tested. Linux and Windows verification pending.",
+      "evidence": [
+        "docs/agent-handoffs/replica-fields.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Uses existing ECS, Replica and JSON parser.",
+      "evidence": [
+        "engine/net/replica/EcsFields.h"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Loopback visibility, ownership transfer, malformed requests and bounds.",
+      "evidence": [
+        "tests/place/place_tests.cpp",
+        "docs/evidence/replica-fields-d639c04dae.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Project arena for two players.",
+      "evidence": [
+        "docs/multiplayer-wave-one.md",
+        "examples/place/arena.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Focused native, packaged player, real project launch and web checks.",
+      "evidence": [
+        "docs/evidence/replica-fields-d639c04dae.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Field policy stage log.",
+      "evidence": [
+        "docs/agent-handoffs/replica-fields.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Placement, API and access semantics.",
+      "evidence": [
+        "docs/multiplayer-wave-one.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Public showcase and release gate deferred to main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-replica"
+    ],
+    "mcp_tools": [
+      "game_file_read",
+      "game_file_write"
+    ],
+    "studio_panels": [
+      "inspector"
+    ],
+    "studio_methods": [
+      "studio.placeGroup",
+      "studio.op"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/replica-fields-d639c04dae.json"
+  ]
+}

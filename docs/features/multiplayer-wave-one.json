@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "id": "multiplayer-wave-one",
+  "owner": "network",
+  "changed_paths": [
+    "CMakeLists.txt",
+    "apps/client/GameClient.cpp",
+    "apps/client/GameClientMatch.cpp",
+    "apps/client/Lobby.cpp",
+    "apps/place/PlaceClient.cpp",
+    "apps/place/PlaceClient.h",
+    "apps/place/PlaceInput.h",
+    "apps/place/PlaceLink.cpp",
+    "apps/place/PlaceLink.h",
+    "apps/place/PlaceProtocol.cpp",
+    "apps/place/PlaceProtocol.h",
+    "apps/place/PlaceServer.cpp",
+    "apps/place/PlaceServer.h",
+    "apps/place/PlaceView.cpp",
+    "apps/place/StudioSession.cpp",
+    "apps/place/main.cpp",
+    "apps/server/GameData.cpp",
+    "apps/studio-native/StudioHost.cpp",
+    "apps/studio-native/StudioHost.h",
+    "apps/studio-native/StudioPlaceGroup.h",
+    "apps/studio-native/linux/StudioSurfacePlatform.h",
+    "apps/studio-native/mac/Main.mm",
+    "apps/studio-native/tests/StudioSessionTests.cpp",
+    "apps/studio-native/win/Main.cpp",
+    "apps/studio-web/src/mock.ts",
+    "apps/studio-web/src/panels/GamePanel.tsx",
+    "apps/studio-web/src/panels/PlaceGroup.tsx",
+    "apps/studio-web/src/types.ts",
+    "docs/agent-handoffs/mp-execution.md",
+    "docs/agent-handoffs/mp-replication.md",
+    "docs/agent-handoffs/multiplayer-wave-one-initial.md",
+    "docs/agents/contracts/workflow-parallel.md",
+    "docs/devlog/live/site.json",
+    "docs/devlog/systems.json",
+    "docs/evidence/multiplayer-wave-one-headless-eb60720e96.json",
+    "docs/evidence/multiplayer-wave-one-headless-eb60720e96.log.txt",
+    "docs/features/multiplayer-wave-one.json",
+    "docs/handoff/studio-html5/mp-studio.md",
+    "docs/multiplayer-wave-one.md",
+    "docs/replica.md",
+    "engine/buildings/BuildingWorldRuntime.h",
+    "engine/game/GameCore.cpp",
+    "engine/net/NetClient.cpp",
+    "engine/net/Rollback.cpp",
+    "engine/net/authority/Session.cpp",
+    "engine/net/city/CityMirror.cpp",
+    "engine/net/city/CityNet.cpp",
+    "engine/net/physis/PhysisRemoteServer.h",
+    "engine/net/replica/EcsReplica.h",
+    "engine/net/replica/Replica.h",
+    "engine/net/replica/ReplicaServer.cpp",
+    "engine/physics/StaticBoxSimulation.h",
+    "engine/sim/Execution.h",
+    "engine/sim/Simulation.cpp",
+    "engine/sim/Simulation.h",
+    "engine/view/game/DeformationMesh.cpp",
+    "engine/world/ActorPersistentSession.h",
+    "skills/network/aiverse-place-server/SKILL.md",
+    "skills/network/aiverse-replica/SKILL.md",
+    "tests/ecs_cow_rollback_session_test.cpp",
+    "tests/mp_execution.cpp",
+    "tests/net_tests.cpp",
+    "tests/physis_remote_edit_test.cpp",
+    "tests/place/place_input_tests.cpp",
+    "tests/place/place_secure_tests.cpp",
+    "tests/place/place_tests.cpp",
+    "tests/place/studio_group.py",
+    "tests/replica/replica_ecs_tests.cpp"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": true,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "World command roles, authenticated ownership and local two-client sessions.",
+      "evidence": [
+        "docs/multiplayer-wave-one.md",
+        "apps/place/StudioSession.cpp"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Host-local role and ECS identity. No second simulation or new numerical kernel.",
+      "evidence": [
+        "engine/sim/Execution.h",
+        "engine/net/replica/EcsReplica.h"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Use SimConfig and the EcsReplica bridge.",
+      "evidence": [
+        "engine/sim/Simulation.h",
+        "engine/net/replica/EcsReplica.h"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Place and Replica host instructions.",
+      "evidence": [
+        "skills/network/aiverse-replica/SKILL.md",
+        "skills/network/aiverse-place-server/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Desktop session controls use the typed Studio bridge. No editable content operation.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Game panel launches, monitors, reconnects and stops the packaged Place group.",
+      "evidence": [
+        "apps/studio-web/src/panels/PlaceGroup.tsx",
+        "apps/studio-native/StudioPlaceGroup.h",
+        "docs/agent-handoffs/multiplayer-wave-one-initial.md"
+      ]
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Transient play session has no editable inspector property.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Retain the server character during reconnect grace. Discard session rights at teardown. No persisted network credentials.",
+      "evidence": [
+        "docs/multiplayer-wave-one.md",
+        "tests/place/place_secure_tests.cpp"
+      ]
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph nodes or authoring schema.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Place Fast Debug load test with 16 players and late join, 5 ms mean tick budget.",
+      "evidence": [
+        "docs/evidence/multiplayer-wave-one-desktop-9390c668ea.json",
+        "docs/evidence/multiplayer-wave-one-headless-eb60720e96.json"
+      ]
+    },
+    "platforms": {
+      "status": "not_run",
+      "note": "Native macOS tested. Linux and Windows runtime verification outstanding.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-one-initial.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Uses existing SecureUdp, Replica, InputFlow and Box3D targets.",
+      "evidence": [
+        "CMakeLists.txt"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Two concurrent real loopback groups, identity retention and port release.",
+      "evidence": [
+        "tests/place/studio_group.py",
+        "docs/evidence/multiplayer-wave-one-desktop-9390c668ea.json",
+        "docs/evidence/multiplayer-wave-one-headless-eb60720e96.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Bundled Place sample and invocation.",
+      "evidence": [
+        "docs/multiplayer-wave-one.md",
+        "examples/place/scene.json"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Focused headless and desktop verification.",
+      "evidence": [
+        "docs/evidence/multiplayer-wave-one-desktop-9390c668ea.json",
+        "docs/evidence/multiplayer-wave-one-headless-eb60720e96.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Stage log and integration evidence.",
+      "evidence": [
+        "docs/agent-handoffs/multiplayer-wave-one-initial.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Role selection, installation and player lifecycle.",
+      "evidence": [
+        "docs/multiplayer-wave-one.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_run",
+      "note": "Public showcase and release gate deferred to main.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-replica",
+      "aiverse-place-server"
+    ],
+    "mcp_tools": [],
+    "studio_panels": [
+      "game"
+    ],
+    "studio_methods": [
+      "studio.placeGroup"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/multiplayer-wave-one-desktop-9390c668ea.json",
+    "docs/evidence/multiplayer-wave-one-headless-eb60720e96.json"
+  ]
+}

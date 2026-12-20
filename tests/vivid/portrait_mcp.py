@@ -30,7 +30,10 @@ with tempfile.TemporaryDirectory() as tmp:
              ("human_look_get", {"name":"Sculpt"}), ("human_look_save", dict(name="Copy", base="Sculpt")),
              ("human_look_save", dict(look, overwrite=True, values={"skinGen.seed": 3.5})),
              ("human_look_get", {"name":"Portrait"}), ("human_look_save", actor),
-             ("human_look_get", {"name":"Actor"})]
+             ("human_look_get", {"name":"Actor"}),
+             ("human_look_save", dict(name="Tailored", measurements=dict(sourceCm=160,heightCm=180,kneeCm=52,hipCm=98))),
+             ("human_look_save", dict(name="Tailored", overwrite=True, measurements=dict(sourceCm=160,heightCm=180,kneeCm=87,hipCm=98))),
+             ("human_look_get", {"name":"Tailored"})]
     messages = [("initialize", {"protocolVersion": "2024-11-05", "capabilities": {},
                                 "clientInfo": {"name": "portrait", "version": "1"}}), ("tools/list", {})]
     messages += [("tools/call", {"name": name, "arguments": args}) for name, args in calls]
@@ -50,6 +53,11 @@ with tempfile.TemporaryDirectory() as tmp:
         assert payload(i)["face"] == face and payload(i)["modelGuid"] == guid
         assert abs(payload(i)["look"]["values"]["body.hipDepth"]-1.1)<.00001
     assert "error" in replies[10] or replies[10]["result"]["isError"]
+    assert {"body.hipLine","body.kneeLine","body.thighDepth","body.calves"} <= {f["key"] for f in payload(2)["schema"]}
+    assert "error" in replies[15] or replies[15]["result"]["isError"]
+    fitted = payload(16)["look"]["values"]
+    assert fitted == payload(14)["look"]["values"]
+    assert abs(fitted["body.height"]-1.125)<1e-5 and abs(fitted["body.kneeLine"]-52/(180*.28))<1e-5
     saved = payload(5)["look"]
     assert payload(11)["look"] == saved
     assert saved == payload(3)["look"] and saved["hairstyle"] == guid

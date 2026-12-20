@@ -499,3 +499,11 @@ Explicit world.sunVsmPartialWorld=true (with finite forest, no Horizon) builds a
 - LivePatch target `terrain` (Kind Logic) swaps the view's detail surface at the paused barrier; heightfield-simulation
   maps accept paint only (the simulation corners are not moved on pause).
 - User guide: docs/terrain-editor.md.
+
+## 5.1.0 rooted forest inheritance
+
+The shared lifecycle in `engine/world/TerraWeaveForestEcology.h` owns the species policy, birth events and one-time establishment. GPU-TWIN: exempt — discrete founder initialization and birth decisions within existing bounded ecology events. No new spatial query, climate solver or bulk growth pass. The existing canopy, soil sampling, stress, age, appearance and seed budgets remain authoritative. The internal ecology payload upgrades to v2 on first establishment. Keep the existing outer ECS resource identifier and registration for reading v1. See [authoring and migration](../terrain/forest-inheritance.md).
+
+## Planetary grass clumps in 5.1.0
+
+Only explicitly mapped grass clumps use the existing planet forest geometry, lineage and population cap. Keep default flat root validation, grass cover recovery and cosmetic scatter separate. GPU-TWIN: exempt — death event bookkeeping and cached prototype assembly with the existing grass patch renderer. No new bulk solver. See docs/terrain/forest-inheritance.md.

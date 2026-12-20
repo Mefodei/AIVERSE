@@ -1,5 +1,5 @@
 // Coordinate adapter for the existing TerraWeave forest lifecycle.
-// Only rooted, explicitly mapped trees/shrubs; no cosmetic grass ECS.
+// Mapped trees, shrubs and grass clumps. Cosmetic grass stays outside ECS.
 #pragma once
 #include "engine/world/EvolvePlanetRootSupport.h"
 #include "EvolvePlanetRootClimate.h"
@@ -95,7 +95,7 @@ inline std::optional<PlanetForestEcologyOutcome> advancePlanetForestEcology(
     for(const auto& plant:authority->rooted){
         const AnchoredPlantId id{plant.anchor.speciesId,plant.anchor.plantKey};
         const auto trait=traits.find(id.speciesId);
-        if(plant.fallen||dead.contains(id)||trait==traits.end())continue;
+        if(plant.fallen||dead.contains(id)||trait==traits.end()||plant.anchor.roots.habit==PlantHabit::Grass)continue;
         const auto maturity=plantAppearance(plant.environment).sizePermille;
         const int64_t radius=std::clamp<int64_t>(int64_t(plant.anchor.roots.radiusCm)*
             trait->second.crownRadiusFactorPermille*maturity/1000000ll,60,2000);
@@ -111,6 +111,7 @@ inline std::optional<PlanetForestEcologyOutcome> advancePlanetForestEcology(
         throw std::length_error("planet forest geometry budget");};
     std::vector<PlanetRootBinding> born;
     ForestEcologyGeometry geometry;
+    geometry.allowGrassClumps=true;
     geometry.light=[&](const AnchoredPlant& plant,uint32_t sun){
         const AnchoredPlantId id{plant.anchor.speciesId,plant.anchor.plantKey};
         uint32_t blocked=0;
@@ -171,16 +172,36 @@ inline std::optional<PlanetForestEcologyOutcome> advancePlanetForestEcology(
     }catch(const std::exception&){return {};}
     if(out.ecology.born.size()!=born.size())return {};
     std::optional<PlanetDeadwoodResource> deadwoodUpdate;
-    if(deadwood&&!out.ecology.died.empty()){
-        deadwoodUpdate=*deadwood;
+    // GPU-TWIN: exempt — death event bookkeeping. Clumps release their
+    // occupied site and population slot without emitting wood or a fall.
+    std::set<AnchoredPlantId> expired;
+    if(!out.ecology.died.empty()){
         for(const auto& death:out.ecology.died){
             const auto found=std::find_if(rooted.begin(),rooted.end(),[&](const auto& plant){
                 return AnchoredPlantId{plant.anchor.speciesId,plant.anchor.plantKey}==death.id;
             });
-            if(found==rooted.end()||!seedPlanetDeadwood(*deadwoodUpdate,surface,*found,bindings.at(death.id),tick))return {};
+            if(found==rooted.end())return {};
+            if(found->anchor.roots.habit==PlantHabit::Grass){
+                expired.insert(death.id);
+            }else if(deadwood){
+                if(!deadwoodUpdate)deadwoodUpdate=*deadwood;
+                if(!seedPlanetDeadwood(*deadwoodUpdate,surface,*found,bindings.at(death.id),tick))return {};
+            }
         }
     }
     auto updated=*authority;auto rootDelivery=*delivery;
+    if(!expired.empty()){
+        const auto nextId=ecology.plants.at(ecology.cursor).id;
+        std::erase_if(rooted,[&](const auto& p){
+            return expired.contains({p.anchor.speciesId,p.anchor.plantKey});
+        });
+        std::erase_if(rootDelivery.bindings,[&](const auto& b){return expired.contains(b.id);});
+        std::erase_if(ecology.plants,[&](const auto& p){return expired.contains(p.id);});
+        const auto next=std::lower_bound(ecology.plants.begin(),ecology.plants.end(),nextId,
+            [](const auto& p,AnchoredPlantId id){return p.id<id;});
+        ecology.cursor=next==ecology.plants.end()?0:uint64_t(next-ecology.plants.begin());
+        out.ecology.populationChanged=true;
+    }
     if(!out.ecology.changed.empty()||!out.ecology.born.empty()||!out.ecology.died.empty()){
         if(updated.stateRevision==UINT64_MAX)return {};
         updated.rooted=std::move(rooted);out.authorityRevision=++updated.stateRevision;

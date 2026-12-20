@@ -63,6 +63,14 @@ void Server::Impl::startMatch(Room& r) {
         }catch(const std::exception& e){m->systemInput.reset();log("room #%u system input disabled: %s",r.id,e.what());}
         catch(...){m->systemInput.reset();log("room #%u system input disabled",r.id);}
     }
+    if (r.hosted && r.hosted->alloc.restore) {
+        auto& cp = *r.hosted->alloc.restore;
+        m->carry.clear(); // seat setup is already recorded at tick zero
+        m->history = std::move(cp.history);
+        m->clockTick = m->confirmedNext = cp.tick;
+        m->agreed.emplace(cp.tick, cp.hash);
+        for (auto& mb : m->members) mb.nextFrame = cp.tick;
+    }
     r.match = std::move(m);
     r.phase = RoomPhase::InMatch;
     for (auto& mb : r.match->members) if (mb.clientId == r.hostId && mb.slot && mb.connected) host = &mb;
@@ -71,7 +79,7 @@ void Server::Impl::startMatch(Room& r) {
     ++counters.matchesStarted;
     log("match in room #%u: %zu players, seed %llu", r.id, r.match->players.size(), (unsigned long long)r.match->seed);
     broadcastRoom(r);
-    for (auto& mb : r.match->members) sendMatchStart(r, mb, false);
+    for (auto& mb : r.match->members) sendMatchStart(r, mb, r.hosted && r.hosted->alloc.restore.has_value());
 }
 
 void Server::Impl::sendMatchStart(Room& r, Member& m, bool resumed) {

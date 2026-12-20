@@ -1,0 +1,11 @@
+{
+  "sha": "d88310f88d2744054d1ed126b7fffad2492da355",
+  "argv": [
+    "bash",
+    "-ec",
+    "python3.12 -B tests/editor/ui_sprites_mcp.py \"$B/aiversemcp\" \"$PWD\"\nctest --test-dir \"$B\" -R \"^(deformation_mesh_metal|deformation_mesh|physics_runtime|physics_scene|object_deformation|object_deformation_metal|collider_shape|studio_session)$\" --no-tests=error --timeout 250 -V > \"$B/impact-final.log\" 2>&1\ngrep -E \"CCD|mesh pairs|rotated triangle|PASS ECS|Metal mesh axes|dynamic mesh responds|Passed|PASS Box3D|PASS sprite collision|PASS model collision|Metal 1026|PASS Metal raster|100% tests passed|collider_shape:\" \"$B/impact-final.log\"\ntest $(grep -c \" Passed \" \"$B/impact-final.log\") -eq 8\ntest $(grep -c \"PASS ECS .* CCD fast pair\" \"$B/impact-final.log\") -eq 2\ngrep -q \"mesh CCD recooked face launches\" \"$B/impact-final.log\"\ngrep -q \"Metal mesh axes impact 243\" \"$B/impact-final.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/sprite-deformation-d88310f88d.log.txt",
+  "sha256": "67d5bfd79704f8a868efd233933da7b1fb2f0bbf39354a4d6eff8f28d1812d59"
+}

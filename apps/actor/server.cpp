@@ -12,33 +12,43 @@
 #include <charconv>
 #include <filesystem>
 #include <array>
+#include "engine/world/RegionWorldSessionLock.h"
 
+#if defined(__APPLE__) || defined(__linux__)
+#include <unistd.h>
+#include <csignal>
 namespace {
-bool parseWorldId(const std::string& text,std::array<uint8_t,16>& out){
-    if(text.size()!=32)return false;
-    std::array<uint8_t,16> staged{};
-    for(size_t i=0;i<staged.size();++i){
-        unsigned value=0;
-        const char* first=text.data()+i*2;
-        auto [end,err]=std::from_chars(first,first+2,value,16);
-        if(err!=std::errc{}||end!=first+2||value>255)return false;
-        staged[i]=uint8_t(value);
-    }
-    if(std::none_of(staged.begin(),staged.end(),[](auto b){return b!=0;}))return false;
-    out=staged;return true;
+volatile std::sig_atomic_t stopRequested=0;
+void requestStop(int){stopRequested=1;}
 }
-}
+#endif
 
 int main(int argc,char** argv) {
     try {
         std::string project="examples/actor/arena",admissionFile,audience,worldDir,worldId;
+        uint32_t managedParent=0;
+        auto stopping=[&]{
+#if defined(__APPLE__) || defined(__linux__)
+            return managedParent&&(stopRequested||uint32_t(getppid())!=managedParent);
+#else
+            return false;
+#endif
+        };
         uint16_t port=27100;uint32_t ticks=0,checkpointTicks=0;uint64_t retainRevisions=65536;bool loopbackOnly=false,worldAsync=false,backgroundLoad=false;
+        uint32_t standbySeconds=0,minimumTick=0,handoffTick=0;
+        uint64_t seed=1;
+        bool requireExisting=false;
         for(int i=1;i<argc;++i) {
             std::string arg=argv[i];
             if(arg=="--project"&&i+1<argc)project=argv[++i];
             else if(arg=="--loopback")loopbackOnly=true;
             else if(arg=="--admission-file"&&i+1<argc)admissionFile=argv[++i];
             else if(arg=="--audience"&&i+1<argc)audience=argv[++i];
+            else if(arg=="--world-seed"&&i+1<argc){
+                std::string value=argv[++i];
+                auto [end,err]=std::from_chars(value.data(),value.data()+value.size(),seed);
+                if(err!=std::errc{}||end!=value.data()+value.size())throw std::runtime_error("invalid simulation seed");
+            }
             else if(arg=="--world-async")worldAsync=true;
             else if(arg=="--world-background-load")backgroundLoad=true;
             else if(arg=="--world-dir"&&i+1<argc)worldDir=argv[++i];
@@ -47,34 +57,84 @@ int main(int argc,char** argv) {
                 std::string value=argv[++i];auto [end,err]=std::from_chars(value.data(),value.data()+value.size(),retainRevisions);
                 if(err!=std::errc{}||end!=value.data()+value.size())throw std::runtime_error("invalid world retention revision count");
             }
-            else if((arg=="--port"||arg=="--ticks"||arg=="--world-checkpoint-ticks")&&i+1<argc) {
+            else if((arg=="--managed-parent"||arg=="--port"||arg=="--ticks"||arg=="--world-checkpoint-ticks"||
+                      arg=="--world-standby-seconds"||arg=="--world-min-tick"||arg=="--world-handoff-tick")&&i+1<argc) {
                 std::string value=argv[++i];uint32_t n=0;auto [end,err]=std::from_chars(value.data(),value.data()+value.size(),n);
                 if(err!=std::errc{}||end!=value.data()+value.size()||(arg=="--port"&&(n==0||n>=65535)))throw std::runtime_error("invalid numeric argument");
-                if(arg=="--port")port=uint16_t(n);else if(arg=="--ticks")ticks=n;else checkpointTicks=n;
-            } else throw std::runtime_error("usage: aiverse_actor_server --project DIR [--port 27100] [--ticks N] [--loopback] [--admission-file FILE --audience MATCH] [--world-dir DIR --world-id 32HEX [--world-checkpoint-ticks N] [--world-retain-revisions N] [--world-async] [--world-background-load]]");
+                if(arg=="--port")port=uint16_t(n);
+                else if(arg=="--managed-parent"){
+#if defined(__APPLE__) || defined(__linux__)
+                    if(n<=1||n!=uint32_t(getppid()))throw std::runtime_error("invalid supervisor");
+                    managedParent=n;std::signal(SIGTERM,requestStop);std::signal(SIGPIPE,SIG_IGN);
+#else
+                    throw std::runtime_error("unsupported supervisor");
+#endif
+                }
+                else if(arg=="--ticks")ticks=n;
+                else if(arg=="--world-min-tick"){minimumTick=n;requireExisting=true;}
+                else if(arg=="--world-standby-seconds"){
+                    if(!n||n>86400)throw std::runtime_error("standby timeout must be 1..86400 seconds");
+                    standbySeconds=n;requireExisting=true;
+                }else if(arg=="--world-handoff-tick"){
+                    if(!n)throw std::runtime_error("handoff tick must be positive");
+                    handoffTick=n;
+                }else checkpointTicks=n;
+            } else throw std::runtime_error("usage: aiverse_actor_server --project DIR [--port 27100] [--ticks N] [--loopback] [--admission-file FILE --audience MATCH] [--world-dir DIR --world-id 32HEX [--world-checkpoint-ticks N] [--world-retain-revisions N] [--world-async] [--world-background-load] [--world-seed N] [--world-standby-seconds N] [--world-min-tick N] [--world-handoff-tick N]]");
+        }
+        if(managedParent&&(!loopbackOnly||!requireExisting||worldDir.empty()||worldAsync))
+            throw std::runtime_error("managed worker requires an existing synchronous loopback world");
+        if(handoffTick){
+            if(ticks||handoffTick<=minimumTick)throw std::runtime_error("handoff requires a future tick and replaces --ticks");
+            ticks=handoffTick;
         }
         if(audience.size()>128)throw std::runtime_error("match audience exceeds 128 bytes");
         if(admissionFile.empty()!=audience.empty())throw std::runtime_error("admission file and match audience must be specified together");
         auto data=aiverse::actor::readProject([&](const auto& file,std::string& text){std::ifstream input(project+"/"+file);if(!input)return false;text.assign(std::istreambuf_iterator<char>(input),{});return true;});
         auto rules=data.rules,map=data.map;
-        aiverse::net::authority::Server server(rules,map,1,aiverse::platform::makeContentReader(project));
-        if(worldDir.empty()!=worldId.empty()||(worldDir.empty()&&(checkpointTicks||worldAsync||backgroundLoad)))
+        aiverse::net::authority::Server server(rules,map,seed,aiverse::platform::makeContentReader(project));
+        if(worldDir.empty()!=worldId.empty()||(worldDir.empty()&&(checkpointTicks||worldAsync||backgroundLoad||requireExisting||handoffTick)))
             throw std::runtime_error("world directory and UUID must be specified together");
         if(!worldDir.empty()){
             std::array<uint8_t,16> uuid{};
-            if(!parseWorldId(worldId,uuid))throw std::runtime_error("invalid world UUID (expected 32 nonzero hex digits)");
+            if(!aiverse::net::authority::parseWorldId(worldId,uuid))throw std::runtime_error("invalid world UUID (expected 32 nonzero hex digits)");
             const std::filesystem::path directory(worldDir);
             std::error_code ec;
-            std::filesystem::create_directories(directory,ec);
+            if(!requireExisting)std::filesystem::create_directories(directory,ec);
             if(ec||!std::filesystem::is_directory(directory,ec)||ec)
                 throw std::runtime_error("cannot prepare persistent world directory");
             const bool resume=std::filesystem::exists(directory/"manifest.bin",ec);
             if(ec)throw std::runtime_error("cannot inspect world manifest");
-            if(resume&&backgroundLoad){
+            if(requireExisting&&!resume)throw std::runtime_error("standby requires an existing world manifest");
+            // GPU-TWIN: exempt - host coordination and durable I/O only.
+            if(standbySeconds){
+                using namespace aiverse::world;
+                // This probe only paces retries. UnifiedWalSession acquires and owns the
+                // real lifetime lock. A lost race at open fails closed before bind.
+                const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(standbySeconds);
+                RegionWorldSessionLock probe;
+                bool announced=false;
+                auto nextPulse=std::chrono::steady_clock::now();
+                for(;;){
+                    if(stopping())return 0;
+                    const auto result=probe.acquire(directory);
+                    if(result==RegionWorldLockResult::Ok)break;
+                    if(result!=RegionWorldLockResult::Busy)throw std::runtime_error("world lock unavailable");
+                    if(!announced||(managedParent&&std::chrono::steady_clock::now()>=nextPulse)){
+                        nextPulse=std::chrono::steady_clock::now()+std::chrono::seconds(1);
+                        std::puts("Standby waiting for authoritative world owner");
+                        std::fflush(stdout);
+                        announced=true;
+                    }
+                    if(std::chrono::steady_clock::now()>=deadline)throw std::runtime_error("standby wait expired");
+                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                }
+            }
+            if(resume&&(backgroundLoad||standbySeconds)){
                 using Status=aiverse::net::authority::Server::RecoveryStatus;
                 auto status=server.beginPersistenceRecovery(directory,uuid,64u*1024u*1024u,worldAsync);
                 std::string lastPhase;auto lastReport=std::chrono::steady_clock::now();
                 while(status==Status::Loading){
+                    if(stopping()){server.cancelPersistenceRecovery();return 0;}
                     const auto p=server.persistenceRecoveryProgress();
                     const auto now=std::chrono::steady_clock::now();
                     if(p.phase!=lastPhase||now-lastReport>=std::chrono::seconds(1)){
@@ -89,9 +149,12 @@ int main(int argc,char** argv) {
                 if(status!=Status::Ready)throw std::runtime_error("background world recovery refused");
             }else if(!server.enablePersistence(directory,uuid,resume,64u*1024u*1024u,worldAsync))
                 throw std::runtime_error("world persistence refused: unsupported content, invalid state, busy directory or recovery required");
+            if(server.finalizedTick()<minimumTick)throw std::runtime_error("world is older than minimum handoff tick");
+            if(handoffTick&&server.finalizedTick()>=handoffTick)throw std::runtime_error("handoff tick already reached");
             // Recovered actors may be far from authored spawn positions.
             // Use the real host preflight before exposing any network listener.
             while(!server.pollPersistenceContent()){
+                if(stopping())return 0;
                 if(server.persistenceFailed())
                     throw std::runtime_error("persistent content admission refused: "+server.persistenceContentError());
                 std::this_thread::sleep_for(std::chrono::milliseconds(2));
@@ -107,8 +170,13 @@ int main(int argc,char** argv) {
         uint64_t lastReload=0;bool loaded=false;
         auto utc=[](){return uint64_t(std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count());};
         auto previous=aiverse::net::nowMs();double accumulated=0;const double step=1000.0/server.simulation().tickRate();
-        while(!ticks||server.finalizedTick()<ticks) {
+        uint64_t heartbeat=0;
+        while(!stopping()&&(!ticks||server.finalizedTick()<ticks)) {
             auto now=aiverse::net::nowMs();accumulated+=double(now-previous);previous=now;
+            if(managedParent&&now>=heartbeat){
+                std::printf("Managed tick %u\n",server.finalizedTick());std::fflush(stdout);
+                heartbeat=now+500;
+            }
             if(!admissionFile.empty()&&(!loaded||now-lastReload>=1000)){
                 loaded=true;lastReload=now;
                 try{
@@ -153,7 +221,8 @@ int main(int argc,char** argv) {
                     accumulated=server.persistencePending()?step:0;break;
                 }
                 accumulated-=step;
-                if(checkpointTicks&&server.finalizedTick()%checkpointTicks==0&&!server.checkpointWorld(retainRevisions))
+                if(((checkpointTicks&&server.finalizedTick()%checkpointTicks==0)||
+                    (handoffTick&&server.finalizedTick()==handoffTick))&&!server.checkpointWorld(retainRevisions))
                     throw std::runtime_error("persistent checkpoint refused; restart/recovery required");
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -162,6 +231,11 @@ int main(int argc,char** argv) {
         while(!server.pollWorldCheckpoint()){
             if(server.persistenceFailed())throw std::runtime_error("final persistent checkpoint failed");
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        if(handoffTick){
+            if(server.persistenceFailed()||server.persistencePending()||server.finalizedTick()!=handoffTick)
+                throw std::runtime_error("handoff checkpoint incomplete");
+            std::printf("Handoff checkpoint committed at tick %u\n",handoffTick);
         }
         std::printf("ticks=%u checksum=%llu rejected=%llu\n",server.simulation().tick(),(unsigned long long)server.simulation().checksum(),(unsigned long long)server.rejected());
     }catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());return 1;}

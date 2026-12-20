@@ -1,0 +1,8 @@
+1/1 Test #1088: studio_session ...................   Passed   31.04 sec
+100% tests passed, 0 tests failed out of 1
+Verified Studio control bundle, scene, locale and Place binary
+PASS concurrent Place groups on separate ports, independent stop
+PASS two clients, same character after reconnect, server port released
+PASS two clients, same character after reconnect, server port released
+PASS real StudioPlaceGroup graphical launch reconnect stop cleanup
+Verified Studio web scene selector and project arena

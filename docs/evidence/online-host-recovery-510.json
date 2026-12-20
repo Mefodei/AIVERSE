@@ -1,0 +1,11 @@
+{
+  "sha": "b1f53617744422b2b59e261f8ad980d5a6b770ab",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -o pipefail\nctest --test-dir \"$B\" --no-tests=error -R \"^(online_backend|online_mcp|studio_session)$\" | grep -E \"Test #|tests passed|Total Test time\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/online-host-recovery-510.log.txt",
+  "sha256": "69061a2a456a47d4bfd2b842902f32378d83b28b7df60f8935e8ab5f6dd27ad3"
+}

@@ -64,13 +64,24 @@ def main():
                 call('open_game', dict(game=str(project)))
                 call('map_open', dict(file='maps/scene.json'))
                 assert read()['available'] and read()['moduleEnabled']
-                configured = edit('planet_forest_set', forest=dict(species=[dict(id=1)], plants=[]),
+                traits = dict(id=1, inheritancePermille=800, variationPermille=100, minSoilWaterPermille=300)
+                original = read()
+                for field, invalid in [('inheritancePermille', 1001), ('variationPermille', 501),
+                                       ('minSoilWaterPermille', -1)]:
+                    call('planet_forest_set', dict(mapPath=original['mapPath'],
+                         expectedRevision=original['revision'],
+                         forest=dict(species=[{**traits, field: invalid}], plants=[]),
+                         catalog=None), error=True)
+                    assert read() == original
+                configured = edit('planet_forest_set', forest=dict(species=[traits], plants=[]),
                                   catalog=dict(species=[dict(id=1, preset='oak')]))
                 assert configured['changed'] and configured['override']
                 before = read()
                 stale = dict(mapPath=before['mapPath'], expectedRevision=before['revision'],
                              species=1, at=dict(body='terra', face=0, x=2, y=3))
-                created = call('planet_forest_plant', stale)
+                call('planet_forest_plant', dict(stale, habit='invalid'), error=True)
+                created = call('planet_forest_plant', dict(stale, habit='grass', ageTicks=0))
+                assert created['forest']['plants'][0]['habit'] == 'grass'
                 key = created['forest']['plants'][0]['key']
                 after = read()
                 call('planet_forest_plant', stale, error=True)
@@ -100,6 +111,8 @@ def main():
                 call('redo')
                 assert all(p['key'] != marker_key for p in plants())
                 saved = read()['forest']
+                assert saved['species'][0] == traits
+                assert saved['plants'][0]['habit'] == 'grass' and saved['plants'][0]['ageTicks'] == 0
                 call('map_save')
                 call('map_open', dict(file='maps/scene.json'))
                 assert read()['forest'] == saved

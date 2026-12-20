@@ -99,6 +99,7 @@ struct PartyMember {
 };
 struct PartyStatus {
     std::string party, leader, code;             // code: what the leader shares so friends can join
+    std::string listingRoom, listingQueue;       // both empty for an unlisted party
     int maxSize = 0;
     bool voice = false;                          // the server issues party voice tickets
     std::vector<PartyMember> members;
@@ -153,6 +154,8 @@ public:
     // --- matchmaking
     // compatibilityKey: net::compatibilityKey(appVersion, protocol, mapId) of this build ("|numeric:float" in a float
     // build, which lockstep queues refuse with code "numeric_mode").
+    // Trusted Online service only. Probe before ready/join. Queueing remains possible on failure.
+    void probeRegions(const std::string& queue, Done done = {});
     void joinQueue(const std::string& queue, const std::string& compatibilityKey, Done done = {});
     void pollMatch(Done done = {});              // call every 1-3 s while match().state == "waiting"
     void cancelMatch(Done done = {});
@@ -164,6 +167,11 @@ public:
     // when every member's build has the leader's key (code "party_not_ready" lists the others).
     void createParty(const std::string& compatibilityKey, Done done = {});
     void joinParty(const std::string& code, const std::string& compatibilityKey, Done done = {});
+    // Public discovery is opt-in. The leader lists for a queue or passes "" to unlist.
+    // Browse does not change membership. Reply.data["rooms"] contains public summaries only.
+    void setPartyListing(const std::string& queue, Done done = {});
+    void browseRooms(const std::string& queue, const std::string& compatibilityKey, Done done);
+    void enterRoom(const std::string& room, const std::string& compatibilityKey, Done done = {});
     void setPartyReady(const std::string& compatibilityKey, Done done = {});
     void leaveParty(Done done = {});
     void kickFromParty(const std::string& account, Done done = {});      // leader only

@@ -9,7 +9,11 @@
 #include <memory>
 #include <vector>
 #include "apps/place/PlaceProtocol.h"
+#include "engine/net/replica/EcsReplica.h"
+#include "engine/net/replica/EcsEntities.h"
 #include "engine/physics/Scene.h"
+
+namespace aiverse::net::replica { class WorldReplica; }
 
 namespace aiverse::place {
 
@@ -22,6 +26,7 @@ struct PlaceConfig {
     int maxSpawnedPerPlayer = 20, maxBodies = 4000;
     float pushSpeed = 6, pushRadius = 1.2f, pushReach = 1.1f, pushMaxMass = 400;
     int pushCooldownTicks = 18;
+    int pushLagCompensationMs = 0, bodyPredictionRadius = 0;
     float killY = -40;
     struct Mover { std::string body; b3Vec3 offset{0, 0, 0}; float period = 8; };
     std::vector<Mover> movers;
@@ -30,6 +35,8 @@ struct PlaceConfig {
 
 struct PlaceServerStats {
     uint64_t inputUnderruns = 0, inputCatchUps = 0;   // input buffer ran empty / applied two in a tick
+    uint64_t rpcRateLimited = 0; // authorized, valid calls denied by the method budget
+    uint64_t compensatedBodies = 0; // historical contacts included in pushedBodies
     uint64_t ticks = 0, inputs = 0, idleSteps = 0, pushes = 0, pushedBodies = 0, spawned = 0, spawnDenied = 0, badMessages = 0;
     uint64_t joined = 0, resumed = 0, replaced = 0, expired = 0, contested = 0;   // reconnect window (PlaceServer::attach)
     double tickMsSum = 0, tickMsWorst = 0;
@@ -83,6 +90,15 @@ public:
     physics::BodyHandle bodyHandle(replica::ObjectId id) const;
     replica::ObjectId characterOf(uint8_t slot) const;
     const physics::CharacterState* characterState(uint8_t slot) const;
+    bool emitEvent(replica::ObjectId id, const std::string& name, const Json& value);
+    std::optional<replica::RpcMessage> takeRpc(uint8_t slot);
+    World& world() { return world_; }
+    replica::WorldReplica& worldStreams() { return *streams_; }
+    replica::EcsEntities& entities() { return entities_; }
+    std::optional<Json> playerValue(uint8_t slot, const std::string& key) const;
+    bool setPlayerValue(uint8_t slot, const std::string& key, const Json& value);
+    bool setPlayerField(uint8_t slot, const std::string& key, int64_t value);
+    std::optional<int32_t> playerField(uint8_t slot, const std::string& key) const;
     size_t players() const { return players_.size(); }   // connected
     size_t away() const { return away_.size(); }          // dropped, character kept for a reconnect
     const std::string& playerOf(uint8_t slot) const;
@@ -91,7 +107,18 @@ public:
 
 private:
     struct Rep { physics::BodyHandle handle = physics::kNoBody; replica::ObjectId id = 0; bool awake = true; b3Vec3 start{}; b3Quat startRot{}; uint8_t spawnedBy = 0; };
+    struct SpawnBudget { double tokens = 0; };
+    struct PushSample {
+        uint64_t tick;
+        b3Vec3 centre, forward;
+        std::vector<std::pair<physics::BodyHandle,b3Vec3>> contacts;
+    };
     struct Player {
+        std::deque<PushSample> pushHistory;
+        Entity entity{};
+        std::string privateFields;
+        int lastCredits = -1;
+        uint64_t publishedLease = 0;
         std::string id;
         uint8_t slot = 0;
         uint64_t awayUntilTick = 0;
@@ -104,7 +131,7 @@ private:
         std::deque<std::pair<uint32_t, Input>> inputs;
         bool buffering = true;
         uint32_t applied = 0;
-        double spawnTokens = 0;
+
         std::deque<physics::BodyHandle> spawned;
     };
     struct Mover { physics::BodyHandle handle; b3Vec3 start, offset; b3Quat rot; float period; };
@@ -112,12 +139,15 @@ private:
     void leave(uint8_t slot);
     void expire();
     void keepStanding(Player& p);
+    void publishPlayerFields(Player& p);
     void destroyPlayer(Player& p);
     std::string describe(const Player& p, const std::string& what) const;
     void input(uint8_t slot, uint32_t seq, const net::Bytes& frame);
     void apply(Player& p, const Input& in);
     void message(uint8_t slot, uint16_t channel, const net::Bytes& payload);
     void step(Player& p, const physics::CharacterInput& in);
+    PushSample pushPose(const Player& p) const;
+    void recordPushContacts(Player& p);
     void push(Player& p);
     void spawnBox(uint8_t slot, Player& p);
     replica::ObjectId track(physics::BodyHandle h, const BodyLook& look, uint8_t spawnedBy);
@@ -126,17 +156,25 @@ private:
     void syncCharacters();
     void respawn(Player& p, uint8_t slot);
 
+    void rpc(Player& player, const net::Bytes& payload);
+    replica::RpcCatalog rpcCatalog_;
     Schema schema_;
+    replica::EcsFields fieldDefaults_;
     PlaceConfig config_;
     physics::CharacterParams params_;
     std::unique_ptr<physics::Scene> scene_;
     replica::Server server_;
+    World world_;
+    replica::EcsReplica bridge_{server_,world_,kChannelOwner};
+    replica::EcsEntities entities_{world_,bridge_,schema_.entity};
+    std::unique_ptr<replica::WorldReplica> streams_;
     net::Bytes staticScene_;
     std::vector<Rep> reps_;                                  // in creation order
     std::map<physics::BodyHandle, size_t> repOf_;
     std::map<uint8_t, Player> players_;
     std::map<std::string, Player> away_;                     // by player id
-    std::map<uint8_t, std::string> attached_;                // slot -> player id until join
+    struct Pending { std::string id; bool takeover; };
+    std::map<uint8_t, Pending> attached_;                // slot -> player id until join
     std::map<uint8_t, uint64_t> kicking_;                    // replaced slots -> kick at tick
     std::map<std::string, std::deque<uint64_t>> takeovers_;  // player id -> ticks of recent takeovers
     uint64_t reconnectTicks_ = 0;

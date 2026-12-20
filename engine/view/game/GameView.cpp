@@ -1,3 +1,5 @@
+#include "engine/game/ObjectDeformation.h"
+#include "engine/game/DeformationMotion.h"
 #include "ModelLodOverride.h"
 #include "engine/physis/Physis.h"
 #include "engine/world/nereid/NereidMapWaterLevel.h"
@@ -5,6 +7,7 @@
 #include "engine/view/game/GameLiquids.h"
 #include "engine/fluid/LiquaEcs.h"
 #include "GameViewParts.h"
+#include "ObjectDeformationCache.h"
 #include "GameSelectionPresentation.h"
 #include "engine/view/View.h"
 #include "engine/view/GeometryBounds.h"
@@ -330,7 +333,7 @@ struct GameView::PreparedSurfaceLease final {
 };
 
 GameView::GameView() : roads_(std::make_unique<roads::RoadView>()), shores_(std::make_unique<GameShoreView>()),groundCover_(std::make_unique<GameGroundCover>()),
-    liquids_(std::make_unique<GameLiquidsView>()) {}
+    liquids_(std::make_unique<GameLiquidsView>()) {deformationCache_=std::make_unique<ObjectDeformationCache>();}
 GameView::~GameView() { pendingSurfaceLease_.reset(); }
 void GameView::discardPendingSurfaceLease() noexcept {
     pendingSurfaceLease_.reset();
@@ -378,7 +381,7 @@ render::GpuOwnedMemoryStats GameView::ownedPresentationGpuMemoryStats(
 // generate a GPU retirement token from inside GameView::draw(): the editor
 // can draw the same View more than once inside one RHI frame.
 size_t GameView::pendingModelRetirements() const {
-    return resources_.pendingRetirements()+
+    return deformationCache_->pending()+resources_.pendingRetirements()+
            roads_->pendingGpuRetirements()+
            shores_->pendingGpuRetirements()+
            groundCover_->pendingGpuRetirements()+
@@ -392,6 +395,7 @@ size_t GameView::pendingModelRetirements() const {
 }
 bool GameView::collectRetiredModels() {
     if(!dev_ || nativeGraphCallbackActive_ || strictAppearanceReload_)return false;
+    const bool deformations=deformationCache_->collect(*dev_);
     const bool models=resources_.collectRetired(*dev_);
     const bool images=imageRollback_.collect(*dev_);
     // Always poll all three queues, even while a previous one is pending.
@@ -410,7 +414,7 @@ bool GameView::collectRetiredModels() {
     const bool ground=groundFx_->collectRetiredMeshBuffers(*dev_);
     const bool visibility=fog_->collectRetired(*dev_);
     const bool sprites=!twoD_ || twoD_->collectRetiredFrames(*dev_);
-    return models && images && roads && shores && geometry && overlays &&
+    return deformations && models && images && roads && shores && geometry && overlays &&
            terrain && ground && visibility && sprites;
 }
 void GameView::setRoadMap(const Json& map) {
@@ -442,6 +446,7 @@ bool GameView::init(gfx::Device& dev, const Rules& rules, FileReader reader) {
             throw std::runtime_error("GameView reload: staged sprite GPU recovery pending");
         pendingSpriteRecovery_.reset();
     }
+    deformationCache_->clear(dev);
     // Previous failed road/shore staging is still a GPU ownership lease.
     // Cleanup may fail again: keep each pointer intact until retry succeeds.
     if(pendingRoadRecovery_) {
@@ -782,6 +787,7 @@ void GameView::shutdown(gfx::Device& dev) {
     if(!dev.waitForResourceIdle())
         throw std::runtime_error("GameView shutdown: GPU idle barrier failed");
     framePublication_.invalidate();
+    deformationCache_->shutdown(dev);
     nereidLegacy_->shutdown(dev);
     nereidLegacySignature_.clear();
     liquids_->shutdown();
@@ -1915,6 +1921,7 @@ void GameView::draw(Renderer3D& r, const GameScene& input, double time, const st
     const float dt = lastTime_ < 0 ? 0.0f : float(std::clamp(time - lastTime_, 0.0, 0.1));
     lastTime_ = time;
     ++frame_;
+    deformationCache_->sweep(*dev_,frame_);
     viewProj_ = r.viewProj();
     camPos_ = r.cameraPos();
     events_.clear();
@@ -2061,7 +2068,8 @@ void GameView::draw(Renderer3D& r, const GameScene& input, double time, const st
             if(o.visible)r.rejectAutomaticOpaqueAoSource();
             float g = heightAt(grid, o.pos.x, o.pos.z);
             EntityFxValues sfx;
-            twoD_->addObject(o, g, fxFor(o, sfx) ? &sfx : nullptr);
+            twoD_->addObject(o, g, fxFor(o, sfx) ? &sfx : nullptr,
+                deformationCache_->sprite(*dev_,o.entity.packed(),frame_,o.deformation));
             bars_[i] = twoD_->barPoint(o, g);
             continue;   // selection rings: overlays
         }
@@ -2610,7 +2618,7 @@ void sceneFromSim(Simulation& sim, GameScene& out, float alpha, uint8_t viewer) 
         if (!out.liquids) out.liquids = std::make_shared<LiquidSceneFrame>();
         liquidsFromWorld(w, alpha, sim.tickRate(), *out.liquids);
     } else out.liquids.reset();
-    if (const Surface* surf = gs.surface.get()) { sceneFromSphere(sim, *m, *surf, out, alpha, viewer); return; }   // GamePlanetView.cpp
+    if (const Surface* surf = gs.grid.surf.get()) { sceneFromSphere(sim, *m, *surf, out, alpha, viewer); return; }   // GamePlanetView.cpp
     out.planetForestMotion.clear();
     const DrivingData* drivingCars = drivingData(sim.world());
     // The view configuration is shared by every entity of a type. Avoid
@@ -2628,6 +2636,7 @@ void sceneFromSim(Simulation& sim, GameScene& out, float alpha, uint8_t viewer) 
         if (u.flags & (kUnitInCargo | kUnitHidden)) return;   // inside a transport (agent-mech) / hidden by a game module
         SceneObject so;
         so.entity = e; so.type = u.type; so.owner = o.player;
+        if(const auto* controls=w.tryGetConst<ObjectDeformation>(e))so.deformation=controls->shape;
         if (arsenal) if (auto* hand = game::arsenalHand(sim, o.player))
             if (hand->hero == e && hand->current >= 0 && size_t(hand->current) < arsenal->weapons.size()) {
                 so.heldWeapon = arsenal->weapons[hand->current].weapon;
@@ -2637,6 +2646,14 @@ void sceneFromSim(Simulation& sim, GameScene& out, float alpha, uint8_t viewer) 
             }
         float3 a = toF(t.prevPos), b = toF(t.pos);
         so.pos = lerp(a, b, alpha);
+        if(const auto* motion=w.tryGetConst<DeformationMotion>(e)){
+            const auto r=toF(motion->rotation);
+            const auto q=qnormalize(quat{r.x,r.y,r.z,float(motion->scalar.toDouble())});
+            // Reuse the resolved world frame path to bypass terrain alignment.
+            so.parented=true;
+            so.parentFrame=mat4::translate(so.pos)*mat4::rotate(q);
+            out.entityFrames[e.packed()]=so.parentFrame;
+        }
         so.facing = toF(u.facing);
         {   // interpolate the facing between the last two ticks (t.prevPos -> t.pos has the same alpha)
             const auto& ft = view::sampleScene(out.facingTracks, e, so.facing, sim.tick(),

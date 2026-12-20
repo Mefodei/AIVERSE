@@ -52,6 +52,9 @@ public:
 
 private:
     Json handle(const Json& req);
+    void expireLeases();
+    struct Lease { std::string owner; uint64_t until; };
+    std::map<uint64_t, Lease> leases_;
     Server& server_;
     BattleControlConfig cfg_;
     std::map<std::string, std::string> gameDirs_;

@@ -1,0 +1,11 @@
+{
+  "sha": "c6a5a4fe0d41af73ba4dd97060de22ac34f83001",
+  "argv": [
+    "bash",
+    "-ec",
+    "export SHELL=/bin/zsh;export PYTHONDONTWRITEBYTECODE=1; export ZDOTDIR=$(mktemp -d \"$B/mp-zdot-XXXXXX\")\nctest --test-dir \"$B\" --no-tests=error -R \"^(online_backend|online_mcp|studio_session)$\" -V --timeout 400 > \"$B/mp-w9-result.log\" 2>&1\ngrep -E \"Test +#|PASS Studio lobby|tests passed,|checks,|^318: online.*: ok\" \"$B/mp-w9-result.log\"\ngrep -q \"0 tests failed out of 3\" \"$B/mp-w9-result.log\"\nR=\"$B/apps/studio-native/AiverseStudioHTML5.app/Contents/Resources\"\ncmp \"$R/studio-web/index.html\" \"$B/web-photo/index.html\"\ngrep -qF \"Save lobby settings\" \"$R\"/studio-web/assets/*.js\ngrep -aFq \"online_rooms_set\" \"$R\"/../MacOS/AiverseStudioHTML5\necho \"Verified Studio bundle with lobby settings and native operations\"\nnode --experimental-strip-types --test apps/studio-web/tests/lobbyPolicy.test.mjs apps/studio-web/tests/replicaFields.test.mjs >\"$B/mp-vweb-check.log\" 2>&1\ngrep -E \"^ok|# pass\" \"$B/mp-vweb-check.log\"\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . --feature-manifest docs/features/multiplayer-wave-nine.json"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/multiplayer-wave-nine-c6a5a4fe0d.log.txt",
+  "sha256": "0cc9b6f163c16a3c115fb8d0598391a520133bd11e30954b1c879eb57ea4ade5"
+}

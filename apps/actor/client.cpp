@@ -977,6 +977,11 @@ struct App {
             fireHeld=fireQueued=jumpQueued=aimHeld=false;
         }
         auto held=[&](const char* name){const auto* state=actions.state(name);return state&&state->active;};
+        if(client->reconnecting()){
+            fireQueued=jumpQueued=false;
+            input.action=actor::Action::None;
+            input.buttons=0;
+        }
         if (fixedSteps) accumulated=double(*fixedSteps)/config.tickRate;
         else accumulated+=std::min(dt,0.25);
         int budget=8;
@@ -1534,10 +1539,21 @@ int actorClientMain(int argc,char** argv) {
     try {
         App app;auto engineRoot=platform::resolveEngineDir(AIVERSE_SOURCE_DIR,argv[0]);
         size_t mapIndex=0;
-        std::string sessionTokenFile;std::string project=aiverse::platform::templatesDir(engineRoot)+"/fps_training",connect;
-        for(int i=1;i<argc;++i){std::string arg=argv[i];if(arg=="--project"&&i+1<argc)project=argv[++i];else if(arg=="--connect"&&i+1<argc)connect=argv[++i];else if(arg=="--map-index"&&i+1<argc){const std::string index=argv[++i];if(index.empty()||index.find_first_not_of("0123456789")!=std::string::npos)throw std::runtime_error("Invalid map index");mapIndex=std::stoull(index);}else if(arg=="--session-token-file"&&i+1<argc)sessionTokenFile=argv[++i];else if(arg=="--listen")app.listen=true;else throw std::runtime_error("usage: AiverseGame --project DIR [--map-index N] [--connect udp://host:27100 | --listen] [--session-token-file FILE]");}
+        std::string sessionTokenFile,standby,worldId;
+        uint32_t silenceMs=3000;
+        std::string project=aiverse::platform::templatesDir(engineRoot)+"/fps_training",connect;
+        for(int i=1;i<argc;++i){std::string arg=argv[i];if(arg=="--project"&&i+1<argc)project=argv[++i];else if(arg=="--connect"&&i+1<argc)connect=argv[++i];else if(arg=="--standby"&&i+1<argc)standby=argv[++i];
+            else if(arg=="--world-id"&&i+1<argc)worldId=argv[++i];
+            else if(arg=="--failover-ms"&&i+1<argc){
+                std::string n=argv[++i];
+                if(n.empty()||n.size()>5||n.find_first_not_of("0123456789")!=std::string::npos)
+                    throw std::runtime_error("invalid failover timeout");
+                silenceMs=uint32_t(std::stoul(n));
+            }else if(arg=="--map-index"&&i+1<argc){const std::string index=argv[++i];if(index.empty()||index.find_first_not_of("0123456789")!=std::string::npos)throw std::runtime_error("Invalid map index");mapIndex=std::stoull(index);}else if(arg=="--session-token-file"&&i+1<argc)sessionTokenFile=argv[++i];else if(arg=="--listen")app.listen=true;else throw std::runtime_error("usage: AiverseGame --project DIR [--map-index N] [--connect udp://host:27100 | --listen] [--session-token-file FILE] [--standby ADDRESS --world-id UUID [--failover-ms 500..60000]]");}
         project=std::filesystem::absolute(project).string();
         std::filesystem::current_path(engineRoot);
+        if(standby.empty()!=worldId.empty()||(!standby.empty()&&(connect.empty()||connect==standby))||
+           (standby.empty()&&silenceMs!=3000))throw std::runtime_error("failover requires distinct --connect and --standby with --world-id");
         if(!sessionTokenFile.empty()&&(app.listen||connect.empty()))throw std::runtime_error("session token requires --connect");
         if(app.listen&&!connect.empty())throw std::runtime_error("choose --listen or --connect");
         auto data=actor::readProject([&](const auto& file,auto& text){return platform::readContentFile(project+"/"+file,text);},mapIndex);
@@ -1547,7 +1563,25 @@ int actorClientMain(int argc,char** argv) {
 #ifndef __EMSCRIPTEN__
             if(app.listen&&(!app.udp.open(27100)||!app.ws.open(27101)))throw std::runtime_error("cannot open listen server");
 #endif
-        } else {auto conn=net::connectTo(connect);if(!conn)throw std::runtime_error("invalid server address");if(!sessionTokenFile.empty()){std::ifstream tokenFile(sessionTokenFile);std::string token;std::getline(tokenFile,token);if(!tokenFile||!aiverse::lib::session::detail::tokenValid(token))throw std::runtime_error("invalid session token file");conn=std::make_unique<aiverse::lib::session::ClientAdmission>(std::move(conn),std::move(token));}app.client=std::make_unique<net::authority::Client>(app.rules,app.map,std::move(conn),app.contentReader);}
+        } else {
+            auto dial=[sessionTokenFile](const std::string& address)->std::unique_ptr<net::Conn>{
+                auto conn=net::connectTo(address);
+                if(!conn||sessionTokenFile.empty())return conn;
+                std::ifstream tokenFile(sessionTokenFile);std::string token;
+                std::getline(tokenFile,token);
+                if(!tokenFile||!aiverse::lib::session::detail::tokenValid(token))return {};
+                return std::make_unique<aiverse::lib::session::ClientAdmission>(std::move(conn),std::move(token));
+            };
+            auto conn=dial(connect);
+            if(!conn&&!standby.empty()){std::swap(connect,standby);conn=dial(connect);}
+            if(!conn)throw std::runtime_error("invalid server address or session token file");
+            app.client=std::make_unique<net::authority::Client>(app.rules,app.map,std::move(conn),app.contentReader);
+            if(!standby.empty()&&!app.client->enableFailover(worldId,silenceMs,
+                [dial,standby,connect]()mutable{
+                    auto next=dial(standby);
+                    std::swap(standby,connect);return next;
+                }))throw std::runtime_error("invalid world ID or failover timeout");
+        }
         platform::AppConfig cfg;cfg.title="AIVERSE FPS";cfg.width=1280;cfg.height=720;
         // The shared loading screen (game.json "splash"; apps/client/HostBoot.h) shows while the app loads.
         client::useEngineAssets(engineRoot);

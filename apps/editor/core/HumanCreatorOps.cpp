@@ -174,9 +174,11 @@ void registerHumanCreatorOps(Workspace& ws) {
         }});
     ws.registerOp({"human_look_save",
         "Write a Character Creator look (agent draft from a text description). 'values' {key: number} from human_look_schema "
-        "are merged onto 'base' (another saved look) or the defaults; 'materials' maps source material -> role. Fails if the "
+        "are merged before optional measurements {sourceCm,heightCm,kneeCm,hipCm} (floor-relative Y-up reference landmarks). "
+        "Start from 'base' (another saved look) or the defaults; 'materials' maps source material -> role. Fails if the "
         "look exists unless overwrite:true. Pair modelGuid and face (v1 meshes, values, landmarks) to bind sculpt data. The artist then applies it in Studio > Character Creator > Presets.",
         Json::parse(R"({"properties": {"name": {"type": "string"}, "base": {"type": "string"},
+            "measurements":{"type":"object","required":["sourceCm","heightCm","kneeCm","hipCm"],"properties":{"sourceCm":{"type":"number"},"heightCm":{"type":"number"},"kneeCm":{"type":"number"},"hipCm":{"type":"number"}},"additionalProperties":false},
             "values": {"type": "object"}, "materials": {"type": "object"}, "hairstyle": {"type":"string","pattern":"^[a-fA-F0-9]{32}$"}, "modelGuid":{"type":"string","pattern":"^[a-fA-F0-9]{32}$"}, "face":{"type":"object"}, "overwrite": {"type": "boolean"}}, "required": ["name"]})"),
         [w](const Json& p) {
             const auto dir = projectDir(*w);
@@ -207,7 +209,17 @@ void registerHumanCreatorOps(Workspace& ws) {
                 for (const auto& [k, v] : p["materials"].members()) look.member("materials").set(k, v);
             }
             if (p.has("hairstyle")) look.set("hairstyle", p["hairstyle"]);
-            look = vivid::HumanAppearance::fromJson(look).toJson();
+            auto appearance = vivid::HumanAppearance::fromJson(look);
+            if (p.has("measurements")) {
+                const auto& m = p["measurements"];
+                auto cm = [&](const char* key) {
+                    if (!m.isObject() || m.size()!=4 || !m[key].isNumber())
+                        throw std::invalid_argument("Expected four body measurements in cm");
+                    return float(m[key].toDouble());
+                };
+                vivid::fitHumanBody(appearance, {cm("sourceCm"),cm("heightCm"),cm("kneeCm"),cm("hipCm")});
+            }
+            look = appearance.toJson();
             const auto checked = vivid::HumanLookPreset::read(preset.document());
             const auto bytes = checked.document().dump(2) + "\n";
             if (bytes.size() > vivid::HumanLookPreset::maxBytes)

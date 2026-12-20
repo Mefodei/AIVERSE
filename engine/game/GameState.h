@@ -439,12 +439,20 @@ struct GameState {
     uint32_t nextGroupId = 1;                // ids of groups of units sent together
     uint32_t pathSeq = 0;                    // last asynchronous path request (Mobile::pathWait)
     RouteState routes;                       // authored routes, row groups, multiscreen (Routes.cpp)
-    // planets (map `world` block): bodies, cube-sphere layout of the grid rows (Surface.h); null on flat maps
-    std::shared_ptr<const Surface> surface;
-    std::shared_ptr<const Surface> authoredSurface; // immutable map recipe, shared by rollback snapshots
-    uint64_t planetTerrainRevision = 0;
     ModesState modes;                        // match modes, timed rules, levels, match stats (Modes.cpp)
 };
+
+// Shared immutable geometry keeps World copies cheap. Grid and hash retain read bindings.
+struct PlanetSurfaceState {
+    std::shared_ptr<const Surface> surface;
+    std::shared_ptr<const Surface> authoredSurface;
+    uint64_t revision = 0;
+};
+inline const PlanetSurfaceState& planetSurfaceState(const World& world) {
+    static const PlanetSurfaceState flat;
+    const auto* state = world.resourceConst<PlanetSurfaceState>();
+    return state ? *state : flat;
+}
 
 // ECS-only E5: the settler road graph and the lane set are World resources of their own, not GameState fields.
 // Setup creates both beside GameState; the save stream and the checksum keep the former GameState layout

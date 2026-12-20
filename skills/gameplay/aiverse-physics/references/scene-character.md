@@ -55,7 +55,7 @@ reference, `PredictionWorld`):
    can cover): either kinematic stand-ins with `category = kCategoryDynamic` (the controller treats
    the category, not the body type, as "dynamic": same pushes, same box-on-head rule), or local
    dynamic bodies restarted from every snapshot with the server's velocity / density / friction and
-   sleep state, pushed by the own character, then `Scene::step`. The bodies drawn stay the server's.
+   sleep state, pushed by the own character, then `Scene::step`. Place draws the interpolated server pose by default. A positive `place.bodyPredictionRadius` enables nearby predicted poses.
 3. Other characters as `createCharacter` proxies, stepped with `stepCharacter` on a guessed input
    (keep moving / turning as in the snapshot) so their pushes act on the local bodies.
 4. Timing: the replay must meet each input's server tick. Apply one input per tick on the server from

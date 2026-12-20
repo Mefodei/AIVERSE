@@ -1,5 +1,8 @@
 #include "Online.h"
 
+#include <chrono>
+#include <thread>
+#include "engine/net/SecureUdp.h"
 #include <mutex>
 #include <utility>
 #include <vector>
@@ -138,6 +141,7 @@ struct OnlineClient::Queue {
     std::mutex mutex;
     std::vector<std::function<void()>> ready;
     size_t inFlight = 0;
+    bool probing = false;  // accessed only on the owning thread
 };
 
 OnlineClient::OnlineClient(std::string baseUrl, Transport transport)
@@ -318,6 +322,123 @@ void OnlineClient::applyMatch(const Json& d) {
     match_ = std::move(m);
 }
 
+#ifndef __EMSCRIPTEN__
+// GPU-TWIN: exempt — bounded network I/O on public game ports.
+static Json measureHosts(const Json& nodes) {
+    struct Probe {
+        Json node;
+        net::Address address;
+        std::unique_ptr<net::DatagramPort> socket;
+        uint32_t best = 1000;
+    };
+    std::vector<Probe> probes;
+    for (const auto& node : nodes.items()) {
+        const auto endpoint = node.getStr("address");
+        auto colon = endpoint.rfind(':');
+        if (colon == std::string::npos || !colon || colon > 253) continue;
+        auto port = endpoint.substr(colon + 1);
+        if (port.empty() || port.size() > 5 || port.find_first_not_of("0123456789") != std::string::npos) continue;
+        int value = std::stoi(port);
+        net::Address address;
+        if (!value || value > 65535 || !net::Address::resolve(endpoint.substr(0, colon), uint16_t(value), address)) continue;
+        auto sock = net::openUdpPort(0, address.family());
+        if (sock) probes.push_back({node, address, std::move(sock)});
+    }
+    const auto start = net::nowMs();
+    for (int round = 1; round <= 2 && !probes.empty(); ++round) {
+        for (auto& p : probes) net::sendBattlePing(*p.socket, p.address, net::nowMs());
+        while (net::nowMs() - start < uint64_t(round * 240)) {
+            for (auto& p : probes) {
+                uint8_t bytes[64], load;
+                uint32_t ms;
+                net::Address from;
+                int n = p.socket->recvFrom(from, bytes, sizeof(bytes));
+                if (n > 0 && from == p.address && net::readBattlePong(bytes, size_t(n), net::nowMs(), ms, load))
+                    p.best = std::min(p.best, ms);
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+    }
+    Json samples = Json::array();
+    for (auto& p : probes) if (p.best < 1000) {
+        p.node.set("ms", Json::number(int64_t(p.best)));
+        samples.push(std::move(p.node));
+    }
+    return samples;
+}
+#endif
+
+void OnlineClient::probeRegions(const std::string& queue, Done done) {
+#ifdef __EMSCRIPTEN__
+    (void)queue;
+    std::lock_guard lock(queue_->mutex);
+    ++queue_->inFlight;
+    queue_->ready.push_back([done] {
+        Reply r;
+        r.code = "unsupported";
+        if (done) done(r);
+    });
+#else
+    if (queue_->probing) {
+        std::lock_guard lock(queue_->mutex);
+        ++queue_->inFlight;
+        queue_->ready.push_back([done] {
+            Reply r;
+            r.code = "busy";
+            if (done) done(r);
+        });
+        return;
+    }
+    queue_->probing = true;
+    done = [this, callback = std::move(done)](const Reply& r) {
+        queue_->probing = false;
+        if (callback) callback(r);
+    };
+    const auto token = session_.token;
+    call("GET", "/v1/match/probes/" + segment(queue), nullptr, [this, token, queue, done](Reply r) {
+        if (!r.ok()) { if (done) done(r); return; }
+        auto nodes = r.data["nodes"];
+        if (!nodes.isArray() || nodes.items().size() > 16 || token != session_.token) {
+            r.status = 409;
+            r.code = "invalid_probes";
+            if (done) done(r);
+            return;
+        }
+        auto finish = [this, token, queue, done](Json samples) {
+            if (session_.token != token) {
+                Reply error;
+                error.code = "session_changed";
+                if (done) done(error);
+                return;
+            }
+            Json body = Json::object();
+            body.set("queue", Json::string(queue));
+            body.set("samples", std::move(samples));
+            call("POST", "/v1/match/latency", &body, done);
+        };
+        std::weak_ptr<Queue> weak = queue_;
+        std::lock_guard lock(queue_->mutex);
+        ++queue_->inFlight;
+        auto worker = [weak, nodes = std::move(nodes), finish] {
+            auto samples = measureHosts(nodes);
+            if (auto q = weak.lock()) {
+                std::lock_guard guard(q->mutex);
+                q->ready.push_back([finish, samples = std::move(samples)]() mutable { finish(std::move(samples)); });
+            }
+        };
+        try {
+            std::thread(std::move(worker)).detach();
+        } catch (const std::system_error&) {
+            queue_->ready.push_back([done] {
+                Reply error;
+                error.code = "probe_unavailable";
+                done(error);
+            });
+        }
+    });
+#endif
+}
+
 void OnlineClient::joinQueue(const std::string& queue, const std::string& compatibilityKey, Done done) {
     Json b = Json::object();
     b.set("queue", Json::string(queue));
@@ -358,6 +479,8 @@ void OnlineClient::applyParty(const Json& d) {
     if (!p.party.empty()) {
         p.leader = d.getStr("leader");
         p.code = d.getStr("code");
+        p.listingRoom = d["listing"].getStr("room");
+        p.listingQueue = d["listing"].getStr("queue");
         p.maxSize = int(replyInt(d, "maxSize"));
         p.voice = d.getBool("voice");
         const Json& ms = d["members"];
@@ -406,6 +529,21 @@ void OnlineClient::joinParty(const std::string& code, const std::string& compati
     Json b = compatBody(compatibilityKey);
     b.set("code", Json::string(code));
     partyCall("/v1/party/join", std::move(b), std::move(done));
+}
+void OnlineClient::setPartyListing(const std::string& queue, Done done) {
+    Json body = Json::object();
+    body.set("queue", Json::string(queue));
+    partyCall("/v1/party/listing", std::move(body), std::move(done));
+}
+void OnlineClient::browseRooms(const std::string& queue, const std::string& compatibilityKey, Done done) {
+    auto body = compatBody(compatibilityKey);
+    body.set("queue", Json::string(queue));
+    call("POST", "/v1/party/browse", &body, [done = std::move(done)](Reply r) { if (done) done(r); });
+}
+void OnlineClient::enterRoom(const std::string& room, const std::string& compatibilityKey, Done done) {
+    auto body = compatBody(compatibilityKey);
+    body.set("room", Json::string(room));
+    partyCall("/v1/party/enter", std::move(body), std::move(done));
 }
 void OnlineClient::setPartyReady(const std::string& compatibilityKey, Done done) { partyCall("/v1/party/ready", compatBody(compatibilityKey), std::move(done)); }
 void OnlineClient::leaveParty(Done done) { partyCall("/v1/party/leave", Json::object(), std::move(done)); }
