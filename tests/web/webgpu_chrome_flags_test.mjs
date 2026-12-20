@@ -14,6 +14,12 @@ for (const p of ['linux']) {
     const f = chromeFlags(p);
     assert.ok(f.includes('--use-angle=vulkan') && !f.includes('--use-angle=d3d11'), `${p}: ${f.join(' ')}`);
 }
+const ci = chromeFlags('linux', '', true);
+for (const flag of ['--use-angle=swiftshader', '--use-vulkan=swiftshader', '--enable-unsafe-swiftshader',
+                    '--enable-unsafe-webgpu', '--enable-features=Vulkan']) assert.ok(ci.includes(flag));
+assert.ok(!ci.some(f => f.startsWith('--use-webgpu-adapter=') || f === '--use-angle=vulkan'));
+assert.deepEqual(chromeFlags('darwin', '', true), mac);
+assert.deepEqual(chromeFlags('win32', '', true), win);
 const extra = chromeFlags('linux', 'disable-gpu-watchdog,,use-angle=swiftshader');
 assert.deepEqual(extra.slice(-2), ['--disable-gpu-watchdog', '--use-angle=swiftshader']);
 assert.ok(chromeFlags('linux', true).every(f => f.startsWith('--')));   // a bare --chrome adds nothing

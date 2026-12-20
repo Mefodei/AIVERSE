@@ -46,7 +46,19 @@ for q in "$@"; do
         out=$(node "$here/record_misses.mjs" --dir "$build" --corpus "$corpus" --seconds $seconds ${q:+--query "$q"} \
               --show '\[quality\]' $([ "$dev" = mobile ] && echo --mobile 1))
         # ladder runs: the [quality] lines show how far down the governor got (a slow adapter may end mid-ladder)
-        echo "$out" | grep -E 'misses this run|\[quality\]' || true
+        echo "$out" | grep -E 'misses this run|settled:|\[quality\]' || true
+        if ! grep -qx 'settled: webgpu' <<< "$out"; then
+            echo "record_pack: WebGPU unavailable on $dev (query '$q'); cannot collect WGSL programs" >&2
+            echo "$out" | tail -20 >&2
+            exit 1
+        fi
+        if [ ! -s "$build/shaders.wgslpack" ] && grep -q '^misses this run: 0,' <<< "$out" &&
+           ! compgen -G "$corpus/*.pair" >/dev/null && ! compgen -G "$corpus/*.comp.glsl" >/dev/null &&
+           ! compgen -G "$corpus/*.spv" >/dev/null; then
+            echo "record_pack: no shaders observed on $dev without a pack" >&2
+            echo "$out" | tail -20 >&2
+            exit 1
+        fi
         # Stop when the pack covers the scene; pairs already in the corpus (an earlier run) still need a repack.
         echo "$out" | grep -q 'misses this run: 0,' && break
         pack

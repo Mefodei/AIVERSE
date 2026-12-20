@@ -426,6 +426,8 @@ jobs:
     env:
       GAME: ${{ github.workspace }}/.aiverse-templates/skirmish
       TINT_DIR: ${{ github.workspace }}/.tint
+      # Keep the recording, shipped player and twins on the same software adapter.
+      AIVERSE_WEBGPU_SWIFTSHADER: '1'
       # Families that passed on SwiftShader in W4; the full 21 need a hardware adapter (Chrome on Metal).
       TWIN_FAMILIES: noise,grid-fields,bc,gen,vision,caves,terrain-brush,fx-evolution,video-color
     steps:
@@ -449,8 +451,10 @@ jobs:
           cmake --build build/host --target aiversebuild aiverse_glsl_webgpu_spv
       - name: Browser
         run: |
-          npm install --no-save playwright@1.48.2
+          npm install --no-save playwright@1.59.1
           npx playwright install --with-deps chromium
+          node tests/web/webgpu_chrome_flags_test.mjs
+          node tests/web/webgpu_miss_reload_test.mjs
       - name: Record the sample game's pack
         run: tools/webgpu/ship_pack.sh record build/host/aiversebuild "$GAME" "$TINT_DIR/tint" build/host/aiverse_glsl_webgpu_spv build/.temp/webgpu-record --portable-paths
       - name: Shipped web build (WebGPU by default)
@@ -461,7 +465,7 @@ jobs:
       - name: Shipped page stays on WebGPU; falls back without its pack
         run: tools/webgpu/ship_pack.sh verify dist/web build/.temp/webgpu-verify
       - name: Smoke test (WebGL2 page path unchanged)
-        run: node platform/web/smoke.mjs dist/web web-webgpu-smoke
+        run: node platform/web/smoke.mjs dist/web web-webgpu-smoke 20 'map=0&spectate&gfx=webgl2'
       - name: Browser GPU twins from an empty pack
         run: |
           emcmake cmake -S . -B build/web-twins -G Ninja -DCMAKE_BUILD_TYPE=Release -DAIVERSE_WEBGPU=ON -DAIVERSE_FETCH_TEMPLATES=OFF -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_TOOLS=OFF -DAIVERSE_BUILD_TESTS=OFF -DAIVERSE_BUILD_HEADLESS=OFF -DAIVERSE_BUILD_STUDIO_HTML5=OFF

@@ -21,13 +21,13 @@ def stub(bin_dir, name, body):
     path.chmod(0o755)
 
 
-def run(bash, tmp, python_body):
+def run(bash, tmp, python_body, backend="webgpu"):
     bin_dir = tmp / "bin"
     shutil.rmtree(bin_dir, ignore_errors=True)
     bin_dir.mkdir()
     log = tmp / "python.log"
     log.write_text("")
-    stub(bin_dir, "node", "echo 'misses this run: 0, programs: 0'\n")
+    stub(bin_dir, "node", f"echo 'settled: {backend}'\necho 'misses this run: 0, programs: 0'\n")
     stub(bin_dir, "python3", "echo 'Python was not found' >&2\nexit 9009\n")
     stub(bin_dir, "py", "exit 9009\n")  # hide a real Windows launcher
     if python_body is not None:
@@ -64,6 +64,8 @@ def main():
     failures = []
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
+        (tmp / "corpus").mkdir()
+        (tmp / "corpus" / "recorded.pair").touch()
         # 1. python3 is the Store stub, python works: both steps must run through python.
         p, log = run(bash, tmp, 'echo "$*" >> @LOG@\n')
         if p.returncode != 0:
@@ -71,6 +73,13 @@ def main():
         for step in ("wgsl_corpus.py", "wgsl_pack.py"):
             if step not in log:
                 failures.append(f"stub python3 + working python: {step} not run through python")
+        p, log = run(bash, tmp, 'echo "$*" >> @LOG@\n', backend='webgl2')
+        if not p.returncode or 'WebGPU unavailable' not in p.stderr or 'wgsl_corpus.py' in log:
+            failures.append("a stale corpus must not hide a WebGL fallback")
+        (tmp / "corpus" / "recorded.pair").unlink()
+        p, log = run(bash, tmp, 'echo "$*" >> @LOG@\n')
+        if not p.returncode or 'no shaders observed' not in p.stderr or 'wgsl_corpus.py' in log:
+            failures.append("empty capture must stop before translation")
         # 2. No interpreter runs: fail with a clear message, not silently.
         p, log = run(bash, tmp, "exit 9009\n")
         if p.returncode == 0:

@@ -38,7 +38,12 @@ mkdir -p "$o/web" && echo '<html></html>' > "$o/web/index.html"
     stub(bin_dir / "node", """
 echo "$*" >> "$LOGDIR/node.log"
 dir=; play=; while [ $# -gt 0 ]; do case "$1" in --dir) dir=$2; shift 2;; --play) play=1; shift 2;; *) shift;; esac; done
-if [ -z "$play" ]; then echo 'misses this run: 0, new pairs written: 0'; exit 0; fi
+if [ -z "$play" ]; then
+    echo 'settled: webgpu'
+    if [ -s "$dir/shaders.wgslpack" ]; then echo 'misses this run: 0, new pairs written: 0'
+    else echo 'misses this run: 1, new pairs written: 1'; fi
+    exit 0
+fi
 if [ -f "$dir/shaders.wgslpack" ] && [ "${STALE:-0}" != 1 ]; then echo 'settled: webgpu'; else echo 'settled: webgl2'; fi
 """)
     # Python of record_pack.sh (PYTHON): wgsl_pack.py writes the pack named by --out.

@@ -523,7 +523,9 @@ public:
             std::fprintf(stderr, "[gfx] %s\n", error_.c_str());
             EM_ASM({
                 Module.aiverseWgslMisses = Module.aiverseWgslMisses || [];
-                Module.aiverseWgslMisses.push({ c: UTF8ToString($0), cs: UTF8ToString($1) });
+                var miss = ({ c: UTF8ToString($0), cs: UTF8ToString($1) });
+                Module.aiverseWgslMisses.push(miss);
+                if (typeof globalThis.aiverseRecordWgslMiss === 'function') globalThis.aiverseRecordWgslMiss(miss);
             }, hex, source.c_str());
             return {};
         }
@@ -1625,7 +1627,9 @@ private:
             std::snprintf(fk16, sizeof fk16, "%016llx", static_cast<unsigned long long>(fh));
             EM_ASM({
                 Module.aiverseWgslMisses = Module.aiverseWgslMisses || [];
-                Module.aiverseWgslMisses.push({ v: UTF8ToString($0), f: UTF8ToString($1), vs: UTF8ToString($2), fs: UTF8ToString($3) });
+                var miss = ({ v: UTF8ToString($0), f: UTF8ToString($1), vs: UTF8ToString($2), fs: UTF8ToString($3) });
+                Module.aiverseWgslMisses.push(miss);
+                if (typeof globalThis.aiverseRecordWgslMiss === 'function') globalThis.aiverseRecordWgslMiss(miss);
             }, vk16, fk16, vfinal.c_str(), ffinal.c_str());
             return &p;
         }

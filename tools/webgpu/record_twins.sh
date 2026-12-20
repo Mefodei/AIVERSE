@@ -30,7 +30,7 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$corpus"
 for round in $(seq 1 "${ROUNDS:-24}"); do
     out=$(node "$here/record_misses.mjs" --dir "$dir" --corpus "$corpus" --page compute-gpu-web.html \
-          --query "&only=$families" --until '^TWINS ' --seconds "$seconds" "$@")
+          --query "&only=$families" --until '^TWINS (?:[0-9]+/|SKIP:)' --seconds "$seconds" "$@")
     echo "round $round: $(echo "$out" | grep -E 'misses this run' || echo 'no summary')"
     echo "$out" | grep -q 'new pairs written: 0' && break
     rm -rf "$work/wgsl"

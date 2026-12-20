@@ -62,7 +62,8 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.once('listening', r));
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const browser = await chromium.launch({ channel: args.channel, args: chromeFlags(process.platform, args.chrome) });
+const software = process.env.AIVERSE_WEBGPU_SWIFTSHADER === '1';
+const browser = await chromium.launch({ channel: args.channel, args: chromeFlags(process.platform, args.chrome, software) });
 // --mobile 1: a phone (portrait 412x915, DPR 2.625, touch, coarse pointer): the game picks its mobile/touch tier
 // and portrait layout, whose programs a desktop run never compiles (A05s pack misses, W7 follow-up).
 const tab = await browser.newPage(args.mobile
@@ -77,12 +78,21 @@ if (args['lose-device']) await tab.addInitScript(ms => {
         return dev;
     };
 }, 1000 * Number(args['lose-device']));
+// A device loss can navigate away before even the first poll. Keep a single
+// validated host-side map across navigations and polls (including older builds).
+const seen = new Map();
+const key = s => typeof s === 'string' && /^[0-9a-f]{16}$/.test(s);
+function remember(m) {
+    if (key(m?.c) && typeof m.cs === 'string') seen.set('c' + m.c, { c: m.c, cs: m.cs });
+    else if (key(m?.v) && key(m.f) && typeof m.vs === 'string' && typeof m.fs === 'string')
+        seen.set(m.v + '-' + m.f, { v: m.v, f: m.f, vs: m.vs, fs: m.fs });
+}
+if (!args.play) await tab.exposeFunction('aiverseRecordWgslMiss', remember);
 const logs = [];
 tab.on('console', m => logs.push(m.text()));
 tab.on('pageerror', e => logs.push('pageerror: ' + e.message + (args.verbose ? '\n' + e.stack : '')));
 await tab.goto(`http://localhost:${server.address().port}/${page}?${args.gfx === 'default' ? '' : 'gfx=' + (typeof args.gfx === 'string' ? args.gfx : 'webgpu')}${args.play ? '' : '&wgslrecord=1'}${args.query || ''}`);
 // Poll: a busy page (pipeline builds on a software adapter) may not answer for a while; keep what was seen.
-const seen = new Map();
 const deadline = Date.now() + 1000 * Number(args.seconds || 90);
 let unanswered = 0;
 const until = args.until ? new RegExp(args.until) : null;
@@ -92,7 +102,7 @@ while (Date.now() < deadline) {
         tab.evaluate(() => (window.Module && Module.aiverseWgslMisses) || []).catch(() => null),
         new Promise(r => setTimeout(() => r(null), 15000))]);
     if (got === null) { ++unanswered; continue; }
-    for (const m of got) seen.set(m.c ? `c${m.c}` : `${m.v}-${m.f}`, m);
+    for (const m of got) remember(m);
     if (until && logs.some(l => until.test(l))) break;
 }
 if (unanswered) console.log(`page did not answer ${unanswered} poll(s) (main thread busy)`);
