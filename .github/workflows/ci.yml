@@ -465,6 +465,10 @@ jobs:
       - name: Shipped page stays on WebGPU; falls back without its pack
         run: tools/webgpu/ship_pack.sh verify dist/web build/.temp/webgpu-verify
       - name: Smoke test (WebGL2 page path unchanged)
+        # Bound software rasterization cost while requiring a real match before capture.
+        env:
+          AIVERSE_SMOKE_VIEWPORT: 640x380
+          AIVERSE_SMOKE_REQUIRE_MATCH: '1'
         run: node platform/web/smoke.mjs dist/web web-webgpu-smoke 20 'map=0&spectate&gfx=webgl2'
       - name: Browser GPU twins from an empty pack
         run: |

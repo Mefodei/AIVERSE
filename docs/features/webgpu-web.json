@@ -91,7 +91,7 @@
   "checks": {
     "implementation": {
       "status": "pass",
-      "note": "WebGPU device (engine/gfx/webgpu) draws the WebGL2 render tier from an offline WGSL pack, compute with the Vulkan ABI, pass timers; WebGL2 fallback on every failure.",
+      "note": "The shipped WebGL2 smoke requires a match frame at 640x380 on SwiftShader. WebGPU device (engine/gfx/webgpu) draws the WebGL2 render tier from an offline WGSL pack, compute with the Vulkan ABI, pass timers; WebGL2 fallback on every failure.",
       "evidence": [
         "docs/webgpu.md",
         "docs/agent-handoffs/webgpu-web-w3.md",
