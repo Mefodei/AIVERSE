@@ -23,3 +23,15 @@ a release. Keep remaining platform, representative workload, installed
 Studio, actual permitted export, publication and previous shared API
 acceptance items open. The roadmap separates implemented behavior from
 these checks. Next verify merged-tree Mac quick and live publication.
+
+## STRATA archive naming
+
+The initial build on 5f966efcc1 was stopped before CTest to link the pending
+manifests to acceptance items. Mac quick at a43c2a5b27504d2f6af8f3d60bf7d5188f3bc759
+failed only compute_twin_catalog. The existing GPU-TWIN file I/O exemption
+in engine/render/StrataDiskPages.cpp was absent from the shared registry.
+b4e2cbc737a3468de579cba955e4d6d9e141f959 added render.strata_archive_name
+to engine/compute/ComputeTwinCatalog.h. docs/strata.md explains the file hash.
+docs/evidence/studio51-compute-repeat.json covers catalog, policy, profiler,
+five Studio and import CTests, two MCP checks, type checking, panel tests and
+runtime flag references. Repeat full Mac quick before integration.

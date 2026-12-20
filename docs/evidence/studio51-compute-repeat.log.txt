@@ -1,0 +1,18 @@
+Editor and workspace exit 0
+1/8 Test #289: asset_license_import .............   Passed    6.67 sec
+2/8 Test #524: strata_portable ..................   Passed    0.16 sec
+3/8 Test #528: strata_disk_pages ................   Passed    0.30 sec
+4/8 Test #531: compute_profile ..................   Passed    0.33 sec
+5/8 Test #532: compute_policy ...................   Passed    0.34 sec
+6/8 Test #550: compute_twin_catalog .............   Passed    0.41 sec
+7/8 Test #734: asset_license_workspace ..........   Passed   12.75 sec
+8/8 Test #756: strata_editor ....................   Passed   20.80 sec
+100% tests passed, 0 tests failed out of 8
+vivid/portrait_mcp exit 0
+VIVID portrait schema, legacy roles, save, invalid overwrite and reopen passed
+strata_cook_mcp exit 0
+geometry_instances_list PASS
+Cooked bytes 422
+TypeScript exit 0
+Panels exit 0
+Runtime flags exit 0

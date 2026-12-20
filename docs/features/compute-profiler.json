@@ -221,7 +221,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "TRANSMUTE exemption entries checked on Mac arm64 with the compute catalog, profile and policy tests. 5.1 Mac repeat covers the updated capture catalog, compute profile and policy, Motion Director, and 580 Studio web tests. Earlier checks follow. Mac hardware Metal bench, game ORCA, Studio session, catalog, TypeScript and dock tests. Linux reports retained for historical context. Rechecked on the local squash candidate. CMake targets rebuilt from the combined tree. Workspace probes reused the arm64 source branch executable. F30 reran the profile and policy executables, the 211-row catalogue audit and the scoped LIQUA consumer.",
+      "note": "STRATA archive naming is file I/O. Mac compute_twin_catalog, compute_profile and compute_policy passed. TRANSMUTE exemption entries checked on Mac arm64 with the compute catalog, profile and policy tests. 5.1 Mac repeat covers the updated capture catalog, compute profile and policy, Motion Director, and 580 Studio web tests. Earlier checks follow. Mac hardware Metal bench, game ORCA, Studio session, catalog, TypeScript and dock tests. Linux reports retained for historical context. Rechecked on the local squash candidate. CMake targets rebuilt from the combined tree. Workspace probes reused the arm64 source branch executable. F30 reran the profile and policy executables, the 211-row catalogue audit and the scoped LIQUA consumer.",
       "evidence": [
         "docs/evidence/motion-catalog-e7b52ff9.json",
         "docs/agent-handoffs/pr654-catalog-consumers.md",
@@ -235,7 +235,8 @@
         "docs/evidence/tuning-main-mac.json",
         "docs/evidence/liqua-neighbors-f30.json",
         "docs/evidence/transmute-verified-main-510.json",
-        "docs/evidence/transmute-verified-main-510.log.txt"
+        "docs/evidence/transmute-verified-main-510.log.txt",
+        "docs/evidence/studio51-compute-repeat.json"
       ]
     },
     "handoff": {
@@ -279,6 +280,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/transmute-verified-main-510.json"
+    "docs/evidence/studio51-compute-repeat.json"
   ]
 }

@@ -132,7 +132,8 @@
         "docs/evidence/asset-license-ledger-8c3cadf050.json",
         "docs/evidence/combined-510-68ef07ad93.json",
         "docs/evidence/flito-glb-perf-c142601f1a.json",
-        "docs/evidence/studio51-integration-1dac6b72.json"
+        "docs/evidence/studio51-integration-1dac6b72.json",
+        "docs/evidence/studio51-compute-repeat.json"
       ]
     },
     "handoff": {
@@ -178,6 +179,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/studio51-integration-1dac6b72.json"
+    "docs/evidence/studio51-compute-repeat.json"
   ]
 }

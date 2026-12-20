@@ -28,7 +28,8 @@
     "engine/render/StrataPortableRender.cpp",
     "engine/render/StrataPortableRender.h",
     "tests/render/strata_disk_pages.cpp",
-    "tests/render/strata_portable.cpp"
+    "tests/render/strata_portable.cpp",
+    "engine/compute/ComputeTwinCatalog.h"
   ],
   "traits": {
     "editable": true,
@@ -146,7 +147,8 @@
       "note": "Three focused Mac CTests and the standalone MCP round trip passed.",
       "evidence": [
         "docs/evidence/strata51-metal-studio-8fd15cdd.json",
-        "docs/evidence/studio51-integration-1dac6b72.json"
+        "docs/evidence/studio51-integration-1dac6b72.json",
+        "docs/evidence/studio51-compute-repeat.json"
       ]
     },
     "handoff": {
@@ -188,6 +190,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/studio51-integration-1dac6b72.json"
+    "docs/evidence/studio51-compute-repeat.json"
   ]
 }

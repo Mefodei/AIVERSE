@@ -1,0 +1,12 @@
+{
+  "sha": "b4e2cbc737a3468de579cba955e4d6d9e141f959",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "from pathlib import Path\nimport os,subprocess,sys\nb=Path(os.environ[\"Q\"])\ndef run(label,*args):\n r=subprocess.run(args,capture_output=True,text=True,timeout=420)\n print(label,\"exit\",r.returncode,flush=True)\n for l in r.stdout.splitlines():\n  if (\" Test #\" in l or \"tests passed,\" in l or l.startswith((\"VIVID portrait\",\"Cooked bytes\",\"geometry_instances_list PASS\"))) and \"Test project\" not in l:print(l)\n if r.returncode:sys.exit(r.returncode)\nrun(\"Editor and workspace\",\"ctest\",\"--test-dir\",b,\"-C\",\"Debug\",\"-R\",\"^(compute_twin_catalog|compute_profile|compute_policy|asset_license_import|asset_license_workspace|strata_editor|strata_disk_pages|strata_portable)$\",\"--no-tests=error\")\nfor t in [\"vivid/portrait_mcp\",\"strata_cook_mcp\"]:\n run(t,sys.executable,\"-B\",\"tests/\"+t+\".py\",b/\"aiversemcp\",Path.cwd())\nrun(\"TypeScript\",\"npm\",\"--prefix\",\"apps/studio-web\",\"run\",\"typecheck\")\nrun(\"Panels\",\"npm\",\"--prefix\",\"apps/studio-web\",\"run\",\"test:dock\")\nrun(\"Runtime flags\",sys.executable,\"-B\",\"tools/flags/runtime_flags.py\")"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio51-compute-repeat.log.txt",
+  "sha256": "b921d649bc18e1476afa4d1ec969e82875968bea62c83ca4b184315ae8ac51c9"
+}
