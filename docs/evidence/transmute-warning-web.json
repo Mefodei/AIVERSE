@@ -1,0 +1,11 @@
+{
+  "sha": "e3bf3972e2aab4317a1da27d24882d88f618b5e9",
+  "argv": [
+    "bash",
+    "-ec",
+    "\npython3.12 -B tests/site_web_demos.py\npython3.12 -B tools/site/build.py check\npython3.12 -B - << \"PY\"\nfrom pathlib import Path\nimport json,os,sys\nsys.path.insert(0,\"tools/site\")\nfrom web_demos import copy_web_demos,unversioned_index\nsite=Path(os.environ[\"BUILD_ROOT\"])/\"verified\"\np=site/\"demos/transmute\"\nmanifest=json.load(open(\"site/manifest.json\"))[\"webDemos\"][\"transmute\"]\ncopy_web_demos({\"transmute\":manifest},site,None,Path.cwd())\nassert unversioned_index((p/\"index.html\").read_bytes())==Path(\"demos/transmute/index.html\").read_bytes()\nassert (p/\"viewer.js\").read_bytes()==Path(\"demos/transmute/viewer.js\").read_bytes()\nprint(\"Five pins verified. Unversioned HTML and viewer match the source.\")\nPY\nCHECK_WEBKIT=1 node demos/transmute/check.cjs \"$BUILD_ROOT/verified/demos/transmute\" \"$BUILD_ROOT/verified-frames\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/transmute-warning-web.log.txt",
+  "sha256": "7333a85497f9a576dfc89a1123b9fc3b4b60bd8ef8991dde3901cc48bb607a25"
+}

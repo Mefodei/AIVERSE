@@ -70,9 +70,16 @@ def copy_web_demos(entries, out, demo_root, repo):
                     or not re.fullmatch(r'[a-f0-9]{64}', digest)):
                 raise ValueError(f'invalid demo asset: {slug}/{name}')
             relative = f'demos/{slug}/{name}'
+            data = None
             if source and source.exists():
                 data = (source / name).read_bytes()
-            else:
+            elif name == 'index.html' and (repo / relative).is_file():
+                # A checked-in page can change independently of its published WASM.
+                # Other demos have source templates that differ from their built pages.
+                page = (repo / relative).read_bytes()
+                if hashlib.sha256(page).hexdigest() == digest:
+                    data = page
+            if data is None:
                 previous = subprocess.run(['git', 'cat-file', 'blob', f'origin/gh-pages:{relative}'],
                                           cwd=repo, capture_output=True)
                 if previous.returncode:

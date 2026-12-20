@@ -1,5 +1,5 @@
 "use strict";
-const { chromium } = require("playwright");
+const { chromium, webkit } = require("playwright");
 const fs = require("node:fs");
 const http = require("node:http");
 const assert = require("node:assert/strict");
@@ -9,6 +9,31 @@ const types = {
     "index.html": "text/html", "index.js": "text/javascript", "viewer.js": "text/javascript",
     "index.wasm": "application/wasm", "THIRD_PARTY_NOTICES.txt": "text/plain"
 };
+async function checkUnsupported(page, url, engine) {
+    for (const [width, height] of [[320,568],[1140,840]]) {
+        await page.setViewportSize({width,height});
+        for (const lang of ["ru","en"]) {
+            await page.goto(url.replace("=ru","="+lang));
+            await page.waitForSelector('body[data-ready="unsupported"]');
+            assert.equal(await page.locator("button:enabled").count(),0);
+            assert.equal(await page.locator(".scene:visible,.stats:visible,#canvas:visible").count(),0);
+            const warning = page.locator("#status");
+            assert.match(await warning.innerText(),lang==="ru" ? /нужен WebGPU/ : /WebGPU is required/);
+            const layout = await warning.evaluate(el => {
+                const r=el.getBoundingClientRect();
+                return {
+                    visible:r.width>0 && r.height>0 && r.top>=0 && r.left>=0 && r.right<=innerWidth &&
+                            r.bottom<=innerHeight && scrollY===0 && document.documentElement.scrollWidth<=innerWidth,
+                    above:r.bottom<=document.getElementById("stage").getBoundingClientRect().top
+                };
+            });
+            assert.deepEqual(layout,{visible:true,above:true},engine+" "+lang+" "+width+"px "+JSON.stringify(layout));
+            await page.screenshot({path:path.join(frames,engine+"-unsupported-"+width+"-"+lang+".jpg"),quality:90});
+        }
+    }
+    console.log(engine,"WebGPU warning visible above both panels at 320 and 1140px in RU and EN");
+}
+
 async function run() {
     fs.mkdirSync(frames, {recursive:true});
     const { chromeFlags } = await import("../../tools/webgpu/chrome_flags.mjs");
@@ -47,6 +72,9 @@ async function run() {
             await page.goto(address);
             await page.waitForSelector("body[data-ready]").catch(e => { throw Error([e.message,...errors].join("\n")); });
             assert.equal(await page.getAttribute("body","data-ready"), "true");
+            assert.equal(await page.locator(".scene:visible").count(),2);
+            assert.ok(await page.evaluate(() => document.getElementById("status").getBoundingClientRect().top >=
+                document.getElementById("stage").getBoundingClientRect().bottom));
             assert.deepEqual(await page.evaluate(() => [...new Set(window.graphicsContexts)]), ["webgpu"]);
             const metrics = await page.evaluate(() => {
                 const wasm = performance.getEntriesByType("resource").find(r => new URL(r.name).pathname.endsWith(".wasm"));
@@ -91,10 +119,25 @@ async function run() {
         assert.equal(devices,3);
         assert.equal(programs,3);
         await page.addInitScript(() => Object.defineProperty(navigator,"gpu",{value:undefined}));
-        await page.goto(url);
-        await page.waitForSelector('body[data-ready="unsupported"]');
-        assert.equal(await page.locator("button:enabled").count(),0);
+        await checkUnsupported(page,url,"chrome");
         assert.deepEqual(await page.evaluate(() => window.graphicsContexts),[]);
+        if (process.env.CHECK_WEBKIT) {
+            const webkitBrowser = await webkit.launch({executablePath:process.env.WEBKIT_EXECUTABLE_PATH});
+            try {
+                const wk = await webkitBrowser.newPage();
+                wk.setDefaultTimeout(15000);
+                await wk.goto(url);
+                await wk.waitForSelector("body[data-ready]");
+                const available = await wk.getAttribute("body","data-ready")==="true";
+                console.log("WebKit",webkitBrowser.version(),"default WebGPU ready",available);
+                if (available) {
+                    await wk.click("#swap");
+                    await wk.locator("#gate").filter({hasText:"открыты"}).waitFor();
+                    await wk.addInitScript(() => Object.defineProperty(navigator,"gpu",{value:undefined}));
+                }
+                await checkUnsupported(wk,url,"webkit");
+            } finally { await webkitBrowser.close(); }
+        }
         console.log("AIVERSE WebGPU active. Missing WebGPU disables controls without a WebGL fallback.");
         console.log("TRANSMUTE desktop, narrow layout, mouse, touch, keyboard, expiry and reset passed");
     } finally {

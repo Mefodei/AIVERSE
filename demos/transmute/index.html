@@ -20,8 +20,13 @@ section{overflow:hidden;border:1px solid #ccc9bc;border-radius:20px;display:flex
 #canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .scene{width:100%;aspect-ratio:500/270}
 .row,.toolbar,.desc{background:#fffcf6}
-body[data-ready="unsupported"] .scene{background:#102633}
-body[data-ready="unsupported"] #status{font-size:16px;color:#913e25}
+body[data-ready="unsupported"] main{display:flex;flex-direction:column}
+body[data-ready="unsupported"] .grid{order:1}
+body[data-ready="unsupported"] :is(.scene,.stats,#canvas){display:none}
+body[data-ready="unsupported"] footer{display:contents}
+body[data-ready="unsupported"] #credits{order:2;align-self:flex-end;margin-top:15px}
+body[data-ready="unsupported"] #status{padding:14px 16px;margin-bottom:18px;border:1px solid #c99377;border-radius:12px;background:#fff6e8;
+  font:600 16px/1.45 system-ui,sans-serif;letter-spacing:normal;color:#85351d}
 p.desc{margin:0;padding:16px 22px 4px;flex:1}
 .stats{border-bottom:1px solid #ddd7cc;background:#f5f2ea;font-size:13px;font-weight:500;letter-spacing:0;padding-block:12px}
 .stats strong{color:#086652;font-weight:700}
@@ -57,7 +62,7 @@ p.desc{padding:13px 15px 3px}button{font-size:15px;padding:12px}.tag{font-size:1
 <div class="toolbar"><button class="primary" id="spring" data-widget="1" disabled>Обменять на 6 с</button><button id="drop" data-widget="2" disabled>Бросить мяч</button></div>
 </section>
 </div>
-<footer><span id="status" class="status">…</span><a id="credits" href="THIRD_PARTY_NOTICES.txt">Лицензии</a></footer>
+<footer><span id="status" class="status" role="status">…</span><a id="credits" href="THIRD_PARTY_NOTICES.txt">Лицензии</a></footer>
 </main>
 <script>var Module={canvas:document.getElementById("canvas"),onAbort(){document.querySelector("#status").textContent="WebAssembly error"}};</script>
 <script src="viewer.js"></script>

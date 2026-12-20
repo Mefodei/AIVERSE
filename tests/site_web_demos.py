@@ -89,6 +89,18 @@ class WebDemoPublication(unittest.TestCase):
             copy_web_demos(manifest, out, None, repo)
             for name, data in files.items():
                 self.assertEqual((out / 'demos/range' / name).read_bytes(), data)
+            # A matching source page can ship on its own with the pinned Pages runtime.
+            page = b'<script src="index.js"></script>'
+            (repo / 'demos/range/index.html').write_bytes(page)
+            manifest['range']['index.html'] = hashlib.sha256(page).hexdigest()
+            (repo / 'demos/range/bin/game.wasm').unlink()
+            copy_web_demos(manifest, out, None, repo)
+            self.assertEqual((out / 'demos/range/index.html').read_bytes(), versioned_index(page, manifest['range']))
+            self.assertEqual((out / 'demos/range/bin/game.wasm').read_bytes(), files['bin/game.wasm'])
+            # Unbuilt templates must not replace matching published pages.
+            manifest['range']['index.html'] = hashlib.sha256(files['index.html']).hexdigest()
+            copy_web_demos(manifest, out, None, repo)
+            self.assertEqual((out / 'demos/range/index.html').read_bytes(), files['index.html'])
             (root / 'range/index.html').write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
                 copy_web_demos(manifest, out, root, repo)

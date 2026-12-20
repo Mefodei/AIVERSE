@@ -1,0 +1,15 @@
+.s..........
+----------------------------------------------------------------------
+Ran 12 tests in 1.734s
+
+OK (skipped=1)
+324 entries, 0 errors
+Five pins verified. Unversioned HTML and viewer match the source.
+cold {"ms":117,"bytes":1408695,"decoded":1408395,"fits":true}
+repeat {"ms":63,"bytes":0,"decoded":1408395,"fits":true}
+english {"ms":40,"bytes":0,"decoded":1408395,"fits":true}
+chrome WebGPU warning visible above both panels at 320 and 1140px in RU and EN
+WebKit 27.2 default WebGPU ready false
+webkit WebGPU warning visible above both panels at 320 and 1140px in RU and EN
+AIVERSE WebGPU active. Missing WebGPU disables controls without a WebGL fallback.
+TRANSMUTE desktop, narrow layout, mouse, touch, keyboard, expiry and reset passed

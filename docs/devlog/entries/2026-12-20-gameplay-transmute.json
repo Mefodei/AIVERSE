@@ -20,8 +20,8 @@
   ],
   "verified": "Обе сцены AIVERSE проверили на Mac с Metal и в Chrome с WebGPU. В браузере проверили мышь, клавиатуру, эмуляцию касаний и запуск из кеша. В сетевом тесте опоздавшая команда и повторная доставка истории дали тот же результат без двойного списания.",
   "verifiedEn": "Both AIVERSE scenes ran on Mac with Metal and in Chrome with WebGPU. Browser tests covered mouse, keyboard, emulated touch and a warm cache. A delayed command and repeated history produced matching results without a second charge in the network test.",
-  "limits": "Для запуска AIVERSE в браузере нужен WebGPU. В примере заданы две пары предметов. После перезагрузки страницы оба опыта начинаются заново.",
-  "limitsEn": "The AIVERSE browser build requires WebGPU. The demo uses two preset pairs of objects. Reloading the page resets both experiments.",
+  "limits": "Для запуска нужен WebGPU. Если он недоступен, над обоими опытами появится подсказка. В примере заданы две пары предметов. После перезагрузки страницы оба опыта начинаются заново.",
+  "limitsEn": "The demo requires WebGPU. If it is unavailable, a message appears above both experiments. The demo uses two preset pairs of objects. Reloading the page resets both experiments.",
   "branch": "feature/aiv510_transmute_tools",
   "commit": "c2cb179218a3a6d8de88ddec6b1832b5116ab906",
   "media": [
@@ -34,6 +34,11 @@
       "src": "docs/devlog/media/2026-12-20-gameplay-transmute/after.jpg",
       "caption": "Монета весит 9 кг и удерживает плиту. Упругий пол подбрасывает мяч выше двух метров.",
       "captionEn": "The 9 kg coin holds the plate down. The springy floor sends the ball more than two metres into the air."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-20-gameplay-transmute/mobile.jpg",
+      "caption": "На узком экране опыты идут друг за другом. Монета держит ворота открытыми.",
+      "captionEn": "On a narrow screen the experiments stack vertically. The coin holds the gate open."
     }
   ],
   "links": [

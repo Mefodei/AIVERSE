@@ -25,6 +25,7 @@
     "docs/agent-handoffs/transmute-demo.md",
     "docs/agent-handoffs/transmute-initial.md",
     "docs/agent-handoffs/transmute-tools.md",
+    "docs/agent-handoffs/transmute-warning.md",
     "docs/agent-handoffs/transmute.md",
     "docs/agents/feature-policy.json",
     "docs/devlog/entries/2026-12-20-gameplay-transmute.json",
@@ -79,6 +80,13 @@
     "docs/evidence/transmute-verified-version-510.log.txt",
     "docs/evidence/transmute-version-510.json",
     "docs/evidence/transmute-version-510.log.txt",
+    "docs/evidence/transmute-warning-chrome.jpg",
+    "docs/evidence/transmute-warning-combined.json",
+    "docs/evidence/transmute-warning-combined.log.txt",
+    "docs/evidence/transmute-warning-simulator.png",
+    "docs/evidence/transmute-warning-web.json",
+    "docs/evidence/transmute-warning-web.log.txt",
+    "docs/evidence/transmute-warning-webkit.jpg",
     "docs/features/compute-profiler.json",
     "docs/features/studio-hierarchy-groups-50.json",
     "docs/features/transmute.json",
@@ -105,8 +113,10 @@
     "tests/ecs_transmute_host_test.cpp",
     "tests/ecs_transmute_test.cpp",
     "tests/libraries/transmute_document_test.cpp",
+    "tests/site_web_demos.py",
     "tools/mcp/audit_registry.py",
     "tools/mcp/test_transmute_stdio.py",
+    "tools/site/web_demos.py",
     "tools/skills/catalog.py"
   ],
   "traits": {
@@ -263,7 +273,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac arm64 Fixed and Float ASan + UBSan, compute catalog, policy, profile and numeric mode checks passed. Consumer 6/6, GameCore loopback, MCP and Chrome WebGPU passed. Registered checks 8/8, StudioSession, Metal frame, regenerated bundle, site and bilingual popup passed. See integration handoff for Mac quick.",
+      "note": "Mac arm64 Fixed and Float ASan + UBSan, compute catalog, policy, profile and numeric mode checks passed. Consumer 6/6, GameCore loopback, MCP and Chrome WebGPU passed. Registered checks 8/8, StudioSession, Metal frame, regenerated bundle, site and bilingual popup passed. See integration handoff for Mac quick. The web maintenance check covers the pinned bundle, both languages, narrow and wide layouts, successful Chrome interactions and unsupported WebGPU. The earlier native results are historical.",
       "evidence": [
         "docs/evidence/transmute-rhi-510.json",
         "docs/evidence/transmute-stage4b.json",
@@ -271,7 +281,11 @@
         "docs/evidence/transmute-main-510.log.txt",
         "docs/evidence/transmute-main-510.json",
         "docs/evidence/transmute-verified-main-510.json",
-        "docs/evidence/transmute-verified-main-510.log.txt"
+        "docs/evidence/transmute-verified-main-510.log.txt",
+        "docs/evidence/transmute-warning-web.json",
+        "docs/evidence/transmute-warning-web.log.txt",
+        "docs/evidence/transmute-warning-combined.json",
+        "docs/evidence/transmute-warning-combined.log.txt"
       ]
     },
     "handoff": {
@@ -282,7 +296,8 @@
         "docs/agent-handoffs/transmute.md",
         "docs/agent-handoffs/transmute-tools.md",
         "docs/evidence/transmute-rhi-510.log.txt",
-        "docs/evidence/transmute-main-510.log.txt"
+        "docs/evidence/transmute-main-510.log.txt",
+        "docs/agent-handoffs/transmute-warning.md"
       ]
     },
     "documentation": {
@@ -298,14 +313,18 @@
     },
     "publishing": {
       "status": "pass",
-      "note": "Five verified assets, bilingual entry and real frames. Chrome cold, warm, unsupported and embedded tests passed. Both English and Russian guides open the working demo in the deployed layout. Public delivery checked separately after main.",
+      "note": "Five verified assets, bilingual entry and real frames. Chrome WebGPU cold and cached visits passed. Checked warning placement in Chrome, WebKit and the iOS simulator. Public delivery requires main integration.",
       "evidence": [
         "site/manifest.json",
         "docs/devlog/entries/2026-12-20-gameplay-transmute.json",
         "docs/devlog/media/2026-12-20-gameplay-transmute/before.jpg",
         "docs/devlog/media/2026-12-20-gameplay-transmute/mobile.jpg",
         "docs/evidence/transmute-rhi-510.log.txt",
-        "docs/evidence/transmute-main-510.log.txt"
+        "docs/evidence/transmute-main-510.log.txt",
+        "docs/evidence/transmute-warning-chrome.jpg",
+        "docs/evidence/transmute-warning-simulator.png",
+        "docs/evidence/transmute-warning-web.log.txt",
+        "docs/evidence/transmute-warning-webkit.jpg"
       ]
     }
   },
@@ -327,6 +346,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/transmute-verified-main-510.json"
+    "docs/evidence/transmute-warning-combined.json"
   ]
 }

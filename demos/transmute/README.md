@@ -51,6 +51,10 @@ AIVERSE_CONTENT="$PWD" "$CMAKE_BUILD/aiverse_transmute_native" --lang=en
 Serve the web folder over HTTPS or loopback HTTP with the application/wasm MIME type. Use
 `?lang=ru` or `?lang=en` to override the browser language. The test serves
 only demo files on loopback, checks cold and repeat visits, and captures both
-layouts. The native CMake target is `aiverse_transmute_demo_test` (CTest
+layouts. Set `CHECK_WEBKIT=1` to include Playwright WebKit. Supply
+`WEBKIT_EXECUTABLE_PATH` when using a custom WebKit launcher. Without WebGPU
+the page shows an explanation before the two experiments and disables input.
+The tests check the message in both languages at 320 and 1140 CSS pixels.
+The native CMake target is `aiverse_transmute_demo_test` (CTest
 `transmute_demo`). The demo starts fresh on reload and has no save or network
 host. Keep build artifacts outside Git.
