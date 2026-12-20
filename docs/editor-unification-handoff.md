@@ -2200,3 +2200,18 @@ Hierarchy deletion, Inspector and focus. See docs/agent-handoffs/ecs-mapdoc-50.m
 for exact files, syntax coverage and the existing Studio terrain warning.
 Mac arm64 ASan + UBSan document/selection regression passed 32 checks.
 No integrated host or interaction run. Integrator to rebuild Editor and Studio.
+
+## 2026-12-20 · TRANSMUTE document authoring
+
+The native Inspector maps TransmuteBody fields to scoped studio.setProperties. Studio and MCP share engine/mechanics/TransmuteDocument.h. See [the stage record](agent-handoffs/transmute-tools.md) for exact checks and remaining runtime work.
+### TRANSMUTE · 2026-12-20
+
+Stage 3 `3f1272389f284650a41af4edb0884679d295db0b` adds [native lease and permission fields](gameplay/transmute.md). Editor changes must respect both endpoint locks. No Studio workflow verification at this stage.
+
+### TRANSMUTE body · 2026-12-20
+
+`932ffe4111ce272e643754103b83424c2373e155` supplies [installBody and host registration](gameplay/transmute.md). Setup rejects duplicate bodies, nonfinite authoring values and invalid bounds. Authoring remains a separate integration.
+
+### TRANSMUTE costs · 2026-12-20
+
+`ec365257cc9114ee80a8cd8dfb3bbada269c471c` adds [optional integer credits, price and duration cap](gameplay/transmute.md). Positive caps on either endpoint exclude permanent actions. No editor verification in this branch.

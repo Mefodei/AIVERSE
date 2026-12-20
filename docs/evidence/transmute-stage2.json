@@ -1,0 +1,11 @@
+{
+  "sha": "fa8c1089a7a5efa7428cffb9839696808cf02555",
+  "argv": [
+    "bash",
+    "-ec",
+    "for mode in 0 1; do\n  clang++ -std=c++20 -Wall -Wextra -Werror -I. -O2 -DNDEBUG -DAIVERSE_NUMERIC_FLOAT=$mode tests/ecs_transmute_test.cpp -o \"$BUILD_ROOT/transmute-$mode\"\n  \"$BUILD_ROOT/transmute-$mode\"\n  echo PASS-$mode\ndone\nfor mode in 0 1; do\nclang++ -std=c++20 -I. -O1 -DAIVERSE_NUMERIC_FLOAT=$mode -fsanitize=address,undefined -fno-sanitize-recover=all tests/ecs_transmute_test.cpp -o \"$BUILD_ROOT/transmute-asan\"\n\"$BUILD_ROOT/transmute-asan\"\necho PASS-sanitized-$mode\ndone"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/transmute-stage2.log.txt",
+  "sha256": "9860d22ed5c1a3534b3d222e51c22c8c4f2158b0be9c99484e0cb9278711dbb1"
+}

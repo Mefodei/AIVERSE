@@ -1,0 +1,49 @@
+{
+  "id": "2026-12-20-gameplay-transmute",
+  "date": "2026-12-20",
+  "system": "gameplay",
+  "status": "done",
+  "author": "gameplay",
+  "title": "TRANSMUTE. Как открыть ворота одной монетой",
+  "titleEn": "TRANSMUTE. Opening a gate with a single coin",
+  "summary": "Нажимной плите нужно пять килограммов. На ней лежит монета весом всего килограмм. Обменяйте её массу с гирей и посмотрите, как поднимутся ворота.",
+  "summaryEn": "The pressure plate needs five kilograms. The coin on it weighs just one. Exchange its mass with the weight and watch the gate open.",
+  "body": [
+    "Монета и гиря остаются на своих местах. После обмена монета весит девять килограммов, а гиря один. Повторный обмен закрывает ворота.",
+    "Во втором опыте пол на шесть секунд получает упругость пружины. Бросьте мяч, пока идёт отсчёт, а затем ещё раз после возврата свойств. Пунктирная линия показывает высоту отскока.",
+    "Чтобы настроить обмен в своей сцене, добавьте компонент TRANSMUTE двум объектам в инспекторе Studio. Выберите доступные свойства, укажите, кто может их передавать и получать, задайте цену действия и срок в тиках."
+  ],
+  "bodyEn": [
+    "The coin and the weight stay in place. The coin now weighs nine kilograms and the weight just one. Swap again to close the gate.",
+    "In the second experiment the floor gains the spring’s bounce for six seconds. Drop the ball during the countdown and again after the properties return. A dashed line marks the rebound height.",
+    "To set up an exchange in your own scene, add TRANSMUTE to two objects in the Studio Inspector. Choose which properties they can send or receive. Set an action cost and a time limit in ticks."
+  ],
+  "verified": "Обе сцены AIVERSE проверили на Mac с Metal и в Chrome с WebGPU. В браузере проверили мышь, клавиатуру, эмуляцию касаний и запуск из кеша. В сетевом тесте опоздавшая команда и повторная доставка истории дали тот же результат без двойного списания.",
+  "verifiedEn": "Both AIVERSE scenes ran on Mac with Metal and in Chrome with WebGPU. Browser tests covered mouse, keyboard, emulated touch and a warm cache. A delayed command and repeated history produced matching results without a second charge in the network test.",
+  "limits": "Для запуска AIVERSE в браузере нужен WebGPU. В примере заданы две пары предметов. После перезагрузки страницы оба опыта начинаются заново.",
+  "limitsEn": "The AIVERSE browser build requires WebGPU. The demo uses two preset pairs of objects. Reloading the page resets both experiments.",
+  "branch": "feature/aiv510_transmute_tools",
+  "commit": "c2cb179218a3a6d8de88ddec6b1832b5116ab906",
+  "media": [
+    {
+      "src": "docs/devlog/media/2026-12-20-gameplay-transmute/before.jpg",
+      "caption": "Монета весит 1 кг, ворота закрыты. Мяч едва отскакивает от пола.",
+      "captionEn": "The 1 kg coin leaves the gate closed. The ball barely bounces off the floor."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-20-gameplay-transmute/after.jpg",
+      "caption": "Монета весит 9 кг и удерживает плиту. Упругий пол подбрасывает мяч выше двух метров.",
+      "captionEn": "The 9 kg coin holds the plate down. The springy floor sends the ball more than two metres into the air."
+    }
+  ],
+  "links": [
+    {
+      "title": "TRANSMUTE",
+      "href": "https://chromealex.github.io/AIVERSE/demos/transmute/"
+    },
+    {
+      "title": "C++ / Studio",
+      "href": "docs/gameplay/transmute.md"
+    }
+  ]
+}

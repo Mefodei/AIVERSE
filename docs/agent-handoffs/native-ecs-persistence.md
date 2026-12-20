@@ -250,3 +250,15 @@ See docs/agent-handoffs/ecs-only-migration-e5.md.
 Select v21 for scripted waves before v20 for painted regions or trigger
 rectangles and v19 for native command cooldowns. The built-in MapWave pool
 requires no native registry change. See the E5 handoff.
+
+### TRANSMUTE · 2026-12-20
+
+`3f1272389f284650a41af4edb0884679d295db0b` adds field-wise IO for rule, access and lease slots. No implicit registration. See [the stage 3 handoff](transmute.md) for native archive checks and the remaining host registration boundary.
+
+### TRANSMUTE host · 2026-12-20
+
+`932ffe4111ce272e643754103b83424c2373e155` registers seven opt-in body schemas and cross-validates loaded property bounds, access and lease pairs. [Host validation](transmute.md) covers both numeric modes, including an orphan before cleanup. Existing projects do not register these automatically.
+
+### TRANSMUTE costs · 2026-12-20
+
+`ec365257cc9114ee80a8cd8dfb3bbada269c471c` adds the separate `transmute.budget` v1 schema. Register only for worlds using action budgets. [Host tests](transmute.md) verify save and replay of shared credits.

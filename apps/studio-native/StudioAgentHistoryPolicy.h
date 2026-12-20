@@ -9,7 +9,7 @@ inline bool studioSceneViewAgentOperation(const std::string& op){
 }
 inline const char* studioAgentHistoryPolicy(const std::string& op){
     static const std::set<std::string> reads={
-        "world_entity","world_entities","world_regions_status",
+        "transmute_get","world_entity","world_entities","world_regions_status",
         "geometry_stats","editor_windows","editor_ui_state","play_status","studio_runtime_entities","studio_runtime_inspect","studio_runtime_regions","studio_runtime_ai_dataset","studio_play_review_preview","studio_device_telemetry",
         "animation_editor","overlay_preview","overlay_plan_preview","overlay_placement_preview",
         "lightbake_status","lightbake_get","mcp_registry","simulation_budget_plan","game_info","rules_get","rules_list",
@@ -27,7 +27,7 @@ inline const char* studioAgentHistoryPolicy(const std::string& op){
         "graph_live_owner_snapshot","graph_live_owner_watch","graph_live_owner_profile","graph_gpu_owner_profile"
     };
     static const std::set<std::string> map={
-        "map_set","map_area","map_heightfield","map_resize","map_mirror","terrain_paint","terrain_level",
+        "transmute_set","map_set","map_area","map_heightfield","map_resize","map_mirror","terrain_paint","terrain_level",
         "field_paint","region_name","region_paint","entity_place","entity_update","entity_delete",
         "road_toggle","player_set","player_remove","planet_forest_set","planet_forest_plant","planet_forest_move","planet_forest_remove"
     };

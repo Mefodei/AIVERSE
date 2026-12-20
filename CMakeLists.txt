@@ -621,6 +621,7 @@ add_library(aiverse_game STATIC
     engine/game/FlowField.cpp
     engine/game/Surface.cpp
     engine/game/GameCore.cpp
+    engine/game/TransmuteMap.cpp
     engine/game/GameCoreAccess.cpp
     engine/game/LiveEdits.cpp
     engine/game/Planets.cpp
@@ -694,6 +695,21 @@ if(AIVERSE_BUILD_TESTS AND NOT EMSCRIPTEN)
         aiverse_engine AIVERSE::libraries)
     add_test(NAME ecs_cross_host_mechanics_test
         COMMAND aiverse_ecs_cross_host_mechanics_test)
+
+    add_executable(aiverse_ecs_transmute_test tests/ecs_transmute_test.cpp)
+    target_include_directories(aiverse_ecs_transmute_test PRIVATE "${PROJECT_SOURCE_DIR}")
+    add_test(NAME ecs_transmute_test COMMAND aiverse_ecs_transmute_test)
+    add_executable(aiverse_transmute_demo_test demos/transmute/main.cpp)
+    target_link_libraries(aiverse_transmute_demo_test PRIVATE aiverse_engine aiverse_world AIVERSE::InputFlow AIVERSE::lib_transmute)
+    add_test(NAME transmute_demo COMMAND aiverse_transmute_demo_test)
+    add_executable(aiverse_transmute_document_test tests/libraries/transmute_document_test.cpp
+        engine/data/Json.cpp engine/core/Fixed.cpp)
+    target_include_directories(aiverse_transmute_document_test PRIVATE "${PROJECT_SOURCE_DIR}")
+    add_test(NAME transmute_document COMMAND aiverse_transmute_document_test)
+
+    add_executable(aiverse_ecs_transmute_host_test tests/ecs_transmute_host_test.cpp)
+    target_link_libraries(aiverse_ecs_transmute_host_test PRIVATE aiverse_engine)
+    add_test(NAME ecs_transmute_host_test COMMAND aiverse_ecs_transmute_host_test)
 endif()
 # Agent playtest observer, report and frames (engine/playtest, docs/playtest.md).
 if(AIVERSE_BUILD_TESTS AND NOT EMSCRIPTEN)
@@ -3547,6 +3563,15 @@ if(AIVERSE_BUILD_TESTS AND NOT EMSCRIPTEN)
     endif()
 endif()
 
+# Exported game sources omit the optional desktop examples.
+if(AIVERSE_DESKTOP AND EXISTS "${PROJECT_SOURCE_DIR}/demos/transmute/NativeHost.cpp")
+    add_executable(aiverse_transmute_native EXCLUDE_FROM_ALL
+        demos/transmute/NativeHost.cpp demos/transmute/Scene.cpp demos/transmute/main.cpp)
+    target_compile_definitions(aiverse_transmute_native PRIVATE TRANSMUTE_NATIVE_WINDOW=1)
+    target_link_libraries(aiverse_transmute_native PRIVATE
+        aiverse_runtime aiverse_world AIVERSE::InputFlow AIVERSE::lib_transmute)
+endif()
+
 # Model viewer (models agent): models, materials, clips and quality tiers as the game renders them.
 if(AIVERSE_BUILD_TOOLS AND AIVERSE_DESKTOP)
     add_executable(aiverse_modelview
@@ -4904,6 +4929,12 @@ if(AIVERSE_BUILD_TESTS AND NOT EMSCRIPTEN)
     add_test(NAME ecs_ai_waypoints_gamecore_test COMMAND aiverse_ecs_ai_waypoints_gamecore_test
         ${CMAKE_CURRENT_SOURCE_DIR}/examples/native/universal_ai)
     set_tests_properties(ecs_ai_waypoints_gamecore_test PROPERTIES LABELS "AI;ECS" TIMEOUT 120)
+    add_executable(aiverse_ecs_transmute_gamecore_test tests/ecs_transmute_gamecore_test.cpp)
+    target_link_libraries(aiverse_ecs_transmute_gamecore_test PRIVATE aiverse_game aiverse_net AIVERSE::lib_behavior AIVERSE::lib_transmute)
+    add_test(NAME ecs_transmute_gamecore_test COMMAND aiverse_ecs_transmute_gamecore_test
+        "${PROJECT_SOURCE_DIR}/tests/checksums/games/triggerlab"
+        "${PROJECT_SOURCE_DIR}/examples/native/transmute/ai/transmute.json")
+
     add_executable(aiverse_ecs_ai_gather_gamecore_test tests/ecs_ai_gather_gamecore_test.cpp
         examples/native/universal_ai_gather/native/GatherModule.cpp)
     target_link_libraries(aiverse_ecs_ai_gather_gamecore_test PRIVATE aiverse_game AIVERSE::lib_behavior)
@@ -5592,6 +5623,10 @@ if(AIVERSE_BUILD_TESTS AND TARGET aiverse_editor_core)
     add_executable(aiverse_inspector_tests tests/modeling/inspector.cpp)
     target_link_libraries(aiverse_inspector_tests PRIVATE aiverse_editor_core aiverse_modeling aiverse_models aiverse_zstd_dec)
     add_test(NAME model_inspector COMMAND aiverse_inspector_tests ${CMAKE_SOURCE_DIR}/apps/studio-web/src/graphs/inspectorDemo.json)
+    if(TARGET aiversemcp AND Python3_EXECUTABLE)
+        add_test(NAME transmute_mcp COMMAND "${Python3_EXECUTABLE}"
+            "${PROJECT_SOURCE_DIR}/tools/mcp/test_transmute_stdio.py" $<TARGET_FILE:aiversemcp>)
+    endif()
     if(TARGET aiversemcp AND Python3_Interpreter_FOUND)
         add_test(NAME studio_plugin_manager COMMAND ${Python3_EXECUTABLE} -B
             ${CMAKE_SOURCE_DIR}/tests/studio_plugin_manager.py)

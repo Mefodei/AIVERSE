@@ -1,0 +1,11 @@
+{
+  "sha": "9be31588ecbcc32ef63c58f6dc724ea178ad77a5",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nexport AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1\nfor game in triggerlab lua_lab; do\n    echo \"$game\"\n    \"$B/mac/aiverse_ecs_transmute_gamecore_test\" \"tests/checksums/games/$game\" examples/native/transmute/ai/transmute.json\ndone\nctest --test-dir \"$B/delivery/consumer-build\" --no-tests=error --output-on-failure > \"$B/delivery/consumer-net.log\" 2>&1\ngrep -E 'Passed|tests passed' \"$B/delivery/consumer-net.log\"\npython3.12 -B tools/site/build.py check\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/skills/catalog.py check\npython3.12 -B tools/mcp/test_transmute_stdio.py \"$B/mac/aiversemcp\" > \"$B/delivery/net-stdio.log\" 2>&1\ngrep '^PASS' \"$B/delivery/net-stdio.log\"\nnode demos/transmute/check.cjs \"$B/delivery/rhi/web\" \"$B/delivery/net-frames\" > \"$B/delivery/netbrowser.log\" 2>&1\ncat \"$B/delivery/netbrowser.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/transmute-net-version-510.log.txt",
+  "sha256": "7aa02f43b70459ec277ce3577a5a8e238fa4e34f4cee78e07abbbbdf507f7131"
+}

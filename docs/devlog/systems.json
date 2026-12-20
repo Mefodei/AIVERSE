@@ -11178,6 +11178,12 @@
       "essenceEn": "Deterministic mechanics packages any project plugs in: character movement, combat, weapons, items, vehicles, cards, puzzles, colonies and survival.",
       "includes": [
         {
+          "name": "TRANSMUTE",
+          "text": "Обмен массой и упругостью между двумя предметами, передача части массы и возврат свойств по таймеру.",
+          "nameEn": "TRANSMUTE",
+          "textEn": "Exchange mass and restitution between two objects, transfer part of the mass and restore properties on a timer."
+        },
+        {
           "name": "Движение персонажа",
           "text": "Склоны, уступы, лестницы, плавание, лазание, перелезание; рывок, бег и скольжение по стене, крюк, планирование.",
           "nameEn": "Character movement",
@@ -11231,6 +11237,16 @@
         "Save and replay matches bit for bit: everything runs on fixed point and ticks."
       ],
       "roadmap": [
+        {
+          "id": "transmute",
+          "status": "done",
+          "date": "2026-12-20",
+          "target": "5.1.0",
+          "title": "TRANSMUTE — обмен свойствами предметов",
+          "titleEn": "TRANSMUTE — swap object properties",
+          "text": "Поменяйте местами массу монеты и гири или на время перенесите упругость пружины на пол. Правила сцены определят, какие свойства совместимы и когда они вернутся к владельцам.",
+          "textEn": "Swap the mass of a coin and a weight or temporarily give a floor the bounce of a spring. Scene rules determine which properties are compatible and when they return to their owners."
+        },
         {
           "id": "core-ratio-zero-denominator",
           "status": "done",

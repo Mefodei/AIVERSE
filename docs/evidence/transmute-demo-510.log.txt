@@ -1,0 +1,6 @@
+TRANSMUTE mass, plate, rebound, slot expiry, reset and ECS access checks passed
+Web bundle passed path scan
+cold {"ms":250,"bytes":250042,"decoded":249742,"fits":true}
+repeat {"ms":44,"bytes":0,"decoded":249742,"fits":true}
+english {"ms":31,"bytes":0,"decoded":249742,"fits":true}
+TRANSMUTE desktop, narrow layout, mouse, touch, keyboard, expiry and reset passed

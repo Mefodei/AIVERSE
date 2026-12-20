@@ -10,6 +10,7 @@
 #include "PlaytestHost.h"
 #include "engine/gameplay/ConstructionGrid.h"
 #include "MatchChat.h"
+#include "TransmuteMap.h"
 #include "engine/mechanics/WeaponCadence.h"
 #include "../data/JsonCompose.h"
 #include "InitialVars.h"
@@ -277,6 +278,7 @@ void GameCore::setup(Simulation& sim, const Json& rulesIn, const Json& map) {
     // ECS-only E4.2b: the command phase is the declared system "commands" (player commands reach every GameCore
     // operation, rules commands and module command filters; GameCoreAccess.cpp)
     sim.setCommandAccess(coreSystemAccess("commands"));
+    setupTransmuteMap(sim, mapIn);
     // Typed modules extend the host declaration with their own command and state writes.
     native_.load(*this, sim, rulesJson, nativeDefinitions_);
     // rules commands handled in C++ ("native": module id) need that module in nativeModules

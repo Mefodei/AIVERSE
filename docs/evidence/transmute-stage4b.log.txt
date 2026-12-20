@@ -1,0 +1,6 @@
+PASS-rel
+PASS-float
+mode=0 median_empty_ns=7 median_idle_ns=2329
+mode=0 bodies=2048 pairs=1024 trials=41 payload_bytes_per_entity=216 median_issue_us=65 median_active_us=24 median_expire_us=30
+mode=1 median_empty_ns=7 median_idle_ns=2357
+mode=1 bodies=2048 pairs=1024 trials=41 payload_bytes_per_entity=216 median_issue_us=65 median_active_us=23 median_expire_us=30

@@ -1,0 +1,332 @@
+{
+  "schema": 1,
+  "id": "transmute",
+  "owner": "gameplay",
+  "changed_paths": [
+    "CMakeLists.txt",
+    "apps/editor/core/LightOps.cpp",
+    "apps/editor/core/TransmuteOps.h",
+    "apps/studio-native/StudioAgentHistoryPolicy.h",
+    "apps/studio-native/StudioSession.cpp",
+    "apps/studio-native/tests/StudioSessionTests.cpp",
+    "demos/transmute/.gitattributes",
+    "demos/transmute/NativeHost.cpp",
+    "demos/transmute/README.md",
+    "demos/transmute/Scene.cpp",
+    "demos/transmute/Scene.h",
+    "demos/transmute/WebHost.cpp",
+    "demos/transmute/build.sh",
+    "demos/transmute/check.cjs",
+    "demos/transmute/index.html",
+    "demos/transmute/main.cpp",
+    "demos/transmute/shader_pack.py",
+    "demos/transmute/viewer.js",
+    "docs/agent-handoffs/native-ecs-persistence.md",
+    "docs/agent-handoffs/transmute-demo.md",
+    "docs/agent-handoffs/transmute-initial.md",
+    "docs/agent-handoffs/transmute-tools.md",
+    "docs/agent-handoffs/transmute.md",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/entries/2026-12-20-gameplay-transmute.json",
+    "docs/devlog/live/entries/2026-12-20.json",
+    "docs/devlog/live/site.json",
+    "docs/devlog/media/2026-12-20-gameplay-transmute/after.jpg",
+    "docs/devlog/media/2026-12-20-gameplay-transmute/before.jpg",
+    "docs/devlog/media/2026-12-20-gameplay-transmute/mobile.jpg",
+    "docs/devlog/systems.json",
+    "docs/ecs-mechanic-composition.md",
+    "docs/editor-unification-handoff.md",
+    "docs/en/gameplay/transmute.md",
+    "docs/evidence/transmute-demo-510.json",
+    "docs/evidence/transmute-demo-510.log.txt",
+    "docs/evidence/transmute-demo-after.jpg",
+    "docs/evidence/transmute-demo-before.jpg",
+    "docs/evidence/transmute-demo-body-510.json",
+    "docs/evidence/transmute-demo-body-510.log.txt",
+    "docs/evidence/transmute-demo-body-after.jpg",
+    "docs/evidence/transmute-demo-body-before.jpg",
+    "docs/evidence/transmute-demo-body-mobile.jpg",
+    "docs/evidence/transmute-demo-mobile.jpg",
+    "docs/evidence/transmute-export-main-510.json",
+    "docs/evidence/transmute-export-main-510.log.txt",
+    "docs/evidence/transmute-export-version-510.json",
+    "docs/evidence/transmute-export-version-510.log.txt",
+    "docs/evidence/transmute-hierarchy-510.json",
+    "docs/evidence/transmute-hierarchy-510.log.txt",
+    "docs/evidence/transmute-integration-510.json",
+    "docs/evidence/transmute-integration-510.log.txt",
+    "docs/evidence/transmute-main-510.json",
+    "docs/evidence/transmute-main-510.log.txt",
+    "docs/evidence/transmute-net-version-510.json",
+    "docs/evidence/transmute-net-version-510.log.txt",
+    "docs/evidence/transmute-rhi-510.json",
+    "docs/evidence/transmute-rhi-510.log.txt",
+    "docs/evidence/transmute-stage1.json",
+    "docs/evidence/transmute-stage1.log.txt",
+    "docs/evidence/transmute-stage2.json",
+    "docs/evidence/transmute-stage2.log.txt",
+    "docs/evidence/transmute-stage3.json",
+    "docs/evidence/transmute-stage3.log.txt",
+    "docs/evidence/transmute-stage4.json",
+    "docs/evidence/transmute-stage4.log.txt",
+    "docs/evidence/transmute-stage4b.json",
+    "docs/evidence/transmute-stage4b.log.txt",
+    "docs/evidence/transmute-verified-510.json",
+    "docs/evidence/transmute-verified-510.log.txt",
+    "docs/evidence/transmute-verified-main-510.json",
+    "docs/evidence/transmute-verified-main-510.log.txt",
+    "docs/evidence/transmute-verified-version-510.json",
+    "docs/evidence/transmute-verified-version-510.log.txt",
+    "docs/evidence/transmute-version-510.json",
+    "docs/evidence/transmute-version-510.log.txt",
+    "docs/features/compute-profiler.json",
+    "docs/features/studio-hierarchy-groups-50.json",
+    "docs/features/transmute.json",
+    "docs/gameplay/transmute.md",
+    "docs/handoff/studio-html5/transmute.md",
+    "docs/ru/gameplay/transmute.md",
+    "engine/compute/ComputeTwinCatalog.h",
+    "engine/game/GameCore.cpp",
+    "engine/game/TransmuteMap.cpp",
+    "engine/game/TransmuteMap.h",
+    "engine/mechanics/EcsTransmute.h",
+    "engine/mechanics/EcsTransmuteBody.h",
+    "engine/mechanics/EcsTransmuteHost.h",
+    "engine/mechanics/EcsTransmuteLease.h",
+    "engine/mechanics/TransmuteDocument.h",
+    "examples/native/transmute/TransmuteIntent.h",
+    "examples/native/transmute/ai/transmute.json",
+    "libraries/catalog.json",
+    "site/docs.json",
+    "site/manifest.json",
+    "skills/catalog.json",
+    "skills/gameplay/aiverse-transmute/SKILL.md",
+    "tests/ecs_transmute_gamecore_test.cpp",
+    "tests/ecs_transmute_host_test.cpp",
+    "tests/ecs_transmute_test.cpp",
+    "tests/libraries/transmute_document_test.cpp",
+    "tools/mcp/audit_registry.py",
+    "tools/mcp/test_transmute_stdio.py",
+    "tools/skills/catalog.py"
+  ],
+  "traits": {
+    "editable": true,
+    "simulation": true,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Validated typed swap, partial transfer, property copy, lease, budget and return. A pair of live map entities is required by GameCore.",
+      "evidence": [
+        "engine/mechanics/EcsTransmute.h",
+        "engine/game/TransmuteMap.cpp",
+        "tests/ecs_transmute_gamecore_test.cpp",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Opt-in schemas and one ECS owner per value. GameCore access audit includes command and return phases. Layer checks passed. Single-command control and sparse return paths have documented GPU and SIMD exemptions.",
+      "evidence": [
+        "docs/ecs-mechanic-composition.md",
+        "tests/ecs_transmute_gamecore_test.cpp",
+        "docs/gameplay/transmute.md",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "A separate CMake project linked AIVERSE::lib_transmute for both numeric modes. Host, document, policy and demo consumers passed.",
+      "evidence": [
+        "engine/mechanics/EcsTransmuteHost.h",
+        "tests/ecs_transmute_host_test.cpp",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Skill index, strict audit and library catalog passed. The gameplay skill covers map editing, command ownership and behavior authoring.",
+      "evidence": [
+        "skills/catalog.json",
+        "skills/gameplay/aiverse-transmute/SKILL.md",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "mcp": {
+      "status": "pass",
+      "note": "Registry and live stdio edits passed for transmute_get and transmute_set including stale scopes, rejected edits, undo/redo and roundtrip.",
+      "evidence": [
+        "apps/editor/core/TransmuteOps.h",
+        "tools/mcp/test_transmute_stdio.py",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "studio": {
+      "status": "pass",
+      "note": "Native StudioSession contract and live Studio over MCP passed. Saved the edited component, restarted, read the saved values and removed it.",
+      "evidence": [
+        "apps/studio-native/StudioSession.cpp",
+        "docs/handoff/studio-html5/transmute.md",
+        "docs/agent-handoffs/transmute-tools.md",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "inspector": {
+      "status": "pass",
+      "note": "Native session exercised the existing Inspector component methods, typed properties, bounds, history and stale revisions. No mouse automation in the Inspector window.",
+      "evidence": [
+        "apps/studio-native/tests/StudioSessionTests.cpp",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "persistence": {
+      "status": "pass",
+      "note": "Host snapshot, rollback, duplicate and orphan checks passed. GameCore restores a paid pair during a lease with peer checksum parity through expiry. Legacy maps retain the old schemas. Concurrent peers with copy-on-write snapshots agree after late correction and expiry. Re-sent history charges once.",
+      "evidence": [
+        "tests/ecs_transmute_host_test.cpp",
+        "docs/evidence/transmute-stage4b.json",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "graphs": {
+      "status": "pass",
+      "note": "Planner proposal gated by the plate fact and then authorized by GameCore. Workspace stdio verifies AI graph validation including cycle rejection and save/reopen.",
+      "evidence": [
+        "examples/native/transmute/ai/transmute.json",
+        "examples/native/transmute/TransmuteIntent.h",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Policy benchmark with 2048 bodies, 1024 pairs and 41 trials in both modes. Median issue 65 us, active 23–24 us, expiry 30 us, component payload 216 bytes per body excluding indices, pages and snapshots. No new bulk GPU algorithm. Browser transfer and startup are recorded separately.",
+      "evidence": [
+        "docs/evidence/transmute-stage4b.json",
+        "docs/agent-handoffs/transmute.md",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Mac arm64 C++ and Metal plus Emscripten 6.0.13 in Chrome WebGPU verified. Earlier Mac x86_64 host runs cover both numeric modes. A narrow viewport uses emulated touch. Windows Server 2022 hosted CI ccc22adbfe passed six TRANSMUTE CTests and studio_session before the numeric guard and extended peer test. Mac covered those later changes. No Linux, Android, iOS or other browser claim.",
+      "evidence": [
+        "docs/evidence/transmute-stage4b.json",
+        "demos/transmute/NativeHost.cpp",
+        "demos/transmute/WebHost.cpp",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt",
+        "docs/agent-handoffs/transmute-tools.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Checked the standalone CMake consumer, library and skill catalog, layer ownership and genre registry. Web package embeds one validated shader pair, font and license notices.",
+      "evidence": [
+        "libraries/catalog.json",
+        "demos/transmute/build.sh",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "GameCore on triggerlab and lua_lab, two contact hosts, and workspace MCP. InputFrame through Loopback and TickBatch confirmation through RollbackSession. This is an in-process check, without live internet players.",
+      "evidence": [
+        "tests/ecs_transmute_gamecore_test.cpp",
+        "tests/ecs_transmute_host_test.cpp",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Both panels use the same Scene.cpp on desktop Metal and browser WebGPU. Plate, rebound, expiry, reset, keyboard, mouse and emulated touch verified in Chrome.",
+      "evidence": [
+        "demos/transmute/README.md",
+        "demos/transmute/check.cjs",
+        "docs/devlog/media/2026-12-20-gameplay-transmute/after.jpg",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Mac arm64 Fixed and Float ASan + UBSan, compute catalog, policy, profile and numeric mode checks passed. Consumer 6/6, GameCore loopback, MCP and Chrome WebGPU passed. Registered checks 8/8, StudioSession, Metal frame, regenerated bundle, site and bilingual popup passed. See integration handoff for Mac quick.",
+      "evidence": [
+        "docs/evidence/transmute-rhi-510.json",
+        "docs/evidence/transmute-stage4b.json",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt",
+        "docs/evidence/transmute-main-510.json",
+        "docs/evidence/transmute-verified-main-510.json",
+        "docs/evidence/transmute-verified-main-510.log.txt"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Recorded the native phases, initial demo, Studio, graph, integration and replacement of browser drawing by AIVERSE. Earlier captures are historical.",
+      "evidence": [
+        "docs/agent-handoffs/transmute-demo.md",
+        "docs/agent-handoffs/transmute.md",
+        "docs/agent-handoffs/transmute-tools.md",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Native and bilingual guides, project AI example and demo build instructions checked with the site feed and static site build.",
+      "evidence": [
+        "docs/gameplay/transmute.md",
+        "docs/ru/gameplay/transmute.md",
+        "docs/en/gameplay/transmute.md",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    },
+    "publishing": {
+      "status": "pass",
+      "note": "Five verified assets, bilingual entry and real frames. Chrome cold, warm, unsupported and embedded tests passed. Both English and Russian guides open the working demo in the deployed layout. Public delivery checked separately after main.",
+      "evidence": [
+        "site/manifest.json",
+        "docs/devlog/entries/2026-12-20-gameplay-transmute.json",
+        "docs/devlog/media/2026-12-20-gameplay-transmute/before.jpg",
+        "docs/devlog/media/2026-12-20-gameplay-transmute/mobile.jpg",
+        "docs/evidence/transmute-rhi-510.log.txt",
+        "docs/evidence/transmute-main-510.log.txt"
+      ]
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-transmute"
+    ],
+    "mcp_tools": [
+      "transmute_get",
+      "transmute_set"
+    ],
+    "studio_panels": [
+      "inspector"
+    ],
+    "studio_methods": [
+      "studio.componentAdd",
+      "studio.componentRemove",
+      "studio.setProperties"
+    ]
+  },
+  "test_reports": [
+    "docs/evidence/transmute-verified-main-510.json"
+  ]
+}

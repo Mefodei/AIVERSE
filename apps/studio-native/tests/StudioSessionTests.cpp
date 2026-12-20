@@ -1976,6 +1976,39 @@ void authoredEntityWorkflow() {
        const auto before=entity().extra.dump();
        AIVERSE_TEST_CHECK(call("studio.setProperties",R"({"entityId":"entity:@second","componentId":"Transform","values":{"rotationX":15,"scaleY":0}})").has("error"));
        AIVERSE_TEST_CHECK(entity().extra.dump()==before);
+       {
+           const char* target=R"({"entityId":"entity:@second","componentId":"TransmuteBody"})";
+           const auto catalog=call("studio.componentCatalog",target);
+           bool available=false;
+           for(const auto& item:catalog["result"].items())
+               if(item.getStr("id")=="TransmuteBody")available=item.getBool("available");
+           AIVERSE_TEST_CHECK(available);
+           AIVERSE_TEST_CHECK(!call("studio.componentAdd",target).has("error"));
+           AIVERSE_TEST_CHECK(call("studio.componentAdd",target).has("error"));
+           const auto inspector=call("studio.inspect",target);
+           Json edit=Json::parse(target);
+           for(const auto& card:inspector["result"]["components"].items())
+               if(card.getStr("id")=="TransmuteBody"){
+                   AIVERSE_TEST_CHECK(card["properties"].size()==14);
+                   edit.set("scope",card["scope"]);
+               }
+           AIVERSE_TEST_CHECK(edit.has("scope"));
+           const auto history=doc.undoDepth();
+           edit.set("values",Json::parse(R"({"massKg":1,"minMassKg":2})"));
+           AIVERSE_TEST_CHECK(call("studio.setProperties",edit.dump(-1).c_str()).has("error"));
+           AIVERSE_TEST_CHECK(history==doc.undoDepth());
+           edit.set("values",Json::parse(R"({"massKg":8,"minMassKg":2,"send":true,"credits":3,"cost":2,"maxDurationTicks":60})"));
+           AIVERSE_TEST_CHECK(!call("studio.setProperties",edit.dump(-1).c_str()).has("error"));
+           AIVERSE_TEST_CHECK(history+1==doc.undoDepth());
+           AIVERSE_TEST_CHECK(entity().extra["components"]["TransmuteBody"].getBool("send"));
+           AIVERSE_TEST_CHECK(call("studio.setProperties",edit.dump(-1).c_str()).has("error"));
+           AIVERSE_TEST_CHECK(!call("studio.undo").has("error"));
+           AIVERSE_TEST_CHECK(entity().extra["components"]["TransmuteBody"]["massKg"].toDouble()==1);
+           AIVERSE_TEST_CHECK(!call("studio.redo").has("error"));
+           AIVERSE_TEST_CHECK(entity().extra["components"]["TransmuteBody"]["massKg"].toDouble()==8);
+           AIVERSE_TEST_CHECK(!call("studio.componentRemove",target).has("error"));
+           AIVERSE_TEST_CHECK(!entity().extra["components"].has("TransmuteBody"));
+       }
        // Component catalog, remove and re-add the Mesh Renderer, each undoable.
        const auto catalog=call("studio.componentCatalog",R"({"entityId":"entity:@second"})");
        bool meshListed=false;for(const auto& c:catalog["result"].items())if(c.getStr("id")=="MeshRenderer")meshListed=!c.getBool("available");

@@ -1,0 +1,23 @@
+studio session contract PASS
+PASS TRANSMUTE GameCore ownership, sequences, restore, expiry and legacy maps
+1/6 Test #1: policy0 ..........................   Passed    0.01 sec
+2/6 Test #2: document0 ........................   Passed    0.01 sec
+3/6 Test #3: policy1 ..........................   Passed    0.02 sec
+4/6 Test #4: document1 ........................   Passed    0.01 sec
+5/6 Test #5: host .............................   Passed    0.05 sec
+6/6 Test #6: demo .............................   Passed    0.04 sec
+100% tests passed, 0 tests failed out of 6
+FEATURE {"agent_bridge": [], "declared_status": "not_run", "id": "transmute", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["transmute_get", "transmute_set"], "workspace": ["transmute_get", "transmute_set"]}
+PASS TRANSMUTE through MCP: validated edits, stale scope, undo/redo, save, reopen, remove
+Validated 167 catalog entries
+Validated 343 skills, 27 intents and isolated library mappings
+PASS skill audit
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+Web bundle passed path scan
+cold {"ms":207,"bytes":264264,"decoded":263964,"fits":true}
+repeat {"ms":74,"bytes":0,"decoded":263964,"fits":true}
+english {"ms":63,"bytes":0,"decoded":263964,"fits":true}
+TRANSMUTE desktop, narrow layout, mouse, touch, keyboard, expiry and reset passed

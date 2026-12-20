@@ -1,4 +1,5 @@
 #include "engine/render/Subsurface.h"
+#include "engine/mechanics/TransmuteDocument.h"
 #include "StudioMapBlocks.h"
 #include "engine/platform/EnhancedInputPresets.h"
 #include "StudioHierarchyGroups.h"
@@ -312,6 +313,7 @@ Json genericField(const std::string& key,const Json& value) {
 }
 // Numeric Inspector keys map to the same document the game and splat_place read.
 // Rotation is authored as yaw, pitch, roll, not Euler X/Y/Z.
+namespace tx = lib::mechanics::transmute;
 namespace scans = render::splat;
 struct ScanField {
     const char* key;
@@ -492,6 +494,10 @@ Json StudioSession::componentCatalog(const std::string& entityId) const {
         !comps.has("SpectraSource"),comps.has("SpectraSource")?"Already on this entity":"");
     item("Light","Point Light","Rendering","Adds a light entity at this position","light",true,"");
     item("NereidWater","NEREID Water","World","Rivers, lakes and sea are authored in World › NEREID Water","water",false,"Create water from the NEREID Water panel");
+    const int txType = ws_.project.rules.findType(e.type);
+    const bool staticCollider = txType >= 0 && ws_.project.rules.types[size_t(txType)].collider;
+    item(tx::kBodyKey,"TRANSMUTE","Gameplay","Exchange mass and restitution with another body","native",
+        !staticCollider && !comps.has(tx::kBodyKey),staticCollider?"Requires a spawned ECS entity":comps.has(tx::kBodyKey)?"Already on this entity":"");
     item("Unit","Unit","Gameplay","Type, owner and stats come from rules.json","native",false,"Defined by the entity type");
     for(const auto& name:{"EchoZone","FractureMember","AetherGasCell",
                           "EchoPortal","EchoEmitter","EchoReceiver",
@@ -683,6 +689,32 @@ Json StudioSession::inspectorFor(const std::string& entityId) const {
                         continue;
                     } catch (const std::runtime_error&) {
                         // Malformed authoring remains inspectable via the generic read-only fields.
+                    }
+                }
+                if (name == tx::kBodyKey) {
+                    tx::BodyConfig body;
+                    if (tx::readBodyConfig(value,body)) {
+                        Json fields = Json::array();
+                        const auto config = tx::writeBodyConfig(body);
+                        for (const auto& f : tx::bodyNumbers) {
+                            auto field = numericProp(f.key,f.label,config[f.key]);
+                            field.set("min",Json::number(f.low));
+                            field.set("max",Json::number(f.high));
+                            fields.push(field);
+                        }
+                        for (const auto& f : tx::bodyIntegers) {
+                            auto field = numericProp(f.key,f.label,config[f.key],true);
+                            field.set("min",Json::number(int64_t(0)));
+                            field.set("max",Json::number(int64_t(UINT32_MAX)));
+                            fields.push(field);
+                        }
+                        for (const auto& f : tx::bodyFlags)
+                            fields.push(prop(f.key,f.label,"boolean",config[f.key]));
+                        auto card = component(tx::kBodyKey,"TRANSMUTE",fields,
+                            "Mass is conserved. Copying is available only for restitution.");
+                        card.set("scope",graphDocumentScope());
+                        components.push(std::move(card));
+                        continue;
                     }
                 }
                 if(name=="SpectraSource"){
@@ -6514,7 +6546,25 @@ Json StudioSession::dispatchImplCore(const Json& request) {
             const int index=indexFor(entityId);
             const auto& source=ws_.map.data.entities[size_t(index)];
             auto candidate=source;
+            if (componentId==tx::kBodyKey && (lockedIds().contains(entityId) || hiddenIds().contains(entityId)))
+                throw std::runtime_error("TRANSMUTE requires an editable entity");
             if(method=="studio.componentAdd") {
+                if (componentId == tx::kBodyKey) {
+                    const int type = ws_.project.rules.findType(source.type);
+                    if (type >= 0 && ws_.project.rules.types[size_t(type)].collider)
+                        throw std::runtime_error("TRANSMUTE requires a spawned ECS entity");
+                    auto components = candidate.extra["components"];
+                    if (components.isNull()) components = Json::object();
+                    if (!components.isObject() || components.has(tx::kBodyKey))
+                        throw std::runtime_error("Cannot add a second TRANSMUTE component");
+                    components.set(tx::kBodyKey,tx::writeBodyConfig({}));
+                    candidate.extra.set("components",std::move(components));
+                    ws_.map.beginEdit();
+                    ws_.map.data.entities[size_t(index)]=std::move(candidate);
+                    ws_.map.touched();
+                    reply.set("result",snapshot());
+                    return reply;
+                }
                 if(componentId=="SpectraSource"){
                     if(source.extra["components"].has("SpectraSource"))throw std::runtime_error("VFX Renderer is already on this entity");
                     candidate=promotedAuthored(index);
@@ -6638,7 +6688,34 @@ Json StudioSession::dispatchImplCore(const Json& request) {
                 for(const auto& id:targets)if(lockedIds().contains(id)||hiddenIds().contains(id))throw std::runtime_error("Transform requires editable entity");
             }
             const std::string componentId=params.getStr("componentId");
-            if (componentId == scans::kSplatSceneDocumentKey) {
+            if (componentId == tx::kBodyKey) {
+                if (!sameDocumentScope(params["scope"],graphDocumentScope()))
+                    throw std::runtime_error("Reload TRANSMUTE properties after changing the map");
+                std::map<size_t,Json> changes;
+                std::set<int> seen;
+                const auto locked = lockedIds(), hidden = hiddenIds();
+                for (const auto& id : targets) {
+                    if (!id.starts_with("entity:") || locked.contains(id) || hidden.contains(id))
+                        throw std::runtime_error("TRANSMUTE requires an editable entity");
+                    const int index = indexFor(id);
+                    if (!seen.insert(index).second) throw std::runtime_error("Repeated TRANSMUTE target");
+                    auto extra = ws_.map.data.entities.at(size_t(index)).extra;
+                    const auto& original = extra["components"][tx::kBodyKey];
+                    tx::BodyConfig config;
+                    if (!tx::readBodyConfig(original,config)) throw std::runtime_error("Missing or invalid TRANSMUTE body");
+                    const auto before = config;
+                    if (!tx::patchBodyConfig(values,config)) throw std::runtime_error("Check TRANSMUTE values and limits");
+                    if (config == before) continue;
+                    extra.member("components").set(tx::kBodyKey,tx::writeBodyConfig(config));
+                    changes.emplace(size_t(index),std::move(extra));
+                }
+                if (!changes.empty()) {
+                    ws_.map.beginEdit();
+                    for (auto& [index,extra] : changes)
+                        ws_.map.data.entities[index].extra=std::move(extra);
+                    ws_.map.touched();
+                }
+            } else if (componentId == scans::kSplatSceneDocumentKey) {
                 if (!sameDocumentScope(params["scope"], graphDocumentScope()))
                     throw std::runtime_error("Map changed. Reload scan properties.");
                 std::map<size_t, Json> updates;
@@ -6769,6 +6846,8 @@ Json StudioSession::dispatchImplCore(const Json& request) {
             if (entityId.empty()) throw std::runtime_error("Missing document entity ID");
             const std::string key = params.getStr("key");
             const Json& value = params["value"];
+            if (params.getStr("componentId") == tx::kBodyKey)
+                throw std::runtime_error("TRANSMUTE edits require scoped studio.setProperties");
             if (params.getStr("componentId") == scans::kSplatSceneDocumentKey)
                 throw std::runtime_error("Scan edits require scoped studio.setProperties");
             if(params.getStr("componentId")=="SpectraSource"){

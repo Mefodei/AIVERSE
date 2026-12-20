@@ -2710,6 +2710,27 @@
       ]
     },
     {
+      "id": "transmute",
+      "version": "0.1.0",
+      "layer": "simulation",
+      "status": "cpp-subsystem",
+      "source": "engine/mechanics/EcsTransmute.h",
+      "skill": "skills/gameplay/aiverse-transmute/SKILL.md",
+      "summary": "TRANSMUTE typed ECS property exchange and conservative quantity transfer with per-entity limits and permissions",
+      "notes": "Explicit native opt-in. Studio and MCP edit the TransmuteBody document. A host must register the owning components.",
+      "verifiedPlatforms": [],
+      "cmakeTarget": "AIVERSE::lib_transmute",
+      "dependencies": [
+        "engine/mechanics/TransmuteDocument.h",
+        "docs/gameplay/transmute.md",
+        "tests/ecs_transmute_test.cpp",
+        "tests/libraries/transmute_document_test.cpp"
+      ],
+      "runtime": "header",
+      "linkDependencies": [],
+      "packageDependencies": []
+    },
+    {
       "id": "ecs-impact-damage",
       "version": "0.1.0",
       "layer": "simulation",

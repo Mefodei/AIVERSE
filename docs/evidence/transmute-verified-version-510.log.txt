@@ -1,0 +1,30 @@
+compute_profile: OK (280 catalogued algorithms)
+compute_policy: OK
+PASS checked bounds and exchange ASan UBSan mode=0
+PASS checked bounds and exchange ASan UBSan mode=1
+compute_twin_catalog: OK, 280 algorithms (62 bit-exact, 59 tolerance/conservative, 159 exempt), 40 support headers
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 287 files / 1461 Q16 bridge uses (q16/fromQ16/kQ16One))
+triggerlab
+PASS TRANSMUTE loopback, delayed correction, concurrent resume and duplicate history
+PASS TRANSMUTE GameCore ownership, sequences, restore, expiry and legacy maps
+lua_lab
+PASS TRANSMUTE loopback, delayed correction, concurrent resume and duplicate history
+PASS TRANSMUTE GameCore ownership, sequences, restore, expiry and legacy maps
+1/6 Test #1: policy0 ..........................   Passed    0.32 sec
+2/6 Test #2: document0 ........................   Passed    0.19 sec
+3/6 Test #3: policy1 ..........................   Passed    0.15 sec
+4/6 Test #4: document1 ........................   Passed    0.19 sec
+5/6 Test #5: host .............................   Passed    0.20 sec
+6/6 Test #6: demo .............................   Passed    0.19 sec
+100% tests passed, 0 tests failed out of 6
+321 entries, 0 errors
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+Validated 343 skills, 27 intents and isolated library mappings
+PASS TRANSMUTE through MCP: validated edits, stale scope, undo/redo, save, reopen, remove
+cold {"ms":120,"bytes":1408695,"decoded":1408395,"fits":true}
+repeat {"ms":72,"bytes":0,"decoded":1408395,"fits":true}
+english {"ms":62,"bytes":0,"decoded":1408395,"fits":true}
+AIVERSE WebGPU active. Missing WebGPU disables controls without a WebGL fallback.
+TRANSMUTE desktop, narrow layout, mouse, touch, keyboard, expiry and reset passed

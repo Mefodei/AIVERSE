@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "features": {
+    "transmute": {"requires": [], "roadmap": {"system": "gameplay", "id": "transmute"}, "api_paths": ["engine/mechanics/EcsTransmute.h", "engine/mechanics/EcsTransmuteLease.h", "engine/mechanics/EcsTransmuteBody.h", "engine/mechanics/EcsTransmuteHost.h"]},
     "multiplayer-wave-nineteen": {"requires": [], "roadmap": {"system": "network", "id": "multiplayer-wave-nineteen"}, "api_paths": []},
     "multiplayer-wave-eighteen": {"requires": [], "roadmap": {"system": "network", "id": "multiplayer-wave-eighteen"}, "api_paths": []},
     "multiplayer-wave-seventeen": {"requires": [], "roadmap": {"system": "network", "id": "multiplayer-wave-seventeen"}, "api_paths": []},

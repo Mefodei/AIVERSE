@@ -1,0 +1,11 @@
+{
+  "sha": "f12c600a5f211a71f497f6cebfe9fa122dff7e32",
+  "argv": [
+    "bash",
+    "-ec",
+    "export AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1 AIVERSE_AGENT_LINK_DIR=\"$B/hierarchy-check\"\nunset AIVERSE_TEMPLATES_DIR\n\"$B/txstudio\" --hierarchy-groups > \"$B/hierarchy-check.log\" 2>&1\ngrep 'Hierarchy group edits' \"$B/hierarchy-check.log\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/transmute-hierarchy-510.log.txt",
+  "sha256": "f40f69b230c70f795d096de5a690235b65bfb56ff5aaa4c3b33dadd9aef406f7"
+}

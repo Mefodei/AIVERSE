@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "definitions": [{
+    "id": 1,
+    "kind": "tree",
+    "actions": [{"id": 1, "cost": 1}],
+    "nodes": [
+      {"kind": "sequence", "children": [1, 2]},
+      {"kind": "condition", "condition": {"yes": "1"}},
+      {"kind": "intent", "action": 1}
+    ]
+  }]
+}

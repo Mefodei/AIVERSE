@@ -1,0 +1,11 @@
+{
+  "sha": "bb5192ea23f335d68a6464a09b0bb55c940d3ef3",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nclang++ -std=c++20 -DNDEBUG -Wall -Wextra -Werror -I. -ffile-prefix-map=\"$PWD\"=. demos/transmute/main.cpp engine/core/Fixed.cpp engine/core/FixedMath.cpp engine/sim/Simulation.cpp engine/data/Json.cpp engine/world/SpatialWorld.cpp engine/world/TriangleCollision.cpp -o \"$BUILD_ROOT/demo\"\n\"$BUILD_ROOT/demo\"\nbash demos/transmute/build.sh > \"$BUILD_ROOT/web.log\" 2>&1\ngrep \"Web bundle passed path scan\" \"$BUILD_ROOT/web.log\"\nnode demos/transmute/check.cjs \"$BUILD_ROOT/web\" \"$BUILD_ROOT/frames\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/transmute-demo-body-510.log.txt",
+  "sha256": "07fe4661003632e9a3beaa3deeae31e97e31d61c14331a2692cbe93b570fb10a"
+}

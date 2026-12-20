@@ -1,0 +1,6 @@
+float
+100% tests passed, 0 tests failed out of 2
+rel
+100% tests passed, 0 tests failed out of 2
+PASS-sanitized-0
+PASS-sanitized-1

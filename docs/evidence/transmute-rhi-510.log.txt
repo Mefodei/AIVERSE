@@ -1,0 +1,37 @@
+1/6 Test  #34: ecs_transmute_test ...............   Passed    0.07 sec
+2/6 Test  #35: transmute_demo ...................   Passed    0.12 sec
+3/6 Test  #36: transmute_document ...............   Passed    0.07 sec
+4/6 Test  #37: ecs_transmute_host_test ..........   Passed    0.10 sec
+5/6 Test #390: ecs_transmute_gamecore_test ......   Passed    0.69 sec
+6/6 Test #479: transmute_mcp ....................   Passed    7.52 sec
+100% tests passed, 0 tests failed out of 6
+PASS TRANSMUTE GameCore ownership, sequences, restore, expiry and legacy maps
+studio session contract PASS
+PASS TRANSMUTE GameCore ownership, sequences, restore, expiry and legacy maps
+1/6 Test #1: policy0 ..........................   Passed    0.01 sec
+2/6 Test #2: document0 ........................   Passed    0.01 sec
+3/6 Test #3: policy1 ..........................   Passed    0.01 sec
+4/6 Test #4: document1 ........................   Passed    0.01 sec
+5/6 Test #5: host .............................   Passed    0.05 sec
+6/6 Test #6: demo .............................   Passed    0.04 sec
+100% tests passed, 0 tests failed out of 6
+FEATURE {"agent_bridge": [], "declared_status": "not_run", "id": "transmute", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["transmute_get", "transmute_set"], "workspace": ["transmute_get", "transmute_set"]}
+PASS TRANSMUTE through MCP: validated edits, stale scope, undo/redo, save, reopen, remove
+Validated 167 catalog entries
+Validated 343 skills, 27 intents and isolated library mappings
+PASS skill audit
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+Validation successful
+Validation successful
+PASS AIVERSE desktop frame
+321 entries, 0 errors
+Web bundle passed path scan
+PASS reproduced the five checked site assets byte for byte
+cold {"ms":1811,"bytes":1408695,"decoded":1408395,"fits":true}
+repeat {"ms":56,"bytes":0,"decoded":1408395,"fits":true}
+english {"ms":55,"bytes":0,"decoded":1408395,"fits":true}
+AIVERSE WebGPU active. Missing WebGPU disables controls without a WebGL fallback.
+TRANSMUTE desktop, narrow layout, mouse, touch, keyboard, expiry and reset passed

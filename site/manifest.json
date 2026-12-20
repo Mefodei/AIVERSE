@@ -23,6 +23,13 @@
     }
   ],
   "webDemos": {
+    "transmute": {
+      "THIRD_PARTY_NOTICES.txt": "2574ed47442b86aef91b7f56ea7f832ee7893372a77ee68f4d5a2b68b82a1aeb",
+      "index.html": "9732584b82b20bd93582fb18c4be2db4b13e1311b73c781cb81cb74b787cc0ca",
+      "index.js": "254d6b594095f30e13127654254fa0bde6bc9dc2f13942bfaaafa50113f958de",
+      "index.wasm": "7375ded353835b3bebad4492807cc6aa88739c411eb42ab4b2c82ae5b6ce9eb1",
+      "viewer.js": "8aced45c9c1837145bf322912c9e97f405b4b78c6e798f95ab226af85c06c14e"
+    },
     "ui-sprites": {
       "THIRD_PARTY_NOTICES.txt": "1220475f36f6fc511a4d25a6632fce5d98ed35c0dd270bf627ca1aa736e9af0e",
       "index.html": "1c715e068eceef274ba7299fd453d3959a1e937d0f98463b504452d0c433b90a"

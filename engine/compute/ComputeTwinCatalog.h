@@ -112,6 +112,10 @@ enum class TwinCheck : uint8_t { BitExact, Tolerance, Conservative, Exempt };
     X("game.sprite_lifetime", "game", "engine/view/game/Game2DView.h", "", Exempt) \
     X("game.script_archive_hash", "game", "engine/game/ScriptEngine.cpp", "", Exempt) \
     X("game.archive_io", "game", "engine/game/Save.cpp", "", Exempt) \
+    X("game.transmute_map", "game", "engine/game/TransmuteMap.cpp", "", Exempt) \
+    X("game.transmute_command", "game", "engine/mechanics/EcsTransmute.h", "", Exempt) \
+    X("game.transmute_lease", "game", "engine/mechanics/EcsTransmuteLease.h", "", Exempt) \
+    X("game.transmute_document", "game", "engine/mechanics/TransmuteDocument.h", "", Exempt) \
     X("game.map_decode", "game", "engine/game/GameCore.cpp", "", Exempt) \
     X("game.fog_memory", "game", "engine/game/FogMemory.cpp", "", Exempt) \
     X("game.deformation_collision", "game", "engine/game/DeformationCollision.h", "", Exempt) \

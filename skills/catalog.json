@@ -8257,6 +8257,33 @@
       "contentPackages": []
     },
     {
+      "id": "aiverse-transmute",
+      "package": "transmute",
+      "path": "skills/gameplay/aiverse-transmute/SKILL.md",
+      "domain": "gameplay",
+      "summary": "TRANSMUTE typed ECS property exchange and conservative quantity transfer with per-entity limits and permissions",
+      "side": "simulation",
+      "runtime": "header",
+      "target": "AIVERSE::lib_transmute",
+      "dependencies": [],
+      "backendDependencies": [],
+      "requiresOwner": null,
+      "source": "engine/mechanics/EcsTransmute.h",
+      "keywords": [
+        "transmute",
+        "exchange",
+        "property",
+        "mass",
+        "restitution",
+        "обмен",
+        "свойствами",
+        "передача",
+        "массы",
+        "упругость"
+      ],
+      "contentPackages": []
+    },
+    {
       "id": "aiverse-turn-scheduler",
       "package": "turn-scheduler",
       "path": "skills/gameplay/aiverse-turn-scheduler/SKILL.md",
