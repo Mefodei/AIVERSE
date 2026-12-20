@@ -396,6 +396,13 @@
       "manifest.webmanifest": "07de75ef304afb3d09daaa8a6ce013f990201325df5802a9c874a1fd8b7b2135",
       "size-report.json": "c1013caed72ab61b6882b72e77f9e2e6e38dee4ccf5c5b25f7ec1fdf9f119fa9",
       "size-report.txt": "87b911e0f44239fe1986dc39f591b26ef7a5f8c51a6ce02ee0f1eaf98f8a99cb"
+    },
+    "mechanics520": {
+      "THIRD_PARTY_NOTICES.txt": "2574ed47442b86aef91b7f56ea7f832ee7893372a77ee68f4d5a2b68b82a1aeb",
+      "index.html": "66a8a4ddb59afe75cb89e0834c69a4dc013a4e19009c3b9e4b1b50cff331a2ab",
+      "index.js": "5cac0b6ac495853dd3394a31c3706e70efca69833e5eabd67cc80c67070a6b04",
+      "index.wasm": "dcb0c7ee55bd66ae4963f90a10abca4bf7f34ee4bbc98e173e0b0fbb6568ed6e",
+      "viewer.js": "f94f77b064df6324300bae203ca02b7382d773132ae8c10a11ab788a00e8817e"
     }
   }
 }

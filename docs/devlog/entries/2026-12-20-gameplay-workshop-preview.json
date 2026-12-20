@@ -1,0 +1,49 @@
+{
+  "id": "2026-12-20-gameplay-workshop-preview",
+  "date": "2026-12-20",
+  "system": "gameplay",
+  "status": "experimental",
+  "author": "gameplay",
+  "title": "Один игрок, два рычага и ещё десять опытов",
+  "titleEn": "One player, two levers and ten more experiments",
+  "summary": "Чтобы открыть сейф, нужно потянуть два рычага одновременно. Запишите путь к левому рычагу, вызовите двойника и возьмитесь за правый. Это первая из 11 сцен предварительного показа AIVERSE 5.2.0.",
+  "summaryEn": "Opening the safe takes two levers at once. Record the path to the left lever, summon your double and take the right one. This is the first of 11 scenes in the AIVERSE 5.2.0 preview.",
+  "body": [
+    "В NEXUS нанесите удар по одной из двух связанных целей. Посмотрите, сколько здоровья потеряла каждая, разорвите связь и повторите удар.",
+    "В PALIMPSEST обрушьте пролёт моста и верните его из снимка. Пока мост возвращается в прошлое, река продолжает течь. В GLYPH выучите два знака и произнесите фразу у ворот.",
+    "Выберите сцену в меню. У каждой есть два действия и сброс. На телефоне список сцен прокручивается по горизонтали."
+  ],
+  "bodyEn": [
+    "In NEXUS, strike one of two linked targets. Check how much health each lost, break the link and try another strike.",
+    "In PALIMPSEST, collapse the bridge deck and restore it from a snapshot. The river keeps flowing as the deck travels back in time. In GLYPH, learn two symbols and speak the phrase at the gate.",
+    "Pick a scene in the menu. Each has two actions and a reset button. On phones, swipe across the list to find more scenes."
+  ],
+  "verified": "В Chrome с WebGPU проверили все 11 сцен AIVERSE на русском и английском языках, ввод мышью, клавиатурой и касанием, прямые ссылки и повторную загрузку.",
+  "verifiedEn": "Tested all 11 AIVERSE scenes in Chrome with WebGPU, including Russian and English text, mouse, keyboard and touch input, direct links and repeat visits.",
+  "limits": "Для демо нужен WebGPU. Опыты локальные, без сетевого матча. Версия 5.2.0 ещё в разработке.",
+  "limitsEn": "The demo requires WebGPU. These are local experiments without multiplayer. Version 5.2.0 is still in development.",
+  "branch": "5.2.0",
+  "commit": "6693d65b73487f31e2851a8e62374f3304c92dd4",
+  "media": [
+    {
+      "src": "docs/devlog/media/2026-12-20-gameplay-workshop-preview/chronos.jpg",
+      "caption": "Двойник удерживает левый рычаг, игрок стоит у правого. Сейф открыт.",
+      "captionEn": "The double holds the left lever while the player stands at the right one. The safe is open."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-20-gameplay-workshop-preview/mobile.jpg",
+      "caption": "Ворота GLYPH ещё закрыты. Игроку предстоит выучить два знака.",
+      "captionEn": "The GLYPH gate is still closed. The player has two symbols to learn."
+    }
+  ],
+  "links": [
+    {
+      "title": "AIVERSE 5.2.0 · Demo",
+      "href": "https://chromealex.github.io/AIVERSE/demos/mechanics520/"
+    },
+    {
+      "title": "C++",
+      "href": "https://github.com/chromealex/AIVERSE/tree/6693d65b73487f31e2851a8e62374f3304c92dd4/demos/mechanics520"
+    }
+  ]
+}

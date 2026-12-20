@@ -1,0 +1,5 @@
+# 5.2.0 Workshop site preview · b5c32f46265086f82e6b3a31935c0498f7fed1c1
+
+This experimental site entry points to 6693d65b73487f31e2851a8e62374f3304c92dd4 on 5.2.0. No gameplay or release code moves into main. The entry and its two real frames are under docs/devlog/entries and docs/devlog/media with ID 2026-12-20-gameplay-workshop-preview. The five SHA-256 values in site/manifest.json pin the verified AIVERSE Wasm build. The first publication needs the verified build under the mechanics520 folder of the demo root.
+
+Ran demos/mechanics520/check.cjs with a 1360 px viewport. All eleven scenes, both actions, reset, keyboard, touch, Russian and English, direct links and missing WebGPU passed. Cold 203 ms, repeat 41 ms on the local server. Real Chrome WebGPU with WebGL calls forbidden. The published page is a preview of local scenes. No release status was changed. The 325-entry site check, local build with the five demo files and live parity checks passed. Next run the Mac gate on the exact squash and verify the HTTPS payload and controls after publication.
