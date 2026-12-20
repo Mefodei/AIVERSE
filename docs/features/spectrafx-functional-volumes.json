@@ -164,6 +164,7 @@
     "apps/studio-web/package.json",
     "apps/studio-web/src/panels/SpectraFunctionalGizmo.tsx",
     "engine/render/CameraPostFxPool.h",
+    ".github/workflows/ci.yml",
     "apps/client/GameClient.cpp",
     "tests/spectrafx_functional_mixed_presentation_test.h"
   ],

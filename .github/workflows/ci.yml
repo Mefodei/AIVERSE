@@ -398,6 +398,10 @@ jobs:
           emcmake cmake -S . -B build/web -G Ninja -DCMAKE_BUILD_TYPE=Release -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_TOOLS=OFF -DAIVERSE_BUILD_TESTS=OFF -DAIVERSE_BUILD_HEADLESS=OFF -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
           cmake --build build/web
           ls -la build/web/index.*
+      - name: Compile the WebGL client without the optional FX module (issue 655)
+        run: |
+          cmake -S . -B build/web -DAIVERSE_CLIENT_WITH_FX=OFF
+          ninja -C build/web CMakeFiles/aiverse_client.dir/apps/client/GameClient.cpp.o
       - name: Smoke test in headless Chromium
         run: |
           npm install --no-save playwright@1.48.2

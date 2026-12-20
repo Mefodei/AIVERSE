@@ -138,12 +138,19 @@ Json GameClient::hostAnimationGraphProfile(uint64_t entityKey,uint64_t epoch,con
     return view_->sharedAnimationProfile(entityKey,epoch,action);
 }
 Json GameClient::hostParticleStats() const {
+#ifdef AIVERSE_CLIENT_NO_FX
+    Json result = Json::object();
+    for (const char* key : {"particles", "instances", "dropped", "culled", "drawCalls"})
+        result.set(key, Json::number(int64_t{0}));
+    return result;
+#else
     const auto& stats=fx_->particles().stats();
     Json r=Json::object();
     r.set("particles",Json::number(int64_t(stats.particles)));r.set("instances",Json::number(int64_t(stats.instances)));
     r.set("dropped",Json::number(int64_t(stats.dropped)));r.set("culled",Json::number(int64_t(stats.culled)));
     r.set("drawCalls",Json::number(int64_t(stats.drawCalls)));
     return r;
+#endif
 }
 void GameClient::fxConfigureEntityEffects(const Json& map) { fx_->configureEntityEffects(rulesJson_, map); }
 

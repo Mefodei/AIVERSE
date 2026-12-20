@@ -6,10 +6,11 @@
   "summary": "В веб-сборке можно выбрать, какие шейдеры моделей готовить до первого кадра: все, только видимые или после первого кадра. На телефонах, где браузер компилирует шейдеры по очереди, игра показывает первый кадр раньше.",
   "body": [
     "Настройка packaging.targets.web.shaderWarmup в game.json (all, visible, after-first-frame), флаг aiversebuild --shader-warmup и параметр shaderWarmup у build_start в MCP. В браузерах без KHR_parallel_shader_compile (например, Chrome на Android) модели вне выбранного набора линкуются уже после первого кадра. По умолчанию — all, как раньше.",
-    "Веб-сборка больше не несёт текст Metal-шейдеров, а водные программы NEREID на телефонах собираются после старта и при ошибке переходят на запасной вариант, не задерживая первый кадр."
+    "Веб-сборка больше не несёт текст Metal-шейдеров, а водные программы NEREID на телефонах собираются после старта и при ошибке переходят на запасной вариант, не задерживая первый кадр.",
+    "В 5.1.0 исправили ошибку сборки веб-клиента для проектов без SpectraFX. Если модуль эффектов отключён, статистика частиц возвращает нули. Добавили в CI компиляцию GameClient.cpp в этой конфигурации."
   ],
   "status": "done",
-  "verified": "Linux: проверки настройки, переопределения и неверных значений; веб-клиент собирается с новой настройкой.",
+  "verified": "Linux: проверки настройки, переопределения и неверных значений; веб-клиент собирается с новой настройкой. Emscripten скомпилировал модуль клиента без FX. Обычная сборка прошла две проверки запуска в Chromium.",
   "limits": "Время до первого кадра на реальных телефонах с каждым режимом ещё не измерено.",
   "branch": "main",
   "commit": "eb1f8dff7",
@@ -25,8 +26,9 @@
   "summaryEn": "A web build can choose which model shaders to prepare before the first frame: all, only visible ones, or after the first frame. On phones whose browser compiles shaders one by one, the game shows its first frame sooner.",
   "bodyEn": [
     "Setting packaging.targets.web.shaderWarmup in game.json (all, visible, after-first-frame), aiversebuild --shader-warmup and the shaderWarmup parameter of MCP build_start. In browsers without KHR_parallel_shader_compile (such as Chrome on Android) models outside the chosen set link after the first frame. The default is all, as before.",
-    "Web builds no longer carry Metal shader text, and NEREID water programs on phones build after startup and fall back on failure instead of holding the first frame."
+    "Web builds no longer carry Metal shader text, and NEREID water programs on phones build after startup and fall back on failure instead of holding the first frame.",
+    "In 5.1.0 we fixed a web client build error for projects without SpectraFX. Particle counters return zero when the effects module is disabled. CI now compiles GameClient.cpp in that configuration."
   ],
-  "verifiedEn": "Linux: checks for the setting, the override and invalid values; the web client builds with the new setting.",
+  "verifiedEn": "Linux: checks for the setting, the override and invalid values; the web client builds with the new setting. Emscripten compiled the client unit without FX. The standard build passed two Chromium smoke tests.",
   "limitsEn": "Time to first frame on real phones in each mode is not measured yet."
 }

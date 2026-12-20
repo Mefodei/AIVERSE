@@ -9083,8 +9083,8 @@
           "target": "5.1.0",
           "title": "Сокращение загрузки веб-плеера",
           "titleEn": "Web player transfer",
-          "text": "Ранний запрос WASM и данных в обычной сборке, поддержка Brotli на статическом хостинге.",
-          "textEn": "Early WASM and data requests for raw builds and optional Brotli for static hosts."
+          "text": "Ранний запрос WASM и данных, поддержка Brotli на статическом хостинге и проверка веб-сборки без эффектов.",
+          "textEn": "Early WASM and data requests, optional Brotli on static hosts and checks for web builds without effects."
         },
         {
           "id": "web-map-ready",
