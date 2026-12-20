@@ -109,6 +109,7 @@
       "status": "pass",
       "note": "Two Metal clients in each of three regional recovery runs. New agreement in 3.803 to 4.588 seconds. Warm relays, gameplay loss and delay only. No WAN or peak throughput bound.",
       "evidence": [
+        "docs/evidence/recovery-sync-repeat.json",
         "docs/evidence/recovery-fast-3234f5a6.json",
         "docs/agent-handoffs/graphical-online-510.md",
         "docs/agent-handoffs/multiplayer-wave-nineteen.md",
@@ -149,8 +150,9 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac regional recovery repeat passed eight targeted suites, including lockstep MCP, rollback, numeric modes and network clock tests, plus three graphical profiles. Earlier evidence follows. Three CTest suites, Node tests, packaged Studio checks and live registry audit.",
+      "note": "Mac regional recovery repeat after TRANSMUTE passed nine targeted checks, including the compute twin catalog. The earlier run passed eight targeted suites, including lockstep MCP, rollback, numeric modes and network clock tests, plus three graphical profiles. Earlier evidence follows. Three CTest suites, Node tests, packaged Studio checks and live registry audit.",
       "evidence": [
+        "docs/evidence/recovery-sync-repeat.json",
         "docs/evidence/recovery-fast-3234f5a6.json",
         "docs/agent-handoffs/graphical-online-510.md",
         "docs/agent-handoffs/multiplayer-wave-nineteen.md",
@@ -201,6 +203,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/recovery-fast-3234f5a6.json"
+    "docs/evidence/recovery-sync-repeat.json"
   ]
 }

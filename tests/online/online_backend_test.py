@@ -450,12 +450,17 @@ def regional_recovery(tmp, cfg, a, connect):
                 # Simulate an Online restart with a fresh connection, then restart
                 # again during recovery. Neither restart can shorten the fence or
                 # reset the time available for obtaining a spare.
+                # A slow process start can outlast the short lease fence. Keep
+                # the spare drained across both restarts until the test explicitly
+                # enables restore and installs the lost-acknowledgement hook.
+                restart_queue = dict(queue, fleet=[nodes[0], dict(nodes[1], drain=True)])
+                restart_config = dict(cfg, queues=[restart_queue])
                 for restart in range(2):
                     fleet.close()
                     db.close()
                     if restart:
                         path = tmp/'restart.json'
-                        path.write_text(json.dumps(dict(cfg, queues=[queue])))
+                        path.write_text(json.dumps(restart_config))
                         port = free_port()
                         cmd = [sys.executable, '-B', str(ROOT/'tools/online/server.py'), '--db',
                                str(tmp/'regional.sqlite'), 'serve', '--config', str(path), '--port', str(port),
@@ -474,7 +479,8 @@ def regional_recovery(tmp, cfg, a, connect):
                                 supervisor.wait(timeout=5)
                         print('PASS Online process killed during recovery with waiting clients')
                     db = connect(tmp/'regional.sqlite')
-                    svc = online.Online(db, svc.cfg, None, a.battle, tmp/'server.key', key)
+                    svc = online.Online(db, online.parse_config(restart_config), None, a.battle,
+                                        tmp/'server.key', key)
                     fleet = svc.fleet
                     entry = svc.hosted[mid]
                     assert mid in svc.recovering and 'ticket' not in state(0) and state(1)['state'] == 'waiting'
@@ -483,10 +489,12 @@ def regional_recovery(tmp, cfg, a, connect):
                     if restart:
                         assert saved == original and saved[0] == fence
                     original = saved
-                    wait_for(lambda: bool(fleet.candidates('duel')))
+                    spare = fleet.queues['duel'][1]
+                    wait_for(lambda: fleet.view(spare, time.monotonic())['state'] == 'draining')
+                    assert not fleet.candidates('duel')
                     assert state(0)['state'] == 'waiting'
                 print('PASS durable checkpoint across two Online restarts with original lease fence')
-                fleet.queues['duel'][1]['drain'] = True
+                assert spare['drain']
                 api.RequestHandlerClass = online.handler(svc)
                 # Keep the spare drained through a complete host polling interval even on slow restarts.
                 until = max(fence, online.now_ms() + 2500)

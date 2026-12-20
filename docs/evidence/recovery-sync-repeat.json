@@ -1,0 +1,12 @@
+{
+  "sha": "117870ffb176bbd565e6b0cae7d3d749803a4c29",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "import os,subprocess,sys\nfrom pathlib import Path\nb=Path(os.environ[\"BUILD_ROOT\"])\ndef run(name,*cmd):\n result=subprocess.run(cmd,capture_output=True,text=True,timeout=420)\n for line in result.stdout.splitlines():\n  if line.startswith((\"PASS repeated signed renewal\",\"PASS regional crash\",\"PASS durable checkpoint\",\"PASS Online process\",\"PASS two OnlineHost\")):print(line,flush=True)\n print(name,\"exit\",result.returncode,flush=True)\n if result.returncode:sys.exit(result.returncode)\npy=[sys.executable,\"-B\"]\nrun(\"compute_twin_catalog\",*py,\"tools/compute/check_twin_catalog.py\",Path.cwd())\nfor exe in [\"aiverse_ecs_cow_rollback_session_test\",\"aiverse_numeric_mode_test\",\"aiverse_numeric_mode_float_test\",\"aiverse_battle_tests\",\"aiverse_net_tests\"]:run(exe,b/exe)\nrun(\"online_backend\",*py,\"tests/online/online_backend_test.py\",\"--client\",b/\"aiverse_online_tests\",\"--battle\",b/\"aiverse_battle\",\"--server\",b/\"aiverse_server\",\"--meta\",b/\"aiverse_meta_service\",\"--voice\",b/\"aiverse_voicerelay\")\nrun(\"online_mcp\",*py,\"tests/online_mcp.py\",b/\"aiversemcp\",Path.cwd())\nrun(\"lockstep_mcp\",*py,\"tests/lockstep_mcp.py\",b/\"aiversemcp\",Path.cwd(),b/\"aiverse_headless\")\nfor profile,seed,tick in [(\"4g\",52000,60),(\"bad\",51000,60),(\"3g\",53000,600)]:\n print(\"profile\",profile,seed,tick,flush=True)\n result=subprocess.run([sys.executable,\"-B\",\"tests/online/graphical_recovery.py\",os.environ[\"GRAPHICS_BUILD\"],\"--profile\",profile,\"--seed\",str(seed),\"--min-tick\",str(tick),\"--max-seconds\",\"5\"],capture_output=True,text=True)\n for line in result.stdout.splitlines():\n  if line.startswith((\"agreed tick\",\"started two\",\"primary stopped\",\"first fresh\",\"a \",\"b \",\"spare ready\",\"PASS\",profile)):print(line,flush=True)\n if result.returncode:\n  for line in result.stderr.splitlines():\n   if line.startswith(\"AssertionError\"):print(line[:80])\n  sys.exit(result.returncode)"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/recovery-sync-repeat.log.txt",
+  "sha256": "f61d141c48ebe40ef85a686b0f8443bb24a3f662dcca315312ba91b0fac28916"
+}

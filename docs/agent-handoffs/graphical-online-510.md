@@ -106,3 +106,30 @@ simulation. The single-machine UDP tests do not establish WAN latency.
 Integration requires a full Mac quick. The owner explicitly allowed prior
 acceptance debt for lockstep-module, rollback-view-clock and numeric-mode
 to stay open. No old readiness dimensions are being marked passed.
+
+## TRANSMUTE base and restart test
+
+At 668e820d58ab41aa337627eae0809b5078d6b181 the Mac quick online_backend
+case could observe the matched state while checking the second restart.
+The test did not drain the spare until after both restarts. On a slow
+runner the persisted fence can already have elapsed by then.
+04553032d334c120de00cc49f8d024649fd6c0f9 keeps the spare draining across
+the test restarts in tests/online/online_backend_test.py and verifies its
+reported state before enabling the lost-ack test. A 2.6 s injected startup
+delay passed. No timing or service changes. All nine targeted checks
+passed including the new compute catalog. The combined graphical repeat
+in docs/evidence/recovery-sync-04553032.json passed 4g in 3.457 s but
+stopped at the second profile after tick 60 without a fresh agreement.
+Do not count that attempt as a successful run. Repeat with the same seeds.
+
+## Repeat on 117870ffb176bbd565e6b0cae7d3d749803a4c29
+
+docs/evidence/recovery-sync-repeat.json records nine checks and two
+graphical clients on each profile. The clients used the existing Mac build
+of the recovery sources. The synchronized tree supplied the service,
+fixtures, catalog and incremental native test programs. The same seeds
+as before yielded 3.770 s at tick 60 (4g), 4.417 s at tick 60 (bad)
+and 4.206 s at tick 600 (3g) to first new agreement, all within 5 s.
+The earlier incomplete run remains in the history. These are local
+measurements with impaired game traffic and loopback control.
+Next run full Mac quick on the integration tree with the revised test.

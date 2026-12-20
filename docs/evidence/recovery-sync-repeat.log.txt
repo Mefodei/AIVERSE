@@ -1,0 +1,110 @@
+compute_twin_catalog exit 0
+aiverse_ecs_cow_rollback_session_test exit 0
+aiverse_numeric_mode_test exit 0
+aiverse_numeric_mode_float_test exit 0
+aiverse_battle_tests exit 0
+aiverse_net_tests exit 0
+PASS repeated signed renewal without extending a lost reply fence
+PASS Online process killed during recovery with waiting clients
+PASS durable checkpoint across two Online restarts with original lease fence
+PASS two OnlineHost autoJoin callbacks via original HTTP requests
+PASS regional crash, drain, cold agent restore, fresh tickets and two ECS peers
+online_backend exit 0
+online_mcp exit 0
+lockstep_mcp exit 0
+profile 4g 52000 60
+started two graphical clients
+agreed tick 20 checksum 14489222672996133060
+agreed tick 40 checksum 9893043752949983690
+agreed tick 60 checksum 4937887864829355531
+primary stopped
+spare ready seconds 2.896
+agreed tick 60 checksum 4937887864829355531
+a ready seconds 3.226
+b ready seconds 3.279
+agreed tick 62 checksum 3512140905231241293
+first fresh checkpoint seconds 3.77
+agreed tick 80 checksum 18314653433598845834
+agreed tick 100 checksum 1098308896134322507
+agreed tick 120 checksum 10590081128536927466
+a local simulation start 60
+a slot 2 restore tick 60
+b local simulation start 60
+b slot 1 restore tick 60
+4g relay 0 dropped 176 of 1924
+4g relay 1 dropped 147 of 1450
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums
+profile bad 51000 60
+started two graphical clients
+agreed tick 20 checksum 8943338711030279902
+agreed tick 40 checksum 811272772722181268
+agreed tick 60 checksum 13770012694401223661
+primary stopped
+spare ready seconds 2.905
+agreed tick 60 checksum 13770012694401223661
+a ready seconds 3.764
+b ready seconds 3.764
+agreed tick 62 checksum 5947254949680718679
+first fresh checkpoint seconds 4.417
+agreed tick 80 checksum 8862480066988490680
+agreed tick 100 checksum 11698570252872511421
+agreed tick 120 checksum 3208626001860881172
+a local simulation start 60
+a slot 1 restore tick 60
+b local simulation start 60
+b slot 2 restore tick 60
+bad relay 0 dropped 482 of 1955
+bad relay 1 dropped 532 of 2029
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums
+profile 3g 53000 600
+started two graphical clients
+agreed tick 20 checksum 7539071404835477850
+agreed tick 40 checksum 18380566476402497648
+agreed tick 60 checksum 10363973452569510593
+agreed tick 80 checksum 651060828849755348
+agreed tick 100 checksum 11792275087841640561
+agreed tick 120 checksum 15251775912107853472
+agreed tick 140 checksum 4964224491340699538
+agreed tick 160 checksum 7971037698687446342
+agreed tick 180 checksum 12405527831649082583
+agreed tick 200 checksum 12558967721741752800
+agreed tick 220 checksum 1183579781903974567
+agreed tick 240 checksum 14909194901984868886
+agreed tick 260 checksum 6201012014722845561
+agreed tick 280 checksum 5255998842127309356
+agreed tick 300 checksum 12316669975499178317
+agreed tick 320 checksum 4300043829317091540
+agreed tick 340 checksum 11608516651132597997
+agreed tick 360 checksum 15153157118893075036
+agreed tick 380 checksum 16880268283199208034
+agreed tick 400 checksum 10227412894227653698
+agreed tick 420 checksum 7200304583280816051
+agreed tick 440 checksum 11670567793636675960
+agreed tick 460 checksum 919356347527334675
+agreed tick 480 checksum 3619612491658034418
+agreed tick 500 checksum 360495556904102858
+agreed tick 520 checksum 1527556604279104681
+agreed tick 540 checksum 8790760665190651328
+agreed tick 560 checksum 10813955525962641157
+agreed tick 580 checksum 13859427270421110160
+agreed tick 600 checksum 10673420087536628793
+primary stopped
+spare ready seconds 2.903
+agreed tick 600 checksum 10673420087536628793
+a ready seconds 3.551
+b ready seconds 3.606
+agreed tick 602 checksum 1101125353372620628
+first fresh checkpoint seconds 4.206
+agreed tick 620 checksum 12501353034117351163
+agreed tick 640 checksum 13464667112624571871
+agreed tick 660 checksum 6213636964204586950
+a local simulation start 600
+a slot 2 restore tick 600
+b local simulation start 600
+b slot 1 restore tick 600
+3g relay 0 dropped 2532 of 15516
+3g relay 1 dropped 284 of 1752
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums

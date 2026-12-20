@@ -1,0 +1,49 @@
+compute_twin_catalog exit 0
+aiverse_ecs_cow_rollback_session_test exit 0
+aiverse_numeric_mode_test exit 0
+aiverse_numeric_mode_float_test exit 0
+aiverse_battle_tests exit 0
+aiverse_net_tests exit 0
+PASS repeated signed renewal without extending a lost reply fence
+PASS Online process killed during recovery with waiting clients
+PASS durable checkpoint across two Online restarts with original lease fence
+PASS two OnlineHost autoJoin callbacks via original HTTP requests
+PASS regional crash, drain, cold agent restore, fresh tickets and two ECS peers
+online_backend exit 0
+online_mcp exit 0
+lockstep_mcp exit 0
+profile 4g 52000 60
+started two graphical clients
+agreed tick 20 checksum 8410341258443677791
+agreed tick 40 checksum 17914496969902037061
+agreed tick 60 checksum 4665991846570283356
+primary stopped
+spare ready seconds 2.811
+agreed tick 60 checksum 4665991846570283356
+a ready seconds 3.189
+b ready seconds 3.189
+agreed tick 62 checksum 11505498754000779646
+first fresh checkpoint seconds 3.457
+agreed tick 80 checksum 9578379896797835193
+agreed tick 100 checksum 2205792331345977756
+agreed tick 120 checksum 15829027840536301765
+a local simulation start 60
+a slot 1 restore tick 60
+b local simulation start 60
+b slot 2 restore tick 60
+4g relay 0 dropped 174 of 1857
+4g relay 1 dropped 153 of 1472
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums
+profile bad 51000 60
+started two graphical clients
+agreed tick 20 checksum 17662066552655739648
+agreed tick 40 checksum 827855648938539678
+agreed tick 42 checksum 12299757768705115928
+agreed tick 60 checksum 3512153057018778655
+primary stopped
+spare ready seconds 2.851
+a ready seconds 2.851
+b ready seconds 2.851
+agreed tick 60 checksum 3512153057018778655
+AssertionError
