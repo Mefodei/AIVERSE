@@ -88,7 +88,7 @@ Studio option or a command-line switch over a new environment variable, and give
 | `AIVERSE_FPS_WATCH` | apps/actor | `apps/actor/client.cpp` |  |
 | `AIVERSE_FRAME_MATERIAL_GROUP_CACHE` | engine/render | `engine/render/Renderer3DModelPass.cpp` |  |
 | `AIVERSE_FRAME_STALLS` | apps/renderbench | `apps/renderbench/FrameStalls.h` |  |
-| `AIVERSE_FRAME_TRACE` | engine/platform | `apps/renderbench/FrameStalls.h`, `apps/renderbench/main.cpp`, `engine/platform/macos/PlatformMac.mm` (+1) |  |
+| `AIVERSE_FRAME_TRACE` | engine/platform | `apps/client/Lobby.cpp`, `apps/renderbench/FrameStalls.h`, `apps/renderbench/main.cpp` (+2) |  |
 | `AIVERSE_FULL_MAP_LOADING` | apps/client | `apps/client/ClientLoading.cpp` |  |
 | `AIVERSE_FX_DEBUG` | apps/actor | `apps/actor/client.cpp`, `apps/client/ClientFx.cpp` |  |
 | `AIVERSE_GEOMETRY_ACTORS` | apps/client | `apps/client/GameClient.cpp` |  |
