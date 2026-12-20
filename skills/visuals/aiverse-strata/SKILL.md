@@ -16,6 +16,10 @@ Analysis loads real assets and calls the shared model adapter with conservative 
 ## Prepare static geometry before play
 
 Save via `geometry_scene_set` or use Static Geometry in Studio (`geometry_strata_set`).
+For compact pages set `geometry_strata_set` with `{"vertexBudgetMB":16}` as a
+separate scene edit. This enables disk streaming. Read back through
+`geometry_instances_list` and check `canStreamVertices`. Use 0 to remove
+the vertex override without changing individual object modes.
 Keep the saved `strata.cooked` folder in the exported content. Ordinary game loads
 only read the hierarchy. Re-save after source changes and check the cook records
 for missing, stale or rejected entries. Use `AIVERSE_METAL_MESH=off` for an indexed

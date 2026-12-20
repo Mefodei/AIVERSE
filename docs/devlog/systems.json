@@ -1117,9 +1117,9 @@
           "target": "5.1.0",
           "id": "strata-vertex-pages",
           "title": "Стриминг вершин вместе с индексами",
-          "text": "Страницы меша хранят на диске вершины со всеми атрибутами и индексы кластера; на Metal и Vulkan они подгружаются в два пула GPU, и исходный буфер вершин не нужен. Компактный формат с общей сеткой квантования и zstd уменьшает архив примерно вчетверо.",
+          "text": "Для сцен с дисковой подгрузкой в Studio можно настроить бюджет вершин на модель. Проверяем отрисовку при смене страниц. Страницы меша хранят на диске вершины со всеми атрибутами и индексы кластера; на Metal и Vulkan они подгружаются в два пула GPU, и исходный буфер вершин не нужен. Компактный формат с общей сеткой квантования и zstd уменьшает архив примерно вчетверо.",
           "titleEn": "Vertex streaming together with indices",
-          "textEn": "Mesh pages keep each cluster's full vertex records and indices on disk; Metal and Vulkan stream them into two GPU arenas, so the source vertex buffer is not needed. A compact form with one shared quantisation grid and zstd makes the archive about four times smaller."
+          "textEn": "Scenes with disk streaming have a per-model vertex budget in Studio. Testing rendering during page turnover. Mesh pages keep each cluster's full vertex records and indices on disk; Metal and Vulkan stream them into two GPU arenas, so the source vertex buffer is not needed. A compact form with one shared quantisation grid and zstd makes the archive about four times smaller."
         }
       ],
       "taglineEn": "Virtualized geometry",

@@ -4,6 +4,7 @@
 #undef NDEBUG
 #endif
 #include "engine/render/StrataDiskPages.h"
+#include "engine/render/GeometryScene.h"
 #include "engine/render/StrataIndexResidency.h"
 #include "engine/render/StrataView.h"
 #include <cassert>
@@ -301,6 +302,51 @@ static std::vector<ModelVertex> meshVertices() {
 static bool sameRecord(const uint8_t* bytes,const ModelVertex& v) {
     return std::memcmp(bytes,&v,sizeof(ModelVertex))==0;
 }
+static void runSceneExport() {
+    GeometryScene::validate(Json::parse(R"({"version":1,"instances":[],"strata":{"streaming":{"vertexBudgetMB":16}}})"));
+    bool refused=false;
+    try {
+        GeometryScene::validate(Json::parse(R"({"version":1,"instances":[],"strata":{"streaming":{"vertexBudgetMB":1025}}})"));
+    } catch (const std::runtime_error&) { refused=true; }
+    assert(refused);
+    assert(!DiskIndexPages::vertexBudgetBytes(0));
+    assert(!DiskIndexPages::vertexBudgetBytes(1025));
+    assert(DiskIndexPages::vertexBudgetBytes(2)==2097152);
+    const auto folder=std::filesystem::temp_directory_path() /
+        ("strata-scene-export-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    const std::string key="../triangle.glb";
+    Model source;
+    source.vertices=meshVertices();
+    source.vertices[2].pos={0,0,1};
+    source.indices={0,1,2};
+    source.materials.resize(1);
+    source.meshes.resize(1);
+    auto& prim=source.meshes.front().primitives.emplace_back();
+    prim.material=0;
+    prim.indexCount=prim.vertexCount=3;
+    SceneStaging staging;
+    std::string error;
+    assert(!staging.writeDiskArchives(folder.string(),key,source,&error));
+    assert(staging.stage(key,source));
+    assert(staging.writeDiskArchives(folder.string(),key,source,&error));
+    assert(staging.writeDiskArchives(folder.string()));
+    const auto name=DiskIndexPages::meshArchiveFilename(key,source.vertices);
+    assert(std::filesystem::path(name).filename()==name);
+    DiskIndexPages mesh, legacy;
+    const auto& asset=*staging.find(key);
+    assert(mesh.open((folder/name).string(),asset,1048576,16,&error) && mesh.meshPages());
+    MeshPage page;
+    assert(mesh.readRoot(0,asset.primitives.front().geometry.roots.front(),page,&error));
+    assert(page.vertices.size()==3 && page.indices.size()==3);
+    assert(legacy.open((folder/DiskIndexPages::archiveFilename(key)).string(),asset,1048576,16,&error));
+    assert(!legacy.meshPages());
+    source.vertices.front().color^=1;
+    assert(DiskIndexPages::meshArchiveFilename(key,source.vertices)!=name);
+    mesh.close();
+    legacy.close();
+    std::filesystem::remove_all(folder);
+}
+
 static void runMeshPages() {
     const auto folder=std::filesystem::temp_directory_path() /
         ("strata-mesh-pages-" +
@@ -638,4 +684,4 @@ static void runCompactPages() {
     }
     std::filesystem::remove_all(folder);
 }
-int main(){runDisk();runMeshPages();runCompactPages();return 0;}
+int main(){runSceneExport();runDisk();runMeshPages();runCompactPages();return 0;}

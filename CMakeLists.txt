@@ -6303,6 +6303,12 @@ if(AIVERSE_BUILD_STRATA)
     # runtime. Keep it manual/opt-in: focused CPU/mocked CTests have no window.
     option(AIVERSE_STRATA_METAL_GPU_TESTS "Build actual Strata Metal GPU parity runner" OFF)
     if(AIVERSE_STRATA_METAL_GPU_TESTS AND AIVERSE_PLATFORM STREQUAL "macos")
+        add_executable(aiverse_strata_metal_mesh_pages tests/render/strata_metal_mesh_pages.mm engine/gfx/metal/GfxMetal.mm)
+        target_compile_options(aiverse_strata_metal_mesh_pages PRIVATE -fobjc-arc)
+        target_link_libraries(aiverse_strata_metal_mesh_pages PRIVATE aiverse_strata_portable aiverse_zstd_dec
+            Threads::Threads "-framework Metal" "-framework QuartzCore" "-framework Foundation")
+        add_test(NAME strata_metal_mesh_pages COMMAND aiverse_strata_metal_mesh_pages)
+        set_tests_properties(strata_metal_mesh_pages PROPERTIES LABELS "METAL;GPU;STRATA" TIMEOUT 60)
         add_executable(aiverse_metal_lod_fade tests/render/metal_lod_fade.mm)
         target_include_directories(aiverse_metal_lod_fade PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
         target_compile_options(aiverse_metal_lod_fade PRIVATE -fobjc-arc)

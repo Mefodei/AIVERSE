@@ -4,12 +4,22 @@
   "owner": "strata",
   "changed_paths": [
     "CMakeLists.txt",
+    "apps/editor/core/GeometryOps.cpp",
+    "apps/studio-web/src/panels/StaticGeometryPanel.tsx",
+    "tests/strata_editor_test.cpp",
+    "tests/strata_cook_mcp.py",
+    "tests/render/strata_metal_mesh_pages.mm",
+    "skills/visuals/aiverse-strata/SKILL.md",
     "docs/agent-handoffs/strata-mesh-page-codec.md",
     "docs/agent-handoffs/strata-vertex-pages-initial.md",
     "docs/agents/feature-policy.json",
     "docs/agents/strata.md",
     "docs/devlog/systems.json",
     "docs/strata.md",
+    "engine/render/GeometrySceneData.cpp",
+    "engine/render/GeometryScene.cpp",
+    "engine/render/StrataModelAdapter.h",
+    "tools/strata/cook.cpp",
     "engine/render/StrataDiskPages.cpp",
     "engine/render/StrataDiskPages.h",
     "engine/render/StrataIndexPages.cpp",
@@ -21,108 +31,162 @@
     "tests/render/strata_portable.cpp"
   ],
   "traits": {
-    "editable": false,
+    "editable": true,
     "simulation": false,
-    "visible": false,
+    "visible": true,
     "runtime": true
   },
   "checks": {
     "implementation": {
-      "status": "not_run",
-      "note": "Mesh-page archive v2, vertex arena in IndexResidency, PortableSource::setVertexStreaming; compact archive v3 (MeshPageCodec::Compact: shared grid, octahedral normals, byte planes, zstd). Built and run on Linux (recording RHI, lavapipe Vulkan); Mac Metal not run.",
-      "evidence": []
+      "status": "pass",
+      "note": "Shared staged compact export, scene loading and per-source vertex budget. Metal compact draw and editor persistence verified.",
+      "evidence": [
+        "docs/evidence/strata51-metal-studio-8fd15cdd.json",
+        "engine/render/GeometryScene.cpp"
+      ]
     },
     "architecture": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "Existing SceneStaging, PortableSource and IndexResidency own export, bindings and retirement. Presentation-only setting. No new simulation state.",
+      "evidence": [
+        "docs/agents/strata.md",
+        "engine/render/StrataIndexResidency.cpp"
+      ]
     },
     "native_api": {
-      "status": "not_run",
-      "note": "DiskIndexPages::writeArchive(vertices, codec), MeshPageCodec, DiskIndexPages::compactCompression, MeshPage, IndexResidency vertexBudgetBytes/vertexBuffer/vertexSpan, PortableSource::setVertexStreaming.",
-      "evidence": []
+      "status": "pass",
+      "note": "SceneStaging compact export and shared mesh keys exercised by strata_disk_pages.",
+      "evidence": [
+        "engine/render/StrataDiskPages.h",
+        "docs/agent-handoffs/strata51-scene-pages.md"
+      ]
     },
     "skill": {
-      "status": "not_run",
-      "note": "Not applicable yet: runtime streaming mode of an existing STRATA source; GeometryScene/MCP opt-in is a follow-up.",
-      "evidence": []
+      "status": "pass",
+      "note": "STRATA authoring skill updated. Catalog check validated 342 skills.",
+      "evidence": [
+        "skills/visuals/aiverse-strata/SKILL.md"
+      ]
     },
     "mcp": {
-      "status": "not_run",
-      "note": "Not applicable yet: runtime streaming mode of an existing STRATA source; GeometryScene/MCP opt-in is a follow-up.",
-      "evidence": []
+      "status": "pass",
+      "note": "tools/list matched mcp_registry and STRATA feature registration. Both geometry_strata_set edit types survived reopen.",
+      "evidence": [
+        "docs/evidence/strata51-metal-studio-8fd15cdd.json",
+        "docs/agent-handoffs/strata51-metal-pressure.md"
+      ]
     },
     "studio": {
       "status": "not_run",
-      "note": "Not applicable yet: runtime streaming mode of an existing STRATA source; GeometryScene/MCP opt-in is a follow-up.",
-      "evidence": []
+      "note": "Production build and real web panel verified in Chromium with MCP readback. Integrated native host interaction still pending.",
+      "evidence": [
+        "docs/evidence/strata51-studio-vertex-pages.png",
+        "docs/agent-handoffs/strata51-metal-pressure.md"
+      ]
     },
     "inspector": {
-      "status": "not_run",
-      "note": "Not applicable yet: runtime streaming mode of an existing STRATA source; GeometryScene/MCP opt-in is a follow-up.",
-      "evidence": []
+      "status": "pass",
+      "note": "Static Geometry control displayed the real MCP budget and object modes. Isolated DOM test sent document-scoped settings.",
+      "evidence": [
+        "docs/evidence/strata51-studio-vertex-pages.png",
+        "docs/agent-handoffs/strata51-metal-pressure.md"
+      ]
     },
     "persistence": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "Verified 16 MiB scene budget after reopening the project and disk archive existence.",
+      "evidence": [
+        "docs/evidence/strata51-metal-studio-8fd15cdd.json"
+      ]
     },
     "graphs": {
-      "status": "not_run",
-      "note": "Not applicable yet: runtime streaming mode of an existing STRATA source; GeometryScene/MCP opt-in is a follow-up.",
+      "status": "not_applicable",
+      "note": "The budget is a scene setting, with no executable graph or graph domain.",
       "evidence": []
     },
     "performance": {
       "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "note": "Verified 64 alternating frames in fixed 648-byte arenas. Representative hardware scene timing remains open.",
+      "evidence": [
+        "docs/evidence/strata51-metal-studio-8fd15cdd.json"
+      ]
     },
     "platforms": {
       "status": "not_run",
-      "note": "Metal/Vulkan incremental path only; GLES3/WebGL2/GL33 refuse the mode and keep full geometry.",
-      "evidence": []
+      "note": "Mac Metal readback and real raster passed. Vulkan recording device passed. Native Vulkan hardware still pending.",
+      "evidence": [
+        "docs/evidence/strata51-metal-studio-8fd15cdd.json"
+      ]
     },
     "dependencies": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "Existing STRATA portable, disk and zstd libraries. Mac test links the Metal RHI only when the hardware test option is enabled.",
+      "evidence": [
+        "CMakeLists.txt",
+        "docs/evidence/strata51-metal-studio-8fd15cdd.json"
+      ]
     },
     "headless": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "Real headless MCP export generated compact pages and preserved object modes.",
+      "evidence": [
+        "docs/evidence/strata51-metal-studio-8fd15cdd.json"
+      ]
     },
     "examples": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "Scene JSON example and command line in the guide, executable scene fixture in MCP tests.",
+      "evidence": [
+        "docs/strata.md",
+        "tests/strata_cook_mcp.py"
+      ]
     },
     "tests": {
-      "status": "not_run",
-      "note": "All 17 aiverse_strata_*_tests built and exited 0 on Linux x86_64 GCC Release, including runMeshPages, runCompactPages and testMeshPagePortable. No evidence report recorded yet; Mac quick gate pending.",
-      "evidence": []
+      "status": "pass",
+      "note": "Three focused Mac CTests and the standalone MCP round trip passed.",
+      "evidence": [
+        "docs/evidence/strata51-metal-studio-8fd15cdd.json"
+      ]
     },
     "handoff": {
-      "status": "not_run",
-      "note": "docs/agent-handoffs/strata-vertex-pages-initial.md, docs/agent-handoffs/strata-mesh-page-codec.md",
-      "evidence": []
+      "status": "pass",
+      "note": "Implementation commit and exact test scope recorded.",
+      "evidence": [
+        "docs/agent-handoffs/strata51-metal-pressure.md"
+      ]
     },
     "documentation": {
-      "status": "not_run",
-      "note": "docs/strata.md sections 'Mesh pages' and 'Compact pages'; docs/agents/strata.md owner note.",
-      "evidence": []
+      "status": "pass",
+      "note": "Scene setting, fallback, memory overhead and CLI documented.",
+      "evidence": [
+        "docs/strata.md"
+      ]
     },
     "publishing": {
       "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "note": "Studio panel frame supplied for integration. Publication pending.",
+      "evidence": [
+        "docs/evidence/strata51-studio-vertex-pages.png"
+      ]
     }
   },
   "integrations": {
-    "skills": [],
-    "mcp_tools": [],
-    "studio_panels": [],
-    "studio_methods": []
+    "skills": [
+      "aiverse-strata"
+    ],
+    "mcp_tools": [
+      "geometry_instances_list",
+      "geometry_strata_set",
+      "geometry_scene_set"
+    ],
+    "studio_panels": [
+      "static_geometry"
+    ],
+    "studio_methods": [
+      "studio.op"
+    ]
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/strata51-metal-studio-8fd15cdd.json"
+  ]
 }

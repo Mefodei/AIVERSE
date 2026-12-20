@@ -43,6 +43,23 @@ int main(){
     const auto stamp=fs::last_write_time(archive);
     assert(!ws.call("geometry_strata_set",force,"editor").has("error"));
     assert(stamp==fs::last_write_time(archive));
+    auto budget=Json::parse(R"({"vertexBudgetMB":16})");
+    assert(!ws.call("geometry_strata_set",budget,"editor").has("error"));
+    auto listed=ws.call("geometry_instances_list",Json::object(),"editor");
+    assert(listed.getBool("canStreamVertices") && listed.getInt("vertexBudgetMB")==16);
+    assert(listed["instances"].items().front().getStr("mode")=="strata");
+    fs::path mesh;
+    for(const auto& item:fs::directory_iterator(archive.parent_path()))
+        if(item.path().filename().string().find("mesh-")==0)mesh=item.path();
+    assert(!mesh.empty() && fs::file_size(mesh)>0);
+    const auto meshStamp=fs::last_write_time(mesh);
+    assert(!ws.call("geometry_strata_set",budget,"editor").has("error"));
+    assert(fs::last_write_time(mesh)==meshStamp);
+    for(const auto* bad:{R"({"vertexBudgetMB":-1})",R"({"vertexBudgetMB":1025})",
+                         R"({"vertexBudgetMB":0,"id":"one","mode":"lod"})"})
+        assert(ws.call("geometry_strata_set",Json::parse(bad),"editor").has("error"));
+    assert(!ws.call("geometry_strata_set",Json::parse(R"({"vertexBudgetMB":0})"),"editor").has("error"));
+    assert(!Json::parseFile(path.string())["strata"]["streaming"].has("vertexBudgetMB"));
     std::ofstream(path)<<R"({"version":1,"strata":{"enabled":false,"cooked":"never"},"instances":[{"id":"one","model":"model.gltf"}]})";
     assert(!ws.call("geometry_strata_set",force,"editor").has("error"));
     assert(!fs::exists(root/"never") && !Json::parseFile(path.string())["strata"].getBool("enabled"));

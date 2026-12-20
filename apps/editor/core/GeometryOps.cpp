@@ -80,6 +80,15 @@ static void cookScene(Workspace& ws, Json& scene, SceneModels* validated=nullptr
                 throw std::runtime_error("STRATA page archive may not be a symlink");
             if ((record.written || !fs::is_regular_file(pages)) && !staging.writeDiskArchives(root.string()))
                 throw std::runtime_error("Unable to publish STRATA disk pages for "+file);
+            if(render::strata::DiskIndexPages::vertexBudgetBytes(stream["vertexBudgetMB"].toDouble(0))){
+                const auto mesh=root/render::strata::DiskIndexPages::meshArchiveFilename(file,model->vertices);
+                if(fs::is_symlink(mesh) || fs::is_symlink(mesh.string()+".tmp"))
+                    throw std::runtime_error("STRATA mesh archive may not be a symlink");
+                std::string error;
+                if((record.written || !fs::is_regular_file(mesh)) &&
+                   !staging.writeDiskArchives(root.string(),file,*model,&error))
+                    throw std::runtime_error("Unable to publish STRATA mesh pages for "+file+": "+error);
+            }
         }
     }
     settings.set("cooked",Json::string(dir));
@@ -223,6 +232,14 @@ void registerGeometryOps(Workspace& ws){
         if(!relative.empty() && fs::exists(projectPath(ws,relative))){
             const auto file=projectPath(ws,relative);
             const Json scene=Json::parseFile(file.string());
+            const auto& settings=scene["strata"];
+            const auto& stream=settings["streaming"];
+#ifdef AIVERSE_STRATA_EDITOR_ENABLED
+            result.set("canStreamVertices",Json::fromBool(!scene["hlod"].getBool("enabled") &&
+                settings.getBool("enabled",true)));
+#endif
+            if(stream.getBool("enabled",true) && stream.getBool("diskPages",true) && stream.has("vertexBudgetMB"))
+                result.set("vertexBudgetMB",stream["vertexBudgetMB"]);
             for(const auto& instance:scene["instances"].items()){
                 Json row=Json::object();
                 row.set("id",instance["id"]);
@@ -235,38 +252,65 @@ void registerGeometryOps(Workspace& ws){
         result.set("instances",std::move(rows));
         return result;
     }});
-    Json strataSchema=Json::parse(R"({"type":"object","properties":{"scope":{"type":"string","enum":["project","document"]},"expectedFile":{"type":"string"},"id":{"type":"string","description":"instance id"},"mode":{"type":"string","enum":["auto","strata","lod"]}},"required":["id","mode"]})");
-    ws.registerOp({"geometry_strata_set","Force STRATA, force the LOD path or return to auto for one object (instance id) of the static geometry scene.",strataSchema,[&ws](const Json& p){
+    Json strataSchema=Json::parse(R"({"type":"object","properties":{"scope":{"type":"string","enum":["project","document"]},"expectedFile":{"type":"string"},"id":{"type":"string","description":"instance id"},"vertexBudgetMB":{"type":"number","minimum":0,"maximum":1024,"description":"Scene-wide per-source budget in MiB, 0 removes the override"},"mode":{"type":"string","enum":["auto","strata","lod"]}},"oneOf":[{"required":["id","mode"]},{"required":["vertexBudgetMB"]}]})");
+    ws.registerOp({"geometry_strata_set","Set an object rendering mode or the per-model vertex streaming budget for the static scene.",strataSchema,[&ws](const Json& p){
         const std::string rel=geometryFileForOperation(ws,p);
         if(rel.empty())throw std::runtime_error("No static geometry file configured for this document");
         if(p.has("expectedFile")&&p.getStr("expectedFile")!=rel)throw std::runtime_error("Static geometry file changed; reload the panel");
         const auto file=projectPath(ws,rel);
         Json scene=Json::parseFile(file.string());
-        const std::string id=p.getStr("id"),mode=p.getStr("mode");
-        if(mode!="auto"&&mode!="strata"&&mode!="lod")throw std::runtime_error("geometry_strata_set: mode must be auto, strata or lod");
-        bool found=false;
-        Json instances=Json::array();
-        for(auto& i:scene["instances"].items()){
-            Json copy=i;
-            if(i.getStr("id")==id){
-                found=true;
-                Json next=Json::object();
-                for(auto& [k,v]:i.members())if(k!="strata")next.set(k,v);
-                if(mode=="strata")next.set("strata",Json::fromBool(true));
-                else if(mode=="lod")next.set("strata",Json::fromBool(false));
-                copy=next;
+        std::string change;
+        if(p.has("vertexBudgetMB")){
+#ifndef AIVERSE_STRATA_EDITOR_ENABLED
+            throw std::runtime_error("STRATA editor support is unavailable");
+#else
+            const auto& budget=p["vertexBudgetMB"];
+            if(p.has("id") || p.has("mode") || !budget.isNumber() ||
+               (budget.toDouble()!=0 && !render::strata::DiskIndexPages::vertexBudgetBytes(budget.toDouble())))
+                throw std::runtime_error("Set a separate vertex budget of 1–1024 MiB or 0 to disable");
+            Json settings=scene.has("strata") ? scene["strata"] : Json::object();
+            if(scene["hlod"].getBool("enabled") || !settings.getBool("enabled",true))
+                throw std::runtime_error("Vertex streaming requires STRATA without HLOD");
+            Json stream=settings.has("streaming") ? settings["streaming"] : Json::object();
+            if(budget.toDouble()==0)stream.erase("vertexBudgetMB");
+            else {
+                stream.set("enabled",Json::fromBool(true));
+                stream.set("diskPages",Json::fromBool(true));
+                stream.set("vertexBudgetMB",budget);
             }
-            instances.push(copy);
+            settings.set("streaming",stream);
+            scene.set("strata",settings);
+            change="STRATA vertex streaming budget";
+#endif
+        }else{
+            if(!p.has("id"))throw std::runtime_error("geometry_strata_set: missing instance id");
+            const std::string id=p.getStr("id"),mode=p.getStr("mode");
+            if(mode!="auto"&&mode!="strata"&&mode!="lod")throw std::runtime_error("geometry_strata_set: mode must be auto, strata or lod");
+            bool found=false;
+            Json instances=Json::array();
+            for(auto& i:scene["instances"].items()){
+                Json copy=i;
+                if(i.getStr("id")==id){
+                    found=true;
+                    Json next=Json::object();
+                    for(auto& [k,v]:i.members())if(k!="strata")next.set(k,v);
+                    if(mode=="strata")next.set("strata",Json::fromBool(true));
+                    else if(mode=="lod")next.set("strata",Json::fromBool(false));
+                    copy=next;
+                }
+                instances.push(copy);
+            }
+            if(!found)throw std::runtime_error("geometry_strata_set: no instance '"+id+"' in "+rel);
+            scene.set("instances",instances);
+            change="STRATA choice of "+id+": "+mode;
         }
-        if(!found)throw std::runtime_error("geometry_strata_set: no instance '"+id+"' in "+rel);
-        scene.set("instances",instances);
         render::GeometryScene::validate(scene);
         cookScene(ws,scene);
         const auto tmp=projectPath(ws,rel+".tmp");
         if(fs::is_symlink(tmp))throw std::runtime_error("geometry scene: temporary path is symlink");
         {std::ofstream f(tmp,std::ios::binary|std::ios::trunc);f<<scene.dump(1)<<"\n";f.close();if(!f)throw std::runtime_error("geometry scene: write failed");}
         fs::rename(tmp,file);
-        ws.note({Change::Rules,0,0,-1,-1,-1,"STRATA choice of "+id+": "+mode});
+        ws.note({Change::Rules,0,0,-1,-1,-1,change});
         auto r=ok();r.set("file",Json::string(rel));return r;
     }});
 }

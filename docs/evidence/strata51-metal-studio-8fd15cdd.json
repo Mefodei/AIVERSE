@@ -1,0 +1,11 @@
+{
+  "sha": "8fd15cdd2f54632f6df2c54416e75698038c148e",
+  "argv": [
+    "bash",
+    "-c",
+    "set -eo pipefail; MTL_DEBUG_LAYER=1 ctest --test-dir \"$BUILD_ROOT\" --no-tests=error -R \"^strata_(metal_mesh_pages|portable|disk_pages)$\" -V 2>&1 |grep -E \"^([0-9]+: PASS|[1-3]/3 Test|100% tests passed)\"; python3.12 -B tests/strata_cook_mcp.py \"$MCP_BINARY\" \"$PWD\" 2>&1 |grep -E \"^[a-z_]+ PASS$|^Cooked bytes\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/strata51-metal-studio-8fd15cdd.log.txt",
+  "sha256": "ab731c809189aba20dacb7aa2d87f67125538651c02d5206e68397339b44e204"
+}

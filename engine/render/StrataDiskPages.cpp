@@ -538,6 +538,19 @@ std::string DiskIndexPages::archiveFilename(const std::string& sourceKey) {
     return result.str();
 }
 
+size_t DiskIndexPages::vertexBudgetBytes(double mb) {
+    return mb>=1 && mb<=1024 ? size_t(mb*1024*1024) : 0;
+}
+
+// GPU-TWIN: exempt — archive naming is file I/O.
+// SIMD: exempt — reuse the shared streaming file hash.
+std::string DiskIndexPages::meshArchiveFilename(const std::string& key,
+                                                std::span<const ModelVertex> vertices) {
+    // The hierarchy key excludes some attributes, including generated tangents.
+    const auto hash=fnv1a64(reinterpret_cast<const uint8_t*>(vertices.data()),vertices.size_bytes());
+    return "mesh-"+std::to_string(hash)+"-"+archiveFilename(key);
+}
+
 bool DiskIndexPages::compactCompression() { return compactCompressionAvailable(); }
 
 namespace {
@@ -993,6 +1006,21 @@ void DiskIndexPages::close() {
     // thread that accesses this DiskIndexPages object or its ModelAsset.
     // Any queued task sees cancelled and exits without publishing.
 }
+bool SceneStaging::writeDiskArchives(const std::string& directory, const std::string& key,
+                                     const Model& prepared, std::string* error) const {
+    const auto* asset=find(key);
+    if(directory.empty() || !asset || prepared.vertices.empty()){
+        if(error)*error="mesh export needs a directory, staged source and prepared vertices";
+        return false;
+    }
+    std::error_code ec;
+    std::filesystem::create_directories(directory,ec);
+    if(ec){if(error)*error=ec.message();return false;}
+    const auto name=DiskIndexPages::meshArchiveFilename(key,prepared.vertices);
+    return DiskIndexPages::writeArchive((std::filesystem::path(directory)/name).string(),
+        *asset,error,prepared.vertices,MeshPageCodec::Compact);
+}
+
 bool SceneStaging::writeDiskArchives(
         const std::string& directory,
         std::vector<std::string>* failures) const {

@@ -104,6 +104,9 @@ public:
 
     // Safe deterministic filesystem name from original source key; no path
     // traversal or direct use of model-provided path fragments.
+    // Shared by offline cook and scene load. Zero keeps index-only pages.
+    static size_t vertexBudgetBytes(double perSourceMB);
+    static std::string meshArchiveFilename(const std::string& key, std::span<const ModelVertex> vertices);
     static std::string archiveFilename(const std::string& sourceKey);
 private:
     struct State;

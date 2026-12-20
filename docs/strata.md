@@ -13,6 +13,25 @@ The editor writes `strata.cooked` (default `strata-cooked`) and enables automati
 selection. Explicit scene disable, HLOD and per-instance LOD choices are preserved.
 Ship the folder with the scene, including disk page archives when streaming is enabled.
 Existing scenes without a STRATA block keep their original route until saved.
+
+For compact vertex pages, set `strata.streaming.vertexBudgetMB` to a per-source
+arena size in MiB (1–1024). Keep disk paging enabled. For example, use
+`"strata":{"cooked":"strata-cooked","streaming":{"vertexBudgetMB":16}}`.
+Run `aiverse_strata_cook --project <dir> --scene <scene.json>` after editing a
+model. This CLI writes both the index archive and a compact mesh archive while
+each prepared model is alive. Its `--check` also checks for the corresponding
+mesh file. In Studio use Static Geometry → STRATA vertex pages. Select a per-model
+budget to enable disk streaming and export the extra file for eligible objects.
+Off removes the vertex override and leaves index paging intact. HLOD scenes
+and explicitly disabled STRATA scenes do not expose this control.
+The mesh filename hashes all prepared vertex bytes including colors and tangents.
+This is file naming I/O using the existing hash. Re-cook if preparation changes
+on a different toolchain.
+
+Metal and Vulkan incremental paths bind the extra arena. GeometryScene retains
+original buffers for fallback and other passes, so account for both allocations.
+Missing or stale pages leave the original model drawing. Omitting the setting
+retains index-only streaming. Verify frame upload budgets with vertex bytes included.
 A scene with a cooked folder needs no explicit enable flag. Missing, incompatible
 or corrupt cooks produce diagnostics and fall back to the original geometry. The
 game does not repair them. Re-save in the editor after changing a source.

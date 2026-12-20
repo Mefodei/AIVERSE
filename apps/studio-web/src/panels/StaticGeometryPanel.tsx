@@ -5,7 +5,7 @@ import StaticGeometryDiagnostics from './StaticGeometryDiagnostics';
 import {StudioSelect} from '../ui';
 import './StaticGeometryPanel.css';
 interface Instance { id:string; model:string; mode:'auto'|'strata'|'lod' }
-interface Scene { file:string; source:"project"|"map"; instances:Instance[] }
+interface Scene { vertexBudgetMB?:number; canStreamVertices?:boolean; file:string; source:"project"|"map"; instances:Instance[] }
 
 export default function StaticGeometryPanel({projectPath,document}:{projectPath:string;document?:StudioGraphDocumentScope|null}) {
   const [scene,setScene]=useState<Scene|null>(null);
@@ -26,12 +26,12 @@ export default function StaticGeometryPanel({projectPath,document}:{projectPath:
     return ()=>{live=false;};
   },[projectPath,epoch,mapRevision,revision]);
 
-  async function changeMode(id:string,mode:string){
+  async function changeSettings(settings:{id:string;mode:string}|{vertexBudgetMB:number}){
     setBusy(true);
     setError('');
     try{
       await invoke('studio.op',{op:'geometry_strata_set',expectedProject:projectPath,expectedDocumentEpoch:epoch,
-        params:{id,mode,scope:'document',expectedFile:scene?.file}});
+        params:{...settings,scope:'document',expectedFile:scene?.file}});
       setRevision(r=>r+1);
     }catch(e){setError(String(e));setBusy(false);}
   }
@@ -42,9 +42,16 @@ export default function StaticGeometryPanel({projectPath,document}:{projectPath:
     {error&&<p role="alert">{error}</p>}
     {busy&&!scene&&<p role="status">Loading static geometry…</p>}
     {scene&&!scene.instances.length&&<p>{scene.file?'No static objects in this scene.':'No static geometry file configured for this map.'}</p>}
+    {scene?.canStreamVertices&&<label><span><b>STRATA vertex pages</b><small>Per model · Metal and Vulkan</small></span>
+      <StudioSelect aria-label="STRATA vertex budget per model" disabled={busy} value={scene.vertexBudgetMB??0}
+        onChange={event=>void changeSettings({vertexBudgetMB:Number(event.target.value)})}>
+        <option value="0">Off</option>
+        {[...new Set([4,8,16,32,64,128,256,512,1024,...(scene.vertexBudgetMB?[scene.vertexBudgetMB]:[])])]
+          .sort((a,b)=>a-b).map(mb=><option key={mb} value={mb}>{mb} MiB</option>)}
+      </StudioSelect></label>}
     {scene?.instances.map(row=><label key={row.id}><span><b>{row.id}</b><small>{row.model}</small></span>
       <StudioSelect aria-label={'Rendering mode for '+row.id} disabled={busy||!row.id} value={row.mode}
-        onChange={event=>void changeMode(row.id,event.target.value)}>
+        onChange={event=>void changeSettings({id:row.id,mode:event.target.value})}>
         <option value="auto">Auto</option><option value="strata">STRATA</option><option value="lod">LOD</option>
       </StudioSelect></label>)}
     <StaticGeometryDiagnostics project={projectPath}/>

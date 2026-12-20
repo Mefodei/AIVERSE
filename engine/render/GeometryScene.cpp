@@ -974,6 +974,10 @@ void GeometryScene::loadImpl(gfx::Device& dev,const Json& json,const FileReader&
     // Editor-cooked scenes default to STRATA unless explicitly disabled. AIVERSE_STRATA=off keeps
     // the legacy path for A/B. Applied before staging below.
     strataBudget_ = {};
+#if defined(AIVERSE_STRATA_STAGING_ENABLED)
+    size_t meshBudget=0;
+    std::map<std::string,std::string> meshArchives;
+#endif
     if(json.has("strata")) {
         const char* env=std::getenv("AIVERSE_STRATA");
         const bool off=env&&(std::string(env)=="off"||std::string(env)=="0");
@@ -1010,6 +1014,10 @@ void GeometryScene::loadImpl(gfx::Device& dev,const Json& json,const FileReader&
             if(sp.getBool("diskPages",true)&&strataDiskPageDirectory_.empty()&&!strataContentDirectory_.empty()&&!strataCookedDir_.empty())
                 strataDiskPageDirectory_=(std::filesystem::path(strataContentDirectory_)/strataCookedDir_).string();
             if(!strataDiskPageDirectory_.empty())strataDropArchivedCpuIndicesEnabled_=true;
+#if defined(AIVERSE_STRATA_STAGING_ENABLED)
+            if(sp.getBool("diskPages",true) && !strataDiskPageDirectory_.empty())
+                meshBudget=strata::DiskIndexPages::vertexBudgetBytes(sp["vertexBudgetMB"].toDouble(0));
+#endif
         }
     }
     hlod_=json["hlod"].getBool("enabled");errorPixels_=float(json["hlod"]["errorPixels"].toDouble(2));maxPixels_=float(json["hlod"]["maxPixels"].toDouble(256));
@@ -1207,6 +1215,11 @@ void GeometryScene::loadImpl(gfx::Device& dev,const Json& json,const FileReader&
         const auto uploadStart=std::chrono::steady_clock::now();
         for (auto& [key, model] : models_) {
             bool fetchOnly = false;
+#if defined(AIVERSE_STRATA_STAGING_ENABLED)
+            // uploadModel may discard CPU vertices. Keep only the content key.
+            if(meshBudget && strataStaging_ && strataStaging_->find(key))
+                meshArchives.emplace(key,strata::DiskIndexPages::meshArchiveFilename(key,model->vertices));
+#endif
 #if defined(AIVERSE_STRATA_STAGING_ENABLED) && defined(__ANDROID__)
             fetchOnly = strataPortableRenderingEnabled_ && strataStaging_ &&
                         strataStaging_->find(key) && !strataLodSources.count(model.get());
@@ -1265,8 +1278,7 @@ void GeometryScene::loadImpl(gfx::Device& dev,const Json& json,const FileReader&
                         streamingBudgets[grant.key]=size_t(grant.bytes);
             }
             // CPU-selected raster fallback works without compute or MDI.
-            // Only index data is streamed; source VB/material ownership
-            // remains with the single original Renderer3D Model.
+            // Keep the original buffers for fallback and non-STRATA passes.
             for (const auto& [key, model] : models_) {
                 if (!model) continue;
                 const auto* asset = strataStaging_->find(key);
@@ -1336,11 +1348,11 @@ void GeometryScene::loadImpl(gfx::Device& dev,const Json& json,const FileReader&
                     diskPages=std::make_shared<strata::DiskIndexPages>();
                     // Source key is only hashed to a safe archive filename;
                     // it is never interpreted as a filesystem subpath.
-                    const auto filename=strata::DiskIndexPages::
-                        archiveFilename(key);
+                    const auto filename=meshBudget ? meshArchives.at(key) :
+                        strata::DiskIndexPages::archiveFilename(key);
                     const auto path=(std::filesystem::path(
                         strataDiskPageDirectory_)/filename).string();
-                    if(!diskPages->open(path,*asset,sourceBudget,512,&error)){
+                    if(!diskPages->open(path,*asset,sourceBudget+meshBudget,512,&error)){
                         ++stats_.strataPortableDeclined;
                         ++stats_.strataDiskArchiveDeclined;
                         if(leaseToken){
@@ -1359,7 +1371,9 @@ void GeometryScene::loadImpl(gfx::Device& dev,const Json& json,const FileReader&
                 // One draw per material instead of one per cluster.
                 // The explicit caster capture verifies compacted reuse by
                 // exact gathered bytes rather than the selection signature.
-                source->setCompactSelection(strataMergeClusters_);
+                const bool streamVertices=diskApplicable && meshBudget;
+                source->setCompactSelection(strataMergeClusters_ && !streamVertices);
+                if(streamVertices)source->setVertexStreaming(meshBudget);
                 if (!source->stage(dev, *model, *asset, &error,
                                    sourceBudget,
                                    strataIncrementalIndexStreamingEnabled_,

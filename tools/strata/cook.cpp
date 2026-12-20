@@ -54,6 +54,9 @@ int main(int argc, char** argv) {
         std::string dir = json["strata"].getStr("cooked");
         out = (root / (dir.empty() ? std::string("strata-cooked") : dir)).string();
     }
+    const auto& streaming=json["strata"]["streaming"];
+    const bool meshPages=streaming.getBool("enabled",true) && streaming.getBool("diskPages",true) &&
+        strata::DiskIndexPages::vertexBudgetBytes(streaming["vertexBudgetMB"].toDouble(0));
     std::set<std::string> files;
     for (auto& i : json["instances"].items()) files.insert(i.getStr("model"));
     int bad = 0;
@@ -92,6 +95,12 @@ int main(int argc, char** argv) {
             if (!in) { std::printf("%s: MISSING %s\n", file.c_str(), path.string().c_str()); ++bad; continue; }
             if (!strata::peekCookedAsset(bytes, info, &why)) { std::printf("%s: REJECTED %s: %s\n", file.c_str(), path.string().c_str(), why.c_str()); ++bad; continue; }
             if (info.key.signature == key.signature) {
+                if(meshPages && !fs::is_regular_file(fs::path(out) /
+                    strata::DiskIndexPages::meshArchiveFilename(file,m->vertices))){
+                    std::printf("%s: MISSING mesh pages\n",file.c_str());
+                    ++bad;
+                    continue;
+                }
                 std::printf("%s: CURRENT %s (format %u, cook built in %.1f s)\n", file.c_str(), path.filename().string().c_str(), info.version, double(info.buildMs) / 1000.0);
                 continue;
             }
@@ -114,6 +123,13 @@ int main(int argc, char** argv) {
             std::chrono::duration<double, std::milli>(t2 - t1).count(),
             cooked.filename().string().c_str(), ok ? double(fs::file_size(cooked, ec)) / 1048576.0 : 0.0);
         if (!ok) ++bad;
+        else if(meshPages){
+            std::string error;
+            if(!staging.writeDiskArchives(out,file,*m,&error)){
+                std::printf("  mesh archive failed: %s\n",error.c_str());
+                ++bad;
+            }
+        }
     }
     if (check) return bad ? 1 : 0;
     for (const auto& w : staging.warnings()) std::printf("  warning: %s\n", w.c_str());

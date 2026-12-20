@@ -30,9 +30,9 @@ void GeometryScene::validate(const Json& j){
         const auto& sp=st["streaming"];
         if(!sp.isNull()){
             if(!sp.isObject())throw std::runtime_error("geometry scene: strata.streaming must be object");
-            for(auto& [k,v]:sp.members())if(k!="enabled"&&k!="indexBudgetMB"&&k!="sourceBudgetMB"&&k!="frameUploadKB"&&k!="diskPages")throw std::runtime_error("geometry scene: unknown strata.streaming key '"+k+"'");
+            for(auto& [k,v]:sp.members())if(k!="enabled"&&k!="indexBudgetMB"&&k!="sourceBudgetMB"&&k!="vertexBudgetMB"&&k!="frameUploadKB"&&k!="diskPages")throw std::runtime_error("geometry scene: unknown strata.streaming key '"+k+"'");
             for(auto key:{"enabled","diskPages"})if(sp.has(key)&&sp[key].type()!=Json::Type::Bool)throw std::runtime_error(std::string("geometry scene: strata.streaming.")+key+" must be boolean");
-            number(sp,"indexBudgetMB",1,4096);number(sp,"sourceBudgetMB",1,64);number(sp,"frameUploadKB",16,65536);
+            number(sp,"indexBudgetMB",1,4096);number(sp,"sourceBudgetMB",1,64);number(sp,"vertexBudgetMB",1,1024);number(sp,"frameUploadKB",16,65536);
         }
     }
     const auto& h=j["hlod"];

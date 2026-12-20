@@ -1,0 +1,16 @@
+1/3 Test #517: strata_portable ..................   Passed    5.22 sec
+2/3 Test #521: strata_disk_pages ................   Passed    3.40 sec
+523: PASS Metal compact pages: 64 matching raster frames, 62 evictions in 648 arena bytes
+523: PASS compact STRATA root on Metal, vertex and index bytes match decoded records
+3/3 Test #523: strata_metal_mesh_pages ..........   Passed    4.39 sec
+100% tests passed, 0 tests failed out of 3
+mcp_registry PASS
+open_game PASS
+strata_capabilities PASS
+geometry_scene_set PASS
+geometry_scene_get PASS
+geometry_strata_set PASS
+geometry_strata_set PASS
+open_game PASS
+geometry_instances_list PASS
+Cooked bytes 422

@@ -127,6 +127,10 @@ public:
     // allocation or uses game-thread rendering resources.
     bool writeDiskArchives(const std::string& directory,
                            std::vector<std::string>* failures=nullptr) const;
+    // Export one staged source while its prepared CPU vertices are still alive.
+    // No model references or copies survive this call.
+    bool writeDiskArchives(const std::string& directory, const std::string& sourceKey,
+                           const Model& prepared, std::string* error) const;
     // The owning scene calls this ONLY after an archive has been verified
     // AND pinned roots uploaded, and only without GPU metadata/diagnostic
     // consumers that require the full CPU index payload. Returns bytes
