@@ -18,7 +18,7 @@
   "checks": {
     "implementation": {
       "status": "not_run",
-      "note": "WebView2 File-object transport (up to 64) for Explorer drops into Assets and an OLE target for asset and type drops on the native Scene (apps/studio-native/win/Main.cpp, SceneDropTarget.h). Model and rules payloads route to the same StudioHost handlers as on Mac. Not run on Windows.",
+      "note": "Bridge registration now completes before the page installs drop handlers. WebView2 File-object transport (up to 64) for Explorer drops into Assets and an OLE target for asset and type drops on the native Scene (apps/studio-native/win/Main.cpp, SceneDropTarget.h). Model and rules payloads route to the same StudioHost handlers as on Mac. Not run on Windows.",
       "evidence": [
         "docs/agent-handoffs/studio-windows-drop-initial.md",
         "docs/agent-handoffs/studio-windows-drop-2026-12-04.md",

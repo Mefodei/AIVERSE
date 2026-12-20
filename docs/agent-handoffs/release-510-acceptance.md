@@ -96,3 +96,12 @@ LAN advertisement (five focused and two full network suite repeats passed).
 A second quick failed only animation_video_mocap_hands under concurrent
 load. Its focused repeat passed in 19.77s. Retest on updated main with the
 Windows handoff fix before pushing. No release or site changes.
+
+## Studio startup follow-up
+
+Windows job 156371458310 passed 1053 CTest cases then timed out with three
+plugins awaiting the page. f8e8af844527d6a239f8e9cd6ffc4c3a317e7b53 makes
+apps/studio-native/win/Main.cpp wait for AddScriptToExecuteOnDocumentCreated
+completion before navigating main and floating views. Test on Windows run
+50688640838. This corrects an ordering race, the logs alone cannot identify
+the cause of all page timeouts. Keep earlier Windows Drop and host debts open.

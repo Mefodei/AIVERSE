@@ -14,7 +14,7 @@
   "checks": {
     "implementation": {
       "status": "pass",
-      "note": "startWebView in apps/studio-native/win/Main.cpp keeps the HRESULT of CreateCoreWebView2Controller; a failed call shows the existing error and posts exit code 1 through controllerFailed(), which a controllerFailed_ flag keeps to one report even if the completed handler also fails. The floating pane keeps its HWND in a local; on a failed call it logs the failure, posts WM_CLOSE only if IsWindow and returns opened: false.",
+      "note": "Both main and floating views now wait for successful bridge registration before navigation. startWebView in apps/studio-native/win/Main.cpp keeps the HRESULT of CreateCoreWebView2Controller; a failed call shows the existing error and posts exit code 1 through controllerFailed(), which a controllerFailed_ flag keeps to one report even if the completed handler also fails. The floating pane keeps its HWND in a local; on a failed call it logs the failure, posts WM_CLOSE only if IsWindow and returns opened: false.",
       "evidence": [
         "docs/agent-handoffs/studio-win-webview-controller-hresult-initial.md"
       ]

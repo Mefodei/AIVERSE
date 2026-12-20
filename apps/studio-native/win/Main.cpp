@@ -1094,7 +1094,6 @@ private:
             settings->put_IsZoomControlEnabled(FALSE);
             settings->put_AreHostObjectsAllowed(FALSE);
         }
-        web_->AddScriptToExecuteOnDocumentCreated(kBridgeShim, nullptr);
         // The built UI is served from its folder under a private host name (ES modules need a real origin).
         Com<ICoreWebView2_3> web3;
         const fs::path root = webRoot();
@@ -1145,7 +1144,34 @@ private:
         controller_->put_IsVisible(TRUE);
         const std::wstring url = dev_ ? widen(kDevOrigin) : std::wstring(L"https://") + kVirtualHost + L"/index.html";
         logLine("[studio-web] loading " + narrow(url.c_str()));
-        web_->Navigate(url.c_str());
+        navigateWithBridge(web_.p, url, {});
+    }
+    // Registration is asynchronous. Navigating sooner can start the UI without
+    // window.webkit.messageHandlers.aiverse and strand all plugin activations.
+    void navigateWithBridge(ICoreWebView2* view, const std::wstring& url, const std::string& key) {
+        auto ready = [this, key, view, url](HRESULT hr, LPCWSTR) -> HRESULT {
+            if (destroying_) return S_OK;
+            HWND window = main_;
+            if (key.empty()) {
+                if (web_.p != view) return S_OK;
+            } else {
+                auto* pane = findFloat(key);
+                if (!pane || pane->web.p != view) return S_OK;
+                window = pane->hwnd;
+            }
+            if (!IsWindow(window)) return S_OK;
+            if (FAILED(hr) || FAILED(view->Navigate(url.c_str()))) {
+                logLine(FAILED(hr) ? "[studio-web] bridge registration failed" : "[studio-web] navigation rejected");
+                if (key.empty()) PostQuitMessage(1);
+                else PostMessageW(window, WM_CLOSE, 0, 0);
+            }
+            return S_OK;
+        };
+        Com<ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler> done;
+        done.reset(makeCallback<ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler, HRESULT, LPCWSTR>(
+            IID_ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler, ready));
+        const HRESULT hr = view->AddScriptToExecuteOnDocumentCreated(kBridgeShim, done.p);
+        if (FAILED(hr)) ready(hr, nullptr);
     }
     bool trusted(const std::string& uri) const {
         // Only the bundled UI (or the dev server with --dev) may talk to the host or be navigated to.
@@ -1323,7 +1349,6 @@ private:
             settings->put_AreHostObjectsAllowed(FALSE);
         }
         if (!pane->web) return;
-        pane->web->AddScriptToExecuteOnDocumentCreated(kBridgeShim, nullptr);
         if (!dev_) {
             Com<ICoreWebView2_3> web3;
             if (FAILED(pane->web->QueryInterface(IID_ICoreWebView2_3, reinterpret_cast<void**>(web3.put()))) ||
@@ -1365,7 +1390,7 @@ private:
         GetClientRect(pane->hwnd, &bounds);
         pane->controller->put_Bounds(bounds);
         pane->controller->put_IsVisible(TRUE);
-        pane->web->Navigate(url.c_str());
+        navigateWithBridge(pane->web.p, url, key);
     }
     // A floating window opened while the person works in another app (an agent call over MCP) must not take the
     // foreground: it activates only when Studio already owns it (the person clicked in Studio).
