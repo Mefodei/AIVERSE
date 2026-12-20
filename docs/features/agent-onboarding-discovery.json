@@ -123,10 +123,11 @@
       ]
     },
     "tests": {
-      "status": "not_run",
-      "note": "catalog_test.py passes with the intent block; aiversemcp end-to-end stdio calls of skill_intent, skill_search and skill_read succeed (see the handoff). No test report file is recorded.",
+      "status": "pass",
+      "note": "Compact engine entry point. Verified 17 owner routes and all local links. Contract routing, skills catalog and feature gate tests passed. Earlier MCP checks are in the initial handoff.",
       "evidence": [
-        "docs/agent-handoffs/agent-onboarding-discovery-initial.md"
+        "docs/agent-handoffs/agent-onboarding-discovery-initial.md",
+        "docs/evidence/compact-agents-384f6c5e.json"
       ]
     },
     "handoff": {
@@ -164,5 +165,7 @@
     "studio_panels": [],
     "studio_methods": []
   },
-  "test_reports": []
+  "test_reports": [
+    "docs/evidence/compact-agents-384f6c5e.json"
+  ]
 }

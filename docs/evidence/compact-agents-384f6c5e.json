@@ -1,0 +1,12 @@
+{
+  "sha": "384f6c5e79854d6f6598734f98ef3f78c91ca774",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "from pathlib import Path\nimport re,subprocess,sys\ns=Path(\"AGENTS.md\").read_text()\nold=subprocess.check_output([\"git\",\"show\",\"384f6c5e^:AGENTS.md\"],text=True)\nareas=set(re.findall(r\"\\]\\(docs/agents/([\\w-]+)\\.md\\)\",old.split(\"## Area rules\")[1]))\nassert len(areas)==17, len(areas)\nfor name in areas:\n assert name in s and Path(\"docs/agents/\"+name+\".md\").is_file(), name\nfor link in re.findall(r\"\\]\\(([^)#]+)\",s):\n assert Path(link).is_file(),link\nprint(\"Verified all\",len(areas),\"area routes and all local links\")\nfor path in [\"tools/agents/check_contracts.py\",\"tests/skills/catalog_test.py\",\"tests/feature_gate_test.py\"]:\n r=subprocess.run([sys.executable,\"-B\",path],capture_output=True,text=True)\n print(path,\"exit\",r.returncode,flush=True)\n if r.returncode:sys.exit(r.returncode)"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/compact-agents-384f6c5e.log.txt",
+  "sha256": "9836f0000943c8621a1c71ba90b61e8c8e693b2ec596acbbc55f8e3966855bdf"
+}

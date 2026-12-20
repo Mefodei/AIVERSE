@@ -43,3 +43,13 @@ Issues #483 (agents outside the engine repo), #482 (discoverability, effect reus
   API snippets; browser verification report (renderer, active effects, fallback reasons, WebGL errors).
 - #479: sample scene and reference captures for both wall examples.
 - #484: edit loop (build/serve/watch, preserved pose), regression captures at named poses, asset safety, recipes.
+
+## Short engine entry point
+
+384f6c5e79854d6f6598734f98ef3f78c91ca774 reduced AGENTS.md from 1924
+to 483 whitespace-delimited words. Kept the five mandatory workflow routes,
+17 subsystem routes and both indexed headings. Removed stale release numbers
+and duplicate explanations covered by the owner contracts. The privacy rule
+applies to all output. docs/evidence/compact-agents-384f6c5e.json records
+local link, routing, skill catalog and feature gate checks. Next verify the
+combined Mac tree. No change to release acceptance or runtime behavior.
