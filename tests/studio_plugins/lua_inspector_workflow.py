@@ -23,7 +23,7 @@ if (args.action === 'inspectLua') {
   if(args.command==='tint' && color)set(color,'#0080ff');
   if (args.command==='click')btn(args.label)?.click();
   const values = [...(section?.querySelectorAll('input[type=number]')??[])].map(e=>Number(e.value));
-  return {rows:rows.length,selected:rows.filter(r=>r.classList.contains('is-selected')).length,
+  return {rows:rows.length,selected:rows.filter(r=>r.getAttribute('aria-selected')==='true').length,
     section:!!section,editing:!!area,example:!!area?.value.includes('function inspector(ctx)'),tinted:!!area?.value.includes('Tint'),
     buttons:buttons.map(b=>b.textContent.trim()).filter(Boolean),canSave:!!btn('Save')&&!btn('Save').disabled,
     health:range?.value??'',number:number?.value??'',color:color?.value??'',values,
@@ -31,15 +31,20 @@ if (args.action === 'inspectLua') {
     overflow: Math.max(document.documentElement.scrollHeight-innerHeight,document.documentElement.scrollWidth-innerWidth)};
 }
 """
-def check(call,until,frame,project):
+def check(call,until,frame,project,desktop=None):
     def inspect(command='read',label=''):
         return call('reviewer_controls',action='inspectLua',command=command,label=label)
     def wait(check,desc):
         return until(lambda: check(inspect()), desc)
     call('editor_ui',panel='inspector')
-    call('editor_ui',panel='hierarchy')
-    wait(lambda s:s['rows']==5,'road objects')
-    inspect('select')
+    if desktop is not None:
+        # A background WebView rejects hierarchy selection through InputFlow.
+        desktop.hierarchy(call, select_only=True)
+    else:
+        call('editor_ui',panel='hierarchy')
+        wait(lambda s:s['rows']==5,'road objects')
+        inspect('select')
+    wait(lambda s:s['selected']==1,'one selected road object')
     wait(lambda s:'Edit Lua' in s['buttons'],'editable Lua inspector')
     print('PASS Road Circuit selected, Edit Lua visible',flush=True)
     inspect('click','Edit Lua')

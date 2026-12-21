@@ -105,3 +105,17 @@ apps/studio-native/win/Main.cpp wait for AddScriptToExecuteOnDocumentCreated
 completion before navigating main and floating views. Test on Windows run
 50688640838. This corrects an ordering race, the logs alone cannot identify
 the cause of all page timeouts. Keep earlier Windows Drop and host debts open.
+
+## Hosted Windows Lua inspector and browser checks
+
+On 9fcb1ba962c0b6ddd33970aead24a36393fe420f Mac quick passed all three
+stages (1044 passed, 7 skipped). Earlier load-sensitive failures included
+online_backend and tool_playtest. Both passed separately and in that full run.
+Android 50696399218 also passed with the APK from main run 50682156298.
+Chromium 156410493250 verified WebGPU, fallback and a real WebGL2 match
+at 640x380 (1381 sampled colours, luminance 127). Windows 156410493505
+activated all three plugins on four launches and passed panel inventory,
+physical hierarchy and Rules before timing out on the Lua inspector.
+2d5be41682d5c8c5efc28102ca1288ee3449f3a9 uses the disposable Windows
+desktop and the existing hierarchy click for tests/studio_plugins/lua_inspector_workflow.py.
+Retain existing platform debts. Check 50698863011 and repeat Mac quick.

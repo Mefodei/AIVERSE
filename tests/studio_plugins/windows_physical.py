@@ -171,7 +171,7 @@ class Desktop:
         assert code in (0x71, 0x1B, 0x27, 0x26, 0xBB, 0x09)
         self.send(self.keystroke(code, False), self.keystroke(code, True))
 
-    def hierarchy(self, call):
+    def hierarchy(self, call, *, select_only=False):
         call('editor_ui', panel='hierarchy')
 
         def read():
@@ -189,6 +189,8 @@ class Desktop:
         assert before[0] and before[1] and before[0] != before[1]
         self.mouse(self.root, point(state, 0))
         self.until(lambda: (r := read()['rows'][0])['selected'] and r['focused'], 'physical click')
+        if select_only:
+            return
         self.key(0x71)
         self.until(lambda: read()['rename'], 'InputFlow F2 rename')
         self.key(0x1B)

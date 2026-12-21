@@ -42,7 +42,7 @@
   "checks": {
     "implementation": {
       "status": "pass",
-      "note": "Bounded clip launches, scoped software GL, explicit UTF-8 streams and SQLite cleanup.",
+      "note": "The hosted Lua inspector selects a real focused hierarchy row through InputFlow. Bounded clip launches, scoped software GL, explicit UTF-8 streams and SQLite cleanup.",
       "evidence": [
         "docs/agent-handoffs/verify-5-stages-dec16.md"
       ]
