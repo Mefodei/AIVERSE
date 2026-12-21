@@ -53,7 +53,7 @@ if ($SoftwareGL) {
         $template = Join-Path $env:AIVERSE_TEMPLATES_DIR $case.Template
         $scenario = $case.Scenario
         $physical = @()
-        if ($env:RUNNER_ENVIRONMENT -eq 'github-hosted' -and $scenario -in '--hierarchy','--lua-inspector','--play') {
+        if ($env:RUNNER_ENVIRONMENT -eq 'github-hosted' -and $scenario -in '--window-inventory','--hierarchy','--lua-inspector','--play') {
             $physical = @('--windows-physical')
         }
         Write-Output "WebView2 acceptance $scenario $physical"
@@ -80,6 +80,8 @@ if ($SoftwareGL) {
     # Store only synthetic GPU viewport pixels in runner temp. No desktop or project-path capture.
     $arena = Join-Path $env:AIVERSE_TEMPLATES_DIR 'topdown_arena'
     $frames = Join-Path $env:RUNNER_TEMP 'Studio FX frames'
-    python -B -u tests/studio_plugins/project_compatibility.py --packaged --studio $vkStudio --mcp $vkMcp --template $arena --fx --fx-frames $frames --require-lavapipe
+    $fxDesktop = @()
+    if ($env:RUNNER_ENVIRONMENT -eq 'github-hosted') { $fxDesktop = @('--windows-physical') }
+    python -B -u tests/studio_plugins/project_compatibility.py --packaged --studio $vkStudio --mcp $vkMcp --template $arena --fx --fx-frames $frames --require-lavapipe @fxDesktop
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }

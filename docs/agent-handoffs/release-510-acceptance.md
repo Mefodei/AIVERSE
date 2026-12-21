@@ -1,16 +1,15 @@
 # 5.1.0 acceptance inventory
 
-Snapshot of main `60b4269bb8dff3dc825d8a3f1a09b68ad00a0b5e` on 2026-12-20. No release authorization.
-The site lists 51 roadmap rows targeting 5.1.0, including 7 done,
+Candidate based on main `944ddf644ecdd666e8f108446dc3087ebc6eca92` on 2026-12-21. No release authorization.
+The site lists 65 roadmap rows targeting 5.1.0, including 21 done,
 36 in progress and 8 planned. STRATA, VIVID and external import have
 separate delivery and acceptance rows. Count each feature once.
 
 Scope comes from docs/devlog/systems.json (target 5.1.0), mapped through
-docs/agents/feature-policy.json or the same manifest ID for the four
-direct network entries. For each file in the table run
+docs/agents/feature-policy.json or a matching manifest ID. For each file in the table run
 `python3 tools/agents/check_feature.py --ready docs/features/<id>.json`
-from a clean full-history checkout. The strict check passed one of 40.
-31 have unrun checks. 35 need new evidence because tracked paths changed.
+from a clean full-history checkout. The strict check passed six of 54.
+31 have unrun checks. 47 need new evidence because tracked paths changed.
 These groups overlap. A stale report does not establish a runtime failure.
 Repeat the affected suites on one stable candidate before updating reports.
 Do not close missing platform, publishing or permission checks by inference.
@@ -18,8 +17,12 @@ Do not close missing platform, publishing or permission checks by inference.
 | Manifest | Unrun checks | Evidence | Strict gate |
 |---|---|---|---|
 | asset-license-ledger | performance, platforms, examples, publishing | repeat | open |
+| chronos-doubles | — | repeat | open |
 | ecs-planet-surface-lights | mcp, performance, platforms, publishing | repeat | open |
-| flito-image-to-3d | studio, platforms, publishing | current | open |
+| flito-image-to-3d | studio, platforms, publishing | repeat | open |
+| fold | — | repeat | open |
+| forensics | — | repeat | open |
+| glyph | — | repeat | open |
 | grass-ecosystem-traits | performance, platforms, publishing | repeat | open |
 | living-ecosystem-traits | performance, platforms, publishing | repeat | open |
 | multiplayer-wave-eight | publishing | current | open |
@@ -30,7 +33,7 @@ Do not close missing platform, publishing or permission checks by inference.
 | multiplayer-wave-four | publishing | repeat | open |
 | multiplayer-wave-fourteen | publishing | repeat | open |
 | multiplayer-wave-nine | publishing | repeat | open |
-| multiplayer-wave-nineteen | — | repeat | open |
+| multiplayer-wave-nineteen | — | current | pass |
 | multiplayer-wave-one | platforms, publishing | repeat | open |
 | multiplayer-wave-seven | publishing | repeat | open |
 | multiplayer-wave-seventeen | publishing | repeat | open |
@@ -41,21 +44,31 @@ Do not close missing platform, publishing or permission checks by inference.
 | multiplayer-wave-three | publishing | repeat | open |
 | multiplayer-wave-twelve | publishing | repeat | open |
 | multiplayer-wave-two | publishing | repeat | open |
+| nexus | — | repeat | open |
+| oath | — | repeat | open |
+| palimpsest | — | repeat | open |
+| parallax | — | repeat | open |
+| polaris | — | repeat | open |
 | project-place | platforms, publishing | repeat | open |
+| rating-sign-520 | — | current | pass |
 | replica-fields | platforms, publishing | repeat | open |
 | replica-mirrors | — | repeat | open |
 | replica-visuals | publishing | repeat | open |
+| resonance | — | repeat | open |
 | simd-hot-loops | — | repeat | open |
 | sprite-deformation | platforms, publishing | repeat | open |
-| strata-vertex-pages | studio, performance, platforms, publishing | current | open |
+| strata-vertex-pages | studio, performance, platforms, publishing | repeat | open |
 | terraweave-photo-foliage | performance, platforms, publishing | repeat | open |
+| tests-tools-off-520 | — | current | pass |
 | touch-scroll-test-timing | — | current | pass |
-| transmute | — | repeat | open |
+| transmute | — | current | pass |
 | typed-ecs-replication | platforms, publishing | repeat | open |
+| umbra | — | repeat | open |
 | video-mocap | platforms | repeat | open |
-| vivid-humanoit | platforms, publishing | current | open |
+| vivid-humanoit | platforms, publishing | repeat | open |
 | web-map-ready | — | repeat | open |
 | web-parallel-bootstrap | — | repeat | open |
+| web-shadow-fit | — | current | pass |
 | web-transfer | — | repeat | open |
 
 ## Planned scope requiring a delivery decision
@@ -119,3 +132,69 @@ physical hierarchy and Rules before timing out on the Lua inspector.
 2d5be41682d5c8c5efc28102ca1288ee3449f3a9 uses the disposable Windows
 desktop and the existing hierarchy click for tests/studio_plugins/lua_inspector_workflow.py.
 Retain existing platform debts. Check 50698863011 and repeat Mac quick.
+
+## Windows Play investigation
+
+Mac quick at da6e0ff3e10c588e2f2d99bf83b3a6e7c18594ed passed 1044 tests,
+7 skipped. Windows job 156442858587 passed inventory, hierarchy, Rules
+and Lua Inspector including edit, save, reload, slider, RGBA and concurrent
+file protection. The next Play scenario timed out waiting for Pause after
+migration. bcbdf93ff27fb5d6f933cfd4b9106997af87eb17 adds a visible Game
+viewport precondition and state diagnostics in project_compatibility.py.
+Check 50711870972, especially the staged Vulkan receipt, before claiming Play.
+
+## Hosted Vulkan discovery
+
+Play job 156483978531 saw a visible Game panel but the app reported a
+Vulkan error and stayed stopped. FX graph preview and Effects right arrow
+also timed out. The driver exported Win32 surface support but the elevated
+runner's loader ignored VK_DRIVER_FILES. With owner permission only on
+disposable GitHub-hosted Windows, 4de978c6ab807a8a58de26d116bbbda23c685fc7
+temporarily registers the pinned manifest for the lifetime of the test
+processes. tools/studio/validate_staged_vulkan.py checks path and hashes
+and removes only the new value. Run 50726927518 detected Win32 surface
+support and confirmed cleanup on success and a deliberately raised error.
+Check full Studio run 50726874646 before accepting Play and FX.
+
+## Workshop integration and remaining Windows views
+
+On Windows run 50726874646 the isolated Vulkan Game surface passed
+migration, Play, Pause, step 7 to 8, device rotation, Inspector, Resume
+and Stop. Cleanup passed. FX still timed out before Load graph.
+In 50725742225 the synthetic camera saw zero trusted right-arrow events,
+even using physical scan codes. 39e9fe73da051e8ec3a72292de0e03cc8a9173bc
+returns keyboard focus from the native effect viewport to its own WebView
+on drag release, and targets the actual drawable when centering SpectraFX.
+Check run 50738801280. No permission to release. After PR 657, 14 additional
+roadmap rows target 5.1.0, including 11 Workshop manifests needing refreshed
+evidence. The strict check reported 102 findings for the 54 manifest set.
+
+Windows 50738801280 passed Game and both Vulkan SpectraFX captures, with
+two verified manifest removals. The initial inventory activation and the
+Effects right arrow still timed out. Mac quick at 3342020d5947a8333d641e29cd12c5c04c10683e
+passed 1075 tests, 7 skipped. 809ffd3096b4ebf031da8f645c233ff91cd24c7f
+drops the ineffective native focus change, opens the inventory in foreground
+only on the hosted VM and forwards the logical arrow name from EffectPlayback.tsx
+to InputFlow. Check Windows 50750762181 and rerun Mac quick.
+
+Windows 50750762181 passed foreground inventory, hosted camera keys,
+both FX captures and Vulkan cleanup. Play stepped 8 to 9, then lost the
+read-only device snapshot during the switch to a phone. Mac quick at
+2adedafe83668693b390c477998d9e0fb142988c passed 1075 tests, 7 skipped.
+254d81160e6e138fcee1d2148c462160e98624e8 permits one new read on explicit
+plugin ticket expiry during Lavapipe Game and device observations. All 144
+mocked combinations of action, command, backend, error and second result
+passed, including single delivery of commands and propagation of repeat
+failure. Check Windows 50770723414 and Mac quick on the integration tree.
+
+Windows 50770723414 passed Play and camera together, but Rules stalled
+after an attempted reopen and FX could not acquire desktop foreground.
+Mac quick on c234b22a57 passed with seven skips.
+Stage f152bfe03d20299b1d63414d77f3132cf58f8b51 waits for the enabled
+migration button in tests/studio_plugins/project_compatibility.py and
+uses tests/studio_plugins/windows_physical.py without foreground acquisition
+only for widget-only FX and inventory. Python compilation passed.
+Windows 50734359795 failed under /WX on transitive GameCore headers.
+tests/libraries/glyph_tests.cpp confines known MSVC diagnostics to that
+include. Verify library_glyph and packaged Studio in Windows 50792530791
+and repeat Mac quick on the squash before integration.

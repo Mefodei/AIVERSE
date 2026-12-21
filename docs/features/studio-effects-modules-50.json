@@ -29,7 +29,7 @@
   "checks": {
     "implementation": {
       "status": "pass",
-      "note": "The selected emitter has seven additional sets of module controls in the existing Effects window.",
+      "note": "The focused Effects widget forwards navigation key names to the existing native InputFlow context. The selected emitter has seven additional sets of module controls in the existing Effects window.",
       "evidence": [
         "apps/studio-web/src/panels/EffectModules.tsx",
         "apps/studio-web/src/panels/EffectEmitters.tsx"

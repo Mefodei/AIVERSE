@@ -1,3 +1,11 @@
+#ifdef _MSC_VER
+// Keep /WX for Glyph and the probe. Isolate existing GameCore diagnostics
+// from ECS (attributes and shadowing), MapGrid (shadowing) and NavMesh (byte conversion).
+#pragma warning(push)
+#pragma warning(disable: 5030 4457 4458 4244)
+#include "engine/game/GameCore.h"
+#pragma warning(pop)
+#endif
 #include "aiverselib/systems/Glyph.h"
 #include "engine/game/GateLock.h"
 #include "engine/i18n/Localization.h"

@@ -70,7 +70,7 @@ def row_point(state, index, width, height, below=False):
 
 
 class Desktop:
-    def __init__(self, process, until):
+    def __init__(self, process, until, *, require_focus=True):
         if not allowed() or not __debug__:
             raise RuntimeError('Test requires a disposable interactive hosted Windows desktop')
         self.process, self.until = process, until
@@ -95,6 +95,8 @@ class Desktop:
         assert u.SetThreadDpiAwarenessContext(-4)
         self.root = next(h for h in self.windows(None, 'AiverseStudioWindow') if self.ours(h))
         u.ShowWindow(self.root, 3)  # Keep both panels inside the CI desktop.
+        if not require_focus:  # Widget-only scenarios need panel space, never desktop input.
+            return
         u.SetForegroundWindow(self.root)
         until(lambda: u.GetForegroundWindow() == self.root, 'Studio foreground')
         self.guard()

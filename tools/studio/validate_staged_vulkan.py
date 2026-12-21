@@ -1,5 +1,7 @@
 """Only used by Windows distribution acceptance. Never install a system driver."""
+from contextlib import contextmanager
 from hashlib import sha256
+import os
 from pathlib import Path
 import argparse
 import json
@@ -55,6 +57,52 @@ def stage(package, dependencies, target):
         verify(name, (target / name).read_bytes())
     clean_package(package)
     print('PASS local x64 loader, Lavapipe and relative manifest. Distribution unchanged.')
+
+
+@contextmanager
+def hosted_driver(directory):
+    """Expose the verified ICD only during one hosted Windows acceptance case."""
+    if not (os.name == 'nt' and os.environ.get('GITHUB_ACTIONS') == 'true'
+            and os.environ.get('RUNNER_ENVIRONMENT') == 'github-hosted'
+            and os.environ.get('RUNNER_OS') == 'Windows'):
+        yield
+        return
+    import ctypes
+    if not ctypes.windll.shell32.IsUserAnAdmin():
+        yield  # Non-elevated loaders use the process-local VK_DRIVER_FILES.
+        return
+    import winreg
+    directory = directory.resolve(strict=True)
+    root = Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+    if directory.parent != root or directory.name != 'Studio isolated Vulkan':
+        raise ValueError('Expected the disposable staged Vulkan folder')
+    for name in HASHES:
+        f = directory / name
+        if f.resolve(strict=True) != f:
+            raise ValueError('Unexpected redirected dependency')
+        verify(name, f.read_bytes())
+    # Elevated Windows loaders ignore VK_DRIVER_FILES. Never replace a value
+    # or delete a registry key shared with the runner's other graphics drivers.
+    manifest = str(directory / ICD)
+    access = winreg.KEY_QUERY_VALUE | winreg.KEY_SET_VALUE | winreg.KEY_WOW64_64KEY
+    with winreg.CreateKeyEx(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\Khronos\Vulkan\Drivers', 0, access) as key:
+        try:
+            winreg.QueryValueEx(key, manifest)
+        except FileNotFoundError:
+            pass
+        else:
+            raise RuntimeError('Unexpected pre-existing staged Vulkan entry')
+        winreg.SetValueEx(key, manifest, 0, winreg.REG_DWORD, 0)
+        try:
+            yield
+        finally:
+            winreg.DeleteValue(key, manifest)
+            try:
+                winreg.QueryValueEx(key, manifest)
+            except FileNotFoundError:
+                print('PASS temporary Lavapipe entry removed', flush=True)
+            else:
+                raise RuntimeError('Temporary Vulkan entry still present')
 
 
 def check_host(log, playing):

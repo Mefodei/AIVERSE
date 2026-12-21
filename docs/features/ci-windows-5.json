@@ -9,6 +9,7 @@
     "tests/studio_plugins/windows_batch_one.py",
     "tests/studio_plugins/windows_batch_two.py",
     "tests/studio_plugins/windows_batch_three.py",
+    "tests/studio_plugins/windows_batch_camera.py",
     "tests/studio_plugins/lua_inspector_workflow.py",
     "tests/studio_plugins/windows_physical.py",
     ".github/workflows/ci.yml",
@@ -42,7 +43,7 @@
   "checks": {
     "implementation": {
       "status": "pass",
-      "note": "The hosted Lua inspector selects a real focused hierarchy row through InputFlow. Bounded clip launches, scoped software GL, explicit UTF-8 streams and SQLite cleanup.",
+      "note": "The disposable inventory window starts in the foreground. The hosted Effects test checks keyboard focus after a native drag. FX centers its actual drawable. The Lavapipe test can re-read one expired Game or device status ticket, never replay a command. The Play check waits for a visible Game viewport and logs only fixed startup state categories. The hosted Lua inspector selects a real focused hierarchy row through InputFlow. Bounded clip launches, scoped software GL, explicit UTF-8 streams and SQLite cleanup.",
       "evidence": [
         "docs/agent-handoffs/verify-5-stages-dec16.md"
       ]
@@ -106,7 +107,7 @@
     },
     "dependencies": {
       "status": "pass",
-      "note": "Isolated Windows tests use Mesa 26.3.1 for OpenGL and Lavapipe, with a pinned LunarG Vulkan loader 1.4.309.0. Validate package cleanliness, archive digests and local driver hashes before launching the test copy.",
+      "note": "On elevated GitHub-hosted Windows only, the verified ICD entry is scoped to the test and removal is checked after process exit. Isolated Windows tests use Mesa 26.3.1 for OpenGL and Lavapipe, with a pinned LunarG Vulkan loader 1.4.309.0. Validate package cleanliness, archive digests and local driver hashes before launching the test copy.",
       "evidence": [
         "docs/agent-handoffs/verify-5-stages-dec16.md"
       ]

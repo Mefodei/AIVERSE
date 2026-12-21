@@ -285,7 +285,7 @@
     },
     "architecture": {
       "status": "pass",
-      "note": "Shared ECS and GameCore own simulation. InputFlow and authored behavior select existing actions. Checked ECS ownership, registry, layers, numeric mode and compute catalog on the combined revision.",
+      "note": "Shared ECS and GameCore own simulation. The MSVC probe isolates pre-existing GameCore header warnings while retaining /W4 /WX for Glyph and test code. See docs/agent-handoffs/release-510-acceptance.md for the CI follow-up. InputFlow and authored behavior select existing actions. Checked ECS ownership, registry, layers, numeric mode and compute catalog on the combined revision.",
       "evidence": [
         "docs/evidence/mechanics-520-recovery-verified.json",
         "docs/evidence/mechanics-520-recovery/README.md"

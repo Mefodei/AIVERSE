@@ -63,7 +63,10 @@ export default function EffectPlayback({project,source,request}:{project:string;
         if(event.defaultPrevented||event.nativeEvent.isComposing||event.altKey||event.metaKey||event.ctrlKey)return;
         // Only capture navigation samples on this focused widget. Native InputFlow
         // resolves bindings. Tab, Space and Enter keep their usual button behavior.
-        const inputCode=event.code||event.key;
+        // Chromium can expose an extended navigation key as a keypad
+        // position. Keep text/letter bindings physical and forward the
+        // logical navigation name only for an actual arrow event.
+        const inputCode=/^Arrow(Left|Right|Up|Down)$/.test(event.key)?event.key:event.code||event.key;
         if(!/^(Key[A-Z]|Arrow(Left|Right|Up|Down)|Equal|Minus|NumpadAdd|NumpadSubtract|[+=-])$/.test(inputCode))return;
         event.preventDefault();event.stopPropagation();
         change({inputCode});
