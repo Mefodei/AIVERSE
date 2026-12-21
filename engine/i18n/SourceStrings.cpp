@@ -49,6 +49,9 @@ std::vector<SourceString> collectSourceStrings(const Json& manifest, const Json&
     }
     section("techs", "tech.");
     section("factions", "faction.");
+    for (auto& [id, command] : rules["commands"].members())
+        if (command.isObject())
+            add(scriptCommandLabelKey(id), command.getStr("label", id), "rules.json commands");
     return out;
 }
 

@@ -1,0 +1,120 @@
+ 1/73 Test #446: mechanics520_actions ..................   Passed    0.87 sec
+ 2/73 Test #449: mechanics520_project_stdio ............   Passed   30.45 sec
+ 3/73 Test #343: online_backend ........................   Passed   40.81 sec
+ 4/73 Test #777: lockstep_mcp ..........................   Passed    4.24 sec
+ 5/73 Test #779: online_mcp ............................   Passed    5.36 sec
+ 6/73 Test #443: mechanics520_network ..................   Passed   21.81 sec
+ 7/73 Test #399: ecs_native_persistence_test ...........   Passed    0.02 sec
+ 8/73 Test #436: mechanics520_project_Time .............   Passed    0.11 sec
+ 9/73 Test #440: mechanics520_actions_Rules ............   Passed    0.14 sec
+10/73 Test #340: aiverse_gameplay_tools ................   Passed    1.86 sec
+11/73 Test #395: unit_authored_pose_test ...............   Passed    0.21 sec
+12/73 Test #437: mechanics520_project_Rules ............   Passed    0.11 sec
+13/73 Test #439: mechanics520_actions_Time .............   Passed    0.14 sec
+14/73 Test #348: ecs_real_host_replay_test .............   Passed    0.36 sec
+15/73 Test #324: aiverse_hosted_view_tests .............   Passed    0.29 sec
+16/73 Test #570: ecs_only_engine .......................   Passed    5.38 sec
+17/73 Test #450: mechanics520_replay ...................   Passed    0.02 sec
+18/73 Test #438: mechanics520_project_Physics ..........   Passed    1.69 sec
+19/73 Test #435: mechanics520_lab ......................   Passed    0.25 sec
+20/73 Test #448: mechanics520_project ..................   Passed    0.22 sec
+21/73 Test #573: numeric_mode_debt .....................   Passed    3.36 sec
+22/73 Test #214: scene_history .........................   Passed    1.71 sec
+23/73 Test #326: library_oath_inventory ................   Passed    0.04 sec
+24/73 Test #441: mechanics520_actions_Physics ..........   Passed    0.31 sec
+25/73 Test #451: mechanics520_rules_host ...............   Passed    0.19 sec
+26/73 Test #452: library_palimpsest ....................   Passed    0.02 sec
+27/73 Test #444: mechanics520_view .....................   Passed    0.20 sec
+28/73 Test  #49: script_data ...........................   Passed    0.46 sec
+29/73 Test #554: compute_policy ........................   Passed    0.03 sec
+30/73 Test #240: aiverse_battle_tests ..................   Passed    1.19 sec
+31/73 Test  #50: native_system .........................   Passed    0.43 sec
+32/73 Test #391: ecs_native_unit_integration_test ......   Passed    0.27 sec
+33/73 Test #445: mechanics520_input ....................   Passed    0.32 sec
+34/73 Test #332: library_glyph .........................   Passed    0.02 sec
+35/73 Test #447: mechanics520_bench ....................   Passed    0.69 sec
+36/73 Test #764: ai_graph_mcp_stdio ....................   Passed    0.97 sec
+37/73 Test #331: library_forensics .....................   Passed    0.02 sec
+38/73 Test #553: compute_profile .......................   Passed    0.01 sec
+39/73 Test #442: mechanics520_time_view ................   Passed    0.23 sec
+40/73 Test #338: aiverse_gameplay_tests ................   Passed    0.02 sec
+41/73 Test  #52: script_query_access ...................   Passed    0.31 sec
+42/73 Test #328: library_fold ..........................   Passed    0.01 sec
+43/73 Test #355: library_nexus_damage ..................   Passed    0.02 sec
+44/73 Test #565: skill_catalog .........................   Passed    0.50 sec
+45/73 Test #432: library_policy_mechanics ..............   Passed    0.14 sec
+46/73 Test #572: compute_twin_catalog ..................   Passed    0.40 sec
+47/73 Test #197: view_unit_selection_presentation ......   Passed    0.01 sec
+48/73 Test   #4: numeric_mode ..........................   Passed    0.01 sec
+49/73 Test #420: ecs_cross_host_inventory_test .........   Passed    0.03 sec
+50/73 Test #418: ecs_cross_host_timed_mechanics_test ...   Passed    0.04 sec
+51/73 Test #433: library_chronos .......................   Passed    0.01 sec
+52/73 Test #434: library_chronos_ecs ...................   Passed    0.04 sec
+53/73 Test #327: library_oath ..........................   Passed    0.01 sec
+54/73 Test #428: library_parallax ......................   Passed    0.02 sec
+55/73 Test   #5: numeric_mode_float ....................   Passed    0.01 sec
+56/73 Test  #40: ecs_ai_runtime_test ...................   Passed    0.03 sec
+57/73 Test #339: aiverse_gameplay_generated ............   Passed    0.21 sec
+58/73 Test  #41: library_behavior_data .................   Passed    0.01 sec
+59/73 Test #911: polaris_pairs .........................   Passed    0.02 sec
+60/73 Test #912: spatium_gpu_contract ..................   Passed    0.01 sec
+61/73 Test #356: library_nexus_channels ................   Passed    0.04 sec
+62/73 Test #883: umbra_policy ..........................   Passed    0.01 sec
+63/73 Test  #55: ecs_cow_rollback_session_test .........   Passed    0.04 sec
+64/73 Test #824: resonance_policy ......................   Passed    0.01 sec
+65/73 Test  #53: i18n_text .............................   Passed    0.02 sec
+66/73 Test #239: aiverse_net_tests .....................   Passed   84.66 sec
+67/73 Test #244: aiverse_tests .........................   Passed  428.24 sec
+68/73 Test #589: mechanics520_recovery .................   Passed   17.28 sec
+69/73 Test #591: mechanics520_hud_mouse_ru .............   Passed   15.44 sec
+70/73 Test #593: mechanics520_hud_touch_ru .............   Passed    7.44 sec
+71/73 Test #590: mechanics520_hud_mouse ................   Passed    5.53 sec
+72/73 Test #322: client_controls_frame .................   Passed    3.55 sec
+73/73 Test #592: mechanics520_hud_touch ................   Passed    5.03 sec
+100% tests passed, 0 tests failed out of 73
+Passed stages: 1 | Failed stages: 0
+PASS Workshop AI graph, 19 offers and 160 matching ticks
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums
+Replay OK: 160 ticks, 27 commands, 160 checkpoints
+Workshop mode=deterministic placed=6 hz=20 rounds=20 cards=19 commands=27 verified=160
+idle process_cpu_us_per_step=22.7156 save_bytes_t8_t13_t31_t160=22648,22648,22648,22604
+idle ticks=40 samples=800 wall_ns_p50=20875 wall_ns_p95=34291 wall_ns_max=216541 new_calls=709 new_bytes=200000 max_calls_in_step=46 max_bytes_in_step=8237
+idle ticks=160 samples=3200 wall_ns_p50=20625 wall_ns_p95=30041 wall_ns_max=243167 new_calls=2749 new_bytes=790040 max_calls_in_step=46 max_bytes_in_step=8237
+cards process_cpu_us_per_step=24.93 save_bytes_t8_t13_t31_t160=24728,24704,26224,30886
+cards ticks=40 samples=800 wall_ns_p50=28500 wall_ns_p95=54209 wall_ns_max=132333 new_calls=971 new_bytes=245374 max_calls_in_step=51 max_bytes_in_step=34093
+cards ticks=160 samples=3200 wall_ns_p50=20958 wall_ns_p95=44250 wall_ns_max=132333 new_calls=3013 new_bytes=835426 max_calls_in_step=51 max_bytes_in_step=34093
+POLARIS fixed pairs 4099 max normalized error 0
+POLARIS float pairs 4099 max normalized error 2.75395e-07
+RESONANCE link transfers 4099 max error 0
+RESONANCE fixed samples 4099 max error 0
+RESONANCE link transfers 4099 max error 1.81913e-08
+RESONANCE float samples 4099 max error 8.28843e-08
+UMBRA supports 220 of 521
+UMBRA fixed triangles 4099 max error in metres 0
+UMBRA supports 220 of 521
+UMBRA float triangles 4099 max error in metres 0.00032918
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+Skill intent glossary passed
+Skill plan threshold passed
+Skill short list passed
+Skill intent corpus v2 passed
+Weather simulation routing passed
+Workshop authoring routes passed for 11 components and 19 native commands
+PASS Workshop COW=0, 19 cards, 5 denied, 755 duplicate batches, 9 rollbacks, 34 resimulated, 6001 confirmed ticks, result -1, hash 6100ea97512df271
+PASS Workshop COW=1, 19 cards, 5 denied, 755 duplicate batches, 9 rollbacks, 34 resimulated, 6001 confirmed ticks, result -1, hash 6100ea97512df271
+PASS Workshop 19 cards x 2, keyboard and mouse rebinding, touch, focus, selection and targets
+PASS ecs_only_engine: zero findings
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+0 error(s), 0 warning(s)
+compute_twin_catalog: OK, 312 algorithms (62 bit-exact, 64 tolerance/conservative, 186 exempt), 40 support headers
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 286 files / 1459 Q16 bridge uses (q16/fromQ16/kQ16One))
+320 entries, 0 errors
+Validated 166 catalog entries
+Validated 343 skills, 28 intents and isolated library mappings
+FEATURE {"agent_bridge": [], "declared_status": "pass", "id": "resonance", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["mechanic_get", "mechanic_list", "mechanic_set"], "workspace": ["mechanic_get", "mechanic_list", "mechanic_set"]}
+FEATURE {"agent_bridge": [], "declared_status": "pass", "id": "umbra", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["mechanic_get", "mechanic_list", "mechanic_set"], "workspace": ["mechanic_get", "mechanic_list", "mechanic_set"]}
+NOTE: authoring and GPU validation still need dedicated per-system tests.

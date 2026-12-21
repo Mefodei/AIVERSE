@@ -1,0 +1,11 @@
+{
+  "sha": "cae284ec7f72d5c0ec9e9e446be1074872b6159e",
+  "argv": [
+    "bash",
+    "-ec",
+    "export BUILD_VOLUME=\"$(python3 -B tools/env/build_volume.py)\"\nexport B=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_client\"\nexport TMPDIR=\"$B/tmp\" CLANG_MODULE_CACHE_PATH=\"$B/modules\" PYTHONDONTWRITEBYTECODE=1 AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1\ntest -d \"$B/mac\"\ncmake --build \"$B/mac\" --parallel 8 --target aiverse_client aiverse_mechanics520_view_tests aiverse_mechanics520_time_view_tests aiverse_mechanics520_network_tests aiverse_scene_history_test aiverse_actions_Time_tests aiverse_actions_Physics_tests aiverse_actions_Rules_tests aiverse_mechanics520_project_tests aiverse_headless aiverse_compute_policy_test aiverse_mechanics520_actions_tests aiverse_project_Time_tests aiverse_project_Rules_tests aiverse_project_Physics_tests aiverse_script_data_test aiverse_mechanics520_input_tests >\"$B/logs/evidence-build\" 2>&1\nctest --test-dir \"$B/mac\" -R '^(mechanics520_(project|actions)(_(Rules|Physics|Time))?|compute_policy|script_data|scene_history|mechanics520_(view|network|input|time_view))$' --output-on-failure >\"$B/logs/actchecks\" 2>&1\ngrep -E 'Passed|failed out of' \"$B/logs/actchecks\"\ngrep -q '100% tests passed, 0 tests failed out of 15' \"$B/logs/actchecks\"\n\"$B/mac/aiverse_mechanics520_actions_tests\" examples/native/mechanics520 \"$B/actions.rpl\"\n\"$B/mac/aiverse_headless\" --project examples/native/mechanics520 --replay \"$B/actions.rpl\" >\"$B/logs/actreplay\" 2>&1\ngrep '^Replay OK' \"$B/logs/actreplay\"\ngrep -q 'mechanics520_network .*Passed' \"$B/logs/actchecks\"\n\"$B/mac/aiverse_mechanics520_network_tests\" examples/native/mechanics520\n\"$B/mac/aiverse_mechanics520_input_tests\" examples/native/mechanics520\npython3.12 -B tools/ecs/check_ecs.py .\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/genre/check_registry.py\npython3.12 -B tools/skills/audit.py --strict\npython3.12 -B tools/compute/check_twin_catalog.py .\npython3.12 -B tools/numeric/check_numeric_mode.py .\npython3.12 -B tools/site/build.py check\npython3.12 -B tools/libraries/catalog.py check\npython3.12 -B tools/skills/catalog.py check\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/mechanics-520-client.log.txt",
+  "sha256": "4bed81e7f820e2c27ec42e355ae9210c3ee04a45ff0ed55b00f14f3f28123635"
+}

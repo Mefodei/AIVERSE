@@ -1,4 +1,5 @@
 #pragma once
+#include "polaris_gpu_fixture.h"
 #include "engine/spatial/GpuQuery.h"
 #include "spatium_gpu_grid_fixture.h"
 #include "spatium_gpu_wide_fixture.h"
@@ -7,6 +8,7 @@
 #include "spatium_gpu_temporal_fixture.h"
 #include "spatium_gpu_neighbor_fixture.h"
 #include "spatium_gpu_hzb_fixture.h"
+#include "resonance_gpu_fixture.h"
 #include "spatium_gpu_ray_fixture.h"
 #include "spatium_gpu_lights_fixture.h"
 #include "spatium_gpu_jfa_fixture.h"
@@ -16,6 +18,7 @@
 #include "spatium_gpu47_fixture.h"
 #include "spatium_gpu48_fixture.h"
 #include "spatium_gpu49_fixture.h"
+#include "umbra_gpu_fixture.h"
 #include <algorithm>
 #include <cstdlib>
 #include <array>
@@ -30,6 +33,11 @@ inline void require(bool ok,const char* why,const gfx::Device& d) {
 }
 inline int run(gfx::Device& d) {
     try {
+        if (const char* only = std::getenv("AIVERSE_SPATIUM_GPU_ONLY"); !only || std::string(only) == "resonance") {
+            lib::mechanics::resonance::test::run<Fixed>(d);
+            lib::mechanics::resonance::test::run<FloatReal>(d);
+            if (only) return 0;
+        }
         // AIVERSE_SPATIUM_GPU_ONLY=45, 47, 48 or 49 runs only that stage's fixtures (local iteration).
         if(const char* only=std::getenv("AIVERSE_SPATIUM_GPU_ONLY");only&&std::string(only)=="45"){
             test45::runStage45(d);
@@ -39,6 +47,11 @@ inline int run(gfx::Device& d) {
             test47::runStage47(d);
             return 0;
         }
+        if (const char* only = std::getenv("AIVERSE_SPATIUM_GPU_ONLY"); !only || std::string(only) == "umbra") {
+            lib::mechanics::umbra::test::run<Fixed>(d);
+            lib::mechanics::umbra::test::run<FloatReal>(d);
+            if (only) return 0;
+        }
         if(const char* only=std::getenv("AIVERSE_SPATIUM_GPU_ONLY");only&&std::string(only)=="48"){
             test48::runStage48(d);
             return 0;
@@ -46,6 +59,11 @@ inline int run(gfx::Device& d) {
         if(const char* only=std::getenv("AIVERSE_SPATIUM_GPU_ONLY");only&&std::string(only)=="49"){
             test49::runStage49(d);
             return 0;
+        }
+        if (const char* only = std::getenv("AIVERSE_SPATIUM_GPU_ONLY"); !only || std::string(only) == "polaris") {
+            lib::mechanics::polaris::test::run<Fixed>(d);
+            lib::mechanics::polaris::test::run<FloatReal>(d);
+            if (only) return 0;
         }
         GpuFlatQuery query;
         require(query.initialize(d),"compile query kernels",d);

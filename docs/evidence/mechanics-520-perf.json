@@ -1,0 +1,11 @@
+{
+  "sha": "2c9843f3e1fb97462fec74ae6a0bcf31a2e133a2",
+  "argv": [
+    "bash",
+    "-ec",
+    "export BUILD_VOLUME=\"$(python3.12 -B tools/env/build_volume.py)\"\nexport BUILD_ROOT=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_perf/mac\"\nexport TMPDIR=\"$BUILD_ROOT/tmp\" CLANG_MODULE_CACHE_PATH=\"$BUILD_ROOT/clang\" PYTHONDONTWRITEBYTECODE=1\nulimit -c 0\n./run-tests.sh --no-build --build-dir \"$BUILD_ROOT\" --filter '^mechanics520_bench$' --ctest-jobs 1 >\"$BUILD_ROOT/runner.log\" 2>&1\ngrep '100% tests passed, 0 tests failed out of 2' \"$BUILD_ROOT/runner.log\"\n\"$BUILD_ROOT/aiverse_mechanics520_actions_tests\" examples/native/mechanics520 \"$BUILD_ROOT/workshop.replay\"\n\"$BUILD_ROOT/aiverse_mechanics520_bench\" \"$BUILD_ROOT/workshop.replay\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/mechanics-520-perf.log.txt",
+  "sha256": "2624acfa84ed93c41e24254fd48faf9f4dc2cb0f9aa2a22ef597abe2d4611b92"
+}

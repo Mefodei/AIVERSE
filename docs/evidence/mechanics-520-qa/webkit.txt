@@ -1,0 +1,11 @@
+Playwright WebKit 27.2
+Workshop [ 'unsupported', false, 0 ]
+1280 800 { fits: true, visible: true }
+390 740 { fits: true, visible: true }
+320 568 { fits: true, visible: true }
+667 375 { fits: true, visible: true }
+TRANSMUTE [ 'unsupported', false, 0 ]
+1280 800 { fits: true, visible: false }
+390 740 { fits: true, visible: false }
+320 568 { fits: true, visible: false }
+667 375 { fits: true, visible: false }

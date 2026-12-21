@@ -1,0 +1,11 @@
+{
+  "sha": "908d759d5fe5576c2b248747a782bc46ed790115",
+  "argv": [
+    "bash",
+    "-ec",
+    "export BUILD_VOLUME=\"$(python3 -B tools/env/build_volume.py)\"\nexport B=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_client\"\nexport TMPDIR=\"$B/tmp\" CLANG_MODULE_CACHE_PATH=\"$B/modules\" PYTHONDONTWRITEBYTECODE=1 AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1 R=\"$B/recovery520\"\ntest -d \"$B/mac\"\ncmake -S . -B \"$B/mac\" -DAIVERSE_ENABLE_CLOTH=ON -DAIVERSE_SPATIUM_METAL_GPU_TESTS=ON > \"$R/cloth-config\" 2>&1\ncmake --build \"$B/mac\" --parallel 5 --target aiverse_sound_gen_core_tests aiverse_compute_profile_test aiverse_compute_policy_test aiverse_compute_gpu_metal aiverse_cloth_tests aiverse_cloth_sleep_tests aiverse_cloth_gpu_tests aiverse_cloth_gpu_parity_metal aiverse_spatium_gpu_metal > \"$R/cloth-build\" 2>&1\n./run-tests.sh --quick --no-build --build-dir \"$B/mac\" --ctest-jobs 2 --filter '^(audio_sound_gen_core|compute_profile|compute_policy|compute_twin_catalog|compute_gpu_metal|cloth_runtime|cloth_sleep|cloth_gpu|cloth_gpu_parity_metal)$' >\"$R/cloth-suite\" 2>&1\ngrep -E 'Passed|failed out of' \"$R/cloth-suite\"\ngrep -q '100% tests passed, 0 tests failed out of 9' \"$R/cloth-suite\"\npython3.12 -B tests/skills/catalog_test.py\npython3.12 -B tools/compute/check_twin_catalog.py .\npython3.12 -B tools/numeric/check_numeric_mode.py .\nfor m in polaris resonance umbra;do AIVERSE_SPATIUM_GPU_ONLY=\"$m\" \"$B/mac/aiverse_spatium_gpu_metal\" >\"$R/metal-parity-$m.log\" 2>&1; grep -Ei 'POLARIS|RESONANCE|UMBRA' \"$R/metal-parity-$m.log\";done"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/mechanics-520-twins.log.txt",
+  "sha256": "8a70b1e7f24c7349a6aa92ec393fa37e6b9d72cff1e8810eb0179895e7567473"
+}

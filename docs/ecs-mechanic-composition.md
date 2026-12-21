@@ -135,6 +135,183 @@ explicit feature components or supplied policies. Do not add genre branches
 to the shared algorithm or claim old FPS/RTS save/network parity until
 those adapters and tests exist.
 
+### NEXUS shared incoming damage
+
+Use the optional damage link in `engine/mechanics/EcsDamageSystems.h` with
+`AIVERSE::lib_ecs_impact_damage`. Keep one `DamageQueue` resource in the World.
+The two participants need live `HitPointsComponent` rows. For example, a guard
+can take 25% of incoming damage intended for a protected character.
+
+```cpp
+namespace m = aiverse::lib::mechanics;
+// During setup, with live protectedEntity and guard handles in world.
+world.add<m::NexusDamageLink>(protectedEntity, m::NexusDamageLink{guard, 2500});
+// In an ordered hit producer whose SystemAccess includes m::nexusDamageAccess().
+const bool accepted = m::enqueueNexusDamage(world, {protectedEntity, attacker, 42, 23});
+```
+
+A successful call queues 18 for the original target and 5 for the guard in
+that order. Supply each original hit once. Terminal requests never follow a
+second link. Run the existing damage resolver afterwards. Each recipient's
+mitigation and HP clamp may independently reduce the amount applied. The
+conservation guarantee covers the requests at enqueue time. A participant
+that dies before resolution is handled by the normal resolver.
+
+A share ranges from 0 to 10,000 basis points. The peer gets the rounded-down
+amount, and zero requests are omitted. An absent link, self-link, dead peer,
+missing peer health or stale generation sends the full amount to the target.
+A positive share needs a non-null handle. An invalid link, missing queue,
+insufficient queue capacity, nonpositive hit or ineligible target returns
+`false` with the queue unchanged. The caller must handle rejection.
+
+#### Ordered delivery across several links
+
+For repeated deliveries or longer chains, enable a single sequence for all
+NEXUS damage producers in the World. Give each original event a positive
+64-bit ID in canonical issue order. One option is the tick in the upper
+32 bits and a positive per-tick ordinal in the lower 32 bits. Preserve the
+ID on retries. Reserve a distinct ID for each hit in a multi-target attack.
+The shot ID identifies credit and may be reused across several hits.
+
+```cpp
+// Once at setup, alongside the DamageQueue resource.
+world.setResource<m::NexusDamageCursor>();
+// Include m::nexusRouteAccess() in the ordered producer's SystemAccess.
+const auto result = m::routeNexusDamage(world, hit, eventId, 8);
+```
+
+On `NexusDelivery::Queued` the cursor advances. An ID at or below it yields
+`DuplicateOrStale` even after the queue is drained. Deliver in ascending
+order. A later successful event closes any earlier gaps. Reorder packets
+before the authoritative barrier. ID zero, a missing cursor, a hop limit
+over eight or a rejected route yields `Rejected` without advancing the
+cursor or emitting a partial hit. Retry before advancing this stream.
+
+A zero-hop budget keeps the full hit at the original target. On a longer
+path each peer receives the forwarded share as its next input. A cycle,
+stale destination or exhausted budget leaves the remaining amount at the
+current receiver. A ring A → B → C → A with 50% links turns 35 damage into
+18, 9 and 8. Recipients that forward 100% still count as visited.
+
+Include both the optional link and cursor in host archive and hash hooks
+using `io` (schema 1 each). Restore the cursor, queue, entity allocator and
+link rows at the same tick boundary. Existing queue v1 bytes and hosts
+using `enqueueProjectileDamage` stay unchanged. No host automatically enables
+NEXUS. GPU-TWIN and SIMD exemptions cover one serial event dispatch. Each
+hop needs the previous target and remainder, with at most eight lookups of
+an outgoing edge. There is no bulk pass. See
+`tests/libraries/nexus_damage_tests.cpp`.
+
+### NEXUS movement intent
+
+Use the existing locomotion package independently of the damage package.
+After validating authority and assigning movement from Commands or AI, add
+a leader reference to the recipient at a structural barrier.
+
+```cpp
+namespace m = aiverse::lib::mechanics;
+world.add<m::NexusMotionLink>(guard, m::NexusMotionLink{leader});
+```
+
+The existing `addLocomotionPolicySystem` samples the leader's original
+movement wish, before its own stepMotion call for the recipient. Use the
+same input frame for both entities. This transfers direction and magnitude
+only. A linked guard still uses its own speed, acceleration, jump intent,
+ground and ceiling contacts. Reciprocal links exchange the two original
+wishes in either iteration order. Invalid or absent leader input and stale
+generations fall back to local intent. Removing the link resumes the
+recipient's held input and leaves damage links alone. The movement owner
+still handles collision and transforms. GPU-TWIN and SIMD exemptions cover
+the single conditional input lookup. No new bulk motion computation runs.
+
+Persist each optional link using schema 1 and archive the owning motor
+state, commands and contacts with the same snapshot. A host that opts into
+new schema IDs must plan its own migration. The cross-host test in
+`tests/libraries/nexus_channels_tests.cpp` uses test-local field layouts,
+the public Simulation save pipeline and the existing damage resolver.
+
+### OATH commitments and effect ownership
+
+Use the tag-conditions package and `aiverselib/systems/Oath.h`. One optional
+OathState row holds up to four commitments on the bearer. For example, a hero
+can gain an arrow ward while remaining unarmed. The host resolves the tags
+and validates who may issue the command.
+
+```cpp
+namespace o = aiverse::lib::systems;
+// The host has already attached an OathState component on the hero.
+auto& state = world.get<o::OathState>(hero);
+o::OathRule rule{11, 7, 600, {heroTag, 0, 0}, weaponTag, weaponTag, arrowWard, 41};
+const bool accepted = o::acceptOath(state, rule, tick, bearerTags, equippedTags);
+// At the inventory barrier once per tick, including ticks with no actions.
+const auto changes = o::settleOaths(state, tick, actions);
+```
+
+Accept before processing that tick's confirmed item actions. Reserve nonzero
+group IDs for mutually exclusive commitments. Each entry freezes its accepted
+terms. An expired or cancelled slot is available for reuse on the next tick.
+Only committed equip or use events qualify. Forced equipment changes and
+failed attempts leave the commitment intact. The host gathers up to 64 events
+for one bearer per tick and passes one batch in canonical order. An invalid
+batch returns an empty optional and leaves the component unchanged. Do not
+advance the producer until a valid batch has been submitted.
+
+Expiration wins on the exclusive end tick. Earlier, breach wins over
+cancellation. Apply each nonzero consequence from the returned changes once,
+in acceptance order, at the existing effects barrier. Derive only the oath
+contribution with `oathRewardTags` after settlement. Combine with external
+grants in the existing damage or stat policy. No other effect is removed.
+The example ward blocks arrow damage in the test host only.
+
+Declare OathState writes for command and settlement systems and reads for
+reward consumers. Include the v1 component in the host archive and hash.
+Save after settling actions and applying consequences. GPU-TWIN and SIMD
+exemptions cover ordered control decisions over at most four commitments
+and one bounded event batch per invocation. No new bulk simulation pass.
+See `tests/libraries/oath_tests.cpp` for the native example and edge cases.
+
+### FORENSICS investigation records
+
+Use `aiverselib/world/SocietyForensics.h` from the existing World Processes
+owner. Attach a private `society::ForensicFile` component to a tracked item.
+The inventory owner validates a transfer. After IMPRINT samples the location
+at the same tick, the authoritative system appends its confirmed action.
+
+```cpp
+namespace s = aiverse::society;
+const bool recorded = s::recordCustody(world, item,
+    {1, tick, previousHolder, thief, thief, cell, s::TransferKind::Theft});
+const bool claimed = s::recordClaim(world, item,
+    {topic, 1, witness, accused, s::ClaimKind::Accusation});
+```
+
+Record a planted item as a later Plant transfer. Historical handles retain
+their generations. Event IDs strictly increase per item. Each event starts
+with the preceding holder. Each file accepts at most sixteen transfers and
+sixteen statements. A full file rejects new records without losing the old
+ones. Check the return values. Resolve committed facts at a single ordered
+barrier. Use custodyAccess() for recordCustody, read Person and write
+ForensicFile for recordClaim, and read both for investigate.
+
+Allocate one single-bit SOCIETY topic for every original statement, unique
+across the entire host knowledge domain while it can be retained. Use
+existing messages, trust and disclosure scopes for propagation. Forward
+the same topic on retelling. One origin contributes at most once to an
+incident and suspect pair. The host must authenticate the original witness.
+The server binds the viewer to the requesting seat. The private file
+and its schema 1 archive must stay outside client snapshots.
+
+Only known accusations and contradictions influence investigate. A known
+access denial contradicts the accusation. An alibi does so when the lower
+travel bound from the host navigation owner exceeds the available time.
+The score is 1000 times accusations divided by one plus all contributing
+claims, rounded down. The extra vote represents uncertainty. A game can
+use a disputed result to withhold punishment. There is no automatic verdict.
+Missing knowledge and missing incidents return the same empty result.
+GPU-TWIN and SIMD exemptions cover ordered admission, archive checks and
+permission filtering for one bounded item. No new spatial solver or bulk
+pass is involved. See `tests/libraries/forensics_tests.cpp`.
+
 ### Shared ECS impact and damage stage
 
 `engine/mechanics/EcsDamageSystems.h` builds on the same
@@ -487,3 +664,88 @@ For reversible changes install one `Lease<Property>` slot per participant. Sched
 The opt-in [TRANSMUTE body adapter](gameplay/transmute.md) registers seven versioned ECS schemas, a cross-schema validator, the shared command handler and the return stage. Declare authorization reads explicitly. Register contact consumers after the return stage and read `BodyProperties` from the actual entities. The test hosts use the existing pair and surface collision policies. No Box3D state is sampled back into ECS.
 
 `registerActionBudget` adds an optional eighth schema for source-local TRANSMUTE credits. Declare `ActionBudget` writes in custom command handlers. Only a successful action debits its source. A nonzero duration cap at either endpoint rules out permanent operations. See [budget examples](gameplay/transmute.md).
+
+## CHRONOS time doubles · Q4
+
+Use `ChronosClip` as a data-only component on the source, then copy it onto
+the double at a structural barrier. The original can keep recording.
+Acquire component references again after structural changes. Capture reads
+accepted single-actor commands and writes the source clip. Playback reads
+entity liveness and writes only the double's cursor. Route proposals through
+normal validation in stable entity order. Never feed their output back into
+capture. For automatic playback include
+`<aiverselib/mechanics/portals-rewind/ChronosEcs.h>`. Setup registers
+`addChronosPlayback` before action consumers and `addChronosCleanup` after.
+Queue structural changes outside these callbacks. Capture accepted live actions
+with `captureChronosAction`. Call `spawnChronosDouble` only from a trusted barrier
+and initialize the actor after checking the returned handle. The limit (1..8)
+comes from the host. Stable dense order resolves competing attempts against
+the live device. The owner releases held devices before deferred destruction.
+
+`GPU-TWIN: exempt — single command dispatch and bounded archive validation`.
+`SIMD: exempt — scalar control and save I/O, no bulk simulation kernel`.
+Persistence uses the mechanics codec and policyHash on record 176 in the
+current numeric mode. The playback installer registers chronos.clip v1. Host actor
+and device components must also persist. Cross-host rollback remains pending.
+
+### NEXUS · Box3D impulse
+
+Link `AIVERSE::physics`. The host calls `physics::applyNexusImpulse` once
+before stepping, outside callbacks. For 2500 basis points a 16 N·s impact
+gives the target 12 N·s and the other body 4 N·s regardless of mass. Apply
+only in a shared Scene and frame. Supply an immutable live mapping from
+generation-stamped entities to current Scene handles. Register the schema 1
+link component and ordered cursor resource in the host archive, and restore
+them consistently with the physics state. Never persist raw Scene handles.
+Malformed shares reject the event. Invalid, aliased or fixed peers leave
+the entire impulse on the dynamic primary. A reciprocal link cannot emit
+a second event. Float tolerance in the mass fixture is 1e-5 m/s.
+GPU-TWIN: exempt — one ordered pre-step dispatch to at most two bodies.
+
+## POLARIS (5.1.0 preview)
+
+[Pair force policy](gameplay/polaris.md) reads two typed Magnet values and one relative displacement. The scalar and RHI paths are stateless. The optional host owns ECS installation, candidate ordering and Box3D impulse submission. No new system writes Transform or velocity.
+
+### OATH and the ECS inventory barrier
+
+With tag-conditions 0.3.0 and ecs-inventory, attach OathUses to a bearer
+alongside OathState and InventoryComponent. For a validated consumption
+command call queueOathUse with trusted type tags and the forced-action flag.
+It queues a removal in the existing inventory system. Trades and discards
+stay on their normal path. Never enqueue the same use twice.
+
+In the same tick run addInventoryTransactionSystem, then call settleOathUses
+once per bearer with any additional equipment events. Merge oathUseAccess
+and oathSettlementAccess into the appropriate producers and consumers.
+Declare the dispatch callback's writes separately. Reject a false result
+before advancing the tick. Save after settlement while OathUses is empty.
+Persist inventory, the sequencer, OathState and the host's consequence state.
+The receipt list is transient. A failed removal or forced use cannot trigger
+a breach. See tests/libraries/oath_inventory_tests.cpp for both command
+and bot consumers, ordered effect delivery and rollback.
+GPU-TWIN: exempt — bounded matching of at most 64 ordered receipts per bearer.
+
+## RESONANCE (5.1.0 preview)
+
+[Receiver envelope](gameplay/resonance.md) consumes a source, receiver parameters and one prior level for a fixed tick. A host should commit the level exactly once. Structural links and durable collapse events stay with FRACTURE, audible events with ECHO and device power with CIRCUIT. This policy registers no systems.
+
+### FORENSICS client projection
+
+Bind a viewer to the authenticated session on the host. For a known case,
+call investigationUpdate with the host's read-only authorization predicate,
+the selected suspect and a monotonically increasing public refresh counter.
+The counter belongs to one subscription. Emit at a fixed public cadence
+even when hidden evidence changes. Deriving it from private custody would
+leak the timing of events. A schema 1 refresh is always 11 bytes and carries
+only the sequence and the two public counts. Missing evidence, unknown
+incidents, denied requests and empty testimony have identical empty results
+for a given sequence. Use applyInvestigationUpdate to replace the client's
+InvestigationView. On revocation send an empty refresh before closing the
+stream. On reconnect discard the old view and request a full refresh. Bind
+the stream to its session so deliveries from the old session cannot enter
+the new one. The host owns transport and authentication. Never serialize
+ForensicFile to a client. GPU-TWIN: exempt — disclosure and archive I/O.
+
+## UMBRA (5.1.0 preview)
+
+[Projected contours](gameplay/umbra.md) operate on simulation coordinates for an authorized point source, triangle and horizontal receiver. No renderer lookup or shadow-map read. The host supplies one simulation tick and retains generation-safe ownership of the source and caster. No new system writes Transform or collision state.

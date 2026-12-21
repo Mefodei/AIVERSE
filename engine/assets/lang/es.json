@@ -310,7 +310,7 @@
   "net.chat_line": "{name}: {text}",
   "net.desync": "Desincronización en el tick {tick}",
   "net.rating_up": "Clasificación +{delta}",
-  "net.rating_down": "Clasificación −{delta}",
+  "net.rating_down": "Clasificación -{delta}",
   "net.bot": "Bot {slot}",
   "net.markup.paused": "{name} abrió MARKUP: el juego está en pausa para todos",
   "net.markup.paused_orphaned": "{name} se fue durante MARKUP: cualquier jugador puede reanudar",

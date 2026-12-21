@@ -1,0 +1,11 @@
+{
+  "sha": "bd0375a8e40dd196689ba854dfbaf2004a7ffba4",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nsource tools/env/build_volume.sh\nexport BUILD_VOLUME=\"$(aiverse_build_volume)\"\ntest -w \"$BUILD_VOLUME/AIVERSE-builds\"\nexport B=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_glyph\"\nexport TMPDIR=\"$B/tmp\" CLANG_MODULE_CACHE_PATH=\"$B/clang\" PYTHONDONTWRITEBYTECODE=1\nmkdir -p \"$TMPDIR\" \"$CLANG_MODULE_CACHE_PATH\"\ncmake --build \"$B/standalone\" --target aiverse_glyph_tests --parallel 4 > \"$B/build.log\" 2>&1\n./run-tests.sh --no-build --build-dir \"$B/standalone\" --filter \"^library_glyph$\" > \"$B/test.log\" 2>&1\ngrep -F \"100% tests passed, 0 tests failed out of 1\" \"$B/test.log\"\n\"$B/standalone/aiverse_glyph_tests\"\nif [[ ! -x \"$B/sanitize\" || tests/libraries/glyph_tests.cpp -nt \"$B/sanitize\" || libraries/include/aiverselib/systems/Glyph.h -nt \"$B/sanitize\" ]]; then\nclang++ -std=c++20 -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -I. -Ilibraries/include -ffile-prefix-map=\"$PWD\"=. tests/libraries/glyph_tests.cpp engine/i18n/Localization.cpp engine/data/Json.cpp engine/core/Fixed.cpp -o \"$B/sanitize\"\nfi\n\"$B/sanitize\"\nlipo -archs \"$B/standalone/aiverse_glyph_tests\"\nlipo -archs \"$B/sanitize\"\npython3.12 -B tools/skills/catalog.py check\npython3.12 -B tools/libraries/catalog.py check\npython3.12 -B tools/skills/audit.py --strict\npython3.12 -B tests/skills/catalog_test.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/glyph-native.log.txt",
+  "sha256": "e534190f8f9ca7b38222768ff4ae3f477a4920b61a59f20286aaf49b466c305a"
+}

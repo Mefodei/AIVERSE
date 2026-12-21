@@ -39,7 +39,12 @@
     "docs/evidence/macro-consumer-review-dec02.json",
     "docs/evidence/renderer3d-motion-history.json",
     "docs/evidence/renderer3d-motion-history.log.txt",
-    "docs/agent-handoffs/renderer3d-motion-history.md"
+    "docs/agent-handoffs/renderer3d-motion-history.md",
+    "docs/agent-handoffs/main-510-workshop.md",
+    "docs/evidence/main-510-shared.json",
+    "docs/evidence/main-510-shared.log.txt",
+    "docs/evidence/pr657-shared.json",
+    "docs/evidence/pr657-shared.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -149,7 +154,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Recorded run on the tree merged with origin/main 9198f2c5f (SHA 4c5d9730d), Linux lavapipe: rt_scene_contract, rt_dynamic_geometry_vulkan, rt_terrain_vulkan, every rt_* and *_vulkan test (ctest 27/27), RT-off SKIP 77, renderbench captures md5-identical to main.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. Current reports cover common renderer fixtures, Metal fallback and indexed Vulkan. Prior feature-specific results above remain historical.\nShared-header verification at 62c16eca72 on macOS arm64 Release. Five CTests passed including RT scene contracts, AO layout and additive blend pixels. Historical GPU ray tracing, full-suite and other platform runs above were not repeated.\n2026-12-17 Mac recheck on b65f633f9d code. The current RT scene suite passed all 144 checks with nine refits in eight changed frames. The RT deform visibility caster and hybrid AO GPU layout CPU tests passed. A procedural 640x360 scene traced full and hybrid reflections on Metal with temporal accumulation. No current Vulkan result.",
+      "note": "Mac shared API regression on c084059162 passed 25 CTests, the ECS checks, layer checks and compute catalog. Original coverage follows. Recorded run on the tree merged with origin/main 9198f2c5f (SHA 4c5d9730d), Linux lavapipe: rt_scene_contract, rt_dynamic_geometry_vulkan, rt_terrain_vulkan, every rt_* and *_vulkan test (ctest 27/27), RT-off SKIP 77, renderbench captures md5-identical to main.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. Current reports cover common renderer fixtures, Metal fallback and indexed Vulkan. Prior feature-specific results above remain historical.\nShared-header verification at 62c16eca72 on macOS arm64 Release. Five CTests passed including RT scene contracts, AO layout and additive blend pixels. Historical GPU ray tracing, full-suite and other platform runs above were not repeated.\n2026-12-17 Mac recheck on b65f633f9d code. The current RT scene suite passed all 144 checks with nine refits in eight changed frames. The RT deform visibility caster and hybrid AO GPU layout CPU tests passed. A procedural 640x360 scene traced full and hybrid reflections on Metal with temporal accumulation. No current Vulkan result.",
       "evidence": [
         "docs/evidence/rt-dynamic-geometry-merged-linux-vulkan-20261129.json",
         "docs/evidence/rt-dynamic-geometry-linux-vulkan-20261129.json",
@@ -163,7 +168,11 @@
         "docs/evidence/renderer3d-motion-history.json",
         "docs/evidence/renderer3d-motion-history.log.txt",
         "docs/evidence/release50-render-history-cpu-1217.json",
-        "docs/evidence/release50-render-history-metal-1217.json"
+        "docs/evidence/release50-render-history-metal-1217.json",
+        "docs/evidence/main-510-shared.json",
+        "docs/evidence/main-510-shared.log.txt",
+        "docs/evidence/pr657-shared.json",
+        "docs/evidence/pr657-shared.log.txt"
       ]
     },
     "handoff": {
@@ -171,7 +180,8 @@
       "note": "Handoff with SHAs, runs, Mac steps and limits.",
       "evidence": [
         "docs/handoffs/rt-dynamic-geometry-2026-11-29.md",
-        "docs/agent-handoffs/release50-render-history-1217.md"
+        "docs/agent-handoffs/release50-render-history-1217.md",
+        "docs/agent-handoffs/main-510-workshop.md"
       ]
     },
     "documentation": {
@@ -201,7 +211,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/release50-render-history-cpu-1217.json",
-    "docs/evidence/release50-render-history-metal-1217.json"
+    "docs/evidence/pr657-shared.json"
   ]
 }

@@ -19,6 +19,7 @@ REQUIRED = {
     "core": ("open_game", "map_validate"),
     "actor_map": ("actor_get", "actor_set"),
     "transmute": ("transmute_get", "transmute_set"),
+    "mechanics": ("mechanic_list", "mechanic_get", "mechanic_set"),
     "scene": ("scene_entity_list", "scene_component_set"),
     "camera": ("lens_scene_get", "lens_camera_set"),
     "animation": ("animation_graph_list", "animation_graph_set"),

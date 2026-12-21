@@ -247,7 +247,7 @@ static b3MeshData* cookSceneMesh(std::vector<b3Vec3> vertices, std::vector<int32
 }
 
 bool Scene::replaceMesh(BodyHandle h,const std::vector<b3Vec3>& vertices,const std::vector<int32_t>& indices) {
-    auto* s=slot(h);
+    const auto* s=ecs_.tryGetConst<SceneBody>(entity(h));
     if (!s || s->motion==Motion::Kinematic) return false;
     auto& cell=slots_[(h & 0xFFFFu)-1];
     if (!cell.mesh) return false;
@@ -551,7 +551,7 @@ void Scene::step() {
     if(meshCount>1&&!guards.empty()){
         size_t count=0,capacity=0;
         for(auto& s:slots_){
-            auto* body=ecs_.tryGet<SceneBody>(s.entity);
+            const auto* body=ecs_.tryGetConst<SceneBody>(s.entity);
             if(!body||s.mesh||body->motion==Motion::Static)continue;
             // Kinematic velocity is prescribed. Only a dynamic body can
             // turn under forces or constraint impulses during integration.
@@ -590,7 +590,7 @@ void Scene::step() {
         }
     }
     for(auto& s:slots_){
-        auto* body=ecs_.tryGet<SceneBody>(s.entity);
+        const auto* body=ecs_.tryGetConst<SceneBody>(s.entity);
         auto* sweep=ecs_.tryGet<MeshSweepState>(s.entity);
         if(!body||!sweep||sweep->indices.empty())continue;
         if(!sweep->deferred.empty()){

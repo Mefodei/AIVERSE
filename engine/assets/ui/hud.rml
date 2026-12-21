@@ -23,7 +23,7 @@
     <div id="topwrap">
         <div id="topbar" class="panel">
             <span class="item" data-for="it : top" data-class-warn="it.warn" data-attr-style="it.style">{{it.text}}<span class="sub" data-if="it.sub != ''">{{it.sub}}</span></span>
-            <button class="small" data-for="a : topActions" data-class-active="a.active" data-event-click="act(a.id)" data-event-dblclick="act(a.id)">{{a.label}}<span class="cost" data-if="a.cost != ''">{{a.cost}}</span></button>
+            <button class="small" data-for="a : topActions" data-class-active="a.active" data-event-click="act(a.id)">{{a.label}}<span class="cost" data-if="a.cost != ''">{{a.cost}}</span></button>
             <span class="item">{{clock}}</span>
             <button class="small" data-if="hasMessageLog" data-event-click="message_log()">{{ 'hud.messages' | tr(lang) }}</button>
             <button class="small" data-event-click="pause()">{{ 'hud.menu' | tr(lang) }}</button>
@@ -68,7 +68,7 @@
         <div class="cells">
             <div data-for="a : card" data-attr-class="a.positioned ? 'hidden-slot' : ((a.header ? 'header ' : 'cell ') + a.kind)">
                 <div class="section-title" data-if="a.header &amp;&amp; a.label != ''">{{a.label}}</div>
-                <button data-if="!a.header" data-class-disabled="!a.enabled" data-class-active="a.active" data-event-click="act(a.id)" data-event-dblclick="act(a.id)">
+                <button data-if="!a.header" data-class-disabled="!a.enabled" data-class-active="a.active" data-event-click="act(a.id)">
                     <span class="label">{{a.label}}</span><span class="cost" data-if="a.cost != ''">{{a.cost}}</span><span class="hotkey" data-if="a.hotkey != ''">{{a.hotkey}}</span>
                     <progress data-if="a.progress >= 0" data-attr-value="a.progress" max="1"></progress>
                     <span class="tip" data-if="a.tip != ''">{{a.tip}}</span>
@@ -78,7 +78,7 @@
     </div>
 
     <div id="tools" class="panel" data-if="tools.size > 0">
-        <button data-for="a : tools" data-class-disabled="!a.enabled" data-class-active="a.active" data-event-click="act(a.id)" data-event-dblclick="act(a.id)">
+        <button data-for="a : tools" data-class-disabled="!a.enabled" data-class-active="a.active" data-event-click="act(a.id)">
             <span class="label">{{a.label}}</span><span class="cost" data-if="a.cost != ''">{{a.cost}}</span>
             <progress data-if="a.progress >= 0" data-attr-value="a.progress" max="1"></progress>
             <span class="tip" data-if="a.tip != ''">{{a.tip}}</span>

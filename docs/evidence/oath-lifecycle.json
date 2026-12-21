@@ -1,0 +1,11 @@
+{
+  "sha": "2123fe098e1800f935266be8e01bf5f38e147c24",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nsource tools/env/build_volume.sh\nexport BUILD_VOLUME=\"$(aiverse_build_volume)\"\ntest -w \"$BUILD_VOLUME/AIVERSE-builds\"\nexport B=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_oath\"\nexport TMPDIR=\"$B/tmp\" CLANG_MODULE_CACHE_PATH=\"$B/clang\" PYTHONDONTWRITEBYTECODE=1\nmkdir -p \"$TMPDIR\" \"$CLANG_MODULE_CACHE_PATH\"\ncmake --build \"$B/standalone\" --target aiverse_oath_tests --parallel 4 > \"$B/build.log\" 2>&1\n./run-tests.sh --no-build --build-dir \"$B/standalone\" --filter \"^library_oath$\" > \"$B/test.log\" 2>&1\ngrep -F \"100% tests passed, 0 tests failed out of 1\" \"$B/test.log\"\n\"$B/standalone/aiverse_oath_tests\"\nclang++ -std=c++20 -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -I. -Ilibraries/include -ffile-prefix-map=\"$PWD\"=. tests/libraries/oath_tests.cpp -o \"$B/sanitize\"\n\"$B/sanitize\"\nlipo -archs \"$B/standalone/aiverse_oath_tests\"\nlipo -archs \"$B/sanitize\"\npython3.12 -B tools/skills/catalog.py check\npython3.12 -B tools/libraries/catalog.py check\npython3.12 -B tools/skills/audit.py --strict\npython3.12 -B tests/skills/catalog_test.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/oath-lifecycle.log.txt",
+  "sha256": "b7bbb69f1c6fb500c4126b48e6645d6aa592446ad22c52e8481a7b78357c2d97"
+}

@@ -50,6 +50,68 @@ render pipeline, resource lifetime), when a row names a missing header, or when 
 file the catalog does not name. A new twin therefore adds one catalog row next to its fixture.
 `check_twin_catalog.py --json` prints the parsed table for tools.
 
+## Gameplay 5.2.0
+
+The five `gameplay.project_*` entries cover document validation, map loading
+and the three native adapters. These are bounded property decoding, ECS
+schema registration, individual command dispatch and ordered expiry. They
+use existing owner policies and do not add bulk simulation kernels.
+
+The `gameplay.view_time` and `gameplay.view_project` adapters emit bounded
+viewer-specific scene records for existing components. These sparse presentation
+callbacks are exempt. They do not simulate movement or solve physics.
+
+The four `gameplay.actions_*` entries cover ordered command admission, one
+seat cursor, action-specific ECS state and calls to existing motion, force,
+projection, transfer, damage and knowledge owners. These sparse control
+paths are exempt. Existing numeric kernels retain their own twin policies.
+
+One catalog id covers both numeric modes of each dispatch. The Metal fixture
+checks Fixed bit for bit and FloatReal against the limits below. All five
+rows use `Tolerance` because the policy has one check per id. In Auto,
+apply a path change only at a safe point. A deterministic simulation stays
+on the CPU under this policy. Direct GPU fixture parity does not install a
+runtime call site. On Mac arm64 the same fixtures ran on Vulkan via MoltenVK for all three mechanics.
+All 4099 Fixed cases per mechanic matched exactly. The largest FloatReal
+projection error was 0.00038293 m. All six GLES variants compiled and linked
+offline. Dispatch on a GLES device and native Vulkan drivers remains pending.
+
+Headers below are relative to `engine/mechanics/`. Use the SPATIUM tests
+with `AIVERSE_SPATIUM_GPU_ONLY` set to `polaris`, `resonance` or `umbra`.
+
+| Catalog id | CPU | GPU | FloatReal criterion |
+|---|---|---|---|
+| `gameplay.polaris_pairs` | `Polaris.h` | `GpuPolaris.h` | Pair force, normalized component error ≤ 0.000002 |
+| `gameplay.resonance_response` | `Resonance.h` | `GpuResonance.h` | Receiver level, error ≤ 0.000002 |
+| `gameplay.resonance_transfer` | `Resonance.h` | `GpuResonance.h` | Link transmission, error ≤ 0.000002 |
+| `gameplay.umbra_projection` | `Umbra.h` | `GpuUmbra.h` | Projected triangle, error ≤ 0.0015 m per axis |
+| `gameplay.umbra_support` | `UmbraSupport.h` | `GpuUmbra.h` | Contact displacement, error ≤ 0.001 m and matching acceptance |
+
+Control paths share the existing simulation owners. The CPU admission
+path for UMBRA is separate from the parallel support geometry above.
+
+| Catalog id | CPU | GPU | Exemption |
+|---|---|---|---|
+| `gameplay.chronos_clip` | `libraries/include/aiverselib/mechanics/portals-rewind/Chronos.h` | - | One command and bounded archive validation |
+| `gameplay.chronos_lifetime` | `libraries/include/aiverselib/mechanics/portals-rewind/ChronosEcs.h` | - | Ordered ECS admission and lifetime management |
+| `gameplay.fold_crossing` | `libraries/include/aiverselib/mechanics/portals-rewind/Fold.h` | - | One seam, current residency, navigation link and crossing selected by the spatial owner |
+| `gameplay.forensics_disclosure` | `libraries/include/aiverselib/world/SocietyForensics.h` | - | Single-item evidence admission, viewer authorization and archive I/O |
+| `gameplay.glyph_commands` | `libraries/include/aiverselib/systems/Glyph.h` | - | One language command and archive validation |
+| `gameplay.glyph_gate` | `engine/game/GateLock.h` | - | Existing lock dispatch and grid edits |
+| `gameplay.nexus_damage` | `engine/mechanics/EcsDamageSystems.h` | - | Ordered event routing with a receiver dependency at each hop |
+| `gameplay.nexus_heat` | `libraries/include/aiverselib/mechanics/NexusHeat.h` | - | One confirmed transfer delegated to the heat owner |
+| `gameplay.nexus_impulse` | `engine/physics/NexusImpulse.h` | - | One pre-step host event |
+| `gameplay.nexus_movement` | `engine/mechanics/EcsLocomotionSystems.h` | - | One generation-checked command selection |
+| `gameplay.oath_lifecycle` | `libraries/include/aiverselib/systems/Oath.h` | - | One command and bounded archive validation |
+| `gameplay.oath_inventory` | `libraries/include/aiverselib/systems/OathInventory.h` | - | Bounded receipts and ordered effect dispatch |
+| `gameplay.palimpsest_history` | `libraries/include/aiverselib/mechanics/portals-rewind/Palimpsest.h` | - | Single-piece archive and restoration through existing collision and support queries |
+| `gameplay.parallax_placement` | `libraries/include/aiverselib/mechanics/Parallax.h` | - | One proposal, spatial query and exclusive placement commit |
+| `gameplay.polaris_host` | `libraries/include/aiverselib/world/PolarisHost.h` | - | Ordered CIRCUIT command and Box3D dispatch |
+| `gameplay.polaris_scene` | `engine/physics/PolarisBox3D.h` | - | Scene queries, ECS validation and ordered Box3D commands |
+| `gameplay.resonance_host` | `libraries/include/aiverselib/world/ResonanceHost.h` | - | One confirmed pulse delivered to the circuit and destruction owners |
+| `gameplay.resonance_links` | `engine/world/ResonanceLinks.h` | - | Endpoint validation, existing BFS and event ordering |
+| `gameplay.umbra_arbitration` | `engine/mechanics/UmbraSupport.h` | - | ECS admission and ordered contact arbitration |
+
 ## Compute profiler
 
 `engine/compute/ComputeProfile.h` records, for a bounded capture window, which path every catalogued algorithm took

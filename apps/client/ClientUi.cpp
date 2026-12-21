@@ -1085,8 +1085,19 @@ void GameClient::buildOverlays(UiState& s) {
             s.hintStyle = fmt("left: %.0fpx; bottom: 55dp; width: %.0fpx; text-align: center;",
                               (width * k - hintWidth) * .5f, hintWidth);
         } else {
+            float offset = (dy + 8) * k;
+            // Keep the entire background clear of the score, including before
+            // the first pointer motion and when the bar wraps in translation.
+            if (!placeAbove && hudDoc_) {
+                if (auto* bar = hudDoc_->GetElementById("topbar"); bar && bar->IsVisible(true)) {
+                    const auto origin = bar->GetAbsoluteOffset(Rml::BoxArea::Border);
+                    const auto size = bar->GetBox().GetSize(Rml::BoxArea::Border);
+                    const float below = origin.y + size.y + 4 * k;
+                    if (below < height * k * .5f) offset = std::max(offset, below);
+                }
+            }
             s.hintStyle = fmt("%s: %.0fpx; %s: %.0fpx; width: %.0fpx;", placeLeft ? "right" : "left",
-                              (dx + 12) * k, placeAbove ? "bottom" : "top", (dy + 8) * k, hintWidth);
+                              (dx + 12) * k, placeAbove ? "bottom" : "top", offset, hintWidth);
         }
     }
 }

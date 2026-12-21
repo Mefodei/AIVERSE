@@ -3,6 +3,71 @@
   "about": "Intent glossary for tools/skills/catalog.py: the words people use for a feature, in Russian and English, mapped to the owning skills and the supported way to use it. Each phrase is a list of word stems; a query matches when every stem starts some word of the query. Source of the answers: the linked docs; keep them short and update them with the owner doc. Issues #443, #482, #483.",
   "intents": [
     {
+      "id": "project-mechanics",
+      "exclude": ["component folder", "компонент folder"],
+      "phrases": [
+        "project_mechanics",
+        "mechanics520",
+        "mechanic_list",
+        "mechanic_get",
+        "mechanic_set",
+        "mechanic inspector",
+        "map mechanic component",
+        "механик инспектор",
+        "компонент механик карт",
+        "chronos echo",
+        "временн двойник",
+        "nexus damage sharing",
+        "полярност магнит",
+        "polaris magnet",
+        "palimpsest history",
+        "oath forbidden",
+        "mechanical resonance",
+        "механич резонанс",
+        "parallax board",
+        "parallax placement",
+        "forensics witness",
+        "материальн тен",
+        "umbra pin",
+        "fold seam",
+        "шов fold",
+        "glyph phrase",
+        "component chronos",
+        "компонент chronos",
+        "component nexus",
+        "компонент nexus",
+        "component polaris",
+        "компонент polaris",
+        "component palimpsest",
+        "компонент palimpsest",
+        "component oath",
+        "компонент oath",
+        "component resonance",
+        "компонент resonance",
+        "component parallax",
+        "компонент parallax",
+        "component forensics",
+        "компонент forensics",
+        "component umbra",
+        "компонент umbra",
+        "component fold",
+        "компонент fold",
+        "component glyph",
+        "компонент glyph"
+      ],
+      "skills": [
+        "aiverse-project-mechanics"
+      ],
+      "owner": "Studio Inspector, MCP map operations and the GameCore project_mechanics module",
+      "use": "Read mechanic_list and mechanic_get, submit an integer patch with the current map and revision to mechanic_set, then save and verify the next match.",
+      "webgl2": "Map authoring uses native tools. The browser lab requires WebGPU.",
+      "fallback": "On a stale map or revision, reread the component and resolve the conflict before retrying.",
+      "docs": [
+        "examples/native/mechanics520/README.md",
+        "docs/gameplay/mechanics-5.2.md"
+      ]
+    },
+    {
       "id": "weather-simulation",
       "phrases": [
         "rain snow wind world",
@@ -313,6 +378,12 @@
         "docs/wall-authoring.md",
         "skills/visuals/aiverse-macro/SKILL.md",
         "skills/world/aiverse-building-gen/SKILL.md"
+      ],
+      "exclude": [
+        "parallax board",
+        "parallax placement",
+        "parallax component",
+        "parallax компонент"
       ]
     },
     {

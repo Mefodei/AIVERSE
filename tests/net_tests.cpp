@@ -12,6 +12,7 @@
 #include "engine/net/Conn.h"
 #include "apps/server/GameData.h"
 #include "engine/i18n/GameLanguage.h"
+#include "engine/i18n/Translation.h"
 #include "engine/net/NetClient.h"
 #include "engine/net/NetLocalize.h"
 #include "engine/net/server/Server.h"
@@ -996,6 +997,17 @@ TEST(net_markup_live_edit_reaches_everyone_at_the_stop_tick) {
 }
 
 // ---------------- localization of network texts ----------------
+TEST(net_rating_signs_in_shipped_tables) {
+    // The client supplies a positive magnitude. The bundled UI font supports ASCII signs.
+    for (const auto& lang : i18n::siteLanguages()) {
+        i18n::Localization loc;
+        loc.addTable(lang, Json::parseFile(std::string(AIVERSE_SOURCE_DIR) + "/engine/assets/lang/" + lang + ".json"));
+        loc.setLanguage(lang);
+        CHECK(net::translate(loc, net::NetText("net.rating_up").num("delta", 18)).find("+18") != std::string::npos);
+        CHECK(net::translate(loc, net::NetText("net.rating_down").num("delta", 18)).find("-18") != std::string::npos);
+    }
+}
+
 TEST(net_texts_are_localization_keys) {
     auto readTable = [](const std::string& lang) {
         std::ifstream f(std::string(AIVERSE_SOURCE_DIR) + "/engine/assets/lang/" + lang + ".json");
@@ -1021,7 +1033,7 @@ TEST(net_texts_are_localization_keys) {
     CHECK(net::translate(ru, net::NetText("net.error.no_maps_for_queue").str("queue", "@net.queue.2v2")) == "Нет подходящих карт для режима «2 на 2»");
     CHECK(net::translate(ru, net::NetText("net.player.dropped").str("name", "@net.player.unnamed").num("slot", 2)) == "Игрок 2 потерял соединение");
     CHECK(net::translate(en, net::NetText("net.player.left").str("name", "@@root").num("slot", 1)) == "@root left the game");
-    CHECK(net::translate(ru, net::NetText("net.rating_down").num("delta", 18)) == "Рейтинг −18");
+    CHECK(net::translate(ru, net::NetText("net.rating_down").num("delta", 18)) == "Рейтинг -18");
     CHECK(net::translate(ru, net::NetText("net.markup.paused").str("name", "Ann").num("slot", 1)) == "Ann открыл MARKUP: игра на паузе у всех");
     CHECK(net::displayName(ru, "@net.bot", 2) == "Бот 2");
     CHECK(net::displayName(en, "", 3) == "Player 3");

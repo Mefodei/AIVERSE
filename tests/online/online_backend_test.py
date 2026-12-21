@@ -17,6 +17,7 @@ import io
 import json
 import os
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import Future
 from contextlib import ExitStack, closing
 from pathlib import Path
 
@@ -83,6 +85,56 @@ def rejected_body_checks():
                 req.handle_any(method)
             check(replies == [status], 'one response for rejected body')
             check(req.rfile.read() == unread, 'consume only the bounded body on 415')
+
+
+def checkpoint_order_checks():
+    # Deliver completed renewals through the same memory and journal path as a real relay.
+    supervisor = online.Online.__new__(online.Online)
+    supervisor.lease_ms, supervisor.renew_ms = 6000, 1000
+    supervisor.recovering = {}
+    lease = dict(owner='fixture', sent=online.now_ms()+60000)
+    entry = dict(allocation=dict(seed=42, compatKey='workshop'), lease=lease)
+    supervisor.hosted = {'m': entry}
+    with closing(sqlite3.connect(':memory:')) as db:
+        supervisor.db = db
+        db.execute('CREATE TABLE matches(id TEXT, control TEXT, state TEXT)')
+        db.execute("INSERT INTO matches VALUES ('m', 'local', 'running')")
+        db.execute('CREATE TABLE online_recovery(match_id TEXT, checkpoint TEXT, captured_ms INTEGER)')
+        db.execute("INSERT INTO online_recovery(match_id) VALUES ('m')")
+
+        def deliver(cp):
+            job = Future()
+            job.set_result(dict(ok=True, owner=lease['owner'], until=str(lease['sent']), checkpoint=cp))
+            lease['job'] = job
+            supervisor.maintain_leases()
+            raw, captured = db.execute('SELECT checkpoint, captured_ms FROM online_recovery').fetchone()
+            check((json.loads(raw) if raw else None) == entry.get('checkpoint'), 'journal and memory agree')
+            check(captured == (entry['captured_ms'] if raw else None), 'journal age matches snapshot')
+
+        base = dict(entry['allocation'], matchId='m', ok=True, hash='60', history='aabb', tick=60)
+        deliver(dict(base, tick=20, hash='20', history='aa'))
+        deliver(base.copy())
+        age = entry['captured'], entry['captured_ms']
+        changes = db.total_changes
+        for tick in (20, 60):
+            deliver(dict(base, tick=tick, hash='20', history='aa'))
+            check(entry['checkpoint'] == base, 'keep newest agreement on reordered and duplicate delivery')
+            check((entry['captured'], entry['captured_ms']) == age, 'do not refresh checkpoint age')
+            check(db.total_changes == changes, 'do not rewrite stale checkpoint')
+        deliver(dict(ok=False, error='no agreed checkpoint'))
+        check('checkpoint' not in entry, 'revocation still clears recovery')
+        deliver(base.copy())
+        check('checkpoint' not in entry, 'old delivery cannot revive revoked history')
+        advanced = dict(base, tick=80, hash='80', history='aabbcc')
+        deliver(advanced)
+        check(entry['checkpoint'] == advanced, 'fresh progress resumes recovery')
+        entry['restore'] = (80, '80')
+        deliver(dict(ok=False, error='no agreed checkpoint'))
+        deliver(base.copy())
+        check(entry['checkpoint'] == advanced, 'spare retains confirmed restore prefix')
+        deliver(dict(ok=False, error='checkpoint too large'))
+        check('checkpoint' not in entry, 'oversize revokes even after a restore')
+    print('PASS checkpoint order, duplicate, age, revocation, progress and spare')
 
 
 def config_checks():
@@ -836,6 +888,7 @@ def main():
     p.add_argument('--voice', required=True)
     a = p.parse_args()
     rejected_body_checks()
+    checkpoint_order_checks()
     config_checks()
     procs = []
     with tempfile.TemporaryDirectory() as tmp, ExitStack() as databases:

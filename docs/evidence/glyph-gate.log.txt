@@ -1,0 +1,5 @@
+100% tests passed, 0 tests failed out of 1
+PASS GLYPH observations, refutations, scoped sharing, gate lock execution, archive and COW replay
+PASS syntax MechLogistics
+Validated 342 skills, 27 intents and isolated library mappings
+Validated 166 catalog entries

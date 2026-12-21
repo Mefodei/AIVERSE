@@ -43,3 +43,11 @@ replays and network before deleting old paths.
 This package is currently independent and opt-in; **built-in FPS and RTS
 inventory logic has not been switched**. Never claim otherwise. Log every
 migration step to `docs/editor-unification-handoff.md`.
+
+## Equipment
+
+Attach `InventoryEquipment` to the bearer. For `InventoryOperation::Equip`
+supply one item, an empty destination and a slot allowed by the item type.
+The inventory owner calls `gameplay::equipItem`. Inspect the matching
+`InventoryActionResult` after the barrier and include equipped slots in
+persistence and checksums. See `tests/libraries/rules_host_tests.cpp`.

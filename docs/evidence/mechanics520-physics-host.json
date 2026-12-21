@@ -1,0 +1,11 @@
+{
+  "sha": "7beaad9fd473e43a94010136803286bf5e87f331",
+  "argv": [
+    "sh",
+    "-ec",
+    "set -e\nB=$(python3 -B tools/env/build_volume.py)\ntest -n \"$B\" && test -w \"$B\" || { echo volume-unwritable;exit 1; }\nexport BUILD_ROOT=\"$B/AIVERSE-builds/physics-host-520\"\nexport TMPDIR=\"$BUILD_ROOT/tmp\" CLANG_MODULE_CACHE_PATH=\"$BUILD_ROOT/clang\" PYTHONDONTWRITEBYTECODE=1\nmkdir -p \"$BUILD_ROOT\" \"$TMPDIR\" \"$CLANG_MODULE_CACHE_PATH\"\nexport AIVERSE_NO_FOCUS=1\nfor mode in 0 1; do\necho \"AIVERSE_NUMERIC_FLOAT=$mode\"\nclang++ -DNDEBUG -mmacosx-version-min=15.6 -std=c++20 -ffile-prefix-map=\"$PWD\"=. -I. -Ilibraries/include -Ithird_party/box3d/include -O0 -ffp-contract=off -Wall -Wextra -Werror -DAIVERSE_NUMERIC_FLOAT=$mode -fsanitize=undefined,address -fno-sanitize-recover=all tests/libraries/mechanics520_physics_host_tests.cpp engine/physics/Scene.cpp engine/physics/Character.cpp engine/data/Json.cpp engine/core/Fixed.cpp engine/core/FixedMath.cpp \"$B/AIVERSE-builds/polaris-520/box/src/libbox3d.a\" -o \"$BUILD_ROOT/physics-host-$mode\"\n\"$BUILD_ROOT/physics-host-$mode\"\ndone\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/genre/check_registry.py\npython3.12 -B tools/ecs/check_ecs.py .\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/mechanics520-physics-host.log.txt",
+  "sha256": "286806338984a6ab581737ae8e639da3a8ccb7d43825573b8e605713a391f23a"
+}

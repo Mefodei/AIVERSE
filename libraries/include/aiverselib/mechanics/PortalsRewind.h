@@ -30,6 +30,18 @@ inline Vec3 fromPortalLocal(const Portal& p,Vec3 l){return portalRight(p)*l.x+p.
 inline Vec3 portalTransformDirection(const Portal& in,const Portal& out,Vec3 d){auto l=toPortalLocal(in,d);return fromPortalLocal(out,{-l.x,l.y,-l.z});}
 inline Vec3 portalTransformPoint(const Portal& in,const Portal& out,Vec3 p){return out.center+portalTransformDirection(in,out,p-in.center);}
 
+// Intersection on the front side of an already validated portal.
+// Local z is clamped to the plane to discard interpolation round-off.
+inline std::optional<Vec3> portalPlaneHit(const Portal& p, Vec3 start, Vec3 end) {
+    const auto a = toPortalLocal(p, start - p.center);
+    const auto z = toPortalLocal(p, end - p.center);
+    if (!(a.z > Real{} && z.z <= Real{})) return {};
+    auto hit = a + (z - a) * (a.z / (a.z - z.z));
+    if (fxAbs(hit.x) > p.halfWidth || fxAbs(hit.y) > p.halfHeight) return {};
+    hit.z = {};
+    return hit;
+}
+
 struct PortalBody {int64_t id=0;Vec3 position{},velocity{},facing{0_fx,{},1_fx};};
 struct PortalCooldowns {std::map<int64_t,uint32_t> until;uint32_t lastTick=0;bool initialized=false;};
 struct PortalCrossing {int64_t body=0,from=0,to=0;Vec3 position{},velocity{},facing{};};
@@ -42,10 +54,7 @@ inline std::optional<std::vector<PortalCrossing>> crossPortals(const PortalSet& 
     auto s=cd;s.initialized=true;s.lastTick=tick;std::vector<PortalCrossing> out;
     for(std::size_t i=0;i<bodies.size();++i){const auto& b=bodies[i];auto it=s.until.find(b.id);if(it!=s.until.end()&&tick<it->second)continue;
         for(auto& [pid,p]:portals){if(!p.open||!portals.at(p.link).open)continue;
-            auto a=toPortalLocal(p,previous[i].position-p.center),z=toPortalLocal(p,b.position-p.center);
-            if(!(a.z>Real{}&&z.z<=Real{}))continue;                               // must come from the front
-            auto t=a.z/(a.z-z.z);auto hit=a+(z-a)*t;
-            if(fxAbs(hit.x)>p.halfWidth||fxAbs(hit.y)>p.halfHeight)continue;
+            if(!portalPlaneHit(p,previous[i].position,b.position))continue;
             const auto& q=portals.at(p.link);
             PortalCrossing c{b.id,pid,q.id,portalTransformPoint(p,q,b.position),portalTransformDirection(p,q,b.velocity)*p.speedScale,portalTransformDirection(p,q,b.facing)};
             // keep the body just in front of the exit
@@ -68,7 +77,7 @@ inline bool recordRewind(const RewindConfig& c,RewindHistory& h,uint32_t tick,st
     if(!valid(c)||!policyTickOk(h.initialized,h.lastTick,tick)||snapshot.empty()||snapshot.size()>c.maxBytes)return false;
     if(!h.initialized)h.energy=c.maxEnergy;h.initialized=true;h.lastTick=tick;h.bytes+=snapshot.size();h.snapshots[tick]=std::move(snapshot);
     h.energy=std::min(c.maxEnergy,h.energy+c.refillPerTick);
-    while(!h.snapshots.empty()&&(h.snapshots.begin()->first+c.capacityTicks<=tick||h.bytes>c.maxBytes)){h.bytes-=h.snapshots.begin()->second.size();h.snapshots.erase(h.snapshots.begin());}
+    while(!h.snapshots.empty()&&(tick-h.snapshots.begin()->first>=c.capacityTicks||h.bytes>c.maxBytes)){h.bytes-=h.snapshots.begin()->second.size();h.snapshots.erase(h.snapshots.begin());}
     return true;
 }
 struct RewindResult {uint32_t tick=0;std::string snapshot;uint32_t spent=0;};

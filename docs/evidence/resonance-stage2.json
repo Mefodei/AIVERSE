@@ -1,0 +1,11 @@
+{
+  "sha": "68c1291ea133866355ee0bc509d89fcb70dcaaad",
+  "argv": [
+    "sh",
+    "-ec",
+    "for mode in 0 1; do\nclang++ -std=c++20 -I. -O0 -Wall -Wextra -Werror -DAIVERSE_NUMERIC_FLOAT=$mode -fsanitize=undefined,address -fno-sanitize-recover=all tests/physics/resonance.cpp engine/core/Fixed.cpp -o \"$BUILD_ROOT/stage2-$mode\"\n\"$BUILD_ROOT/stage2-$mode\"\ndone\nclang++ -std=c++20 -I. -O0 -fobjc-arc tests/render/spatium_gpu_metal.mm engine/gfx/metal/GfxMetal.mm engine/spatial/CubeSphere.cpp engine/core/FixedMath.cpp engine/core/Fixed.cpp -framework Metal -framework QuartzCore -framework Foundation -o \"$BUILD_ROOT/parity\" >\"$BUILD_ROOT/metal.log\" 2>&1 || { tail -25 \"$BUILD_ROOT/metal.log\";exit 1; }\nAIVERSE_SPATIUM_GPU_ONLY=resonance \"$BUILD_ROOT/parity\"\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/genre/check_registry.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/resonance-stage2.log.txt",
+  "sha256": "2ea511cc1f19845a1b7c14cfff668134fcaae8f6ddf40285595b97b43b30e554"
+}

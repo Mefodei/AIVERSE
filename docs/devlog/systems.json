@@ -2381,6 +2381,16 @@
           "text": "Проверить работу на целевых платформах и результаты тестов.",
           "textEn": "Verify target platforms and test results.",
           "displaySystem": "sky"
+        },
+        {
+          "id": "web-shadow-fit",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "Устойчивые тени и сглаживание при наклоне камеры",
+          "titleEn": "Stable shadow coverage and temporal sampling on tilt",
+          "text": "Общий расчёт охвата теней для близких объектов и дальних склонов с фиксированным охватом при наклоне в веб-просмотрщиках.",
+          "textEn": "Shared shadow fitting for nearby models and pitch-stable aerial views in web viewers.",
+          "date": "2026-12-21"
         }
       ],
       "taglineEn": "Post-processing and atmosphere",
@@ -5990,6 +6000,16 @@
           "text": "Проверить инспектор, быстродействие и работу на целевых платформах.",
           "textEn": "Verify inspector, performance and target platforms.",
           "displaySystem": "localization"
+        },
+        {
+          "id": "rating-sign-520",
+          "status": "done",
+          "date": "2026-12-21",
+          "target": "5.1.0",
+          "title": "Знак снижения рейтинга",
+          "titleEn": "Rating loss sign",
+          "text": "Исправляем знак минуса в сообщениях об изменении рейтинга. Проверяем, что встроенный шрифт показывает знак перед числом во всех девяти переводах.",
+          "textEn": "Use a minus sign supported by the built-in font. Verify that the sign appears before the rating loss in all nine translations."
         }
       ],
       "group": "interaction"
@@ -10127,6 +10147,16 @@
           "titleEn": "Documentation and roadmap checks",
           "text": "Если меняются только тексты и данные сайта, проверяем затронутые документы и сайт без пересборки движка.",
           "textEn": "Changes limited to prose and site metadata use focused document and site checks without rebuilding the engine."
+        },
+        {
+          "id": "tests-tools-off-520",
+          "status": "done",
+          "date": "2026-12-21",
+          "target": "5.1.0",
+          "title": "Переносимость тестов и сборка без инструментов редактора",
+          "titleEn": "Portable tests and builds without editor tools",
+          "text": "Проверку имён событий сценария включаем при подключении ядра редактора. Тесты Workshop проверяем на GCC, Clang и MSVC.",
+          "textEn": "Run the scenario event name test when the editor core is linked. Check the Workshop tests with GCC, Clang and MSVC."
         }
       ],
       "group": "delivery"
@@ -11792,6 +11822,116 @@
           "titleEn": "Verification — Anatomical damage, fractures and dismemberment",
           "text": "Воспроизвести повреждения на целевых платформах и показать их в веб-демо.",
           "textEn": "Check damage on target platforms and demonstrate it on the web."
+        },
+        {
+          "id": "chronos-doubles",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "CHRONOS — временные двойники",
+          "titleEn": "CHRONOS — Time doubles",
+          "text": "Записать до 30 секунд действий и вызвать двойника. Он повторит команды в изменившемся мире, где ему может помешать закрытая дверь.",
+          "textEn": "Record up to 30 seconds of actions and summon a double. It repeats the commands in the current world, where a newly closed door can block its path.",
+          "date": "2026-12-21"
+        },
+        {
+          "id": "nexus",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "NEXUS — связи между объектами",
+          "titleEn": "NEXUS — Links between objects",
+          "text": "Связать две цели и разделить между ними урон. Для других связей можно будет выбрать движение, импульс или тепло.",
+          "textEn": "Link two targets to share damage. Other links can carry movement, impulse or heat.",
+          "date": "2026-12-21"
+        },
+        {
+          "id": "polaris",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "POLARIS — магнитные взаимодействия",
+          "titleEn": "POLARIS — Magnetic interactions",
+          "text": "Менять полярность предметов, притягивать металлические детали, отклонять снаряды и удерживать платформу на весу.",
+          "textEn": "Switch polarity to attract metal parts, deflect projectiles or suspend a platform.",
+          "date": "2026-12-21"
+        },
+        {
+          "id": "palimpsest",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "PALIMPSEST — история отдельного объекта",
+          "titleEn": "PALIMPSEST — Object history",
+          "text": "Вернуть мост в состояние до обрушения, сохранив текущие позиции персонажей и ход времени в остальном мире.",
+          "textEn": "Restore a bridge to its state before collapse while characters keep their positions and the rest of the world moves on.",
+          "date": "2026-12-21"
+        },
+        {
+          "id": "oath",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "OATH — клятвы и обязательства",
+          "titleEn": "OATH — Oaths and obligations",
+          "text": "Выбрать ограничение ради способности. Клятва обходиться без оружия защитит от стрел, пока игрок соблюдает условие.",
+          "textEn": "Accept a restriction to gain an ability. A vow to go unarmed protects against arrows until the player breaks it.",
+          "date": "2026-12-21"
+        },
+        {
+          "id": "resonance",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "RESONANCE — механический резонанс",
+          "titleEn": "RESONANCE — Mechanical resonance",
+          "text": "Подобрать частоту и длительность воздействия, чтобы запустить механизм, найти полость или разрушить опору.",
+          "textEn": "Tune the frequency and duration of a vibration to trigger a mechanism, reveal a cavity or break a support.",
+          "date": "2026-12-21"
+        },
+        {
+          "id": "parallax",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "PARALLAX — перспектива меняет размер",
+          "titleEn": "PARALLAX — Perspective and scale",
+          "text": "Удержать видимый размер предмета, переместить его в глубину сцены и превратить маленькую доску в настоящий мост.",
+          "textEn": "Keep a plank the same size on screen while moving it into the distance to turn it into a full-sized bridge.",
+          "date": "2026-12-21"
+        },
+        {
+          "id": "forensics",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "FORENSICS — расследования и подложные улики",
+          "titleEn": "FORENSICS — Investigations and planted evidence",
+          "text": "Сопоставить время, следы и показания. Подброшенная вещь может обмануть стражника, пока свидетель не опровергнет его версию.",
+          "textEn": "Compare times, traces and witness accounts. A planted item may fool a guard until a witness challenges the story.",
+          "date": "2026-12-21"
+        },
+        {
+          "id": "umbra",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "UMBRA — материальные тени",
+          "titleEn": "UMBRA — Solid shadows",
+          "text": "Повернуть прожектор, проложить мост из тени башни или остановить противника, приколов его тень к земле.",
+          "textEn": "Turn a spotlight to build a bridge from a tower’s shadow, or pin an opponent’s shadow to the ground to stop them.",
+          "date": "2026-12-21"
+        },
+        {
+          "id": "fold",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "FOLD — складки пространства",
+          "titleEn": "FOLD — Folding space",
+          "text": "Соединить удалённые поверхности, изменить маршрут внутри здания или поместить большой зал за дверцей маленького шкафа.",
+          "textEn": "Join distant surfaces, reroute a path through a building or fit a great hall behind a small cupboard door.",
+          "date": "2026-12-21"
+        },
+        {
+          "id": "glyph",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "GLYPH — изучение неизвестного языка",
+          "titleEn": "GLYPH — Learning an unknown language",
+          "text": "Наблюдать за действиями жителей, проверять значения знаков и составить команду для древнего механизма.",
+          "textEn": "Observe what villagers do, test the meanings of symbols and put together a command for an ancient machine.",
+          "date": "2026-12-21"
         }
       ],
       "group": "simulation"

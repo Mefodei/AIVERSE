@@ -137,6 +137,8 @@ Real scriptCommandCooldown(const World& world, uint32_t tick, uint32_t rate, uin
 // Index in Command::args of the first slot of argument `name` (points: x, then z at +1), or -1. For C++
 // handlers of rules commands (NativeModule::scriptCommand); the args were validated against the definition.
 int scriptArgIndex(const ScriptCommandDef& def, const std::string& name);
+// Decode the two wire slots of a validated Point argument in the current numeric mode.
+Vec3 scriptCommandPoint(int64_t x, int64_t z);
 // The command a plain map click sends (rules "mapClick"), or -1. Commands are sorted by id; the first one wins.
 int mapClickCommand(const std::vector<ScriptCommandDef>& commands);
 // Parses rules "commands" (unknown types / tags / resources are reported in `errors`).

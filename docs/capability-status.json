@@ -844,11 +844,13 @@
       ],
       "tests": [
         "library_action_bots",
+        "library_parallax",
         "physics_scene"
       ],
-      "gameReady": "Есть подбор, перенос и бросок с превью дуги (Carry.h), толкание (Push.h), XPBD-верёвки с разрывом (Ropes.h, без столкновений с миром), двери с замками (Doors.h). Осталось: столкновения верёвок, связка с мотором персонажа в игре, правила save и сети для конкретной игры; soft bodies и жидкости отдельно.",
+      "gameReady": "Есть подбор, перенос и бросок с превью дуги (Carry.h), толкание (Push.h), XPBD-верёвки с разрывом (Ropes.h, без столкновений с миром), двери с замками (Doors.h). PARALLAX рассчитывает положение и масштаб переносимого предмета. Осталось: столкновения верёвок, связка с мотором персонажа в игре, правила save и сети для конкретной игры; soft bodies и жидкости отдельно.",
       "code": [
         "libraries/include/aiverselib/mechanics/Carry.h",
+        "libraries/include/aiverselib/mechanics/Parallax.h",
         "libraries/include/aiverselib/mechanics/Ropes.h",
         "libraries/include/aiverselib/mechanics/Push.h",
         "libraries/include/aiverselib/mechanics/Doors.h"
@@ -864,11 +866,19 @@
         "portals-rewind"
       ],
       "tests": [
-        "library_policy_mechanics"
+        "library_fold",
+        "library_policy_mechanics",
+        "library_chronos",
+        "library_chronos_ecs",
+        "library_palimpsest"
       ],
-      "gameReady": "Есть связанные порталы с переносом позиции, скорости и направления, преобразования для рекурсивного вида и игровая перемотка времени по истории снимков с запасом энергии (portals-rewind). Осталось: локальные пузыри времени для отдельных объектов, перспективные и неевклидовы миры, рендер рекурсии в View.",
+      "gameReady": "Есть связанные порталы и перемотка. CHRONOS воспроизводит команды двойника через проверку ECS, PALIMPSEST проверяет восстановление фрагмента, FOLD переносит тела, лучи и снаряды через парные швы. Впереди изменение мира, навигация и сетевая проверка.",
       "code": [
-        "libraries/include/aiverselib/mechanics/PortalsRewind.h"
+        "libraries/include/aiverselib/mechanics/portals-rewind/Fold.h",
+        "libraries/include/aiverselib/mechanics/PortalsRewind.h",
+        "libraries/include/aiverselib/mechanics/portals-rewind/Chronos.h",
+        "libraries/include/aiverselib/mechanics/portals-rewind/ChronosEcs.h",
+        "libraries/include/aiverselib/mechanics/portals-rewind/Palimpsest.h"
       ]
     },
     {

@@ -1,0 +1,3 @@
+1/1 Test #2: library_chronos ..................   Passed    0.04 sec
+100% tests passed, 0 tests failed out of 1
+CHRONOS rolling capture, replay, stale identities and persistence passed

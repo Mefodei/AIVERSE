@@ -1,0 +1,13 @@
+AIVERSE_NUMERIC_FLOAT=0
+POLARIS power, magnetic acceleration, native grip, release and deletion passed
+RESONANCE mechanical threshold, CIRCUIT, SHATTER, independent ECHO and deletion passed
+UMBRA projected carry, pin, light handover, blocked sweep and deletion passed
+AIVERSE_NUMERIC_FLOAT=1
+POLARIS power, magnetic acceleration, native grip, release and deletion passed
+RESONANCE mechanical threshold, CIRCUIT, SHATTER, independent ECHO and deletion passed
+UMBRA projected carry, pin, light handover, blocked sweep and deletion passed
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+PASS ecs_only_engine: zero findings

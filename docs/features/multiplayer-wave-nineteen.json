@@ -3,30 +3,56 @@
   "id": "multiplayer-wave-nineteen",
   "owner": "network",
   "changed_paths": [
+    "CMakeLists.txt",
     "apps/client/ClientScript.cpp",
     "apps/client/Lobby.cpp",
-    "tests/ecs_cow_rollback_session_test.cpp",
-    "engine/net/Rollback.h",
-    "engine/net/Rollback.cpp",
-    "engine/net/NetClient.h",
+    "apps/editor/core/OnlineOps.cpp",
+    "apps/studio-web/src/panels/LobbySettings.tsx",
+    "docs/agent-handoffs/main-510-workshop.md",
+    "docs/agent-handoffs/mechanics-520-confirmed.md",
+    "docs/agent-handoffs/mechanics-520-recovery.md",
+    "docs/agent-handoffs/workshop-510-delivery.md",
+    "docs/agents/feature-policy.json",
+    "docs/evidence/mechanics-520-confirmed.json",
+    "docs/evidence/mechanics-520-confirmed.log.txt",
+    "docs/evidence/mechanics-520-confirmed/README.md",
+    "docs/evidence/mechanics-520-confirmed/loss.md",
+    "docs/evidence/mechanics-520-recovery-verified.json",
+    "docs/evidence/mechanics-520-recovery-verified.log.txt",
+    "docs/evidence/mechanics-520-recovery/README.md",
+    "docs/evidence/workshop-510-combined.json",
+    "docs/evidence/workshop-510-combined.log.txt",
+    "docs/evidence/workshop-510-verified.json",
+    "docs/evidence/workshop-510-verified.log.txt",
+    "docs/gameplay/mechanics-5.2.md",
+    "docs/online-backend.md",
+    "engine/compute/ComputeTwinCatalog.h",
     "engine/net/NetClient.cpp",
+    "engine/net/NetClient.h",
+    "engine/net/Rollback.cpp",
+    "engine/net/Rollback.h",
     "engine/net/online/OnlineLua.cpp",
     "engine/net/online/OnlineLua.h",
     "engine/net/server/BattleControl.cpp",
     "engine/net/server/ServerMatch.cpp",
-    "tests/online/graphical_recovery.py",
-    "tests/net_mobile/battle_tests.cpp",
-    "apps/editor/core/OnlineOps.cpp",
-    "apps/studio-web/src/panels/LobbySettings.tsx",
-    "docs/agents/feature-policy.json",
-    "docs/online-backend.md",
+    "examples/native/mechanics520/README.md",
+    "examples/native/mechanics520/online/allocate.json",
     "skills/network/aiverse-online-backend/SKILL.md",
+    "tests/ecs_cow_rollback_session_test.cpp",
+    "tests/libraries/mechanics520_network_tests.cpp",
+    "tests/net_mobile/battle_tests.cpp",
+    "tests/online/graphical_recovery.py",
     "tests/online/online_backend_test.py",
     "tests/online/online_client_tests.cpp",
+    "tests/online/workshop_recovery.py",
     "tests/online_mcp.py",
     "tools/online/db/003_recovery.sql",
     "tools/online/server.py",
-    "engine/compute/ComputeTwinCatalog.h"
+    "docs/features/multiplayer-wave-nineteen.json",
+    "docs/evidence/main-510-workshop.json",
+    "docs/evidence/main-510-workshop.log.txt",
+    "docs/evidence/pr657-workshop.json",
+    "docs/evidence/pr657-workshop.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -150,14 +176,29 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac regional recovery repeat after TRANSMUTE passed nine targeted checks, including the compute twin catalog. The earlier run passed eight targeted suites, including lockstep MCP, rollback, numeric modes and network clock tests, plus three graphical profiles. Earlier evidence follows. Three CTest suites, Node tests, packaged Studio checks and live registry audit.",
+      "note": "Mac 5.1.0 integration on c084059162 passed the Workshop and TRANSMUTE selection. Original coverage follows. Mac regional recovery repeat after TRANSMUTE passed nine targeted checks, including the compute twin catalog. The earlier run passed eight targeted suites, including lockstep MCP, rollback, numeric modes and network clock tests, plus three graphical profiles. Earlier evidence follows. Three CTest suites, Node tests, packaged Studio checks and live registry audit.",
       "evidence": [
         "docs/evidence/recovery-sync-repeat.json",
         "docs/evidence/recovery-fast-3234f5a6.json",
         "docs/agent-handoffs/graphical-online-510.md",
         "docs/agent-handoffs/multiplayer-wave-nineteen.md",
         "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json",
-        "docs/evidence/online-host-recovery-510.json"
+        "docs/evidence/online-host-recovery-510.json",
+        "docs/agent-handoffs/mechanics-520-recovery.md",
+        "docs/evidence/mechanics-520-recovery-verified.json",
+        "docs/evidence/mechanics-520-recovery/README.md",
+        "docs/evidence/mechanics-520-confirmed.json",
+        "docs/evidence/mechanics-520-confirmed.log.txt",
+        "docs/evidence/mechanics-520-confirmed/README.md",
+        "docs/evidence/mechanics-520-confirmed/loss.md",
+        "docs/evidence/workshop-510-combined.json",
+        "docs/evidence/workshop-510-combined.log.txt",
+        "docs/evidence/workshop-510-verified.json",
+        "docs/evidence/workshop-510-verified.log.txt",
+        "docs/evidence/main-510-workshop.json",
+        "docs/evidence/main-510-workshop.log.txt",
+        "docs/evidence/pr657-workshop.json",
+        "docs/evidence/pr657-workshop.log.txt"
       ]
     },
     "handoff": {
@@ -165,7 +206,12 @@
       "note": "Stage commits and test results recorded.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-nineteen.md",
-        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
+        "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json",
+        "docs/agent-handoffs/main-510-workshop.md",
+        "docs/agent-handoffs/mechanics-520-recovery.md",
+        "docs/agent-handoffs/mechanics-520-confirmed.md",
+        "docs/evidence/mechanics-520-confirmed/README.md",
+        "docs/agent-handoffs/workshop-510-delivery.md"
       ]
     },
     "documentation": {
@@ -203,6 +249,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/recovery-sync-repeat.json"
+    "docs/evidence/pr657-workshop.json"
   ]
 }

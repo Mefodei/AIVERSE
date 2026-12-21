@@ -1,0 +1,11 @@
+{
+  "sha": "484f079f90379b60981d6ec6b302cc56607d8b2c",
+  "argv": [
+    "bash",
+    "-ec",
+    "\nset -o pipefail\npython3.12 -B tools/skills/catalog.py check\npython3.12 -B tools/libraries/catalog.py check\npython3.12 -B tools/skills/audit.py --strict\npython3.12 -B tests/skills/catalog_test.py\npython3.12 -B tools/readme/check.py\n\npython3.12 -B tools/mcp/audit_registry.py \"$QA_BIN/aiversemcp\" --engine \"$PWD\" --feature-manifest docs/features/chronos-doubles.json | grep -E \"^registered=|^PASS mechanics:|^PASS tools/list\"\npython3.12 -B - << \"PY\"\nfrom pathlib import Path\nimport tempfile,sys,os,json,shutil\nsys.path.insert(0,\"tools/mcp\")\nfrom workspace_stdio import run\ntarget=\"aiverse-project-mechanics\"\nwith tempfile.TemporaryDirectory() as folder:\n    tmp=Path(folder)/\"workshop\"\n    shutil.copytree(\"examples/native/mechanics520\",tmp)\n    ids=sorted({k for e in json.load(open(tmp/\"maps/workshop.json\"))[\"entities\"] for k in e.get(\"components\",{})})\n    assert len(ids)==11\n    queries=[(\"skill_intent\",{\"query\":\"\u043d\u0430\u0441\u0442\u0440\u043e\u0439 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442 \"+key}) for key in ids]\n    queries+=[(\"skill_search\",{\"query\":\"configure \"+key+\" component\"}) for key in ids]\n    queries+=[(\"skill_read\",{\"id\":target})]\n    replies=run(str(Path(os.environ[\"QA_BIN\"])/\"aiversemcp\"),tmp,queries,timeout=150)\n    assert len(replies)==23\n    for hit in replies[:11]:\n        assert hit[0][\"skills\"][0][\"id\"]==target\n    for hit in replies[11:22]:\n        assert hit[0][\"id\"]==target\n    doc=replies[-1]\n    assert doc[\"id\"]==target and doc[\"path\"]==\"skills/workflow/\"+target+\"/SKILL.md\"\n    assert doc[\"text\"].splitlines()==Path(doc[\"path\"]).read_text().splitlines()\n    print(\"PASS MCP skill_intent RU, skill_search EN and skill_read for all 11 components\")\nPY\n\npython3.12 -B tools/mcp/test_mechanics_stdio.py \"$QA_BIN/aiversemcp\" \"$QA_BIN/aiverse_mechanics520_project_tests\"\n\"$QA_BIN/aiverse_mechanics520_actions_tests\" examples/native/mechanics520 \"$BUILD_ROOT/actions.rpl\"\n\n"
+  ],
+  "exit_code": 134,
+  "log": "docs/evidence/mechanics-520-authoring.log.txt",
+  "sha256": "b14404785309992af0eb3efef288063513cedcf6d5d4895147dae487e1da7750"
+}

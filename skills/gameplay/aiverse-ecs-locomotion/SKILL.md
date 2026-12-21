@@ -31,6 +31,25 @@ For climbing, mantle, ledges, ladders, swimming and sliding, extend this
 adapter around `LocomotionModes.h` with additional optional components;
 do not create genre-specific motors or duplicate its equations.
 
+## NEXUS motion links
+
+Add a NexusMotionLink component on the follower to reuse a leader's validated
+movement wish in the same input frame.
+
+```cpp
+namespace m = aiverse::lib::mechanics;
+world.add<m::NexusMotionLink>(follower, m::NexusMotionLink{leader});
+```
+
+Use the existing locomotion system. The follower keeps local jump edges,
+grounding, ceiling, velocity and collision authority. Apply link changes at
+a structural barrier. The leader must have a LocomotionInputComponent.
+Stale handles or invalid wishes fall back to the local input. Removing
+the link restores held movement immediately. Use the link's schema 1 io
+for archive and hash. Host saves must also restore movement state.
+Run library_nexus_channels and ecs_cross_host_locomotion_test. Damage
+links remain optional and have their own ownership.
+
 ## Tests and host adoption
 - `ecs_cross_host_locomotion_test` checks unrelated shooter/strategy hosts,
   shared velocity math, jump edge, no hidden state, COW and rollback.

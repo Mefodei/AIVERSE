@@ -371,7 +371,7 @@
     "chat_line": "{name}: {text}",
     "desync": "Desync at tick {tick}",
     "rating_up": "Rating +{delta}",
-    "rating_down": "Rating −{delta}",
+    "rating_down": "Rating -{delta}",
     "bot": "Bot {slot}",
     "markup": {
       "paused": "{name} opened MARKUP: the game is paused for everyone",

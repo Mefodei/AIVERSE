@@ -1,0 +1,9 @@
+UMBRA headless projection and replay passed in both modes
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=0 pipelines=0 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+UMBRA fixed triangles 4099 max error in metres 0
+UMBRA float triangles 4099 max error in metres 0.00032918
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}

@@ -1,0 +1,35 @@
+5.2.0 native shader verification, Mac arm64
+Tested revision dfc5a51f0f07fe3bdff9a0971186c53f34539e7f
+Matching mechanic, compute, graphics and fixture sources at 3c3272df409baab18add0cabddad1b748dc05a0f
+No project source edits. Temporary C++ driver delegates main to the stock aiverseMain in tests/render/spatium_gpu_vulkan.cpp.
+Build used ten existing engine/gfx/vulkan sources, local glslang and existing engine archive. No window and no device emulator.
+Runtime Vulkan loader restricted to installed MoltenVK 1.4.2 ICD. Vulkan portability on the Mac GPU only. No Linux, Windows or Android device claim.
+Offline shaders from GpuPolaris, GpuResonance, GpuUmbra via detail::source(false,exact). GLES from makeGlesComputeSource(source,false,3,0).
+Each RESONANCE module covers response and transfer. Each UMBRA module covers projection and support.
+Vulkan compile with glslangValidator 16.6.0 --target-env vulkan1.1 -V -S comp and validation with spirv-val 2026.4 --target-env vulkan1.1.
+ES 310 compile and link with glslangValidator -S comp -l. Actual native EGL/GLES dispatch NOT RUN. The Mac build excludes GlesComputeRuntime. No local EGL or GLES3 SDK.
+PASS polaris-fixed.vk.comp
+PASS polaris-fixed.es.comp
+PASS polaris-float.vk.comp
+PASS polaris-float.es.comp
+PASS Vulkan AIVERSE_SPATIUM_GPU_ONLY=polaris
+POLARIS fixed pairs 4099 max normalized error 0
+POLARIS float pairs 4099 max normalized error 2.87313e-07
+PASS resonance-fixed.vk.comp
+PASS resonance-fixed.es.comp
+PASS resonance-float.vk.comp
+PASS resonance-float.es.comp
+PASS Vulkan AIVERSE_SPATIUM_GPU_ONLY=resonance
+RESONANCE link transfers 4099 max error 0
+RESONANCE fixed samples 4099 max error 0
+RESONANCE link transfers 4099 max error 1.56527e-08
+RESONANCE float samples 4099 max error 8.358e-08
+PASS umbra-fixed.vk.comp
+PASS umbra-fixed.es.comp
+PASS umbra-float.vk.comp
+PASS umbra-float.es.comp
+PASS Vulkan AIVERSE_SPATIUM_GPU_ONLY=umbra
+UMBRA supports 220 of 521
+UMBRA fixed triangles 4099 max error in metres 0
+UMBRA supports 220 of 521
+UMBRA float triangles 4099 max error in metres 0.00038293

@@ -1297,3 +1297,24 @@ a Linux XTest driver under Xvfb on a disposable Road Circuit copy, from
 drag through two fresh samples after Tab and unchanged source. This
 checks the scenario and GTK only. Next verify actual SendInput and
 WebView2 with the next main build.
+
+## Stage 73 · Workshop command cards · 2026-12-20
+
+Implemented in `feature/aiv520_input_client` at `65f88a7ce01be007043940a791ea5a72b71c6869`. Private client integration only. The existing InputFlow instance resolves `Card.Script.<id>`, HUD slot defaults and `Card.TouchConfirm` in `Units.CommandCards`. Default mappings are added once. A disabled context stays disabled. UI capture and page/selection checks precede dispatch. Mouse targets use `Select`, single touch uses release, focus loss and touch cancellation disarm targeting. GameCore still owns command validation.
+
+Files in this stage
+
+- `apps/client/ClientInputRouting.h`
+- `apps/client/ClientScriptCmd.cpp`
+- `apps/client/GameClient.h`
+- `apps/client/GameClientInput.cpp`
+- `apps/client/ScriptCommandInput.h`
+- `tests/libraries/mechanics520_input_tests.cpp`
+- `docs/agent-handoffs/input-client-520.md`
+- `docs/enhanced-input-agent-handoff.md`
+- `docs/gameplay/mechanics-5.2.md`
+- `docs/features/polaris.json`
+- `docs/features/resonance.json`
+- `docs/features/umbra.json`
+
+PASS on Mac arm64 Fixed for both 19-card scenarios with normalized events, existing units input regression, and Clang syntax checking both changed client translation units with `-Werror`. The first syntax check exposed mutable world reads on a const view. Corrected to `tryGetConst` and reran. NOT RUN for rendered HUD hit tests, native device focus, hosted client, full suite or CI. See [the stage handoff](agent-handoffs/input-client-520.md) for reproduction and next checks.

@@ -156,3 +156,60 @@ durability, wears it and removes broken pieces; `equipGear` returns the replaced
 `betterGear` orders pieces (tier, then remaining share); `gearCapacity` sums capacity. Integer math, bounded,
 `io` / `gearHash` for saves and checksums. FPS wiring: `actor.gear` (docs/fps.md § Gear). Recipe:
 `skills/gameplay/aiverse-gear-tiers/SKILL.md`; tests: `tests/libraries/gear_tests.cpp`.
+
+## GLYPH · learning a command by observation
+
+Object-interactions 0.3.0 includes `systems/Glyph.h`. A host can teach a
+player to distinguish two similar gestures. Assign signs 1 and 2 to
+unlock and knock, 3 to gate and 4 to chest. The symbols and possible
+meanings have separate IDs. Each meaning occupies one bit. Localize
+labels after reading the learner's entries. Changing the interface locale
+leaves both the command and save data unchanged.
+
+```cpp
+using namespace aiverse::lib::systems;
+constexpr uint32_t unlock=1, knock=2, gate=4, chest=8;
+constexpr GlyphVocabulary words{7,{unlock,knock,gate,chest}};
+world.add<GlyphBook>(learner,GlyphBook{7,player});
+observeGlyph(world,learner,words,1,1,unlock|knock);
+observeGlyph(world,learner,words,2,3,gate);
+observeGlyph(world,learner,words,3,1,unlock|chest);
+const auto command=glyphCommand(world,learner,player,words,{1,3},
+    {unlock,gate,BuiltinInteraction::ToggleLock,2},door,kNullEntity,authorize);
+```
+
+The example assumes an authorized simulation handler with a live gate.
+The host supplies an actor, target and one approved rule for the current
+state. For an unlock phrase the host must verify that the gate is locked.
+The `authorize(Entity,const Command&)` predicate checks identity, ownership,
+range and action-specific conditions. Recheck at execution. Submit any
+successful command through the existing host command path. An invalid
+phrase produces no command or word-level feedback. No object changes
+until the engine accepts and executes the command.
+
+Each visible event supplies a nonzero, increasing learner-local ID and a
+context that includes the actual meaning. Intersect contexts to narrow the
+hypotheses. Retain eliminated meanings for the learner. Authoritative
+observations and approved single-word shares must use the same event
+sequence. The host scopes all visibility and sharing. Give each learner a
+separate component and keep the vocabulary private. Never publish raw
+saves. After decoding schema 1 validate each book with validGlyphBook
+against the immutable content revision and verify the owner before install.
+Unknown signs have no candidates. Rebind content only with an explicit
+migration. The native fixture checks archive replay and COW, while actual
+host registration and network filtering remain open.
+
+GPU-TWIN: exempt — bounded command validation, 32-entry observation records
+and archive control. No bulk solver or spatial search runs here.
+
+### GLYPH gate execution
+
+Use lockMode 2 for an unlock phrase, 1 for lock and 0 only for intentional
+toggles. The server authors this field. Authorization sees the final command.
+Validate ownership and permission at execution and submit through the normal
+command path. GameCore delegates kCmdLock to applyGateLockCommand. It checks
+the current owner, unit type, gate and footprint before changing BridgeLaid
+and invalidating occupied cells. Unknown mode values are ignored. Duplicate
+explicit unlocks leave an open gate alone. The fixture uses this handler
+with a footprint probe. Full game pathfinding remains a separate check.
+GPU-TWIN: exempt — existing ordered lock dispatch and grid edits.

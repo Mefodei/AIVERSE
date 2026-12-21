@@ -1,0 +1,32 @@
+ 1/15 Test  #48: script_data ......................   Passed    0.46 sec
+ 2/15 Test #201: scene_history ....................   Passed    1.76 sec
+ 3/15 Test #398: mechanics520_project_Time ........   Passed    0.13 sec
+ 4/15 Test #399: mechanics520_project_Rules .......   Passed    0.13 sec
+ 5/15 Test #400: mechanics520_project_Physics .....   Passed    0.11 sec
+ 6/15 Test #401: mechanics520_actions_Time ........   Passed    0.15 sec
+ 7/15 Test #402: mechanics520_actions_Rules .......   Passed    0.14 sec
+ 8/15 Test #403: mechanics520_actions_Physics .....   Passed    0.21 sec
+ 9/15 Test #404: mechanics520_time_view ...........   Passed    0.15 sec
+10/15 Test #405: mechanics520_network .............   Passed   22.72 sec
+11/15 Test #406: mechanics520_view ................   Passed    0.22 sec
+12/15 Test #407: mechanics520_input ...............   Passed    0.34 sec
+13/15 Test #408: mechanics520_actions .............   Passed    0.44 sec
+14/15 Test #409: mechanics520_project .............   Passed    0.21 sec
+15/15 Test #480: compute_policy ...................   Passed    0.02 sec
+100% tests passed, 0 tests failed out of 15
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums
+Replay OK: 160 ticks, 27 commands, 160 checkpoints
+PASS Workshop COW=0, 19 cards, 5 denied, 755 duplicate batches, 9 rollbacks, 34 resimulated, 6001 confirmed ticks, result -1, hash 6100ea97512df271
+PASS Workshop COW=1, 19 cards, 5 denied, 755 duplicate batches, 9 rollbacks, 34 resimulated, 6001 confirmed ticks, result -1, hash 6100ea97512df271
+PASS Workshop 19 cards x 2, keyboard and mouse rebinding, touch, focus, selection and targets
+PASS ecs_only_engine: zero findings
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+0 error(s), 0 warning(s)
+compute_twin_catalog: OK, 312 algorithms (62 bit-exact, 64 tolerance/conservative, 186 exempt), 40 support headers
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 286 files / 1459 Q16 bridge uses (q16/fromQ16/kQ16One))
+320 entries, 0 errors
+Validated 166 catalog entries
+Validated 342 skills, 27 intents and isolated library mappings

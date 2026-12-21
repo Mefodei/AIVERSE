@@ -1,0 +1,25 @@
+cold {"ms":182,"bytes":1740319,"decoded":1740019,"fits":true}
+chronos Два рычага держат сейф закрытым
+nexus Связь 50%   /   100 + 100 ОЗ
+polaris Тяга вправо · 8 Н на полюс
+palimpsest Мост цел. Снимок сохранён
+oath Под защитой   Отбито 0   Попало 0
+resonance 80 Гц · Ниже порога
+parallax Доска на ближней опоре. Прохода нет
+forensics Улика найдена. Версия не проверена.
+umbra Тень справа · Идёт
+fold Курьер у входа А
+glyph Знаки пока неизвестны
+repeat {"ms":99,"bytes":0,"decoded":1740019,"fits":true}
+chronos link {"ms":62,"bytes":0,"decoded":1740019,"fits":true}
+polaris link {"ms":66,"bytes":0,"decoded":1740019,"fits":true}
+palimpsest link {"ms":100,"bytes":0,"decoded":1740019,"fits":true}
+oath link {"ms":65,"bytes":0,"decoded":1740019,"fits":true}
+resonance link {"ms":67,"bytes":0,"decoded":1740019,"fits":true}
+parallax link {"ms":78,"bytes":0,"decoded":1740019,"fits":true}
+forensics link {"ms":107,"bytes":0,"decoded":1740019,"fits":true}
+umbra link {"ms":93,"bytes":0,"decoded":1740019,"fits":true}
+fold link {"ms":80,"bytes":0,"decoded":1740019,"fits":true}
+glyph link {"ms":85,"bytes":0,"decoded":1740019,"fits":true}
+nexus link {"ms":69,"bytes":0,"decoded":1740019,"fits":true}
+11 exhibits, WebGPU only, RU/EN, direct links, touch, mouse, keyboard, reset and unavailable state passed

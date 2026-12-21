@@ -1,0 +1,11 @@
+{
+  "sha": "309a166179a969ebef68191f08feef435e4f9bfd",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nsource tools/env/build_volume.sh\nexport BUILD_VOLUME=\"$(aiverse_build_volume)\"\ntest -w \"$BUILD_VOLUME/AIVERSE-builds\"\nexport B=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_nexus\"\nexport TMPDIR=\"$B/tmp\" CLANG_MODULE_CACHE_PATH=\"$B/clang\" PYTHONDONTWRITEBYTECODE=1\nmkdir -p \"$TMPDIR\" \"$CLANG_MODULE_CACHE_PATH\"\n\ncmake --build \"$B/standalone\" --target aiverse_nexus_channels_tests aiverse_nexus_damage_tests --parallel 4 > \"$B/channels.log\" 2>&1\n./run-tests.sh --no-build --build-dir \"$B/standalone\" --filter \"^library_nexus_(channels|damage)$\" > \"$B/channels-test.log\" 2>&1\ngrep -F \"100% tests passed, 0 tests failed out of 2\" \"$B/channels-test.log\"\n\"$B/standalone/aiverse_nexus_channels_tests\"\n\"$B/standalone/aiverse_nexus_damage_tests\"\nobjects=()\nwhile IFS= read -r -d \"\" obj; do objects+=(\"$obj\"); done < <(find \"$B/standalone/CMakeFiles/aiverse_nexus_channels_tests.dir\" -name \"*.cpp.o\" ! -name \"nexus_channels_tests.cpp.o\" -print0)\ntest \"${#objects[@]}\" -eq 5\narch=$(lipo -archs \"$B/standalone/aiverse_nexus_channels_tests\")\necho \"Standalone architecture $arch\"\nclang++ -arch \"$arch\" -mmacosx-version-min=15.6 -std=c++20 -Wall -Wextra -Werror -pedantic -I. -Ilibraries/include -ffile-prefix-map=\"$PWD\"=. tests/ecs_cross_host_locomotion_test.cpp \"${objects[@]}\" -o \"$B/legacy_motion\" 2>\"$B/legacy-link.log\"\ntest ! -s \"$B/legacy-link.log\"\n\"$B/legacy_motion\"\nclang++ -std=c++20 -Wall -Wextra -Werror -pedantic -I. -Ilibraries/include -ffile-prefix-map=\"$PWD\"=. tests/ecs_integer_health_commit_test.cpp -o \"$B/integer_health\"\n\"$B/integer_health\"\npython3.12 -B tools/skills/catalog.py check\npython3.12 -B tools/libraries/catalog.py check\npython3.12 -B tools/skills/audit.py --strict\npython3.12 -B tests/skills/catalog_test.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/nexus-movement.log.txt",
+  "sha256": "1818116885421295fc90f4610b585ba6c9a04f87822a8ece50f9a33a8a245d7c"
+}

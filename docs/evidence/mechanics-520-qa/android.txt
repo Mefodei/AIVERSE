@@ -1,0 +1,28 @@
+{"gpu":true,"visibility":"visible","vp":[384,667],"fits":true,"wasm":1408395}
+TRANSMUTE swap, spring, expiry, drop, reset PASS
+{"gpu":true,"visibility":"visible","vp":[384,667],"fits":true,"wasm":1740019}
+select chronos
+PASS chronos
+select nexus
+PASS nexus
+select polaris
+PASS polaris
+select palimpsest
+PASS palimpsest
+select oath
+PASS oath
+select resonance
+PASS resonance
+select parallax
+PASS parallax
+select forensics
+PASS forensics
+select umbra
+PASS umbra
+select fold
+PASS fold
+select glyph
+PASS glyph
+{"gpu":true,"visibility":"visible","vp":[384,667],"fits":true,"wasm":1740019}
+repeat PASS
+EN PASS

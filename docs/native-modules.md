@@ -357,6 +357,14 @@ same data with `game.set_speed_modifier`, `set_send_gate`, `set_damage_taken`, `
 hook function (`unit_speed`, `allow_send`, `damage`, `unit_died`, `assault`, `allow_defeat`, `garrison_growth`,
 `upgrade_order`) is refused with the component to write instead.
 
+A typed `NativeSystem::installer` can expose the same scene hook with
+`static void viewerBodies(const game::GameCore&, const World&, uint8_t viewer, std::vector<game::NativeModule::Body>& out)`.
+The client supplies the current player's seat. No records are requested for an absent seat or spectator.
+Only append visible, authorized presentation from ECS. Avoid private information and stop at a bounded
+number of records. The scene builder also checks the viewer's cell visibility. Use this hook for a flat
+map. Keep gameplay, targeting and save data on the original entities. The typed callback and the
+legacy function share one descriptor slot. A typed module needs no NativeStore.
+
 Two hooks remain: `kHookScene` (`sceneBodies(game, sim, state, out)`, presentation: extra bodies drawn as unit types —
 `type`, `pos`, `facing`, `moving`; with `posed`: absolute height `pos.y` when `hasY`, tilt `rotX` / `rotZ` in degrees,
 `scale`; it must not change anything) and `kNativeHookCommand` (below). For presentation a module emits `kEvNative`

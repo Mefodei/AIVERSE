@@ -300,6 +300,11 @@ and expected revision. Example node in a fleet array follows.
   (running matches with fresh saved progress) and `recovering` (waiting for
   replacement, attributed to the previous node). The status file contains
   counts only. Tickets and checkpoint contents stay out of telemetry.
+* For each live allocation Online accepts a checkpoint only when its tick
+  advances. Duplicate and older replies cannot change either the recorded
+  history or its age. If a relay withdraws its checkpoint before recovery,
+  a later tick is required to resume checkpointing. On supervisor restart
+  the stored checkpoint establishes the initial tick.
 * Local pools still keep their own checkpoints in memory. Online database
   replication, active standby and authoritative world handoff are separate.
   The tests use local processes to model two regions.
@@ -344,6 +349,34 @@ recorded tick. The test continues for at least 60 ticks and verifies both render
 loops. The optional profile affects both directions of gameplay UDP on both
 relays. Online HTTP and signed control stay on loopback. A passing run is not
 a bound for a WAN or a cold worker.
+
+### Workshop transfer check
+
+Use a deterministic Debug build with the Workshop native module linked into the
+client. Build aiverse_client, aiverse_server, aiverse_battle, aiverse_online_tests
+and aiverse_mechanics520_network_tests. On a Mac with a graphical session run
+
+```sh
+python3.12 -B tests/online/graphical_recovery.py "$BUILD_ROOT" --workshop
+python3.12 -B tests/online/graphical_recovery.py "$BUILD_ROOT" --workshop --standard
+python3.12 -B tests/online/graphical_recovery.py "$BUILD_ROOT" --workshop --profile 3g --seed 53000
+```
+
+The temporary project gives the second seat to a human. The first client sends
+OATH before relay loss and NEXUS after resuming. Both views must show 90/100 HP
+at recovery and converge to 75/95. The test checks the seats and match identity
+before counting a fresh agreement. The native Workshop test replays the
+confirmed command prefix from the primary and the longer history from the spare
+and checks both hashes. With the [Workshop allocation](../examples/native/mechanics520/online/allocate.json)
+the relay releases the delay prefix at startup and again at the restored tick.
+The views present confirmed ticks only. The test compares each observed HP
+pair with the journal and compares ticks drawn on both clients without filling
+in skipped frames. Different network delays can still put two devices on
+different ticks at a given instant. Other queues retain their existing policy.
+
+Run the additional `mechanics520_recovery_loss` case with the default leases
+and simulated packet loss on both paths. The original smoke test uses fast
+leases. Both use local processes, including HTTP and the control channel.
 
 ### On-demand battle workers
 

@@ -7,7 +7,7 @@
 
 <p align="center">
   <img alt="Release 5.0.0" src="https://img.shields.io/badge/release-5.0.0-2ea44f">
-  <img alt="341 agent skills" src="https://img.shields.io/badge/agent%20skills-341-d97757">
+  <img alt="343 agent skills" src="https://img.shields.io/badge/agent%20skills-343-d97757">
   <img alt="166 libraries" src="https://img.shields.io/badge/libraries-166-6a3de8">
   <img alt="Deterministic" src="https://img.shields.io/badge/simulation-deterministic-111">
 </p>
@@ -99,7 +99,7 @@
 | **멀티플레이는 끝없는 동기화 오류입니다.** `float` 하나만으로 iPhone과 Android의 경기가 어긋나기 시작합니다. | 시뮬레이션은 어디서나 비트 단위로 동일합니다. 부동소수점 대신 고정소수점, 자체 난수 생성기, 체크섬. CI가 푸시할 때마다 Linux x64/ARM64, Windows, macOS의 경기를 비교합니다. 네트워크로는 명령만 전송되며, 롤백 락스텝과 매치메이킹 및 리플레이 판정을 갖춘 서버가 있습니다. |
 | **모바일 GPU는 약하지만 게임은 아름다워야 합니다.** | 그림자, 파티클, 지형, 포스트 이펙트 등 비용이 큰 모든 기능에는 품질 단계가 있으며, 오래된 Mali와 Adreno부터 Apple Silicon까지 GPU에 맞춰 자동 조정됩니다. |
 | **모든 플랫폼 출시는 그 자체로 하나의 프로젝트입니다.** 서명, 아이콘, 스토어와 광고 SDK. | `aiversebuild` 명령 하나로 .app, Xcode 프로젝트, Gradle/APK, 웹, .exe를 만듭니다. 아이콘과 스플래시 화면은 자동 생성됩니다. App Store, Google Play, RuStore, Yandex Games, Steam, AdMob, AppLovin 등의 플러그인이 있으며, 빌드에는 게임이 선택한 것만 들어갑니다. |
-| **새 게임은 매번 처음부터 시작합니다.** | 30개 이상의 플레이 가능한 템플릿, 인수 체크리스트가 포함된 장르 키트, 에이전트용 스킬 341개. 새 게임은 이미 돌아가는 게임에서 출발합니다. |
+| **새 게임은 매번 처음부터 시작합니다.** | 30개 이상의 플레이 가능한 템플릿, 인수 체크리스트가 포함된 장르 키트, 에이전트용 스킬 343개. 새 게임은 이미 돌아가는 게임에서 출발합니다. |
 | **메타와 LiveOps는 프로젝트마다 다시 작성됩니다.** | `aiverse::meta`: 상점, 재화, 퀘스트, 패스, 일일 보상, 에너지, 클랜, 토너먼트, 천장이 있는 상자 — JSON으로 설정합니다. |
 
 ---
@@ -243,7 +243,7 @@ python3 tools/importers/port/aiverse_port.py /path/to/UnityProject --out /path/t
 - `aiversemcp` — 에이전트용 MCP 서버 — 맵 PHYSIS 설정, 검증 및 Undo/Redo
 - [PULSE](docs/pulse.md) — 위치, 카메라 방향, 이벤트별로 느린 프레임 찾기
 - **"게임 만들기"** 마법사
-- 에이전트용 스킬 341개와 인수 체크리스트가 있는 장르 키트
+- 에이전트용 스킬 343개와 인수 체크리스트가 있는 장르 키트
 - 직접 소유한 사본에서 고전 게임 에셋을 가져오는 임포터
 
 </td>

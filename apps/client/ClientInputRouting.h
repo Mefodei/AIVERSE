@@ -4,6 +4,7 @@
 #include "engine/platform/input/InputFlowCore.h"
 #include "engine/platform/Platform.h"
 #include "engine/platform/InputFlow.h"
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -23,6 +24,42 @@ public:
 
     ei::InputFlow& system() { return input_; }
     const ei::InputFlow& system() const { return input_; }
+
+    // The HUD supplies defaults from the rules. Register each once, so an
+    // authored Action or a runtime rebind survives a page or selection change.
+    // These mappings do not consume controls. Only a visible, eligible card
+    // can take priority over other triggered Actions in the client.
+    void bindCardDefault(const std::string& action, ei::Control control, ei::Trigger trigger) {
+        if (input_.actionDefinition(action)) return;
+        ei::MappingContext cards{"Units.CommandCards"};
+        const auto* existing = input_.context(cards.name);
+        const bool install = !existing;
+        if (existing) cards = *existing;
+        if (!input_.defineAction({action, ei::ValueType::Boolean})) return;
+        cards.bind(action, control, {}, {trigger}, false);
+        if (input_.registerContext(cards) && install) input_.activateContext(cards.name, 90);
+    }
+    static std::string cardSlot(platform::Key key) {
+        return "Card.Slot." + std::to_string(int(key));
+    }
+    static bool fired(const std::vector<std::string>& actions, const std::string& name) {
+        return std::find(actions.begin(), actions.end(), name) != actions.end();
+    }
+    void bindCardTouch() {
+        bindCardDefault("Card.TouchConfirm", {ei::Device::Touch, 0, 0}, ei::Trigger::released());
+    }
+    bool confirmCard(const std::vector<std::string>& actions, platform::EventType type) const {
+        if (!focused_) return false;
+        return (type == platform::EventType::MouseDown && fired(actions, "Select")) ||
+               (type == platform::EventType::TouchEnd && fired(actions, "Card.TouchConfirm"));
+    }
+    // Called even if a cutscene or loading overlay takes the event.
+    bool cancelCard(platform::EventType type) {
+        if (type == platform::EventType::FocusLost) { focused_ = false; reset(); }
+        if (type == platform::EventType::FocusGained) focused_ = true;
+        return !focused_ || type == platform::EventType::TouchCancel;
+    }
+    bool focused() const { return focused_; }
 
     // Call for every platform Event *after* UI capture is resolved; pass false for menus,
     // modal UI and text fields. A captured key is never left held when the UI takes focus.
@@ -114,6 +151,7 @@ private:
         else if(!enabled && input_.isContextActive(name))
             input_.deactivateContext(name);
     }
+    bool focused_ = true;
     ei::InputFlow input_;
     platform::InputFlowAdapter adapter_{input_};
 };

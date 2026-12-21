@@ -8,7 +8,7 @@
 // Columns of AIVERSE_COMPUTE_TWINS(X): X(id, area, cpu, gpu, check)
 //   id     stable dotted id, `<area>.<algorithm>`; used in profiles, saved policies and MCP. Never rename.
 //   area   owning area (spatial, nav, noise, grid, texture, gen, bake, vision, caverns, cloth, fluid, fx, vivid, animation, modeling,
-//          world, video, xr, audio, collab, neural, destruction, net, voice).
+//          world, video, xr, audio, collab, neural, destruction, net, voice, gameplay).
 //   cpu    repository-relative header of the CPU reference.
 //   gpu    repository-relative header of the GPU twin; "" when exempt.
 //   check  how the twin is verified against the CPU:
@@ -106,6 +106,7 @@ enum class TwinCheck : uint8_t { BitExact, Tolerance, Conservative, Exempt };
     X("game.map_light_import", "game", "engine/view/game/GameLightsData.cpp", "", Exempt) \
     X("game.flash_lifetime", "game", "engine/view/game/GameFlashLights.h", "", Exempt) \
     X("game.native_archive", "game", "engine/game/NativeSystem.h", "", Exempt) \
+    X("render.sun_shadow_fit", "render", "engine/render/SunShadowFit.h", "", Exempt) \
     X("render.motion_frame", "render", "engine/render/MotionFrame.h", "", Exempt) \
     X("render.model_submission", "render", "engine/render/Renderer3DSubmission.cpp", "", Exempt) \
     X("render.strata_archive_name", "render", "engine/render/StrataDiskPages.cpp", "", Exempt) \
@@ -309,6 +310,41 @@ enum class TwinCheck : uint8_t { BitExact, Tolerance, Conservative, Exempt };
     X("fracture.connectivity", "fracture", "engine/geometry/fracture/MeshConnectivity.h", "", Exempt) \
     X("fracture.shard_properties", "fracture", "engine/geometry/fracture/ShardProperties.h", "", Exempt) \
     X("fracture.voronoi", "fracture", "engine/geometry/fracture/VoronoiFracture.h", "", Exempt) \
+    X("gameplay.polaris_pairs", "gameplay", "engine/mechanics/Polaris.h", "engine/mechanics/GpuPolaris.h", Tolerance) \
+    X("gameplay.resonance_response", "gameplay", "engine/mechanics/Resonance.h", "engine/mechanics/GpuResonance.h", Tolerance) \
+    X("gameplay.resonance_transfer", "gameplay", "engine/mechanics/Resonance.h", "engine/mechanics/GpuResonance.h", Tolerance) \
+    X("gameplay.umbra_projection", "gameplay", "engine/mechanics/Umbra.h", "engine/mechanics/GpuUmbra.h", Tolerance) \
+    X("gameplay.umbra_support", "gameplay", "engine/mechanics/UmbraSupport.h", "engine/mechanics/GpuUmbra.h", Tolerance) \
+    X("gameplay.project_document", "gameplay", "engine/mechanics/MechanicDocument.h", "", Exempt) \
+    X("gameplay.actions_project", "gameplay", "libraries/include/aiverselib/mechanics/project/ProjectActions.h", "", Exempt) \
+    X("gameplay.actions_rules", "gameplay", "libraries/include/aiverselib/mechanics/project/RulesActions.h", "", Exempt) \
+    X("gameplay.actions_time", "gameplay", "libraries/include/aiverselib/mechanics/project/TimeActions.h", "", Exempt) \
+    X("gameplay.actions_physics", "gameplay", "libraries/include/aiverselib/mechanics/project/PhysicsActions.h", "", Exempt) \
+    X("gameplay.view_time", "gameplay", "libraries/include/aiverselib/mechanics/project/TimeView.h", "", Exempt) \
+    X("gameplay.view_project", "gameplay", "libraries/include/aiverselib/mechanics/project/ProjectView.h", "", Exempt) \
+    X("gameplay.project_map", "gameplay", "libraries/include/aiverselib/mechanics/project/ProjectMechanics.h", "", Exempt) \
+    X("gameplay.project_time", "gameplay", "libraries/include/aiverselib/mechanics/project/TimeBindings.h", "", Exempt) \
+    X("gameplay.project_rules", "gameplay", "libraries/include/aiverselib/mechanics/project/RulesBindings.h", "", Exempt) \
+    X("gameplay.project_physics", "gameplay", "libraries/include/aiverselib/mechanics/project/PhysicsBindings.h", "", Exempt) \
+    X("gameplay.chronos_clip", "gameplay", "libraries/include/aiverselib/mechanics/portals-rewind/Chronos.h", "", Exempt) \
+    X("gameplay.chronos_lifetime", "gameplay", "libraries/include/aiverselib/mechanics/portals-rewind/ChronosEcs.h", "", Exempt) \
+    X("gameplay.fold_crossing", "gameplay", "libraries/include/aiverselib/mechanics/portals-rewind/Fold.h", "", Exempt) \
+    X("gameplay.forensics_disclosure", "gameplay", "libraries/include/aiverselib/world/SocietyForensics.h", "", Exempt) \
+    X("gameplay.glyph_commands", "gameplay", "libraries/include/aiverselib/systems/Glyph.h", "", Exempt) \
+    X("gameplay.glyph_gate", "gameplay", "engine/game/GateLock.h", "", Exempt) \
+    X("gameplay.nexus_damage", "gameplay", "engine/mechanics/EcsDamageSystems.h", "", Exempt) \
+    X("gameplay.nexus_heat", "gameplay", "libraries/include/aiverselib/mechanics/NexusHeat.h", "", Exempt) \
+    X("gameplay.nexus_impulse", "gameplay", "engine/physics/NexusImpulse.h", "", Exempt) \
+    X("gameplay.nexus_movement", "gameplay", "engine/mechanics/EcsLocomotionSystems.h", "", Exempt) \
+    X("gameplay.oath_lifecycle", "gameplay", "libraries/include/aiverselib/systems/Oath.h", "", Exempt) \
+    X("gameplay.oath_inventory", "gameplay", "libraries/include/aiverselib/systems/OathInventory.h", "", Exempt) \
+    X("gameplay.palimpsest_history", "gameplay", "libraries/include/aiverselib/mechanics/portals-rewind/Palimpsest.h", "", Exempt) \
+    X("gameplay.parallax_placement", "gameplay", "libraries/include/aiverselib/mechanics/Parallax.h", "", Exempt) \
+    X("gameplay.polaris_host", "gameplay", "libraries/include/aiverselib/world/PolarisHost.h", "", Exempt) \
+    X("gameplay.polaris_scene", "gameplay", "engine/physics/PolarisBox3D.h", "", Exempt) \
+    X("gameplay.resonance_host", "gameplay", "libraries/include/aiverselib/world/ResonanceHost.h", "", Exempt) \
+    X("gameplay.resonance_links", "gameplay", "engine/world/ResonanceLinks.h", "", Exempt) \
+    X("gameplay.umbra_arbitration", "gameplay", "engine/mechanics/UmbraSupport.h", "", Exempt) \
     X("anatomy.damage_policy", "anatomy", "libraries/include/aiverselib/mechanics/anatomy/AnatomyDamagePolicy.h", "", Exempt) \
     X("anatomy.spatial_index", "anatomy", "libraries/include/aiverselib/mechanics/anatomy/AnatomySpatialIndex.h", "", Exempt)
 

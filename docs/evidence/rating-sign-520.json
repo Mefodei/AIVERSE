@@ -1,0 +1,12 @@
+{
+  "sha": "163765a4d7795a9326e126b6fafd9f35bed42526",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "from pathlib import Path\nimport os,json,subprocess,re\nroot=Path('engine/assets/lang')\ntables=sorted(root.glob('*.json'))\nassert len(tables)==9\nfor path in tables:\n text=path.read_text()\n assert chr(0x2212) not in text and r'\\u2212' not in text\n for key,sign in [('up','+'),('down','-')]:\n  lines=[s for s in text.splitlines() if 'rating_'+key+'\"' in s]\n  assert len(lines)==1 and sign+'{delta}' in lines[0]\nprint('All nine catalogs use ASCII signs with the delta placeholder.',flush=True)\nsubprocess.run([os.environ['NET_TEST'],'net_rating_signs_in_shipped_tables'],check=True)\nsubprocess.run([os.environ['TEXT_TEST'],'engine/assets/fonts/ui.ttf'],check=True)\ndef tool(*args):\n return subprocess.run([os.environ['I18N'],*args,'--engine','engine/assets'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)\nr=tool('check')\nprint('Engine table check',r.returncode,r.stdout.strip().splitlines()[-1])\nassert r.returncode==0\nfor path in tables:\n r=tool('fonts','--engine-tables','--lang',path.stem)\n assert chr(0x2212) not in r.stdout\n if path.stem in ('ja','ko','zh-CN'):\n  print(path.stem,'full language font check exit',r.returncode,r.stdout.splitlines()[0].split(' (')[0])\n else:\n  assert r.returncode==0\n  print(r.stdout.strip())\nr=tool('fonts','--project','examples/native/mechanics520','--lang','ru')\nprint('Workshop Russian font check',r.returncode,r.stdout.strip())\nassert r.returncode==0"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/rating-sign-520.log.txt",
+  "sha256": "1222844dbf3eb290a8dead754b48c28394a40e587798e611e687126170db1ac6"
+}

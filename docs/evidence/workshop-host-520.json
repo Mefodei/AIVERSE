@@ -1,0 +1,12 @@
+{
+  "sha": "9f30767a7c4bd19f6c08249024a54f1099ffa71c",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "import os,subprocess\nfrom pathlib import Path\nout=Path(os.environ['BUILD_ROOT'])\nproject='examples/native/mechanics520'\nfor name,linked in [('workshop',True),('workshop-float',True),('no-workshop',False)]:\n cmd=[out/name]\n if linked:cmd.append('--require-compiled')\n cmd.append(project)\n r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=240)\n print(name,r.returncode)\n for line in r.stdout.splitlines():\n  if line.startswith(('PASS ','SKIP ')):print(line)\n assert r.returncode==0\n assert ('PASS compiled GameCore registry, 19 cards, 160 matching ticks, restore window 59/60 after load' in r.stdout)==linked\n assert ('SKIP compiled Workshop host' in r.stdout)!=linked\n assert 'PASS Workshop AI graph' in r.stdout and 'PASS Workshop 19 cards' in r.stdout"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/workshop-host-520.log.txt",
+  "sha256": "6bc99bb1f7a42b7f1eece313506cc56a4f7c62de6df50760ff721f6bf4bfa7ab"
+}

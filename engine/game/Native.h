@@ -107,7 +107,12 @@ public:
         uint16_t type = 0; Vec3 pos{}, facing{}; bool moving = false;
         bool posed = false; bool hasY = false; float rotX = 0, rotZ = 0; float scale[3] = {1, 1, 1};
     };
-    void (*sceneBodies)(GameCore&, Simulation&, const NativeState&, std::vector<Body>&) = ignore;
+    // Only one scene producer per module. The typed installer selects the
+    // read-only viewer callback. Legacy factories keep the original ABI slot.
+    union {
+        void (*sceneBodies)(GameCore&, Simulation&, const NativeState&, std::vector<Body>&) = ignore;
+        void (*viewerBodies)(const GameCore&, const World&, uint8_t, std::vector<Body>&);
+    };
     // Optional client-view read model, separate from privileged editor inspection.
     // Return only bounded, viewer-authorized presentation data. Never mutate
     // world, emit commands/events, disclose hidden state, or call providers.
@@ -236,6 +241,7 @@ public:
     }
     uint64_t luaTwinErrors(const std::string& id, std::string* last = nullptr) const;
     void sceneBodies(GameCore&, Simulation&, std::vector<NativeModule::Body>&) const;
+    void sceneBodies(GameCore&, Simulation&, uint8_t viewer, std::vector<NativeModule::Body>&) const;
     Json viewSnapshot(GameCore&, Simulation&, uint8_t viewer, const std::string& moduleId) const;
     void inspectComponents(Simulation&, Entity, Json& components, Json& schemas) const;
     bool inspectWriteback(const std::string& componentId,

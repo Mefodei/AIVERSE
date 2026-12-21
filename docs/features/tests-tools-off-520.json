@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "id": "tests-tools-off-520",
+  "owner": "build",
+  "changed_paths": [
+    "docs/agent-handoffs/main-510-workshop.md",
+    "docs/agent-handoffs/mechanics-520-recovery.md",
+    "docs/agent-handoffs/workshop-510-delivery.md",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/live/site.json",
+    "docs/devlog/systems.json",
+    "docs/evidence/mechanics-520-recovery-verified.json",
+    "docs/evidence/mechanics-520-recovery-verified.log.txt",
+    "docs/evidence/mechanics-520-recovery/README.md",
+    "docs/evidence/tests-tools-off-520.json",
+    "docs/evidence/tests-tools-off-520.log.txt",
+    "docs/evidence/workshop-510-combined.json",
+    "docs/evidence/workshop-510-combined.log.txt",
+    "docs/evidence/workshop-510-verified.json",
+    "docs/evidence/workshop-510-verified.log.txt",
+    "tests/tests_editor.cpp",
+    "docs/features/tests-tools-off-520.json",
+    "docs/evidence/main-510-workshop.json",
+    "docs/evidence/main-510-workshop.log.txt",
+    ".github/workflows/mechanics520-portable.yml",
+    "tests/libraries/mechanics520_bench.cpp",
+    "tests/net_mobile/battle_tests.cpp",
+    "docs/evidence/pr657-workshop.json",
+    "docs/evidence/pr657-workshop.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Guard the one event-name test that calls SimTools. Also check the optimized allocation probe and explicit restore checkpoint in GCC and Clang.",
+      "evidence": [
+        "docs/agent-handoffs/tests-tools-off-520-initial.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Use the same target capability as the SimTools header.",
+      "evidence": [
+        "docs/agent-handoffs/tests-tools-off-520-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "not_applicable",
+      "note": "The compile guard changes only registration of an internal test. It has no impact on native api.",
+      "evidence": []
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The compile guard changes only registration of an internal test. It has no impact on skill.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The compile guard changes only registration of an internal test. It has no impact on mcp.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "The compile guard changes only registration of an internal test. It has no impact on studio.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The compile guard changes only registration of an internal test. It has no impact on inspector.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "The compile guard changes only registration of an internal test. It has no impact on persistence.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The compile guard changes only registration of an internal test. It has no impact on graphs.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_applicable",
+      "note": "The compile guard changes only registration of an internal test. It has no impact on performance.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Apple Clang arm64 Debug with editor tools off and on. Other targets were untested.",
+      "evidence": [
+        "docs/agent-handoffs/tests-tools-off-520-initial.md",
+        "docs/evidence/tests-tools-off-520.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "CMake defines AIVERSE_TESTS_EDITOR_CORE exactly when it links aiverse_editor_core.",
+      "evidence": [
+        "docs/agent-handoffs/tests-tools-off-520-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "The compile guard changes only registration of an internal test. It has no impact on headless.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "The compile guard changes only registration of an internal test. It has no impact on examples.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Mac 5.1.0 integration on c084059162 passed the Workshop and TRANSMUTE selection. Original coverage follows. Combined 5.1.0 Mac selection passed 82/82. See the delivery handoff for coverage and earlier results. Both objects compiled. All 131 non-editor tests remained registered in both modes. The editor test and its three references occur only when linked to editor core. Current combined Workshop check passed. The original focused report describes the scope of the earlier targeted run.",
+      "evidence": [
+        "docs/agent-handoffs/tests-tools-off-520-initial.md",
+        "docs/evidence/tests-tools-off-520.json",
+        "docs/evidence/mechanics-520-recovery-verified.json",
+        "docs/evidence/mechanics-520-recovery/README.md",
+        "docs/evidence/workshop-510-combined.json",
+        "docs/evidence/workshop-510-combined.log.txt",
+        "docs/evidence/workshop-510-verified.json",
+        "docs/evidence/workshop-510-verified.log.txt",
+        "docs/evidence/main-510-workshop.json",
+        "docs/evidence/main-510-workshop.log.txt",
+        "docs/evidence/pr657-workshop.json",
+        "docs/evidence/pr657-workshop.log.txt"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "The handoff records the build matrix, tested SHA, scope, limitations and next step. The earlier 5.2.0 results are retained. The combined 5.1.0 checks are recorded in the delivery handoff.",
+      "evidence": [
+        "docs/agent-handoffs/tests-tools-off-520-initial.md",
+        "docs/evidence/tests-tools-off-520.json",
+        "docs/agent-handoffs/mechanics-520-recovery.md",
+        "docs/agent-handoffs/workshop-510-delivery.md",
+        "docs/agent-handoffs/main-510-workshop.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The internal build record explains the error and expected configurations.",
+      "evidence": [
+        "docs/agent-handoffs/tests-tools-off-520-initial.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "The compile guard changes only registration of an internal test. It has no impact on publishing.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/pr657-workshop.json"
+  ]
+}

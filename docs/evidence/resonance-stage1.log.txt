@@ -1,0 +1,9 @@
+RESONANCE rise, detuning, threshold and decay passed in both modes
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=0 pipelines=0 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+RESONANCE fixed samples 4099 max error 0
+RESONANCE float samples 4099 max error 8.28843e-08
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}

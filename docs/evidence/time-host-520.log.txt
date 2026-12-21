@@ -1,0 +1,36 @@
+CHRONOS delayed authority, pending restore and persistent replay protection passed
+CHRONOS second host, motion, deterministic contention, cancellation and vault reload passed
+CHRONOS Simulation command routing, door refusal, two doubles, device release and restore passed
+PASS chronos_ecs AIVERSE_NUMERIC_FLOAT=1
+CHRONOS delayed authority, pending restore and persistent replay protection passed
+CHRONOS second host, motion, deterministic contention, cancellation and vault reload passed
+CHRONOS Simulation command routing, door refusal, two doubles, device release and restore passed
+PASS chronos_ecs AIVERSE_NUMERIC_FLOAT=0
+CHRONOS rolling capture, replay, stale identities and persistence passed
+PASS chronos AIVERSE_NUMERIC_FLOAT=1
+CHRONOS rolling capture, replay, stale identities and persistence passed
+PASS chronos AIVERSE_NUMERIC_FLOAT=0
+PALIMPSEST exclusive debris, structure, collider and link commit passed
+PALIMPSEST real collapse, claim, occupancy, support and immutable preflight passed
+PALIMPSEST exact structural history, generation, gaps, eviction, persistence passed
+PASS palimpsest AIVERSE_NUMERIC_FLOAT=1
+PALIMPSEST exclusive debris, structure, collider and link commit passed
+PALIMPSEST real collapse, claim, occupancy, support and immutable preflight passed
+PALIMPSEST exact structural history, generation, gaps, eviction, persistence passed
+PASS palimpsest AIVERSE_NUMERIC_FLOAT=0
+PARALLAX exclusive placement, stale support, mass and navigation passed
+PARALLAX spatial support, visibility, stale generation and occupied bounds passed
+PARALLAX scale, turn, depth, bounds, clipping, repeatability passed
+PASS parallax AIVERSE_NUMERIC_FLOAT=1
+PARALLAX exclusive placement, stale support, mass and navigation passed
+PARALLAX spatial support, visibility, stale generation and occupied bounds passed
+PARALLAX scale, turn, depth, bounds, clipping, repeatability passed
+PASS parallax AIVERSE_NUMERIC_FLOAT=0
+FOLD endpoint residency, visibility, navigation, stale revision and crossing passed
+FOLD ray, body orientation, projectile, cycle budget and shared portal parity passed
+FOLD local and world round trips, corners, missing, closed and degenerate seams passed
+PASS fold AIVERSE_NUMERIC_FLOAT=1
+FOLD endpoint residency, visibility, navigation, stale revision and crossing passed
+FOLD ray, body orientation, projectile, cycle budget and shared portal parity passed
+FOLD local and world round trips, corners, missing, closed and degenerate seams passed
+PASS fold AIVERSE_NUMERIC_FLOAT=0

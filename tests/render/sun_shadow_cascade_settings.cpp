@@ -1,4 +1,5 @@
 #include "engine/render/SunShadowCascadeSettings.h"
+#include "engine/render/SunShadowFit.h"
 #include <iostream>
 #include <stdexcept>
 
@@ -9,6 +10,32 @@ static void require(bool ok, const char* message) {
 }
 int main() {
     try {
+        using namespace aiverse::render;
+        SunShadowFit fit{{-.12f,-.02f,-.12f},{.12f,.02f,.12f}};
+        SunShadowFit aerial;
+        const float3 light{1,.2f,.3f};
+        require(aerial.setSurvey({}, {0,-.2f,1},light,2100.f),"survey receiver");
+        const auto level=aerial;
+        require(aerial.setSurvey({}, {0,-.8f,.3f},light,2100.f) &&
+                length(level.lo-aerial.lo)<.001f && length(level.hi-aerial.hi)<.001f &&
+                aerial.lo.z < -2100.f && aerial.hi.z > 3100.f,"survey drift on pitch");
+        require(!aerial.setSurvey({}, {0,-1,0},light,1.f) &&
+                !aerial.setSurvey({}, {1,0,0},{},1.f) && aerial.lo.x==level.lo.x,
+                "invalid survey changed fit");
+        const auto pose=mat4::translate({1,0,-2})*mat4::rotateZ(.35f);
+        require(fit.includeCaster({-2,0,-2},{2,3,2},pose),"caster rejected");
+        require(fit.lo.x<-1.8f && fit.hi.x>2.8f && fit.hi.y>3.4f &&
+                fit.lo.z<=-4 && fit.hi.z>=.12f,"tilted bounds or receiver clipped");
+        fit.sunward=40000.f;
+        require(fit.validDepth(),"distant terrain excluded");
+        fit.sunward=40001.f;
+        require(!fit.validDepth(),"unbounded depth");
+        const auto old=fit;
+        require(!fit.includeCaster({1,1,1},{0,0,0},pose) &&
+                fit.lo.x==old.lo.x && fit.hi.y==old.hi.y,"invalid bounds mutated fit");
+        require(std::abs(SunShadowFit::inspectionNear(.617f,.02f)-.012f)<1e-6f &&
+                std::abs(SunShadowFit::inspectionNear(.02f,.02f)-.002f)<1e-6f,
+                "inspection near plane");
         const auto empty = parseSunShadowCascadeSettings(Json{});
         require(empty.radius == 0 && empty.size == 4096 && empty.refresh == 1, "legacy defaults");
         const auto project = Json::parse(R"({"sunShadowCascade":450,"sunShadowCascadeSize":8192,"sunShadowCascadeRefresh":4})");

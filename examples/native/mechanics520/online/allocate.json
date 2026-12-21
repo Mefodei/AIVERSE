@@ -1,0 +1,9 @@
+{
+  "gameId": "org.aiverse.mechanics.workshop",
+  "mapId": "duel",
+  "tickRate": 20,
+  "inputDelay": 5,
+  "rollbackWindow": 0,
+  "lagToleranceMs": 500,
+  "joinTimeoutMs": 30000
+}

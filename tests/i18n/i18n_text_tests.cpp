@@ -23,16 +23,22 @@ void testSourceStrings() {
     const auto manifest = Json::parse(R"({"name":"Example","maps":[{"file":"maps/a.b.json","title":"Valley"}]})");
     const auto rules = Json::parse(R"({"resources":{"wood":{}},"types":{
         "builder":{"name":"@unit.builder","abilities":[{"id":"work","name":"Work"},{"id":"work","name":"Duplicate"}]}
+    }, "commands":{
+        "work":{"label":"Work order"}, "restore":{}, "explicit":{"label":"@custom.key"},
+        "literal":{"label":"@@literal"}, "missing":null
     }})");
     const auto map = Json::parse(R"({"name":"Home","players":[{"name":"@team.red"},{"name":"Blue"}]})");
     const auto strings = game::collectSourceStrings(manifest, rules, {{"maps/a.b.json", map}});
-    CHECK(strings.size() == 6);
+    CHECK(strings.size() == 8);
     CHECK(strings[0].key == "game.name" && strings[0].text == "Example");
     CHECK(strings[1].key == "map.a.b.title" && strings[1].where == "game.json");
     CHECK(strings[2].key == "map.a.b.name" && strings[2].where == "maps/a.b.json");
     CHECK(strings[3].key == "map.a.b.player.2" && strings[3].text == "Blue");
     CHECK(strings[4].key == "resource.wood" && strings[4].text == "wood");
     CHECK(strings[5].key == "ability.work" && strings[5].text == "Work");
+    CHECK(strings[6].key == "scriptCommand.work" && strings[6].text == "Work order");
+    CHECK(strings[6].where == "rules.json commands");
+    CHECK(strings[7].key == "scriptCommand.restore" && strings[7].text == "restore");
 }
 
 void testUtf8() {

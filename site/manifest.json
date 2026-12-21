@@ -399,10 +399,10 @@
     },
     "mechanics520": {
       "THIRD_PARTY_NOTICES.txt": "2574ed47442b86aef91b7f56ea7f832ee7893372a77ee68f4d5a2b68b82a1aeb",
-      "index.html": "66a8a4ddb59afe75cb89e0834c69a4dc013a4e19009c3b9e4b1b50cff331a2ab",
-      "index.js": "5cac0b6ac495853dd3394a31c3706e70efca69833e5eabd67cc80c67070a6b04",
-      "index.wasm": "dcb0c7ee55bd66ae4963f90a10abca4bf7f34ee4bbc98e173e0b0fbb6568ed6e",
-      "viewer.js": "f94f77b064df6324300bae203ca02b7382d773132ae8c10a11ab788a00e8817e"
+      "index.html": "d535cfbf49e1e5aff3aca3f7318a9e1ca202771172bd908697e1f4060d2697a4",
+      "index.js": "b8f70f7d0c456601e81a3ccbcd0241a0d62169b04accf388727dfbc4daceaf25",
+      "index.wasm": "960a63e39ab23a20802784152902fafbb8542eda0f315f9d9785b453f6eb3d3f",
+      "viewer.js": "a41c4964fe0bf91f542be76525224ecb9ed74eb40c11a151e20439be22d51aec"
     }
   }
 }

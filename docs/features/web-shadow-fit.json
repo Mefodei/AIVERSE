@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "id": "web-shadow-fit",
+  "owner": "prisma",
+  "changed_paths": [
+    "docs/agent-handoffs/main-510-workshop.md",
+    "docs/agent-handoffs/web-shadow-fit-075398dd.md",
+    "docs/agent-handoffs/web-shadow-fit-initial.md",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/systems.json",
+    "docs/evidence/web-shadow-fit.json",
+    "docs/evidence/web-shadow-fit.log.txt",
+    "docs/features/web-shadow-fit.json",
+    "docs/web-shadow-fit.md",
+    "engine/render/Renderer3D.h",
+    "engine/render/SunShadowFit.h",
+    "skills/visuals/aiverse-lighting/SKILL.md",
+    "skills/visuals/aiverse-prisma/SKILL.md",
+    "tests/render/sun_shadow_cascade_settings.cpp",
+    "docs/evidence/main-510-workshop.json",
+    "docs/evidence/main-510-shared.json",
+    "docs/evidence/main-510-workshop.log.txt",
+    "docs/evidence/main-510-shared.log.txt",
+    "docs/evidence/pr657-workshop.json",
+    "docs/evidence/pr657-shared.json",
+    "docs/evidence/pr657-workshop.log.txt",
+    "docs/evidence/pr657-shared.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Pitch-stable survey and inspection renderer configuration using existing Math3D and PRISMA. See attached implementation evidence.",
+      "evidence": [
+        "engine/render/Renderer3D.h"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Per-view renderer configuration using existing Math3D and PRISMA. See attached architecture evidence.",
+      "evidence": [
+        "engine/render/SunShadowFit.h"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Per-view renderer configuration using existing Math3D and PRISMA. See attached native_api evidence.",
+      "evidence": [
+        "engine/render/SunShadowFit.h"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Per-view renderer configuration using existing Math3D and PRISMA. See attached skill evidence.",
+      "evidence": [
+        "skills/visuals/aiverse-lighting/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Transient native camera and filter configuration has no authored state, independent UI or standalone scene to publish.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "Transient native camera and filter configuration has no authored state, independent UI or standalone scene to publish.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Transient native camera and filter configuration has no authored state, independent UI or standalone scene to publish.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Transient native camera and filter configuration has no authored state, independent UI or standalone scene to publish.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "Transient native camera and filter configuration has no authored state, independent UI or standalone scene to publish.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Eight affine transforms per included box with no allocation. Web fixed disk uses 8 or 12 taps at Medium or High. No frame rate claim.",
+      "evidence": [
+        "engine/render/SunShadowFit.h"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Native cascade tests and renderer syntax passed. Emscripten C++20 syntax passed for the same test. Device validation remains with the SDK host.",
+      "evidence": [
+        "tests/render/sun_shadow_cascade_settings.cpp"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Per-view renderer configuration using existing Math3D and PRISMA. See attached dependencies evidence.",
+      "evidence": [
+        "engine/render/SunShadowFit.h"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Per-view renderer configuration using existing Math3D and PRISMA. See attached headless evidence.",
+      "evidence": [
+        "tests/render/sun_shadow_cascade_settings.cpp"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "Per-view renderer configuration using existing Math3D and PRISMA. See attached examples evidence.",
+      "evidence": [
+        "docs/web-shadow-fit.md"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Mac 5.1.0 integration on c084059162 passed the Workshop and TRANSMUTE selection. Original coverage follows. Per-view renderer configuration using existing Math3D and PRISMA. See attached tests evidence.",
+      "evidence": [
+        "docs/evidence/web-shadow-fit.json",
+        "docs/evidence/main-510-workshop.json",
+        "docs/evidence/main-510-shared.json",
+        "docs/evidence/main-510-workshop.log.txt",
+        "docs/evidence/main-510-shared.log.txt",
+        "docs/evidence/pr657-workshop.json",
+        "docs/evidence/pr657-shared.json",
+        "docs/evidence/pr657-workshop.log.txt",
+        "docs/evidence/pr657-shared.log.txt"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Per-view renderer configuration using existing Math3D and PRISMA. See attached handoff evidence.",
+      "evidence": [
+        "docs/agent-handoffs/web-shadow-fit-075398dd.md",
+        "docs/agent-handoffs/main-510-workshop.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Per-view renderer configuration using existing Math3D and PRISMA. See attached documentation evidence.",
+      "evidence": [
+        "docs/web-shadow-fit.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Transient native camera and filter configuration has no authored state, independent UI or standalone scene to publish.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-lighting",
+      "aiverse-prisma"
+    ],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/pr657-workshop.json",
+    "docs/evidence/pr657-shared.json"
+  ]
+}

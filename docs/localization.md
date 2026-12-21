@@ -19,8 +19,13 @@ aiverse_i18n languages --project my-game --add ar,he          # any BCP 47 tags
 Or MCP `i18n_languages_add {"languages": ["site"]}`, or **Localization → Add the 9 site languages** in
 Studio. This writes `"languages"` to `game.json` and creates `lang/<tag>.json` for each language
 with every translatable key of the game: the game name, map titles and player names, resource,
-type, tech, faction and ability names, and every key your UI documents use. New keys carry the
+type, tech, faction and ability names, command labels, and every key your UI documents use. New keys carry the
 source text and a `// TODO` mark until they are translated.
+
+For a rule in `commands`, the card and the targeting hint share `scriptCommand.<id>`. The
+source text comes from `label` or the command ID when the field is absent. A label such as
+`@custom.key` uses that project key directly. Use `@@` for a literal leading at sign.
+Translation changes only the client display. The original command ID and payload stay intact.
 
 ## 2. Translate with an agent
 

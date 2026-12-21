@@ -1,0 +1,43 @@
+scenario dual verified-build updated profile 3g fast True
+state 5.33 running 0
+join 7.09 a [(1, 0)]
+join 7.3 b [(2, 0)]
+checkpoint 9.76 running 0 20 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip')]
+checkpoint 10.58 running 0 40 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip')]
+checkpoint 11.6 running 0 60 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip')]
+switch 11.6 cut-tick 60
+checkpoint 14.26 recovering -1 60 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip')]
+checkpoint 14.48 running 1 60 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip')]
+join 14.48 a [(1, 0), (1, 60)]
+join 14.48 b [(2, 0), (2, 60)]
+checkpoint 15.78 running 1 62 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip')]
+checkpoint 16.6 running 1 80 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip'), (76, 1, 'nexus_pulse')]
+checkpoint 17.62 running 1 100 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip'), (76, 1, 'nexus_pulse')]
+checkpoint 18.67 running 1 120 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip'), (76, 1, 'nexus_pulse')]
+spare ready seconds 2.881
+b ready seconds 3.484
+a ready seconds 3.539
+first fresh checkpoint seconds 4.185
+a local simulation start 60
+b local simulation start 60
+3g relay 0 dropped 314 of 2078
+3g relay 1 dropped 284 of 1821
+actual-start a [60]
+client a frames 17 counters [('desync', 0), ('timeout', 0), ('[view error]', 0)]
+frame-gaps 1 1 [(0, 10)]
+observed a phase-runner-witness-tick [(1, 100, 100, 0), (1, 90, 100, 10), (2, 90, 100, 60), (2, 75, 95, 77)]
+sent a [(1, 0, 'oath_equip'), (2, 75, 'nexus_pulse')]
+actual-start b [60]
+client b frames 17 counters [('desync', 0), ('timeout', 0), ('[view error]', 0)]
+frame-gaps 2 1 [(0, 10)]
+observed b phase-runner-witness-tick [(1, 100, 100, 0), (1, 90, 100, 10), (2, 90, 100, 60), (2, 75, 95, 82)]
+sent b []
+views 1 common 71 range [0] [79] differences []
+paired-samples 1 [(0, 100, 100), (20, 90, 100), (40, 90, 100), (60, 90, 100)]
+views 2 common 73 range [60] [132] differences [77, 78, 79, 80, 81]
+issue 18.67 peers-differ
+paired-samples 2 [(60, 90, 100), (80, 75, 95), (100, 75, 95), (120, 75, 95)]
+restore-overlap 1 20 at-restore (90, 100) (90, 100) differences-through-restore []
+restore-overlap 2 20 at-restore (90, 100) (90, 100) differences-through-restore []
+expected-actions True confirmed-sample-history 9 last-tick 120
+outcome FAIL fixture True issues ['peers-differ']

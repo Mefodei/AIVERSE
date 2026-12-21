@@ -69,7 +69,11 @@ void Server::Impl::startMatch(Room& r) {
         m->history = std::move(cp.history);
         m->clockTick = m->confirmedNext = cp.tick;
         m->agreed.emplace(cp.tick, cp.hash);
-        for (auto& mb : m->members) mb.nextFrame = cp.tick;
+        // A confirmed-only session cannot step to send its first input until
+        // the relay releases the delay prefix, just as on a fresh start.
+        // Leave the speculative resume path and its pending inputs unchanged.
+        for (auto& mb : m->members)
+            mb.nextFrame = cp.tick + (r.settings.rollbackWindow == 0 ? r.settings.inputDelay : 0);
     }
     r.match = std::move(m);
     r.phase = RoomPhase::InMatch;

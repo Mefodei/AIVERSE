@@ -1,0 +1,11 @@
+{
+  "sha": "6b81a5a433fc43300f3026d2f422acc14cea7915",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nsource tools/env/build_volume.sh\nexport BUILD_VOLUME=\"$(aiverse_build_volume)\"\nexport B=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_oath\"\nexport TMPDIR=\"$B/tmp\" CLANG_MODULE_CACHE_PATH=\"$B/clang\" PYTHONDONTWRITEBYTECODE=1\nmkdir -p \"$TMPDIR\" \"$CLANG_MODULE_CACHE_PATH\"\ncmake -S tests/libraries -B \"$B/standalone\" -DCMAKE_BUILD_TYPE=Debug \"-DCMAKE_CXX_FLAGS=-ffile-prefix-map=$PWD=.\" > \"$B/configure.log\" 2>&1 || { tail -12 \"$B/configure.log\"; exit 1; }\ncmake --build \"$B/standalone\" --target aiverse_oath_inventory_tests aiverse_oath_tests --parallel 3 > \"$B/inventory.log\" 2>&1 || { tail -23 \"$B/inventory.log\"; exit 1; }\n./run-tests.sh --no-build --build-dir \"$B/standalone\" --filter \"^library_oath(_inventory)?$\" > \"$B/inventory-run.log\" 2>&1 || { tail -28 \"$B/inventory-run.log\"; exit 1; }\ngrep -F \"100% tests passed, 0 tests failed out of 2\" \"$B/inventory-run.log\"\n\"$B/standalone/aiverse_oath_inventory_tests\"\n\"$B/standalone/aiverse_oath_tests\"\npython3.12 -B tools/skills/catalog.py check\npython3.12 -B tools/libraries/catalog.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/oath-inventory.log.txt",
+  "sha256": "7f05fc0d9ee21c0d6c353924bb235af8528e05fe17801f9ea100f0403745fcea"
+}

@@ -7,6 +7,7 @@
 #pragma once
 #include "Geometry.h"
 #include "SunShadowAudience.h"
+#include "SunShadowFit.h"
 #include "SunVsmResidentRasterPolicy.h"
 #include <algorithm>
 #include <chrono>
@@ -802,6 +803,18 @@ public:
            biasTexels<.1f||biasTexels>4.f||(maxFilterTexels!=0.f&&(maxFilterTexels<1.5f||maxFilterTexels>64.f)))return false;
         shadowLateralPadding_=lateralMetres;shadowNearPadding_=nearMetres;
         shadowFarPadding_=farMetres;shadowNormalBiasTexels_=biasTexels;shadowMaxFilterTexels_=maxFilterTexels;return true;
+    }
+    // Conventional directional map only. Keep the legacy precision setter's
+    // 100-unit guard. A distant caster may need a much longer depth interval
+    // without increasing lateral texel size or rescaling the entire scene.
+    bool setSunShadowFit(const SunShadowFit& fit) {
+        if (!SunShadowFit::validBox(fit.lo,fit.hi) ||
+            !fit.validDepth() ||
+            !setShadowPrecision(fit.padding,std::min(fit.sunward,100.f),fit.behind,
+                                fit.normalBias,fit.filterTexels)) return false;
+        shadowNearPadding_=fit.sunward;
+        setShadowBounds(fit.lo,fit.hi);
+        return true;
     }
     float shadowWorldTexelMetres()const noexcept{return shadowTexelWorld_;}
     // Scoped capture override: one shared light frustum for every face of a
@@ -3208,7 +3221,13 @@ private:
     bool hasShadowBounds_ = false;
     float3 shadowBoundsMin_{}, shadowBoundsMax_{};
     ShadowQuality quality_ = ShadowQuality::Medium;
+    // WebGL and WebGPU pay the same stable-disk cost on desktop browsers.
+    // Keep an explicit host override via setMobileShadowFilter(false).
+#ifdef __EMSCRIPTEN__
+    bool mobileShadowFilter_ = true;
+#else
     bool mobileShadowFilter_ = false;
+#endif
     bool hwShadowCompare_ = false;
     gfx::TextureViewHandle shadowCompareView_{};
     uint32_t shadowCompareViewFor_ = 0;

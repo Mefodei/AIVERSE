@@ -1,0 +1,61 @@
+deterministic
+ 1/27 Test #326: library_oath_inventory ...........   Passed    0.08 sec
+ 2/27 Test #327: library_oath .....................   Passed    0.06 sec
+ 3/27 Test #328: library_fold .....................   Passed    0.05 sec
+ 4/27 Test #331: library_forensics ................   Passed    0.05 sec
+ 5/27 Test #332: library_glyph ....................   Passed    0.06 sec
+ 6/27 Test #355: library_nexus_damage .............   Passed    0.06 sec
+ 7/27 Test #356: library_nexus_channels ...........   Passed    0.12 sec
+ 8/27 Test #422: ecs_cross_host_inventory_test ....   Passed    0.12 sec
+ 9/27 Test #430: library_parallax .................   Passed    0.05 sec
+10/27 Test #435: library_chronos ..................   Passed    0.04 sec
+11/27 Test #436: library_chronos_ecs ..............   Passed    0.11 sec
+12/27 Test #437: mechanics520_replay ..............   Passed    0.11 sec
+13/27 Test #438: mechanics520_rules_host ..........   Passed    0.21 sec
+14/27 Test #439: library_palimpsest ...............   Passed    0.05 sec
+15/27 Test #521: physics_runtime ..................   Passed    0.82 sec
+16/27 Test #522: mechanics520_combined ............   Passed    0.06 sec
+17/27 Test #523: mechanics520_physics_host ........   Passed    0.08 sec
+18/27 Test #524: physics_nexus_impulse ............   Passed    0.06 sec
+19/27 Test #525: polaris_scene ....................   Passed    0.06 sec
+20/27 Test #526: physics_scene ....................   Passed    0.62 sec
+21/27 Test #563: compute_profile ..................   Passed    0.05 sec
+22/27 Test #564: compute_policy ...................   Passed    0.10 sec
+23/27 Test #582: compute_twin_catalog .............   Passed    0.69 sec
+24/27 Test #583: numeric_mode_debt ................   Passed    4.41 sec
+25/27 Test #838: resonance_policy .................   Passed    0.05 sec
+26/27 Test #897: umbra_policy .....................   Passed    0.04 sec
+27/27 Test #925: polaris_pairs ....................   Passed    0.07 sec
+100% tests passed, 0 tests failed out of 27
+float
+ 1/27 Test #325: library_oath_inventory ...........   Passed    0.10 sec
+ 2/27 Test #326: library_oath .....................   Passed    0.05 sec
+ 3/27 Test #327: library_fold .....................   Passed    0.05 sec
+ 4/27 Test #330: library_forensics ................   Passed    0.05 sec
+ 5/27 Test #331: library_glyph ....................   Passed    0.06 sec
+ 6/27 Test #354: library_nexus_damage .............   Passed    0.07 sec
+ 7/27 Test #355: library_nexus_channels ...........   Passed    0.10 sec
+ 8/27 Test #421: ecs_cross_host_inventory_test ....   Passed    0.94 sec
+ 9/27 Test #429: library_parallax .................   Passed    0.07 sec
+10/27 Test #434: library_chronos ..................   Passed    0.07 sec
+11/27 Test #435: library_chronos_ecs ..............   Passed    0.10 sec
+12/27 Test #436: mechanics520_replay ..............   Passed    0.13 sec
+13/27 Test #437: mechanics520_rules_host ..........   Passed    0.23 sec
+14/27 Test #438: library_palimpsest ...............   Passed    0.06 sec
+15/27 Test #520: physics_runtime ..................   Passed    1.67 sec
+16/27 Test #521: mechanics520_combined ............   Passed    0.79 sec
+17/27 Test #522: mechanics520_physics_host ........   Passed    0.92 sec
+18/27 Test #523: physics_nexus_impulse ............   Passed    0.66 sec
+19/27 Test #524: polaris_scene ....................   Passed    0.65 sec
+20/27 Test #525: physics_scene ....................   Passed    1.24 sec
+21/27 Test #562: compute_profile ..................   Passed    0.04 sec
+22/27 Test #563: compute_policy ...................   Passed    0.08 sec
+23/27 Test #581: compute_twin_catalog .............   Passed    0.77 sec
+24/27 Test #582: numeric_mode_debt ................   Passed    5.58 sec
+25/27 Test #837: resonance_policy .................   Passed    0.06 sec
+26/27 Test #896: umbra_policy .....................   Passed    0.04 sec
+27/27 Test #924: polaris_pairs ....................   Passed    0.08 sec
+100% tests passed, 0 tests failed out of 27
+compute_twin_catalog: OK, 301 algorithms (62 bit-exact, 64 tolerance/conservative, 175 exempt), 40 support headers
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 287 files / 1461 Q16 bridge uses (q16/fromQ16/kQ16One))
+Feature compliance: 12 manifest(s), 0 error(s)

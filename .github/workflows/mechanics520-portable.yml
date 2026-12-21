@@ -1,0 +1,108 @@
+name: Workshop portable gameplay
+on:
+  workflow_dispatch:
+  push:
+    branches: ['5.1.0', '5.2.0', 'codex/workshop_510_delivery', 'codex/aiv520_confirmed']
+    paths:
+      - '.github/workflows/mechanics520-portable.yml'
+      - 'demos/mechanics520/**'
+      - 'libraries/include/aiverselib/mechanics/**'
+      - 'engine/net/Rollback.*'
+      - 'tests/libraries/mechanics520_*.cpp'
+      - 'tests/libraries/palimpsest_tests.cpp'
+      - 'tests/net_mobile/battle_tests.cpp'
+      - 'tests/render/*gpu_fixture.h'
+      - 'tests/render/spatium_gpu_gles.cpp'
+      - 'engine/gfx/gl/**'
+
+permissions:
+  contents: read
+
+jobs:
+  lab:
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Compile the atomic restore with the Microsoft standard library
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cl /nologo /std:c++20 /EHsc /permissive- /bigobj /Zc:__cplusplus /I. /Ilibraries/include /Ithird_party/lua /Ithird_party/imgui /c tests/libraries/palimpsest_tests.cpp /Fo"%RUNNER_TEMP%\palimpsest.obj"
+      - name: Compile the optimized allocation probe and both contact types
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=(-std=c++20 -I. -Ilibraries/include -Ithird_party/lua -Ithird_party/imgui)
+          if [[ "$RUNNER_OS" == Windows ]]; then flags+=(-Wa,-mbig-obj); fi
+          g++ "${flags[@]}" -O2 -Werror=mismatched-new-delete -c tests/libraries/mechanics520_bench.cpp -o "$RUNNER_TEMP/bench.o"
+          g++ "${flags[@]}" -fsyntax-only tests/libraries/mechanics520_project_tests.cpp
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            clang++ "${flags[@]}" -DAIVERSE_SOURCE_DIR='"."' -fsyntax-only tests/net_mobile/battle_tests.cpp
+          fi
+      - name: Run the eleven native exhibits in both numeric modes
+        shell: bash
+        run: |
+          set -euo pipefail
+          g++ --version
+          src=(
+            demos/mechanics520/{Runtime,Canvas,Chronos,Nexus,Polaris,Palimpsest,Oath,Resonance,Parallax,Forensics,Umbra,Fold,Glyph}.cpp
+            engine/core/{Fixed,FixedMath}.cpp engine/sim/Simulation.cpp engine/data/Json.cpp
+            engine/world/{SpatialWorld,TriangleCollision}.cpp
+            third_party/imgui/{imgui,imgui_draw,imgui_tables,imgui_widgets}.cpp
+            engine/net/{Loopback,Rollback,Protocol}.cpp tests/libraries/mechanics520_lab_tests.cpp
+          )
+          flags=(-std=c++20 -O0 -DNDEBUG -ffunction-sections -fdata-sections -fno-fast-math
+                 -ffp-contract=off -I. -Ilibraries/include -Ithird_party/imgui)
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            flags+=(-static -Wa,-mbig-obj)
+          else
+            flags+=(-pthread)
+          fi
+          for mode in 0 1; do
+            echo "AIVERSE_NUMERIC_FLOAT=$mode"
+            g++ "${flags[@]}" -DAIVERSE_NUMERIC_FLOAT="$mode" "${src[@]}" -Wl,--gc-sections -o "lab-$mode.exe"
+            "./lab-$mode.exe" | tee "lab-$mode.log"
+            for scene in chronos nexus polaris palimpsest oath resonance parallax forensics umbra fold glyph; do
+              tr -d '\r' < "lab-$mode.log" | grep -Fx "$scene"
+            done
+            if [[ "$mode" == 0 ]]; then
+              grep -F '44 delayed and duplicate TickBatch scenarios passed' lab-0.log
+            fi
+          done
+
+  gles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      EGL_PLATFORM: surfaceless
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Compare Fixed and Float GPU fixtures with CPU using Mesa GLES
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl-dev libgles-dev libgl1-mesa-dri
+          g++ -std=c++20 -O0 -DNDEBUG -ffunction-sections -fdata-sections -fno-fast-math -ffp-contract=off \
+            -I. -Ilibraries/include -Ithird_party/imgui tests/render/spatium_gpu_gles.cpp \
+            engine/gfx/gl/GfxGL.cpp engine/core/{Fixed,FixedMath}.cpp engine/spatial/CubeSphere.cpp \
+            -Wl,--gc-sections -lEGL -lGLESv2 -pthread -o lab-gles
+          for scene in polaris resonance umbra; do
+            AIVERSE_SPATIUM_GPU_ONLY="$scene" ./lab-gles | tee "$scene.log"
+            for mode in fixed float; do
+              grep -i "^$scene $mode " "$scene.log"
+            done
+          done

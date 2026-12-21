@@ -1,0 +1,18 @@
+Distinct localized cards 19 type names 19 translated keys 43
+i18n text tests: ok
+status 0
+ru       43/43 translated, 0 TODO, 0 missing
+check 0
+No Workshop warnings. Engine warnings excluded from this check.
+fit 0
+ru: warning: type.pull_view is 252% wider than the source (99 px vs 28 px at 16 px): "Притяжение"
+ru: warning: type.north_view is 221% wider than the source (134 px vs 42 px at 16 px): "Северный полюс"
+ru: warning: type.south_view is 170% wider than the source (116 px vs 43 px at 16 px): "Южный полюс"
+ru: warning: scriptCommand.fold_cross is 80% wider than the source (155 px vs 86 px at 16 px): "Перейти через шов"
+ru: warning: scriptCommand.polaris_engage is 77% wider than the source (165 px vs 94 px at 16 px): "Притянуть магнитом"
+ru: warning: scriptCommand.resonance_stop is 59% wider than the source (178 px vs 112 px at 16 px): "Выключить резонатор"
+ru: warning: type.gate is 58% wider than the source (56 px vs 35 px at 16 px): "Ворота"
+ru: warning: type.oath_view is 57% wider than the source (54 px vs 34 px at 16 px): "Клятва"
+ru: warning: map.workshop.player.2 is 54% wider than the source (107 px vs 69 px at 16 px): "Наблюдатель"
+ru: warning: scriptCommand.fold_toggle is 53% wider than the source (145 px vs 95 px at 16 px): "Переключить шов"
+10 string(s) much wider than the source; check them on a phone screen (i18n_fit_check)

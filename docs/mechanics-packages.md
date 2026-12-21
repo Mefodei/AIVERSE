@@ -57,7 +57,9 @@ block of eight here before using it.
 | 120..127 | last-standing (own `lastStandingSave` / `lastStandingLoad`, engine/mechanics/laststanding/Persistence.h) |
 | 128..135 | vehicle-controllers race sessions (128 `RaceSessionState`) |
 | 136..143 | anatomy-damage (136 `AnatomyBodyState`, 137 `AnatomyBodyComponent`, 138 `AnatomyCommandQueue`) |
-| 144..199 | free |
+| 144..175 | free |
+| 176..183 | portals-rewind (176 ChronosClip, 177 PalimpsestHistory, 178..183 reserved) |
+| 184..199 | free |
 
 ## Native/host integration
 
@@ -808,7 +810,7 @@ priority/cooldowns/once/tie-break, backlog limits, skip-read and auto-advance, s
 continuation, rejected ticks/commands and invalid data paths, and the ActionBotsConsumer chain in a standalone driver.
 Not run: CMake/isolation, `aiverse_tests`, native module export, headless restore matches, clang/MSVC.
 
-## Physical interactions (physical-interactions 0.1.0)
+## Physical interactions (physical-interactions 0.2.0)
 
 Headers under `genre/`: `PhysicalInteractions.h` (umbrella + `InteractionDefinitions`), `Carry.h`, `Push.h`, `Ropes.h`,
 `Doors.h`, `Platforms.h`, `Breakables.h`, shared `PhysicalCommon.h` (events, `WorldCollision`, swept move) and
@@ -837,6 +839,24 @@ or a repeated/backwards tick return nullopt with the state untouched. Inputs may
 processed by ascending ids. Outputs are the updated state plus `InteractionEvent{kind, object, actor, value, collider,
 position}` (value = reason code, impulse/tension in milli-units, stage id, ...) and per-mechanic status lists. No
 rendering, audio or animation. Units: metres, kilograms, seconds, newtons; yaw/pitch in turns (yaw 0 faces +Z).
+
+**PARALLAX preview.** `Parallax.h` adds `previewParallax(prop, pose, from, to, depth, limits)`.
+Supply the approved eye positions, yaw, pitch and vertical FOV in turns. Depth in metres is
+measured along the view axis. The result places the centre on the new ray, scaling half
+extents by the ratio of the two visible heights at the object centre. This preserves the
+apparent size of a camera-facing slice. It does not depend on pixels or viewport resolution.
+Views outside 10–160 degrees, clipped centres, invalid extents or out-of-range scale return
+an empty optional. Recheck visibility, occupancy, ownership and support before any mutation.
+The preview has no persistent state. Test with `library_parallax`.
+
+For a world-aware preview use `checkParallaxPlacement(space, generation, prop, pose,
+from, to, depth, limits, supportGap)`. Supply the live box collider generation.
+Both centres must be visible. The centre of the base must be supported
+within supportGap (default 1 cm) by a surface with normal.y at least 0.7.
+The shared collision adapter checks strict overlap against indexed bounds.
+Triangle bounds can conservatively reject a proposal. On success retain
+the support ID and generation. Recheck all queries and permissions before
+applying changes. A preview never moves a collider.
 
 **Carry/throw.** `stepCarry` processes flights first (ascending object), then carriers (ascending id): drop, throw
 when the `charge` level falls, pickup, hold update. Pickup is refused (`PickupRefused`: TooHeavy above `maxMass`,
@@ -1735,19 +1755,77 @@ Destructible structures of box pieces: area damage, fracture into fragments, sup
 
 Limits: Box pieces only (no arbitrary mesh slicing); support is connectivity, not stress analysis; no soft bodies.
 
-### Portals and time rewind (portals-rewind 0.1.0, Q4)
+### Portals and time rewind (portals-rewind 0.4.0, Q4)
 
 `libraries/include/aiverselib/mechanics/PortalsRewind.h`, target `AIVERSE::lib_portals_rewind`, skill `skills/gameplay/aiverse-portals-rewind/SKILL.md`.
 
-Linked portals with position/velocity/facing transfer and recursive view transforms, plus gameplay time rewind over a bounded snapshot history with an energy budget.
+Linked portals with FOLD traversal, bounded rewind, CHRONOS command playback and PALIMPSEST structural history.
 
 - Portals: define pairs (`Portal`: center, normal, up, half size, link). Each tick call `crossPortals(portals, cooldowns, tick, previous, bodies)` after movement and apply the crossings.
+- FOLD: include `<aiverselib/mechanics/portals-rewind/Fold.h>`. Call `mapFoldPoint(portals, id, local)` with metre coordinates (right, up, zero). Use the returned surface ID, local and world points. Reject an empty result.
+- Use reciprocal open surfaces with equal apertures, half extents 0.01 to 1000 m, orthonormal frames and speed scale 1. Both directions must match the portal transforms to within 1 mm per axis. For an admitted crossing use `foldRay`, `foldBody` or `foldProjectile`. Resolve the nearest surface before each call and trace the returned remainder. Retain one `FoldBudget` per object or ray for the entire tick. Stop after eight crossings or a refusal. The host owns collisions, region availability and movement authorization.
 - Rendering recursion: apply `portalTransformPoint/Direction` to the camera once per depth level.
 - Rewind: `recordRewind(config, history, tick, snapshotBytes)` every tick (use mechanics::save output or a world snapshot); `rewindTo(history, tick)` returns the snapshot to restore and spends energy.
+- PALIMPSEST: include <aiverselib/mechanics/portals-rewind/Palimpsest.h>. Attach PalimpsestHistory{owner, pieceId, windowTicks} to one live entity with StructureState. Use stable piece IDs and 1 to 3600 ticks.
+- After damage call history.record(world, owner, tick). The first sample requires a live piece. Query history.at(world, owner, pieceId, tick) for an exact observation. An absent piece differs from an unavailable tick. Neither call changes the structural owner or world clock. Persist with mechanics::save/load (kind 177).
 - This is gameplay rewind; engine/actor rewind history stays lag compensation.
 - Persist PortalCooldowns (kind 203); RewindHistory (kind 204) only for small histories (save limit 1 MB).
 
-Limits: No portal-in-portal physics for bodies larger than the opening; rewind of single objects (local time bubbles) is left to the owner.
+Limits: CHRONOS proposes one action per tick for host validation (kind 176). No portal-in-portal physics for bodies larger than the opening; PALIMPSEST: call `checkPalimpsestRestore(world, owner, tick, original, config, collision, authorize)` with a trusted template and the live collision adapter. The read-only inventory callback checks the current debris ID. Invalid or ambiguous debris, missing support and occupied volume reject the whole proposal. Repeat checks at commit. World mutation remains with the host.
+
+Use `<aiverselib/mechanics/portals-rewind/Chronos.h>` and the same target
+(`aiverse_native_use_libraries(target portals-rewind)`). Record approved single-actor
+commands only, one per tick or an explicit idle. Exclude opaque arguments, grants,
+spawn actions, system commands and all output from doubles at the host boundary.
+Use a real simulation tick rate of 1..120. Clips retain at most 30 seconds.
+
+```cpp
+namespace m = aiverse::lib::mechanics;
+// source and actor are distinct live handles. accepted belongs to source.
+auto& recording = world.add<m::ChronosClip>(source);
+recording.source = source;
+recording.player = accepted.player;
+recording.firstTick = accepted.tick;
+recording.tickRate = 20;
+if (!m::recordChronos(recording, world, accepted.tick, &accepted)) return;
+auto copy = recording;
+if (!m::startChronos(copy, world, actor, playbackTick)) return;
+auto& clip = world.add<m::ChronosClip>(actor, std::move(copy));
+auto result = m::stepChronos(clip, world, playbackTick);
+```
+
+Record consecutive ticks using nullptr during pauses. Start after capture ends.
+Call stepChronos on consecutive ticks until cursor reaches frames.size().
+Rejected leaves the cursor unchanged. Idle and StaleTarget consume one slot.
+Proposed carries a fresh command with seq zero. The authoritative host rechecks
+ownership, allowed type and payload, resources and current geometry, then
+assigns sequence and dispatches once. Self targets follow the double.
+The policy never submits external input. Persist and hash the ECS row through
+save/load and policyHash (kind 176, same numeric mode). See
+`tests/libraries/chronos_tests.cpp` and CTest library_chronos.
+For scheduled ECS playback include `<aiverselib/mechanics/portals-rewind/ChronosEcs.h>`.
+During setup register `addChronosPlayback(sim, dispatch, actionAccess)` before
+movement and `addChronosCleanup(sim, release, releaseAccess)` after all consumers.
+Both callbacks take Simulation& followed by const Command& or Entity respectively.
+Declare their World dependencies. Dispatch runs the ordinary checked gameplay
+action directly, with no external input submission. Keep clip changes and
+structural changes out of both callbacks. Release held items before removal.
+
+Include `chronosCommandAccess()` alongside command owner access. At a trusted
+barrier use `beginChronosRecording(sim, source, player)`. Call
+`captureChronosAction(sim, accepted)` after successful live actions only.
+The first eligible receipt per tick wins. Playback fills idle slots.
+Call `spawnChronosDouble(sim, source, player, limit)` at a structural barrier,
+check the returned handle and install only permitted host components. Use one
+trusted limit of 1..8 per source. A copy starts after the last recorded tick.
+The ECS clip uses the native schema chronos.clip v1. The host must persist
+actor and device state too. See `tests/libraries/chronos_ecs_tests.cpp`.
+Player commands run first. Competing doubles then dispatch in ascending packed
+entity order. Let the existing action owner accept or refuse each request.
+At an authorized command boundary use `cancelChronosDouble(sim, source, actor, player)`
+instead of destroying the actor directly. Cleanup releases held devices
+before removal. See `tests/libraries/chronos_vault.inc` for stepMotion and
+a two-lever vault. Network replication and authoring are pending.
 
 ### Item affixes, sockets and reactions (item-affixes 0.1.0, A2)
 

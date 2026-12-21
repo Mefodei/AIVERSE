@@ -83,7 +83,12 @@
     "docs/evidence/macro-consumer-review-dec02.json",
     "docs/evidence/renderer3d-motion-history.json",
     "docs/evidence/renderer3d-motion-history.log.txt",
-    "docs/agent-handoffs/renderer3d-motion-history.md"
+    "docs/agent-handoffs/renderer3d-motion-history.md",
+    "docs/agent-handoffs/main-510-workshop.md",
+    "docs/evidence/main-510-shared.json",
+    "docs/evidence/main-510-shared.log.txt",
+    "docs/evidence/pr657-shared.json",
+    "docs/evidence/pr657-shared.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -199,7 +204,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Recorded run (exit 0) on the tested SHA: all RT/PRISMA tests, no-RT / no-bindless variants, renderbench captures.\n2026-12-04 review. Current Mac RT scene contract passed. Recorded M3 Ultra full and hybrid runs both traced rays with temporal accumulation. The Vulkan comparisons used lavapipe.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. Current reports cover common renderer fixtures, Metal fallback and indexed Vulkan. Prior feature-specific results above remain historical.\nShared-header verification at 62c16eca72 on macOS arm64 Release. Five CTests passed including RT scene contracts, AO layout and additive blend pixels. Historical GPU ray tracing, full-suite and other platform runs above were not repeated.\n2026-12-17 Mac recheck on b65f633f9d code. The current RT scene suite passed all 144 checks. A procedural 640x360 scene traced full and hybrid reflections on Metal with temporal accumulation. No current Vulkan result.",
+      "note": "Mac shared API regression on c084059162 passed 25 CTests, the ECS checks, layer checks and compute catalog. Original coverage follows. Recorded run (exit 0) on the tested SHA: all RT/PRISMA tests, no-RT / no-bindless variants, renderbench captures.\n2026-12-04 review. Current Mac RT scene contract passed. Recorded M3 Ultra full and hybrid runs both traced rays with temporal accumulation. The Vulkan comparisons used lavapipe.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA grouped rendering review. Current reports cover common renderer fixtures, Metal fallback and indexed Vulkan. Prior feature-specific results above remain historical.\nShared-header verification at 62c16eca72 on macOS arm64 Release. Five CTests passed including RT scene contracts, AO layout and additive blend pixels. Historical GPU ray tracing, full-suite and other platform runs above were not repeated.\n2026-12-17 Mac recheck on b65f633f9d code. The current RT scene suite passed all 144 checks. A procedural 640x360 scene traced full and hybrid reflections on Metal with temporal accumulation. No current Vulkan result.",
       "evidence": [
         "docs/evidence/rt-reflections-linux-vulkan-20261129.json",
         "docs/evidence/museum-final-20261202/measurements.json",
@@ -214,7 +219,11 @@
         "docs/evidence/renderer3d-motion-history.json",
         "docs/evidence/renderer3d-motion-history.log.txt",
         "docs/evidence/release50-render-history-cpu-1217.json",
-        "docs/evidence/release50-render-history-metal-1217.json"
+        "docs/evidence/release50-render-history-metal-1217.json",
+        "docs/evidence/main-510-shared.json",
+        "docs/evidence/main-510-shared.log.txt",
+        "docs/evidence/pr657-shared.json",
+        "docs/evidence/pr657-shared.log.txt"
       ]
     },
     "handoff": {
@@ -222,7 +231,8 @@
       "note": "Handoff with integration, API, keys, runs, Mac steps, junctions, denoiser interface.",
       "evidence": [
         "docs/handoffs/rt-reflections-2026-11-29.md",
-        "docs/agent-handoffs/release50-render-history-1217.md"
+        "docs/agent-handoffs/release50-render-history-1217.md",
+        "docs/agent-handoffs/main-510-workshop.md"
       ]
     },
     "documentation": {
@@ -259,7 +269,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/release50-render-history-cpu-1217.json",
-    "docs/evidence/release50-render-history-metal-1217.json"
+    "docs/evidence/pr657-shared.json"
   ]
 }

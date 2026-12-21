@@ -354,3 +354,5 @@ See `docs/virtual-shadow-maps-lumaweave-plan.md` and Stage 44 handoff. Author `r
 ## Gradient sky dome (cheap sky on every tier)
 
 `lighting.skyDome` (game.json / map, `lighting_set {"skyDome": ...}`) draws a gradient sky behind all geometry instead of the flat clear colour: fog colour at the horizon, `zenith` above `height`, sun `glow` lobes and a disc; it follows day, dusk, night and storms (GameLights). Renderer: `Renderer3D::drawSkyDome` (engine/render/Renderer3DSkyDome.cpp, SkyDomeShaders.h), GLSL and MSL, every quality tier. Use it where the PRISMA physical sky is too heavy (web, phones, Low post quality); the physical sky still paints over it where it runs. docs/game-format.md (lighting block).
+
+For web inspection cameras see [shadow coverage and temporal stability](../../../docs/web-shadow-fit.md).

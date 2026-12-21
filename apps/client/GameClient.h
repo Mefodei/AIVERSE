@@ -522,7 +522,8 @@ private:
     void issueScriptCommand(int index, Entity target, Vec3 point, bool havePoint);
     bool scriptCommandClick(const platform::Event& e);
     bool mapClickTap(float x, float y);   // rules "mapClick": send the tap command at a screen point (ClientScriptCmd.cpp)
-    bool scriptCommandKey(platform::Key k);
+    void bindCommandCards();
+    bool scriptCommandKey(const std::vector<std::string>& actions, bool repeat);
     std::string scriptCommandHint();
     void issueViewCommands();
     // ClientScriptUi.cpp: view scripts' ui.* -> data model "script" and ui/hud documents (scriptui.lua)
@@ -530,6 +531,7 @@ private:
     void scriptUiReset();
     void scriptUiFrame();
     int scriptCmd_ = -1;
+    std::vector<Entity> scriptSelection_;
     void buildOverlays(UiState& s);
     void loadDocuments();
     bool reloadUiForPatch();   // LivePatch Kind::Ui (ClientUi.cpp)

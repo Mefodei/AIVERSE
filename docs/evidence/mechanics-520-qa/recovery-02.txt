@@ -1,0 +1,8 @@
+client SHA256 96e3d91e9d901fcd2c420ccfc6925572fdb0dbd6005e28d1a1324f845f05242c
+started two graphical clients
+Stopped AssertionError [('<stdin>', 91), ('graphical_recovery_workshop.py', 187), ('graphical_recovery_workshop.py', 163)]
+process a frame samples 23
+no measurement a view attached False
+process b frame samples 24
+no measurement b view attached False
+FAIL

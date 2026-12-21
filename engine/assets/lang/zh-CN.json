@@ -310,7 +310,7 @@
   "net.chat_line": "{name}：{text}",
   "net.desync": "在第 {tick} 帧不同步",
   "net.rating_up": "积分 +{delta}",
-  "net.rating_down": "积分 −{delta}",
+  "net.rating_down": "积分 -{delta}",
   "net.bot": "电脑 {slot}",
   "net.markup.paused": "{name} 打开了 MARKUP：所有人的游戏已暂停",
   "net.markup.paused_orphaned": "{name} 在 MARKUP 中离开：任何玩家都可以继续游戏",

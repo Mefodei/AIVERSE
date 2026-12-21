@@ -21,12 +21,14 @@
     "demos/transmute/main.cpp",
     "demos/transmute/shader_pack.py",
     "demos/transmute/viewer.js",
+    "docs/agent-handoffs/main-510-workshop.md",
     "docs/agent-handoffs/native-ecs-persistence.md",
     "docs/agent-handoffs/transmute-demo.md",
     "docs/agent-handoffs/transmute-initial.md",
     "docs/agent-handoffs/transmute-tools.md",
     "docs/agent-handoffs/transmute-warning.md",
     "docs/agent-handoffs/transmute.md",
+    "docs/agent-handoffs/workshop-510-delivery.md",
     "docs/agents/feature-policy.json",
     "docs/devlog/entries/2026-12-20-gameplay-transmute.json",
     "docs/devlog/live/entries/2026-12-20.json",
@@ -87,6 +89,10 @@
     "docs/evidence/transmute-warning-web.json",
     "docs/evidence/transmute-warning-web.log.txt",
     "docs/evidence/transmute-warning-webkit.jpg",
+    "docs/evidence/workshop-510-combined.json",
+    "docs/evidence/workshop-510-combined.log.txt",
+    "docs/evidence/workshop-510-verified.json",
+    "docs/evidence/workshop-510-verified.log.txt",
     "docs/features/compute-profiler.json",
     "docs/features/studio-hierarchy-groups-50.json",
     "docs/features/transmute.json",
@@ -117,7 +123,15 @@
     "tools/mcp/audit_registry.py",
     "tools/mcp/test_transmute_stdio.py",
     "tools/site/web_demos.py",
-    "tools/skills/catalog.py"
+    "tools/skills/catalog.py",
+    "docs/evidence/main-510-workshop.json",
+    "docs/evidence/main-510-shared.json",
+    "docs/evidence/main-510-workshop.log.txt",
+    "docs/evidence/main-510-shared.log.txt",
+    "docs/evidence/pr657-workshop.json",
+    "docs/evidence/pr657-shared.json",
+    "docs/evidence/pr657-workshop.log.txt",
+    "docs/evidence/pr657-shared.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -273,7 +287,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac arm64 Fixed and Float ASan + UBSan, compute catalog, policy, profile and numeric mode checks passed. Consumer 6/6, GameCore loopback, MCP and Chrome WebGPU passed. Registered checks 8/8, StudioSession, Metal frame, regenerated bundle, site and bilingual popup passed. See integration handoff for Mac quick. The web maintenance check covers the pinned bundle, both languages, narrow and wide layouts, successful Chrome interactions and unsupported WebGPU. The earlier native results are historical.",
+      "note": "Mac 5.1.0 integration on c084059162 passed the Workshop and TRANSMUTE selection. Original coverage follows. Mac arm64 Fixed and Float ASan + UBSan, compute catalog, policy, profile and numeric mode checks passed. Consumer 6/6, GameCore loopback, MCP and Chrome WebGPU passed. Registered checks 8/8, StudioSession, Metal frame, regenerated bundle, site and bilingual popup passed. See integration handoff for Mac quick. The web maintenance check covers the pinned bundle, both languages, narrow and wide layouts, successful Chrome interactions and unsupported WebGPU. The earlier native results are historical.",
       "evidence": [
         "docs/evidence/transmute-rhi-510.json",
         "docs/evidence/transmute-stage4b.json",
@@ -285,7 +299,25 @@
         "docs/evidence/transmute-warning-web.json",
         "docs/evidence/transmute-warning-web.log.txt",
         "docs/evidence/transmute-warning-combined.json",
-        "docs/evidence/transmute-warning-combined.log.txt"
+        "docs/evidence/transmute-warning-combined.log.txt",
+        "docs/evidence/transmute-verified-510.json",
+        "docs/evidence/transmute-verified-510.log.txt",
+        "docs/evidence/transmute-net-version-510.log.txt",
+        "docs/evidence/transmute-net-version-510.json",
+        "docs/evidence/transmute-verified-version-510.json",
+        "docs/evidence/transmute-verified-version-510.log.txt",
+        "docs/evidence/workshop-510-combined.json",
+        "docs/evidence/workshop-510-combined.log.txt",
+        "docs/evidence/workshop-510-verified.json",
+        "docs/evidence/workshop-510-verified.log.txt",
+        "docs/evidence/main-510-workshop.json",
+        "docs/evidence/main-510-shared.json",
+        "docs/evidence/main-510-workshop.log.txt",
+        "docs/evidence/main-510-shared.log.txt",
+        "docs/evidence/pr657-workshop.json",
+        "docs/evidence/pr657-shared.json",
+        "docs/evidence/pr657-workshop.log.txt",
+        "docs/evidence/pr657-shared.log.txt"
       ]
     },
     "handoff": {
@@ -297,7 +329,9 @@
         "docs/agent-handoffs/transmute-tools.md",
         "docs/evidence/transmute-rhi-510.log.txt",
         "docs/evidence/transmute-main-510.log.txt",
-        "docs/agent-handoffs/transmute-warning.md"
+        "docs/agent-handoffs/transmute-warning.md",
+        "docs/agent-handoffs/main-510-workshop.md",
+        "docs/agent-handoffs/workshop-510-delivery.md"
       ]
     },
     "documentation": {
@@ -346,6 +380,7 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/transmute-warning-combined.json"
+    "docs/evidence/pr657-workshop.json",
+    "docs/evidence/pr657-shared.json"
   ]
 }

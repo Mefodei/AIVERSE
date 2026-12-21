@@ -378,13 +378,26 @@ bool NativeModules::filterCommand(GameCore& rts, Simulation& sim, Command& cmd) 
             !entries_[i].instance->filterCommand(rts, sim, sim.world().resource<NativeStore>()->modules[i], cmd)) return false;
     return true;
 }
-#define AIVERSE_NATIVE_EACH(bit) \
-    auto* store = sim.world().resource<NativeStore>(); \
-    if (store) for (size_t i = 0; i < entries_.size() && i < store->modules.size(); ++i) if (entries_[i].instance->hooks() & (bit))
-void NativeModules::sceneBodies(GameCore& rts, Simulation& sim, std::vector<NativeModule::Body>& out) const {
-    AIVERSE_NATIVE_EACH(kHookScene) entries_[i].instance->sceneBodies(rts, sim, store->modules[i], out);
+void NativeModules::sceneBodies(GameCore& game, Simulation& sim, std::vector<NativeModule::Body>& out) const {
+    sceneBodies(game, sim, 0, out);
 }
-#undef AIVERSE_NATIVE_EACH
+
+void NativeModules::sceneBodies(GameCore& game, Simulation& sim, uint8_t viewer,
+                                 std::vector<NativeModule::Body>& out) const {
+    const auto& world = sim.world();
+    const auto* store = world.resourceConst<NativeStore>();
+    const auto* seat = viewer ? world.tryGetConst<PlayerInfo>(sim.playerEntity(viewer)) : nullptr;
+    for (size_t i = 0; i < entries_.size(); ++i) {
+        const auto& module = *entries_[i].instance;
+        if (!(module.hooks() & kHookScene)) continue;
+        if (module.typed()) {
+            if (seat && seat->slot == viewer)
+                module.viewerBodies(game, world, viewer, out);
+        } else if (store && i < store->modules.size()) {
+            module.sceneBodies(game, sim, store->modules[i], out);
+        }
+    }
+}
 
 namespace {
 bool boundedNativeView(const Json& value,std::size_t depth,std::size_t& nodes){

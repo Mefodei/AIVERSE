@@ -19,7 +19,25 @@ public:
     static std::unique_ptr<NativeModule> installer() {
         auto module = std::make_unique<NativeModule>();
         auto* system = &module->resource.emplace(NativeModule::ResourceOps{});
-        system->init_ = &Logic::setup;
+        if constexpr (requires { &Logic::scriptCommand; }) {
+            // Installer modules keep state in their own registered ECS owners. Dispatch
+            // validated command cards without allocating a legacy module store or tick.
+            static_assert(requires { Logic::commandAccess(); }, "declare command access");
+            system->init_ = [](Simulation& sim, const Json& config) {
+                if (!sim.commandAccess()) throw std::logic_error("native host has no command system");
+                Logic::setup(sim, config);
+                auto commands = *sim.commandAccess();
+                commands.include(Logic::commandAccess());
+                sim.setCommandAccess(std::move(commands));
+            };
+            system->scriptCommand_ = &Logic::scriptCommand;
+        } else {
+            system->init_ = &Logic::setup;
+        }
+        if constexpr (requires { &Logic::viewerBodies; }) {
+            module->viewerBodies = &Logic::viewerBodies;
+            module->hookMask |= kHookScene;
+        }
         system->hash_ = [](const World&, Hasher& hash) { hash.u32(0); hash.u32(0); };
         system->project_ = [](const World&) { return NativeState{}; };
         if constexpr (requires { &Logic::viewSnapshot; }) module->viewSnapshot = &Logic::viewSnapshot;

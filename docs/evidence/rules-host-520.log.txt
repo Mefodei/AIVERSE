@@ -1,0 +1,21 @@
+Cached support objects for fixed
+Cached support objects for float
+Running fixed host checks
+PASS Simulation NEXUS heat / OATH equip / FORENSICS custody / GLYPH gate path and replay
+Running float host checks
+PASS Simulation NEXUS heat / OATH equip / FORENSICS custody / GLYPH gate path and replay
+PASS ECS transactional cross-genre inventory and COW rollback
+PASS OATH inventory rejection, forced use, two consumers, breach and replay
+PASS FORENSICS custody, IMPRINT, disclosure, private projection, revocation, reconnect, rumor, alibi, archive and COW replay
+PASS GLYPH observations, refutations, scoped sharing, gate lock execution, archive and COW replay
+PASS NEXUS motion and damage, two hosts, access, save and rollback
+Validated 342 skills, 27 intents and isolated library mappings
+Validated 166 catalog entries
+0 error(s), 0 warning(s)
+PASS ecs_only_engine: zero findings
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 287 files / 1461 Q16 bridge uses (q16/fromQ16/kQ16One))
+Feature gate: 4 manifest(s), 0 error(s)
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+Feature compliance: 4 manifest(s), 0 error(s)

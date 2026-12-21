@@ -1,0 +1,41 @@
+client SHA256 96e3d91e9d901fcd2c420ccfc6925572fdb0dbd6005e28d1a1324f845f05242c
+started two graphical clients
+agreed tick 20 checksum 11970228495978094416
+agreed tick 60 checksum 15164926584303478862
+primary stopped
+agreed tick 60 checksum 15164926584303478862
+agreed tick 80 checksum 16214337567220975516
+Stopped AssertionError other [('<stdin>', 98), ('graphical_recovery_workshop.py', 199), ('graphical_recovery_workshop.py', 193)]
+process a log classes [('[view', 147), ('[lua', 0), ('[net', 0), ('[script', 0), ('[error', 0), ('[online', 0), ('[battle', 0), ('error', 0), ('warning', 0)]
+process a trace [view] t=0 WS04 ready
+process a trace [view] t=0 WS04 sample	2	0	100	100	true
+process a trace [view] t=20 WS04 sample	2	20	85	95	true
+process a trace [view] t=40 WS04 sample	2	40	75	95	true
+process a trace [view] t=60 WS04 sample	2	60	75	95	true
+process a trace [view] t=80 WS04 sample	2	80	75	95	true
+process a trace [view] t=100 WS04 sample	2	100	75	95	true
+process a trace [view] t=0 WS04 ready
+process a trace [view] t=60 WS04 sample	2	60	75	95	true
+process a trace [view] t=80 WS04 sample	2	80	60	90	true
+process a trace [view] t=100 WS04 sample	2	100	60	90	true
+process a trace [view] t=120 WS04 sample	2	120	60	90	true
+process b log classes [('[view', 148), ('[lua', 0), ('[net', 0), ('[script', 0), ('[error', 0), ('[online', 0), ('[battle', 0), ('error', 0), ('warning', 0)]
+process b trace [view] t=0 WS04 ready
+process b trace [view] t=0 WS04 sample	1	0	100	100	true
+process b trace [view] t=10 WS04 sample	1	10	100	100	true	nexus_pulse
+process b trace [view] t=25 WS04 sample	1	25	85	95	true	oath_equip
+process b trace [view] t=45 WS04 sample	1	45	75	95	true
+process b trace [view] t=65 WS04 sample	1	65	75	95	true
+process b trace [view] t=85 WS04 sample	1	85	75	95	true
+process b trace [view] t=0 WS04 ready
+process b trace [view] t=60 WS04 sample	1	60	75	95	true
+process b trace [view] t=70 WS04 sample	1	70	75	95	true	nexus_pulse
+process b trace [view] t=90 WS04 sample	1	90	60	90	true
+process b trace [view] t=110 WS04 sample	1	110	60	90	true
+process a frame samples 74
+seat 2 sent []
+seat 2 observed [(1, 0, 100, 100), (1, 12, 85, 95), (1, 27, 75, 95), (1, 47, 75, 95), (1, 67, 75, 95), (1, 87, 75, 95), (2, 60, 75, 95), (2, 72, 60, 90), (2, 92, 60, 90), (2, 112, 60, 90), (2, 132, 60, 90), (2, 201, 60, 90)]
+process b frame samples 73
+seat 1 sent [(1, 10, 'nexus_pulse'), (1, 25, 'oath_equip'), (2, 70, 'nexus_pulse')]
+seat 1 observed [(1, 0, 100, 100), (1, 12, 85, 95), (1, 27, 75, 95), (1, 47, 75, 95), (1, 67, 75, 95), (1, 87, 75, 95), (2, 60, 75, 95), (2, 72, 60, 90), (2, 92, 60, 90), (2, 112, 60, 90), (2, 132, 60, 90), (2, 201, 60, 90)]
+FAIL

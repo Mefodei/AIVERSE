@@ -1,0 +1,4 @@
+PARALLAX scale, turn, depth, bounds, clipping, repeatability passed
+Numeric-0 PASS
+PARALLAX scale, turn, depth, bounds, clipping, repeatability passed
+Numeric-1 PASS

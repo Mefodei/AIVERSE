@@ -1,6 +1,6 @@
 ---
 name: aiverse-society
-description: Use AIVERSE SOCIETY for Trust-based NPC knowledge propagation and replay-safe triggers for existing AI, quests and dialogue.
+description: Use AIVERSE SOCIETY for FORENSICS witness accounts, trust-based NPC knowledge propagation and replay-safe triggers for existing AI, quests and dialogue.
 ---
 # SOCIETY — AIVERSE skill
 
@@ -67,3 +67,30 @@ Source regression covers one-hop across two ticks, low trust rejection, high-bit
 
 ## Optional topic disclosure filtering
 For fictional secret-topic mechanics, explicitly call `society::registerDisclosurePersistence(sim)` once during setup and attach `society::DisclosureScope` to owner-selected people. `shareTopics` defaults to zero on a scoped source; `receiveTopics` defaults to all bits. Existing `advance` intersects those masks before contact propagation. Missing scope preserves legacy behavior; this is not retroactive knowledge revocation and does not restrict direct owner-authorized Message intake. For bounded conflicting-report assessment use the AI Espionage section in `skills/ai/aiverse-behavior/SKILL.md`, not another rumor engine. Native acceptance pending.
+
+## FORENSICS item histories and witness claims
+
+Include `aiverselib/world/SocietyForensics.h` with the existing
+`AIVERSE::libraries` target. Add a private ForensicFile to the item.
+recordCustody consumes a confirmed transfer and the sampled IMPRINT
+cell at that tick. Supply custodyAccess() to the owner system. Call
+recordClaim with a distinct reserved SOCIETY topic per original account.
+Use the normal message and contact path to share a topic. For a retelling,
+reuse the original bit. Never reassign it while anyone retains knowledge.
+
+Use investigate only for a server-authorized viewer, passing the item,
+suspect and incident. Return only that viewer's aggregate. Never send the
+private file, trace cells or raw source handles to clients. Use io schema 1
+with server-private saves. See `docs/ecs-mechanic-composition.md` and
+`tests/libraries/forensics_tests.cpp`. Run CTest library_forensics.
+
+For a viewer stream call investigationUpdate with the server-resolved
+identity and authorization predicate. Supply a public refresh counter and
+use fixed cadence. Apply via applyInvestigationUpdate to an InvestigationView.
+Keep different subscribers, sessions and cases separate. Send an empty
+update on revocation and discard the view on disconnect. See the FORENSICS
+client projection example in `docs/ecs-mechanic-composition.md`.
+
+## Host barrier
+
+At an ordered host barrier after IMPRINT, call `society::transferEvidence` for a privately bound, unique, single-unit inventory type. Pass an authenticated resolver that checks the actor, endpoints, kind, cell and item identity and returns the bound type or zero. Use increasing event ids. This synchronous transaction replaces the ordinary queued transfer for that item. Never replicate the private file. See `tests/libraries/rules_host_tests.cpp`.

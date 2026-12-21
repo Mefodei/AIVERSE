@@ -1,0 +1,11 @@
+{
+  "sha": "69c21f7326e4649d49a5c01c0bb76fd9a94e9251",
+  "argv": [
+    "bash",
+    "-ec",
+    "for mode in 0 1; do\nclang++ -std=c++20 -Wall -Wextra -Werror -pedantic -I. -Ilibraries/include -DAIVERSE_NUMERIC_FLOAT=$mode -DNDEBUG -ffile-prefix-map=\"$PWD\"=. -fsanitize=address,undefined -fno-sanitize-recover=all tests/libraries/parallax_tests.cpp engine/world/SpatialWorld.cpp engine/world/TriangleCollision.cpp engine/core/Fixed.cpp engine/core/FixedMath.cpp -o \"$BUILD_ROOT/parallax-$mode\" > \"$BUILD_ROOT/clang-$mode.log\" 2>&1\n\"$BUILD_ROOT/parallax-$mode\"\necho \"Numeric-$mode PASS\"\ndone"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/parallax-520-stage2.log.txt",
+  "sha256": "badb5da18d37063b9689b3b481f4edaae38cc35acbde21ed76f2668b46743aa7"
+}

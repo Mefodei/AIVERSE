@@ -174,7 +174,16 @@ int main(int argc, char** argv) {
         d.position.z=-.25f;auto left=s.create(d);
         d.position.z=.38f;auto behind=s.create(d);
         require(mover&&right&&left&&behind,"rebound bodies");
+        WorldAccessAudit audit;
+        s.setAccessAudit(&audit);
         s.step();
+        s.setAccessAudit(nullptr);
+        const auto access = Scene::stepAccess();
+        require(!audit.structural && !audit.components.empty(), "mesh CCD updates sweep history");
+        for (auto id : audit.components)
+            require(id == accessId<MeshSweepState>() && access.mayWrite(id), "only mesh history may change");
+        for (auto id : audit.reads) require(access.mayRead(id), "declared mesh scene read");
+        for (auto id : audit.resources) require(access.mayWriteResource(id), "declared mesh scene backend");
         auto& hits=s.meshImpacts();
         require(hits.size()==3,"three rebounds");
         for(size_t i=0;i<hits.size();++i){

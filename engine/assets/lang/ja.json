@@ -310,7 +310,7 @@
   "net.chat_line": "{name}：{text}",
   "net.desync": "ティック {tick} で非同期",
   "net.rating_up": "レーティング +{delta}",
-  "net.rating_down": "レーティング −{delta}",
+  "net.rating_down": "レーティング -{delta}",
   "net.bot": "ボット {slot}",
   "net.markup.paused": "{name} が MARKUP を開きました：全員のゲームが一時停止中です",
   "net.markup.paused_orphaned": "{name} が MARKUP 中に退出しました：どのプレイヤーでもゲームを再開できます",

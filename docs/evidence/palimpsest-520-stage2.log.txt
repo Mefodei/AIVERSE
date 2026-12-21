@@ -1,0 +1,6 @@
+PALIMPSEST real collapse, claim, occupancy, support and immutable preflight passed
+PALIMPSEST exact structural history, generation, gaps, eviction, persistence passed
+Numeric-0 PASS
+PALIMPSEST real collapse, claim, occupancy, support and immutable preflight passed
+PALIMPSEST exact structural history, generation, gaps, eviction, persistence passed
+Numeric-1 PASS

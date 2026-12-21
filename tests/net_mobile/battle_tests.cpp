@@ -358,6 +358,57 @@ TEST(hosted_allocation_validation_and_admission) {
     CHECK(refused);
 }
 
+TEST(hosted_restore_confirms_only_the_input_delay_prefix) {
+    for (uint32_t delay : {1u, 5u}) {
+        net::ServerConfig cfg;
+        cfg.udpPort = cfg.wsPort = 0;
+        cfg.log = false;
+        cfg.hostedOnly = true;
+        net::Server srv(cfg);
+        auto match = allocation(83);
+        match.seed = 123;
+        match.settings.inputDelay = delay;
+        match.settings.rollbackWindow = 0;
+        match.settings.lagToleranceMs = 500;
+        auto& restore = match.restore.emplace(net::MatchAllocation::Checkpoint{});
+        restore.seed = match.seed;
+        restore.compat = match.compatKey;
+        restore.tick = 60;
+        restore.hash = 111;
+        CHECK(srv.allocateMatch(match));
+        std::unique_ptr<net::Conn> peers[2];
+        for (int i = 0; i < 2; ++i) {
+            auto [peer, endpoint] = net::makeLoopbackPair();
+            srv.addSecureConnection(std::move(endpoint), claims(83, i ? "u2" : "u1", uint8_t(i+1)));
+            net::HelloMsg hello;
+            hello.gameId = "g";
+            hello.name = i ? "B" : "A";
+            peer->send(net::encode(hello));
+            peers[i] = std::move(peer);
+        }
+        uint64_t now = 0;
+        auto expect = [&](uint32_t tick) {
+            for (auto end = now + 100; now < end; now += 10) {
+                for (auto& peer : peers) {
+                    peer->update(now);
+                    net::Bytes message;
+                    while (peer->recv(message)) {}
+                }
+                srv.update(now);
+            }
+            const auto rooms = srv.hostedMatches();
+            CHECK(rooms.size() == 1 && rooms[0].tick == tick);
+        };
+        net::InputFrameMsg first;
+        first.tick = restore.tick + delay;
+        expect(first.tick);
+        peers[0]->send(net::encode(first));
+        expect(first.tick); // waiting for the second peer
+        peers[1]->send(net::encode(first));
+        expect(first.tick + 1);
+    }
+}
+
 TEST(hosted_recovery_needs_both_checksums_even_after_timeout) {
     net::ServerConfig cfg;
     cfg.udpPort = cfg.wsPort = 0;

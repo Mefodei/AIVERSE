@@ -89,6 +89,42 @@ int main() {
         CHECK(p.choose(orca, {0, false, true}) == ComputePath::Gpu);   // bit-exact
     }
 
+    // Gameplay kernels share a policy id between Fixed and FloatReal. Safe points
+    // are required in Auto even though direct Fixed fixture comparisons are exact.
+    {
+        ComputePolicy p;
+        constexpr const char* kernels[] = {
+            "gameplay.polaris_pairs", "gameplay.resonance_response", "gameplay.resonance_transfer",
+            "gameplay.umbra_projection", "gameplay.umbra_support"
+        };
+        for (auto id : kernels) {
+            const int index = computeTwinIndex(id);
+            CHECK(index >= 0);
+            if (index < 0) continue;
+            const auto& row = computeTwins()[size_t(index)];
+            CHECK(row.hasGpu() && row.check == TwinCheck::Tolerance && !row.switchableLive());
+            p.setGpuAvailable(index, true);
+            p.seed(index, 1000, 6.0, 1.0);
+            CHECK(p.choose(index, {1000}) == ComputePath::Cpu);
+        }
+        run(p, prof, ComputeLoad{20.0, 4.0, 16.7, false}, ComputePolicy::kDwellFrames + ComputePolicy::kConfirmFrames);
+        for (auto id : kernels) {
+            const int index = computeTwinIndex(id);
+            if (index < 0) continue;
+            CHECK(p.choose(index, {1000, false, true}) == ComputePath::Cpu);
+            CHECK(p.choose(index, {1000, true, true}) == ComputePath::Gpu);
+            p.setDeterministic(true);
+            CHECK(p.choose(index, {1000, true, true}) == ComputePath::Cpu);
+            p.setDeterministic(false);
+        }
+        for (const auto& row : computeTwins()) {
+            if (row.area != "gameplay" || row.check != TwinCheck::Exempt) continue;
+            const int index = computeTwinIndex(row.id);
+            p.setGpuAvailable(index, true);
+            CHECK(!p.gpuAvailable(index));
+        }
+    }
+
     // Thermal throttling weights GPU cost up.
     {
         ComputePolicy p;

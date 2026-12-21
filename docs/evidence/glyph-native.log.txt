@@ -1,0 +1,15 @@
+100% tests passed, 0 tests failed out of 1
+PASS GLYPH observations, refutations, scoped sharing, gate command, archive and COW replay
+PASS GLYPH observations, refutations, scoped sharing, gate command, archive and COW replay
+x86_64
+arm64
+Validated 342 skills, 27 intents and isolated library mappings
+Validated 166 catalog entries
+0 error(s), 0 warning(s)
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+Skill intent glossary passed
+Skill plan threshold passed
+Skill short list passed
+Skill intent corpus v2 passed
+Weather simulation routing passed

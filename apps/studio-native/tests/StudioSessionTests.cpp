@@ -1,4 +1,5 @@
 #include "apps/editor/core/StudioPlayTools.h"
+#include "engine/mechanics/MechanicDocument.h"
 #include "apps/studio-native/StudioSession.h"
 #include "apps/studio-native/StudioPulseMap.h"
 #include "apps/studio-native/StudioWorldProcessesEditing.h"
@@ -2008,6 +2009,52 @@ void authoredEntityWorkflow() {
            AIVERSE_TEST_CHECK(entity().extra["components"]["TransmuteBody"]["massKg"].toDouble()==8);
            AIVERSE_TEST_CHECK(!call("studio.componentRemove",target).has("error"));
            AIVERSE_TEST_CHECK(!entity().extra["components"].has("TransmuteBody"));
+       }
+       for (auto group : aiverse::lib::mechanics::authoring::groups) for (const auto& spec : group) {
+           Json target=Json::parse(R"({"entityId":"entity:@second"})");
+           target.set("componentId",Json::string(spec.id));
+           auto invoke=[&](const char* method,const Json& data) {
+               return call(method,data.dump(-1).c_str());
+           };
+           bool available=false;
+           const auto menu=invoke("studio.componentCatalog",target);
+           for (const auto& item : menu["result"].items())
+               if (item.getStr("id")==spec.id) available=item.getBool("available");
+           AIVERSE_TEST_CHECK(available);
+           AIVERSE_TEST_CHECK(!invoke("studio.componentAdd",target).has("error"));
+           AIVERSE_TEST_CHECK(invoke("studio.componentAdd",target).has("error"));
+           const auto inspector=invoke("studio.inspect",target);
+           Json edit=target;
+           for (const auto& card : inspector["result"]["components"].items())
+               if (card.getStr("id")==spec.id) {
+                   AIVERSE_TEST_CHECK(card["properties"].size()==spec.fields.size());
+                   for (const auto& property : card["properties"].items())
+                       AIVERSE_TEST_CHECK(property.getBool("integer") && property.getInt("step")==1);
+                   edit.set("scope",card["scope"]);
+               }
+           AIVERSE_TEST_CHECK(edit.has("scope"));
+           const auto history=doc.undoDepth();
+           const auto& f=spec.fields.front();
+           auto values=Json::object();
+           values.set(f.key,Json::number(int64_t(f.high)+1));
+           edit.set("values",values);
+           AIVERSE_TEST_CHECK(invoke("studio.setProperties",edit).has("error"));
+           const auto changed=f.initial==f.high?f.low:f.high;
+           values.set(f.key,Json::number(int64_t(changed)));
+           edit.set("values",values);
+           Json multi=edit;
+           multi.set("entityIds",Json::parse(R"(["entity:@second","entity:@second"])"));
+           AIVERSE_TEST_CHECK(invoke("studio.setProperties",multi).has("error"));
+           AIVERSE_TEST_CHECK(doc.undoDepth()==history);
+           auto read=[&] { return entity().extra["components"][spec.id].getInt(f.key); };
+           AIVERSE_TEST_CHECK(read()==f.initial);
+           AIVERSE_TEST_CHECK(!invoke("studio.setProperties",edit).has("error"));
+           AIVERSE_TEST_CHECK(doc.undoDepth()==history+1 && read()==changed);
+           AIVERSE_TEST_CHECK(invoke("studio.setProperties",edit).has("error"));
+           AIVERSE_TEST_CHECK(!call("studio.undo").has("error") && read()==f.initial);
+           AIVERSE_TEST_CHECK(!call("studio.redo").has("error") && read()==changed);
+           AIVERSE_TEST_CHECK(!invoke("studio.componentRemove",target).has("error"));
+           AIVERSE_TEST_CHECK(!entity().extra["components"].has(spec.id));
        }
        // Component catalog, remove and re-add the Mesh Renderer, each undoable.
        const auto catalog=call("studio.componentCatalog",R"({"entityId":"entity:@second"})");

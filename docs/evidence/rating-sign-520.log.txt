@@ -1,0 +1,16 @@
+All nine catalogs use ASCII signs with the delta placeholder.
+[ OK ] net_rating_signs_in_shipped_tables
+
+18 checks, 0 failed
+i18n text tests: ok
+Engine table check 0 0 error(s), 389 warning(s)
+de: ok
+en: ok
+es: ok
+fr: ok
+ja full language font check exit 1 ja: error: 509 characters have no glyph in any UI font
+ko full language font check exit 1 ko: error: 457 characters have no glyph in any UI font
+pt-BR: ok
+ru: ok
+zh-CN full language font check exit 1 zh-CN: error: 659 characters have no glyph in any UI font
+Workshop Russian font check 0 ru: ok

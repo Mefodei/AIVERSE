@@ -3,11 +3,17 @@
 // kCmdScript before the game's handler sees it. The handler call itself is in ScriptEngine.cpp.
 // Reference: docs/scripting.md "Script commands".
 #include "ScriptInternal.h"
+#include "ScriptCommandWire.h"
 #include <algorithm>
 #include "Internal.h"
 
 namespace aiverse::game {
 using namespace script;
+
+void appendScriptPoint(Command& command, Real x, Real z) {
+    command.args.push_back(q16(x));
+    command.args.push_back(q16(z));
+}
 
 namespace {
 bool parseKind(const std::string& t, ScriptArgDef::Kind& k) {
@@ -93,6 +99,10 @@ std::vector<ScriptCommandDef> parseScriptCommands(const Json& rules, const Rules
     return out;
 }
 
+Vec3 scriptCommandPoint(int64_t x, int64_t z) {
+    return {fromQ16(x), Real{}, fromQ16(z)};
+}
+
 int scriptArgIndex(const ScriptCommandDef& d, const std::string& name) {
     int k = 0;
     for (auto& a : d.args) {
@@ -148,7 +158,7 @@ bool encodeScriptArgs(lua_State* L, Vm& vm, int idx, const ScriptCommandDef& d, 
             lua_pushstring(L, "x"); lua_rawget(L, pt);
             lua_pushstring(L, "z"); lua_rawget(L, pt);
             if (!argFx(L, vm, -2, x, "x") || !argFx(L, vm, -1, z, "z")) { lua_settop(L, top); return false; }
-            c.args.push_back(q16(x)); c.args.push_back(q16(z));
+            appendScriptPoint(c, x, z);
             break;
         }
         case ScriptArgDef::Unit: case ScriptArgDef::Entity:
@@ -185,7 +195,7 @@ bool validateScriptCommand(GameCore& m, Simulation& sim, const ScriptCommandDef&
         case ScriptArgDef::Bool: if (v != 0 && v != 1) return false; break;
         case ScriptArgDef::Point: {
             int cx, cy;
-            if (!m.state(sim).grid.cellXY(Vec3{fromQ16(v), Real{}, fromQ16(c.args[k + 1])}, cx, cy)) return false;
+            if (!m.state(sim).grid.cellXY(scriptCommandPoint(v, c.args[k + 1]), cx, cy)) return false;
             break;
         }
         case ScriptArgDef::Unit: case ScriptArgDef::Entity: {

@@ -1,0 +1,11 @@
+{
+  "sha": "66c0e9f488c8e24b28cbffbd6b7e6c133734d7ae",
+  "argv": [
+    "bash",
+    "-ec",
+    "clang++ -std=c++20 -Wall -Wextra -Werror -pedantic -I. -Ilibraries/include -DAIVERSE_NUMERIC_FLOAT=1 -DNDEBUG -ffile-prefix-map=\"$PWD\"=. -fsanitize=address,undefined -fno-sanitize-recover=all tests/libraries/palimpsest_tests.cpp -o \"$BUILD_ROOT/palimpsest-float\" > \"$BUILD_ROOT/clang.log\" 2>&1\n\"$BUILD_ROOT/palimpsest-float\"\ncmake -S tests/libraries -B \"$BUILD_ROOT/release\" -DCMAKE_BUILD_TYPE=Release > \"$BUILD_ROOT/configure.log\" 2>&1\ncmake --build \"$BUILD_ROOT/release\" --target aiverse_palimpsest_tests --parallel 2 > \"$BUILD_ROOT/build.log\" 2>&1\ncd \"$BUILD_ROOT/release\"\nctest -R \"^library_palimpsest$\" > \"$BUILD_ROOT/test.log\" 2>&1\ngrep -E \"(Test #|tests passed)\" \"$BUILD_ROOT/test.log\"\n./aiverse_palimpsest_tests"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/palimpsest-520-stage1.log.txt",
+  "sha256": "6df7b3a18db1c064bcfa0bb1df593e69ba0f5ab1bc95e55e58c31410d78770ba"
+}

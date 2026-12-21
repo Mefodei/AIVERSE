@@ -371,7 +371,7 @@
     "chat_line": "{name}: {text}",
     "desync": "Рассинхронизация на тике {tick}",
     "rating_up": "Рейтинг +{delta}",
-    "rating_down": "Рейтинг −{delta}",
+    "rating_down": "Рейтинг -{delta}",
     "bot": "Бот {slot}",
     "markup": {
       "paused": "{name} открыл MARKUP: игра на паузе у всех",

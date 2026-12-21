@@ -38,7 +38,12 @@
     "tests/render/vulkan_texture_table.cpp",
     "docs/evidence/renderer3d-motion-material-tables.json",
     "docs/evidence/renderer3d-motion-material-tables.log.txt",
-    "docs/agent-handoffs/renderer3d-motion-history.md"
+    "docs/agent-handoffs/renderer3d-motion-history.md",
+    "docs/agent-handoffs/main-510-workshop.md",
+    "docs/evidence/main-510-shared.json",
+    "docs/evidence/main-510-shared.log.txt",
+    "docs/evidence/pr657-shared.json",
+    "docs/evidence/pr657-shared.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -151,7 +156,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Shared RT scene contract and Metal runtime full/hybrid reflection traces completed.\n2026-12-04 Mac CPU recheck. Material and instance tables passed and the scene suite passed 144 checks. Earlier GPU reports retained as historical evidence.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA compatibility review. The arm64 CPU material table test passed against the current Model and device headers. The Vulkan G-buffer was not recaptured in this check.\nE7.4 dependency check on b4ccbdf6a5. Rebuilt and ran rt_material_tables with current sources, then ran 144 RT scene checks on Mac arm64. No new Vulkan or hardware trace claim.",
+      "note": "Mac shared API regression on c084059162 passed 25 CTests, the ECS checks, layer checks and compute catalog. Original coverage follows. Shared RT scene contract and Metal runtime full/hybrid reflection traces completed.\n2026-12-04 Mac CPU recheck. Material and instance tables passed and the scene suite passed 144 checks. Earlier GPU reports retained as historical evidence.\n2026-12-04 shared header compatibility only. Existing API unchanged. Earlier platform results above are historical. Rechecked rt_material_tables, rt_scene_contract, rt_deform_visibility_caster, additive_blend_frame and client_hybrid_ao_frame on Mac.\nSTRATA compatibility review. The arm64 CPU material table test passed against the current Model and device headers. The Vulkan G-buffer was not recaptured in this check.\nE7.4 dependency check on b4ccbdf6a5. Rebuilt and ran rt_material_tables with current sources, then ran 144 RT scene checks on Mac arm64. No new Vulkan or hardware trace claim.",
       "evidence": [
         "docs/evidence/museum-runtime-verified-20261202.json",
         "docs/evidence/museum-final-20261202/measurements.json",
@@ -161,14 +166,20 @@
         "docs/agent-handoffs/planet-mobile-integration-2026-12-04.md",
         "docs/evidence/strata-instanced-material-tables.json",
         "docs/evidence/renderer3d-motion-material-tables.json",
-        "docs/evidence/renderer3d-motion-material-tables.log.txt"
+        "docs/evidence/renderer3d-motion-material-tables.log.txt",
+        "docs/evidence/rt-materials-after-643.json",
+        "docs/evidence/main-510-shared.json",
+        "docs/evidence/main-510-shared.log.txt",
+        "docs/evidence/pr657-shared.json",
+        "docs/evidence/pr657-shared.log.txt"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Handoff with contract, runs and Mac steps.",
       "evidence": [
-        "docs/handoffs/rt-materials-2026-11-29.md"
+        "docs/handoffs/rt-materials-2026-11-29.md",
+        "docs/agent-handoffs/main-510-workshop.md"
       ]
     },
     "documentation": {
@@ -205,6 +216,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/rt-materials-after-643.json"
+    "docs/evidence/pr657-shared.json"
   ]
 }

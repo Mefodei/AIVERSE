@@ -6,6 +6,9 @@
     "docs/agent-handoffs/compute-gpu-twins-stage10.md",
     "docs/agent-handoffs/compute-tuning-metal.md",
     "docs/agent-handoffs/compute-twins-tuning-mac.md",
+    "docs/agent-handoffs/main-510-workshop.md",
+    "docs/agent-handoffs/mechanics-520-recovery.md",
+    "docs/agent-handoffs/workshop-510-delivery.md",
     "docs/cloth.md",
     "docs/compute-gpu.md",
     "docs/evidence/compute-gpu-twins-s10-gles.json",
@@ -16,6 +19,13 @@
     "docs/evidence/compute-tuning-metal.log.txt",
     "docs/evidence/compute-twins-tuning-mac.json",
     "docs/evidence/compute-twins-tuning-mac.log.txt",
+    "docs/evidence/mechanics-520-recovery/README.md",
+    "docs/evidence/mechanics-520-twins.json",
+    "docs/evidence/mechanics-520-twins.log.txt",
+    "docs/evidence/workshop-510-combined.json",
+    "docs/evidence/workshop-510-combined.log.txt",
+    "docs/evidence/workshop-510-verified.json",
+    "docs/evidence/workshop-510-verified.log.txt",
     "engine/cloth/CMakeLists.txt",
     "engine/cloth/ClothComputeShaders.h",
     "engine/cloth/ClothGpu.cpp",
@@ -27,7 +37,16 @@
     "tests/cloth/gpu_parity_fixture.h",
     "tests/cloth/gpu_parity_gles.cpp",
     "tests/cloth/gpu_parity_metal.mm",
-    "tests/cloth/gpu_parity_vulkan.cpp"
+    "tests/cloth/gpu_parity_vulkan.cpp",
+    "docs/features/compute-gpu-twins.json",
+    "docs/evidence/main-510-workshop.json",
+    "docs/evidence/main-510-shared.json",
+    "docs/evidence/main-510-workshop.log.txt",
+    "docs/evidence/main-510-shared.log.txt",
+    "docs/evidence/pr657-workshop.json",
+    "docs/evidence/pr657-shared.json",
+    "docs/evidence/pr657-workshop.log.txt",
+    "docs/evidence/pr657-shared.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -143,7 +162,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac headless CPU, physical Metal, cloth, general compute and light bake checks. Historical Linux reports document prior Vulkan/GLES coverage. The shared audio documentation changed. Rebuilt and retested the three cloth CPU tests, Metal cloth parity, general Metal Compute, policy, profiler and catalog. Earlier hardware and light bake reports retain their original scope.",
+      "note": "Mac 5.1.0 integration on c084059162 passed the Workshop and TRANSMUTE selection. Original coverage follows. Combined 5.1.0 Mac selection passed 82/82. See the delivery handoff for coverage and earlier results. Verified the combined catalog with Workshop kernels, TRANSMUTE exemptions and the existing per-view SunShadowFit exemption from 5.1.0.",
       "evidence": [
         "tests/render/compute_gpu_noise_fixture.h",
         "docs/evidence/compute-tuning-metal.json",
@@ -153,16 +172,32 @@
         "docs/evidence/compute-twins-tuning-mac.log.txt",
         "docs/evidence/compute-twins-tuning-mac.json",
         "docs/evidence/tuning-main-mac.json",
-        "docs/evidence/ready-50-sound-compute-sdk-repeat.json"
+        "docs/evidence/ready-50-sound-compute-sdk-repeat.json",
+        "docs/evidence/mechanics-520-twins.json",
+        "docs/evidence/workshop-510-combined.json",
+        "docs/evidence/workshop-510-combined.log.txt",
+        "docs/evidence/workshop-510-verified.json",
+        "docs/evidence/workshop-510-verified.log.txt",
+        "docs/evidence/main-510-workshop.json",
+        "docs/evidence/main-510-shared.json",
+        "docs/evidence/main-510-workshop.log.txt",
+        "docs/evidence/main-510-shared.log.txt",
+        "docs/evidence/pr657-workshop.json",
+        "docs/evidence/pr657-shared.json",
+        "docs/evidence/pr657-workshop.log.txt",
+        "docs/evidence/pr657-shared.log.txt"
       ]
     },
     "handoff": {
       "status": "pass",
-      "note": "Links to verification scope, revision, rebuild of the neural profiler consumer and next steps.",
+      "note": "Links to verification scope, revision, rebuild of the neural profiler consumer and next steps. See the Workshop recovery results for the current documentation revision.",
       "evidence": [
         "docs/agent-handoffs/compute-gpu-twins-stage10.md",
         "docs/agent-handoffs/compute-tuning-metal.md",
-        "docs/agent-handoffs/compute-twins-tuning-mac.md"
+        "docs/agent-handoffs/compute-twins-tuning-mac.md",
+        "docs/agent-handoffs/mechanics-520-recovery.md",
+        "docs/agent-handoffs/workshop-510-delivery.md",
+        "docs/agent-handoffs/main-510-workshop.md"
       ]
     },
     "documentation": {
@@ -196,6 +231,7 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/compute-647-cloth-metal.json"
+    "docs/evidence/pr657-workshop.json",
+    "docs/evidence/pr657-shared.json"
   ]
 }

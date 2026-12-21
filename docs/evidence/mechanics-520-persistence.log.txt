@@ -1,0 +1,12 @@
+Archive and module sources, rules and map match 3c3272df40
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums
+Six historical saves reproduced byte for byte
+PASS Workshop AI graph, 19 offers and 160 matching ticks
+PASS Workshop saves 3c3272df40: ticks 8/13/31 to 160, 32 schema guards, deterministic full
+PASS Workshop saves 3c3272df40: ticks 8/13/31 to 160, 32 schema guards, deterministic COW
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums
+PASS Workshop AI graph, 19 offers and 160 matching ticks
+PASS Workshop saves 3c3272df40: ticks 8/13/31 to 160, 32 schema guards, float full
+PASS Workshop saves 3c3272df40: ticks 8/13/31 to 160, 32 schema guards, float COW
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums

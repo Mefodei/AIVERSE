@@ -1,0 +1,31 @@
+Validated 343 skills, 28 intents and isolated library mappings
+Validated 166 catalog entries
+0 error(s), 0 warning(s)
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+Skill intent glossary passed
+Skill plan threshold passed
+Skill short list passed
+Skill intent corpus v2 passed
+Weather simulation routing passed
+Workshop authoring routes passed for 11 components and 19 native commands
+9 README files checked, 0 problem(s)
+registered=749, required_families=39
+PASS mechanics: mechanic_list, mechanic_get, mechanic_set
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+PASS MCP skill_intent RU, skill_search EN and skill_read for all 11 components
+PASS Chronos bounds, stale edits, history, save/reopen and removal
+PASS Palimpsest bounds, stale edits, history, save/reopen and removal
+PASS Parallax bounds, stale edits, history, save/reopen and removal
+PASS Fold bounds, stale edits, history, save/reopen and removal
+PASS Polaris bounds, stale edits, history, save/reopen and removal
+PASS Resonance bounds, stale edits, history, save/reopen and removal
+PASS Umbra bounds, stale edits, history, save/reopen and removal
+PASS Nexus bounds, stale edits, history, save/reopen and removal
+PASS Oath bounds, stale edits, history, save/reopen and removal
+PASS Forensics bounds, stale edits, history, save/reopen and removal
+PASS Glyph bounds, stale edits, history, save/reopen and removal
+PASS 11 authored mechanics, blank map, invalid field, NEXUS hits, save, duplicate and truncated load, 100 ticks, oath expiry
+PASS MCP to GameCore through the saved workshop map
+libc++abi: terminating due to uncaught exception of type aiverse::JsonError: cannot open examples/native/mechanics520/ai/workshop.json
+bash: line 36: 55522 Abort trap: 6           "$QA_BIN/aiverse_mechanics520_actions_tests" examples/native/mechanics520 "$BUILD_ROOT/actions.rpl"

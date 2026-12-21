@@ -1,6 +1,7 @@
 #include "engine/render/Subsurface.h"
 #include "engine/mechanics/TransmuteDocument.h"
 #include "StudioMapBlocks.h"
+#include "engine/mechanics/MechanicDocument.h"
 #include "engine/platform/EnhancedInputPresets.h"
 #include "StudioHierarchyGroups.h"
 #include "engine/game/Components.h"
@@ -314,6 +315,7 @@ Json genericField(const std::string& key,const Json& value) {
 // Numeric Inspector keys map to the same document the game and splat_place read.
 // Rotation is authored as yaw, pitch, roll, not Euler X/Y/Z.
 namespace tx = lib::mechanics::transmute;
+namespace mechanicsDoc = lib::mechanics::authoring;
 namespace scans = render::splat;
 struct ScanField {
     const char* key;
@@ -494,10 +496,17 @@ Json StudioSession::componentCatalog(const std::string& entityId) const {
         !comps.has("SpectraSource"),comps.has("SpectraSource")?"Already on this entity":"");
     item("Light","Point Light","Rendering","Adds a light entity at this position","light",true,"");
     item("NereidWater","NEREID Water","World","Rivers, lakes and sea are authored in World › NEREID Water","water",false,"Create water from the NEREID Water panel");
-    const int txType = ws_.project.rules.findType(e.type);
-    const bool staticCollider = txType >= 0 && ws_.project.rules.types[size_t(txType)].collider;
-    item(tx::kBodyKey,"TRANSMUTE","Gameplay","Exchange mass and restitution with another body","native",
-        !staticCollider && !comps.has(tx::kBodyKey),staticCollider?"Requires a spawned ECS entity":comps.has(tx::kBodyKey)?"Already on this entity":"");
+    const auto type=ws_.project.rules.findType(e.type);
+    const bool collider=type>=0 && ws_.project.rules.types[size_t(type)].collider;
+    const bool blocked=lockedIds().contains(entityId) || hiddenIds().contains(entityId);
+    const auto* txReason=collider?"Requires a spawned ECS entity":blocked?"Unlock and show the entity":
+        comps.has(tx::kBodyKey)?"Already on this entity":"";
+    item(tx::kBodyKey,"TRANSMUTE","Gameplay","Exchange mass and restitution with another body","native",!*txReason,txReason);
+    for (auto group : mechanicsDoc::groups) for (const auto& spec : group) {
+        const auto* reason=collider?"Requires a spawned ECS entity":blocked?"Unlock and show the entity":
+            comps.has(spec.id)?"Already on this entity":"";
+        item(spec.id,spec.title,"Gameplay",spec.description,"native",!*reason,reason);
+    }
     item("Unit","Unit","Gameplay","Type, owner and stats come from rules.json","native",false,"Defined by the entity type");
     for(const auto& name:{"EchoZone","FractureMember","AetherGasCell",
                           "EchoPortal","EchoEmitter","EchoReceiver",
@@ -716,6 +725,24 @@ Json StudioSession::inspectorFor(const std::string& entityId) const {
                         components.push(std::move(card));
                         continue;
                     }
+                }
+                if (const auto* spec=mechanicsDoc::findSpec(name)) {
+                    auto config=mechanicsDoc::defaults(*spec);
+                    if (mechanicsDoc::mergeConfig(*spec,value,config)) {
+                        auto fields=Json::array();
+                        for (const auto& field : spec->fields) {
+                            auto row=numericProp(field.key,field.label,config[field.key],true);
+                            row.set("step",Json::number(int64_t(1)));
+                            row.set("min",Json::number(int64_t(field.low)));
+                            row.set("max",Json::number(int64_t(field.high)));
+                            fields.push(std::move(row));
+                        }
+                        auto card=component(spec->id,spec->title,fields,spec->description);
+                        card.set("scope",graphDocumentScope());
+                        components.push(std::move(card));
+                        continue;
+                    }
+                    // Malformed data remains visible through the read-only inspector.
                 }
                 if(name=="SpectraSource"){
                     Json fields=Json::array();
@@ -6546,26 +6573,22 @@ Json StudioSession::dispatchImplCore(const Json& request) {
             const int index=indexFor(entityId);
             const auto& source=ws_.map.data.entities[size_t(index)];
             auto candidate=source;
-            if (componentId==tx::kBodyKey && (lockedIds().contains(entityId) || hiddenIds().contains(entityId)))
-                throw std::runtime_error("TRANSMUTE requires an editable entity");
+            const auto* spec=mechanicsDoc::findSpec(componentId);
+            const bool transmuteBody=componentId==tx::kBodyKey;
+            if ((spec || transmuteBody) && (lockedIds().contains(entityId) || hiddenIds().contains(entityId)))
+                throw std::runtime_error("Mechanics require an editable entity");
             if(method=="studio.componentAdd") {
-                if (componentId == tx::kBodyKey) {
-                    const int type = ws_.project.rules.findType(source.type);
-                    if (type >= 0 && ws_.project.rules.types[size_t(type)].collider)
-                        throw std::runtime_error("TRANSMUTE requires a spawned ECS entity");
-                    auto components = candidate.extra["components"];
-                    if (components.isNull()) components = Json::object();
-                    if (!components.isObject() || components.has(tx::kBodyKey))
-                        throw std::runtime_error("Cannot add a second TRANSMUTE component");
-                    components.set(tx::kBodyKey,tx::writeBodyConfig({}));
+                if (spec || transmuteBody) {
+                    const auto type=ws_.project.rules.findType(source.type);
+                    if (type>=0 && ws_.project.rules.types[size_t(type)].collider)
+                        throw std::runtime_error("Requires a spawned ECS entity");
+                    auto components=source.extra["components"];
+                    if (components.isNull()) components=Json::object();
+                    if (!components.isObject() || components.has(componentId))
+                        throw std::runtime_error("Cannot add a mechanic to invalid or occupied slot");
+                    components.set(componentId,transmuteBody?tx::writeBodyConfig({}):mechanicsDoc::defaults(*spec));
                     candidate.extra.set("components",std::move(components));
-                    ws_.map.beginEdit();
-                    ws_.map.data.entities[size_t(index)]=std::move(candidate);
-                    ws_.map.touched();
-                    reply.set("result",snapshot());
-                    return reply;
-                }
-                if(componentId=="SpectraSource"){
+                } else if(componentId=="SpectraSource"){
                     if(source.extra["components"].has("SpectraSource"))throw std::runtime_error("VFX Renderer is already on this entity");
                     candidate=promotedAuthored(index);
                     auto components=candidate.extra["components"];
@@ -6575,7 +6598,7 @@ Json StudioSession::dispatchImplCore(const Json& request) {
                     ws_.map.beginEdit();ws_.map.data.entities[size_t(index)]=std::move(candidate);ws_.map.touched();
                     reply.set("result",snapshot());return reply;
                 }
-                if(componentId=="MeshRenderer") {
+                else if(componentId=="MeshRenderer") {
                     if(source.extra["components"].has("StaticModel"))throw std::runtime_error("Mesh Renderer is already on this entity");
                     if(source.extra["components"].has("NereidWater"))throw std::runtime_error("Water entities are drawn by NEREID");
                     candidate=promotedAuthored(index);
@@ -6688,25 +6711,38 @@ Json StudioSession::dispatchImplCore(const Json& request) {
                 for(const auto& id:targets)if(lockedIds().contains(id)||hiddenIds().contains(id))throw std::runtime_error("Transform requires editable entity");
             }
             const std::string componentId=params.getStr("componentId");
-            if (componentId == tx::kBodyKey) {
+            if (const auto* spec=mechanicsDoc::findSpec(componentId); spec || componentId==tx::kBodyKey) {
                 if (!sameDocumentScope(params["scope"],graphDocumentScope()))
-                    throw std::runtime_error("Reload TRANSMUTE properties after changing the map");
+                    throw std::runtime_error("Map changed. Reload mechanic properties");
+                if (params.has("entityIds") && (!params["entityIds"].isArray() ||
+                    params["entityIds"].size()!=targets.size()))
+                    throw std::runtime_error("Malformed mechanic targets");
                 std::map<size_t,Json> changes;
                 std::set<int> seen;
-                const auto locked = lockedIds(), hidden = hiddenIds();
+                const auto locked=lockedIds(), hidden=hiddenIds();
                 for (const auto& id : targets) {
                     if (!id.starts_with("entity:") || locked.contains(id) || hidden.contains(id))
-                        throw std::runtime_error("TRANSMUTE requires an editable entity");
-                    const int index = indexFor(id);
-                    if (!seen.insert(index).second) throw std::runtime_error("Repeated TRANSMUTE target");
-                    auto extra = ws_.map.data.entities.at(size_t(index)).extra;
-                    const auto& original = extra["components"][tx::kBodyKey];
-                    tx::BodyConfig config;
-                    if (!tx::readBodyConfig(original,config)) throw std::runtime_error("Missing or invalid TRANSMUTE body");
-                    const auto before = config;
-                    if (!tx::patchBodyConfig(values,config)) throw std::runtime_error("Check TRANSMUTE values and limits");
-                    if (config == before) continue;
-                    extra.member("components").set(tx::kBodyKey,tx::writeBodyConfig(config));
+                        throw std::runtime_error("Mechanics require editable map entities");
+                    const int index=indexFor(id);
+                    if (!seen.insert(index).second) throw std::runtime_error("Duplicate mechanic target");
+                    const auto& target=ws_.map.data.entities.at(size_t(index));
+                    const int type=ws_.project.rules.findType(target.type);
+                    if (type>=0 && ws_.project.rules.types[size_t(type)].collider)
+                        throw std::runtime_error("Requires a spawned ECS entity");
+                    auto extra=target.extra;
+                    const auto& original=extra["components"][componentId];
+                    if (componentId==tx::kBodyKey) {
+                        tx::BodyConfig config;
+                        if (!tx::readBodyConfig(original,config)) throw std::runtime_error("Missing or invalid TRANSMUTE body");
+                        const auto before = config;
+                        if (!tx::patchBodyConfig(values,config)) throw std::runtime_error("Check TRANSMUTE values and limits");
+                        if (config == before) continue;
+                        extra.member("components").set(tx::kBodyKey,tx::writeBodyConfig(config));
+                    } else {
+                        auto config=mechanicsDoc::editedConfig(*spec,original,values);
+                        if (config==mechanicsDoc::readConfig(*spec,original)) continue;
+                        extra.member("components").set(componentId,std::move(config));
+                    }
                     changes.emplace(size_t(index),std::move(extra));
                 }
                 if (!changes.empty()) {
@@ -6848,6 +6884,8 @@ Json StudioSession::dispatchImplCore(const Json& request) {
             const Json& value = params["value"];
             if (params.getStr("componentId") == tx::kBodyKey)
                 throw std::runtime_error("TRANSMUTE edits require scoped studio.setProperties");
+            if (mechanicsDoc::findSpec(params.getStr("componentId")))
+                throw std::runtime_error("Mechanic edits require scoped studio.setProperties");
             if (params.getStr("componentId") == scans::kSplatSceneDocumentKey)
                 throw std::runtime_error("Scan edits require scoped studio.setProperties");
             if(params.getStr("componentId")=="SpectraSource"){

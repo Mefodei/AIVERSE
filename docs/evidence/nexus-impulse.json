@@ -1,0 +1,11 @@
+{
+  "sha": "e77d5e09e2aa84f2c1ed560b6a2231a02a8179ca",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nsource tools/env/build_volume.sh\nexport BUILD_VOLUME=\"$(aiverse_build_volume)\"\nexport B=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_nexus\"\nexport TMPDIR=\"$B/tmp\" CLANG_MODULE_CACHE_PATH=\"$B/clang\" PYTHONDONTWRITEBYTECODE=1\nmkdir -p \"$TMPDIR\" \"$CLANG_MODULE_CACHE_PATH\"\ncmake -S third_party/box3d -B \"$B/box\" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DBOX3D_SAMPLES=OFF -DBOX3D_UNIT_TESTS=OFF -DBOX3D_BENCHMARKS=OFF -DBOX3D_DOCS=OFF -DBOX3D_PROFILE=OFF -DBOX3D_DOUBLE_PRECISION=OFF > \"$B/box-config.log\" 2>&1 || { tail -12 \"$B/box-config.log\"; exit 1; }\ncmake --build \"$B/box\" --target box3d --parallel 3 > \"$B/box.log\" 2>&1 || { tail -12 \"$B/box.log\"; exit 1; }\nset -e\nsource tools/env/build_volume.sh\nexport BUILD_VOLUME=\"$(aiverse_build_volume)\"\nexport B=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_nexus\"\nexport TMPDIR=\"$B/tmp\" CLANG_MODULE_CACHE_PATH=\"$B/clang\" PYTHONDONTWRITEBYTECODE=1\nmkdir -p \"$TMPDIR\" \"$CLANG_MODULE_CACHE_PATH\"\nclang++ -std=c++20 -arch arm64 -DNDEBUG -mmacosx-version-min=15.6 -O0 -fsanitize=address,undefined -fno-sanitize-recover=all -ffp-contract=off -ffile-prefix-map=\"$PWD\"=. -I. -Ithird_party/box3d/include tests/physics/nexus_impulse.cpp engine/physics/{Scene,Character}.cpp engine/core/{Fixed,FixedMath}.cpp engine/data/{Json,JsonCompose}.cpp \"$B/box/src/libbox3d.a\" -o \"$B/nexus_impulse\" > \"$B/impulse-build.log\" 2>&1 || { tail -22 \"$B/impulse-build.log\"; exit 1; }\n\"$B/nexus_impulse\"\npython3.12 -B tools/skills/catalog.py check\npython3.12 -B tools/libraries/catalog.py check"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/nexus-impulse.log.txt",
+  "sha256": "9d6f364a6c022da92544c96700961ff22ed320e3dad96bb66bd095f2cc5d3451"
+}

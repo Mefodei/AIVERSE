@@ -1,12 +1,13 @@
 """Native AI graph authoring over the built stdio MCP server."""
 import copy
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 
-server, engine = sys.argv[1:]
+server, engine, *consumers = sys.argv[1:]
 with tempfile.TemporaryDirectory(prefix="aiverse-ai-mcp-") as directory:
     root = Path(directory)
     (root / "game.json").write_text('{"name":"AI MCP test","rules":"rules.json"}')
@@ -103,6 +104,30 @@ with tempfile.TemporaryDirectory(prefix="aiverse-ai-mcp-") as directory:
         call("ai_graph_set", expect_error=True, name="fixture", graph=graph,
              expected=updated, expectedProjectLifetime=lifetime)
         assert call("ai_graph_get", name="fixture")["graph"] == updated
+        if consumers:
+            # Exercise the actual Workshop selector and pass the saved asset
+            # to the same GameCore command consumer used by the replay test.
+            project = root / "workshop"
+            shutil.copytree(Path(engine) / "examples/native/mechanics520", project)
+            assert call("open_game", game=str(project))["ok"]
+            project_id = call("ai_graph_list")["projectLifetime"]
+            loaded = call("ai_graph_get", name="workshop")
+            graph = loaded["original"]
+            assert len(graph["definitions"][0]["actions"]) == 19
+            guard = dict(name="workshop", expected=graph, expectedProjectLifetime=project_id)
+            cyclic = copy.deepcopy(graph)
+            cyclic["definitions"][0]["nodes"][0]["children"][0] = 0
+            call("ai_graph_set", expect_error=True, graph=cyclic, **guard)
+            assert call("ai_graph_get", name="workshop")["original"] == graph
+            edited = copy.deepcopy(graph)
+            order = edited["definitions"][0]["nodes"][0]["children"]
+            order[0], order[1] = order[1], order[0]
+            saved = call("ai_graph_set", graph=edited, **guard)["graph"]
+            call("ai_graph_set", expect_error=True, graph=graph, **guard)
+            assert call("open_game", game=str(project))["ok"]
+            assert call("ai_graph_get", name="workshop")["graph"] == saved
+            subprocess.run([consumers[0], project, "--priority", "chronos_echo"], check=True, timeout=20)
+            print("PASS Workshop priority edit, cycle and stale refusal, reopen and native selection")
         process.stdin.close()
         assert process.wait(timeout=10) == 0
 print("PASS AI graph stdio MCP: discovery, validation, guarded create/update, stale refusal, reopen")

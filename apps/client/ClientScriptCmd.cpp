@@ -6,12 +6,12 @@
 #include <cstdio>
 
 #include "GameClient.h"
-#include "engine/game/Script.h"
+#include "ScriptCommandInput.h"
+#include "engine/i18n/SourceStrings.h"
 
 namespace aiverse::client {
 
 using platform::Event;
-using platform::Key;
 
 namespace {
 
@@ -22,45 +22,40 @@ void pushSection(UiState& s, const UiSection& sec) {   // same layout as ClientU
     for (UiAction a : sec.actions) { a.kind = sec.kind; s.card.push_back(std::move(a)); }
 }
 
-
+std::string commandLabel(const game::ScriptCommandDef& def, const i18n::Localization& loc) {
+    if (def.label.size() > 1 && def.label.front() == '@') return loc.text(def.label);
+    return loc.trOr(game::scriptCommandLabelKey(def.id), def.label);
+}
 
 } // namespace
 
 const std::vector<game::ScriptCommandDef>* GameClient::scriptCommands() {
-    game::ScriptEngine* se = sim_ ? mod().scripts() : nullptr;
-    return se && !se->commands().empty() ? &se->commands() : nullptr;
+    if (!sim_) return nullptr;
+    const auto& defs = game::scriptCommands(sim_->world());
+    return defs.empty() ? nullptr : &defs;
 }
 
 // Shown when the command needs no units, or one of the own selected units is of its "targets".
 bool GameClient::scriptCommandFits(const game::ScriptCommandDef& d) {
-    if (!d.card) return false;   // "card": false: only view scripts / HUD documents send it
-    if (!d.needUnits) return true;
-    World& w = sim_->world();
-    for (Entity e : selection_) {
-        if (!w.alive(e) || !w.has<Unit>(e) || w.get<Owner>(e).player != human_) continue;
-        const uint16_t t = w.get<Unit>(e).type;
-        if ((d.types.empty() && !d.tags) || std::find(d.types.begin(), d.types.end(), t) != d.types.end() || (d.tags && (rules_.types[t].tags & d.tags))) return true;
-    }
-    return false;
+    return cards::Selection{sim_->world(), rules_, human_, selection_}.fits(d);
 }
 
 void GameClient::buildScriptCommands(UiState& s) {
     const auto* cs = scriptCommands();
     if (!cs || spectator_) return;
     UiSection sec{"", "grid", {}};
-    game::ScriptEngine* se = mod().scripts();
     for (size_t i = 0; i < cs->size(); ++i) {
         const auto& d = (*cs)[i];
         if (!scriptCommandFits(d)) continue;
         UiAction a;
         applyCardSlot(a, d.cardSlot);
-        a.label = d.label; a.hotkey = d.hotkey;   // the card shows `tip` as a red "why not" line: only for the cooldown
+        a.label = commandLabel(d, loc_); a.hotkey = d.hotkey;   // the card shows `tip` as a red "why not" line: only for the cooldown
         for (auto& [r, v] : d.cost) {
             char b[64];
             std::snprintf(b, sizeof b, "%s%lld %s", a.cost.empty() ? "" : "  ", (long long)v.toInt(), rules_.resources[r].name.c_str());
             a.cost += b;
         }
-        const Real cd = se->commandCooldown(*sim_, human_, int(i));
+        const Real cd = game::scriptCommandCooldown(sim_->world(), sim_->tick(), sim_->tickRate(), human_, int(i));
         a.enabled = cd <= Real{};
         if (!a.enabled) { char b[32]; std::snprintf(b, sizeof b, "%.0f s", cd.toDouble() + 0.5); a.tip = b; }
         a.active = mode_ == Mode::ScriptCmd && scriptCmd_ == int(i);
@@ -74,34 +69,25 @@ void GameClient::buildScriptCommands(UiState& s) {
 void GameClient::startScriptCommand(int index) {
     const auto* cs = scriptCommands();
     if (!cs || index < 0 || size_t(index) >= cs->size()) return;
-    if ((*cs)[size_t(index)].pick >= 0) { mode_ = Mode::ScriptCmd; scriptCmd_ = index; return; }
+    const auto& def = (*cs)[size_t(index)];
+    if (spectator_ || screen_ != Screen::Playing || !inputShortcuts_.focused() || howtoOpen_ ||
+        ui_.textInputFocused() || !scriptCommandFits(def) ||
+        game::scriptCommandCooldown(sim_->world(), sim_->tick(), sim_->tickRate(), human_, index) > Real{}) return;
+    if (def.pick >= 0) {
+        inputShortcuts_.bindCardTouch();
+        mode_ = Mode::ScriptCmd;
+        scriptCmd_ = index;
+        scriptSelection_ = selection_;
+        return;
+    }
     issueScriptCommand(index, kNullEntity, Vec3{}, false);
 }
 
 void GameClient::issueScriptCommand(int index, Entity target, Vec3 point, bool havePoint) {
-    const auto* cs = scriptCommands();
-    if (!cs || index < 0 || size_t(index) >= cs->size()) return;
-    const auto& d = (*cs)[size_t(index)];
-    Command c;
-    c.type = game::kCmdScript;
-    c.param = index;
-    c.units = selection_;
-    for (size_t k = 0; k < d.args.size(); ++k) {
-        const auto& a = d.args[k];
-        const bool picked = int(k) == d.pick;
-        switch (a.kind) {
-        case game::ScriptArgDef::Point:
-            if (picked && !havePoint) return;
-            c.args.push_back(q16(point.x)); c.args.push_back(q16(point.z));
-            break;
-        case game::ScriptArgDef::Unit: case game::ScriptArgDef::Entity:
-            if (picked && !target.valid()) return;   // a unit argument needs a unit under the cursor
-            c.args.push_back(int64_t(target.packed()));
-            break;
-        default: c.args.push_back(a.def); break;
-        }
-    }
-    issue(c);
+    if (!sim_ || spectator_ || !inputShortcuts_.focused() ||
+        game::scriptCommandCooldown(sim_->world(), sim_->tick(), sim_->tickRate(), human_, index) > Real{}) return;
+    const cards::Selection selected{sim_->world(), rules_, human_, selection_};
+    if (auto cmd = selected.plan(index, target, point, havePoint)) issue(std::move(*cmd));
 }
 
 bool GameClient::scriptCommandClick(const Event& e) {
@@ -114,6 +100,7 @@ bool GameClient::scriptCommandClick(const Event& e) {
         return true;
     }
     if (mode_ != Mode::ScriptCmd) return false;
+    if (scriptSelection_ != selection_) { mode_ = Mode::Normal; return true; }
     float3 g;
     Vec3 p{};
     const bool have = groundAt(e.x, e.y, g);
@@ -161,28 +148,32 @@ bool GameClient::mapClickTap(float x, float y) {
     float3 g;
     if (!groundAt(x, y, g)) return true;
     const Vec3 p = planet() ? simPoint(g) : Vec3{Real::fromRatio(int64_t(g.x * 256), 256), Real{}, Real::fromRatio(int64_t(g.z * 256), 256)};
-    if (mod().scripts()->commandCooldown(*sim_, human_, i) <= Real{}) issueScriptCommand(i, kNullEntity, p, true);
+    issueScriptCommand(i, kNullEntity, p, true);
     return true;
 }
 
-bool GameClient::scriptCommandKey(Key k) {
-    const auto* cs = scriptCommands();
-    if (!cs || k == Key::Unknown) return false;
-    for (size_t i = 0; i < cs->size(); ++i) {
-        const auto& d = (*cs)[i];
-        if (d.cardSlot.getStr("page") != cardPage_) continue;
-        if (k == Key::Unknown || ClientGamepad::keyFromName(d.hotkey) != k || !scriptCommandFits(d)) continue;
-        if (mod().scripts()->commandCooldown(*sim_, human_, int(i)) > Real{}) return true;
-        startScriptCommand(int(i));
-        return true;
+void GameClient::bindCommandCards() {
+    if (const auto* defs = scriptCommands()) cards::bindDefaults(inputShortcuts_, *defs);
+    for (const auto& entry : cardKeys_) {
+        const auto key = entry.first;
+        inputShortcuts_.bindCardDefault(ClientInputRouting::cardSlot(key),
+            {ei::Device::Keyboard, int(key)}, ei::Trigger::pressed());
     }
-    return false;
+}
+
+bool GameClient::scriptCommandKey(const std::vector<std::string>& actions, bool repeat) {
+    if (spectator_ || actions.empty()) return false;
+    const cards::Selection selected{sim_->world(), rules_, human_, selection_};
+    const int index = selected.shortcut(actions, cardPage_);
+    if (index < 0) return false;
+    if (!repeat) startScriptCommand(index);
+    return true;
 }
 
 std::string GameClient::scriptCommandHint() {
     const auto* cs = scriptCommands();
     if (mode_ != Mode::ScriptCmd || !cs || scriptCmd_ < 0 || size_t(scriptCmd_) >= cs->size()) return {};
-    return (*cs)[size_t(scriptCmd_)].label;
+    return commandLabel((*cs)[size_t(scriptCmd_)], loc_);
 }
 
 void GameClient::issueViewCommands() {

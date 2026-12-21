@@ -13,16 +13,21 @@ import time
 from contextlib import ExitStack, closing
 
 from online_backend_test import ROOT, free_port, wait_port
+import workshop_recovery
 
 
-def run(build, out, stack, profile=None, seed=51000, max_seconds=None, min_tick=60):
+def run(build, out, stack, profile=None, seed=51000, max_seconds=None, min_tick=60, workshop=False, standard=False):
     client = build / 'AiverseGame.app/Contents/MacOS/AiverseGame'
     game = out/'game'
-    shutil.copytree(ROOT/'demos/selection-targeting', game)
-    # The stock client has no project-specific oak selection extension.
-    rules = json.loads((game/'rules.json').read_text())
-    del rules['nativeModules'], rules['commands']
-    (game/'rules.json').write_text(json.dumps(rules))
+    if workshop:
+        level = workshop_recovery.prepare(ROOT, game)
+    else:
+        level = 'maps/range.json'
+        shutil.copytree(ROOT/'demos/selection-targeting', game)
+        # The stock client has no project-specific oak selection extension.
+        rules = json.loads((game/'rules.json').read_text())
+        del rules['nativeModules'], rules['commands']
+        (game/'rules.json').write_text(json.dumps(rules))
     (game/'engine').symlink_to(ROOT/'engine/assets', target_is_directory=True)
     (game/'ui').mkdir(exist_ok=True)
     port = free_port()
@@ -44,7 +49,7 @@ online.signIn(function(r)
         if not q.ok then storage.save("failure", {step="queue", code=q.code}) end
     end)
 end)
-""")
+""" + (workshop_recovery.PROBE if workshop else ""))
 
     def launch(name, argv, **env):
         log = stack.enter_context((out/(name+'.log')).open('wb'))
@@ -83,14 +88,19 @@ end)
                    '--control-port', str(tcp), *keys])
         wait_port(tcp, p, node['id'])
         relays.append(p)
-    alloc = dict(gameId=manifest['id'], mapId='duel', tickRate=20, joinTimeoutMs=30000,
-                 map=dict(file='maps/range.json', dataHash='1f', slotTeams=[1, 2]))
+    if workshop:
+        alloc = json.loads((game / 'online/allocate.json').read_text())
+        assert alloc['gameId'] == manifest['id'] and alloc['mapId'] == 'duel'
+    else:
+        alloc = dict(gameId=manifest['id'], mapId='duel', tickRate=20, joinTimeoutMs=30000)
+    alloc['map'] = dict(file=level, dataHash='1f', slotTeams=[1, 2])
     queue = dict(id='duel', mode='lockstep', teams=2, teamSize=1, fleet=nodes, allocate=alloc)
     config = out/'online.json'
     config.write_text(json.dumps(dict(schema=1, game=manifest['id'], queues=[queue])))
     db = out/'online.sqlite'
     online = launch('online', [sys.executable, '-B', ROOT/'tools/online/server.py', '--db', db,
-                    'serve', '--fast-recovery', '--config', config, '--port', str(port), '--battle-tool', build/'aiverse_battle', *keys])
+                    'serve', *([] if standard else ['--fast-recovery']), '--config', config,
+                    '--port', str(port), '--battle-tool', build/'aiverse_battle', *keys])
     wait_port(port, online, 'Online')
     conn = stack.enter_context(closing(sqlite3.connect(f'{db.as_uri()}?mode=ro', uri=True)))
     players = []
@@ -124,9 +134,12 @@ end)
                 continue
             mid, server, raw = row
             cp = json.loads(raw)
-            if previous and server == previous[1]:
-                continue
+            assert cp['matchId'] == mid
             if previous:
+                assert mid == previous[0] and cp['seed'] == previous[3]['seed'], 'match changed'
+                if server == previous[1]:
+                    continue
+                assert server == nodes[1-primary]['address'], 'unexpected spare'
                 for key in ('spare', 'a', 'b'):
                     if key in milestones:
                         continue
@@ -134,25 +147,37 @@ end)
                         continue
                     milestones.add(key)
                     print(key, 'ready seconds', round(time.monotonic() - stopped, 3), flush=True)
-            if last != cp['tick']:
-                print('agreed tick', cp['tick'], 'checksum', cp['hash'], flush=True)
-                last = cp['tick']
             if previous:
                 events = [json.loads((out/n/'joins.json').read_text()) for n in ('a', 'b')]
                 if any(len(j) < 2 for j in events):
                     continue
                 restore = events[0][1]['tick']
-                assert restore == events[1][1]['tick'] and restore >= previous[2]
-                if cp['tick'] > restore and first_new is None:
+                assert all(len(j) == 2 and all(e['match'] == mid for e in j) and
+                           all(j[0][k] == j[1][k] for k in ('slot','team')) for j in events), 'seat changed'
+                assert restore == events[1][1]['tick'] and restore >= previous[2], (
+                    'restore ticks', restore, events[1][1]['tick'], 'agreed', previous[2])
+                # The address changes before the first new checkpoint is written.
+                if cp['tick'] <= restore:
+                    continue
+                if first_new is None:
                     first_new = time.monotonic() - stopped
                     print('first fresh checkpoint seconds', round(first_new, 3), flush=True)
                 if resumed_frames is None:
                     resumed_frames = [frames(n) for n in ('a', 'b')]
+            if last != cp['tick']:
+                assert last is None or cp['tick'] > last, 'journal moved backwards'
+                print('agreed tick', cp['tick'], 'checksum', cp['hash'], flush=True)
+                last = cp['tick']
+            if previous:
                 if cp['tick'] < restore+60 or not all(frames(n) > k for n, k in zip(('a','b'), resumed_frames)):
+                    continue
+                if workshop and not all(workshop_recovery.observed(out, n, 2, (75, 95), restore+45) for n in ('a','b')):
                     continue
             elif cp['tick'] < min_tick or not all(frames(n) for n in ('a','b')):
                 continue
-            return mid, server, cp['tick'], cp['seed']
+            elif workshop and not all(workshop_recovery.observed(out, n, 1, (90, 100)) for n in ('a','b')):
+                continue
+            return mid, server, cp['tick'], cp
         raise AssertionError('no advancing checkpoint')
     before = checkpoint()
     primary = next(i for i, n in enumerate(nodes) if n['address'] == before[1])
@@ -161,7 +186,7 @@ end)
     relays[primary].wait()
     print('primary stopped', flush=True)
     after = checkpoint(before)
-    assert before[0] == after[0] and before[3] == after[3]
+    assert before[0] == after[0] and before[3]['seed'] == after[3]['seed']
     assert after[1] == nodes[1-primary]['address']
     seats = []
     for name in ('a','b'):
@@ -176,6 +201,8 @@ end)
         seats.append(joins[1]['slot'])
         print(name, 'slot', seats[-1], 'restore tick', joins[1]['tick'], flush=True)
     assert sorted(seats) == [1,2]
+    if workshop:
+        workshop_recovery.verify(build, out, before[3], after[3])
     for i, link in enumerate(links):
         link.terminate()
         rows = [list(map(int, line.split())) for line in link.communicate(timeout=5)[0].splitlines()]
@@ -183,6 +210,8 @@ end)
         sent = sum(r[0] for r in rows)
         dropped = sum(r[1] for r in rows)
         print(profile, 'relay', i, 'dropped', dropped, 'of', sent, flush=True)
+        if profile in ('3g', 'bad'):
+            assert 0 < dropped < sent, 'loss profile must exercise actual drops on each relay'
     if max_seconds is not None:
         assert first_new is not None and first_new <= max_seconds, (profile, first_new, max_seconds)
     print('PASS both Metal clients rendered before and after autoJoin')
@@ -196,9 +225,11 @@ if __name__ == '__main__':
     parser.add_argument('--seed', type=int, default=51000)
     parser.add_argument('--max-seconds', type=float)
     parser.add_argument('--min-tick', type=int, default=60, help='earliest agreed tick for primary failure')
+    parser.add_argument('--workshop', action='store_true', help='use the native Workshop build and verify commands')
+    parser.add_argument('--standard', action='store_true', help='use default Online leases')
     args = parser.parse_args()
     build = args.build.resolve()
     if not __debug__:
         sys.exit('Run without -O so assertions are enabled')
     with tempfile.TemporaryDirectory(prefix='graphic-recovery-', dir=build) as temp, ExitStack() as stack:
-        run(build, Path(temp), stack, args.profile, args.seed, args.max_seconds, args.min_tick)
+        run(build, Path(temp), stack, args.profile, args.seed, args.max_seconds, args.min_tick, args.workshop, args.standard)

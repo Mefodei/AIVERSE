@@ -1,0 +1,24 @@
+client SHA256 96e3d91e9d901fcd2c420ccfc6925572fdb0dbd6005e28d1a1324f845f05242c
+started two graphical clients
+agreed tick 20 checksum 6322799456488879621
+agreed tick 40 checksum 16425512109969772857
+agreed tick 60 checksum 1462618554005780205
+primary stopped
+agreed tick 80 checksum 16333549902397542593
+agreed tick 120 checksum 9645903477184896499
+agreed tick 220 checksum 4366271479204844399
+a slot 1 restore tick 80
+b slot 2 restore tick 80
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums
+process a log classes [('[view', 44), ('[lua', 0), ('[net', 0), ('[script', 0), ('[error', 0), ('[online', 0), ('[battle', 0), ('error', 0), ('warning', 0), ('desync', 0), ('timeout', 0)]
+process b log classes [('[view', 46), ('[lua', 0), ('[net', 0), ('[script', 0), ('[error', 0), ('[online', 0), ('[battle', 0), ('error', 0), ('warning', 0), ('desync', 0), ('timeout', 0)]
+process a frame samples 29
+process a restore [(1, 0), (1, 80)]
+seat 1 sent [(1, 10, 'oath_equip'), (2, 95, 'nexus_pulse')]
+seat 1 observed [(1, 0, 100, 100), (1, 12, 90, 100), (2, 80, 90, 100), (2, 97, 75, 95), (2, 125, 75, 95)]
+process b frame samples 29
+process b restore [(2, 0), (2, 80)]
+seat 2 sent []
+seat 2 observed [(1, 0, 100, 100), (1, 12, 90, 100), (2, 80, 90, 100), (2, 97, 75, 95), (2, 125, 75, 95)]
+PASS

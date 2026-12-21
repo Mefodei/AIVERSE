@@ -1,0 +1,40 @@
+Baseline 45103a4fff759d4743f994ade0ab6d6487d0719b
+compute_twin_catalog: OK, 277 algorithms (62 bit-exact, 59 tolerance/conservative, 156 exempt), 40 support headers
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 287 files / 1461 Q16 bridge uses (q16/fromQ16/kQ16One))
+Original catalog preserved, five gameplay kernels and sixteen control paths added
+compute_twin_catalog: OK, 298 algorithms (62 bit-exact, 64 tolerance/conservative, 172 exempt), 40 support headers
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 287 files / 1461 Q16 bridge uses (q16/fromQ16/kQ16One))
+1/4 Test #561: compute_policy ...................   Passed    0.02 sec
+2/4 Test #579: compute_twin_catalog .............   Passed    0.38 sec
+3/4 Test #560: compute_profile ..................   Passed    0.00 sec
+4/4 Test #580: numeric_mode_debt ................   Passed    3.08 sec
+100% tests passed, 0 tests failed out of 4
+Passed stages: 1 | Failed stages: 0
+100% tests passed, 0 tests failed out of 11
+POLARIS pair checks passed in both numeric modes
+RESONANCE FRACTURE propagation passed
+RESONANCE rise, detuning, threshold and decay passed in both modes
+UMBRA headless projection and replay passed in both modes
+POLARIS native Box3D pairs, anchored body and generations passed
+PASS NEXUS Box3D split, reciprocal link, wall contact, cursor and stale handles
+PASS 11 mechanics in one ECS world and one Box3D step
+PASS 11 mechanics in one ECS world and one Box3D step
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=0 pipelines=0 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+POLARIS fixed pairs 4099 max normalized error 0
+POLARIS float pairs 4099 max normalized error 2.75395e-07
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=0 pipelines=0 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+RESONANCE link transfers 4099 max error 0
+RESONANCE fixed samples 4099 max error 0
+RESONANCE link transfers 4099 max error 1.81913e-08
+RESONANCE float samples 4099 max error 8.28843e-08
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=0 pipelines=0 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+UMBRA supports 220 of 521
+UMBRA fixed triangles 4099 max error in metres 0
+UMBRA supports 220 of 521
+UMBRA float triangles 4099 max error in metres 0.00032918
+Feature gate: 12 manifest(s), 0 error(s)
+Feature compliance: 12 manifest(s), 0 error(s)
+320 entries, 0 errors

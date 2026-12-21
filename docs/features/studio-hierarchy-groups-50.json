@@ -23,7 +23,17 @@
     "apps/studio-web/tests/hierarchyFilter.test.mjs",
     "apps/studio-native/StudioSession.h",
     "tests/studio_plugins/project_compatibility.py",
-    "tests/studio_plugins/hierarchy_groups.py"
+    "tests/studio_plugins/hierarchy_groups.py",
+    "docs/features/studio-hierarchy-groups-50.json",
+    "docs/agent-handoffs/main-510-workshop.md",
+    "docs/evidence/main-510-workshop.json",
+    "docs/evidence/main-510-shared.json",
+    "docs/evidence/main-510-workshop.log.txt",
+    "docs/evidence/main-510-shared.log.txt",
+    "docs/evidence/pr657-workshop.json",
+    "docs/evidence/pr657-shared.json",
+    "docs/evidence/pr657-workshop.log.txt",
+    "docs/evidence/pr657-shared.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -139,7 +149,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Hierarchy, InputFlow and Web passed. Joint full StudioSession and focused groups passed after the locked fixture correction. See handoff. The 739e19f00f Mac repeat passed all 73 Studio CTests and exercised group duplication and deletion, assignment, triggers and areas on Road Circuit. At a9b87a8c the 65 native and 8 root Studio checks passed on x86_64. Group edits, undo, reopen and five iterations at 10,000 rows also passed. The TRANSMUTE change extends the Inspector in StudioSession without changing hierarchy methods, MCP tools for groups or skill routing. The focused hierarchy regression on Mac passed edits, dynamic flags, atomic failure, undo/redo and reopen. Older platform runs below are historical.",
+      "note": "Studio session passed in the 5.1.0 combined Mac selection on c084059162. Original coverage follows. Hierarchy, InputFlow and Web passed. Joint full StudioSession and focused groups passed after the locked fixture correction. See handoff. The 739e19f00f Mac repeat passed all 73 Studio CTests and exercised group duplication and deletion, assignment, triggers and areas on Road Circuit. At a9b87a8c the 65 native and 8 root Studio checks passed on x86_64. Group edits, undo, reopen and five iterations at 10,000 rows also passed. The TRANSMUTE change extends the Inspector in StudioSession without changing hierarchy methods, MCP tools for groups or skill routing. The focused hierarchy regression on Mac passed edits, dynamic flags, atomic failure, undo/redo and reopen. Older platform runs below are historical.",
       "evidence": [
         "docs/evidence/studio-native-a9b87a8c.json",
         "docs/evidence/studio-web-a9b87a8c.json",
@@ -150,14 +160,23 @@
         "docs/evidence/studio-panels-mac-a9b87a8c.json",
         "docs/evidence/studio-gtk-a9b87a8c.json",
         "docs/evidence/studio-geometry-a9b87a8c.json",
-        "docs/evidence/transmute-hierarchy-510.json"
+        "docs/evidence/transmute-hierarchy-510.json",
+        "docs/evidence/main-510-workshop.json",
+        "docs/evidence/main-510-shared.json",
+        "docs/evidence/main-510-workshop.log.txt",
+        "docs/evidence/main-510-shared.log.txt",
+        "docs/evidence/pr657-workshop.json",
+        "docs/evidence/pr657-shared.json",
+        "docs/evidence/pr657-workshop.log.txt",
+        "docs/evidence/pr657-shared.log.txt"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Stage history, failures and follow-up checks.",
       "evidence": [
-        "docs/agent-handoffs/studio-hierarchy-groups-50.md"
+        "docs/agent-handoffs/studio-hierarchy-groups-50.md",
+        "docs/agent-handoffs/main-510-workshop.md"
       ]
     },
     "documentation": {
@@ -194,6 +213,7 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/transmute-hierarchy-510.json"
+    "docs/evidence/pr657-workshop.json",
+    "docs/evidence/pr657-shared.json"
   ]
 }

@@ -1909,6 +1909,7 @@ TEST(ktx2_astc6x6_and_packaging_writer) {
     }
 }
 
+#ifdef AIVERSE_TESTS_EDITOR_CORE
 // match_run / scenario event filters know the events after kEvFortified by their Lua names (#443: boss_*).
 TEST(editor_sim_event_names_cover_boss_events) {
     using namespace aiverse::editor;
@@ -1919,3 +1920,4 @@ TEST(editor_sim_event_names_cover_boss_events) {
     CHECK(simEventByName("nope") < 0);
     CHECK(simEventNames().find("boss_engaged") != std::string::npos);
 }
+#endif

@@ -1,0 +1,11 @@
+{
+  "sha": "4da835e436aa3e6ffa4d2c2a21a353a835ed5dbf",
+  "argv": [
+    "bash",
+    "-ec",
+    "export BUILD_VOLUME=\"$(python3 -B tools/env/build_volume.py)\"\nexport B=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_actions\"\nexport TMPDIR=\"$B/tmp\" CLANG_MODULE_CACHE_PATH=\"$B/modules\" PYTHONDONTWRITEBYTECODE=1 AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1\ntest -d \"$B/mac\"\ncmake --build \"$B/mac\" --parallel 8 --target aiverse_actions_Time_tests aiverse_actions_Physics_tests aiverse_actions_Rules_tests aiverse_mechanics520_project_tests aiverse_headless aiverse_compute_policy_test aiverse_mechanics520_actions_tests aiverse_project_Time_tests aiverse_project_Rules_tests aiverse_project_Physics_tests aiverse_script_data_test >\"$B/logs/evidence-build\" 2>&1\nctest --test-dir \"$B/mac\" -R '^(mechanics520_(project|actions)(_(Rules|Physics|Time))?|compute_policy|script_data)$' --output-on-failure >\"$B/logs/actchecks\" 2>&1\ngrep -E 'Passed|failed out of' \"$B/logs/actchecks\"\ngrep -q '100% tests passed, 0 tests failed out of 10' \"$B/logs/actchecks\"\n\"$B/mac/aiverse_mechanics520_actions_tests\" examples/native/mechanics520 \"$B/actions.rpl\"\n\"$B/mac/aiverse_headless\" --project examples/native/mechanics520 --replay \"$B/actions.rpl\" >\"$B/logs/actreplay\" 2>&1\ngrep '^Replay OK' \"$B/logs/actreplay\"\npython3.12 -B tools/ecs/check_ecs.py .\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/genre/check_registry.py\npython3.12 -B tools/skills/audit.py --strict\npython3.12 -B tools/compute/check_twin_catalog.py .\npython3.12 -B tools/numeric/check_numeric_mode.py .\npython3.12 -B tools/site/build.py check\npython3.12 -B tools/libraries/catalog.py check\npython3.12 -B tools/skills/catalog.py check\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/mechanics-520-actions.log.txt",
+  "sha256": "5a8b94b69b6252086016242c7d2a6ead768f835908adffb369be9cb9de27a57f"
+}

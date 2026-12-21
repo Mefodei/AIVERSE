@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "id": "rating-sign-520",
+  "owner": "ui",
+  "changed_paths": [
+    "docs/agent-handoffs/main-510-workshop.md",
+    "docs/agent-handoffs/mechanics-520-recovery.md",
+    "docs/agent-handoffs/workshop-510-delivery.md",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/live/site.json",
+    "docs/devlog/systems.json",
+    "docs/evidence/mechanics-520-recovery-verified.json",
+    "docs/evidence/mechanics-520-recovery-verified.log.txt",
+    "docs/evidence/mechanics-520-recovery/README.md",
+    "docs/evidence/rating-sign-520.json",
+    "docs/evidence/rating-sign-520.log.txt",
+    "docs/evidence/rating-sign-520.png",
+    "docs/evidence/workshop-510-combined.json",
+    "docs/evidence/workshop-510-combined.log.txt",
+    "docs/evidence/workshop-510-verified.json",
+    "docs/evidence/workshop-510-verified.log.txt",
+    "engine/assets/lang/de.json",
+    "engine/assets/lang/en.json",
+    "engine/assets/lang/es.json",
+    "engine/assets/lang/fr.json",
+    "engine/assets/lang/ja.json",
+    "engine/assets/lang/ko.json",
+    "engine/assets/lang/pt-BR.json",
+    "engine/assets/lang/ru.json",
+    "engine/assets/lang/zh-CN.json",
+    "tests/net_tests.cpp",
+    "docs/features/rating-sign-520.json",
+    "docs/evidence/main-510-workshop.json",
+    "docs/evidence/main-510-workshop.log.txt",
+    "docs/evidence/pr657-workshop.json",
+    "docs/evidence/pr657-workshop.log.txt"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Replace the missing mathematical minus with the bundled ASCII hyphen-minus on net.rating_down in all nine tables.",
+      "evidence": [
+        "tests/net_tests.cpp",
+        "docs/agent-handoffs/rating-sign-520-initial.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Network events carry the positive magnitude and select the translation key. The catalogs own the sign.",
+      "evidence": [
+        "docs/agent-handoffs/rating-sign-520-initial.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "The regression uses the existing net::translate and i18n::siteLanguages APIs on every shipped language.",
+      "evidence": [
+        "tests/net_tests.cpp",
+        "docs/agent-handoffs/rating-sign-520-initial.md"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "The shipped table correction preserves the existing translation workflow. There is no change to skill.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "The shipped table correction preserves the existing translation workflow. There is no change to mcp.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "The shipped table correction preserves the existing translation workflow. There is no change to studio.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "The shipped table correction preserves the existing translation workflow. There is no change to inspector.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "The shipped table correction preserves the existing translation workflow. There is no change to persistence.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "The shipped table correction preserves the existing translation workflow. There is no change to graphs.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Nine static string replacements reduce UTF-8 data by two bytes per table. No change to code paths, allocations or GPU work.",
+      "evidence": [
+        "tests/net_tests.cpp",
+        "docs/agent-handoffs/rating-sign-520-initial.md"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "macOS arm64 Debug network and text tests plus a native Metal HUD capture. Other platforms were not tested.",
+      "evidence": [
+        "docs/agent-handoffs/rating-sign-520-initial.md",
+        "docs/evidence/rating-sign-520.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "The existing UI font contains ASCII plus and hyphen-minus. No font files or dependencies are added.",
+      "evidence": [
+        "docs/agent-handoffs/rating-sign-520-initial.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "The shipped table correction preserves the existing translation workflow. There is no change to headless.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "The shipped table correction preserves the existing translation workflow. There is no change to examples.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Mac 5.1.0 integration on c084059162 passed the Workshop and TRANSMUTE selection. Original coverage follows. Combined 5.1.0 Mac selection passed 82/82. See the delivery handoff for coverage and earlier results. 18/18 signed messages and 1199 network checks passed with matching libraries. All nine catalogs dropped the unsupported sign. Three non-Latin script font checks still report unrelated missing glyphs. Current combined Workshop check passed. The original focused report describes the scope of the earlier targeted run.",
+      "evidence": [
+        "docs/agent-handoffs/rating-sign-520-initial.md",
+        "docs/evidence/rating-sign-520.json",
+        "docs/evidence/mechanics-520-recovery-verified.json",
+        "docs/evidence/mechanics-520-recovery/README.md",
+        "docs/evidence/workshop-510-combined.json",
+        "docs/evidence/workshop-510-combined.log.txt",
+        "docs/evidence/workshop-510-verified.json",
+        "docs/evidence/workshop-510-verified.log.txt",
+        "docs/evidence/main-510-workshop.json",
+        "docs/evidence/main-510-workshop.log.txt",
+        "docs/evidence/pr657-workshop.json",
+        "docs/evidence/pr657-workshop.log.txt"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "The handoff records the regression, integration library mismatch and corrected run, evidence, and scope limitations. The earlier 5.2.0 results are retained. The combined 5.1.0 checks are recorded in the delivery handoff.",
+      "evidence": [
+        "docs/agent-handoffs/rating-sign-520-initial.md",
+        "docs/evidence/rating-sign-520.json",
+        "docs/agent-handoffs/mechanics-520-recovery.md",
+        "docs/agent-handoffs/workshop-510-delivery.md",
+        "docs/agent-handoffs/main-510-workshop.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The delivery record explains the original symptom and identifies the source catalogs.",
+      "evidence": [
+        "docs/agent-handoffs/rating-sign-520-initial.md"
+      ]
+    },
+    "publishing": {
+      "status": "pass",
+      "note": "The existing rating notice was verified on the native HUD. This text-only correction adds no new interactive surface. Its roadmap entry is tracked under UI.",
+      "evidence": [
+        "docs/agent-handoffs/rating-sign-520-initial.md",
+        "docs/evidence/rating-sign-520.png"
+      ]
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/pr657-workshop.json"
+  ]
+}

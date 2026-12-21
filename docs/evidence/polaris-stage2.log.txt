@@ -1,0 +1,13 @@
+Box3D static library ready
+POLARIS native Box3D pairs, anchored body and generations passed
+POLARIS native Box3D pairs, anchored body and generations passed
+POLARIS pair checks passed in both numeric modes
+POLARIS pair checks passed in both numeric modes
+[gfx] Metal ray tracing: Apple M3 Ultra (hardware, Apple9+)
+[metal-assets] libraries=0 sourceMisses=0 pipelines=0 pipelineFailures=0 archive=0 strict=0 runtimeCache=off
+POLARIS fixed pairs 4099 max normalized error 0
+POLARIS float pairs 4099 max normalized error 2.75395e-07
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}

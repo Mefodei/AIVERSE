@@ -1,6 +1,6 @@
 ---
 name: aiverse-ecs-impact-damage
-description: Reuse one ECS projectile impact and deterministic damage-resolution pipeline across RTS, FPS, racing, RPG, turrets, spells and custom native projects.
+description: Use ECS impacts, ordered damage resolution and NEXUS damage sharing between linked entities.
 ---
 
 # ECS impact and damage systems
@@ -55,6 +55,40 @@ This is the standard pattern for **every** AIVERSE mechanic:
 data-only components + independently registered systems + public, pure
 policies + capability-based configuration + deterministic events.
 
+
+## NEXUS one-hop damage sharing
+
+Use the same header and library as above. With a DamageQueue resource and
+two live HitPointsComponent entities, attach NexusDamageLink to the target.
+
+```cpp
+namespace m = aiverse::lib::mechanics;
+world.add<m::NexusDamageLink>(target, m::NexusDamageLink{peer, 5000});
+// In an ordered producer, include m::nexusDamageAccess() in SystemAccess.
+bool queued = m::enqueueNexusDamage(world, {target, source, 19, 35});
+```
+
+Check the return value. The queue receives 18 for the original target and 17
+for the peer. Supply each original hit once, in place of its ordinary enqueue.
+Resolve the queue normally. Each request is terminal even with reciprocal
+links. Split raw damage before per-target mitigation. Include the link in
+archive and hash hooks using io. See the NEXUS section in
+`docs/ecs-mechanic-composition.md` for fallback and rejection rules.
+Run CTest `library_nexus_damage` and the existing damage tests.
+
+## NEXUS ordered multi-hop delivery
+
+Use `routeNexusDamage(world, hit, eventId, maxHops)` in place of the one-hop
+enqueue when a producer needs deduplication or routing through up to eight
+links. Initialize a single NexusDamageCursor resource beside DamageQueue,
+declare nexusRouteAccess() in the producer, and save and hash the cursor
+alongside the links and queue. Assign strictly increasing positive event
+IDs across the World in canonical order. Preserve them on replay. A shot
+can have multiple hits, each with a distinct ID. Handle Queued,
+DuplicateOrStale and Rejected separately. Retry rejected events before the
+next ID is accepted. A cycle stops at the last unique receiver. Zero hops
+delivers directly to the target. CTest library_nexus_damage covers the two
+entry points, rollback, restore and queue bounds.
 
 ## Actual FPS integer HP adoption (2026-11-18)
 

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "definitions": [{
+    "id": 1,
+    "kind": "tree",
+    "actions": [
+      {"id": 1, "cost": 1, "requires": {"yes": "1"}},
+      {"id": 2, "cost": 1, "requires": {"yes": "2"}},
+      {"id": 3, "cost": 1, "requires": {"yes": "4"}},
+      {"id": 4, "cost": 1, "requires": {"yes": "8"}},
+      {"id": 5, "cost": 1, "requires": {"yes": "16"}},
+      {"id": 6, "cost": 1, "requires": {"yes": "32"}},
+      {"id": 7, "cost": 1, "requires": {"yes": "64"}},
+      {"id": 8, "cost": 1, "requires": {"yes": "128"}},
+      {"id": 9, "cost": 1, "requires": {"yes": "256"}},
+      {"id": 10, "cost": 1, "requires": {"yes": "512"}},
+      {"id": 11, "cost": 1, "requires": {"yes": "1024"}},
+      {"id": 12, "cost": 1, "requires": {"yes": "2048"}},
+      {"id": 13, "cost": 1, "requires": {"yes": "4096"}},
+      {"id": 14, "cost": 1, "requires": {"yes": "8192"}},
+      {"id": 15, "cost": 1, "requires": {"yes": "16384"}},
+      {"id": 16, "cost": 1, "requires": {"yes": "32768"}},
+      {"id": 17, "cost": 1, "requires": {"yes": "65536"}},
+      {"id": 18, "cost": 1, "requires": {"yes": "131072"}},
+      {"id": 19, "cost": 1, "requires": {"yes": "262144"}}
+    ],
+    "nodes": [
+      {"kind": "selector", "children": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]},
+      {"kind": "intent", "action": 1},
+      {"kind": "intent", "action": 2},
+      {"kind": "intent", "action": 3},
+      {"kind": "intent", "action": 4},
+      {"kind": "intent", "action": 5},
+      {"kind": "intent", "action": 6},
+      {"kind": "intent", "action": 7},
+      {"kind": "intent", "action": 8},
+      {"kind": "intent", "action": 9},
+      {"kind": "intent", "action": 10},
+      {"kind": "intent", "action": 11},
+      {"kind": "intent", "action": 12},
+      {"kind": "intent", "action": 13},
+      {"kind": "intent", "action": 14},
+      {"kind": "intent", "action": 15},
+      {"kind": "intent", "action": 16},
+      {"kind": "intent", "action": 17},
+      {"kind": "intent", "action": 18},
+      {"kind": "intent", "action": 19}
+    ]
+  }]
+}

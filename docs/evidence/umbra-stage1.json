@@ -1,0 +1,11 @@
+{
+  "sha": "cc4b5d8a18e1331a76eea0378fe96838bcdf0e1e",
+  "argv": [
+    "sh",
+    "-ec",
+    "clang++ -std=c++20 -I. -O2 -Wall -Wextra -Werror -fsanitize=undefined,address tests/physics/umbra.cpp engine/core/Fixed.cpp -o \"$BUILD_ROOT/pairs\"\n\"$BUILD_ROOT/pairs\"\nclang++ -std=c++20 -I. -O0 -fobjc-arc tests/render/spatium_gpu_metal.mm engine/gfx/metal/GfxMetal.mm engine/spatial/CubeSphere.cpp engine/core/FixedMath.cpp engine/core/Fixed.cpp -framework Metal -framework QuartzCore -framework Foundation -o \"$BUILD_ROOT/parity\" >\"$BUILD_ROOT/metal.log\" 2>&1 || { tail -25 \"$BUILD_ROOT/metal.log\";exit 1; }\nAIVERSE_SPATIUM_GPU_ONLY=umbra \"$BUILD_ROOT/parity\"\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/genre/check_registry.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/umbra-stage1.log.txt",
+  "sha256": "c86a8bdca5d635475094ee2c7e4ef90534a6486aa7894f2ffac0bc5e6de44d68"
+}

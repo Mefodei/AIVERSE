@@ -1,0 +1,32 @@
+ 1/25 Test   #1: engine_layers ......................   Passed    7.80 sec
+ 2/25 Test #577: ecs_strict_gate ....................   Passed    7.04 sec
+ 3/25 Test #218: scene_history ......................   Passed    8.00 sec
+ 4/25 Test #576: ecs_only_engine ....................   Passed    5.93 sec
+ 5/25 Test #399: lua_port_parity ....................   Passed   29.29 sec
+ 6/25 Test  #54: native_system ......................   Passed    3.31 sec
+ 7/25 Test #655: terraweave_metal_forest ............   Passed    6.33 sec
+ 8/25 Test  #53: script_data ........................   Passed    3.35 sec
+ 9/25 Test #915: rt_deform_visibility_caster ........   Passed    1.44 sec
+10/25 Test #395: ecs_native_unit_integration_test ...   Passed    2.82 sec
+11/25 Test #404: ecs_native_persistence_test ........   Passed    0.37 sec
+12/25 Test #502: prisma_style_presets_fresh .........   Passed    0.21 sec
+13/25 Test #251: camera_rt_pool .....................   Passed    0.17 sec
+14/25 Test #242: render_cpu_textured_model ..........   Passed    1.40 sec
+15/25 Test #240: rt_scene_contract ..................   Passed    0.18 sec
+16/25 Test  #56: script_query_access ................   Passed    0.37 sec
+17/25 Test #497: prisma_graph .......................   Passed    0.17 sec
+18/25 Test #499: prisma_volume ......................   Passed    0.31 sec
+19/25 Test #241: render_cpu_device ..................   Passed    0.17 sec
+20/25 Test #501: prisma_new_effects .................   Passed    0.21 sec
+21/25 Test #277: editor_lua_inspector_sandbox .......   Passed    0.20 sec
+22/25 Test #500: prisma_compositor ..................   Passed    0.20 sec
+23/25 Test #498: prisma_lens_water ..................   Passed    0.20 sec
+24/25 Test #621: sun_shadow_cascade_settings ........   Passed    0.32 sec
+25/25 Test #661: additive_blend_frame ...............   Passed    3.77 sec
+100% tests passed, 0 tests failed out of 25
+compute_twin_catalog: OK, 318 algorithms (62 bit-exact, 64 tolerance/conservative, 192 exempt), 40 support headers
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+PASS ecs_only_engine: zero findings
+325 entries, 0 errors

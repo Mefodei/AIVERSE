@@ -1,0 +1,24 @@
+ 1/10 Test  #48: script_data ......................   Passed    0.50 sec
+ 2/10 Test #398: mechanics520_project_Time ........   Passed    0.11 sec
+ 3/10 Test #399: mechanics520_project_Rules .......   Passed    0.13 sec
+ 4/10 Test #400: mechanics520_project_Physics .....   Passed    0.12 sec
+ 5/10 Test #401: mechanics520_actions_Time ........   Passed    0.15 sec
+ 6/10 Test #402: mechanics520_actions_Rules .......   Passed    0.16 sec
+ 7/10 Test #403: mechanics520_actions_Physics .....   Passed    0.25 sec
+ 8/10 Test #404: mechanics520_actions .............   Passed    0.57 sec
+ 9/10 Test #405: mechanics520_project .............   Passed    0.25 sec
+10/10 Test #476: compute_policy ...................   Passed    0.03 sec
+100% tests passed, 0 tests failed out of 10
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums
+Replay OK: 160 ticks, 27 commands, 160 checkpoints
+PASS ecs_only_engine: zero findings
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+0 error(s), 0 warning(s)
+compute_twin_catalog: OK, 310 algorithms (62 bit-exact, 64 tolerance/conservative, 184 exempt), 40 support headers
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 287 files / 1461 Q16 bridge uses (q16/fromQ16/kQ16One))
+320 entries, 0 errors
+Validated 166 catalog entries
+Validated 342 skills, 27 intents and isolated library mappings

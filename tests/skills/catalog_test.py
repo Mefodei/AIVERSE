@@ -165,3 +165,28 @@ for query in ('want rain and snow and wind rolling through, changing things in t
 for query in ('rain and snow particles', 'анимация ветра на деревьях', 'add a weather radar satellite network'):
     assert 'weather-simulation' not in [i['id'] for i in m.match_intents(query)],query
 print('Weather simulation routing passed')
+
+# The shared map workflow uses the existing module, without selecting another runtime.
+project_skill='aiverse-project-mechanics'
+project_recipe=entries[project_skill]
+assert project_recipe['domain']=='workflow' and project_recipe['runtime']=='none'
+assert not project_recipe['target'] and not m.plan(entries,[project_skill],'both')['cmake']
+recipe_text=(ROOT/project_recipe['path']).read_text(encoding="utf-8")
+workshop=ROOT/'examples/native/mechanics520'
+workshop_map=json.loads((workshop/'maps/workshop.json').read_text(encoding="utf-8"))
+components={key for entity in workshop_map['entities'] for key in entity.get('components',{})}
+assert len(components)==11
+commands=json.loads((workshop/'rules.json').read_text(encoding="utf-8"))['commands']
+assert len(commands)==19 and all(c['native']=='project_mechanics' for c in commands.values())
+assert all('`'+key+'`' in recipe_text for key in commands)
+for component in components:
+    assert '| '+component+' |' in recipe_text
+    for query in ('edit the '+component+' component', 'настрой компонент '+component):
+        assert m.search(entries,query)[0][1]['id']==project_skill,query
+        assert [x for i in m.match_intents(query) for x in i['skills']]==[project_skill],query
+for query in ('project_mechanics','mechanic_list','mechanic_get','mechanic_set',
+              'перенос через шов FOLD','place the Parallax board','механический резонанс'):
+    assert _plan(query)['result']['requested']==[project_skill],query
+assert m.search(entries,'parallax wall detail')[0][1]['id']=='aiverse-macro'
+assert not any(project_skill in i['skills'] for i in m.match_intents('create a component folder in Studio'))
+print('Workshop authoring routes passed for 11 components and 19 native commands')

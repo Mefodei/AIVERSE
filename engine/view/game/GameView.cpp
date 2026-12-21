@@ -7,6 +7,7 @@
 #include "engine/view/game/GameLiquids.h"
 #include "engine/fluid/LiquaEcs.h"
 #include "GameViewParts.h"
+#include "ScenePoseLift.h"
 #include "ObjectDeformationCache.h"
 #include "GameSelectionPresentation.h"
 #include "engine/view/View.h"
@@ -1733,7 +1734,7 @@ void GameView::draw(Renderer3D& r, const GameScene& input, double time, const st
         size_t choice=state&&size_t(state->choice)<look.models.size()?size_t(state->choice):0;const ModelChoice* ch=&look.models[choice];
         const Stage* stage=nullptr;for(const auto& sg:look.stages){if(o.build<1&&look.construction==Construction::Stages&&sg.build>=0&&sg.build<=o.build&&(!stage||sg.build>stage->build))stage=&sg;if(o.build>=1&&sg.hp>=0&&o.hp<=sg.hp&&(!stage||sg.hp<stage->hp))stage=&sg;}if(stage)ch=&stage->choice;if(!ch->model)continue;
         EntityFxValues values;bool hasFx=fxFor(o,values);float lift=hasFx?values.v[EntityFxValues::kLift]:0;const float groundY=heightAt(grid,o.pos.x,o.pos.z);
-        if(o.posed&&o.poseHasY)lift+=state&&state->poseLiftSet?state->poseLift:o.poseY-groundY;
+        if(o.posed&&o.poseHasY)lift+=scenePoseLift(o,groundY,state&&state->poseLiftSet,state?state->poseLift:0.f);
         float3 position{o.pos.x,groundY+(look.air?look.flyHeight:0)+lift,o.pos.z};
         float yaw=state?state->yaw:std::atan2(-o.facing.z,o.facing.x);float k=look.scale,grow=look.construction==Construction::Grow?std::clamp(o.build,.15f,1.f):1;
         mat4 base;if(look.structure&&look.shape&&!stage)base=mat4::translate(position)*mat4::scale({look.sx*k,k*std::max(look.sx,look.sz)*.75f*grow,look.sz*k});else base=mat4::translate(position)*mat4::rotateY(yaw)*mat4::scale({k,k*(look.structure?grow:1),k});
@@ -2743,7 +2744,7 @@ void sceneFromSim(Simulation& sim, GameScene& out, float alpha, uint8_t viewer) 
     // bodies of native modules (kHookScene): drawn as unit types
     if (m->native().has(kHookScene)) {
         std::vector<NativeModule::Body> bodies;
-        m->native().sceneBodies(*m, sim, bodies);
+        m->native().sceneBodies(*m, sim, viewer, bodies);
         for (auto& b : bodies) {
             if (b.type >= R.types.size()) continue;
             SceneObject so;

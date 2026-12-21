@@ -1,0 +1,11 @@
+{
+  "sha": "6528693f3161e04400accea4eb87a779a95583ee",
+  "argv": [
+    "bash",
+    "-ec",
+    "for mode in 0 1; do\nclang++ -std=c++20 -Wall -Wextra -Werror -pedantic -I. -Ilibraries/include -DAIVERSE_NUMERIC_FLOAT=$mode -DNDEBUG -ffile-prefix-map=\"$PWD\"=. -fsanitize=address,undefined -fno-sanitize-recover=all tests/libraries/chronos_ecs_tests.cpp engine/sim/Simulation.cpp engine/data/Json.cpp engine/core/Fixed.cpp engine/core/FixedMath.cpp -o \"$BUILD_ROOT/chronos_ecs-$mode\" > \"$BUILD_ROOT/clang-$mode.log\" 2>&1\n\"$BUILD_ROOT/chronos_ecs-$mode\"\necho \"Numeric-$mode PASS\"\ndone"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/chronos-doubles-520-stage3.log.txt",
+  "sha256": "ee945a0e4ebe638a9a430778e0aa5e46a32a52df17156f250739009a70aaccd0"
+}

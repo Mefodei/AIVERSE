@@ -2215,3 +2215,9 @@ Stage 3 `3f1272389f284650a41af4edb0884679d295db0b` adds [native lease and permis
 ### TRANSMUTE costs · 2026-12-20
 
 `ec365257cc9114ee80a8cd8dfb3bbada269c471c` adds [optional integer credits, price and duration cap](gameplay/transmute.md). Positive caps on either endpoint exclude permanent actions. No editor verification in this branch.
+
+### 2026-12-20 · CHRONOS doubles
+
+Native chronos.clip v1 registration on feature/aiv520_chronos at
+079bbbb2933eea50ca5bee20b825fc7f1d03ee73. Editor, Inspector and MCP still pending.
+See [stage 2](agent-handoffs/chronos-doubles-initial.md).

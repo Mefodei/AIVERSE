@@ -38,7 +38,12 @@
     "docs/agent-handoffs/compute-tuning-metal.md",
     "docs/agent-handoffs/liqua-authoring-f25.md",
     "docs/agent-handoffs/liqua-mesh-surface.md",
+    "docs/agent-handoffs/main-510-workshop.md",
+    "docs/agent-handoffs/mechanics-520-combined.md",
+    "docs/agent-handoffs/mechanics-520-host.md",
+    "docs/agent-handoffs/mechanics-520-progress.md",
     "docs/agent-handoffs/tuning-compute-merged-mac.md",
+    "docs/agent-handoffs/workshop-510-delivery.md",
     "docs/agents/feature-policy.json",
     "docs/compute-gpu.md",
     "docs/devlog/systems.json",
@@ -61,9 +66,18 @@
     "docs/evidence/compute-tuning-metal.log.txt",
     "docs/evidence/liqua-neighbors-f30.json",
     "docs/evidence/liqua-neighbors-f30.log.txt",
+    "docs/evidence/mechanics-520-compute.json",
+    "docs/evidence/mechanics-520-compute.log.txt",
+    "docs/evidence/mechanics-520-host-matrix.json",
+    "docs/evidence/mechanics-520-host-matrix.log.txt",
     "docs/evidence/tuning-compute-merged-mac.json",
     "docs/evidence/tuning-compute-merged-mac.log.txt",
+    "docs/evidence/workshop-510-combined.json",
+    "docs/evidence/workshop-510-combined.log.txt",
+    "docs/evidence/workshop-510-verified.json",
+    "docs/evidence/workshop-510-verified.log.txt",
     "docs/features/compute-profiler.json",
+    "docs/gameplay/mechanics-5.2.md",
     "docs/handoff/studio-html5/compute-tuning-metal.md",
     "docs/vulkan.md",
     "engine/compute/ComputePolicy.h",
@@ -90,7 +104,11 @@
     "tests/fluid/liqua_profile_test.cpp",
     "tools/compute/check_twin_catalog.py",
     "tools/compute/gpu_support_headers.json",
-    "tools/skills/catalog.py"
+    "tools/skills/catalog.py",
+    "docs/evidence/main-510-workshop.json",
+    "docs/evidence/main-510-workshop.log.txt",
+    "docs/evidence/pr657-workshop.json",
+    "docs/evidence/pr657-workshop.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -221,7 +239,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "STRATA archive naming is file I/O. Mac compute_twin_catalog, compute_profile and compute_policy passed. TRANSMUTE exemption entries checked on Mac arm64 with the compute catalog, profile and policy tests. 5.1 Mac repeat covers the updated capture catalog, compute profile and policy, Motion Director, and 580 Studio web tests. Earlier checks follow. Mac hardware Metal bench, game ORCA, Studio session, catalog, TypeScript and dock tests. Linux reports retained for historical context. Rechecked on the local squash candidate. CMake targets rebuilt from the combined tree. Workspace probes reused the arm64 source branch executable. F30 reran the profile and policy executables, the 211-row catalogue audit and the scoped LIQUA consumer.",
+      "note": "Mac 5.1.0 integration on c084059162 passed the Workshop and TRANSMUTE selection. Original coverage follows. STRATA archive naming is file I/O. Mac compute_twin_catalog, compute_profile and compute_policy passed. TRANSMUTE exemption entries checked on Mac arm64 with the compute catalog, profile and policy tests. 5.1 Mac repeat covers the updated capture catalog, compute profile and policy, Motion Director, and 580 Studio web tests. Earlier checks follow. Mac hardware Metal bench, game ORCA, Studio session, catalog, TypeScript and dock tests. Linux reports retained for historical context. Rechecked on the local squash candidate. CMake targets rebuilt from the combined tree. Workspace probes reused the arm64 source branch executable. F30 reran the profile and policy executables, the 211-row catalogue audit and the scoped LIQUA consumer.",
       "evidence": [
         "docs/evidence/motion-catalog-e7b52ff9.json",
         "docs/agent-handoffs/pr654-catalog-consumers.md",
@@ -236,7 +254,21 @@
         "docs/evidence/liqua-neighbors-f30.json",
         "docs/evidence/transmute-verified-main-510.json",
         "docs/evidence/transmute-verified-main-510.log.txt",
-        "docs/evidence/studio51-compute-repeat.json"
+        "docs/evidence/studio51-compute-repeat.json",
+        "docs/evidence/transmute-verified-version-510.json",
+        "docs/evidence/transmute-verified-version-510.log.txt",
+        "docs/evidence/mechanics-520-compute.json",
+        "docs/agent-handoffs/mechanics-520-host.md",
+        "docs/evidence/mechanics-520-host-matrix.json",
+        "docs/evidence/mechanics-520-host-matrix.log.txt",
+        "docs/evidence/workshop-510-combined.json",
+        "docs/evidence/workshop-510-combined.log.txt",
+        "docs/evidence/workshop-510-verified.json",
+        "docs/evidence/workshop-510-verified.log.txt",
+        "docs/evidence/main-510-workshop.json",
+        "docs/evidence/main-510-workshop.log.txt",
+        "docs/evidence/pr657-workshop.json",
+        "docs/evidence/pr657-workshop.log.txt"
       ]
     },
     "handoff": {
@@ -245,7 +277,10 @@
       "evidence": [
         "docs/agent-handoffs/compute-profiler-c3.md",
         "docs/agent-handoffs/compute-profiler-c4.md",
-        "docs/agent-handoffs/compute-tuning-metal.md"
+        "docs/agent-handoffs/compute-tuning-metal.md",
+        "docs/agent-handoffs/main-510-workshop.md",
+        "docs/agent-handoffs/mechanics-520-host.md",
+        "docs/agent-handoffs/workshop-510-delivery.md"
       ]
     },
     "documentation": {
@@ -280,6 +315,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/studio51-compute-repeat.json"
+    "docs/evidence/pr657-workshop.json"
   ]
 }

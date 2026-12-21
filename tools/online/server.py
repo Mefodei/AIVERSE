@@ -1414,9 +1414,13 @@ class Online:
                 and 0 < cp['tick'] <= 1000000 and isinstance(cp.get('hash'), str)
                 and isinstance(cp.get('history'), str)
                 and len(cp.get('history', '')) <= 800000):
-            if cp['tick'] > entry.get('checkpoint', {}).get('tick', 0):
-                entry['captured'] = time.monotonic()
-                entry['captured_ms'] = now_ms()
+            # A repeated or delayed renewal must not rewind the journal, extend
+            # freshness, or resurrect an explicitly withdrawn agreement.
+            if cp['tick'] <= entry.get('last_agreed_tick', 0):
+                return
+            entry['last_agreed_tick'] = cp['tick']
+            entry['captured'] = time.monotonic()
+            entry['captured_ms'] = now_ms()
             entry['checkpoint'] = cp
         elif 'restore' not in entry or not isinstance(cp, dict) or cp.get('error') == 'checkpoint too large':
             entry.pop('checkpoint', None)

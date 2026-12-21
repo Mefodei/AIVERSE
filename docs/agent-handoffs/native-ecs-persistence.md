@@ -262,3 +262,10 @@ requires no native registry change. See the E5 handoff.
 ### TRANSMUTE costs · 2026-12-20
 
 `ec365257cc9114ee80a8cd8dfb3bbada269c471c` adds the separate `transmute.budget` v1 schema. Register only for worlds using action budgets. [Host tests](transmute.md) verify save and replay of shared credits.
+
+### 2026-12-20 · CHRONOS doubles
+
+Optional chronos.clip v1 in feature/aiv520_chronos at
+079bbbb2933eea50ca5bee20b825fc7f1d03ee73. Register through addChronosPlayback.
+Host devices and actors need their own registration. See
+[stage 2](chronos-doubles-initial.md) for Simulation COW and disk tests.

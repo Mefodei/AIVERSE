@@ -203,6 +203,9 @@ def run(args, work, stack):
     before = snapshot()
     conflict = project / 'district.json'
     widgets = WIDGETS
+    if args.mechanics_workshop:
+        import mechanics_workshop
+        widgets = mechanics_workshop.WIDGETS + widgets
     if args.panel_batch:
         widgets = batch.WIDGETS + widgets
     if args.windows_physical:
@@ -341,6 +344,9 @@ def run(args, work, stack):
         controls('later')
         until(lambda: not controls()['visible'], 'Later')
         assert snapshot() == before, 'Later modified project files'
+        if args.mechanics_workshop:
+            mechanics_workshop.check(call, until, frame, project, args.mechanics_workshop)
+            return
         if args.windows_physical:
             desktop = windows_physical.Desktop(host, until)
         if args.panel_batch:
@@ -637,7 +643,16 @@ if __name__ == '__main__':
                         help='Use real Windows input on a disposable GitHub-hosted desktop only')
     parser.add_argument('--panel-batch', choices=('one', 'two', 'three', 'camera'),
                         help='Exercise Windows panel workflows on a disposable Road Circuit copy')
+    parser.add_argument('--mechanics-workshop', type=Path, metavar='CONSUMER',
+                        help='Exercise the Workshop inspector and load its saved map with the GameCore test binary')
     options = parser.parse_args()
+    if options.mechanics_workshop:
+        if (not options.studio or options.template or options.panel_batch or options.lua_inspector
+                or options.hierarchy or options.window_inventory or options.play or options.fx
+                or options.rules or options.windows_physical):
+            parser.error('--mechanics-workshop requires --studio as a separate scenario')
+        options.template = ROOT / 'examples/native/mechanics520'
+        options.mechanics_workshop = options.mechanics_workshop.resolve()
     if options.panel_batch and (not options.studio or not options.template or options.template.name != 'road_race'
                                 or options.lua_inspector or options.hierarchy or options.window_inventory
                                 or options.play or options.fx or options.rules

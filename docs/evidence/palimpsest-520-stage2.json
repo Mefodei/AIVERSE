@@ -1,0 +1,11 @@
+{
+  "sha": "d2b9eddc64f2cb66982f08752f829f51f323c9ac",
+  "argv": [
+    "bash",
+    "-ec",
+    "for mode in 0 1; do\nclang++ -std=c++20 -Wall -Wextra -Werror -pedantic -I. -Ilibraries/include -DAIVERSE_NUMERIC_FLOAT=$mode -DNDEBUG -ffile-prefix-map=\"$PWD\"=. -fsanitize=address,undefined -fno-sanitize-recover=all tests/libraries/palimpsest_tests.cpp engine/world/SpatialWorld.cpp engine/world/TriangleCollision.cpp engine/core/Fixed.cpp engine/core/FixedMath.cpp -o \"$BUILD_ROOT/palimpsest-$mode\" > \"$BUILD_ROOT/clang-$mode.log\" 2>&1\n\"$BUILD_ROOT/palimpsest-$mode\"\necho \"Numeric-$mode PASS\"\ndone"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/palimpsest-520-stage2.log.txt",
+  "sha256": "5d8171e2d64f51f207019105bfc50ae1563785b92c122c51ba1fdec1dc0fa6d5"
+}

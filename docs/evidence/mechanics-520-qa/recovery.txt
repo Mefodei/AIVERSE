@@ -1,0 +1,14 @@
+client SHA256 25414bcf04f1d7a7f9fc6f4ee3a1c68c2b0f827c756ca962d643c9f46cf870fc
+started two graphical clients
+agreed tick 80 checksum 8131519812086166287
+primary stopped
+agreed tick 100 checksum 7396720385020731565
+agreed tick 120 checksum 2462934777289221553
+agreed tick 140 checksum 15590737776475629893
+agreed tick 160 checksum 4060496350060343721
+a slot 1 restore tick 100
+b slot 2 restore tick 100
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums
+process a frame samples 23
+process b frame samples 23

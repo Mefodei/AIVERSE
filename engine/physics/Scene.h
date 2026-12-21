@@ -152,7 +152,7 @@ public:
     // One fixed tick (1 / tickRate, substeps). Events below are copied and stay valid until the next step.
     void setAccessAudit(WorldAccessAudit* audit){ecs_.setAccessAudit(audit);}
     static SystemAccess stepAccess(){
-        return SystemAccess::named("physics.scene.step").read<SceneBody>()
+        return SystemAccess::named("physics.scene.step").read<SceneBody>().write<MeshSweepState>()
             .writeResource<Box3DBackend>().hasOrderedEffects().stage("physics");
     }
     void step();
@@ -196,7 +196,33 @@ public:
     const aiverse::World& ecs() const { return ecs_; }
     Entity entity(BodyHandle h) const;
 
+    // Runtime-only native joint at the current relative pose. Scene::release
+    // retires incident joint entities when Box3D removes either endpoint.
+    Entity attachFixed(BodyHandle a, BodyHandle b) {
+        if (a == b || !valid(a) || !valid(b) || motion(b) != Motion::Dynamic) return {};
+        auto def = b3DefaultWeldJointDef();
+        def.base.bodyIdA = native(a);
+        def.base.bodyIdB = native(b);
+        def.base.localFrameA = b3InvMulWorldTransforms(b3Body_GetTransform(def.base.bodyIdA),
+                                                      b3Body_GetTransform(def.base.bodyIdB));
+        def.base.localFrameB = b3Transform_identity;
+        const auto id = b3CreateWeldJoint(world(),&def);
+        if (!b3Joint_IsValid(id)) return {};
+        const auto e = ecs_.create();
+        ecs_.add<Joint>(e,entity(a),entity(b));
+        ecs_.add<RuntimeWeld>(e,RuntimeWeld{id});
+        return e;
+    }
+    bool releaseFixed(Entity e) {
+        const auto* weld = ecs_.tryGetConst<RuntimeWeld>(e);
+        if (!weld) return false;
+        if (b3Joint_IsValid(weld->id)) b3DestroyJoint(weld->id,true);
+        ecs_.destroy(e);
+        return true;
+    }
+
 private:
+    struct RuntimeWeld { b3JointId id{}; };
     // Wire handle generations and native mesh lifetime only.
     struct Slot {
         Entity entity{};

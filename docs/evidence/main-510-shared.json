@@ -1,0 +1,11 @@
+{
+  "sha": "7e465ccd2e53745e25b6ec74abc7a6828efa95ee",
+  "argv": [
+    "bash",
+    "-ec",
+    "export BUILD_VOLUME=\"$(python3 -B tools/env/build_volume.py)\"\nexport ROOT_BUILD=\"$BUILD_VOLUME/AIVERSE-builds/transmute-tools-510\"\nexport TMPDIR=\"$ROOT_BUILD/tmp\" PYTHONDONTWRITEBYTECODE=1 AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1\nexport Q=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_client/main510\"\nctest --test-dir \"$ROOT_BUILD/quick\" --build-config Debug --parallel 2 --output-on-failure --no-tests=error -R '^(engine_layers|native_system|scene_history|rt_scene_contract|camera_rt_pool|editor_lua_inspector_sandbox|ecs_native_unit_integration_test|lua_port_parity|ecs_native_persistence_test|prisma_graph|prisma_lens_water|prisma_volume|prisma_compositor|prisma_new_effects|prisma_style_presets_fresh|ecs_strict_gate|ecs_only_engine|sun_shadow_cascade_settings|rt_deform_visibility_caster|render_cpu_device|render_cpu_textured_model|terraweave_metal_forest|additive_blend_frame|script_data|script_query_access)$' >\"$Q/owner-check\" 2>&1\ngrep -E 'Passed|failed out of|Skipped' \"$Q/owner-check\"\ngrep -q '100% tests passed, 0 tests failed out of 25' \"$Q/owner-check\"\ngrep -q 'lua_port_parity .*Passed' \"$Q/owner-check\"\ngrep -q 'terraweave_metal_forest .*Passed' \"$Q/owner-check\"\ngrep -q 'rt_scene_contract .*Passed' \"$Q/owner-check\"\npython3.12 -B tools/compute/check_twin_catalog.py .\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/ecs/check_ecs.py .\npython3.12 -B tools/site/build.py check\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/main-510-shared.log.txt",
+  "sha256": "b1e7f56ffabceba94a59e9c797162fbef35ad5d56360a2e97c973762b90eb1ab"
+}

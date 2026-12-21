@@ -190,3 +190,15 @@ a reversal inside one substep, a detour around the mesh, a crossing outside the 
 bounds, rotation, both clipped poses, clear travel and no extra impulse. Use DeformationMotion::setMeshImpactPolicy and
 clearMeshImpactPolicy per entity. Check exhaustedA/B, next tick and save/restore. Existing scene owners call publishDeformationMotion after their own step.
 See docs/object-deformation.md and CTest physics_scene and deformation_mesh.
+
+## NEXUS impulse handoff
+
+For an opt-in one-hop transfer before Scene::step use
+`engine/physics/NexusImpulse.h`. Attach NexusImpulseLink to a live entity,
+set the NexusImpulseCursor resource and call applyNexusImpulse on the Scene
+owner thread with one ordered world event ID, a world-space impulse in N·s
+and a pure entity-to-handle resolver. Include nexusImpulseAccess and the
+resolver's reads. Rebuild the map for the current Scene after reload. A
+static or missing partner keeps the impulse local. This path is independent
+of motion wishes and HP. Do not feed Scene floats back into Fixed lockstep.
+Run physics_nexus_impulse with the optional physics module enabled.

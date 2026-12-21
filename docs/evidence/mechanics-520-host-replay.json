@@ -1,0 +1,11 @@
+{
+  "sha": "84ca04af23d8d6242a89ac14ea1fdd232a379f7b",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -euo pipefail\nexport AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1\nsource tools/env/build_volume.sh\nexport BUILD_VOLUME=\"$(aiverse_build_volume)\"\nexport B=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_host_integration\"\nexport TMPDIR=\"$B/tmp\" CLANG_MODULE_CACHE_PATH=\"$B/modules\" PYTHONDONTWRITEBYTECODE=1\nmkdir -p \"$TMPDIR\" \"$CLANG_MODULE_CACHE_PATH\"\nfor f in 0 1;do\n clang++ -arch arm64 -std=c++20 -I. -Ilibraries/include -DAIVERSE_NUMERIC_FLOAT=$f -O0 -g0 -ffp-contract=off -ffile-prefix-map=\"$PWD\"=. -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-sanitize-recover=all tests/libraries/mechanics520_replay_tests.cpp engine/sim/Simulation.cpp engine/net/Rollback.cpp engine/net/Loopback.cpp engine/net/Protocol.cpp engine/core/Fixed.cpp engine/core/FixedMath.cpp engine/data/Json.cpp -o \"$B/arm-replay-$f\" > \"$B/replay-$f.log\" 2>&1 || { tail -12 \"$B/replay-$f.log\"|cut -c1-144;exit 1; }\n \"$B/arm-replay-$f\"\n echo \"PASS Mac arm64 ASan UBSan mode=$f\"\ndone\npython3.12 -B tools/skills/catalog.py check\npython3.12 -B tools/libraries/catalog.py check\npython3.12 -B tools/skills/audit.py --strict >\"$B/strict-audit.log\" 2>&1\ntail -1 \"$B/strict-audit.log\"\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/genre/check_registry.py\npython3.12 -B tools/compute/check_twin_catalog.py .\npython3.12 -B tools/numeric/check_numeric_mode.py .\npython3.12 -B tools/agents/audit_compliance.py --base 5aa63c4ea151d1dcf14af63e6e1d81c7af050ac7 --allow-partial\npython3.12 -B tools/site/build.py check\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/mechanics-520-host-replay.log.txt",
+  "sha256": "72c7d545ee615c9538acb191a0e7adf51bd57d0c11af8c8c7b75445316066249"
+}

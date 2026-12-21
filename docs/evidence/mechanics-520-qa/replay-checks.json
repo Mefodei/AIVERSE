@@ -1,0 +1,58 @@
+[
+  {
+    "name": "rapid-panel",
+    "sha256": "62a317d98679aa245271e0ec3487ff479afb5211f386f8f99df7a34dc43f63ae",
+    "command": "fold_toggle",
+    "ticks": [
+      6,
+      10,
+      10
+    ],
+    "playbackEndTick": 12,
+    "playbackMismatch": 0
+  },
+  {
+    "name": "fixed-panel",
+    "sha256": "5e0f5e606a2ecaa3e1a208d0da2eed63c93240a4de39e6979927163b106229e7",
+    "command": "fold_toggle",
+    "ticks": [
+      6,
+      10
+    ],
+    "playbackEndTick": 12,
+    "playbackMismatch": 0
+  },
+  {
+    "name": "fixed-runner",
+    "sha256": "c9d4594f8f0a59203ebdf27448587bcf579a453765d2e8a4d4eae9e877a715e4",
+    "command": "nexus_pulse",
+    "ticks": [
+      6,
+      10
+    ],
+    "playbackEndTick": 12,
+    "playbackMismatch": 0
+  },
+  {
+    "name": "burst-panel",
+    "sha256": "2067d38e067e96914245b78ad01790e31efd1275d1d7563a9869749057e8392d",
+    "command": "fold_toggle",
+    "ticks": [
+      6,
+      6
+    ],
+    "playbackEndTick": 12,
+    "playbackMismatch": 0
+  },
+  {
+    "name": "burst-runner",
+    "sha256": "7fca17fe020e9e69b128056a92de8a270a0233121f1c66cf22cb22f910ec1a69",
+    "command": "nexus_pulse",
+    "ticks": [
+      6,
+      6
+    ],
+    "playbackEndTick": 12,
+    "playbackMismatch": 0
+  }
+]

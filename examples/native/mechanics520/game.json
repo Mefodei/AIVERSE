@@ -1,0 +1,16 @@
+{
+  "name": "AIVERSE Mechanics Workshop",
+  "id": "org.aiverse.mechanics.workshop",
+  "version": "1.0",
+  "module": "game",
+  "sourceLanguage": "en",
+  "languages": ["en", "ru"],
+  "rules": "rules.json",
+  "camera": {"projection":"ortho","zoom":13.6,"pitch":48,"yaw":-21,"zoomMin":4,"zoomMax":32,"rotate":true},
+  "terrain": {
+    "layers": [{"id":"tile","texture":"models/tile.png","scale":3}],
+    "cells": {"grass":{"layer":"tile","color":[0.09,0.16,0.24]}},
+    "splatStrength":1
+  },
+  "maps": [{"file":"maps/workshop.json","title":"Mechanics workshop"}]
+}

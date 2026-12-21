@@ -1,0 +1,11 @@
+{
+  "sha": "25439a599d07cd1138e6a5f47b1cbaccdec4d533",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nsource tools/env/build_volume.sh\nexport BUILD_VOLUME=\"$(aiverse_build_volume)\"\ntest -w \"$BUILD_VOLUME/AIVERSE-builds\"\nexport B=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_forensics\"\nexport TMPDIR=\"$B/tmp\" CLANG_MODULE_CACHE_PATH=\"$B/clang\" PYTHONDONTWRITEBYTECODE=1\nmkdir -p \"$TMPDIR\" \"$CLANG_MODULE_CACHE_PATH\"\ncmake --build \"$B/standalone\" --target aiverse_forensics_tests --parallel 4 > \"$B/build.log\" 2>&1\n./run-tests.sh --no-build --build-dir \"$B/standalone\" --filter \"^library_forensics$\" > \"$B/test.log\" 2>&1\ngrep -F \"100% tests passed, 0 tests failed out of 1\" \"$B/test.log\"\n\"$B/standalone/aiverse_forensics_tests\"\nclang++ -std=c++20 -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -I. -Ilibraries/include -ffile-prefix-map=\"$PWD\"=. tests/libraries/forensics_tests.cpp -o \"$B/sanitize\"\n\"$B/sanitize\"\nlipo -archs \"$B/standalone/aiverse_forensics_tests\"\nlipo -archs \"$B/sanitize\"\npython3.12 -B tools/skills/catalog.py check\npython3.12 -B tools/libraries/catalog.py check\npython3.12 -B tools/skills/audit.py --strict\npython3.12 -B tests/skills/catalog_test.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/forensics-native.log.txt",
+  "sha256": "1c8a723fd2e40ff5da98faa39e0c5fd49e2a70c42976791dad7d70d74433fe28"
+}

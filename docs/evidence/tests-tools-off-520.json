@@ -1,0 +1,12 @@
+{
+  "sha": "b149a34fcfe04b1f4a137b4d8e828615de908058",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "import os,subprocess,json,shlex,re\nfrom pathlib import Path\nsrc=Path.cwd()\nout=Path(os.environ['BUILD_ROOT'])\ncases={}\nfor mode in ('OFF','ON'):\n db=Path(os.environ['COMPILE_DB_'+mode])\n rows=json.loads(db.read_bytes())\n unit='tests/tests_editor.cpp'\n row=next(r for r in rows if r['file'].endswith('/'+unit))\n cmd=shlex.split(row['command'])\n i=cmd.index('-o')\n del cmd[i:i+2]\n root=str(Path(row['file']).parents[1])\n args=[a.replace(root,str(src)) for a in cmd if a not in ['-MD','-MMD']]\n assert ('-DAIVERSE_TESTS_EDITOR_CORE=1' in args)==(mode=='ON')\n o=out/('tests_editor.cpp-'+mode+'.o')\n subprocess.run(args+['-o',o,'-ffile-prefix-map='+str(src)+'=.'],cwd=out,check=True)\n raw=subprocess.check_output(['nm',o])\n symbols=subprocess.check_output(['c++filt'],input=raw).decode().splitlines()\n refs=[s for s in symbols if ' U ' in s and 'aiverse::editor::' in s]\n events=[s for s in refs if 'editor::simEvent' in s]\n assert not refs if mode=='OFF' else len(events)==3\n cases[mode]=set(re.findall(r'\\breg_([\\w]+)','\\n'.join(symbols)))\n assert ('editor_sim_event_names_cover_boss_events' in cases[mode])==(mode=='ON')\n assert 'ktx2_astc6x6_and_packaging_writer' in cases[mode]\n print('Tools',mode,'registrations',len(cases[mode]),'editor symbols',len(refs),'event calls',len(events))\nassert cases['OFF']<cases['ON']\nprint('Every non-editor test remains registered with tools enabled.')"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/tests-tools-off-520.log.txt",
+  "sha256": "a0030fceb64355dc712806e4cebfc2b9e7cc262b200f331250191cddafd5baf1"
+}

@@ -1,0 +1,3 @@
+Tools OFF registrations 131 editor symbols 0 event calls 0
+Tools ON registrations 153 editor symbols 52 event calls 3
+Every non-editor test remains registered with tools enabled.

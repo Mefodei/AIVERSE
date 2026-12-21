@@ -1,0 +1,11 @@
+{
+  "sha": "b143a6dc85f5e1772d1d8e212be44a10ced3b119",
+  "argv": [
+    "sh",
+    "-ec",
+    "cmake -S third_party/box3d -B \"$BUILD_ROOT/box\" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DBOX3D_SAMPLES=OFF -DBOX3D_UNIT_TESTS=OFF -DBOX3D_PROFILE=OFF -DBOX3D_DOUBLE_PRECISION=OFF -DBOX3D_BENCHMARKS=OFF -DBOX3D_DOCS=OFF -DFETCHCONTENT_BASE_DIR=\"$BUILD_ROOT/deps\" > \"$BUILD_ROOT/box.log\" 2>&1 || { tail -12 \"$BUILD_ROOT/box.log\";exit 1; }\ncmake --build \"$BUILD_ROOT/box\" --target box3d --parallel 4 >> \"$BUILD_ROOT/box.log\" 2>&1 || { tail -15 \"$BUILD_ROOT/box.log\";exit 1; }\ntest -f \"$BUILD_ROOT/box/src/libbox3d.a\" && echo \"Box3D static library ready\"\nfor mode in 0 1; do\nclang++ -DNDEBUG -mmacosx-version-min=15.6 -std=c++20 -I. -Ithird_party/box3d/include -O0 -ffp-contract=off -Wall -Wextra -Werror -DAIVERSE_NUMERIC_FLOAT=$mode -fsanitize=undefined,address -fno-sanitize-recover=all tests/physics/polaris_scene.cpp engine/physics/Scene.cpp engine/physics/Character.cpp engine/data/Json.cpp engine/core/Fixed.cpp \"$BUILD_ROOT/box/src/libbox3d.a\" -o \"$BUILD_ROOT/polaris-native-$mode\"\n\"$BUILD_ROOT/polaris-native-$mode\"\ndone\nfor mode in 0 1; do\nclang++ -std=c++20 -I. -O0 -Wall -Wextra -Werror -DAIVERSE_NUMERIC_FLOAT=$mode -fsanitize=undefined,address -fno-sanitize-recover=all tests/physics/polaris.cpp engine/core/Fixed.cpp -o \"$BUILD_ROOT/stage2-$mode\"\n\"$BUILD_ROOT/stage2-$mode\"\ndone\nclang++ -std=c++20 -I. -O0 -fobjc-arc tests/render/spatium_gpu_metal.mm engine/gfx/metal/GfxMetal.mm engine/spatial/CubeSphere.cpp engine/core/FixedMath.cpp engine/core/Fixed.cpp -framework Metal -framework QuartzCore -framework Foundation -o \"$BUILD_ROOT/parity\" >\"$BUILD_ROOT/metal.log\" 2>&1 || { tail -25 \"$BUILD_ROOT/metal.log\";exit 1; }\nAIVERSE_SPATIUM_GPU_ONLY=polaris \"$BUILD_ROOT/parity\"\npython3.12 -B tools/layers/check_layers.py\npython3.12 -B tools/genre/check_registry.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/polaris-stage2.log.txt",
+  "sha256": "d27189c9deaeb0d8ed9c45580c00f0d609a884302516ab36635ab490bc7109e2"
+}

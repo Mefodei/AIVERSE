@@ -1,0 +1,16 @@
+100% tests passed, 0 tests failed out of 2
+PASS NEXUS motion and damage, two hosts, access, save and rollback
+PASS NEXUS one-hop and ordered multi-hop damage, generation safety, queue limits, access, archive and replay
+Standalone architecture x86_64
+PASS: universal ECS locomotion, input edges, COW and replay
+PASS generic ECS and FPS integer health commit parity
+Validated 342 skills, 27 intents and isolated library mappings
+Validated 166 catalog entries
+0 error(s), 0 warning(s)
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+Skill intent glossary passed
+Skill plan threshold passed
+Skill short list passed
+Skill intent corpus v2 passed
+Weather simulation routing passed

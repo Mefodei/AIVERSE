@@ -1,0 +1,14 @@
+100% tests passed, 0 tests failed out of 1
+PASS NEXUS one-hop and ordered multi-hop damage, generation safety, queue limits, access, archive and replay
+PASS generic ECS and FPS integer health commit parity
+PASS NEXUS one-hop and ordered multi-hop damage, generation safety, queue limits, access, archive and replay
+Validated 342 skills, 27 intents and isolated library mappings
+Validated 166 catalog entries
+0 error(s), 0 warning(s)
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+Skill intent glossary passed
+Skill plan threshold passed
+Skill short list passed
+Skill intent corpus v2 passed
+Weather simulation routing passed

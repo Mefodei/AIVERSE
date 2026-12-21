@@ -1,0 +1,10 @@
+# Gameplay roadmap · 2026-12-20
+
+Branch `feature/aiv520_mechanics` from `origin/5.2.0` at `cee45320b515dd0de3ffa27cdb9a57053e67d2a3` (same as origin/main). Stage `d8c52ea079d58a0fde515a780e196b6fa2fa48a9`. The [implementation plan](../gameplay/mechanics-5.2.md) assigns three queues. Active work is TRANSMUTE on 5.1.0, CHRONOS (Q4) and NEXUS (Q3) on 5.2.0. Nine items are planned. The [TRANSMUTE plan](../gameplay/transmute.md) and its gameplay item match the 5.1.0 documentation stage `f5ab2b213bdce2c85b497ba56715cd903cd8744f`. No runtime, save, API, tag or release change.
+
+- Updated docs/devlog/systems.json, docs/devlog/releases.json and docs/devlog/live/site.json. Ran `python3 -B tools/site/build.py feed` (24 files) and `python3 -B tools/site/build.py check` (320 entries, zero errors). Python assertions compared all twelve localized records with the live feed, verified targets 1 + 11, unique IDs, links and unchanged earlier gameplay records.
+- `python3 -B tests/site_web_demos.py` passed 11, skipped one. Built with `python3 -B tools/site/build.py build --out "$OUT"` on the build volume. Verified all twelve names and both versions on the English and Russian roadmap and releases pages. Initial brand check lacked the output argument, then lacked fontTools. With isolated fonttools, brotli and skia-pathops, `python3.12 -B tests/site_brandbook.py "$OUT"` passed for nine locales and 120 font files.
+- Reviewed the patch including generated records and checked local path privacy. `git diff --name-status --no-renames origin/main HEAD` listed five documentation and editorial files. `git diff --check origin/main HEAD` and `python3.12 -B tools/agents/audit_compliance.py --base origin/main` passed (zero errors).
+- Mac quick NOT RUN under the documentation and site metadata exception. Runtime and platform checks NOT RUN. No public site publication or main integration. CI not verified.
+
+Next start the two 5.2.0 branches from the integrated plan. Record delivery and manifests before runtime work. Keep gameplay/chronos-doubles distinct from the existing medical chronos entry. Regenerate the feed after reconciling later version updates.

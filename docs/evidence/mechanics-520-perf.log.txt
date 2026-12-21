@@ -1,0 +1,9 @@
+100% tests passed, 0 tests failed out of 2
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums
+Workshop mode=deterministic placed=6 hz=20 rounds=20 cards=19 commands=27 verified=160
+idle process_cpu_us_per_step=22.3041 save_bytes_t8_t13_t31_t160=22648,22648,22648,22604
+idle ticks=40 samples=800 wall_ns_p50=20750 wall_ns_p95=31042 wall_ns_max=225959 new_calls=709 new_bytes=200000 max_calls_in_step=46 max_bytes_in_step=8237
+idle ticks=160 samples=3200 wall_ns_p50=20625 wall_ns_p95=30042 wall_ns_max=225959 new_calls=2749 new_bytes=790040 max_calls_in_step=46 max_bytes_in_step=8237
+cards process_cpu_us_per_step=26.1391 save_bytes_t8_t13_t31_t160=24728,24704,26224,30886
+cards ticks=40 samples=800 wall_ns_p50=29125 wall_ns_p95=69375 wall_ns_max=132625 new_calls=971 new_bytes=245374 max_calls_in_step=51 max_bytes_in_step=34093
+cards ticks=160 samples=3200 wall_ns_p50=21333 wall_ns_p95=48583 wall_ns_max=190417 new_calls=3013 new_bytes=835426 max_calls_in_step=51 max_bytes_in_step=34093

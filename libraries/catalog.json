@@ -1015,33 +1015,41 @@
     },
     {
       "id": "tag-conditions",
-      "version": "0.1.1",
+      "version": "0.4.0",
       "layer": "simulation",
       "status": "cpp-subsystem",
       "source": "engine/toolkit/Tags.h",
       "skill": "skills/core/aiverse-tag-conditions/SKILL.md",
-      "summary": "All/any/none tag filters and bounded-value conditions",
+      "summary": "All/any/none tag filters, bounded conditions and OATH commitments with revocable reward tags",
       "notes": "Resolve type tags using Rules.tagMask; reject unknown names with resolveTags. Keep type tags separate from status/dispel tags. Missing condition inputs fail closed. Built-in EffectDef target filters remain authoritative.",
       "verifiedPlatforms": [],
       "cmakeTarget": "AIVERSE::lib_tag_conditions",
-      "dependencies": [],
+      "dependencies": [
+        "libraries/include/aiverselib/systems/Oath.h",
+        "tests/libraries/oath_tests.cpp",
+        "libraries/include/aiverselib/systems/OathInventory.h",
+        "tests/libraries/oath_inventory_tests.cpp"
+      ],
       "runtime": "header",
       "linkDependencies": [],
-      "packageDependencies": []
+      "packageDependencies": [
+        "ecs-inventory"
+      ]
     },
     {
       "id": "object-interactions",
-      "version": "0.1.2",
+      "version": "0.4.0",
       "layer": "simulation",
       "status": "cpp-subsystem",
       "source": "libraries/include/aiverselib/systems/Interactions.h",
       "skill": "skills/gameplay/aiverse-object-interactions/SKILL.md",
-      "summary": "Stable action previews plus native built-in interaction commands",
+      "summary": "Interaction previews, built-in commands and GLYPH contextual language puzzles",
       "notes": "Use interactions for sorted preview options and disabled reasons. Build actual Smart/PickItem/UseItem/Load/ToggleLock Commands with EngineMechanics.interactionCommand, then submit through Simulation. For ToggleLock actor is the selected gate; PickItem uses point. Custom actions use generated native commands and revalidate at execution. Physical carry/throw/push/ropes/doors/platforms/breakables are the separate physical-interactions package; previews here must not authorize those mutations.",
       "verifiedPlatforms": [],
       "cmakeTarget": "AIVERSE::lib_object_interactions",
       "dependencies": [
-        "libraries/include/aiverselib/systems/EngineMechanics.h"
+        "libraries/include/aiverselib/systems/EngineMechanics.h",
+        "libraries/include/aiverselib/systems/Glyph.h"
       ],
       "runtime": "header",
       "linkDependencies": [],
@@ -2007,12 +2015,12 @@
     },
     {
       "id": "physical-interactions",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "layer": "simulation",
       "status": "cpp-subsystem",
       "source": "libraries/include/aiverselib/mechanics/PhysicalInteractions.h",
       "skill": "skills/gameplay/aiverse-physical-interactions/SKILL.md",
-      "summary": "Deterministic kinematic physical interactions: pick up/carry (hold point, mass limit, speed penalty, drop when blocked), charged throws with arc preview from the same integrator and swept landing, push/pull on a grid or free with friction/mass resistance and blocking, XPBD ropes/joints with a fixed iteration count, attach/detach and breaking force, hinged/sliding doors with locks, keys, one-way rules, timing and auto-reverse, waypoint moving platforms with per-rider carry deltas, breakable objects with damage types, thresholds, stages and debris requests",
+      "summary": "Deterministic kinematic physical interactions: PARALLAX perspective placement preview, pick up/carry (hold point, mass limit, speed penalty, drop when blocked), charged throws with arc preview from the same integrator and swept landing, push/pull on a grid or free with friction/mass resistance and blocking, XPBD ropes/joints with a fixed iteration count, attach/detach and breaking force, hinged/sliding doors with locks, keys, one-way rules, timing and auto-reverse, waypoint moving platforms with per-rider carry deltas, breakable objects with damage types, thresholds, stages and debris requests",
       "notes": "Read docs/mechanics-packages.md (physical-interactions) for exact coverage, the determinism/network model and authority boundaries. These Fixed/integer-tick policies are the authoritative state; collision comes from the owner (WorldCollision adapts engine/world SpatialWorld). Box3D (engine/physics) is presentation-only here: it may simulate debris from DebrisRequest but is never read back. Outputs are state + InteractionEvents/requests; no rendering. Repeated/backwards ticks and invalid input return nullopt with state untouched. Platform carry deltas feed the rider position before LocomotionModes runs. Persist CarryState/PushState/RopeState/DoorState/PlatformState/BreakableState via genre::save/load (record kinds 80..87 reserved, 80..85 used), hash with interactionHash, bind interactionConfigHash and interactionDefinitionsHash. Optional `interaction` settings section. Separate from object-interactions (action preview menus and built-in engine interaction commands).",
       "verifiedPlatforms": [],
       "cmakeTarget": "AIVERSE::lib_physical_interactions",
@@ -2020,6 +2028,7 @@
         "libraries/include/aiverselib/mechanics/PhysicalCommon.h",
         "libraries/include/aiverselib/mechanics/InteractionConfig.h",
         "libraries/include/aiverselib/mechanics/Carry.h",
+        "libraries/include/aiverselib/mechanics/Parallax.h",
         "libraries/include/aiverselib/mechanics/Push.h",
         "libraries/include/aiverselib/mechanics/Ropes.h",
         "libraries/include/aiverselib/mechanics/Doors.h",
@@ -2732,19 +2741,20 @@
     },
     {
       "id": "ecs-impact-damage",
-      "version": "0.1.0",
+      "version": "0.3.0",
       "layer": "simulation",
       "status": "cpp-subsystem",
       "source": "engine/mechanics/EcsDamageSystems.h",
       "skill": "skills/gameplay/aiverse-ecs-impact-damage/SKILL.md",
-      "summary": "Genre-independent ECS projectile-impact to damage resolution: health/damage components, collider-entity mapping, ordered damage queue, configurable damage policy and applied-event callback",
+      "summary": "ECS projectile impacts, ordered health resolution and optional NEXUS damage sharing with bounded multi-hop links and ordered event deduplication",
       "notes": "Composable impact/damage stage. Shared with any shooter, artillery, vehicle or spell host. Does not automatically replace legacy FPS/RTS combat logic. Native C++/COW/rollback verification pending.",
       "verifiedPlatforms": [],
       "cmakeTarget": "AIVERSE::lib_ecs_impact_damage",
       "dependencies": [
         "docs/ecs-mechanic-composition.md",
         "tests/ecs_cross_host_projectile_test.cpp",
-        "engine/mechanics/EcsProjectileSystems.h"
+        "engine/mechanics/EcsProjectileSystems.h",
+        "tests/libraries/nexus_damage_tests.cpp"
       ],
       "runtime": "header",
       "linkDependencies": [],
@@ -2799,18 +2809,19 @@
     },
     {
       "id": "ecs-locomotion",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "layer": "simulation",
       "status": "cpp-subsystem",
       "source": "engine/mechanics/EcsLocomotionSystems.h",
       "skill": "skills/gameplay/aiverse-ecs-locomotion/SKILL.md",
-      "summary": "Reusable ECS movement input/state/output components over the existing deterministic stepMotion character locomotion policy, with jump edges and rollback.",
+      "summary": "Reusable ECS movement input/state/output components over the existing deterministic stepMotion character locomotion policy, with jump edges, rollback and optional NEXUS movement intent links.",
       "notes": "Independent movement policy only. Collision, position integration, advanced mode machine and FPS/RTS authority migration remain separate. Native compile/CTest not yet verified.",
       "verifiedPlatforms": [],
       "cmakeTarget": "AIVERSE::lib_ecs_locomotion",
       "dependencies": [
         "docs/ecs-all-features-migration-plan.md",
         "tests/ecs_cross_host_locomotion_test.cpp",
+        "tests/libraries/nexus_channels_tests.cpp",
         "engine/mechanics/Locomotion.h"
       ],
       "runtime": "header",
@@ -2821,12 +2832,12 @@
     },
     {
       "id": "ecs-inventory",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "layer": "simulation",
       "status": "cpp-subsystem",
       "source": "libraries/include/aiverselib/mechanics/EcsInventorySystems.h",
       "skill": "skills/gameplay/aiverse-ecs-inventory/SKILL.md",
-      "summary": "Genre-independent authoritative ECS inventory item add/remove/transfer transactions with deterministic request IDs, capacity/weight checks and ordered outcomes.",
+      "summary": "Genre-independent authoritative ECS inventory item add/remove/transfer/equip transactions with deterministic request IDs, capacity/weight checks and ordered outcomes.",
       "notes": "Uses existing gameplay Inventory policies. Permission/faction/distance checks belong to validated host Commands. Built-in FPS/RTS bag integration and native tests remain pending.",
       "verifiedPlatforms": [],
       "cmakeTarget": "AIVERSE::lib_ecs_inventory",
@@ -3044,20 +3055,28 @@
     },
     {
       "id": "portals-rewind",
-      "version": "0.1.0",
+      "version": "0.4.0",
       "layer": "simulation",
       "status": "cpp-subsystem",
       "source": "libraries/include/aiverselib/mechanics/PortalsRewind.h",
       "skill": "skills/gameplay/aiverse-portals-rewind/SKILL.md",
-      "summary": "Linked portals with position/velocity/facing transfer and recursive view transforms, plus gameplay time rewind over a bounded snapshot history with an energy budget",
-      "notes": "Capability Q4. No portal-in-portal physics for bodies larger than the opening; rewind of single objects (local time bubbles) is left to the owner. Tests: tests/libraries/policy_mechanics_tests.cpp.",
+      "summary": "Linked portals with FOLD traversal, bounded rewind, CHRONOS command playback and PALIMPSEST structural history",
+      "notes": "Capability Q4. CHRONOS proposes one action per tick for host validation (kind 176). No portal-in-portal physics for bodies larger than the opening; PALIMPSEST: call `checkPalimpsestRestore(world, owner, tick, original, config, collision, authorize)` with a trusted template and the live collision adapter. The read-only inventory callback checks the current debris ID. Invalid or ambiguous debris, missing support and occupied volume reject the whole proposal. Repeat checks at commit. World mutation remains with the host. Tests: tests/libraries/policy_mechanics_tests.cpp.",
       "verifiedPlatforms": [],
       "runtime": "header",
       "cmakeTarget": "AIVERSE::lib_portals_rewind",
       "linkDependencies": [
         "aiverse_engine"
       ],
-      "packageDependencies": []
+      "packageDependencies": [
+        "structure-destruction"
+      ],
+      "dependencies": [
+        "libraries/include/aiverselib/mechanics/portals-rewind/Chronos.h",
+        "libraries/include/aiverselib/mechanics/portals-rewind/ChronosEcs.h",
+        "libraries/include/aiverselib/mechanics/portals-rewind/Palimpsest.h",
+        "libraries/include/aiverselib/mechanics/portals-rewind/Fold.h"
+      ]
     },
     {
       "id": "item-affixes",
@@ -3146,7 +3165,7 @@
     },
     {
       "id": "utility-networks",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "layer": "simulation",
       "status": "cpp-subsystem",
       "source": "libraries/include/aiverselib/mechanics/UtilityNetworks.h",
@@ -3159,7 +3178,10 @@
       "linkDependencies": [
         "aiverse_engine"
       ],
-      "packageDependencies": []
+      "packageDependencies": [],
+      "dependencies": [
+        "libraries/include/aiverselib/mechanics/NexusHeat.h"
+      ]
     },
     {
       "id": "railways",

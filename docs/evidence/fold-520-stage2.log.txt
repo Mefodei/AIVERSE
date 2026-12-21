@@ -1,0 +1,6 @@
+FOLD ray, body orientation, projectile, cycle budget and shared portal parity passed
+FOLD local and world round trips, corners, missing, closed and degenerate seams passed
+Numeric-0 PASS
+FOLD ray, body orientation, projectile, cycle budget and shared portal parity passed
+FOLD local and world round trips, corners, missing, closed and degenerate seams passed
+Numeric-1 PASS

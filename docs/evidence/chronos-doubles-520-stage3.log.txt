@@ -1,0 +1,6 @@
+CHRONOS second host, motion, deterministic contention, cancellation and vault reload passed
+CHRONOS Simulation command routing, door refusal, two doubles, device release and restore passed
+Numeric-0 PASS
+CHRONOS second host, motion, deterministic contention, cancellation and vault reload passed
+CHRONOS Simulation command routing, door refusal, two doubles, device release and restore passed
+Numeric-1 PASS

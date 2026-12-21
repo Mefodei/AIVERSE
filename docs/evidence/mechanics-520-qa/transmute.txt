@@ -1,0 +1,5 @@
+cold {"ms":2873,"bytes":658800,"decoded":1408395,"fits":true}
+repeat {"ms":67,"bytes":0,"decoded":1408395,"fits":true}
+english {"ms":123,"bytes":0,"decoded":1408395,"fits":true}
+AIVERSE WebGPU active. Missing WebGPU disables controls without a WebGL fallback.
+TRANSMUTE desktop, narrow layout, mouse, touch, keyboard, expiry and reset passed

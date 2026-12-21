@@ -1,0 +1,5 @@
+1/2 Test #2: library_chronos ..................   Passed    0.06 sec
+2/2 Test #3: library_chronos_ecs ..............   Passed    0.06 sec
+100% tests passed, 0 tests failed out of 2
+CHRONOS rolling capture, replay, stale identities and persistence passed
+CHRONOS Simulation command routing, door refusal, two doubles, device release and restore passed

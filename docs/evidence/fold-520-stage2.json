@@ -1,0 +1,11 @@
+{
+  "sha": "9a93a972aefd40546da2a13b01b0c2c639bd6bd9",
+  "argv": [
+    "bash",
+    "-ec",
+    "for mode in 0 1; do\nclang++ -std=c++20 -Wall -Wextra -Werror -pedantic -I. -Ilibraries/include -DAIVERSE_NUMERIC_FLOAT=$mode -DNDEBUG -ffile-prefix-map=\"$PWD\"=. -fsanitize=address,undefined -fno-sanitize-recover=all tests/libraries/fold_tests.cpp engine/core/Fixed.cpp engine/core/FixedMath.cpp -o \"$BUILD_ROOT/fold-$mode\" > \"$BUILD_ROOT/clang-$mode.log\" 2>&1\n\"$BUILD_ROOT/fold-$mode\"\necho \"Numeric-$mode PASS\"\ndone"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/fold-520-stage2.log.txt",
+  "sha256": "56e7be4535522649aff6c5df76154f14a40e7aea33b744043c0532905380052a"
+}

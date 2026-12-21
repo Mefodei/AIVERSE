@@ -1,5 +1,6 @@
 #include "SceneEntityOps.h"
 #include "TransmuteOps.h"
+#include "MechanicOps.h"
 #include "apps/editor/core/DocumentLightIdentity.h"
 #include "LightOps.h"
 #include "engine/render/SunShadowCascadeSettings.h"
@@ -85,6 +86,7 @@ void patchMapLighting(Json& document, const Json& patch) {
 void registerLightOps(Workspace& ws) {
     registerSceneEntityOps(ws);
     registerTransmuteOps(ws);
+    registerMechanicOps(ws);
     auto add = [&ws](const char* name, const char* desc, const std::string& schema, Workspace::OpFn fn, bool gui = false) {
         ws.registerOp({name, desc, Json::parse(schema), std::move(fn), gui});
     };

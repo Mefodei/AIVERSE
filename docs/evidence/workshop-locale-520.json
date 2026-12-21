@@ -1,0 +1,12 @@
+{
+  "sha": "d4d0c880a1f86206e6ca577d8cb04ef8400e90ad",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "import os,json,subprocess\nfrom pathlib import Path\nsrc=Path('examples/native/mechanics520')\nproject=lambda file:json.loads((src/file).read_bytes())\nrules,table,workshop=map(project,['rules.json','lang/ru.json','maps/workshop.json'])\nkeys={'@language','game.name','map.workshop.title','map.workshop.name'}|{'map.workshop.player.'+str(i+1) for i in range(len(workshop['players']))}|{'type.'+k for k in rules['types']}|{'scriptCommand.'+k for k in rules['commands']}\nassert set(table)==keys and all(any('\u0410' <= c <= '\u044f' for c in s) for s in table.values())\ncards=[table['scriptCommand.'+k] for k in rules['commands']]\nassert all(x not in y for x in cards for y in cards if x!=y) and len(set(cards))==19\nprint('Distinct localized cards',len(cards),'type names',len(rules['types']),'translated keys',len(keys)-1,flush=True)\nsubprocess.run([os.environ['TEXT_TEST'],'engine/assets/fonts/ui.ttf'],check=True)\nfor command in ['status','check','fit']:\n args=[os.environ['I18N'],command,'--project',src,'--engine','engine/assets']\n if command=='fit':args.extend(['--lang','ru'])\n result=subprocess.run(args,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,check=True)\n print(command,result.returncode)\n if command=='check':\n  warnings=[l for l in result.stdout.splitlines() if str(src) in l and 'warning:' in l]\n  assert not warnings\n  print('No Workshop warnings. Engine warnings excluded from this check.')\n else: print(result.stdout.strip())"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/workshop-locale-520.log.txt",
+  "sha256": "90d51d48ae55e6f62c78268902d17584ec8219665cb2614b23814a2aa8fe050e"
+}

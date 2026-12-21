@@ -1,0 +1,11 @@
+{
+  "sha": "8840ca56cdca064d2ff9131f5926f6159bb92bbe",
+  "argv": [
+    "bash",
+    "-ec",
+    "\npython3.12 -B tests/libraries/fixtures/mechanics520/capture.py \"$BUILD_ROOT/recreated.cpp\"\ncmp \"$BUILD_ROOT/capture.cpp\" \"$BUILD_ROOT/recreated.cpp\"\ngit diff --exit-code 3c3272df409baab18add0cabddad1b748dc05a0f HEAD -- engine/core engine/sim engine/game engine/mechanics libraries/include/aiverselib/mechanics/project examples/native/mechanics520/rules.json examples/native/mechanics520/maps/workshop.json examples/native/mechanics520/native\necho \"Archive and module sources, rules and map match 3c3272df40\"\nproject=\"$PWD/examples/native/mechanics520\"\nout=$(mktemp -d \"$BUILD_ROOT/reproduced.XXXXXX\")\nfor mode in Fixed Float; do\n  (cd \"$out\" && \"$BUILD_ROOT/old$mode\" \"$project\")\ndone\nfor save in tests/libraries/fixtures/mechanics520/*.sav; do\n  cmp \"$save\" \"$out/${save##*/}\"\ndone\necho \"Six historical saves reproduced byte for byte\"\n\nfor mode in Fixed Float; do\n    \"$BUILD_ROOT/run$mode\" examples/native/mechanics520\ndone\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/mechanics-520-persistence.log.txt",
+  "sha256": "65f272ccad86f5b8685be1118889b147ddd9a948a92c0b27423954ad0c1fecaf"
+}

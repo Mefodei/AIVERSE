@@ -1,0 +1,11 @@
+{
+  "sha": "61f77e64e4860cb5aae4430ccdb130c3d8e15ba9",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nsource tools/env/build_volume.sh\nexport BUILD_VOLUME=$(aiverse_build_volume)\ntest -n \"$BUILD_VOLUME\"\nexport BUILD_ROOT=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_time_host\"\nexport TMPDIR=\"$BUILD_ROOT/tmp\" CLANG_MODULE_CACHE_PATH=\"$BUILD_ROOT/clang\"\nmkdir -p \"$TMPDIR\" \"$CLANG_MODULE_CACHE_PATH\"\n\nfunction build_core {\nlocal mode=$1\nmkdir -p \"$BUILD_ROOT/$mode\"\nfor src in engine/core/Fixed.cpp engine/core/FixedMath.cpp engine/sim/Simulation.cpp engine/data/Json.cpp engine/world/SpatialWorld.cpp engine/world/TriangleCollision.cpp; do\nclang++ -std=c++20 -O0 -DNDEBUG -I. -Ilibraries/include -DAIVERSE_NUMERIC_FLOAT=$mode -ffile-prefix-map=\"$PWD\"=. -fno-fast-math -c \"$src\" -o \"$BUILD_ROOT/$mode/$(basename \"$src\" .cpp).o\" || return 1\ndone\n}\nbuild_core 0 >\"$BUILD_ROOT/0.log\" 2>&1 & first=$!\nbuild_core 1 >\"$BUILD_ROOT/1.log\" 2>&1 & second=$!\nwait \"$first\" || { wait \"$second\" || :; exit 1; }\nwait \"$second\"\nfunction host_cases {\nlocal mode=$1\nshift\nfor name in \"$@\"; do\nlocal exe=\"$BUILD_ROOT/$mode/$name\"\nclang++ -std=c++20 -O0 -DNDEBUG -Wall -Wextra -Werror -pedantic -I. -Ilibraries/include -DAIVERSE_NUMERIC_FLOAT=$mode -ffile-prefix-map=\"$PWD\"=. -fno-fast-math tests/libraries/\"${name}_tests.cpp\" \"$BUILD_ROOT/$mode/\"*.o -o \"$exe\" >\"$exe.log\" 2>&1 || { grep -E \"error:|warning:|undefined symbol\" \"$exe.log\" | head -15; return 1; }\n\"$exe\" || return 1\necho \"PASS $name AIVERSE_NUMERIC_FLOAT=$mode\"\ndone\n}\nhost_cases 0 chronos_ecs chronos palimpsest parallax fold & first=$!\nhost_cases 1 chronos_ecs chronos palimpsest parallax fold & second=$!\nwait \"$first\" || { wait \"$second\" || :; exit 1; }\nwait \"$second\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/time-host-520.log.txt",
+  "sha256": "2cd9551f3ebeda24b42f20a6756bac1b587f51251157418e47df0f428a1337fb"
+}

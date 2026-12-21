@@ -1,0 +1,11 @@
+{
+  "sha": "75fa16c1b971f3f6e5931820dbfb6292bd6a13db",
+  "argv": [
+    "bash",
+    "-ec",
+    "cmake -S tests/libraries -B \"$BUILD_ROOT/release\" -DCMAKE_BUILD_TYPE=Release > \"$BUILD_ROOT/configure.log\" 2>&1\ncmake --build \"$BUILD_ROOT/release\" --target aiverse_chronos_tests --parallel 2 > \"$BUILD_ROOT/build.log\" 2>&1\ncd \"$BUILD_ROOT/release\"\nctest -R \"^library_chronos$\" > \"$BUILD_ROOT/test.log\" 2>&1\ngrep -E \"(Test #|tests passed)\" \"$BUILD_ROOT/test.log\"\n./aiverse_chronos_tests"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/chronos-doubles-520-stage1.log.txt",
+  "sha256": "6c255a53a532b605e17dfe4ef88573cbc6cb96ca33cb05c350cf2fbe92435e46"
+}

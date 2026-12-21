@@ -1,0 +1,146 @@
+100% tests passed, 0 tests failed out of 2
+Baseline fixed arm64 Debug
+PASS Workshop AI graph, 19 offers and 160 matching ticks
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums
+Workshop mode=deterministic placed=6 hz=20 rounds=20 cards=19 commands=27 verified=160
+idle process_cpu_us_per_step=23.1509 save_bytes_t8_t13_t31_t160=22648,22648,22648,22604
+idle ticks=40 samples=800 wall_ns_p50=21000 wall_ns_p95=41542 wall_ns_max=626583 new_calls=709 new_bytes=200000 max_calls_in_step=46 max_bytes_in_step=8237
+idle ticks=160 samples=3200 wall_ns_p50=20791 wall_ns_p95=30541 wall_ns_max=626583 new_calls=2749 new_bytes=790040 max_calls_in_step=46 max_bytes_in_step=8237
+cards process_cpu_us_per_step=25.5044 save_bytes_t8_t13_t31_t160=24728,24704,26224,30886
+cards ticks=40 samples=800 wall_ns_p50=29125 wall_ns_p95=63375 wall_ns_max=178917 new_calls=971 new_bytes=245374 max_calls_in_step=51 max_bytes_in_step=34093
+cards ticks=160 samples=3200 wall_ns_p50=21083 wall_ns_p95=47125 wall_ns_max=178917 new_calls=3013 new_bytes=835426 max_calls_in_step=51 max_bytes_in_step=34093
+scale repeats=20 steps=4 interval_ns=50000000 max_schema_bytes=33554432
+scale groups=1 row=idle commands=0 cpu_us_step=25.1 cpu_delta_us_step=0 p95_ns=33959 max_ns=180167 late=0 save_bytes=25840 largest_chunk=282 new_calls=68 new_bytes=19668
+scale groups=1 row=chronos commands=2 cpu_us_step=35.8 cpu_delta_us_step=10.7 p95_ns=48542 max_ns=81334 late=0 save_bytes=26259 largest_chunk=282 new_calls=100 new_bytes=50068
+scale groups=1 row=nexus commands=1 cpu_us_step=26.2625 cpu_delta_us_step=1.1625 p95_ns=38500 max_ns=67416 late=0 save_bytes=25908 largest_chunk=282 new_calls=72 new_bytes=19732
+scale groups=1 row=polaris commands=1 cpu_us_step=34.4125 cpu_delta_us_step=9.3125 p95_ns=65084 max_ns=168834 late=0 save_bytes=25916 largest_chunk=282 new_calls=82 new_bytes=19908
+scale groups=1 row=palimpsest commands=2 cpu_us_step=33.6 cpu_delta_us_step=8.5 p95_ns=52917 max_ns=123833 late=0 save_bytes=26002 largest_chunk=282 new_calls=98 new_bytes=21468
+scale groups=1 row=oath commands=1 cpu_us_step=29.375 cpu_delta_us_step=4.275 p95_ns=47333 max_ns=137125 late=0 save_bytes=25876 largest_chunk=282 new_calls=83 new_bytes=21014
+scale groups=1 row=resonance commands=1 cpu_us_step=24.7875 cpu_delta_us_step=-0.3125 p95_ns=30500 max_ns=69958 late=0 save_bytes=25916 largest_chunk=282 new_calls=74 new_bytes=19748
+scale groups=1 row=parallax commands=2 cpu_us_step=40.2875 cpu_delta_us_step=15.1875 p95_ns=67000 max_ns=132666 late=0 save_bytes=25976 largest_chunk=282 new_calls=132 new_bytes=22756
+scale groups=1 row=forensics commands=1 cpu_us_step=26.5125 cpu_delta_us_step=1.4125 p95_ns=34875 max_ns=126000 late=0 save_bytes=25916 largest_chunk=282 new_calls=75 new_bytes=19776
+scale groups=1 row=umbra commands=1 cpu_us_step=29.2375 cpu_delta_us_step=4.1375 p95_ns=40833 max_ns=92750 late=0 save_bytes=25916 largest_chunk=282 new_calls=74 new_bytes=19748
+scale groups=1 row=glyph commands=2 cpu_us_step=30.35 cpu_delta_us_step=5.25 p95_ns=54375 max_ns=75208 late=0 save_bytes=26004 largest_chunk=282 new_calls=81 new_bytes=19836
+scale groups=1 row=fold commands=1 cpu_us_step=29.4 cpu_delta_us_step=4.3 p95_ns=56500 max_ns=58125 late=0 save_bytes=25933 largest_chunk=282 new_calls=76 new_bytes=20068
+scale groups=8 row=idle commands=0 cpu_us_step=87.0625 cpu_delta_us_step=0 p95_ns=132209 max_ns=224208 late=0 save_bytes=46574 largest_chunk=2228 new_calls=196 new_bytes=49124
+scale groups=8 row=chronos commands=16 cpu_us_step=157.162 cpu_delta_us_step=70.1 p95_ns=209292 max_ns=332042 late=0 save_bytes=50038 largest_chunk=2228 new_calls=360 new_bytes=293072
+scale groups=8 row=nexus commands=8 cpu_us_step=95.3 cpu_delta_us_step=8.2375 p95_ns=140583 max_ns=196709 late=0 save_bytes=47118 largest_chunk=2228 new_calls=221 new_bytes=49356
+scale groups=8 row=polaris commands=8 cpu_us_step=134.15 cpu_delta_us_step=47.0875 p95_ns=208333 max_ns=383333 late=0 save_bytes=47182 largest_chunk=2228 new_calls=273 new_bytes=50316
+scale groups=8 row=palimpsest commands=16 cpu_us_step=129.637 cpu_delta_us_step=42.575 p95_ns=189500 max_ns=286625 late=0 save_bytes=47870 largest_chunk=2228 new_calls=410 new_bytes=63356
+scale groups=8 row=oath commands=8 cpu_us_step=103.088 cpu_delta_us_step=16.025 p95_ns=169084 max_ns=354125 late=0 save_bytes=46862 largest_chunk=2228 new_calls=309 new_bytes=59612
+scale groups=8 row=resonance commands=8 cpu_us_step=92.2 cpu_delta_us_step=5.1375 p95_ns=119334 max_ns=142084 late=0 save_bytes=47182 largest_chunk=2228 new_calls=237 new_bytes=49484
+scale groups=8 row=parallax commands=16 cpu_us_step=175.925 cpu_delta_us_step=88.8625 p95_ns=288125 max_ns=416708 late=0 save_bytes=47662 largest_chunk=2228 new_calls=694 new_bytes=73268
+scale groups=8 row=forensics commands=8 cpu_us_step=97.325 cpu_delta_us_step=10.2625 p95_ns=165333 max_ns=254292 late=0 save_bytes=47182 largest_chunk=2228 new_calls=241 new_bytes=49904
+scale groups=8 row=umbra commands=8 cpu_us_step=119.775 cpu_delta_us_step=32.7125 p95_ns=184834 max_ns=277125 late=0 save_bytes=47182 largest_chunk=2228 new_calls=237 new_bytes=49484
+scale groups=8 row=glyph commands=16 cpu_us_step=107.237 cpu_delta_us_step=20.175 p95_ns=141292 max_ns=259709 late=0 save_bytes=47886 largest_chunk=2228 new_calls=286 new_bytes=49908
+scale groups=8 row=fold commands=8 cpu_us_step=129.912 cpu_delta_us_step=42.85 p95_ns=279875 max_ns=370167 late=0 save_bytes=47318 largest_chunk=2228 new_calls=253 new_bytes=52044
+scale groups=32 row=idle commands=0 cpu_us_step=286.288 cpu_delta_us_step=0 p95_ns=363750 max_ns=475209 late=0 save_bytes=117662 largest_chunk=8900 new_calls=436 new_bytes=150116
+scale groups=32 row=chronos commands=64 cpu_us_step=540.85 cpu_delta_us_step=254.562 p95_ns=779209 max_ns=1012875 late=0 save_bytes=131434 largest_chunk=8900 new_calls=963 new_bytes=1125800
+scale groups=32 row=nexus commands=32 cpu_us_step=322.413 cpu_delta_us_step=36.125 p95_ns=503792 max_ns=565292 late=0 save_bytes=119838 largest_chunk=8900 new_calls=533 new_bytes=150924
+scale groups=32 row=polaris commands=32 cpu_us_step=467.95 cpu_delta_us_step=181.662 p95_ns=619334 max_ns=768000 late=0 save_bytes=120094 largest_chunk=8900 new_calls=729 new_bytes=154572
+scale groups=32 row=palimpsest commands=64 cpu_us_step=420.212 cpu_delta_us_step=133.925 p95_ns=640791 max_ns=734834 late=0 save_bytes=122846 largest_chunk=8900 new_calls=1256 new_bytes=206972
+scale groups=32 row=oath commands=32 cpu_us_step=342.6 cpu_delta_us_step=56.3125 p95_ns=551458 max_ns=700666 late=0 save_bytes=118814 largest_chunk=8900 new_calls=885 new_bytes=191948
+scale groups=32 row=resonance commands=32 cpu_us_step=314.262 cpu_delta_us_step=27.975 p95_ns=407166 max_ns=468625 late=0 save_bytes=120094 largest_chunk=8900 new_calls=597 new_bytes=151436
+scale groups=32 row=parallax commands=64 cpu_us_step=613.513 cpu_delta_us_step=327.225 p95_ns=1044459 max_ns=1170958 late=0 save_bytes=122014 largest_chunk=8900 new_calls=2422 new_bytes=246452
+scale groups=32 row=forensics commands=32 cpu_us_step=311.212 cpu_delta_us_step=24.925 p95_ns=468542 max_ns=602167 late=0 save_bytes=120094 largest_chunk=8900 new_calls=603 new_bytes=153200
+scale groups=32 row=umbra commands=32 cpu_us_step=431.15 cpu_delta_us_step=144.863 p95_ns=634417 max_ns=1094417 late=0 save_bytes=120094 largest_chunk=8900 new_calls=597 new_bytes=151436
+scale groups=32 row=glyph commands=64 cpu_us_step=377.413 cpu_delta_us_step=91.125 p95_ns=608667 max_ns=839875 late=0 save_bytes=122910 largest_chunk=8900 new_calls=790 new_bytes=153012
+scale groups=32 row=fold commands=32 cpu_us_step=473.475 cpu_delta_us_step=187.188 p95_ns=1215083 max_ns=1344959 late=0 save_bytes=120638 largest_chunk=8900 new_calls=661 new_bytes=161676
+PASS 36 scale cases, effects, access audit, persistent chunks, saves and replayed checksums
+Baseline float x86_64 Debug
+PASS Workshop AI graph, 19 offers and 160 matching ticks
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums
+Workshop mode=float placed=6 hz=20 rounds=20 cards=19 commands=27 verified=160
+idle process_cpu_us_per_step=36.22 save_bytes_t8_t13_t31_t160=22686,22686,22686,22642
+idle ticks=40 samples=800 wall_ns_p50=32584 wall_ns_p95=50416 wall_ns_max=280958 new_calls=709 new_bytes=200000 max_calls_in_step=46 max_bytes_in_step=8237
+idle ticks=160 samples=3200 wall_ns_p50=32208 wall_ns_p95=46291 wall_ns_max=338334 new_calls=2749 new_bytes=790040 max_calls_in_step=46 max_bytes_in_step=8237
+cards process_cpu_us_per_step=41.4787 save_bytes_t8_t13_t31_t160=24766,24742,26262,30924
+cards ticks=40 samples=800 wall_ns_p50=44708 wall_ns_p95=117958 wall_ns_max=517375 new_calls=971 new_bytes=245376 max_calls_in_step=51 max_bytes_in_step=34093
+cards ticks=160 samples=3200 wall_ns_p50=33042 wall_ns_p95=80916 wall_ns_max=517375 new_calls=3013 new_bytes=835428 max_calls_in_step=51 max_bytes_in_step=34093
+scale repeats=20 steps=4 interval_ns=50000000 max_schema_bytes=33554432
+scale groups=1 row=idle commands=0 cpu_us_step=38.4125 cpu_delta_us_step=0 p95_ns=53833 max_ns=182083 late=0 save_bytes=25878 largest_chunk=282 new_calls=68 new_bytes=19668
+scale groups=1 row=chronos commands=2 cpu_us_step=67.025 cpu_delta_us_step=28.6125 p95_ns=156334 max_ns=245625 late=0 save_bytes=26297 largest_chunk=282 new_calls=100 new_bytes=50068
+scale groups=1 row=nexus commands=1 cpu_us_step=40.525 cpu_delta_us_step=2.1125 p95_ns=59958 max_ns=180750 late=0 save_bytes=25946 largest_chunk=282 new_calls=72 new_bytes=19732
+scale groups=1 row=polaris commands=1 cpu_us_step=47.45 cpu_delta_us_step=9.0375 p95_ns=65958 max_ns=105750 late=0 save_bytes=25954 largest_chunk=282 new_calls=82 new_bytes=19908
+scale groups=1 row=palimpsest commands=2 cpu_us_step=55.1625 cpu_delta_us_step=16.75 p95_ns=80042 max_ns=267917 late=0 save_bytes=26040 largest_chunk=282 new_calls=98 new_bytes=21468
+scale groups=1 row=oath commands=1 cpu_us_step=47.45 cpu_delta_us_step=9.0375 p95_ns=71625 max_ns=238500 late=0 save_bytes=25914 largest_chunk=282 new_calls=83 new_bytes=21016
+scale groups=1 row=resonance commands=1 cpu_us_step=42.95 cpu_delta_us_step=4.5375 p95_ns=92042 max_ns=157166 late=0 save_bytes=25954 largest_chunk=282 new_calls=74 new_bytes=19748
+scale groups=1 row=parallax commands=2 cpu_us_step=60.825 cpu_delta_us_step=22.4125 p95_ns=107625 max_ns=232500 late=0 save_bytes=26014 largest_chunk=282 new_calls=132 new_bytes=22756
+scale groups=1 row=forensics commands=1 cpu_us_step=37.8 cpu_delta_us_step=-0.6125 p95_ns=52000 max_ns=129750 late=0 save_bytes=25954 largest_chunk=282 new_calls=75 new_bytes=19776
+scale groups=1 row=umbra commands=1 cpu_us_step=47.3375 cpu_delta_us_step=8.925 p95_ns=62542 max_ns=185417 late=0 save_bytes=25954 largest_chunk=282 new_calls=74 new_bytes=19748
+scale groups=1 row=glyph commands=2 cpu_us_step=40.925 cpu_delta_us_step=2.5125 p95_ns=53125 max_ns=62750 late=0 save_bytes=26042 largest_chunk=282 new_calls=81 new_bytes=19836
+scale groups=1 row=fold commands=1 cpu_us_step=50.3625 cpu_delta_us_step=11.95 p95_ns=94667 max_ns=209000 late=0 save_bytes=25971 largest_chunk=282 new_calls=76 new_bytes=20068
+scale groups=8 row=idle commands=0 cpu_us_step=140.088 cpu_delta_us_step=0 p95_ns=152125 max_ns=286125 late=0 save_bytes=46822 largest_chunk=2228 new_calls=196 new_bytes=49124
+scale groups=8 row=chronos commands=16 cpu_us_step=267.55 cpu_delta_us_step=127.463 p95_ns=378750 max_ns=484500 late=0 save_bytes=50286 largest_chunk=2228 new_calls=360 new_bytes=293072
+scale groups=8 row=nexus commands=8 cpu_us_step=173.1 cpu_delta_us_step=33.0125 p95_ns=289417 max_ns=509334 late=0 save_bytes=47366 largest_chunk=2228 new_calls=221 new_bytes=49356
+scale groups=8 row=polaris commands=8 cpu_us_step=241.475 cpu_delta_us_step=101.388 p95_ns=388750 max_ns=647708 late=0 save_bytes=47430 largest_chunk=2228 new_calls=273 new_bytes=50316
+scale groups=8 row=palimpsest commands=16 cpu_us_step=220.662 cpu_delta_us_step=80.575 p95_ns=391125 max_ns=495042 late=0 save_bytes=48118 largest_chunk=2228 new_calls=410 new_bytes=63356
+scale groups=8 row=oath commands=8 cpu_us_step=177.825 cpu_delta_us_step=37.7375 p95_ns=281334 max_ns=465334 late=0 save_bytes=47110 largest_chunk=2228 new_calls=309 new_bytes=59628
+scale groups=8 row=resonance commands=8 cpu_us_step=171.812 cpu_delta_us_step=31.725 p95_ns=275542 max_ns=359000 late=0 save_bytes=47430 largest_chunk=2228 new_calls=237 new_bytes=49484
+scale groups=8 row=parallax commands=16 cpu_us_step=311.05 cpu_delta_us_step=170.963 p95_ns=646041 max_ns=1262791 late=0 save_bytes=47910 largest_chunk=2228 new_calls=694 new_bytes=73268
+scale groups=8 row=forensics commands=8 cpu_us_step=161.45 cpu_delta_us_step=21.3625 p95_ns=254041 max_ns=415000 late=0 save_bytes=47430 largest_chunk=2228 new_calls=241 new_bytes=49904
+scale groups=8 row=umbra commands=8 cpu_us_step=221.3 cpu_delta_us_step=81.2125 p95_ns=330083 max_ns=393042 late=0 save_bytes=47430 largest_chunk=2228 new_calls=237 new_bytes=49484
+scale groups=8 row=glyph commands=16 cpu_us_step=184.713 cpu_delta_us_step=44.625 p95_ns=287250 max_ns=461833 late=0 save_bytes=48134 largest_chunk=2228 new_calls=286 new_bytes=49908
+scale groups=8 row=fold commands=8 cpu_us_step=237.262 cpu_delta_us_step=97.175 p95_ns=543792 max_ns=647500 late=0 save_bytes=47566 largest_chunk=2228 new_calls=253 new_bytes=52044
+scale groups=32 row=idle commands=0 cpu_us_step=503.163 cpu_delta_us_step=0 p95_ns=636833 max_ns=824167 late=0 save_bytes=118630 largest_chunk=8900 new_calls=436 new_bytes=150116
+scale groups=32 row=chronos commands=64 cpu_us_step=937.263 cpu_delta_us_step=434.1 p95_ns=1321542 max_ns=1747875 late=0 save_bytes=132402 largest_chunk=8900 new_calls=963 new_bytes=1125800
+scale groups=32 row=nexus commands=32 cpu_us_step=575.1 cpu_delta_us_step=71.9375 p95_ns=894417 max_ns=1214042 late=0 save_bytes=120806 largest_chunk=8900 new_calls=533 new_bytes=150924
+scale groups=32 row=polaris commands=32 cpu_us_step=840.763 cpu_delta_us_step=337.6 p95_ns=1173959 max_ns=1727500 late=0 save_bytes=121062 largest_chunk=8900 new_calls=729 new_bytes=154572
+scale groups=32 row=palimpsest commands=64 cpu_us_step=724.138 cpu_delta_us_step=220.975 p95_ns=1084125 max_ns=1822000 late=0 save_bytes=123814 largest_chunk=8900 new_calls=1256 new_bytes=206972
+scale groups=32 row=oath commands=32 cpu_us_step=609.7 cpu_delta_us_step=106.537 p95_ns=1030000 max_ns=1580417 late=0 save_bytes=119782 largest_chunk=8900 new_calls=885 new_bytes=192012
+scale groups=32 row=resonance commands=32 cpu_us_step=565.062 cpu_delta_us_step=61.9 p95_ns=751541 max_ns=956541 late=0 save_bytes=121062 largest_chunk=8900 new_calls=597 new_bytes=151436
+scale groups=32 row=parallax commands=64 cpu_us_step=1097.12 cpu_delta_us_step=593.962 p95_ns=2186916 max_ns=2558459 late=0 save_bytes=122982 largest_chunk=8900 new_calls=2422 new_bytes=246452
+scale groups=32 row=forensics commands=32 cpu_us_step=548.6 cpu_delta_us_step=45.4375 p95_ns=783292 max_ns=869125 late=0 save_bytes=121062 largest_chunk=8900 new_calls=603 new_bytes=153200
+scale groups=32 row=umbra commands=32 cpu_us_step=778.513 cpu_delta_us_step=275.35 p95_ns=1181375 max_ns=1433125 late=0 save_bytes=121062 largest_chunk=8900 new_calls=597 new_bytes=151436
+scale groups=32 row=glyph commands=64 cpu_us_step=623.45 cpu_delta_us_step=120.287 p95_ns=913334 max_ns=1481000 late=0 save_bytes=123878 largest_chunk=8900 new_calls=790 new_bytes=153012
+scale groups=32 row=fold commands=32 cpu_us_step=887.413 cpu_delta_us_step=384.25 p95_ns=2126000 max_ns=3005791 late=0 save_bytes=121606 largest_chunk=8900 new_calls=661 new_bytes=161676
+PASS 36 scale cases, effects, access audit, persistent chunks, saves and replayed checksums
+Additional compatibility check only, fixed arm64 Debug headers and actions from 9f30767a7c
+SKIP compiled Workshop host (project_mechanics is not linked)
+PASS Workshop AI graph, 19 offers and 160 matching ticks
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums
+Workshop mode=deterministic placed=6 hz=20 rounds=20 cards=19 commands=27 verified=160
+idle process_cpu_us_per_step=23.2241 save_bytes_t8_t13_t31_t160=22648,22648,22648,22604
+idle ticks=40 samples=800 wall_ns_p50=21209 wall_ns_p95=38458 wall_ns_max=538084 new_calls=709 new_bytes=200000 max_calls_in_step=46 max_bytes_in_step=8237
+idle ticks=160 samples=3200 wall_ns_p50=20916 wall_ns_p95=30541 wall_ns_max=538084 new_calls=2749 new_bytes=790040 max_calls_in_step=46 max_bytes_in_step=8237
+cards process_cpu_us_per_step=26.6106 save_bytes_t8_t13_t31_t160=24728,24704,26224,30886
+cards ticks=40 samples=800 wall_ns_p50=30000 wall_ns_p95=73916 wall_ns_max=178791 new_calls=971 new_bytes=245374 max_calls_in_step=51 max_bytes_in_step=34093
+cards ticks=160 samples=3200 wall_ns_p50=21333 wall_ns_p95=52292 wall_ns_max=178791 new_calls=3013 new_bytes=835426 max_calls_in_step=51 max_bytes_in_step=34093
+scale repeats=20 steps=4 interval_ns=50000000 max_schema_bytes=33554432
+scale groups=1 row=idle commands=0 cpu_us_step=22.9 cpu_delta_us_step=0 p95_ns=24458 max_ns=80500 late=0 save_bytes=25840 largest_chunk=282 new_calls=68 new_bytes=19668
+scale groups=1 row=chronos commands=2 cpu_us_step=37.6125 cpu_delta_us_step=14.7125 p95_ns=60458 max_ns=136083 late=0 save_bytes=26259 largest_chunk=282 new_calls=100 new_bytes=50068
+scale groups=1 row=nexus commands=1 cpu_us_step=27.55 cpu_delta_us_step=4.65 p95_ns=44542 max_ns=119583 late=0 save_bytes=25908 largest_chunk=282 new_calls=72 new_bytes=19732
+scale groups=1 row=polaris commands=1 cpu_us_step=34.425 cpu_delta_us_step=11.525 p95_ns=53667 max_ns=168416 late=0 save_bytes=25916 largest_chunk=282 new_calls=82 new_bytes=19908
+scale groups=1 row=palimpsest commands=2 cpu_us_step=33.2 cpu_delta_us_step=10.3 p95_ns=50792 max_ns=113125 late=0 save_bytes=26002 largest_chunk=282 new_calls=98 new_bytes=21468
+scale groups=1 row=oath commands=1 cpu_us_step=28.3375 cpu_delta_us_step=5.4375 p95_ns=46833 max_ns=149333 late=0 save_bytes=25876 largest_chunk=282 new_calls=83 new_bytes=21014
+scale groups=1 row=resonance commands=1 cpu_us_step=25.1875 cpu_delta_us_step=2.2875 p95_ns=31416 max_ns=118667 late=0 save_bytes=25916 largest_chunk=282 new_calls=74 new_bytes=19748
+scale groups=1 row=parallax commands=2 cpu_us_step=47.8625 cpu_delta_us_step=24.9625 p95_ns=145833 max_ns=214000 late=0 save_bytes=25976 largest_chunk=282 new_calls=132 new_bytes=22756
+scale groups=1 row=forensics commands=1 cpu_us_step=25.575 cpu_delta_us_step=2.675 p95_ns=33792 max_ns=97000 late=0 save_bytes=25916 largest_chunk=282 new_calls=75 new_bytes=19776
+scale groups=1 row=umbra commands=1 cpu_us_step=28.125 cpu_delta_us_step=5.225 p95_ns=39958 max_ns=78583 late=0 save_bytes=25916 largest_chunk=282 new_calls=74 new_bytes=19748
+scale groups=1 row=glyph commands=2 cpu_us_step=27.1 cpu_delta_us_step=4.2 p95_ns=35208 max_ns=66792 late=0 save_bytes=26004 largest_chunk=282 new_calls=81 new_bytes=19836
+scale groups=1 row=fold commands=1 cpu_us_step=28.6875 cpu_delta_us_step=5.7875 p95_ns=53250 max_ns=57750 late=0 save_bytes=25933 largest_chunk=282 new_calls=76 new_bytes=20068
+scale groups=8 row=idle commands=0 cpu_us_step=83.1875 cpu_delta_us_step=0 p95_ns=101750 max_ns=165125 late=0 save_bytes=46574 largest_chunk=2228 new_calls=196 new_bytes=49124
+scale groups=8 row=chronos commands=16 cpu_us_step=158.3 cpu_delta_us_step=75.1125 p95_ns=232333 max_ns=389459 late=0 save_bytes=50038 largest_chunk=2228 new_calls=360 new_bytes=293072
+scale groups=8 row=nexus commands=8 cpu_us_step=100.162 cpu_delta_us_step=16.975 p95_ns=178833 max_ns=423750 late=0 save_bytes=47118 largest_chunk=2228 new_calls=221 new_bytes=49356
+scale groups=8 row=polaris commands=8 cpu_us_step=136.55 cpu_delta_us_step=53.3625 p95_ns=198333 max_ns=267542 late=0 save_bytes=47182 largest_chunk=2228 new_calls=273 new_bytes=50316
+scale groups=8 row=palimpsest commands=16 cpu_us_step=128.512 cpu_delta_us_step=45.325 p95_ns=201083 max_ns=273916 late=0 save_bytes=47870 largest_chunk=2228 new_calls=410 new_bytes=63356
+scale groups=8 row=oath commands=8 cpu_us_step=107.6 cpu_delta_us_step=24.4125 p95_ns=210750 max_ns=530875 late=0 save_bytes=46862 largest_chunk=2228 new_calls=309 new_bytes=59612
+scale groups=8 row=resonance commands=8 cpu_us_step=100.612 cpu_delta_us_step=17.425 p95_ns=161083 max_ns=306709 late=0 save_bytes=47182 largest_chunk=2228 new_calls=237 new_bytes=49484
+scale groups=8 row=parallax commands=16 cpu_us_step=177.65 cpu_delta_us_step=94.4625 p95_ns=320000 max_ns=406000 late=0 save_bytes=47662 largest_chunk=2228 new_calls=694 new_bytes=73268
+scale groups=8 row=forensics commands=8 cpu_us_step=92.8125 cpu_delta_us_step=9.625 p95_ns=126916 max_ns=215792 late=0 save_bytes=47182 largest_chunk=2228 new_calls=241 new_bytes=49904
+scale groups=8 row=umbra commands=8 cpu_us_step=118.463 cpu_delta_us_step=35.275 p95_ns=175125 max_ns=239167 late=0 save_bytes=47182 largest_chunk=2228 new_calls=237 new_bytes=49484
+scale groups=8 row=glyph commands=16 cpu_us_step=110.487 cpu_delta_us_step=27.3 p95_ns=155291 max_ns=419458 late=0 save_bytes=47886 largest_chunk=2228 new_calls=286 new_bytes=49908
+scale groups=8 row=fold commands=8 cpu_us_step=129.375 cpu_delta_us_step=46.1875 p95_ns=286125 max_ns=342375 late=0 save_bytes=47318 largest_chunk=2228 new_calls=253 new_bytes=52044
+scale groups=32 row=idle commands=0 cpu_us_step=279.587 cpu_delta_us_step=0 p95_ns=339417 max_ns=391625 late=0 save_bytes=117662 largest_chunk=8900 new_calls=436 new_bytes=150116
+scale groups=32 row=chronos commands=64 cpu_us_step=533.587 cpu_delta_us_step=254 p95_ns=724167 max_ns=790958 late=0 save_bytes=131434 largest_chunk=8900 new_calls=963 new_bytes=1125800
+scale groups=32 row=nexus commands=32 cpu_us_step=322.038 cpu_delta_us_step=42.45 p95_ns=501458 max_ns=674333 late=0 save_bytes=119838 largest_chunk=8900 new_calls=533 new_bytes=150924
+scale groups=32 row=polaris commands=32 cpu_us_step=475.3 cpu_delta_us_step=195.713 p95_ns=710084 max_ns=927375 late=0 save_bytes=120094 largest_chunk=8900 new_calls=729 new_bytes=154572
+scale groups=32 row=palimpsest commands=64 cpu_us_step=430.887 cpu_delta_us_step=151.3 p95_ns=669583 max_ns=909958 late=0 save_bytes=122846 largest_chunk=8900 new_calls=1256 new_bytes=206972
+scale groups=32 row=oath commands=32 cpu_us_step=350.675 cpu_delta_us_step=71.0875 p95_ns=641417 max_ns=745708 late=0 save_bytes=118814 largest_chunk=8900 new_calls=885 new_bytes=191948
+scale groups=32 row=resonance commands=32 cpu_us_step=313.3 cpu_delta_us_step=33.7125 p95_ns=447583 max_ns=536833 late=0 save_bytes=120094 largest_chunk=8900 new_calls=597 new_bytes=151436
+scale groups=32 row=parallax commands=64 cpu_us_step=618.85 cpu_delta_us_step=339.262 p95_ns=1086000 max_ns=1295666 late=0 save_bytes=122014 largest_chunk=8900 new_calls=2422 new_bytes=246452
+scale groups=32 row=forensics commands=32 cpu_us_step=316.837 cpu_delta_us_step=37.25 p95_ns=472625 max_ns=552875 late=0 save_bytes=120094 largest_chunk=8900 new_calls=603 new_bytes=153200
+scale groups=32 row=umbra commands=32 cpu_us_step=427.712 cpu_delta_us_step=148.125 p95_ns=677375 max_ns=710167 late=0 save_bytes=120094 largest_chunk=8900 new_calls=597 new_bytes=151436
+scale groups=32 row=glyph commands=64 cpu_us_step=355.625 cpu_delta_us_step=76.0375 p95_ns=468416 max_ns=513084 late=0 save_bytes=122910 largest_chunk=8900 new_calls=790 new_bytes=153012
+scale groups=32 row=fold commands=32 cpu_us_step=467.375 cpu_delta_us_step=187.787 p95_ns=1094542 max_ns=1185209 late=0 save_bytes=120638 largest_chunk=8900 new_calls=661 new_bytes=161676
+PASS 36 scale cases, effects, access audit, persistent chunks, saves and replayed checksums

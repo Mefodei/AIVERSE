@@ -1,0 +1,12 @@
+workshop 0
+PASS compiled GameCore registry, 19 cards, 160 matching ticks, restore window 59/60 after load
+PASS Workshop AI graph, 19 offers and 160 matching ticks
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums
+workshop-float 0
+PASS compiled GameCore registry, 19 cards, 160 matching ticks, restore window 59/60 after load
+PASS Workshop AI graph, 19 offers and 160 matching ticks
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums
+no-workshop 0
+SKIP compiled Workshop host (project_mechanics is not linked)
+PASS Workshop AI graph, 19 offers and 160 matching ticks
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums

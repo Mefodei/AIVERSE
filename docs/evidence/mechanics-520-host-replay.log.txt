@@ -1,0 +1,17 @@
+PASS delayed TickBatch, two corrected ticks and duplicate history, COW=0
+PASS delayed TickBatch, two corrected ticks and duplicate history, COW=1
+PASS CHRONOS + NEXUS, authorization, duplicate delivery, next impact, byte restore, rollback and COW
+PASS Mac arm64 ASan UBSan mode=0
+PASS CHRONOS + NEXUS, authorization, duplicate delivery, next impact, byte restore, rollback and COW
+PASS Mac arm64 ASan UBSan mode=1
+Validated 342 skills, 27 intents and isolated library mappings
+Validated 166 catalog entries
+0 error(s), 0 warning(s)
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+compute_twin_catalog: OK, 301 algorithms (62 bit-exact, 64 tolerance/conservative, 175 exempt), 40 support headers
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 287 files / 1461 Q16 bridge uses (q16/fromQ16/kQ16One))
+Feature compliance: 12 manifest(s), 0 error(s)
+320 entries, 0 errors

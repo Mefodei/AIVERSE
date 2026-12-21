@@ -1,0 +1,47 @@
+deterministic built
+    Start 435: mechanics520_lab
+1/1 Test #435: mechanics520_lab .................   Passed    0.45 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.49 sec
+float built
+    Start 434: mechanics520_lab
+1/1 Test #434: mechanics520_lab .................   Passed    0.26 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.39 sec
+Validation successful
+Validation successful
+AIVERSE portable bundle passed
+2574ed47442b86aef91b7f56ea7f832ee7893372a77ee68f4d5a2b68b82a1aeb  THIRD_PARTY_NOTICES.txt
+66a8a4ddb59afe75cb89e0834c69a4dc013a4e19009c3b9e4b1b50cff331a2ab  index.html
+5cac0b6ac495853dd3394a31c3706e70efca69833e5eabd67cc80c67070a6b04  index.js
+dcb0c7ee55bd66ae4963f90a10abca4bf7f34ee4bbc98e173e0b0fbb6568ed6e  index.wasm
+f94f77b064df6324300bae203ca02b7382d773132ae8c10a11ab788a00e8817e  viewer.js
+cold {"ms":100,"bytes":1740319,"decoded":1740019,"fits":true}
+chronos Два рычага держат сейф закрытым
+nexus Связь 50%   /   100 + 100 ОЗ
+polaris Тяга вправо · 8 Н на полюс
+palimpsest Мост цел. Снимок сохранён
+oath Под защитой   Отбито 0   Попало 0
+resonance 80 Гц · Ниже порога
+parallax Доска на ближней опоре. Прохода нет
+forensics Улика найдена. Версия не проверена.
+umbra Тень справа · Идёт
+fold Курьер у входа А
+glyph Знаки пока неизвестны
+repeat {"ms":64,"bytes":0,"decoded":1740019,"fits":true}
+chronos link {"ms":52,"bytes":0,"decoded":1740019,"fits":true}
+polaris link {"ms":52,"bytes":0,"decoded":1740019,"fits":true}
+palimpsest link {"ms":53,"bytes":0,"decoded":1740019,"fits":true}
+oath link {"ms":52,"bytes":0,"decoded":1740019,"fits":true}
+resonance link {"ms":34,"bytes":0,"decoded":1740019,"fits":true}
+parallax link {"ms":50,"bytes":0,"decoded":1740019,"fits":true}
+forensics link {"ms":53,"bytes":0,"decoded":1740019,"fits":true}
+umbra link {"ms":50,"bytes":0,"decoded":1740019,"fits":true}
+fold link {"ms":52,"bytes":0,"decoded":1740019,"fits":true}
+glyph link {"ms":51,"bytes":0,"decoded":1740019,"fits":true}
+nexus link {"ms":54,"bytes":0,"decoded":1740019,"fits":true}
+11 exhibits, WebGPU only, RU/EN, direct links, touch, mouse, keyboard, reset and unavailable state passed

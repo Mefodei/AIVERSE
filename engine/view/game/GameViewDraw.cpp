@@ -2,6 +2,7 @@
 // baked or posed skinning, dissolve, selection outline, attachments on sockets, effect anchors;
 // projectiles leaving muzzles; building ghosts and previews for portraits / editor.
 #include "GameViewParts.h"
+#include "ScenePoseLift.h"
 #include "ObjectDeformationCache.h"
 #include "engine/view/CameraModelSnapshot.h"
 #include "engine/view/VisibilityField.h"
@@ -141,7 +142,7 @@ void GameView::drawObject(Renderer3D& r, EntityAnim& st, const SceneObject& o, f
     // the object was first drawn on, so it follows the terrain if it moves.
     if (o.posed && o.poseHasY && !placement) {
         if (!st.poseLiftSet) { st.poseLift = o.poseY - ground; st.poseLiftSet = true; }
-        lift += st.poseLift;
+        lift += scenePoseLift(o, ground, st.poseLiftSet, st.poseLift);
     }
     // planets: the object's frame (local up = +Y) replaces the flat translation
     const float3 p = placement ? float3{0, (L.air ? L.flyHeight : 0.0f) + lift, 0} : float3{o.pos.x, ground + (L.air ? L.flyHeight : 0.0f) + lift, o.pos.z};

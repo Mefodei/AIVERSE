@@ -99,7 +99,12 @@
     "tools/agent_bridge/lua_policy.py",
     "tools/genres/create_samples.py",
     "docs/agent-handoffs/ecs-only-migration-e4-4-5.md",
-    "docs/agent-handoffs/native-lua-api-v2-arrays.md"
+    "docs/agent-handoffs/native-lua-api-v2-arrays.md",
+    "docs/agent-handoffs/main-510-workshop.md",
+    "docs/evidence/main-510-shared.json",
+    "docs/evidence/main-510-shared.log.txt",
+    "docs/evidence/pr657-shared.json",
+    "docs/evidence/pr657-shared.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -210,7 +215,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "E5.3 wave entities change the unit identifiers in the digest. The Lua source at 601497adf is the independent reference for the refreshed six rows. Earlier port checks. Mac: 33/33 outcomes equal to the Lua baseline, restore checks, native-command load error; aiverse_tests script (401 checks) and lua (221 checks) 0 failed; lua_lab/triggerlab checksums unchanged; ctest 4/4 (MCP fixtures, ecs_native_rts_integration_test); policy tests. E8 reran the deterministic Mac native parity executable on 11 projects and three seeds. All 33 current post-E1.1 C++ reference rows and fresh-world per-tick restores passed. Other suites above are historical. E4.4 and E4.5 focused Mac arm64 rerun at 59baff53cd covers typed controllers, v19/v20, 33 outcomes and eight cross-load pairs. Structured v4 and v8 module checks and the combined E4 focused rerun at fbe5d12ecd.",
+      "note": "Mac shared API regression on c084059162 passed 25 CTests, the ECS checks, layer checks and compute catalog. Original coverage follows. E5.3 wave entities change the unit identifiers in the digest. The Lua source at 601497adf is the independent reference for the refreshed six rows. Earlier port checks. Mac: 33/33 outcomes equal to the Lua baseline, restore checks, native-command load error; aiverse_tests script (401 checks) and lua (221 checks) 0 failed; lua_lab/triggerlab checksums unchanged; ctest 4/4 (MCP fixtures, ecs_native_rts_integration_test); policy tests. E8 reran the deterministic Mac native parity executable on 11 projects and three seeds. All 33 current post-E1.1 C++ reference rows and fresh-world per-tick restores passed. Other suites above are historical. E4.4 and E4.5 focused Mac arm64 rerun at 59baff53cd covers typed controllers, v19/v20, 33 outcomes and eight cross-load pairs. Structured v4 and v8 module checks and the combined E4 focused rerun at fbe5d12ecd.",
       "evidence": [
         "docs/evidence/lua2cpp-mac-783cc5f72.json",
         "docs/evidence/ecs-e8-native-port-parity-mac.json",
@@ -218,7 +223,13 @@
         "docs/agent-handoffs/ecs-only-migration-e4-4-5.md",
         "docs/evidence/ecs-e45-structured-mac.json",
         "docs/agent-handoffs/native-lua-api-v2-arrays.md",
-        "docs/evidence/release50-original-lua-parity.json"
+        "docs/evidence/release50-original-lua-parity.json",
+        "docs/evidence/original-native-parity-643.json",
+        "docs/evidence/native-lockstep-render-50.json",
+        "docs/evidence/main-510-shared.json",
+        "docs/evidence/main-510-shared.log.txt",
+        "docs/evidence/pr657-shared.json",
+        "docs/evidence/pr657-shared.log.txt"
       ]
     },
     "handoff": {
@@ -227,7 +238,8 @@
       "evidence": [
         "docs/agent-handoffs/native-lua-api-v2-arrays.md",
         "docs/agent-handoffs/ecs-only-migration-e4-4-5.md",
-        "docs/agent-handoffs/gameplay-lua-to-cpp-stage1.md"
+        "docs/agent-handoffs/gameplay-lua-to-cpp-stage1.md",
+        "docs/agent-handoffs/main-510-workshop.md"
       ]
     },
     "documentation": {
@@ -253,7 +265,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/original-native-parity-643.json",
-    "docs/evidence/native-lockstep-render-50.json"
+    "docs/evidence/pr657-shared.json"
   ]
 }

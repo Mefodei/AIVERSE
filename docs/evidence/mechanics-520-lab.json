@@ -1,0 +1,11 @@
+{
+  "sha": "549bb54659831298a2d978676e952c4b191ba451",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_BACKGROUND=1 AIVERSE_NO_FOCUS=1\nsource tools/env/build_volume.sh\nexport BUILD_VOLUME=\"$(aiverse_build_volume)\"\nexport B=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_lab\"\nexport TMPDIR=\"$B/tmp\" CLANG_MODULE_CACHE_PATH=\"$B/modules\" PYTHONDONTWRITEBYTECODE=1\nmkdir -p \"$TMPDIR\" \"$CLANG_MODULE_CACHE_PATH\" \"$B/logs\"\nfor mode in deterministic float; do\nd=\"$B/$mode\"\ncmake --build \"$d\" --target aiverse_mechanics520_lab_tests --parallel 5 >\"$B/logs/$mode.lab\" 2>&1 || { echo \"Native build failed\"; exit 1; }\necho \"$mode built\"\nctest --test-dir \"$d\" -R '^mechanics520_lab$' --no-tests=error --output-on-failure |sed -n '/Start /,$p'\ndone\nexport BUILD_ROOT=\"$B/rhi\"\npython3 -B demos/transmute/shader_pack.py \"$BUILD_ROOT/validation.wgslpack\" --verify\ncmp demos/mechanics520/viewer.js \"$BUILD_ROOT/web/viewer.js\"\ncmp demos/mechanics520/index.html \"$BUILD_ROOT/web/index.html\"\nPYTHONPATH=tools/site python3 -B -c 'from pathlib import Path\nimport os\nfrom web_demos import check_portable\nroot=Path(os.environ[\"BUILD_ROOT\"])/\"web\"\nassert {p.name for p in root.iterdir()}=={\"index.js\",\"index.wasm\",\"index.html\",\"viewer.js\",\"THIRD_PARTY_NOTICES.txt\"}\nfor p in root.iterdir(): check_portable(p.read_bytes(),p.name)\nprint(\"AIVERSE portable bundle passed\")'\ncmp \"$BUILD_ROOT/validation.wgslpack\" \"$BUILD_ROOT/shaders.wgslpack\"\n(cd \"$BUILD_ROOT/web\" && shasum -a 256 *)\nnode demos/mechanics520/check.cjs \"$BUILD_ROOT/web\" \"$B/frames\"\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/mechanics-520-lab.log.txt",
+  "sha256": "1de4712edb2187a90c6c14becb0267b083bdfe2ffd1eef45ec7c4a4503fbb69f"
+}

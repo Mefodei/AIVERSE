@@ -1,0 +1,31 @@
+1/9 Test  #554: compute_policy ...................   Passed    0.03 sec
+2/9 Test  #553: compute_profile ..................   Passed    0.00 sec
+3/9 Test  #572: compute_twin_catalog .............   Passed    0.42 sec
+4/9 Test   #69: audio_sound_gen_core .............   Passed    3.01 sec
+5/9 Test #1081: cloth_runtime ....................   Passed    7.21 sec
+6/9 Test #1082: cloth_sleep ......................   Passed    0.33 sec
+7/9 Test #1084: cloth_gpu ........................   Passed    0.18 sec
+8/9 Test #1086: cloth_gpu_parity_metal ...........   Passed    5.17 sec
+9/9 Test  #918: compute_gpu_metal ................   Passed   59.62 sec
+100% tests passed, 0 tests failed out of 9
+Passed stages: 1 | Failed stages: 0
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+Skill intent glossary passed
+Skill plan threshold passed
+Skill short list passed
+Skill intent corpus v2 passed
+Weather simulation routing passed
+Workshop authoring routes passed for 11 components and 19 native commands
+compute_twin_catalog: OK, 312 algorithms (62 bit-exact, 64 tolerance/conservative, 186 exempt), 40 support headers
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 286 files / 1459 Q16 bridge uses (q16/fromQ16/kQ16One))
+POLARIS fixed pairs 4099 max normalized error 0
+POLARIS float pairs 4099 max normalized error 2.75395e-07
+RESONANCE link transfers 4099 max error 0
+RESONANCE fixed samples 4099 max error 0
+RESONANCE link transfers 4099 max error 1.81913e-08
+RESONANCE float samples 4099 max error 8.28843e-08
+UMBRA supports 220 of 521
+UMBRA fixed triangles 4099 max error in metres 0
+UMBRA supports 220 of 521
+UMBRA float triangles 4099 max error in metres 0.00032918

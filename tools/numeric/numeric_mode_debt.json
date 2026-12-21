@@ -25,7 +25,6 @@
   "apps/city/main.cpp": 1,
   "apps/client/ClientActions.cpp": 2,
   "apps/client/ClientFx.cpp": 2,
-  "apps/client/ClientScriptCmd.cpp": 2,
   "apps/client/GameClientInput.cpp": 2,
   "apps/client/main.cpp": 1,
   "apps/editor/AuthoringComponents.h": 4,

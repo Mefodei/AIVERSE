@@ -7,6 +7,7 @@
 // rollback. A Box3D world (engine/physics) is not deterministic across builds/CPUs: use it only for
 // presentation (debris from DebrisRequest, cosmetic ragdolls) and never read it back into these states.
 #include "Carry.h"
+#include "Parallax.h"
 #include "Push.h"
 #include "Ropes.h"
 #include "Doors.h"

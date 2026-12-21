@@ -1,0 +1,3 @@
+PASS NEXUS Box3D split, reciprocal link, wall contact, cursor and stale handles
+Validated 342 skills, 27 intents and isolated library mappings
+Validated 166 catalog entries

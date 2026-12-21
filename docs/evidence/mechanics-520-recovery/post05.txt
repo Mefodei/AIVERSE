@@ -1,0 +1,40 @@
+scenario dual verified-build updated profile normal fast False
+state 5.25 running 0
+join 7.07 b [(1, 0)]
+join 7.28 a [(2, 0)]
+checkpoint 9.56 running 0 20 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip')]
+checkpoint 10.53 running 0 40 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip')]
+checkpoint 11.57 running 0 60 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip')]
+switch 11.57 cut-tick 60
+checkpoint 12.54 running 0 80 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip')]
+checkpoint 24.1 recovering -1 80 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip')]
+checkpoint 24.31 running 1 80 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip')]
+join 24.31 a [(2, 0), (2, 80)]
+join 24.31 b [(1, 0), (1, 80)]
+checkpoint 26.55 running 1 100 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip'), (96, 1, 'nexus_pulse')]
+checkpoint 27.59 running 1 120 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip'), (96, 1, 'nexus_pulse')]
+checkpoint 28.56 running 1 140 [(0, 0, 'other'), (0, 0, 'other'), (1, 1, 'oath_equip'), (96, 1, 'nexus_pulse')]
+spare ready seconds 12.746
+a ready seconds 12.746
+b ready seconds 12.746
+first fresh checkpoint seconds 14.984
+a local simulation start 80
+b local simulation start 80
+actual-start a [80]
+client a frames 27 counters [('desync', 0), ('timeout', 0), ('[view error]', 0)]
+frame-gaps 2 1 [(0, 10)]
+observed a phase-runner-witness-tick [(1, 100, 100, 0), (1, 90, 100, 10), (2, 90, 100, 80), (2, 75, 95, 97)]
+sent a []
+actual-start b [80]
+client b frames 26 counters [('desync', 0), ('timeout', 0), ('[view error]', 0)]
+frame-gaps 1 1 [(0, 10)]
+observed b phase-runner-witness-tick [(1, 100, 100, 0), (1, 90, 100, 10), (2, 90, 100, 80), (2, 75, 95, 97)]
+sent b [(1, 0, 'oath_equip'), (2, 95, 'nexus_pulse')]
+views 1 common 90 range [0] [98] differences []
+paired-samples 1 [(0, 100, 100), (20, 90, 100), (40, 90, 100), (60, 90, 100), (80, 90, 100)]
+views 2 common 86 range [80] [165] differences []
+paired-samples 2 [(80, 90, 100), (100, 75, 95), (120, 75, 95), (140, 75, 95), (160, 75, 95)]
+restore-overlap 1 19 at-restore (90, 100) (90, 100) differences-through-restore []
+restore-overlap 2 19 at-restore (90, 100) (90, 100) differences-through-restore []
+expected-actions True confirmed-sample-history 9 last-tick 140
+outcome PASS fixture True issues []

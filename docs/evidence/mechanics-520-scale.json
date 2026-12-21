@@ -1,0 +1,11 @@
+{
+  "sha": "e47d3d0f2654978025fc6e544107ebbc557fee31",
+  "argv": [
+    "bash",
+    "-ec",
+    "export BUILD_VOLUME=\"$(python3.12 -B tools/env/build_volume.py)\"\nexport BUILD_ROOT=\"$BUILD_VOLUME/AIVERSE-builds/aiv520_scale/mac\"\nexport TMPDIR=\"$BUILD_ROOT/tmp\" CLANG_MODULE_CACHE_PATH=\"$BUILD_ROOT/clang\" PYTHONDONTWRITEBYTECODE=1\nulimit -c 0\n./run-tests.sh --no-build --build-dir \"$BUILD_ROOT\" --filter '^mechanics520_bench$' --ctest-jobs 1 >\"$BUILD_ROOT/runner.log\" 2>&1\ngrep '100% tests passed, 0 tests failed out of 2' \"$BUILD_ROOT/runner.log\"\necho 'Baseline fixed arm64 Debug'\n\"$BUILD_ROOT/aiverse_mechanics520_actions_tests\" examples/native/mechanics520 \"$BUILD_ROOT/workshop.replay\"\n\"$BUILD_ROOT/aiverse_mechanics520_bench\" \"$BUILD_ROOT/workshop.replay\"\necho 'Baseline float x86_64 Debug'\n\"$BUILD_ROOT/aiverse_mechanics520_actions_tests_float\" examples/native/mechanics520 \"$BUILD_ROOT/workshop-float.replay\"\n\"$BUILD_ROOT/aiverse_mechanics520_bench_float\" \"$BUILD_ROOT/workshop-float.replay\"\necho 'Additional compatibility check only, fixed arm64 Debug headers and actions from 9f30767a7c'\n\"$BUILD_ROOT/aiverse_mechanics520_actions_tests_overlay\" examples/native/mechanics520 \"$BUILD_ROOT/workshop-overlay.replay\"\n\"$BUILD_ROOT/aiverse_mechanics520_bench_overlay\" \"$BUILD_ROOT/workshop-overlay.replay\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/mechanics-520-scale.log.txt",
+  "sha256": "6563a85710326a1421e07a71da7181418fca76115f6bc7a9daabb03e8fb81a1d"
+}

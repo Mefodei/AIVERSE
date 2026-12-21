@@ -1,0 +1,6 @@
+PARALLAX spatial support, visibility, stale generation and occupied bounds passed
+PARALLAX scale, turn, depth, bounds, clipping, repeatability passed
+Numeric-0 PASS
+PARALLAX spatial support, visibility, stale generation and occupied bounds passed
+PARALLAX scale, turn, depth, bounds, clipping, repeatability passed
+Numeric-1 PASS
