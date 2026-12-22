@@ -8,6 +8,11 @@
     "apps/studio-native/tests/StudioSessionTests.cpp",
     "apps/studio-web/src/panels/PlanetForestPanel.tsx",
     "apps/studio-web/src/types.ts",
+    "demos/ecology/Field.cpp",
+    "demos/ecology/README.md",
+    "demos/ecology/build.sh",
+    "demos/ecology/check.cjs",
+    "demos/ecology/index.html",
     "docs/agents/contracts/workflow-parallel.md",
     "docs/agents/feature-policy.json",
     "docs/agents/terraweave.md",
@@ -17,10 +22,22 @@
     "docs/terrain/forest-inheritance.md",
     "engine/world/TerraWeaveForestEcology.h",
     "libraries/include/aiverselib/world/WorldProcessesPlanetForestPipeline.h",
+    "site/manifest.json",
     "skills/world/aiverse-evolve/SKILL.md",
     "tests/editor/planet_forest_mcp.py",
+    "tests/planet_ecology_bench.cpp",
     "tests/terraweave_review_fixes_test.cpp",
-    "tests/world_processes_gamecore_native_test.cpp"
+    "tests/world_processes_gamecore_native_test.cpp",
+    "docs/evidence/pub4-eco-38fe19dd48.json",
+    "docs/evidence/pub4-eco-38fe19dd48.log.txt",
+    "docs/evidence/pub4-bench-38fe19dd48.json",
+    "docs/evidence/pub4-bench-38fe19dd48.log.txt",
+    "docs/evidence/pub4-platform-38fe19dd48.json",
+    "docs/evidence/pub4-platform-38fe19dd48.log.txt",
+    "docs/evidence/pub4-web-38fe19dd48.json",
+    "docs/evidence/pub4-web-38fe19dd48.log.txt",
+    "docs/evidence/pub4-portal-38fe19dd48.json",
+    "docs/evidence/pub4-portal-38fe19dd48.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -100,14 +117,19 @@
       "evidence": []
     },
     "performance": {
-      "status": "not_run",
-      "note": "Large forest timing and memory benchmarks pending.",
-      "evidence": []
+      "status": "pass",
+      "note": "Planet trees reached 4096 bindings, flat trees 65536 records. Mean CPU 48.264 and 30.317 ms per active step, peak RSS 94633984 and 1189625856 bytes. Mac arm64 simulation benchmark complete. No frame or GPU budget assessed.",
+      "evidence": [
+        "docs/evidence/eco-510-ed1ad46763.json",
+        "docs/agent-handoffs/ecoqa-510.md"
+      ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Mac development build only. Other platforms unverified.",
-      "evidence": []
+      "status": "pass",
+      "note": "Native desktop CPU scope on macOS, MSVC Windows and Linux x64 GCC/Clang and arm64 GCC. terraweave_review_fixes and world_processes_gamecore_native_test passed including inherited traits and planet grass history. planet_forest_mcp_stdio passed on Mac and Linux only. No mobile, browser or non-Metal rendering claimed.",
+      "evidence": [
+        "docs/evidence/desktop-qa-773b14710f.json"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -156,9 +178,15 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Public demo and release site pending main integration.",
-      "evidence": []
+      "status": "pass",
+      "note": "RU and EN entry with ECS WebAssembly demo and frames. Cold/repeat, touch and desktop controls verified on the assembled local site. Local materials only. Deployment pending integration.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-22-terraweave-ecology.json",
+        "docs/agent-handoffs/ecology-demo-510.md",
+        "demos/ecology/Field.cpp",
+        "demos/ecology/check.cjs",
+        "site/manifest.json"
+      ]
     }
   },
   "integrations": {
@@ -180,6 +208,10 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/ecosystem-traits-055f3892ad.json"
+    "docs/evidence/pub4-eco-38fe19dd48.json",
+    "docs/evidence/pub4-bench-38fe19dd48.json",
+    "docs/evidence/pub4-platform-38fe19dd48.json",
+    "docs/evidence/pub4-web-38fe19dd48.json",
+    "docs/evidence/pub4-portal-38fe19dd48.json"
   ]
 }

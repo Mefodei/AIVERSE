@@ -1,0 +1,76 @@
+network (ubuntu-24.04, linux-release, gcc, g++) 156989124803 job conclusion success log sha256 6ce3aacf8c90c770b93d828efc05d6e41b5bc3c5fb48c2e2553e9298eea1522c
+1/1 Test #583: place ............................   Passed   31.12 sec
+1/1 Test #584: place_input ......................   Passed    0.00 sec
+1/1 Test #585: place_secure .....................   Passed    4.07 sec
+1/1 Test #586: place_studio_group ...............   Passed    7.28 sec
+1/1 Test #1165: studio_session ...................   Passed    4.70 sec
+1/1 Test #60: aiverse_replica_tests ............   Passed    0.54 sec
+1/1 Test #58: mp_execution .....................   Passed    0.00 sec
+1/1 Test #59: ecs_cow_rollback_session_test ....   Passed    0.00 sec
+1/1 Test #759: physis_remote_edit ...............   Passed    0.00 sec
+1/1 Test #267: aiverse_net_tests ................   Passed   17.52 sec
+PASS typed_entity_replication_tracks_native_components
+PASS ecs_field_policy_validates_and_filters_player_data
+PASS replica MCP
+PASS scene.json headless
+PASS scene.json graphical
+PASS arena.json graphical
+PASS arena.json headless
+PASS staged assets and all required checks
+network (ubuntu-24.04, linux-release, clang, clang++) 156989125009 job conclusion success log sha256 c92599240e83da44d21dff7a17c0dede5234a9e92e3e239e9ab87731df48838a
+1/1 Test #583: place ............................   Passed   38.79 sec
+1/1 Test #584: place_input ......................   Passed    0.00 sec
+1/1 Test #585: place_secure .....................   Passed    4.08 sec
+1/1 Test #586: place_studio_group ...............   Passed    7.79 sec
+1/1 Test #1165: studio_session ...................   Passed    4.35 sec
+1/1 Test #60: aiverse_replica_tests ............   Passed    0.68 sec
+1/1 Test #58: mp_execution .....................   Passed    0.00 sec
+1/1 Test #59: ecs_cow_rollback_session_test ....   Passed    0.00 sec
+1/1 Test #759: physis_remote_edit ...............   Passed    0.00 sec
+1/1 Test #267: aiverse_net_tests ................   Passed   17.93 sec
+PASS typed_entity_replication_tracks_native_components
+PASS ecs_field_policy_validates_and_filters_player_data
+PASS replica MCP
+PASS scene.json headless
+PASS scene.json graphical
+PASS arena.json graphical
+PASS arena.json headless
+PASS staged assets and all required checks
+network (ubuntu-24.04-arm, linux-release, gcc, g++) 156989124679 job conclusion success log sha256 1a083dd9bcd23b8ca8d455d6a97764d43aa352d01ea52264340f9ff45525c58e
+1/1 Test #583: place ............................   Passed   39.25 sec
+1/1 Test #584: place_input ......................   Passed    0.00 sec
+1/1 Test #585: place_secure .....................   Passed    4.08 sec
+1/1 Test #586: place_studio_group ...............   Passed    7.80 sec
+1/1 Test #1165: studio_session ...................   Passed    4.37 sec
+1/1 Test #60: aiverse_replica_tests ............   Passed    0.63 sec
+1/1 Test #58: mp_execution .....................   Passed    0.00 sec
+1/1 Test #59: ecs_cow_rollback_session_test ....   Passed    0.00 sec
+1/1 Test #759: physis_remote_edit ...............   Passed    0.00 sec
+1/1 Test #267: aiverse_net_tests ................   Passed   22.35 sec
+PASS typed_entity_replication_tracks_native_components
+PASS ecs_field_policy_validates_and_filters_player_data
+PASS replica MCP
+PASS scene.json headless
+PASS scene.json graphical
+PASS arena.json graphical
+PASS arena.json headless
+PASS staged assets and all required checks
+network (windows-2022, windows-msvc, msvc) 156989124235 job conclusion failure log sha256 84d3776a2b64993894003aae50ce5f3fc001d04f45164c053c68c898f301bc31
+1/1 Test #583: place ............................   Passed   36.35 sec
+1/1 Test #584: place_input ......................   Passed    0.01 sec
+1/1 Test #585: place_secure .....................   Passed    4.11 sec
+1/1 Test #586: place_studio_group ...............   Passed    8.19 sec
+1/1 Test #1124: studio_session ...................   Passed   11.94 sec
+1/1 Test #60: aiverse_replica_tests ............   Passed    0.78 sec
+1/1 Test #58: mp_execution .....................   Passed    0.01 sec
+1/1 Test #59: ecs_cow_rollback_session_test ....   Passed    0.01 sec
+1/1 Test #750: physis_remote_edit ...............   Passed    0.01 sec
+1/1 Test #270: aiverse_net_tests ................   Passed   25.77 sec
+PASS typed_entity_replication_tracks_native_components
+PASS ecs_field_policy_validates_and_filters_player_data
+PASS replica MCP
+PASS scene.json headless
+PASS scene.json graphical
+PASS arena.json graphical
+OPEN: arena.json headless could not read client1 (PermissionError).
+Verified coverage of named cases only. The Windows job was not green.

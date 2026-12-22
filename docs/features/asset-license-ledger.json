@@ -69,10 +69,13 @@
     },
     "studio": {
       "status": "pass",
-      "note": "Build panel in Chromium with mock bridge plus packaged controls and native registry.",
+      "note": "Build panel in Chromium with mock bridge plus packaged controls and native registry. Native Mac Studio after reopening accepted three synthetic declarations and blocked one denied PLY, confirmed via MCP.",
       "evidence": [
         "docs/agent-handoffs/510-combined-wave19.md",
-        "docs/evidence/combined-510-68ef07ad93.json"
+        "docs/evidence/combined-510-68ef07ad93.json",
+        "docs/evidence/studio-publication-510.json",
+        "docs/evidence/studio-publication-510-approved.png",
+        "docs/evidence/studio-publication-510-denied.png"
       ]
     },
     "inspector": {
@@ -95,14 +98,20 @@
       "evidence": []
     },
     "performance": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "macOS arm64 -O2 native audit. Median 8.747 ms for 1579572 bytes and 353.412 ms for 101092608 bytes, five launches per size. Each under the 60 s import test timeout. Peak child RSS bounded by 14893056 bytes, below the large input size. Streaming file I/O, no simulation hot path or GPU. Both tail changes blocked.",
+      "evidence": [
+        "docs/evidence/ledger-example-773b14710f.json",
+        "docs/evidence/cpu-budget-510-4756de8.json"
+      ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "Desktop tooling on macOS, Windows MSVC, Linux arm64 GCC and x64 GCC/Clang passed asset_license_import and asset_license_workspace on 773b14710f. Native audit, fixture GLB/PLY/SPZ import, rollback and MCP readback only. No real FLiTo grant, Studio UI, mobile runtime or web runtime tested.",
+      "evidence": [
+        "docs/evidence/desktop-qa-773b14710f.json",
+        "tests/asset_license_import.py"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -123,9 +132,12 @@
       ]
     },
     "examples": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "Ran the documented ledger with a computed fixture digest through the native auditor. Approved passed. Changed bytes and denied rights each blocked.",
+      "evidence": [
+        "docs/asset-licenses.md",
+        "docs/evidence/ledger-example-773b14710f.json"
+      ]
     },
     "tests": {
       "status": "pass",
@@ -155,9 +167,16 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "RU/EN publication materials verified locally. Deployment pending. Editor tool covered by Studio captures. Studio Build renders both allowed and denied declarations for the same synthetic project. Shared import entry links to the asset policy.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-20-flito-image-to-3d.json",
+        "docs/evidence/studio-publication-510-static_geometry.png",
+        "docs/evidence/studio-publication-510-approved.png",
+        "docs/evidence/studio-publication-510-denied.png",
+        "docs/evidence/studio-publication-510.json",
+        "docs/asset-licenses.md"
+      ]
     }
   },
   "integrations": {
@@ -175,6 +194,10 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/combined-510-68ef07ad93.json"
+    "docs/evidence/qa3-combined-66098cc11b.json",
+    "docs/evidence/ledger-example-773b14710f.json",
+    "docs/evidence/desktop-qa-773b14710f.json",
+    "docs/evidence/cpu-budget-510-4756de8.json",
+    "docs/evidence/studio-publication-510.json"
   ]
 }

@@ -103,9 +103,13 @@
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Mac Debug native tested only.",
-      "evidence": []
+      "status": "pass",
+      "note": "Mac native checks and five CI jobs covered human appearance. Linux x64 and arm64 plus Windows MSVC passed portrait_mcp.py using the packaged tool. Desktop CPU and MCP scope only. Windows arena.json headless failed separately.",
+      "evidence": [
+        "docs/evidence/desktop-components-8be861b634.json",
+        "docs/agent-handoffs/qa-wave-two-510.md",
+        "docs/evidence/desktop-mac-7205462b16.json"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -159,9 +163,14 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "No plugin release or site publication in this stage.",
-      "evidence": []
+      "status": "pass",
+      "note": "RU/EN publication materials verified locally. Deployment pending. Editor tool covered by Studio captures. Two Studio Metal frames of Iris. The catalogue and GitHub releases list Human Creator 0.2.0. The entry identifies the 0.3.0 adapter as experimental. No plugin release claimed.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-20-vivid-humanoit.json",
+        "docs/evidence/vivid-body-510-before.png",
+        "docs/evidence/vivid-body-510-after.png",
+        "tools/studio-plugins/catalog.json"
+      ]
     }
   },
   "integrations": {
@@ -184,6 +193,8 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/studio51-compute-repeat.json"
+    "docs/evidence/qa3-vivid-66098cc11b.json",
+    "docs/evidence/desktop-components-8be861b634.json",
+    "docs/evidence/desktop-mac-7205462b16.json"
   ]
 }

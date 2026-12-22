@@ -1,0 +1,12 @@
+{
+  "sha": "38fe19dd481878a118cd6de266c2e65181fb8da3",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "\nfrom pathlib import Path\nimport os,subprocess,sys\nb=Path(os.environ[\"Q\"])\ndef test(*args):\n r=subprocess.run(args,text=True,capture_output=True)\n print(Path(args[0]).name if len(args)==1 else args[2], \"exit\",r.returncode,flush=True)\n for line in (r.stdout+r.stderr).splitlines():\n  if line.startswith((\"compute_twin_catalog:\", \"PASS 325\",\"MediaPipe \",\"Ran \",\"OK\",\"  video mocap \",\"PASS tools/list\")):print(line)\n if r.returncode:raise SystemExit(1)\ntest(sys.executable,\"-B\",\"tools/compute/check_twin_catalog.py\",\".\")\ntest(sys.executable,\"-B\",\"tests/feature_gate_test.py\")\ntest(sys.executable,\"-B\",\"tests/site_web_demos.py\")\ntest(sys.executable,\"-B\",\"tools/site/build.py\",\"check\")\ntest(sys.executable,\"-B\",\"tools/mcp/audit_registry.py\",b/\"aiversemcp\",\"--engine\",\".\")\ntest(b/\"aiverse_ui_viewport_tests\")\nfor n in (\"core\",\"solve\",\"feet\",\"lift\",\"face\",\"fingers\",\"estimate\"):\n test(b/(\"aiverse_video_mocap_\"+n+\"_tests\"))\ntest(Path(os.environ[\"B\"])/\"aiverse_video_mocap_gpu_metal\")\ntest(sys.executable,\"-B\",\"tests/animation/video_mocap_hands.py\",b/\"aiversemcp\")\ntest(sys.executable,\"-B\",\"tests/animation/video_mocap_ops.py\",b/\"aiverse_modeling\",\".\",b/\"aiverse_video_core_test\",b/\"aiverse_video_mocap_estimate_tests\",\"--require-motion-director\")\ntest(b/\"qa3fixtures/hand-env/bin/python\",\"-B\",\"tests/animation/video_mocap_asl.py\",b/\"aiversemcp\",b/\"qa3fixtures\",\"--detect\")\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/pub4-mimic-38fe19dd48.log.txt",
+  "sha256": "c149443dd2920fb7ea4f78113de1949e48b928343fa43a53aed3d65b6023cac8"
+}

@@ -96,15 +96,18 @@
       "note": "Bounded queue and pump regression plus existing Place load test.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-five.md",
-        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json",
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "platforms": {
       "status": "pass",
-      "note": "macOS native and Studio web components verified. Other hosts untested.",
+      "note": "Prior native macOS coverage. Focused Linux x64 and arm64 plus Windows MSVC passed with staged Place, graphical and headless scenes, Studio session and replica MCP. Windows additionally passed ten repeats each of the bundled and project arena headless profiles after the status observer fix.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-five.md",
-        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+        "docs/evidence/multiplayer-wave-five-4333b52af1.json",
+        "docs/evidence/network-platform-a738060947.json",
+        "docs/agent-handoffs/replica-platform-510.md"
       ]
     },
     "dependencies": {
@@ -120,7 +123,7 @@
       "note": "Secure loopback, isolation and reconnect passed.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-five.md",
-        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "examples": {
@@ -133,10 +136,10 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Five native suites including 50 Replica tests plus 18 Studio web tests.",
+      "note": "Ten native CTests with explicit snapshot, loss, RPC, prediction and prefab checks. Studio frontend tests, graphical reconnect and MCP scene launch passed.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-five.md",
-        "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "handoff": {
@@ -156,9 +159,15 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Desktop Place session control. Release and site publication pending before main.",
-      "evidence": []
+      "status": "pass",
+      "note": "Group impairment and individual client loss counters. Local RU/EN devlog package with reviewed captures. The desktop Studio session uses native Place processes and UDP. No web demo under the release-site exception. This checks material readiness only. External publication and release are separate.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-22-network-traffic.json",
+        "docs/evidence/multiplayer-wave-four-budget.png",
+        "docs/evidence/multiplayer-wave-five-simulation.png",
+        "docs/evidence/multiplayer-wave-six-links.png",
+        "docs/agents/contracts/release-site.md"
+      ]
     }
   },
   "integrations": {
@@ -174,6 +183,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/multiplayer-wave-five-4333b52af1.json"
+    "docs/evidence/network-platform-a738060947.json"
   ]
 }

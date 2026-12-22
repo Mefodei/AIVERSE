@@ -1,0 +1,14 @@
+ 1/10 Test   #49: collider_shape ...................   Passed    0.85 sec
+ 2/10 Test  #542: physics_runtime ..................   Passed    0.51 sec
+ 3/10 Test  #547: physics_scene ....................   Passed    0.58 sec
+ 4/10 Test  #560: place ............................   Passed   30.94 sec
+ 5/10 Test  #561: place_input ......................   Passed    0.33 sec
+ 6/10 Test  #683: deformation_mesh .................   Passed    5.77 sec
+ 7/10 Test  #684: deformation_mesh_metal ...........   Passed    0.66 sec
+ 8/10 Test  #685: object_deformation ...............   Passed    5.37 sec
+ 9/10 Test  #686: object_deformation_metal .........   Passed    1.60 sec
+10/10 Test #1143: studio_authored_lights ...........   Passed    6.58 sec
+100% tests passed, 0 tests failed out of 10
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+PASS ui_sprites_mcp.py
+PASS portrait_mcp.py

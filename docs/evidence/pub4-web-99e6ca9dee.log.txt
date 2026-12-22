@@ -1,0 +1,37 @@
+337 entries, 0 errors
+Site built with verified demo root
+337 entries, 0 errors
+9 README files checked, 0 problem(s)
+.s..........
+----------------------------------------------------------------------
+Ran 12 tests in 0.536s
+
+OK (skipped=1)
+sprite-grid index.html 116952
+ecology THIRD_PARTY_NOTICES.txt 29060
+ecology index.html 11518
+ecology index.js 6156
+ecology index.wasm 163535
+System links and packaged demos PASS
+mouse RU cold and cached visits, 3 points, undo, reset, keyboard, 8 to 1824 triangles PASS
+touch EN cold and cached visits, 3 points, undo, reset, keyboard, 8 to 1824 triangles PASS
+Chrome 159.0.8154.113
+cold 425 ms to first confirmed input [
+  [ '', 11884 ],
+  [ 'index.js', 6456 ],
+  [ 'index.wasm', 163835 ],
+  [ 'favicon.ico', 5187 ]
+]
+repeat 97 ms to first confirmed input [
+  [ '', 0 ],
+  [ 'index.js', 0 ],
+  [ 'index.wasm', 0 ],
+  [ 'favicon.ico', 0 ]
+]
+mobile 439 ms to first confirmed input [
+  [ '', 11884 ],
+  [ 'index.js', 6456 ],
+  [ 'index.wasm', 163835 ],
+  [ 'favicon.ico', 5187 ]
+]
+PASS lineage, drought, rewatering, reset, dead grass site, keyboard, touch and mouse

@@ -1,0 +1,7 @@
+PASS checkpoint order, duplicate, age, revocation, progress and spare
+PASS fast crash fence held, no partial publication or allocation, checkpoint intact
+PASS fast timeout fence held, no partial publication or allocation, checkpoint intact
+PASS fast reject fence held, no partial publication or allocation, checkpoint intact
+PASS standard crash fence held, no partial publication or allocation, checkpoint intact
+PASS standard timeout fence held, no partial publication or allocation, checkpoint intact
+PASS standard reject fence held, no partial publication or allocation, checkpoint intact

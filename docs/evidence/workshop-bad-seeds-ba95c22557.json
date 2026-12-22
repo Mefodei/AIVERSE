@@ -1,0 +1,11 @@
+{
+  "sha": "ba95c2255734f2d8f24d02037859206f05b946ec",
+  "argv": [
+    "bash",
+    "-ec",
+    "failed=0\nfor seed in 51000 52000 53000 54000 55000;do\n echo \"START seed $seed\"\n python3.12 -B tests/online/graphical_recovery.py \"$B\" --workshop --profile bad --seed \"$seed\" --max-seconds 5 || failed=1\ndone\nexit \"$failed\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/workshop-bad-seeds-ba95c22557.log.txt",
+  "sha256": "aaef1e1324177cc0117217ce5c5b098331c2f2a361bf37522f44a57400136bec"
+}

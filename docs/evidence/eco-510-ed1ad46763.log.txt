@@ -1,0 +1,5 @@
+arm64
+Apple clang version 17.0.0 (clang-1700.6.4.2)
+grass initial=3968 final=4096 descendants=128 samples=32 slice=256 median_ms=9.637 p95_ms=19.496 max_ms=25.253 mean_cpu_ms=11.569 peak_rss_bytes=91176960
+forest initial=3968 final=4096 descendants=128 samples=32 slice=256 median_ms=47.047 p95_ms=58.755 max_ms=59.206 mean_cpu_ms=48.264 peak_rss_bytes=94633984
+flat initial=63488 final=65536 descendants=2048 samples=512 slice=256 median_ms=30.534 p95_ms=32.343 max_ms=37.758 mean_cpu_ms=30.317 peak_rss_bytes=1189625856

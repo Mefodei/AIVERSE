@@ -59,7 +59,7 @@ public:
         requireBaseline();
         for(const auto& [staged,relative]:files_) {
             if(relative.extension()!=".lmuv")throw std::runtime_error("Unexpected output for unchanged bake");
-            editor::project_file_detail::replace(staged,target(relative.generic_string()));
+            publishFile(staged,relative);
         }
         // The header timestamp tells the Scene to reload recovered model UVs.
         const auto stagedHeader=staging_/"lightmap.json";
@@ -85,7 +85,7 @@ public:
         editor::project_file_detail::Lock lock(output/".studio-publish.lock");
         requireBaseline();
         for(const auto& [staged,relative]:files_)
-            editor::project_file_detail::replace(staged,target(relative.generic_string()));
+            publishFile(staged,relative);
         editor::project_file_detail::replace(stagedHeader,target((folder_/"lightmap.json").generic_string()));
         if (!baseline_.empty()) {
             Json previous;
@@ -104,6 +104,20 @@ public:
         }
     }
 private:
+    void publishFile(const Path& staged,const Path& relative) const {
+        // Built-in shapes may have no project content directory yet. Create
+        // UV parents only after conflict checks, one validated level at a time.
+        const auto name=relative.generic_string();
+        (void)target(name);
+        if(relative.extension()==".lmuv") {
+            auto parent=root_;
+            for(const auto& part:relative.parent_path()) {
+                parent/=part;
+                editor::project_file_detail::directory(parent);
+            }
+        }
+        editor::project_file_detail::replace(staged,target(name));
+    }
     void requireBaseline() const {
         if(previousHeader()!=baseline_)throw std::runtime_error("Baked output changed during calculation");
     }

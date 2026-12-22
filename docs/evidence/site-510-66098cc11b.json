@@ -1,0 +1,12 @@
+{
+  "sha": "66098cc11b5ed69143f7f23f7314ecb31dd6314d",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "import concurrent.futures,hashlib,json,os,pathlib,subprocess\nfrom pathlib import Path\nout=Path(os.environ['B'])/'site'\npages='c19597fd4ba2658216436ce7e057b638d0465f27'\nbase='https://chromealex.github.io/AIVERSE/'\ndef get(p):\n    return subprocess.check_output(['git','show',pages+':'+p])\ndef digest(b):\n    return hashlib.sha256(b).hexdigest()\nfiles={'releases.html','roadmap.html','devlog.html','system-network.html','system-strata.html','system-vivid.html'}\nreleases=json.loads(Path('docs/devlog/releases.json').read_bytes())\nassert releases['next']['version']=='5.1.0' and releases['releases'][0]['version']=='5.0.0'\nfor date in ['2026-12-17','2026-12-20']:\n    for lang in ['','ru/']:\n        part=lang+'devlog/'+date+'.json'\n        entries=json.loads(get(part))['entries']\n        files.add(part)\n        for e in entries:\n            if date.endswith('17') and 'network-' not in e['id']:\n                continue\n            src=json.loads(Path('docs/devlog/entries/'+e['id']+'.json').read_bytes())\n            assert all(src[k+('En' if not lang else '')]==e[k] for k in ['title','summary','verified','limits'])\n            assert [p['src'] for p in e['media']]==[('../' if lang else '')+'media/'+p['src'] for p in src['media']]\n            print(part,e['id'],'frames',len(e['media']))\n            for pic in src['media']:\n                p='media/'+pic['src']\n                assert get(p)==Path(pic['src']).read_bytes()\n                files.add(p)\nfor demo in ['transmute','mechanics520']:\n    group=json.loads(Path('site/manifest.json').read_bytes())['webDemos'][demo]\n    total=0\n    for name in group:\n        p='demos/'+demo+'/'+name\n        data=get(p)\n        assert data==(out/p).read_bytes()\n        files.add(p)\n        total+=len(data)\n    print(demo,len(group),'files',total,'bytes')\ndef compare(p):\n    r=subprocess.run(['curl','-fsSL','--max-time','35','--retry','2',base+p],capture_output=True)\n    assert r.returncode==0 and r.stdout==get(p),p\n    return digest(r.stdout)+'  '+p\nassert len(files)==33\nwith concurrent.futures.ThreadPoolExecutor(4) as ex:\n    for row in ex.map(compare,sorted(files)):\n        print(row)\nprint('Verified',len(files),'HTTPS resources against',pages)"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/site-510-66098cc11b.log.txt",
+  "sha256": "0c6f80a0afdcb397b775cb511e1c6880d863a62c80fa5e4bd80da4ce6125a017"
+}

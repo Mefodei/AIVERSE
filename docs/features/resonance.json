@@ -246,7 +246,9 @@
     "docs/evidence/main-510-workshop.json",
     "docs/evidence/main-510-workshop.log.txt",
     "docs/evidence/pr657-workshop.json",
-    "docs/evidence/pr657-workshop.log.txt"
+    "docs/evidence/pr657-workshop.log.txt",
+    "docs/evidence/pr657-workshop-99e6ca9dee.json",
+    "docs/evidence/pr657-workshop-99e6ca9dee.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -501,8 +503,8 @@
         "docs/evidence/workshop-510-verified.log.txt",
         "docs/evidence/main-510-workshop.json",
         "docs/evidence/main-510-workshop.log.txt",
-        "docs/evidence/pr657-workshop.json",
-        "docs/evidence/pr657-workshop.log.txt"
+        "docs/evidence/pr657-workshop-99e6ca9dee.json",
+        "docs/evidence/pr657-workshop-99e6ca9dee.log.txt"
       ]
     },
     "handoff": {
@@ -569,6 +571,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/pr657-workshop.json"
+    "docs/evidence/pr657-workshop-99e6ca9dee.json"
   ]
 }

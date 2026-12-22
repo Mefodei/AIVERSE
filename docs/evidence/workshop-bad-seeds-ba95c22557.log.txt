@@ -1,0 +1,155 @@
+START seed 51000
+started two graphical clients
+agreed tick 20 checksum 14122213611822626153
+agreed tick 40 checksum 9932540583082732445
+agreed tick 60 checksum 15498135141652497105
+primary stopped
+spare ready seconds 2.954
+b ready seconds 3.748
+a ready seconds 3.806
+first fresh checkpoint seconds 4.211
+agreed tick 62 checksum 1157348595550108923
+agreed tick 80 checksum 3415930432748338853
+agreed tick 100 checksum 11517430620996744735
+agreed tick 120 checksum 15936609634641515875
+a local simulation start 60
+a slot 1 restore tick 60
+b local simulation start 60
+b slot 2 restore tick 60
+Journal oath_equip at tick 15
+Journal nexus_pulse at tick 80
+PASS Workshop replay tick 60 checksum 15498135141652497105
+PASS Workshop replay tick 120 checksum 15936609634641515875
+View latency oath_equip ticks 6 frame ms 324
+phase 1 paired view ticks 60 different []
+View latency nexus_pulse ticks 6 frame ms 292
+phase 2 paired view ticks 46 different []
+PASS both Workshop views retained OATH 90/100 and converged after NEXUS 75/95
+bad relay 0 dropped 375 of 1526
+bad relay 1 dropped 418 of 1654
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums
+START seed 52000
+started two graphical clients
+agreed tick 20 checksum 1800596105678789361
+agreed tick 40 checksum 10623832060590633309
+agreed tick 60 checksum 4270314125094177033
+primary stopped
+spare ready seconds 2.923
+a ready seconds 3.506
+b ready seconds 3.559
+first fresh checkpoint seconds 4.004
+agreed tick 62 checksum 8531460058127428167
+agreed tick 80 checksum 5007767325139658613
+agreed tick 100 checksum 13220344463268480615
+agreed tick 120 checksum 15062257571010974275
+a local simulation start 60
+a slot 1 restore tick 60
+b local simulation start 60
+b slot 2 restore tick 60
+Journal oath_equip at tick 15
+Journal nexus_pulse at tick 80
+PASS Workshop replay tick 60 checksum 4270314125094177033
+PASS Workshop replay tick 120 checksum 15062257571010974275
+View latency oath_equip ticks 6 frame ms 383
+phase 1 paired view ticks 56 different []
+View latency nexus_pulse ticks 6 frame ms 275
+phase 2 paired view ticks 46 different []
+PASS both Workshop views retained OATH 90/100 and converged after NEXUS 75/95
+bad relay 0 dropped 377 of 1639
+bad relay 1 dropped 463 of 1804
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums
+START seed 53000
+started two graphical clients
+agreed tick 20 checksum 17411667369532904717
+agreed tick 40 checksum 11962417949032009617
+agreed tick 60 checksum 18433016835992504421
+primary stopped
+spare ready seconds 2.941
+a ready seconds 4.125
+b ready seconds 4.125
+first fresh checkpoint seconds 4.647
+agreed tick 62 checksum 11777386263615330035
+agreed tick 80 checksum 3129616831047573577
+agreed tick 100 checksum 3188600453581858763
+agreed tick 120 checksum 13219612613278598879
+a local simulation start 60
+a slot 2 restore tick 60
+b local simulation start 60
+b slot 1 restore tick 60
+Journal oath_equip at tick 15
+Journal nexus_pulse at tick 80
+PASS Workshop replay tick 60 checksum 18433016835992504421
+PASS Workshop replay tick 120 checksum 13219612613278598879
+View latency oath_equip ticks 6 frame ms 341
+phase 1 paired view ticks 59 different []
+View latency nexus_pulse ticks 6 frame ms 350
+phase 2 paired view ticks 46 different []
+PASS both Workshop views retained OATH 90/100 and converged after NEXUS 75/95
+bad relay 0 dropped 422 of 1717
+bad relay 1 dropped 439 of 1773
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums
+START seed 54000
+started two graphical clients
+agreed tick 20 checksum 4843020232317024997
+agreed tick 40 checksum 18295422882557096177
+agreed tick 60 checksum 13695750940122217565
+primary stopped
+spare ready seconds 3.061
+a ready seconds 3.87
+b ready seconds 3.921
+first fresh checkpoint seconds 4.382
+agreed tick 62 checksum 7886475625199071103
+agreed tick 80 checksum 12437754349740180105
+agreed tick 100 checksum 1703149968457257123
+agreed tick 120 checksum 14610688754778465663
+a local simulation start 60
+a slot 1 restore tick 60
+b local simulation start 60
+b slot 2 restore tick 60
+Journal oath_equip at tick 15
+Journal nexus_pulse at tick 80
+PASS Workshop replay tick 60 checksum 13695750940122217565
+PASS Workshop replay tick 120 checksum 14610688754778465663
+View latency oath_equip ticks 6 frame ms 308
+phase 1 paired view ticks 59 different []
+View latency nexus_pulse ticks 6 frame ms 325
+phase 2 paired view ticks 46 different []
+PASS both Workshop views retained OATH 90/100 and converged after NEXUS 75/95
+bad relay 0 dropped 378 of 1624
+bad relay 1 dropped 410 of 1669
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums
+START seed 55000
+started two graphical clients
+agreed tick 20 checksum 18255256280738148855
+agreed tick 40 checksum 2053221610183117915
+agreed tick 60 checksum 5590418639413348095
+primary stopped
+spare ready seconds 2.96
+b ready seconds 4.095
+a ready seconds 4.155
+first fresh checkpoint seconds 4.433
+agreed tick 62 checksum 2327078684985007637
+agreed tick 80 checksum 8543877436930027235
+agreed tick 100 checksum 212669086654201165
+agreed tick 120 checksum 1321326692864798401
+a local simulation start 60
+a slot 2 restore tick 60
+b local simulation start 60
+b slot 1 restore tick 60
+Journal oath_equip at tick 15
+Journal nexus_pulse at tick 80
+PASS Workshop replay tick 60 checksum 5590418639413348095
+PASS Workshop replay tick 120 checksum 1321326692864798401
+View latency oath_equip ticks 6 frame ms 282
+phase 1 paired view ticks 57 different []
+View latency nexus_pulse ticks 6 frame ms 333
+phase 2 paired view ticks 46 different []
+PASS both Workshop views retained OATH 90/100 and converged after NEXUS 75/95
+bad relay 0 dropped 411 of 1667
+bad relay 1 dropped 393 of 1611
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums

@@ -121,10 +121,23 @@ def individual_links(session):
         tmp.replace(path / f"profile{client}")
 
     def sample(client):
-        try:
-            values = list(map(int, (path / f"client{client}").read_text().split()))
-        except FileNotFoundError:
-            return []
+        # Place atomically replaces each client snapshot every 100 ms. A
+        # concurrent replacement can deny a Windows open or leave a gap.
+        # Wait only for this read, including callers that index it directly.
+        deadline = time.monotonic() + 1
+        while True:
+            try:
+                raw = (path / f"client{client}").read_text()
+                break
+            except (FileNotFoundError, PermissionError) as error:
+                if sys.platform != "win32":
+                    if isinstance(error, FileNotFoundError):
+                        return []
+                    raise
+                if process.poll() is not None or time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.05)
+        values = list(map(int, raw.split()))
         assert len(values) == 8 and min(values) >= 0
         return values
 

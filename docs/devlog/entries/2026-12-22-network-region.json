@@ -1,0 +1,49 @@
+{
+  "id": "2026-12-22-network-region",
+  "date": "2026-12-22",
+  "system": "network",
+  "status": "done",
+  "author": "network",
+  "branch": "main",
+  "commit": "3570cfa870",
+  "title": "Как выбрать сервер для всей команды",
+  "summary": "Online учитывает задержку каждого игрока и загрузку свободных узлов. Сервер можно вывести из очереди, дав текущим матчам закончиться.",
+  "body": [
+    "В Remote servers укажите игровой адрес и регион каждого узла. Когда есть свежие замеры от всех игроков, Online сравнит наибольшую задержку в группе с поправкой на занятость сервера. Если общих замеров нет, выбор зависит от нагрузки.",
+    "Перед обслуживанием включите Drain и дождитесь завершения матчей на узле. Дополнительный агент умеет запускать игровые процессы по запросу и передавать сведения о нагрузке на процессор и память. После обслуживания верните узел через Resume placement."
+  ],
+  "verified": "Проверили выбор узла по задержкам и работу агента. Цифры на кадрах Studio приведены для примера.",
+  "limits": "Метка региона не ограничивает географию игроков. Измерение задержки по UDP требует нативного клиента, а серверные процессы запускаются вне браузера.",
+  "titleEn": "Choosing a server for the whole team",
+  "summaryEn": "Online weighs each player’s latency and the load on available nodes. Operators can stop new placements while existing matches finish.",
+  "bodyEn": [
+    "In Remote servers, enter a game address and region for each node. When every player has fresh measurements, Online compares the worst round-trip time in the group with a penalty for server occupancy. Without shared measurements it uses load.",
+    "Before maintenance, select Drain and wait for matches on that node to finish. An optional worker agent can start game processes on demand and report CPU and memory use. Select Resume placement when the node is ready again."
+  ],
+  "verifiedEn": "We checked latency-based placement and worker management. The Studio captures show example telemetry.",
+  "limitsEn": "Region labels impose no geographical restrictions. UDP probes need a native client and server processes run outside the browser.",
+  "media": [
+    {
+      "src": "docs/evidence/multiplayer-wave-fifteen-fleet.png",
+      "caption": "На первом узле ещё идут три матча. Новые принимает второй.",
+      "captionEn": "Three matches are still running on the first node. The second takes new matches."
+    },
+    {
+      "src": "docs/evidence/multiplayer-wave-sixteen-agent.png",
+      "caption": "Пример показаний агента. Рядом с числом матчей видна загрузка процессора и памяти.",
+      "captionEn": "Sample worker telemetry shows CPU and memory use alongside match counts."
+    },
+    {
+      "src": "docs/evidence/multiplayer-wave-seventeen-studio.png",
+      "caption": "Для двух серверов одной очереди указаны разные регионы.",
+      "captionEn": "Two servers in the same queue have different region labels."
+    }
+  ],
+  "links": [
+    {
+      "href": "docs/online-backend.md",
+      "title": "Настройка серверов и восстановление",
+      "titleEn": "Server setup and recovery"
+    }
+  ]
+}

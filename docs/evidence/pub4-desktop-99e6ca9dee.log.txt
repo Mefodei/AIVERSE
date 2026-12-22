@@ -1,0 +1,7 @@
+CI 50862881234 3a6805c9932571efa83d52a17e52309af6b1ab5b
+Required tests ecs_library_surface_access_test ecs_native_persistence_test terraweave_caverns_planet_authority deformation_mesh physics_runtime physics_scene object_deformation collider_shape studio_authored_lights
+MCP scenarios editor/ui_sprites_mcp.py vivid/portrait_mcp.py terraweave_photo_mcp.py
+156989124679 PASS all 9 scoped CTest cases and 3 MCP scripts. Other failures: []
+156989124803 PASS all 9 scoped CTest cases and 3 MCP scripts. Other failures: []
+156989125009 PASS all 9 scoped CTest cases and 3 MCP scripts. Other failures: []
+156989124235 PASS all 9 scoped CTest cases and 3 MCP scripts. Other failures: ['arena.json headless']

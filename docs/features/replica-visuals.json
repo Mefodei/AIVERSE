@@ -100,9 +100,10 @@
     },
     "platforms": {
       "status": "pass",
-      "note": "Mac native Place Metal capture and Studio production bundle. Other platforms pending before main.",
+      "note": "Mac headless and Studio web repeat. Graphical Place and replica MCP passed on Linux arm64, Linux x64 and Windows MSVC in the staged player profile.",
       "evidence": [
-        "docs/agent-handoffs/replica-visuals.md"
+        "docs/agent-handoffs/replica-visuals.md",
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "dependencies": {
@@ -129,10 +130,11 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Four network suites, interpolation and privacy, five Studio field tests, packaged client reconnect and MCP save and launch.",
+      "note": "Mac Fast Debug Place, secure, group and Replica tests plus Studio Session, 29 Node checks, 16-client 4G scenario and MCP save and launch. Staged graphical checks from a738060947.",
       "evidence": [
         "docs/agent-handoffs/replica-visuals.md",
-        "docs/evidence/replica-visuals-70f130ccc7.json"
+        "docs/evidence/network-tail-66098cc11b.json",
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "handoff": {
@@ -151,9 +153,15 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Public demo and release site pending before main.",
-      "evidence": []
+      "status": "pass",
+      "note": "Arena gate capture, shape selection and client interpolation. Local RU/EN devlog package with reviewed captures. The desktop Studio session uses native Place processes and UDP. No web demo under the release-site exception. This checks material readiness only. External publication and release are separate.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-22-network-place-scene.json",
+        "docs/evidence/replica-visuals-arena.png",
+        "docs/evidence/replica-visuals-inspector.png",
+        "docs/evidence/multiplayer-wave-four-monitor.png",
+        "docs/agents/contracts/release-site.md"
+      ]
     }
   },
   "integrations": {
@@ -173,6 +181,7 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/replica-visuals-70f130ccc7.json"
+    "docs/evidence/network-tail-66098cc11b.json",
+    "docs/evidence/network-platform-a738060947.json"
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "sha": "99e6ca9dee543b6f30df9d3208184c8503b4bcc4",
+  "argv": [
+    "bash",
+    "-ec",
+    "export B=\"$Q/p4\"\nuname -m\nclang++ --version | head -1\nclang++ -O2 -std=c++20 -I. -Ilibraries/include -Ithird_party/box3d/include -ffile-prefix-map=\"$PWD\"=. tests/planet_ecology_bench.cpp engine/game/Surface.cpp engine/spatial/CubeSphere.cpp engine/core/Fixed.cpp engine/core/FixedMath.cpp -o \"$B/bench\" >\"$B/compile.log\" 2>&1\nfor mode in grass forest flat;do \"$B/bench\" \"$mode\";done\npython3.12 -B - <<'PY'\nimport os,subprocess,pathlib,shlex\nb=pathlib.Path(os.environ['B']); q=pathlib.Path(os.environ['Q'])\nforest=q/'CMakeFiles/aiverse_terraweave_metal_forest_test.dir'\nphoto=q/'CMakeFiles/aiverse_terraweave_photo_foliage_test.dir'\nflags=[]\nfor l in (forest/'flags.make').read_text().splitlines():\n if l.startswith(('OBJCXX_FLAGS =','OBJCXX_INCLUDES =','OBJCXX_DEFINES =')):flags+=shlex.split(l.split('=',1)[1])\nlink=shlex.split((forest/'link.txt').read_text()); other=shlex.split((photo/'link.txt').read_text())\nlink[link.index('-o')+1]=str(b/'photo-metal')\nlink[next(i for i,s in enumerate(link) if s.endswith('terraweave_metal_forest.mm.o'))]=str(b/'photo-metal.o')\nlink+=other[other.index('-o')+2:]\nwith (b/'photo-compile.log').open('w') as log:\n for cmd in [[link[0],*flags,'-I'+os.getcwd(),'-I'+os.getcwd()+'/libraries/include','-c',os.getcwd()+'/tests/terraweave_photo_metal.mm','-o',str(b/'photo-metal.o')],link]:\n  if subprocess.run(cmd,cwd=q,stdout=log,stderr=log).returncode:\n   raise SystemExit(1)\nprint(\"Recompiled Metal photo benchmark with native CMake targets\")\nPY\nfile \"$B/photo-metal\" | sed -E 's@^.*: Mach-O@Mach-O@' | grep '^Mach-O'\nulimit -c 0\nAIVERSE_NO_FOCUS=1 \"$B/photo-metal\" >\"$B/photo-run.log\" 2>&1\ngrep -E '^(offscreen=|mode=|changed_rgb|metal_before)' \"$B/photo-run.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/pub4-bench-99e6ca9dee.log.txt",
+  "sha256": "cd2491b8afce56b8bbc608111648476c8498f8bfebd094a9255241a4e22ef2e5"
+}

@@ -108,7 +108,7 @@
       "note": "CTest web_stage_static and web_preview_server passed, decoded files and negotiated validators verified.",
       "evidence": [
         "docs/agent-handoffs/web-transfer.md",
-        "docs/evidence/web-transfer-b3787ba96b.json"
+        "docs/evidence/web-startup-773b14710f.json"
       ]
     },
     "handoff": {
@@ -138,6 +138,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/web-transfer-b3787ba96b.json"
+    "docs/evidence/web-startup-773b14710f.json"
   ]
 }

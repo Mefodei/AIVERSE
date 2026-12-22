@@ -144,6 +144,8 @@
       "status": "pass",
       "note": "Mac online_backend verified idle expiry during a lost allocation reply, signed reconciliation and two-peer ECS replay. Earlier coverage includes five CTest suites, 28 Studio web tests, registry audit and packaged Studio checks.",
       "evidence": [
+        "docs/evidence/network-wave-eleven-8feb665b3b.json",
+        "docs/evidence/network-wave-eleven-773b14710f.json",
         "docs/evidence/recovery-pending-1aa40f67.json",
         "docs/agent-handoffs/pr653-654-worker-recovery.md",
         "docs/agent-handoffs/multiplayer-wave-eleven.md",
@@ -194,6 +196,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/recovery-pending-1aa40f67.json"
+    "docs/evidence/network-wave-eleven-8feb665b3b.json"
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "sha": "7205462b169a4f32559006ec3a8b7f7a9b357cdc",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport PYTHONDONTWRITEBYTECODE=1 TMPDIR=\"$Q\" AIVERSE_NO_FOCUS=1\nctest --test-dir \"$B\" --no-tests=error -R \"^(physics_runtime|physics_scene|deformation_mesh|deformation_mesh_metal|collider_shape|studio_authored_lights|object_deformation|object_deformation_metal|place|place_input)$\" >\"$Q/qa-mac-platform.log\" 2>&1\ngrep -E \"Test +#|tests passed\" \"$Q/qa-mac-platform.log\"\ntest \"$(grep -c \"Test .* Passed\" \"$Q/qa-mac-platform.log\")\" = 10\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . |grep \"PASS tools/list\"\npython3.12 -B tests/editor/ui_sprites_mcp.py \"$B/aiversemcp\" . >\"$Q/qa-mac-sprites.log\" 2>&1\necho \"PASS ui_sprites_mcp.py\"\npython3.12 -B tests/vivid/portrait_mcp.py \"$B/aiversemcp\" . >\"$Q/qa-mac-portrait.log\" 2>&1\necho \"PASS portrait_mcp.py\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/desktop-mac-7205462b16.log.txt",
+  "sha256": "2451bf027e9b0e2d2aef0c6cc170f48005cecd9d2beb1c1085ae7c3c6fc8c4ce"
+}

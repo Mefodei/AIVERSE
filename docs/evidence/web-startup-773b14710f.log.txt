@@ -1,0 +1,5 @@
+brotli 1.2.1
+web preview HTTP/1.1, Brotli, gzip, cache validation, raw fallback and rebuild passed
+stage_static passed
+PASS splash_choice
+PASS splash_boot_steps

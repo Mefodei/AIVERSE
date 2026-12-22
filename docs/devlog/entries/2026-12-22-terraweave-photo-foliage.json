@@ -1,0 +1,53 @@
+{
+  "id": "2026-12-22-terraweave-photo-foliage",
+  "date": "2026-12-22",
+  "system": "terraweave",
+  "status": "done",
+  "author": "TerraWeave",
+  "title": "Как из одного рисунка вырастить поляну маков",
+  "titleEn": "A field of poppies from one drawing",
+  "summary": "В Studio укажите силуэт растения и отметьте основание цветка. На примере мака видно, как одна картинка превращается в растение с тремя уровнями детализации и как стебель реагирует на ветер.",
+  "summaryEn": "Select a plant silhouette in Studio and mark the base of its flower. See how a single image becomes a plant with three levels of detail, then watch the stem bend in the wind.",
+  "body": [
+    "Добавьте PNG в ресурсы проекта и откройте Plant from photo. Для мака с прозрачным фоном выберите PNG alpha. Задайте высоту 120 см, наклон стебля 7° и границу цветка на 34% высоты от верхнего края. Проверьте маску через Preview mask.",
+    "Введите wild_poppy и нажмите Add to palette. У этой модели 358, 84 и 20 треугольников на трёх уровнях детализации. Выберите новый вид в палитре растительности и разместите его на карте. Сравните положение цветков в штиль и при ветре."
+  ],
+  "bodyEn": [
+    "Add a PNG to the project assets and open Plant from photo. For this transparent poppy choose PNG alpha. Set height to 120 cm, stem lean to 7° and the base of the flower to 34% from the top. Click Preview mask.",
+    "Enter wild_poppy and choose Add to palette. The model has 358, 84 and 20 triangles across three detail levels. Select the species in the vegetation palette and place it on the map. Compare the flowers in still air and wind."
+  ],
+  "verified": "Через MCP проверили маску, импорт и сохранение 13 растений. Панель Studio показывает записанные ответы этих операций. Оба кадра поляны сняты в нативной Studio на macOS.",
+  "verifiedEn": "Verified mask preview, import and saving 13 plants through MCP. The Studio panel displays the recorded responses. Both field views were captured in native Studio on macOS.",
+  "limits": "Для опыта нарисовали мак на прозрачном фоне. Импорт доступен в Studio. Веб-демо роста использует схематичные растения и не выполняет импорт.",
+  "limitsEn": "The sample uses an original drawing on a transparent background. Import runs in Studio. The browser growth demo uses schematic plants and does not import images.",
+  "branch": "5.1.0",
+  "commit": "3570cfa87003f49f23856c0924fb15ceaeb687a9",
+  "media": [
+    {
+      "src": "docs/devlog/media/2026-12-22-terraweave-photo-foliage/0-calm.webp",
+      "caption": "Размещение на карте. Ветер выключен.",
+      "captionEn": "Placed on the map with wind disabled."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-terraweave-photo-foliage/preview.png",
+      "caption": "Пунктир проходит у основания цветка.",
+      "captionEn": "The dashed line marks the base of the flower."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-terraweave-photo-foliage/added.png",
+      "caption": "Подтверждение импорта с размером текстуры и числом треугольников.",
+      "captionEn": "Import confirmation with texture dimensions and triangle counts."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-terraweave-photo-foliage/1-wind-a.webp",
+      "caption": "Тот же ракурс при включённом ветре.",
+      "captionEn": "The same view with wind enabled."
+    }
+  ],
+  "links": [
+    {
+      "title": "TerraWeave · Studio",
+      "href": "https://github.com/chromealex/AIVERSE/blob/main/docs/terrain/vegetation-authoring.md"
+    }
+  ]
+}

@@ -10,8 +10,8 @@
     "apps/studio-native/CMakeLists.txt",
     "apps/studio-native/StudioHost.cpp",
     "apps/studio-native/StudioSession.cpp",
-    "apps/studio-native/tests/StudioSessionTests.cpp",
     "apps/studio-native/StudioTools.h",
+    "apps/studio-native/tests/StudioSessionTests.cpp",
     "apps/studio-web/src/panels/PhotoFoliage.tsx",
     "apps/studio-web/src/panels/SceneBrushBar.tsx",
     "apps/studio-web/src/panels/ToolPanel.tsx",
@@ -24,11 +24,22 @@
     "skills/world/aiverse-terra-vegetation/SKILL.md",
     "tests/terraweave_photo_foliage.cpp",
     "tests/terraweave_photo_mcp.py",
+    "tests/terraweave_photo_metal.mm",
     "tools/mcp/audit_registry.py",
     "tools/skills/catalog.py",
     "tools/terrain/PhotoFoliage.cpp",
     "tools/terrain/PhotoFoliage.h",
-    "tools/terrain/vegetation.cpp"
+    "tools/terrain/vegetation.cpp",
+    "docs/evidence/pub4-eco-38fe19dd48.json",
+    "docs/evidence/pub4-eco-38fe19dd48.log.txt",
+    "docs/evidence/pub4-platform-38fe19dd48.json",
+    "docs/evidence/pub4-platform-38fe19dd48.log.txt",
+    "docs/evidence/pub4-bench-38fe19dd48.json",
+    "docs/evidence/pub4-bench-38fe19dd48.log.txt",
+    "docs/evidence/pub4-web-38fe19dd48.json",
+    "docs/evidence/pub4-web-38fe19dd48.log.txt",
+    "docs/evidence/pub4-portal-38fe19dd48.json",
+    "docs/evidence/pub4-portal-38fe19dd48.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -114,20 +125,23 @@
       ]
     },
     "performance": {
-      "status": "not_run",
-      "note": "Timed 3103 × 2903 JPEG on Mac arm64 Debug. 512 px output took 3.79 s and 483770368 bytes maximum RSS. Runtime GPU frame cost unverified.",
+      "status": "pass",
+      "note": "Timed 3103 × 2903 JPEG on Mac arm64 Debug. 512 px output took 3.79 s and 483770368 bytes maximum RSS. Metal offscreen profile on Mac x86_64 Debug, 35 instances from synthetic alpha bake. GPU median 0.2157 ms calm and 0.2153 ms wind. See handoff for frame and memory scope.",
       "evidence": [
         "docs/terrain/vegetation-authoring.md",
         "docs/terrain/AGENT_HANDOFF.md",
-        "docs/agent-handoffs/terraweave-photo-studio-510.md"
+        "docs/agent-handoffs/terraweave-photo-studio-510.md",
+        "docs/evidence/photo-metal-617a39e1e5.json",
+        "docs/agent-handoffs/ecoqa-510.md"
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Mac arm64 Debug native sessions and Metal captures passed with 35 instances and 53 wind parts. Other platform checks outstanding.",
+      "status": "pass",
+      "note": "Native desktop CPU scope on macOS, MSVC Windows and Linux x64 GCC/Clang and arm64 GCC. terraweave_photo_foliage and terraweave_photo_mcp passed including persistence. Existing Mac Metal captures remain the visual reference. No mobile, browser or non-Metal rendering claimed.",
       "evidence": [
         "docs/terrain/vegetation-authoring.md",
-        "docs/agent-handoffs/terraweave-photo-studio-510.md"
+        "docs/agent-handoffs/terraweave-photo-studio-510.md",
+        "docs/evidence/desktop-qa-773b14710f.json"
       ]
     },
     "dependencies": {
@@ -179,11 +193,13 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Desktop editor tool. Verified local Metal captures after fixing bloom coverage. Public devlog frames and publication pending before main.",
+      "status": "pass",
+      "note": "RU and EN Studio tool entry with real MCP preview/import results and native placement and wind views. Studio import has no browser target. Local materials only. Deployment pending integration.",
       "evidence": [
         "docs/devlog/systems.json",
-        "docs/agent-handoffs/terraweave-photo-studio-510.md"
+        "docs/agent-handoffs/terraweave-photo-studio-510.md",
+        "docs/devlog/entries/2026-12-22-terraweave-photo-foliage.json",
+        "docs/agent-handoffs/ecology-demo-510.md"
       ]
     }
   },
@@ -206,6 +222,10 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/terraweave-photo-studio-2e3540c8a9.json"
+    "docs/evidence/pub4-eco-38fe19dd48.json",
+    "docs/evidence/pub4-platform-38fe19dd48.json",
+    "docs/evidence/pub4-bench-38fe19dd48.json",
+    "docs/evidence/pub4-web-38fe19dd48.json",
+    "docs/evidence/pub4-portal-38fe19dd48.json"
   ]
 }

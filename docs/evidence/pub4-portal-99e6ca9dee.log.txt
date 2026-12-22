@@ -1,0 +1,22 @@
+ru sprite-grid system page, interactive popup, action, close PASS
+ru ecology system page, interactive popup, action, close PASS
+en sprite-grid system page, interactive popup, action, close PASS
+en ecology system page, interactive popup, action, close PASS
+.Chrome 159.0.8154.113
+desktop layout cold {"ms":231,"bytes":255339,"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)","overflow":false}
+sun 12 cover 46 Low off = Medium on = High on 8632f610a2bc7c6ce2159fe0602f52ff999f8f717c661dbbae29e5ece4ceb9af
+sun 12 cover 0 Low off = Medium on = High on 53e56663d592aefcd11d1461a7a68d42b94cfebf9f82ed02a77db6f0dfc0db10
+sun 2 cover 62 Low off = Medium on = High on 877e1efb9f284f3995bb138c1a71ffd94f8ee4781b2c9978596eaf1f96abcbaa
+sun -22 cover 36 Low off = Medium on = High on e489f1313af193101cd4f844af6ddc56c0a3a1f73dd7d2f6fac0d5fcdeb0d3a6
+desktop layout repeat {"ms":58,"bytes":0,"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)","overflow":false}
+touch layout cold {"ms":93,"bytes":255339,"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)","overflow":false}
+sun 12 cover 46 Low off = Medium on = High on 8632f610a2bc7c6ce2159fe0602f52ff999f8f717c661dbbae29e5ece4ceb9af
+sun 12 cover 0 Low off = Medium on = High on 53e56663d592aefcd11d1461a7a68d42b94cfebf9f82ed02a77db6f0dfc0db10
+sun 2 cover 62 Low off = Medium on = High on 877e1efb9f284f3995bb138c1a71ffd94f8ee4781b2c9978596eaf1f96abcbaa
+sun -22 cover 36 Low off = Medium on = High on e489f1313af193101cd4f844af6ddc56c0a3a1f73dd7d2f6fac0d5fcdeb0d3a6
+touch layout repeat {"ms":59,"bytes":0,"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Ultra, Unspecified Version)","overflow":false}
+...........
+----------------------------------------------------------------------
+Ran 12 tests in 3.537s
+
+OK

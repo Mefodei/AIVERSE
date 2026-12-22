@@ -1,0 +1,82 @@
+1: PASS restored authority gameplay, RNG and resource sections
+1: PASS restored authority gameplay, RNG and resource sections
+ 1/11 Test  #1: authority_world_persistence ......   Passed    0.77 sec
+2: PASS authority silence deadline, stale tick, stale ack and changed seat
+ 2/11 Test  #2: actor_transport ..................   Passed    0.89 sec
+3: PASS authority handoff metadata from verified checkpoint
+3: PASS authority pool frozen standby replacement without owner interruption
+3: PASS authority pool crash promotion, reserve replacement, operator restart, stop and offline reopen
+3: PASS authority pool repeated startup failure limit
+ 3/11 Test  #3: world_persistence_mcp_stdio ......   Passed   43.50 sec
+4: PASS native regional battle UDP probe
+4: PASS agents signed demand, warm capacity, overflow, CPU/RAM, drain, idle retirement and restart
+4: PASS regional group latency, stale fallback, endpoint validation and load
+4: PASS fleet asynchronous signed report collection
+4: PASS fleet signed status, fractional placement, drain, outage, resume, capacity and invalid reload
+4: PASS durable checkpoint across two Online restarts with original lease fence
+4: PASS regional lost allocation reply reconciled with a single lease
+4: PASS regional crash, drain, cold agent restore, fresh tickets and two ECS peers
+4: PASS expired lease fences old relay without rating or late renewal
+ 4/11 Test  #4: online_backend ...................   Passed   56.20 sec
+5: PASS Studio fleet registration, duplicate rejection, revision guard and missing telemetry
+ 5/11 Test  #5: online_mcp .......................   Passed    8.90 sec
+ 6/11 Test  #6: aiverse_battle_tests .............   Passed    1.84 sec
+ 7/11 Test  #7: studio_session ...................   Passed   42.92 sec
+8:     523 bodies, tick avg 0.914 ms worst 3.170 ms, 26336 B/s per client, convergence: resting bodies worst 0.0070 m, 126 awake mean 0.023 m (missing 0, extra 0)
+8:     500 dynamic bodies: 0 moved > 0.3 m, 0 awake after 10 s, tick avg 0.035 ms
+8: [place 6/27] PASS place_network_physics_policy | wall 0.0 s
+8: [place 7/27] PASS place_compensated_push_uses_bounded_contact_history | wall 0.0 s
+8: [place 8/27] PASS place_dynamic_pose_leads_server_and_converges | wall 0.0 s
+8: [place 9/27] PASS place_predicted_contact_transfers_impulse_and_expires | wall 0.0 s
+8: [place 14/27] PASS prefab_playback_late_join | wall 0.0 s
+8: [place 15/27] PASS public_ecs_visuals_interpolate_and_hide_private_members | wall 0.0 s
+ 8/11 Test  #8: place ............................   Passed   32.38 sec
+ 9/11 Test  #9: place_secure .....................   Passed    4.22 sec
+10/11 Test #10: place_studio_group ...............   Passed    8.22 sec
+11/11 Test #11: aiverse_replica_tests ............   Passed    2.62 sec
+100% tests passed, 0 tests failed out of 11
+# pass 29
+# fail 0
+# skipped 0
+  [place phases] poll 0.035 + players 0.156 + Box3D 0.288 + sync 0.058 + broadcast 0.490 ms/tick (1740 samples)
+  [place phases] poll 0.034 + players 0.159 + Box3D 0.276 + sync 0.057 + broadcast 0.481 ms/tick (2040 samples)
+  [place phases] poll 0.034 + players 0.160 + Box3D 0.273 + sync 0.057 + broadcast 0.475 ms/tick (2100 samples)
+    523 bodies, tick avg 1.027 ms worst 3.220 ms, 30350 B/s per client, convergence: resting bodies worst 0.0076 m, 127 awake mean 0.065 m (missing 0, extra 0)
+    late joiner: worst 0.0076 m, missing 0, extra 0; 496 scene bodies moved > 0.5 m; 165 pushes, 22 boxes spawned
+[place 1/1] PASS sixteen_clients_over_4g_converge_predict_and_late_join | wall 15.4 s
+11 checks, 0 failed
+PASS concurrent Place groups on separate ports, independent stop
+PASS live profile changes, measured loss and recovery on the same connection group
+PASS independent client loss, profile recovery and reconnect
+PASS two clients, same character after reconnect, server port released
+PASS MCP policy save, stale write rejection, reopen and launch
+Studio bundle: Save replication
+Studio bundle: Higher priority
+Studio bundle: Recover one call
+Studio bundle: Push compensation (ms)
+Studio bundle: Prediction radius (m)
+Studio bundle: Visual shape
+Studio bundle: Save lobby settings
+Studio bundle: Enable pool
+Studio bundle: Authority handoff
+Studio bundle: Recover on owner loss
+Studio bundle: Start managed pair
+Studio bundle: Register server
+Studio bundle: rssKiB
+Studio bundle: Region (optional)
+Studio bundle: Enable recovery
+Studio native: online_rooms_set
+Studio native: Remove external servers before enabling managed hosting
+Studio native: minimumTick
+Studio native: world_save_pool_start
+Studio native: online_fleet_status
+Studio native: drain,region?,recovery?
+PASS MCP registry for nine
+PASS MCP registry for ten
+PASS MCP registry for twelve
+PASS MCP registry for thirteen
+PASS MCP registry for fourteen
+PASS MCP registry for fifteen
+PASS MCP registry for sixteen
+PASS MCP registry for seventeen
+PASS MCP registry for eighteen

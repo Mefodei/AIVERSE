@@ -176,7 +176,9 @@
         "docs/evidence/motion-director-41-linux.json",
         "docs/evidence/motion-director-g3-flag-off-linux.json",
         "docs/evidence/motion-director-g3-on-linux.json",
-        "docs/evidence/motion-director-g4-web-linux.json"
+        "docs/evidence/motion-director-g4-web-linux.json",
+        "docs/evidence/pub4-motion-0602c5a441.json",
+        "docs/evidence/pub4-motion-0602c5a441.log.txt"
       ]
     },
     "handoff": {
@@ -236,6 +238,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/motion-catalog-e7b52ff9.json"
+    "docs/evidence/pub4-motion-0602c5a441.json"
   ]
 }

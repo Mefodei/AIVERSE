@@ -1787,14 +1787,23 @@ class Online:
         if server:
             if not (self.battle_tool and self.server_key_file):
                 raise ApiError(503, 'unavailable', 'tickets need serve --battle-tool aiverse_battle --server-key-file K')
-            for p in players:
+            def issue(p):
                 out = subprocess.run([self.battle_tool, 'ticket', '--key-file', self.server_key_file, '--match', match_id,
                                       '--player', p['account'], '--slot', str(p['slot']), '--compat', compat,
                                       '--ttl', str(queue['ticketSeconds']), '--server', server],
                                      capture_output=True, text=True, timeout=10)
                 if out.returncode != 0 or not out.stdout.strip():
                     raise ApiError(503, 'unavailable', 'aiverse_battle ticket failed')
-                tickets[p['account']] = out.stdout.strip()
+                return p['account'], out.stdout.strip()
+
+            # During fast failover only, overlap independent signing subprocesses.
+            # Keep database access on the supervisor, outside the pool. Finish
+            # the entire batch before allocating the spare or exposing any ticket.
+            if self.fast_recovery and match_id in self.recovering and len(players) > 1:
+                with ThreadPoolExecutor(max_workers=2) as workers:
+                    tickets = dict(workers.map(issue, players))
+            else:
+                tickets = dict(map(issue, players))
         return tickets
 
     def apply_result(self, match_id, winner, valid=True):

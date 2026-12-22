@@ -1,0 +1,2 @@
+PASS documented declaration, modified file and denied rights; metadata only, no GLB decoding
+OBSERVED macOS arm64, native process incl. start, 1000 files x 19 bytes, ms: [160.1, 104.96, 105.65, 149.58, 143.48] median 143.48 max RSS bytes 6823936

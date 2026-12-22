@@ -1,0 +1,12 @@
+arm64
+Apple clang version 17.0.0 (clang-1700.6.4.2)
+grass initial=3968 final=4096 descendants=128 samples=32 slice=256 median_ms=11.524 p95_ms=22.613 max_ms=27.302 mean_cpu_ms=12.592 peak_rss_bytes=95125504
+forest initial=3968 final=4096 descendants=128 samples=32 slice=256 median_ms=50.469 p95_ms=61.919 max_ms=64.747 mean_cpu_ms=51.281 peak_rss_bytes=111624192
+flat initial=63488 final=65536 descendants=2048 samples=512 slice=256 median_ms=35.018 p95_ms=44.772 max_ms=53.614 mean_cpu_ms=34.835 peak_rss_bytes=1326497792
+Recompiled Metal photo benchmark with native CMake targets
+Mach-O 64-bit executable x86_64
+offscreen=1280x800 instances=35 warmup=20 wind_mps=12 shadows=off
+mode=calm samples=60 triangles=1260 gpu_median_ms=0.2148 gpu_p95_ms=0.2715 serialized_frame_median_ms=1.3637 sampled_metal_peak_bytes=32587776 process_peak_rss_bytes=56877056
+changed_rgb_pixels=250054
+mode=wind samples=60 triangles=1260 gpu_median_ms=0.2197 gpu_p95_ms=0.2710 serialized_frame_median_ms=1.5126 sampled_metal_peak_bytes=36683776 process_peak_rss_bytes=65126400
+metal_before_upload_bytes=18268160 metal_after_upload_bytes=20398080

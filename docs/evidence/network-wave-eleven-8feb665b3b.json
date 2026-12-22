@@ -1,0 +1,11 @@
+{
+  "sha": "8feb665b3bac9734b27a89e25c539e46366513d8",
+  "argv": [
+    "bash",
+    "-ec",
+    "export AIVERSE_NO_FOCUS=1\npython3.12 -B tests/online/online_backend_test.py --client \"$Q/aiverse_online_tests\" --battle \"$Q/aiverse_battle\" --server \"$Q/aiverse_server\" --meta \"$Q/aiverse_meta_service\" --voice \"$Q/aiverse_voicerelay\" >\"$B/backend.log\" 2>&1\ngrep -E \"online checkpoint:|online managed workers:|PASS regional|PASS expired lease\" \"$B/backend.log\"\ngrep -q \"ECS snapshot and replay agree: ok\" \"$B/backend.log\"\ngrep -q \"lost reply reconciled: ok\" \"$B/backend.log\"\ngrep -q \"idle shutdown: ok\" \"$B/backend.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/network-wave-eleven-8feb665b3b.log.txt",
+  "sha256": "70a44424b3adef6ed4d12e3089030ebee9ab1090f3918ec2e8a73225d744c910"
+}

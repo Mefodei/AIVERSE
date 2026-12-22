@@ -1,0 +1,2 @@
+1/1 Test #1181: studio_session ...................   Passed  105.59 sec
+100% tests passed, 0 tests failed out of 1

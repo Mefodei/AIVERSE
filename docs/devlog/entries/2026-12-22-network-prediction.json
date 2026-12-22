@@ -1,0 +1,49 @@
+{
+  "id": "2026-12-22-network-prediction",
+  "date": "2026-12-22",
+  "system": "network",
+  "status": "done",
+  "author": "network",
+  "branch": "main",
+  "commit": "3570cfa870",
+  "title": "Как открыть ворота до ответа сервера",
+  "summary": "На своём экране владелец может сразу увидеть новое значение Gate.open. Когда приходит ответ, Place сверяет состояние и повторяет ещё не подтверждённые действия.",
+  "body": [
+    "В настройках поля укажите владельца, разрешите запись Server + owner и выберите Predict and reconcile. Для физики есть отдельные параметры. Первый задаёт радиус предсказания движения тел рядом с игроком. Второй позволяет серверу проверить недавнее положение тела при явной команде толчка.",
+    "Если ворота погнулись, через World state можно передать точки деформации и признаки разрушения. Для растения можно выбрать отдельный экземпляр и передать его возраст, состояние и происхождение. Эти данные доступны наблюдателям, включая тех, кто вошёл в игру позже."
+  ],
+  "verified": "В Place проверили сверку значений владельца, толчки и передачу состояния мира. Кадры показывают настройки Studio на примерах данных.",
+  "limits": "Нужен нативный сеанс Place с UDP, недоступный в браузере. Компенсация толчка не меняет обычные контакты. Клиент строит коллайдеры локально.",
+  "titleEn": "Opening a gate before the server replies",
+  "summaryEn": "An owner can see the new Gate.open value immediately. Once a reply arrives, Place reconciles it with the server and replays outstanding actions.",
+  "bodyEn": [
+    "Assign an owner, allow Server + owner writes and select Predict and reconcile. Physics has separate settings. One sets the prediction radius for moving bodies near the player. The other lets the server check a recent body position for an explicit push.",
+    "If the gate bends, use World state to send deformation points and fracture flags. For a plant, select an individual specimen to share its age, condition and lineage. Observers who join later also receive this data."
+  ],
+  "verifiedEn": "We checked owner reconciliation, pushes and world state delivery in Place. The captures show Studio settings with sample data.",
+  "limitsEn": "This requires a native Place UDP session unavailable in the browser. Push compensation leaves ordinary contacts unchanged. Clients build colliders locally.",
+  "media": [
+    {
+      "src": "docs/evidence/multiplayer-wave-six-policy.png",
+      "caption": "Владелец может менять Gate.open. Остальные наблюдатели видят результат.",
+      "captionEn": "The owner can change Gate.open. Other observers see the result."
+    },
+    {
+      "src": "docs/evidence/multiplayer-wave-seven-physics.png",
+      "caption": "Пример для физики Place. Радиус предсказания 12 метров, компенсация толчка 150 мс.",
+      "captionEn": "Example Place settings with a 12 m prediction radius and 150 ms push compensation."
+    },
+    {
+      "src": "docs/evidence/multiplayer-wave-eight-state.png",
+      "caption": "Каналы состояния мира в инспекторе. Для растения нужен вид и ключ экземпляра.",
+      "captionEn": "World state channels in the inspector. A plant needs a species and an instance key."
+    }
+  ],
+  "links": [
+    {
+      "href": "docs/multiplayer-wave-one.md",
+      "title": "Настройка сетевой сцены Place",
+      "titleEn": "Configure a Place session"
+    }
+  ]
+}

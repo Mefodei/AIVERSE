@@ -1,0 +1,11 @@
+{
+  "sha": "dba19976ab6db9ac425c6681a5e7ab571806ecb6",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -o pipefail\ngrep -E \"^CMAKE_BUILD_TYPE:|^CMAKE_OSX_ARCHITECTURES:|^AIVERSE_STRATA_METAL_GPU_TESTS:\" \"$B/mac/CMakeCache.txt\"\nMTL_DEBUG_LAYER=1 ctest --test-dir \"$B/mac\" --output-on-failure --no-tests=error -R \"^strata_(metal_mesh_pages|index_residency|disk_pages)$\" > \"$Q/ctest\" 2>&1\ngrep -E \"Test .* Passed|100% tests passed\" \"$Q/ctest\"\ngrep -q \"100% tests passed, 0 tests failed out of 3\" \"$Q/ctest\"\nshasum -a 256 demos/model-triplanar/models/sculpt.glb\npython3.12 -B tests/render/strata_metal_orbit.py \"$B/mac/aiverse_strata_metal_mesh_pages\" 2>&1 | grep -E \"Metal device|Sculpt orbit|^frames=|^budget=|^sculpt triangles|^PASS\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/strata-budget-510.log.txt",
+  "sha256": "5c2c2cc16e99cc46c49060450ed9aefe08c50428ac95671ed836b9056e01c5bd"
+}

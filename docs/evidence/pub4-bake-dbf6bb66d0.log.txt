@@ -1,0 +1,23 @@
+open sky: 0.4011 0.5020 0.6028 (expect 0.4 0.5 0.6)
+subtractive: lit 1.000, shadow 0.000
+emissive: under 2.187 1.094 0.551, corner 0.031
+probes: up 0.400 0.499 0.596 down 0.100 0.082 0.063
+unwrap: 20108 texels covered, 0 overlaps
+bake tests: 178 checks, 0 failed
+NEREID: 240 Metal swell samples passed
+Apple M3 Ultra: 48 Metal shader variants compiled
+StudioTerrainGeometry PASS
+9 locales, 5 page types, 13 downloads per locale, language links, logo archive and 120 font files in 6 ZIPs OK
+337 entries, 0 errors
+PASS lighting: light_list, scene_light_create, lightbake_get, lightbake_set, lightbake_bake, lightbake_status
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+rts: MCP entity/component/GI/save/reopen PASS
+fps: MCP entity/component/GI/save/reopen PASS
+Scene entity MCP PASS
+planet forest MCP authoring/validation/history/save-reopen PASS
+registry PASS
+settings and history PASS
+PASS restored missing UV directory
+PASS linked Studio preview bake, status, saved hash, reopen indirect
+1/1 Test #1109: studio_metal_lighting ............   Passed   12.36 sec
+100% tests passed, 0 tests failed out of 1

@@ -1,0 +1,12 @@
+{
+  "sha": "773b14710f9c5ed8d7ec6a7343a35e13c756c2af",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "\nfrom pathlib import Path\nimport tempfile,hashlib,os,json,subprocess,resource,time,statistics\naudit=Path(os.environ[\"Q\"])/\"aiverse_asset_license_audit\"\nexample=json.loads(Path(\"docs/asset-licenses.md\").read_text().split(\"```json\",1)[1].split(\"```\",1)[0])\nwith tempfile.TemporaryDirectory() as temp:\n    root=Path(temp)\n    (root/\"game.json\").write_text(\"{}\")\n    row=example[\"assets\"][0]\n    target=root/row[\"path\"]\n    target.parent.mkdir()\n    data=b\"ledger-only fixture\"\n    target.write_bytes(data)\n    row[\"sha256\"]=hashlib.sha256(data).hexdigest()\n    def run(approved):\n        (root/\"asset-licenses.json\").write_text(json.dumps(example))\n        start=time.monotonic()\n        r=json.loads(subprocess.check_output([audit,root]))\n        assert (r[\"ok\"],r[\"blocked\"])==(approved,not approved),r\n        return 1000*(time.monotonic()-start)\n    run(True)\n    target.write_bytes(data+b\"!\")\n    run(False)\n    target.write_bytes(data)\n    row[\"commercial\"]=\"denied\"\n    run(False)\n    print(\"PASS documented declaration, modified file and denied rights; metadata only, no GLB decoding\")\n    rows=[]\n    for i in range(1000):\n        name=f\"models/fixture-{i}.glb\"\n        (root/name).write_bytes(data)\n        rows.append(dict(row,path=name,commercial=\"approved\"))\n    example[\"assets\"]=rows\n    times=[run(True) for i in range(5)]\n    print(\"OBSERVED macOS arm64, native process incl. start, 1000 files x 19 bytes, ms:\",[round(x,2) for x in times],\"median\",round(statistics.median(times),2),\"max RSS bytes\",resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/ledger-example-773b14710f.log.txt",
+  "sha256": "e824f8888882b7f6b1e0dbbe32567b9245fc7b3600cb5edb75b048764a1f4471"
+}

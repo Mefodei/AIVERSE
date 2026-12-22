@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TerraWeave · AIVERSE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b1c;color:#f6f4df;font:15px/1.45 system-ui,sans-serif}
+main{width:min(1220px,96%);margin:2vh auto}header,nav,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin-bottom:16px;font-weight:600;letter-spacing:2px;font-size:12px}a{color:inherit;margin-left:auto}
+h1{font-size:clamp(23px,3vw,36px);line-height:1.04;letter-spacing:-.03em;margin:0 0 18px;font-weight:540}
+section{display:grid;grid-template-columns:2fr minmax(320px,1fr);background:#203130;border-radius:22px;overflow:hidden}
+article{position:relative;background:#cadfc8;align-self:stretch}
+canvas{display:block;width:100%;height:100%;position:absolute}
+nav,#tick{position:absolute;top:15px}nav{left:15px;gap:3px;background:#1a3030;padding:4px;border-radius:40px}
+#tick{right:15px;top:24px;color:#163731;font-weight:650;font-variant-numeric:tabular-nums}
+aside{padding:clamp(18px,2.4vw,36px);display:flex;flex-direction:column;gap:14px}
+button{color:inherit;font:inherit;font-weight:600;background:#344946;border:0;border-radius:40px;cursor:pointer;padding:12px 18px}
+button:hover{box-shadow:inset 0 0 0 2px #c5ee92}button:focus-visible{outline:3px solid orange}button:disabled{opacity:.5}
+nav button{padding:8px 13px;background:transparent}button[aria-pressed=true],#next{color:#193525;background:#d3f79c}
+small{display:block;font-size:12px;color:#bcd1c3}h2{font-size:18px;margin:0}
+.row{gap:16px}.row b{font-size:28px;font-weight:520;font-variant-numeric:tabular-nums}.row>div{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #475955;text-align:right;padding:8px 0}
+th{font-weight:500}th:first-child{text-align:left;color:#c5d3c9}
+th:nth-child(2){color:#ffcb6a}th:nth-child(3){color:#9fe9e6}
+#hint{margin:0;color:#d9e3da;min-height:4.4em;font-size:14px}
+footer{padding:14px 0;color:#a6bcb5;font-size:13px}
+#next{flex:1}#water{width:100%;background:#305058;color:#cbf7ff}#water[aria-pressed=false]{background:#674834;color:#ffe4ba}
+@media(max-width:800px){section{display:block}article{height:clamp(310px,65vw,480px)}aside{gap:9px}
+nav button{font-size:13px;padding:8px}#tick{font-size:12px}#hint{min-height:0}header{margin-bottom:9px}h1{margin-bottom:10px}}
+</style></head>
+<body><main><header>AIVERSE　/　TERRAWEAVE <a id="lang"></a></header>
+<h1 id="title"></h1><section><article><canvas width="1300" height="1000"></canvas>
+<nav><button data-widget="0" id="tree" disabled></button><button data-widget="1" id="grass" disabled></button></nav>
+<span id="tick"></span></article>
+<aside><div class="row"><div><small id="population"></small><b id="count">—</b></div>
+<div><small id="metric"></small><b id="value">—</b></div></div>
+<button id="water" data-widget="3" disabled></button>
+<h2 id="lineage"></h2>
+<table><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody id="traits"></tbody></table>
+<p id="hint" aria-live="polite"></p>
+<div class="row"><button id="next" data-widget="4" disabled></button><button id="reset" data-widget="2" disabled></button></div>
+</aside></section><footer><span id="note"></span><a id="license" href="THIRD_PARTY_NOTICES.txt"></a></footer>
+</main><script>
+"use strict";
+const el=id=>document.getElementById(id), url=new URL(location.href);
+const ru=(url.searchParams.get("lang")||navigator.language).startsWith("ru");
+const t=(ruText,enText)=>ru?ruText:enText;
+document.documentElement.lang=t("ru","en");
+for(const [id,pair] of Object.entries({
+  lang:["EN","RU"], title:["Что наследует росток?","What does a seedling inherit?"],
+  tree:["Деревья","Trees"], grass:["Трава","Grass"], population:["Живых растений","Living plants"],
+  lineage:["Родитель A и потомок B","Parent A and offspring B"],
+  next:["+24 тика","+24 ticks"],reset:["Сбросить","Reset"],
+  note:["Потомок получает 80% отклонения признака родителя от нормы. Разброс при рождении до ±18%.","A seed inherits 80% of each parental deviation from baseline. Birth variation is up to ±18%."],
+  license:["Лицензии","Licences"]
+}))el(id).textContent=t(...pair);
+url.searchParams.set("lang",t("en","ru"));el("lang").href=url;
+const canvas=document.querySelector("canvas"), c=canvas.getContext("2d");
+function random(seed){
+  let x=seed;
+  return ()=>((x=Math.imul(x,1664525)+1013904223>>>0)/4294967296);
+}
+function oval(x,y,w,h,color,angle=0){
+  c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,angle,0,Math.PI*2);c.fill();
+}
+function line(x,y,u,v,width,color){
+  c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
+}
+function landscape(w,h,wet){
+  const rng=random(12);
+  const grad=c.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,"#a7d6cf");grad.addColorStop(.4,"#fff4cc");grad.addColorStop(1,"#d1d99c");
+  c.fillStyle=grad;c.fillRect(0,0,w,h);
+  oval(w*.77,h*.205,45,45,"#fff9d7");
+  for(let n=0;n<3;n++){
+    c.fillStyle=["#94b7a5","#689789","#507c68"][n];c.beginPath();c.moveTo(0,h);
+    for(let i=0;i<=w+6;i+=6){
+      const y=h*(.28+n*.063+.038*Math.cos(i/92+n*3)+.055*Math.sin(i/174+n*1.6)+.02*rng());
+      c.lineTo(i,y);
+      if(n===2)c.lineTo(i+3,y-22*rng());
+    }
+    c.lineTo(w+6,h);c.fill();
+  }
+  const ground=c.createLinearGradient(0,h*.36,0,h);
+  ground.addColorStop(0,wet?"#b4ce78":"#d6b376");ground.addColorStop(1,wet?"#557c4b":"#9d724d");
+  oval(w/2,h,w*1.22,h*.61,ground);
+  for(let i=0;i<3300;i++){
+    const x=rng()*w,y=h*(.42+.59*rng()),s=1+(y/h-.4)*6;
+    if(i%4)line(x,y,x+s*rng(),y-s*rng(),.9,i%2?"#f6efab65":"#3f5e3944");
+    else oval(x,y,1+rng()*s*2,.4+s*.2,"#253d292f");
+  }
+}
+function plant(p,x,y,grass,tag){
+  const rng=random(Number(BigInt(p[0])%99999n)),scale=p[7]/1000;
+  const full=p[8]/1000;
+  c.save();c.translate(x,y);
+  oval(-12*scale,2,scale*(grass?49:66),scale*13,"#152f2860");
+  if(tag){
+    c.strokeStyle=tag==="A"?"#ffd371":"#a8ffff";c.lineWidth=2.5;
+    c.beginPath();c.ellipse(0,0,20+32*scale,7+9*scale,0,0,2*Math.PI);c.stroke();
+  }
+  c.save();c.scale(scale,scale);c.lineCap="round";
+  if(grass){
+    for(let i=0;i<64;i++){
+      const a=rng()*2-1,b=rng()*2-1,base=a*20,tip=a*61+b*12,high=24+rng()*61-a*a*19;
+      c.beginPath();c.moveTo(base,b*6);c.quadraticCurveTo(base+a*6,-high,tip,-high+12);
+      c.quadraticCurveTo(base+a*9,-high+5,base+4,b*6);c.closePath();
+      c.fillStyle=(full<.25?["#826437","#b6863f","#d4b264"]:["#194d36","#2d7239","#83ab40","#d0d949"])[i%(full<.25?3:4)];c.fill();
+      if(i%6===0&&p[5]>=p[6])oval(tip,-high+12,2,7,"#ffdf86",a);
+    }
+  }else{
+    line(0,0,2,-105,13,"#543c2a");line(3,-3,6,-97,4,"#98643f");
+    const branches=[];
+    for(let i=0;i<25;i++){
+      const dx=(rng()*2-1)*63,dy=-90-rng()*96+Math.abs(dx)*.66;
+      line(1,-51-rng()*32,dx,dy,3+rng()*3,"#68482b");branches.push([dx,dy]);
+    }
+    if(!p[9])for(const [u,v] of branches.sort((a,b)=>b[1]-a[1])){
+      const r=14+full*16, hue=full<.28?32:99+12*rng();
+      for(let j=0;j<20;j++){
+        const dx=rng()*r*1.8-r,dy=rng()*r*1.6-r;
+        const light=29+(-dy+dx)*.36+rng()*14+(-v-90)*.14;
+        oval(u+dx,v+dy,r*(.19+.23*rng()),r*.28,"hsl("+hue+" 44% "+light+"%)",rng()*3);
+      }
+    }
+  }
+  c.restore();c.restore();
+}
+function render(){
+  const data=JSON.parse(Module.UTF8ToString(Module._snapshot()));
+  const [tick,grass,wet,freed,...roots]=data,live=roots.filter(p=>!p[9]);
+  canvas.dataset.snapshot=JSON.stringify(data);
+  const a=live.find(p=>p[0]==="1")||live.find(p=>live.some(q=>q[1]===p[0]))||live[0];
+  const b=a&&live.find(p=>p[1]===a[0]);
+  const w=760,h=w*canvas.clientHeight/canvas.clientWidth;
+  canvas.width=1520;canvas.height=2*h;c.scale(2,2);
+  landscape(w,h,wet);
+  const sx=w*.38/Math.max(grass?6:9,...roots.map(p=>Math.abs(p[10])));
+  const sz=h*.225/Math.max(grass?5:9,...roots.map(p=>Math.abs(p[11])));
+  const pos=p=>[w*.5+p[10]*sx,h*.685+p[11]*sz];
+  for(const p of roots.sort((a,b)=>a[11]-b[11]))plant(p,...pos(p),grass,p===a?"A":p===b?"B":"");
+  for(const [tag,p] of [["A",a],["B",b]])if(p){
+    const [x,y]=pos(p),u=tag==="A"?x-24:x+24;
+    line(x,y+3,u,y+23,2,"#15342a");oval(u,y+23,15,15,tag==="A"?"#ffd371":"#a8ffff");
+    c.fillStyle="#15342a";c.font="bold 18px system-ui";c.textAlign="center";c.fillText(tag,u,y+29);
+  }
+  el("tree").setAttribute("aria-pressed",!grass);el("grass").setAttribute("aria-pressed",!!grass);
+  el("tick").textContent=t("Тик ","Tick ")+tick;
+  el("count").textContent=live.length;
+  el("metric").textContent=grass?t("Освобождено мест","Sites released"):t("Поколений","Generations");
+  el("value").textContent=grass?freed:1+Math.max(-1,...live.map(p=>p[2]));
+  el("water").setAttribute("aria-pressed",!!wet);
+  el("water").textContent=wet?t("Вода 90% · Отключить полив","Water 90% · Stop watering"):t("Вода 10% · Полить","Water 10% · Water plot");
+  el("traits").replaceChildren();
+  for(const [label,i] of [[t("Поколение","Generation"),2],[t("Возраст, тики","Age in ticks"),5],[t("Зрелость, тики","Mature at tick age"),6],[t("Срок роста","Growth time"),3],[t("Потребность в воде","Water demand"),4]]){
+    const row=el("traits").insertRow(),th=document.createElement("th");th.textContent=label;row.append(th);
+    for(const p of [a,b])row.insertCell().textContent=p?(i===3||i===4?(p[i]/1000).toFixed(3)+"×":p[i]):"—";
+  }
+  el("hint").textContent=!a?t("Погибли все растения. Начните заново.","No plants survived. Reset to start again."):!wet?t("После 96 тиков засухи растения гибнут. Верните полив до этого срока.","Plants die after 96 ticks of drought. Restore water before then."):!b?t("Продвиньте время до появления потомка. Его признаки зависят и от родителя, и от разброса.","Advance until the first offspring appears. Its traits reflect inheritance and variation."):grass?t("На тике 220 первая куртина освобождает место. Сравните оставшиеся поколения.","At tick 220 the first clump frees its site. Compare the surviving generations."):t("Сравните коэффициенты A и B. Срок созревания также зависит от среды при укоренении.","Compare A and B. Conditions at establishment also affect maturity.");
+}
+var Module={onRuntimeInitialized(){
+  Module._start();
+  for(const b of document.querySelectorAll("button")){
+    let code="";
+    b.disabled=false;b.onkeydown=e=>{code=e.code};
+    b.onclick=e=>{
+      const device=e.pointerType==="touch"?1:e.detail?0:code==="Space"?3:2;
+      Module._pulse(device,+b.dataset.widget);render();
+    };
+  }
+  for(const type of ["blur","pointercancel","lostpointercapture","focusout","visibilitychange"])
+    window.addEventListener(type,()=>Module._cancelInput(),true);
+  window.addEventListener("resize",render);
+  render();document.body.dataset.ready="true";
+},onAbort(){el("hint").textContent=t("Ошибка загрузки. Обновите страницу.","Loading failed. Reload the page.")}};
+</script><script src="index.js"></script></body></html>

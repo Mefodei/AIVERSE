@@ -1,0 +1,89 @@
+PASS 3D local interior thresholds, invalid controls and persisted recipe
+PASS sprite grids 2-48, independent axes, default grid, row-major UVs, winding and invalid sizes
+PASS sprite deformation 1025 controls, topology, UV, damage, HP, invalid inputs and reopen
+PASS automatic preview and exact seed replay across independent MCP processes
+PASS illustrated 50-resource export and expanded option type checks
+PASS modular frame preview, 17 part PNGs, exact export and option validation
+PASS mixed button modes, 9 part PNGs, patch export and checkbox exclusion
+PASS sprite preview, saved bytes, reopen, duplicate and invalid input checks
+49: collider_shape: 20 checks, 0 failed
+1/9 Test   #49: collider_shape ...................   Passed    0.79 sec
+2/9 Test  #404: ecs_native_persistence_test ......   Passed    0.48 sec
+3/9 Test  #542: physics_runtime ..................   Passed    0.40 sec
+547:   ok   mesh CCD rebounds repeatedly and discards stale paths within one tick
+547:   ok   mesh CCD recooked face launches a neighbour into another mesh
+547:   ok   mesh CCD limits repeated bounces at the last safe pose
+547:   ok   mesh CCD safe continuation stops at nearest barrier without another impulse
+547:   ok   mesh CCD native stop timing before and after the guard hit
+547:   ok   mesh CCD oblique impulse preserves tangential acceleration
+547:   ok   mesh CCD intra-interval excursion with clear endpoints and near miss
+547:   ok   mesh CCD intra-substep refinement skips filtered bodies and inactive policies
+547:   ok   mesh CCD convex substep reversal catches crossings and rejects chord hits even inside one substep
+547:   ok   mesh CCD moving convex guard clips both trajectories after exhaustion
+547:   ok   mesh CCD exhaustion policies keep, stop or continue after the same impulse
+547:   ok   mesh CCD impact limits are per dynamic body and validated on load
+547:   ok   mesh CCD transfers momentum through three dynamic bodies
+547:   ok   mesh CCD sweeps both bodies and both recooks, honors masks and misses
+547:   ok   mesh CCD follows a rotating triangle across a stationary patch
+547:   ok   mesh pairs use actual triangles, filters and stable support after recooking
+547:   ok   mesh pairs reject empty regions and respect bilateral opt-in
+547:   ok   rotated triangle pair crosses at two edges
+547:   ok   dynamic mesh responds to a static convex support
+4/9 Test  #547: physics_scene ....................   Passed    0.49 sec
+683: PASS ECS model CCD impact limit, reset and save/load
+683: PASS ECS model CCD native stop timing
+683: PASS ECS sprite CCD impact limit, reset and save/load
+683: PASS ECS sprite CCD native stop timing
+683: PASS ECS model CCD impact limit, reset and save/load
+683: PASS ECS model CCD intra-interval reversal
+683: PASS ECS sprite CCD impact limit, reset and save/load
+683: PASS ECS sprite CCD intra-interval reversal
+683: PASS ECS model CCD impact limit, reset and save/load
+683: PASS ECS model CCD intra-substep reversal
+683: PASS ECS sprite CCD impact limit, reset and save/load
+683: PASS ECS sprite CCD intra-substep reversal
+683: PASS ECS model CCD impact limit, reset and save/load
+683: PASS ECS model CCD substep reversal
+683: PASS ECS sprite CCD impact limit, reset and save/load
+683: PASS ECS sprite CCD substep reversal
+683: PASS ECS model CCD impact limit, reset and save/load
+683: PASS ECS model CCD moving convex guard
+683: PASS ECS sprite CCD impact limit, reset and save/load
+683: PASS ECS sprite CCD moving convex guard
+683: PASS ECS model CCD impact limit, reset and save/load
+683: PASS ECS model CCD safe continuation
+683: PASS ECS sprite CCD impact limit, reset and save/load
+683: PASS ECS sprite CCD safe continuation
+683: PASS ECS model CCD impact limit, reset and save/load
+683: PASS ECS model CCD exhaustion policy
+683: PASS ECS model CCD fast pair
+683: PASS ECS sprite CCD impact limit, reset and save/load
+683: PASS ECS sprite CCD exhaustion policy
+683: PASS ECS sprite CCD fast pair
+683: PASS ECS model mesh pair, two dents, restore, bilateral impulse and release
+683: PASS ECS sprite mesh pair, two dents, restore, bilateral impulse and release
+683: PASS ECS model both deformed surfaces required to close gap
+683: PASS ECS sprite both deformed surfaces required to close gap
+683: PASS Box3D static model triangle count, dynamic contact, HP, query, reset, restore and removal
+683: PASS Box3D static sprite triangle count, dynamic contact, HP, query, reset, restore and removal
+683: PASS Box3D dynamic model triangle count, dynamic contact, HP, query, reset, restore and removal
+683: PASS Box3D dynamic sprite triangle count, dynamic contact, HP, query, reset, restore and removal
+5/9 Test  #683: deformation_mesh .................   Passed    5.53 sec
+684: Metal mesh axes SAT 243 pairs, maximum error 0.00000006 (limit 0.0001)
+684: Metal mesh axes CCD 243 pairs, maximum error 0.00000006 (limit 0.0001)
+684: Metal mesh axes impact 243 pairs, maximum error 0.00000003 (limit 0.0001)
+6/9 Test  #684: deformation_mesh_metal ...........   Passed    0.69 sec
+685: PASS sprite collision enabled=1, directional contact and reset
+685: PASS sprite collision enabled=1, directional contact and reset
+685: PASS model collision enabled=1, directional contact and reset
+685: PASS sprite collision enabled=0, directional contact and reset
+685: PASS model collision enabled=0, directional contact and reset
+7/9 Test  #685: object_deformation ...............   Passed    1.02 sec
+686: Metal 1026 points, max position/tangent/bitangent error 0.00000379 (limit 0.0001)
+686: PASS Metal raster: 38766 changed pixels and exact reset
+8/9 Test  #686: object_deformation_metal .........   Passed    1.92 sec
+9/9 Test #1181: studio_session ...................   Passed   34.45 sec
+100% tests passed, 0 tests failed out of 9
+guard bench hold 1000 spheres 2048 triangles 24 ticks median 1.372 ms p95 1.465 ms
+guard bench continue 1000 spheres 2048 triangles 24 ticks median 2.543 ms p95 2.984 ms
+  ok   mesh CCD dense guard benchmark

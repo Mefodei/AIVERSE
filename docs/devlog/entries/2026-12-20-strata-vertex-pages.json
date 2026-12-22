@@ -14,10 +14,10 @@
   "bodyEn": [
     "Compact pages can be evicted and loaded again as the camera moves. The static geometry panel and MCP expose the setting."
   ],
-  "verified": "На Metal проверили 64 кадра с 62 вытеснениями страниц. Прошли проверки редактора и экспорта через MCP.",
-  "verifiedEn": "A Metal test covered 64 frames and 62 page evictions. Editor and MCP export checks passed.",
-  "limits": "Осталось проверить большие сцены под нагрузкой, Vulkan и работу на целевых устройствах.",
-  "limitsEn": "Large scenes under load, Vulkan and target devices still need verification.",
+  "verified": "После перезапуска Studio на Mac сохранились бюджет 16 МиБ и режим LOD для Gallery. Отдельно проверили подгрузку при лимитах 1 и 8 МиБ на модели из 69 624 треугольников за 1 440 кадров на Metal и 480 кадров на Android с Vulkan.",
+  "verifiedEn": "Studio on Mac retained the 16 MiB budget and Gallery’s LOD mode after a restart. Separate streaming runs at 1 and 8 MiB used a 69,624-triangle model across 1,440 frames on Metal and 480 on Android with Vulkan.",
+  "limits": "Бюджет относится к вершинам одной модели. Память под индексы учитывается отдельно. Замеры подгрузки не показывают частоту кадров всей игры.",
+  "limitsEn": "The budget covers vertex data per model. Index memory is counted separately. These streaming runs do not measure a full game’s frame rate.",
   "branch": "main",
   "commit": "8350ba016d7c0ee3a918fdef82fbcaf81e8814ab",
   "links": [
@@ -31,6 +31,11 @@
       "src": "docs/evidence/strata51-studio-vertex-pages.png",
       "caption": "Панель статической геометрии Studio с данными сцены из MCP. Бюджет вершин составляет 16 МиБ.",
       "captionEn": "Studio static geometry panel using MCP scene data with a 16 MiB vertex budget."
+    },
+    {
+      "src": "docs/evidence/studio-vertex-import-510-static_geometry.png",
+      "caption": "После повторного открытия проекта в Studio у Gallery остался режим LOD, а у страниц вершин — лимит 16 МиБ.",
+      "captionEn": "After reopening the project in Studio, Gallery still uses LOD and vertex pages retain the 16 MiB limit."
     }
   ]
 }

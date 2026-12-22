@@ -1,0 +1,11 @@
+{
+  "sha": "99e6ca9dee543b6f30df9d3208184c8503b4bcc4",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -e\nexport DEMO_ROOT=\"$Q/p4/demos\" SITE=\"$Q/p4/site\"\npython3.12 -B tools/site/build.py check\npython3.12 -B tools/site/build.py build --out \"$SITE\" --demo-root \"$DEMO_ROOT\" > \"$Q/p4/buildsite.log\" 2>&1\n echo 'Site built with verified demo root'\npython3.12 -B tools/site/build.py check --site \"$SITE\"\npython3.12 -B tools/readme/check.py\npython3.12 -B tests/site_web_demos.py\npython3.12 -B - <<'PY'\nimport os,re,sys,json,hashlib\nfrom pathlib import Path\nsys.path.insert(0,\"tools/site\")\nfrom web_demos import unversioned_index,check_portable\nroot=Path(os.environ['SITE'])\nassert root.is_dir()\nfor demo in ('sprite-grid','ecology'):\n for file,digest in json.load(open(\"site/manifest.json\"))[\"webDemos\"][demo].items():\n  data=(root/'demos'/demo/file).read_bytes()\n  check_portable(data,file)\n  if file=='index.html':data=unversioned_index(data)\n  assert hashlib.sha256(data).hexdigest()==digest,file\n  print(demo,file,len(data))\nfor lang in ['','ru']:\n for system,demo in [('ui','sprite-grid'),('terraweave','ecology')]:\n  pages=[p for p in (root/lang).glob('*.html') if p.stem.endswith(system) and 'devblog' not in p.name]\n  assert any('demos/'+demo+'/' in p.read_text() for p in pages),(lang,system,[p.name for p in pages])\nprint('System links and packaged demos PASS')\nPY\nexport NODE_PATH=\"$Q/p4/node_modules\"\nnode demos/sprite-grid/check.cjs \"$SITE/demos/sprite-grid\" \"$Q/p4/checked\"\npython3.12 -B - <<'PY'\nimport os,subprocess,threading,http.server,functools\nclass Handler(http.server.SimpleHTTPRequestHandler):\n def log_message(self,*a):pass\nwith http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=os.environ['SITE'])) as server:\n threading.Thread(target=server.serve_forever,daemon=True).start()\n try:\n  subprocess.run(['node','demos/ecology/check.cjs','http://127.0.0.1:%s/demos/ecology/'%server.server_port,os.environ['Q']+'/p4/checked'],check=True,timeout=120)\n finally:server.shutdown()\nPY"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/pub4-web-99e6ca9dee.log.txt",
+  "sha256": "457b1408cbe0c57771184ad615ac48ef68ca064a1e91ab968d0520e2503ce3b5"
+}

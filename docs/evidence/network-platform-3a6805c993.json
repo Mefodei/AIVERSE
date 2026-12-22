@@ -1,0 +1,12 @@
+{
+  "sha": "3a6805c9932571efa83d52a17e52309af6b1ab5b",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "\nimport hashlib,json,re,subprocess\nrepo=\"repos/chromealex/AIVERSE/actions/\"\ndef gh(path):\n    return subprocess.check_output([\"gh\",\"api\",repo+path,\"--allow-escape-sequences\"],stderr=subprocess.DEVNULL)\nsha=subprocess.check_output([\"git\",\"rev-parse\",\"HEAD\"],text=True).strip()\nrun=50862881234\nfor job in (156989124803,156989125009,156989124679,156989124235):\n    info=json.loads(gh(\"jobs/\"+str(job)))\n    assert info[\"head_sha\"]==sha and info[\"run_id\"]==run\n    win=job==156989124235\n    assert info[\"conclusion\"]==(\"failure\" if win else \"success\")\n    log=gh(\"jobs/\"+str(job)+\"/logs\")\n    print(info[\"name\"],job,\"job conclusion\",info[\"conclusion\"],\"log sha256\",hashlib.sha256(log).hexdigest())\n    lines=[x[29:] for x in log.decode(errors=\"replace\").splitlines()]\n    for name in \"place place_input place_secure place_studio_group studio_session aiverse_replica_tests mp_execution ecs_cow_rollback_session_test physis_remote_edit aiverse_net_tests\".split():\n        rows=[x for x in lines if re.fullmatch(r\"1/1 Test #\\d+: \"+name+r\" +\\.+ +Passed +[\\d.]+ sec\",x)]\n        assert len(rows)==1,name\n        print(rows[0])\n    markers=[\"typed_entity_replication_tracks_native_components\",\"ecs_field_policy_validates_and_filters_player_data\",\"replica MCP\",\"scene.json headless\",\"scene.json graphical\",\"arena.json graphical\"]\n    if not win:markers+=[\"arena.json headless\",\"staged assets and all required checks\"]\n    for marker in markers:\n        assert \"PASS \"+marker in lines,marker\n        print(\"PASS\",marker)\n    if win:\n        assert \"Failed checks: arena.json headless\" in lines\n        assert any(\"PermissionError\" in x and \"client1\" in x for x in lines)\n        print(\"OPEN: arena.json headless could not read client1 (PermissionError).\")\nprint(\"Verified coverage of named cases only. The Windows job was not green.\")\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/network-platform-3a6805c993.log.txt",
+  "sha256": "dd58dda203743176301ce3f4ae076a16a8659e9256c9fe6940ce94dec1b8c8b6"
+}

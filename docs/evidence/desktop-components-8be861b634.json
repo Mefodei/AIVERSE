@@ -1,0 +1,12 @@
+{
+  "sha": "8be861b634fdc46fad8c70fcf0cc1c3e82c654bd",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "import os,re,subprocess\nfrom pathlib import Path\ntested=\"3a6805c9932571efa83d52a17e52309af6b1ab5b\"\nnames=\"ecs_library_surface_access_test ecs_native_persistence_test terraweave_caverns_planet_authority deformation_mesh physics_runtime physics_scene object_deformation collider_shape studio_authored_lights\".split()\nscripts=[\"editor/ui_sprites_mcp.py\",\"vivid/portrait_mcp.py\",\"terraweave_photo_mcp.py\"]\nprint(\"CI 50862881234\",tested)\nprint(\"Required tests\",*names)\nprint(\"MCP scenarios\",*scripts)\nfor job in (156989124679,156989124803,156989125009,156989124235):\n    log=Path(os.environ[\"Q\"])/f\"extraqa-{job}.log\"\n    if not log.is_file():\n        with log.open(\"wb\") as stream:\n            subprocess.run([\"gh\",\"run\",\"view\",\"50862881234\",\"--job\",str(job),\"--log\"],stdout=stream,check=True)\n    found=set()\n    errors=[]\n    commit=False\n    for line in log.open(errors=\"replace\"):\n        commit |= tested in line\n        m=re.search(r\"Test\\s+#\\d+: (\\S+)\\s+\\.+\\s*Passed\\s+[\\d.]+\",line)\n        if m:found.add(m[1])\n        for script in scripts:\n            if line.rstrip().endswith(\" PASS \"+script):found.add(script)\n        if \" FAIL \" in line:errors.append(line.split(\" FAIL \")[1].split(\" 1 missing\")[0])\n    assert commit and set(names+scripts)<=found,(job,sorted(set(names+scripts)-found))\n    assert errors==([\"arena.json headless\"] if job==156989124235 else []),(job,len(errors))\n    print(job,\"PASS all 9 scoped CTest cases and 3 MCP scripts. Other failures:\",errors)\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/desktop-components-8be861b634.log.txt",
+  "sha256": "f3f8076ac1883e4c47c3572875a0de1484c2593ffab7aacf52af5e44a76bb797"
+}

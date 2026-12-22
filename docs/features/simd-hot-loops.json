@@ -66,7 +66,9 @@
     "docs/evidence/simd-sphere-50.json",
     "docs/evidence/simd-sphere-50.log.txt",
     "docs/evidence/simd-sphere-arm64-50.json",
-    "docs/evidence/simd-sphere-arm64-50.log.txt"
+    "docs/evidence/simd-sphere-arm64-50.log.txt",
+    "docs/evidence/pub4-simd-38fe19dd48.json",
+    "docs/evidence/pub4-simd-38fe19dd48.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -235,6 +237,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/toolkit-simd-1217.json"
+    "docs/evidence/pub4-simd-38fe19dd48.json"
   ]
 }

@@ -75,7 +75,7 @@
       "note": "game_file_read and game_file_write switched prediction from Gate.label to Gate.speed, reopened and launched.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-six.md",
-        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "studio": {
@@ -112,15 +112,18 @@
       "note": "240 writes at 60 Hz with asymmetric latency and loss. Bounded queue, rate refusal and recovery. Existing 16-client load test.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-six.md",
-        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+        "docs/evidence/multiplayer-wave-six-5171b29990.json",
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "platforms": {
       "status": "pass",
-      "note": "macOS native and Studio web components verified. Other hosts untested.",
+      "note": "Prior native macOS coverage. Focused Linux x64 and arm64 plus Windows MSVC passed with staged Place, graphical and headless scenes, Studio session and replica MCP. Windows additionally passed ten repeats each of the bundled and project arena headless profiles after the status observer fix.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-six.md",
-        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+        "docs/evidence/multiplayer-wave-six-5171b29990.json",
+        "docs/evidence/network-platform-a738060947.json",
+        "docs/agent-handoffs/replica-platform-510.md"
       ]
     },
     "dependencies": {
@@ -136,7 +139,7 @@
       "note": "Secure groups, isolated impairment, field and lease tests passed.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-six.md",
-        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "examples": {
@@ -149,10 +152,10 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Five native suites, 50 Replica tests, 20 Node tests, graphical reconnect and MCP scene launch.",
+      "note": "Ten native CTests with explicit snapshot, loss, RPC, prediction and prefab checks. Studio frontend tests, graphical reconnect and MCP scene launch passed.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-six.md",
-        "docs/evidence/multiplayer-wave-six-5171b29990.json"
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "handoff": {
@@ -172,9 +175,15 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Targets 5.1.0. Release and site publication pending before main.",
-      "evidence": []
+      "status": "pass",
+      "note": "Gate.open owner reconciliation and field permissions. Local RU/EN devlog package with reviewed captures. The desktop Studio session uses native Place processes and UDP. No web demo under the release-site exception. This checks material readiness only. External publication and release are separate.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-22-network-prediction.json",
+        "docs/evidence/multiplayer-wave-six-policy.png",
+        "docs/evidence/multiplayer-wave-seven-physics.png",
+        "docs/evidence/multiplayer-wave-eight-state.png",
+        "docs/agents/contracts/release-site.md"
+      ]
     }
   },
   "integrations": {
@@ -195,6 +204,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/multiplayer-wave-six-5171b29990.json"
+    "docs/evidence/network-platform-a738060947.json"
   ]
 }

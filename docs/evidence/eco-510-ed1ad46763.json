@@ -1,0 +1,11 @@
+{
+  "sha": "ed1ad467634284a9541ab8702c786ebca053a6c9",
+  "argv": [
+    "bash",
+    "-ec",
+    "uname -m\nclang++ --version | head -1\nclang++ -O2 -std=c++20 -I. -Ilibraries/include -Ithird_party/box3d/include -ffile-prefix-map=\"$PWD\"=. tests/planet_ecology_bench.cpp engine/game/Surface.cpp engine/spatial/CubeSphere.cpp engine/core/Fixed.cpp engine/core/FixedMath.cpp -o \"$B/bench\" >\"$B/compile.log\" 2>&1\nfor mode in grass forest flat;do \"$B/bench\" \"$mode\";done"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/eco-510-ed1ad46763.log.txt",
+  "sha256": "495466a26beeabf071bcdabb87f933b1ac8142ee82f01ca42556966f3f7b81ea"
+}

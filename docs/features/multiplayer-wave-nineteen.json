@@ -42,6 +42,7 @@
     "tests/libraries/mechanics520_network_tests.cpp",
     "tests/net_mobile/battle_tests.cpp",
     "tests/online/graphical_recovery.py",
+    "tests/online/recovery_deadline.py",
     "tests/online/online_backend_test.py",
     "tests/online/online_client_tests.cpp",
     "tests/online/workshop_recovery.py",
@@ -52,7 +53,11 @@
     "docs/evidence/main-510-workshop.json",
     "docs/evidence/main-510-workshop.log.txt",
     "docs/evidence/pr657-workshop.json",
-    "docs/evidence/pr657-workshop.log.txt"
+    "docs/evidence/pr657-workshop.log.txt",
+    "docs/evidence/workshop-loss-510.json",
+    "docs/evidence/workshop-loss-510.log.txt",
+    "docs/evidence/workshop-loss-interruption-510.json",
+    "docs/evidence/workshop-loss-interruption-510.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -65,6 +70,7 @@
       "status": "pass",
       "note": "Optional regional failover retries the persisted lease deadline and verifies new consensus after loading an agreed local snapshot. Default lease duration remains six seconds.",
       "evidence": [
+        "docs/evidence/workshop-loss-510.json",
         "docs/agent-handoffs/graphical-online-510.md",
         "docs/agent-handoffs/multiplayer-wave-nineteen.md",
         "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
@@ -133,8 +139,9 @@
     },
     "performance": {
       "status": "pass",
-      "note": "Two Metal clients in each of three regional recovery runs. New agreement in 3.803 to 4.588 seconds. Warm relays, gameplay loss and delay only. No WAN or peak throughput bound.",
+      "note": "Two Metal clients in each of three regional recovery runs. New agreement in 3.803 to 4.588 seconds. Warm relays, gameplay loss and delay only. No WAN or peak throughput bound. Two additional Workshop trials per profile reached new agreement in 3.135 and 3.187 s direct, 4.179 and 4.199 s on bad seed 54000 with fast regional leases.",
       "evidence": [
+        "docs/evidence/workshop-loss-510.json",
         "docs/evidence/recovery-sync-repeat.json",
         "docs/evidence/recovery-fast-3234f5a6.json",
         "docs/agent-handoffs/graphical-online-510.md",
@@ -162,6 +169,8 @@
       "status": "pass",
       "note": "Killed a relay and an Online HTTP process, recovered on a cold agent, dropped acknowledgement, checked two OnlineHost peers through waiting and fresh HTTP tickets.",
       "evidence": [
+        "docs/evidence/workshop-loss-interruption-510.json",
+        "docs/evidence/workshop-loss-510.json",
         "docs/agent-handoffs/multiplayer-wave-nineteen.md",
         "docs/evidence/multiplayer-wave-nineteen-70a1e5b428.json"
       ]
@@ -249,6 +258,8 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/pr657-workshop.json"
+    "docs/evidence/workshop-loss-510.json",
+    "docs/evidence/workshop-loss-interruption-510.json",
+    "docs/evidence/workshop-bad-seeds-ba95c22557.json"
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "sha": "38fe19dd481878a118cd6de266c2e65181fb8da3",
+  "argv": [
+    "python3.12",
+    "-B",
+    "-c",
+    "\nimport os,subprocess,re\nfrom pathlib import Path\nsha=\"773b14710f9c5ed8d7ec6a7343a35e13c756c2af\"\nsubprocess.run([\"git\",\"diff\",\"--quiet\",sha,\"HEAD\",\"--\",\"engine\",\"libraries\",\"CMakeLists.txt\",\"tests/terraweave*.cpp\",\"tests/planet_forest*\",\"tests/world_processes*\",\"tests/editor/planet_forest_mcp.py\",\"tests/terraweave_photo_mcp.py\"],check=True)\nbase=\"asset_license_import asset_license_workspace terraweave_review_fixes world_processes_gamecore_native_test terraweave_photo_foliage terraweave_flora terraweave_grass_meadow ecs_native_persistence_test ecs_library_surface_access_test terraweave_caverns_planet_authority object_deformation vivid_human_appearance vivid_face_shape vivid_human_rig vivid_gpu_contract vivid_cpu_actor strata_disk_pages strata_index_pages strata_index_residency\".split()\nprint(\"CI 50811636520\",sha,\"required passed cases\",*base)\nfor job in (156810999682,156810999738,156811000021,156811000119,156810999996):\n    file=Path(os.environ[\"Q\"])/(\"msvc-773-qa.log\" if job==156811000119 else f\"batch510-{job}.log\")\n    if not file.exists():\n        with file.open(\"wb\") as out:\n            subprocess.run([\"gh\",\"run\",\"view\",\"50811636520\",\"--job\",str(job),\"--log\"],stdout=out,check=True)\n    found={}\n    commit=False\n    for line in file.open(errors=\"replace\"):\n        commit |= sha in line\n        m=re.search(r\"Test\\s+#\\d+: (\\S+)\\s+\\.+\\s*(\\w+|\\*{3}Skipped)\\s+([0-9.]+)\",line)\n        if m: found[m[1]]=m[2]\n    assert commit and all(found.get(k)==\"Passed\" for k in base), (job,commit,[k for k in base if found.get(k)!=\"Passed\"])\n    print(job,len(found),\"entries, PASS\",len(base),\"; additional passed:\",*[k for k in \"planet_forest_mcp_stdio terraweave_photo_mcp studio_authored_lights studio_session planet_forest_visual\".split() if found.get(k)==\"Passed\"])\n"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/pub4-platform-38fe19dd48.log.txt",
+  "sha256": "55af1c2eedfb78788d65965f2263ee50b76499aa68577682daffa792a318757f"
+}

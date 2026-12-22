@@ -9,7 +9,11 @@
     "tests/asset_license_audit.cpp",
     "tests/asset_license_import.py",
     "skills/visuals/aiverse-modeling/SKILL.md",
-    "CMakeLists.txt"
+    "CMakeLists.txt",
+    "docs/evidence/studio-vertex-import-510-build.png",
+    "docs/evidence/studio-vertex-import-510.json",
+    "docs/evidence/studio-vertex-import-510.log.txt",
+    "docs/agent-handoffs/studio-vertex-import-510.md"
   ],
   "traits": {
     "editable": false,
@@ -61,9 +65,13 @@
       ]
     },
     "studio": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "Native Mac Studio Build panel checked three synthetic declarations after fresh reopen. Verified GLB node Vase and one point each for PLY and SPZ over the linked MCP host. No real authorized FLiTo export, inference or model access.",
+      "evidence": [
+        "docs/evidence/studio-vertex-import-510-build.png",
+        "docs/evidence/studio-vertex-import-510.json",
+        "docs/agent-handoffs/studio-vertex-import-510.md"
+      ]
     },
     "inspector": {
       "status": "not_applicable",
@@ -92,9 +100,12 @@
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "Desktop tooling on macOS, Windows MSVC, Linux arm64 GCC and x64 GCC/Clang passed asset_license_import and asset_license_workspace on 773b14710f. Native audit, fixture GLB/PLY/SPZ import, rollback and MCP readback only. No real FLiTo grant, Studio UI, mobile runtime or web runtime tested.",
+      "evidence": [
+        "docs/evidence/desktop-qa-773b14710f.json",
+        "tests/asset_license_import.py"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -133,7 +144,8 @@
         "docs/evidence/combined-510-68ef07ad93.json",
         "docs/evidence/flito-glb-perf-c142601f1a.json",
         "docs/evidence/studio51-integration-1dac6b72.json",
-        "docs/evidence/studio51-compute-repeat.json"
+        "docs/evidence/studio51-compute-repeat.json",
+        "docs/evidence/studio-vertex-import-510.json"
       ]
     },
     "handoff": {
@@ -157,9 +169,15 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Pending implementation and verification.",
-      "evidence": []
+      "status": "pass",
+      "note": "RU/EN publication materials verified locally. Deployment pending. Editor tool covered by Studio captures. Imported synthetic GLB in the reopened Studio scene and Build checks. No inference, weights, authorized real export or real asset results claimed.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-20-flito-image-to-3d.json",
+        "docs/evidence/studio-publication-510-static_geometry.png",
+        "docs/evidence/studio-publication-510-approved.png",
+        "docs/evidence/studio-publication-510-denied.png",
+        "docs/evidence/studio-publication-510.json"
+      ]
     }
   },
   "integrations": {
@@ -179,6 +197,9 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/studio51-compute-repeat.json"
+    "docs/evidence/qa3-vivid-66098cc11b.json",
+    "docs/evidence/desktop-qa-773b14710f.json",
+    "docs/evidence/studio-vertex-import-510.json",
+    "docs/evidence/studio-publication-510.json"
   ]
 }

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIVERSE · Sprite grid</title>
+<style>
+*{box-sizing:border-box}body{background:#12181e;color:#eef3f6;font:16px system-ui;margin:0}
+main{max-width:980px;margin:auto;padding:clamp(12px,3vw,34px)}
+header,section,label,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{color:#ffb26d;font:600 13px monospace;letter-spacing:2px}
+h1{font-size:clamp(23px,4vw,36px);margin:14px 0 4px;letter-spacing:-.03em}
+p{margin:0 0 18px;color:#b5c3cd}
+canvas{width:100%;display:block;background:radial-gradient(ellipse,#344450,#1c2731);border:1px solid #41505b;border-radius:16px;cursor:crosshair}
+section{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0}
+input{display:block;width:100%;margin:12px 0;accent-color:#ffc17e}
+output{color:#ffc17e;font:16px monospace}
+nav{flex-wrap:wrap;justify-content:flex-start;gap:8px}
+button{color:inherit;background:#25323d;border:1px solid #485b68;border-radius:9px;padding:12px 16px;font:600 15px system-ui;cursor:pointer}
+button[aria-pressed=true],button:first-child{color:#171717;background:#ffc17e}
+button:disabled{opacity:.5}summary{cursor:pointer;color:#a6bbc9;font-size:12px;margin-top:24px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}#state{letter-spacing:0}
+@media(max-width:550px){section{grid-template-columns:1fr;gap:4px}button{padding:10px;font-size:14px}header{font-size:11px}}
+</style>
+<main><header>AIVERSE / 2D <span id="state">…</span></header>
+<h1>Sprite deformation</h1><p id="help">Click the plate to add a dent. Tune the strength and radius for all dents.</p>
+<canvas width="1600" height="700"></canvas>
+<section></section><nav>
+<button disabled>Two dents</button><button disabled aria-pressed="false">Mesh</button><button disabled>Undo</button><button disabled>Reset</button>
+</nav>
+<details><summary>Licenses</summary><pre>@LICENSES@</pre></details></main>
+<script>
+const ru=new URLSearchParams(location.search).get('lang')==='ru'
+const $=s=>document.querySelector(s), canvas=$('canvas'), buttons=[...document.querySelectorAll('button')]
+if(ru){
+ document.documentElement.lang='ru'
+ $('h1').textContent='Деформация спрайта'
+ $('#help').textContent='Нажмите на пластину, чтобы добавить вмятину. Сила и радиус меняются для всех точек.'
+ buttons.forEach((b,i)=>b.textContent=['Две вмятины','Сетка','Отменить','Сброс'][i])
+ $('summary').textContent='Лицензии'
+}
+const inputs=[[2,48,18],[0,100,95],[15,100,42]].map(([min,max,value],i)=>{
+ const box=document.createElement('div')
+ const title=(ru?['Детализация','Сила','Радиус']:['Resolution','Strength','Radius'])[i]
+ box.innerHTML='<label for="s'+i+'">'+title+'<output></output></label><input disabled id="s'+i+'" type="range">'
+ $('section').append(box)
+ return Object.assign(box.querySelector('input'),{min,max,value})
+})
+function plate(){
+ const tex=document.createElement('canvas')
+ tex.width=1200;tex.height=480
+ const ctx=tex.getContext('2d')
+ function rect(x,y,w,h,r,c){
+  ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()
+ }
+ rect(0,0,1200,480,46,'#10151a')
+ rect(6,5,1188,464,40,'#98a5ac')
+ rect(9,12,1182,456,38,'#4e5e68')
+ rect(36,36,1128,408,26,'#1c252c')
+ const g=ctx.createLinearGradient(0,45,0,435)
+ g.addColorStop(0,'#ffb242');g.addColorStop(.6,'#ed6926');g.addColorStop(1,'#a53812')
+ rect(44,44,1112,388,20,g)
+ rect(74,76,1052,6,3,'#ffcf74')
+ rect(74,395,1052,6,3,'#762d19')
+ for(let i=0;i<8;i++){
+  const x=85+36*i
+  ctx.fillStyle='#24282b';ctx.beginPath()
+  ctx.moveTo(x,340);ctx.lineTo(x+20,340);ctx.lineTo(x+48,288);ctx.lineTo(x+28,288);ctx.fill()
+ }
+ ctx.fillStyle='#20262b';ctx.font='900 130px sans-serif';ctx.fillText('AX–07',80,240)
+ ctx.font='bold 34px monospace';ctx.fillText('IMPACT TEST',427,330)
+ for(let i=0;i<4;i++)rect(760,134+i*60,330,28,12,'#632e1f'),rect(760,138+i*60,330,21,10,'#20262b')
+ for(let i=0;i<6;i++)for(const y of [23,454]){
+  const x=40+224*i
+  rect(x-12,y-11,24,24,12,'#18232b');rect(x-9,y-9,18,18,9,'#b1bcc1');rect(x-6,y-2,12,4,2,'#27353e')
+ }
+ return tex
+}
+function start(){
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true})
+ if(!gl || !Module._initialize()){
+  $('#help').textContent=ru?'Для просмотра нужен WebGL 2.':'WebGL 2 is required.'
+  return
+ }
+ const program=gl.createProgram()
+ function shader(type,text){
+  const s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\n'+text);gl.compileShader(s)
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
+  gl.attachShader(program,s)
+ }
+ shader(gl.VERTEX_SHADER,`layout(location=0) in vec4 data;
+ out vec2 uv; out vec3 bary;
+ void main(){
+   uv=data.zw; bary=vec3(0);bary[gl_VertexID%3]=1.;
+   gl_Position=vec4((data.xy-.5)*vec2(1.5,-1.37142857),0,1);
+ }`)
+ shader(gl.FRAGMENT_SHADER,`precision highp float;
+ in vec2 uv; in vec3 bary; out vec4 color;
+ uniform sampler2D plate; uniform bool grid;
+ void main(){
+   vec3 d=bary/max(fwidth(bary),vec3(.000001));
+   float edge=1.-smoothstep(.3,1.45,min(min(d.x,d.y),d.z));
+   color=texture(plate,uv);
+   if(grid)color=mix(color,vec4(.76,1.,.96,1.),edge*.88);
+ }`)
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+ gl.useProgram(program)
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,plate())
+ gl.generateMipmap(gl.TEXTURE_2D)
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.enableVertexAttribArray(0)
+ gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0)
+ let points=[],grid=false
+ function draw(){
+  const [columns,power,size]=inputs.map(i=>Number(i.value)),rows=Math.max(2,Math.round(columns*.4))
+  inputs.forEach((el,i)=>el.previousSibling.lastChild.textContent=i?el.value+'%':columns+' × '+rows)
+  const recipe={columns,rows,strength:0}
+  if(points.length)recipe.points=points.map(([x,y])=>({x,y,dy:y<.5?1:-1,strength:power/100,radius:size/100}))
+  const data=Module.stringToNewUTF8(JSON.stringify(recipe))
+  let ptr
+  try { ptr=Module._bake(data)/4 } finally { Module._free(data) }
+  const count=columns*rows*6
+  gl.bufferData(gl.ARRAY_BUFFER,Module.HEAPF32.subarray(ptr,ptr+4*count),gl.DYNAMIC_DRAW)
+  gl.uniform1i(gl.getUniformLocation(program,'grid'),+grid)
+  gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,count)
+  buttons[1].setAttribute('aria-pressed',String(grid));buttons[2].disabled=!points.length
+  $('#state').textContent=(ru?'Точек ':'Points ')+points.length+'  /  '+count/3+' △'
+ }
+ let keyboard=2
+ document.addEventListener('keydown',e=>keyboard=e.code==='Space'?3:2)
+ function activated(e){
+  return Module._activate(e.pointerType==='touch'?1:e.detail===0?keyboard:0)
+ }
+ for(const name of ['blur','pointercancel','lostpointercapture'])window.addEventListener(name,()=>Module._cancelInput())
+ document.addEventListener('visibilitychange',()=>Module._cancelInput())
+ canvas.onclick=e=>{
+  if(!activated(e))return
+  const r=canvas.getBoundingClientRect()
+  const x=((e.clientX-r.left)/r.width*1600-200)/1200,y=((e.clientY-r.top)/r.height*700-110)/480
+  if(x>=0&&x<=1&&y>=0&&y<=1){points.push([x,y]);draw()}
+ }
+ buttons.forEach((b,i)=>{
+  b.disabled=false
+  b.onclick=e=>{
+   if(!activated(e))return
+   if(i===0)points=[[.18,.03],[.77,.97]]
+   if(i===1)grid=!grid
+   if(i===2)points.pop()
+   if(i===3){points=[];grid=false;inputs.forEach((el,j)=>el.value=[18,95,42][j])}
+   draw()
+  }
+ })
+ inputs.forEach(el=>{el.disabled=false;el.oninput=draw})
+ draw();document.body.dataset.ready='true'
+}
+var Module={onRuntimeInitialized:start}
+</script>
+<script>@ENGINE@</script></html>

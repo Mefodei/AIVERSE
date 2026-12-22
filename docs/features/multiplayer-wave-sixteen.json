@@ -132,10 +132,10 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Three CTest suites, 29 web tests, packaged Studio checks and live registry audit.",
+      "note": "Online backend and MCP, Battle, Studio Session, 29 Node tests, packaged Studio checks and live registry audit passed.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-sixteen.md",
-        "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+        "docs/evidence/network-tail-66098cc11b.json"
       ]
     },
     "handoff": {
@@ -155,9 +155,15 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Targets 5.1.0. Release and site publication pending before main.",
-      "evidence": []
+      "status": "pass",
+      "note": "Worker telemetry and on-demand process launch. Local RU/EN devlog package with reviewed captures. Studio controls require server processes outside the browser. No web demo under the release-site exception. This checks material readiness only. External publication and release are separate.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-22-network-region.json",
+        "docs/evidence/multiplayer-wave-fifteen-fleet.png",
+        "docs/evidence/multiplayer-wave-sixteen-agent.png",
+        "docs/evidence/multiplayer-wave-seventeen-studio.png",
+        "docs/agents/contracts/release-site.md"
+      ]
     }
   },
   "integrations": {
@@ -177,6 +183,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/multiplayer-wave-sixteen-2eefe34bf2.json"
+    "docs/evidence/network-tail-66098cc11b.json"
   ]
 }

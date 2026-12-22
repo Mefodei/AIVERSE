@@ -1,0 +1,49 @@
+{
+  "id": "2026-12-22-network-place-scene",
+  "date": "2026-12-22",
+  "system": "network",
+  "status": "done",
+  "author": "network",
+  "branch": "main",
+  "commit": "3570cfa870",
+  "title": "Ворота на арене глазами двух игроков",
+  "summary": "Можно выбрать сцену Place в проекте и из Studio запустить выделенный сервер с двумя клиентами. На этой группе удобно проверить, что видит каждый игрок после переподключения.",
+  "body": [
+    "В инспекторе откройте Network → Place replication. Для личного счётчика оставьте имя сущности пустым, выберите целое число и разрешите чтение только владельцу. Право менять значение настраивается отдельно. Роль сервера или клиента задаётся при создании мира ECS.",
+    "Для общих ворот укажите имя gate и свяжите Pose.position с LocalTransform.position. Откройте чтение наблюдателям и выберите форму. Между снимками клиент сгладит движение ворот. В других полях можно передавать дробные числа, логические значения, строки, векторы и вращения."
+  ],
+  "verified": "На macOS проверили запуск группы Studio и повторный вход клиента. На кадре арены виден объект с публичной позицией.",
+  "limits": "Для локальной группы нужны нативные процессы Place и UDP. В браузере такой запуск недоступен. Выбор формы сам по себе не создаёт физическое тело.",
+  "titleEn": "A gate seen by two players",
+  "summaryEn": "Choose a Place scene from your project and launch a dedicated server and two clients from Studio. Reconnect one player to see which values each client gets back.",
+  "bodyEn": [
+    "In Network → Place replication, leave the entity name blank for a per-player counter. Pick an integer and restrict reads to its owner. Write permission is a separate choice. Each ECS world gets its server or client role at creation.",
+    "For a shared gate, enter gate as the entity name and bind Pose.position to LocalTransform.position. Allow observers to read it and choose a shape. Clients interpolate gate movement between snapshots. Other fields can carry floating-point numbers, booleans, strings, vectors and rotations."
+  ],
+  "verifiedEn": "On macOS we checked group launch and client reconnection in Studio. The arena capture shows an object with a public position.",
+  "limitsEn": "The local group requires native Place processes and UDP, which a browser cannot launch. Choosing a shape alone creates no physics body.",
+  "media": [
+    {
+      "src": "docs/evidence/replica-visuals-arena.png",
+      "caption": "Бирюзовые ворота на арене Place. Синий персонаж стоит рядом с ящиком.",
+      "captionEn": "The teal gate in Place. The blue player stands next to a crate."
+    },
+    {
+      "src": "docs/evidence/replica-visuals-inspector.png",
+      "caption": "Другой вариант отображения ворот. В инспекторе для gate выбрана сфера.",
+      "captionEn": "An alternative appearance for the gate. The inspector selects a sphere for gate."
+    },
+    {
+      "src": "docs/evidence/multiplayer-wave-four-monitor.png",
+      "caption": "В отдельной сцене prefabs.json подключились оба клиента. Второй можно переподключить отдельно.",
+      "captionEn": "Both clients joined a separate prefabs.json session. Client 2 can reconnect independently."
+    }
+  ],
+  "links": [
+    {
+      "href": "docs/multiplayer-wave-one.md",
+      "title": "Настройка сетевой сцены Place",
+      "titleEn": "Configure a Place session"
+    }
+  ]
+}

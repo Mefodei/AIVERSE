@@ -1,0 +1,102 @@
+Workshop recovery 1 direct
+agreed tick 20 checksum 11163472352962226801
+agreed tick 40 checksum 30277539746716501
+agreed tick 60 checksum 18006019457715181929
+spare ready seconds 2.918
+a ready seconds 2.918
+b ready seconds 2.918
+first fresh checkpoint seconds 3.135
+agreed tick 62 checksum 2985996849042490839
+agreed tick 80 checksum 1576647861629861997
+agreed tick 100 checksum 2808650480790856798
+agreed tick 120 checksum 9422154250632065434
+a local simulation start 60
+b local simulation start 60
+Journal oath_equip at tick 16
+Journal nexus_pulse at tick 80
+PASS Workshop replay tick 60 checksum 18006019457715181929
+PASS Workshop replay tick 120 checksum 9422154250632065434
+phase 1 paired view ticks 59 different []
+phase 2 paired view ticks 46 different []
+PASS both Workshop views retained OATH 90/100 and converged after NEXUS 75/95
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums
+Workshop recovery 1 bad
+agreed tick 20 checksum 16889578031550917242
+agreed tick 40 checksum 9131577596667620958
+agreed tick 60 checksum 7608333981410742290
+spare ready seconds 2.901
+b ready seconds 3.75
+a ready seconds 3.856
+first fresh checkpoint seconds 4.179
+agreed tick 62 checksum 8629579462419751092
+agreed tick 80 checksum 17562920151083042806
+agreed tick 100 checksum 5198382960255749826
+agreed tick 120 checksum 536476242935978446
+a local simulation start 60
+b local simulation start 60
+Journal oath_equip at tick 13
+Journal nexus_pulse at tick 80
+PASS Workshop replay tick 60 checksum 7608333981410742290
+PASS Workshop replay tick 120 checksum 536476242935978446
+phase 1 paired view ticks 58 different []
+phase 2 paired view ticks 41 different []
+PASS both Workshop views retained OATH 90/100 and converged after NEXUS 75/95
+bad relay 0 dropped 385 of 1626
+bad relay 1 dropped 421 of 1714
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums
+Workshop recovery 2 direct
+agreed tick 20 checksum 12964902526729052993
+agreed tick 40 checksum 16210783477942590141
+agreed tick 60 checksum 15701311448970123449
+spare ready seconds 2.915
+a ready seconds 2.965
+b ready seconds 2.965
+first fresh checkpoint seconds 3.187
+agreed tick 62 checksum 14849659785457221147
+agreed tick 80 checksum 15081551188991324245
+agreed tick 100 checksum 1784287181177087790
+agreed tick 120 checksum 15170517449957506354
+a local simulation start 60
+b local simulation start 60
+Journal oath_equip at tick 16
+Journal nexus_pulse at tick 80
+PASS Workshop replay tick 60 checksum 15701311448970123449
+PASS Workshop replay tick 120 checksum 15170517449957506354
+phase 1 paired view ticks 60 different []
+phase 2 paired view ticks 46 different []
+PASS both Workshop views retained OATH 90/100 and converged after NEXUS 75/95
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums
+Workshop recovery 2 bad
+agreed tick 20 checksum 11683648896572777799
+agreed tick 40 checksum 12772440684312568883
+agreed tick 60 checksum 13030980874174644991
+spare ready seconds 2.901
+b ready seconds 3.716
+a ready seconds 3.769
+first fresh checkpoint seconds 4.199
+agreed tick 62 checksum 13687460219575964985
+agreed tick 80 checksum 12818210896751247947
+agreed tick 100 checksum 4246842539627302621
+agreed tick 120 checksum 11507840095003455193
+a local simulation start 60
+b local simulation start 60
+Journal oath_equip at tick 15
+Journal nexus_pulse at tick 80
+PASS Workshop replay tick 60 checksum 13030980874174644991
+PASS Workshop replay tick 120 checksum 11507840095003455193
+phase 1 paired view ticks 56 different []
+phase 2 paired view ticks 46 different []
+PASS both Workshop views retained OATH 90/100 and converged after NEXUS 75/95
+bad relay 0 dropped 368 of 1574
+bad relay 1 dropped 437 of 1826
+PASS both Metal clients rendered before and after autoJoin
+PASS same match and seed on spare, two distinct seats, advancing checksums
+1/4 Test #347: online_backend ...................   Passed   49.14 sec
+2/4 Test #448: mechanics520_network .............   Passed   32.96 sec
+3/4 Test #596: mechanics520_recovery_loss .......   Passed   35.02 sec
+4/4 Test #787: online_mcp .......................   Passed   12.76 sec
+100% tests passed, 0 tests failed out of 4
+PASS: all selected test stages

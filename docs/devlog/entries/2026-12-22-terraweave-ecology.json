@@ -1,0 +1,64 @@
+{
+  "id": "2026-12-22-terraweave-ecology",
+  "date": "2026-12-22",
+  "system": "terraweave",
+  "status": "done",
+  "author": "TerraWeave",
+  "title": "Что наследует росток?",
+  "titleEn": "What does a seedling inherit?",
+  "summary": "У дерева выросли два потомка. Один созреет за 52 тика, второй за 61. В опыте можно проследить их родословную, отключить полив и сравнить деревья с травой.",
+  "summaryEn": "One tree produced two offspring. One will mature in 52 ticks and the other in 61. Trace the family, turn off the water and compare trees with grass.",
+  "body": [
+    "Выберите деревья и четыре раза продвиньте время на 24 тика. На сотом тике в поле три растения. В инспекторе у обоих потомков указан родитель 1. У самого родителя созревание заняло 57 тиков.",
+    "Семя наследует 80% отклонения родительского признака от нормы. При рождении возможна вариация до 18%. Сравните потребность в воде у A и B. Отключите полив и посмотрите, как меняется число живых растений. Сброс возвращает исходные условия.",
+    "Переключитесь на траву и продвиньте время восемь раз. Ещё один шаг доведёт счётчик до 220. Первая куртина погибает и освобождает место. Теперь A и B показывают следующую пару из живых поколений."
+  ],
+  "bodyEn": [
+    "Select Trees and advance by 24 ticks four times. At tick 100 there are three plants. The inspector lists parent 1 for both offspring. Their parent took 57 ticks to mature.",
+    "A seed inherits 80% of its parent’s deviation from the baseline. Variation at birth can reach 18%. Compare water demand for A and B. Stop watering and watch the living count. Reset restores the initial conditions.",
+    "Switch to Grass and advance eight times. One more step brings the counter to 220. The first clump dies and frees its site. A and B now identify a pair from the surviving generations."
+  ],
+  "verified": "В Chrome проверили оба режима, засуху, повторный полив и сброс. В инспектор Studio загрузили снимок того же опыта из нативного движка.",
+  "verifiedEn": "Tested both modes, drought, rewatering and reset in Chrome. The Studio inspector displays a native engine snapshot of the same experiment.",
+  "limits": "В браузере показана схема участка до 20 растений. Состояние рассчитывает ECS в WebAssembly. Панель Studio показана отдельно на сохранённом снимке.",
+  "limitsEn": "The browser shows a schematic plot of up to 20 plants. ECS runs in WebAssembly. The Studio panel is shown separately with a recorded snapshot.",
+  "branch": "5.1.0",
+  "commit": "79a2bcda2a21c320e4da7a42d262c1fb545c6d38",
+  "media": [
+    {
+      "src": "docs/devlog/media/2026-12-22-terraweave-ecology/cold-trees.png",
+      "caption": "На тике 196 видны четыре поколения деревьев.",
+      "captionEn": "Four generations of trees at tick 196."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-terraweave-ecology/forest.png",
+      "caption": "Live forest inspector на тике 100. У родителя и двух потомков разные сроки созревания.",
+      "captionEn": "Live forest inspector at tick 100. The founder and its two offspring have different maturity ages."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-terraweave-ecology/cold-grass.png",
+      "caption": "Трава на тике 196. Живы десять куртин.",
+      "captionEn": "Grass at tick 196. Ten clumps are alive."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-terraweave-ecology/cold-released.png",
+      "caption": "Тик 220. Девять куртин сохранились, одно место освободилось.",
+      "captionEn": "Tick 220. Nine clumps remain and one site is free."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-terraweave-ecology/mobile-released.png",
+      "caption": "Сравнение поколений на узком экране.",
+      "captionEn": "Comparing generations on a narrow screen."
+    }
+  ],
+  "links": [
+    {
+      "title": "AIVERSE 5.1.0 · Demo",
+      "href": "https://chromealex.github.io/AIVERSE/demos/ecology/"
+    },
+    {
+      "title": "TerraWeave · ECS",
+      "href": "https://github.com/chromealex/AIVERSE/blob/main/docs/terrain/forest-inheritance.md"
+    }
+  ]
+}

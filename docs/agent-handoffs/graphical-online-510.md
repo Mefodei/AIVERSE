@@ -133,3 +133,66 @@ and 4.206 s at tick 600 (3g) to first new agreement, all within 5 s.
 The earlier incomplete run remains in the history. These are local
 measurements with impaired game traffic and loopback control.
 Next run full Mac quick on the integration tree with the revised test.
+
+## Workshop recovery deadline, 2026-12-21
+
+On 16a91f03b481ae200ec13ceb3d7c1fbc4f826fca keep the standard-lease
+Workshop case and separately measure direct and bad seed 54000 with
+fast leases. Reuse the confirmed snapshot and verify identical journals.
+Parallelize independent work before allocating the spare. Keep the
+clock margin and the persisted fence unchanged.
+
+### Measurements on 7804f3ba56e006dc96376b62aa34003f1ab110e6
+
+In codex/workshop-loss-510 the [profile report](../evidence/workshop-loss-510.json)
+and [log](../evidence/workshop-loss-510.log.txt) cover two pairs of real
+Mac Metal clients, then online_backend, online_mcp, mechanics520_network
+and mechanics520_recovery_loss with default leases. All four CTests passed.
+Used the deterministic Workshop Debug binaries from 773b14710f, unchanged
+native sources, and the current tests and Online server. The first direct
+run overlapped a separate build at startup. The second was isolated.
+
+| Gameplay | Spare visible (s) | Both resumed (s) | New agreement (s) | UDP drops |
+|---|---:|---:|---:|---:|
+| Direct 1 | 2.918 | 2.918 | 3.135 | — |
+| Bad 1 | 2.901 | 3.856 | 4.179 | 806/3340 |
+| Direct 2 | 2.915 | 2.965 | 3.187 | — |
+| Bad 2 | 2.901 | 3.769 | 4.199 | 805/3400 |
+
+The original default-lease run reached the spare at 12.929 s and fresh
+agreement at 15.922 s. Standard leases remain six seconds plus the
+one-second margin. On 16a91f03b4 the same bad seed 54000 on fast leases
+reached the spare at 3.171 s and agreement at 4.461 s. The fast path in
+tools/online/server.py now issues independent seats with at most two
+concurrent subprocesses before starting a replacement lease. A local
+four-seat mock checked ordered results, concurrency, the serial default
+and failure of the batch on one failed seat. No lease, retry deadline,
+authority, simulation or packet loss setting changed.
+
+Studio lobby settings enable recovery per remote node. The server operator
+selects serve --fast-recovery on a monitored control network. Keep both
+hosts ready. The 1450 ms lease, 200 ms renewals and one-second margin still
+apply. HTTP and control stayed on loopback. tests/online/recovery_deadline.py
+uses the existing clock from before the primary kill. Both clients loaded
+the confirmed snapshot at tick 60, agreed at 62 and matched the independent
+journal replay through 120 in all four trials. Standard recovery remains
+separately tested without the five-second target. Follow up with a full
+integration quick and loaded fleet measurements. No WAN guarantee.
+
+### Failure before allocation
+
+On fb53548aba84e898271f1f2fe6325db8509adb43 the
+[interruption checks](../evidence/workshop-loss-interruption-510.json)
+recorded in 5cb126a140c6b856c9a776d7ef9f44aff74478e4 covered fast and
+standard recovery using the production supervisor with mocked ticket
+subprocesses and allocation endpoints. Before the fence elapsed neither
+seat was prepared. With one seat prepared, an OS error, timeout or rejection
+on the other left the entire entry and confirmed checkpoint unchanged.
+No new lease, allocation, ticket publication or database writes occurred.
+The fast branch required both workers to reach a barrier. The default
+branch used serial preparation. The SQLite checkpoint ordering fixture
+also passed, including revocation, stale history, age and the spare's
+prefix. This fault injection complements the live runs above. It does
+not measure real process termination during signing. Strict readiness for
+multiplayer-wave-nineteen and branch compliance passed. Preserve the source
+SHA references in any squash and run the merged-tree Mac quick.

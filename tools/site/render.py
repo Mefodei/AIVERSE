@@ -394,6 +394,10 @@ def system_page(s, flagships, entries, ctx, repo_blob, doc_pages):
     demo = s.get('webDemo')
     if demo and re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', demo):
         buttons.append(f'<a class="btn btn-line" href="{ctx.B}demos/{demo}/">{esc(ctx.loc(s, "demoTitle"))}</a>')
+    for extra in s.get('additionalDemos', []):
+        slug = extra['webDemo']
+        if re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug):
+            buttons.append(f'<a class="btn btn-line" href="{ctx.B}demos/{slug}/?lang={esc(ctx.lang)}">{esc(ctx.loc(extra, "demoTitle"))}</a>')
     core = bool(s.get('core'))
     if mine or not core:
         buttons.append(f'<a class="btn btn-line" href="{f"devblog-{sid}.html" if mine else f"devlog.html#system={sid}"}">{ctx.T["blogTitle"]} ({len(mine)})</a>')

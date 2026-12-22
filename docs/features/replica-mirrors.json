@@ -117,6 +117,7 @@
       "note": "Place loopback, secure hosting, client ECS updates, visibility, invalid projection and group reconnect checks.",
       "evidence": [
         "docs/agent-handoffs/replica-mirrors.md",
+        "docs/evidence/network-replica-mirrors-773b14710f.json",
         "docs/evidence/replica-mirrors-ba843e8d72.json"
       ]
     },
@@ -150,6 +151,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/replica-mirrors-ba843e8d72.json"
+    "docs/evidence/network-replica-mirrors-773b14710f.json"
   ]
 }

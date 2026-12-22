@@ -1,0 +1,14 @@
+# Network publication feed recheck
+
+Evidence stage 7f26683f91274a35bb07dea54e65af33c29f1a23 and policy stage 1fb9510f5214c30acfd3222cafe26c29b42c0b15 on codex/network-feed-510. Combined source 99e6ca9dee543b6f30df9d3208184c8503b4bcc4.
+
+The four manifests in docs/features (multiplayer-wave-one, project-place, replica-fields and typed-ecs-replication) include the live site index in their original path scope. The 21-package [network stage](network-publication-510.md) changed that index. The [new report](../evidence/network-feed-99e6ca9dee.json) contains the reproduction command. Its [log](../evidence/network-feed-99e6ca9dee.log.txt) covers the combined feed and the original [focused run](https://github.com/chromealex/AIVERSE/actions/runs/50877761406).
+
+- Compared original scope lists and trees against a738060947c0dee150830b3cd8f9ccde879efaad. Differences limited to each manifest, the roadmap and the generated index. Additional network, Place, Studio and test source comparisons are enumerated in the log.
+- Re-read all four job records and logs from GitHub. Matched their head and run IDs and original SHA-256 values. Confirmed 40 named passing CTest results across Linux x64 GCC and Clang, Linux arm64 GCC and Windows MSVC, Studio frontend, staged scenarios, replica markers and 20 Windows repetitions. This verifies earlier runs against the scoped sources. The focused workflow and temporary test registrations differ from normal CI. No platform binaries were rebuilt or run here.
+- Ran the site checker, regenerated the full feed in memory and compared it to the combined checkout including all eight network articles. The four manifest publication references resolve to the two-client scene article.
+- The evidence stage cleared the stale-feed errors but strict readiness then reported eight policy errors. All four keys were absent from docs/agents/feature-policy.json both at 3570cfa870 and at the combined source. The policy phase only runs after successful report validation (tools/agents/check_feature.py). No policy checks were removed.
+- Added four mappings to existing network roadmap IDs and the native headers listed by each manifest plus EcsEntities.h. Reviewed prerequisites. The initial local group and ECS bridge use existing library targets. Project scene selection needs that group. The field inspector reads the project scene list through studio.placeGroup. EcsEntities binds an EcsFields policy. The final strict feature check passed all four manifests together on a clean checkout including transitive checks. The original platform reports remain referenced.
+- The combined site checker reported 337 entries and zero errors. All 25 regenerated files matched.
+
+Next recheck readiness on the integrated tree. A later change to the live index will require another freshness check. Nothing was pushed or published.

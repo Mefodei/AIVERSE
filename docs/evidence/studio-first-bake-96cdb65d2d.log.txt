@@ -1,0 +1,12 @@
+PASS lighting: light_list, scene_light_create, lightbake_get, lightbake_set, lightbake_bake, lightbake_status
+PASS tools/list == mcp_registry (count, names, guiOnly metadata)
+rts: MCP entity/component/GI/save/reopen PASS
+fps: MCP entity/component/GI/save/reopen PASS
+Scene entity MCP PASS
+planet forest MCP authoring/validation/history/save-reopen PASS
+registry PASS
+settings and history PASS
+PASS restored missing UV directory
+PASS linked Studio preview bake, status, saved hash, reopen indirect
+1/1 Test #1109: studio_metal_lighting ............   Passed   21.70 sec
+100% tests passed, 0 tests failed out of 1

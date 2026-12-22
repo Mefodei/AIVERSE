@@ -1,0 +1,53 @@
+{
+  "id": "2026-12-22-ui-sprite-grid",
+  "date": "2026-12-22",
+  "system": "ui",
+  "status": "done",
+  "author": "ui",
+  "title": "Как согнуть спрайт в нескольких местах",
+  "titleEn": "How to bend a sprite in several places",
+  "summary": "Нажмите на край пластины. Вместе с контуром сдвинутся заклёпки и краска. Следующий удар можно поставить в любой точке.",
+  "summaryEn": "Press the edge of the plate. The rivets and paint move with the outline. Place the next dent anywhere.",
+  "body": [
+    "Выберите «Две вмятины» и включите сетку. Уменьшите детализацию до минимума, затем верните ползунок вправо. Чем больше треугольников, тем плавнее изгиб у края.",
+    "Верхняя половина пластины прогибается вниз, нижняя вверх. Сила и радиус действуют на все точки сразу. Кнопка «Отменить» убирает последнюю точку."
+  ],
+  "bodyEn": [
+    "Choose Two dents and turn on Mesh. Drag Resolution all the way down and back up. More triangles make the bends at the edge smoother.",
+    "The top half bends down and the bottom half bends up. Strength and radius apply to all points at once. Undo removes the last point."
+  ],
+  "verified": "В Chrome на Mac проверили мышь, клавиатуру и эмуляцию касаний. При нулевой силе пластина вернулась к исходной форме.",
+  "verifiedEn": "On a Mac in Chrome we used a mouse, keyboard and emulated touch. With strength set to zero the plate returned to its original shape.",
+  "limits": "Нужен WebGL 2. Пример показывает только сетку спрайта. Столкновения и деформацию объёмных моделей здесь не рассчитываем.",
+  "limitsEn": "Requires WebGL 2. This example shows the sprite mesh only. It does not simulate collisions or 3D deformation.",
+  "branch": "codex/publication-wave4-510",
+  "commit": "ce265c79a835ef20ed648065d7b62f3f925c6952",
+  "media": [
+    {
+      "src": "docs/devlog/media/2026-12-22-ui-sprite-grid/preset.png",
+      "caption": "Две вмятины меняют контур пластины и положение заклёпок.",
+      "captionEn": "Two dents shift the outline of the plate and its rivets."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-ui-sprite-grid/mesh.png",
+      "caption": "При сетке 18 × 7 на пластине 252 треугольника.",
+      "captionEn": "An 18 × 7 grid gives the plate 252 triangles."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-ui-sprite-grid/initial.png",
+      "caption": "Исходная форма после сброса.",
+      "captionEn": "The original shape after a reset."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-ui-sprite-grid/mobile.png",
+      "caption": "Три точки на верхнем крае в узком окне.",
+      "captionEn": "Three points along the top edge in a narrow viewport."
+    }
+  ],
+  "links": [
+    {
+      "title": "AX–07",
+      "href": "https://chromealex.github.io/AIVERSE/demos/sprite-grid/"
+    }
+  ]
+}

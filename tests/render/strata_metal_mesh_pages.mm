@@ -127,7 +127,9 @@ fragment float4 fs_main(){return float4(0,1,0,1);}
     disk->close();
 }
 
-int main() {
+#include "strata_metal_orbit.inc"
+
+int main(int argc, char** argv) {
     @autoreleasepool {
         auto layer=[CAMetalLayer layer];
         layer.device=MTLCreateSystemDefaultDevice();
@@ -171,6 +173,10 @@ int main() {
         cache.shutdown(*dev);
         disk->close();
         renderPressure(*dev,folder);
+        if(argc==2) {
+            std::printf("Metal device %s\n",layer.device.name.UTF8String);
+            renderOrbit(*dev,folder,argv[1]);
+        } else assert(argc==1);
         std::filesystem::remove_all(folder);
         std::puts("PASS compact STRATA root on Metal, vertex and index bytes match decoded records");
     }

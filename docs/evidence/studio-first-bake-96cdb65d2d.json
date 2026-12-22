@@ -1,0 +1,11 @@
+{
+  "sha": "96cdb65d2d9169e298b174a28a08100bfb5f2f6f",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -o pipefail\nexport TMPDIR=\"$Q\" PYTHONDONTWRITEBYTECODE=1\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . |grep -E \"^PASS (tools/list|lighting:)\"\npython3.12 -B tests/editor/scene_entity_mcp.py --binary \"$B/aiversemcp\" --output \"$(mktemp -d \"$B/ecs-mcp-XXXXXXXX\")\"\npython3.12 -B tests/editor/planet_forest_mcp.py --binary \"$B/aiversemcp\" --engine .\npython3.12 -B tests/studio_plugins/lightbake_mcp.py \"$B\"\nctest --test-dir \"$B\" -R \"^studio_metal_lighting$\" --no-tests=error |grep -E \"Test +#|tests passed\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-first-bake-96cdb65d2d.log.txt",
+  "sha256": "fabcf53b8cc2a82e8f9f71c495567682d0f706985da5998c1519a689f3944948"
+}

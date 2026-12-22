@@ -9,6 +9,11 @@
     "tests/strata_editor_test.cpp",
     "tests/strata_cook_mcp.py",
     "tests/render/strata_metal_mesh_pages.mm",
+    "tests/render/strata_metal_orbit.inc",
+    "tests/render/strata_metal_orbit.py",
+    "tests/render/strata_android_orbit.cpp",
+    "tests/render/strata_android_orbit.py",
+    "tests/render/strata_android_orbit.cmake",
     "skills/visuals/aiverse-strata/SKILL.md",
     "docs/agent-handoffs/strata-mesh-page-codec.md",
     "docs/agent-handoffs/strata-vertex-pages-initial.md",
@@ -29,7 +34,16 @@
     "engine/render/StrataPortableRender.h",
     "tests/render/strata_disk_pages.cpp",
     "tests/render/strata_portable.cpp",
-    "engine/compute/ComputeTwinCatalog.h"
+    "engine/compute/ComputeTwinCatalog.h",
+    "docs/evidence/strata-budget-510.json",
+    "docs/evidence/strata-budget-510.log.txt",
+    "docs/agent-handoffs/strata51-gallery-pressure.md",
+    "docs/evidence/strata-dual-510.json",
+    "docs/evidence/strata-dual-510.log.txt",
+    "docs/evidence/studio-vertex-import-510-static_geometry.png",
+    "docs/evidence/studio-vertex-import-510.json",
+    "docs/evidence/studio-vertex-import-510.log.txt",
+    "docs/agent-handoffs/studio-vertex-import-510.md"
   ],
   "traits": {
     "editable": true,
@@ -78,9 +92,12 @@
       ]
     },
     "studio": {
-      "status": "not_run",
-      "note": "Production build and real web panel verified in Chromium with MCP readback. Integrated native host interaction still pending.",
+      "status": "pass",
+      "note": "Native Mac Studio Static Geometry changed the custom budget from 24 to 16 MiB and Gallery to LOD. Confirmed both controls, cooked archive and project state in a new host and user profile.",
       "evidence": [
+        "docs/evidence/studio-vertex-import-510-static_geometry.png",
+        "docs/evidence/studio-vertex-import-510.json",
+        "docs/agent-handoffs/studio-vertex-import-510.md",
         "docs/evidence/strata51-studio-vertex-pages.png",
         "docs/agent-handoffs/strata51-metal-pressure.md"
       ]
@@ -106,16 +123,21 @@
       "evidence": []
     },
     "performance": {
-      "status": "not_run",
-      "note": "Verified 64 alternating frames in fixed 648-byte arenas. Representative hardware scene timing remains open.",
+      "status": "pass",
+      "note": "Physical Apple M3 Ultra, three 960x540 offscreen orbits per cap. At 1 MiB peak live vertex bytes were 1044540 with 246 evictions per run and serialized p95 9.623 to 9.865 ms. The same 69624-triangle gallery used 6988500 peak live vertex bytes at 8 MiB. No gameplay FPS or Vulkan timing claim.",
       "evidence": [
+        "docs/evidence/strata-dual-510.json",
+        "docs/evidence/strata-budget-510.json",
+        "docs/agent-handoffs/strata51-gallery-pressure.md",
         "docs/evidence/strata51-metal-studio-8fd15cdd.json"
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Mac Metal readback and real raster passed. Vulkan recording device passed. Native Vulkan hardware still pending.",
+      "status": "pass",
+      "note": "Physical Android arm64 Vulkan and macOS Metal. The Android RHI read all 16 decoded roots back from vertex and index buffers, then verified raster coverage at 1 and 8 MiB. Metal repeated all orbits and three focused CTests. Geometry only, no cross-platform pixel equivalence claim.",
       "evidence": [
+        "docs/evidence/strata-dual-510.json",
+        "docs/agent-handoffs/strata51-gallery-pressure.md",
         "docs/evidence/strata51-metal-studio-8fd15cdd.json"
       ]
     },
@@ -148,14 +170,18 @@
       "evidence": [
         "docs/evidence/strata51-metal-studio-8fd15cdd.json",
         "docs/evidence/studio51-integration-1dac6b72.json",
-        "docs/evidence/studio51-compute-repeat.json"
+        "docs/evidence/studio51-compute-repeat.json",
+        "docs/evidence/strata-budget-510.json",
+        "docs/evidence/strata-dual-510.json",
+        "docs/evidence/studio-vertex-import-510.json"
       ]
     },
     "handoff": {
       "status": "pass",
       "note": "Implementation commit and exact test scope recorded.",
       "evidence": [
-        "docs/agent-handoffs/strata51-metal-pressure.md"
+        "docs/agent-handoffs/strata51-metal-pressure.md",
+        "docs/agent-handoffs/strata51-gallery-pressure.md"
       ]
     },
     "documentation": {
@@ -166,10 +192,13 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Studio panel frame supplied for integration. Publication pending.",
+      "status": "pass",
+      "note": "RU/EN publication materials verified locally. Deployment pending. Editor tool covered by Studio captures. Real Studio panel after reopening Gallery. The 16 MiB authoring setting is separate from the measured Metal and Vulkan 1/8 MiB workloads.",
       "evidence": [
-        "docs/evidence/strata51-studio-vertex-pages.png"
+        "docs/devlog/entries/2026-12-20-strata-vertex-pages.json",
+        "docs/evidence/strata51-studio-vertex-pages.png",
+        "docs/evidence/studio-vertex-import-510-static_geometry.png",
+        "docs/evidence/strata-dual-510.json"
       ]
     }
   },
@@ -190,6 +219,8 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/studio51-compute-repeat.json"
+    "docs/evidence/strata-dual-510.json",
+    "docs/evidence/studio-vertex-import-510.json",
+    "docs/evidence/studio-publication-510.json"
   ]
 }

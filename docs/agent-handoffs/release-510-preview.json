@@ -1,0 +1,127 @@
+{
+  "version": "5.1.0",
+  "title": "Возвращение в матч и 12 игровых механик",
+  "titleEn": "Match recovery and 12 game mechanics",
+  "summary": "В предварительной версии 5.1.0 два игрока могут продолжить матч после остановки сервера. В браузере уже можно попробовать 12 игровых механик. В Studio можно ограничить память под вершины модели, а в браузере согнуть спрайт в нескольких местах.",
+  "summaryEn": "In the 5.1.0 preview, two players can resume a match after a server stops. Twelve game mechanics are available to try in a browser. Set a vertex memory budget in Studio or bend a sprite in several places in your browser.",
+  "verified": "На одном Mac два клиента AiverseGame вернулись в матч через резервный сервер. В Chrome с WebGPU проверили 11 сцен мастерской и оба опыта TRANSMUTE. Для STRATA и VIVID есть проверки на Metal.",
+  "verifiedEn": "Two AiverseGame clients on one Mac rejoined a match through a standby server. Tests in Chrome with WebGPU covered 11 Workshop scenes and both TRANSMUTE experiments. STRATA and VIVID were tested on Metal.",
+  "highlights": [
+    {
+      "title": "Продолжение матча после сбоя",
+      "titleEn": "Resuming a match after a crash",
+      "text": "На карте Training Range оба игрока вернулись в матч после остановки основного сервера. Для этого нужны служба Online и два серверных процесса.",
+      "textEn": "On Training Range, both players rejoined after the primary server stopped. This setup requires the Online service and two server processes.",
+      "media": [
+        {
+          "src": "docs/devlog/media/2026-12-20-online-recovery/a.png",
+          "caption": "Клиент 1 после переподключения к резервному серверу.",
+          "captionEn": "Client 1 after reconnecting to the standby server."
+        },
+        {
+          "src": "docs/devlog/media/2026-12-20-online-recovery/b.png",
+          "caption": "Клиент 2 после переподключения к резервному серверу.",
+          "captionEn": "Client 2 after reconnecting to the standby server."
+        }
+      ]
+    },
+    {
+      "title": "Как согнуть спрайт в нескольких местах",
+      "titleEn": "How to bend a sprite in several places",
+      "text": "Нажмите на край пластины. Вместе с контуром сдвинутся заклёпки и краска. Следующий удар можно поставить в любой точке.",
+      "textEn": "Press the edge of the plate. The rivets and paint move with the outline. Place the next dent anywhere.",
+      "media": [
+        {
+          "src": "docs/devlog/media/2026-12-22-ui-sprite-grid/preset.png",
+          "caption": "Две вмятины меняют контур пластины и положение заклёпок.",
+          "captionEn": "Two dents shift the outline of the plate and its rivets."
+        },
+        {
+          "src": "docs/devlog/media/2026-12-22-ui-sprite-grid/mesh.png",
+          "caption": "При сетке 18 × 7 на пластине 252 треугольника.",
+          "captionEn": "An 18 × 7 grid gives the plate 252 triangles."
+        }
+      ]
+    },
+    {
+      "title": "Что наследует росток?",
+      "titleEn": "What does a seedling inherit?",
+      "text": "У дерева выросли два потомка. Один созреет за 52 тика, второй за 61. В опыте можно проследить их родословную, отключить полив и сравнить деревья с травой.",
+      "textEn": "One tree produced two offspring. One will mature in 52 ticks and the other in 61. Trace the family, turn off the water and compare trees with grass.",
+      "media": [
+        {
+          "src": "docs/devlog/media/2026-12-22-terraweave-ecology/cold-trees.png",
+          "caption": "На тике 196 видны четыре поколения деревьев.",
+          "captionEn": "Four generations of trees at tick 196."
+        },
+        {
+          "src": "docs/devlog/media/2026-12-22-terraweave-ecology/forest.png",
+          "caption": "Live forest inspector на тике 100. У родителя и двух потомков разные сроки созревания.",
+          "captionEn": "Live forest inspector at tick 100. The founder and its two offspring have different maturity ages."
+        }
+      ]
+    },
+    {
+      "title": "Два рычага и один игрок",
+      "titleEn": "Two levers, one player",
+      "text": "Запишите путь к левому рычагу, вызовите временного двойника и возьмитесь за правый. Это один из 11 опытов мастерской для браузера с WebGPU.",
+      "textEn": "Record a route to the left lever, summon a time double and pull the right lever. This is one of 11 Workshop experiments for browsers with WebGPU.",
+      "media": [
+        {
+          "src": "docs/devlog/media/2026-12-20-gameplay-workshop-preview/chronos.jpg",
+          "caption": "Двойник удерживает левый рычаг, игрок стоит у правого. Сейф открыт.",
+          "captionEn": "The double holds the left lever while the player stands at the right one. The safe is open."
+        }
+      ]
+    },
+    {
+      "title": "Как открыть ворота монетой",
+      "titleEn": "Opening a gate with a coin",
+      "text": "В TRANSMUTE можно поменять местами массу монеты и гири. Монета станет достаточно тяжёлой, чтобы удержать нажимную плиту.",
+      "textEn": "In TRANSMUTE you can swap the masses of a coin and a weight. The coin becomes heavy enough to hold down the pressure plate.",
+      "media": [
+        {
+          "src": "docs/devlog/media/2026-12-20-gameplay-transmute/before.jpg",
+          "caption": "Монета весит 1 кг, ворота закрыты. Мяч едва отскакивает от пола.",
+          "captionEn": "The 1 kg coin leaves the gate closed. The ball barely bounces off the floor."
+        },
+        {
+          "src": "docs/devlog/media/2026-12-20-gameplay-transmute/after.jpg",
+          "caption": "Монета весит 9 кг и удерживает плиту. Упругий пол подбрасывает мяч выше двух метров.",
+          "captionEn": "The 9 kg coin holds the plate down. The springy floor sends the ball more than two metres into the air."
+        }
+      ]
+    },
+    {
+      "title": "Память под вершины STRATA",
+      "titleEn": "STRATA vertex memory",
+      "text": "Для моделей с подгрузкой с диска в Studio можно ограничить объём памяти под вершины. Панель показывает, как сцена использует этот запас.",
+      "textEn": "For models streamed from disk, Studio lets you limit vertex memory. The panel shows how the scene uses that budget.",
+      "media": [
+        {
+          "src": "docs/evidence/studio-publication-510-static_geometry.png",
+          "caption": "В Studio после перезапуска сохранился бюджет вершин 16 МиБ.",
+          "captionEn": "The 16 MiB vertex budget persisted across a Studio restart."
+        }
+      ]
+    },
+    {
+      "title": "Мерки VIVID в сантиметрах",
+      "titleEn": "VIVID measurements in centimetres",
+      "text": "Если известен исходный рост модели, можно задать новый рост и высоту колен и бёдер от пола. На кадрах рост Iris меняется со 160 до 180 см. Форму проверили с экспериментальным адаптером Human Creator 0.3.0. Эта версия пока не выпущена.",
+      "textEn": "Given the original model height, set a new height and the distances from the floor to the knees and hips. The frames show Iris at 160 and 180 cm. The form was tested with an experimental adapter for Human Creator 0.3.0. That version is unreleased.",
+      "media": [
+        {
+          "src": "docs/evidence/vivid-body-510-before.png",
+          "caption": "Iris в окне Studio Metal до изменения роста, 160 см.",
+          "captionEn": "Iris in the Studio Metal viewport at 160 cm."
+        },
+        {
+          "src": "docs/evidence/vivid-body-510-after.png",
+          "caption": "Та же модель после задания роста 180 см.",
+          "captionEn": "The same model after setting height to 180 cm."
+        }
+      ]
+    }
+  ]
+}

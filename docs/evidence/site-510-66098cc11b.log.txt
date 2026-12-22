@@ -1,0 +1,52 @@
+devlog/2026-12-17.json 2026-12-17-network-place frames 0
+devlog/2026-12-17.json 2026-12-17-network-match frames 3
+ru/devlog/2026-12-17.json 2026-12-17-network-place frames 0
+ru/devlog/2026-12-17.json 2026-12-17-network-match frames 3
+devlog/2026-12-20.json 2026-12-20-vivid-humanoit frames 2
+devlog/2026-12-20.json 2026-12-20-strata-vertex-pages frames 1
+devlog/2026-12-20.json 2026-12-20-online-recovery frames 2
+devlog/2026-12-20.json 2026-12-20-gameplay-workshop-preview frames 2
+devlog/2026-12-20.json 2026-12-20-gameplay-transmute frames 3
+devlog/2026-12-20.json 2026-12-20-flito-image-to-3d frames 0
+ru/devlog/2026-12-20.json 2026-12-20-vivid-humanoit frames 2
+ru/devlog/2026-12-20.json 2026-12-20-strata-vertex-pages frames 1
+ru/devlog/2026-12-20.json 2026-12-20-online-recovery frames 2
+ru/devlog/2026-12-20.json 2026-12-20-gameplay-workshop-preview frames 2
+ru/devlog/2026-12-20.json 2026-12-20-gameplay-transmute frames 3
+ru/devlog/2026-12-20.json 2026-12-20-flito-image-to-3d frames 0
+transmute 5 files 1571748 bytes
+mechanics520 5 files 1902676 bytes
+2574ed47442b86aef91b7f56ea7f832ee7893372a77ee68f4d5a2b68b82a1aeb  demos/mechanics520/THIRD_PARTY_NOTICES.txt
+d535cfbf49e1e5aff3aca3f7318a9e1ca202771172bd908697e1f4060d2697a4  demos/mechanics520/index.html
+b8f70f7d0c456601e81a3ccbcd0241a0d62169b04accf388727dfbc4daceaf25  demos/mechanics520/index.js
+960a63e39ab23a20802784152902fafbb8542eda0f315f9d9785b453f6eb3d3f  demos/mechanics520/index.wasm
+a41c4964fe0bf91f542be76525224ecb9ed74eb40c11a151e20439be22d51aec  demos/mechanics520/viewer.js
+2574ed47442b86aef91b7f56ea7f832ee7893372a77ee68f4d5a2b68b82a1aeb  demos/transmute/THIRD_PARTY_NOTICES.txt
+243c0fa3599f4f2bfb4cb362a11cf8507cb7750cf7b84130043b5f5dc67aeb45  demos/transmute/index.html
+254d6b594095f30e13127654254fa0bde6bc9dc2f13942bfaaafa50113f958de  demos/transmute/index.js
+7375ded353835b3bebad4492807cc6aa88739c411eb42ab4b2c82ae5b6ce9eb1  demos/transmute/index.wasm
+8aced45c9c1837145bf322912c9e97f405b4b78c6e798f95ab226af85c06c14e  demos/transmute/viewer.js
+18a627dc4c47733885aba8c1f1b95889de04362d1b69e0e30ccb05a19f73a14e  devlog.html
+af81d49ff91c2f847744a41e4b6127a3938e8f81deb8402f3db0873367fa715e  devlog/2026-12-17.json
+f794d53df5a0295305caf5c501f5bff65f375e63bf035e2976c17faa2fa73cd8  devlog/2026-12-20.json
+8a990d219a21f7ca73714e73f7363e4801b6eab059d1f9f196218f37b2071977  media/docs/devlog/media/2026-12-17-network-match/01.png
+669301ca5747d74f1f669ee9f4a50dc123802a5fce8e3c4d0e729c804f3a20f2  media/docs/devlog/media/2026-12-20-gameplay-transmute/after.jpg
+19d6ead31b380af8586f48f8edc487ac47c2642a16bfa9dc6732ab3862042146  media/docs/devlog/media/2026-12-20-gameplay-transmute/before.jpg
+5ab2fb742ca56f679448cf9f1d72df64731f2c34130705d1eba0d8d98e216f9d  media/docs/devlog/media/2026-12-20-gameplay-transmute/mobile.jpg
+d61fe7e5223fc6b24f770762c1bc594e55077b86701ecdc9a7904977ae23f2af  media/docs/devlog/media/2026-12-20-gameplay-workshop-preview/chronos.jpg
+4cbc228d4cb092e7bbbc3984999d01f7d147ad7d6a0ca5687070b8ba87b7a27d  media/docs/devlog/media/2026-12-20-gameplay-workshop-preview/mobile.jpg
+0f590410d0b23c64628f537b18358d1ca4310568b19a18d965dac59f92122d44  media/docs/devlog/media/2026-12-20-online-recovery/a.png
+980edd2a378f50dcebc9274ccb37453aab4461c8cc5342d6b0da6b6a48adbabd  media/docs/devlog/media/2026-12-20-online-recovery/b.png
+811ee7e3fc9e0b3d0cd8370c7f51c2482cbf186f7b2e49209957c96a78558b30  media/docs/evidence/lockstep-wk-replay-1217.png
+3fa82fb3de00fa3abf88388303c2f67bed7fa0b76eea73212d5ad27271827ccd  media/docs/evidence/lockstep-wk-report-1217.png
+9fd28b4cf6f75e5de1ba52cddc3588230c072853eedc2a19cd644f5afd70e191  media/docs/evidence/strata51-studio-vertex-pages.png
+1784abdbad47a8e83ccbe96261341447ad8078176b5da28a8922e2eeaa210132  media/docs/evidence/vivid-body-510-after.png
+dab140a311f8ab18d2e4ea7b320ac3d132c04023d5743c85453d1d1b229adb84  media/docs/evidence/vivid-body-510-before.png
+fb93fb15638b28d0443ea27a15b16acec5d0feac6a63f999801c08df7862591b  releases.html
+d625983296be2a76833b481dee48d97c2e0a2e7bebacfeaf966db62456ef7e8d  roadmap.html
+5afe6e9c0b9eb26c608bd2b43855f1f456519adf7c8c3f00bbde4a60757296de  ru/devlog/2026-12-17.json
+85e10196e8596f08a28797c311f4d18faf56cd0dfce61004ddf170f4a0f2431b  ru/devlog/2026-12-20.json
+ecb1e4996c91eab8437062583e16826dd19307f0bc78ec5339914bef590f6165  system-network.html
+05d054d383b40c9c9271ad4da373072723266cd6a231a27ebae34b6af15898d6  system-strata.html
+9d9413e7d044ffe6de7739b82ab6ba9f26a270f25fe117ff7867ce9709e53be3  system-vivid.html
+Verified 33 HTTPS resources against c19597fd4ba2658216436ce7e057b638d0465f27

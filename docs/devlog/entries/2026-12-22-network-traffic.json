@@ -1,0 +1,49 @@
+{
+  "id": "2026-12-22-network-traffic",
+  "date": "2026-12-22",
+  "system": "network",
+  "status": "done",
+  "author": "network",
+  "branch": "main",
+  "commit": "3570cfa870",
+  "title": "Что увидит игрок на плохой связи",
+  "summary": "Studio позволяет испортить соединение одному из двух игроков и сравнить доставку пакетов в одном матче.",
+  "body": [
+    "Сначала задайте в инспекторе Place частоту снимков, размер одного снимка и лимит байтов в секунду на клиента. В Game → Network следите за отложенными обновлениями. Так видно, когда объекты перестают помещаться в бюджет.",
+    "Для сравнения выключите общую симуляцию и выберите Poor link только у первого клиента. Задержка составит от 75 до 115 мс. Профиль также имитирует потери, в том числе сериями, и дублирование пакетов. Сравните счётчики доставки у игроков, затем отключите профиль."
+  ],
+  "verified": "В Studio проверили общие настройки и отдельное ухудшение связи. В примере у первого клиента потерялись шесть пакетов из 154.",
+  "limits": "Это симуляция в локальной группе нативных процессов Place, недоступная в браузере. Доля потерь в коротком сеансе может отличаться от заданной.",
+  "titleEn": "How a poor connection affects one player",
+  "summaryEn": "Studio can degrade one connection and let you compare packet delivery to two players in the same match.",
+  "bodyEn": [
+    "First set the snapshot rate, maximum snapshot size and bytes per second per client in the Place inspector. Watch deferred updates under Game → Network to spot when objects stop fitting in the budget.",
+    "Turn off group simulation and choose Poor link only for the first client. This adds 75 to 115 ms of delay and simulates individual drops, bursts of loss and duplicate packets. Compare the delivery counters, then switch the profile off."
+  ],
+  "verifiedEn": "We checked group and individual settings in Studio. In the example the first client lost six packets out of 154.",
+  "limitsEn": "The simulation requires a local group of native Place processes and cannot run in a browser. The observed loss rate in short sessions can differ from the preset.",
+  "media": [
+    {
+      "src": "docs/evidence/multiplayer-wave-four-budget.png",
+      "caption": "Пример бюджета на клиента. До 24 снимков в секунду и 8 192 байт на снимок.",
+      "captionEn": "Sample per-client budget of up to 24 snapshots per second and 8,192 bytes per snapshot."
+    },
+    {
+      "src": "docs/evidence/multiplayer-wave-five-simulation.png",
+      "caption": "Профиль Poor link действует в обоих направлениях для всей группы.",
+      "captionEn": "Poor link affects both directions for the entire group."
+    },
+    {
+      "src": "docs/evidence/multiplayer-wave-six-links.png",
+      "caption": "В отдельном сеансе потери добавлены только первому клиенту. У второго счётчик потерь равен нулю.",
+      "captionEn": "In a separate session only the first client has simulated loss. The second reports zero drops."
+    }
+  ],
+  "links": [
+    {
+      "href": "docs/multiplayer-wave-one.md",
+      "title": "Настройка сетевой сцены Place",
+      "titleEn": "Configure a Place session"
+    }
+  ]
+}

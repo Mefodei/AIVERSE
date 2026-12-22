@@ -1,0 +1,11 @@
+{
+  "sha": "1cc4f362b63c6251fe8e020e02d997f66f03b395",
+  "argv": [
+    "bash",
+    "-ec",
+    "export SHELL=/bin/zsh; export ZDOTDIR=$(mktemp -d \"$B/net-zdot-XXXXXX\")\nctest --test-dir \"$B/place\" --no-tests=error -R \"^studio_session$\" -V --timeout 400 >\"$B/session.log\" 2>&1\ngrep -E \"Test +#|tests passed,|PASS Studio (managed|lobby|fleet)\" \"$B/session.log\"\ngrep -q \"0 tests failed out of 1\" \"$B/session.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/network-session-773b14710f.log.txt",
+  "sha256": "716a0fe36a5e3bdae516dc1b0cf704e6635d5c82ba551d25733aed6f4e644e57"
+}

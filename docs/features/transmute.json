@@ -131,7 +131,15 @@
     "docs/evidence/pr657-workshop.json",
     "docs/evidence/pr657-shared.json",
     "docs/evidence/pr657-workshop.log.txt",
-    "docs/evidence/pr657-shared.log.txt"
+    "docs/evidence/pr657-shared.log.txt",
+    "docs/evidence/pr657-workshop-99e6ca9dee.json",
+    "docs/evidence/pr657-workshop-99e6ca9dee.log.txt",
+    "docs/evidence/pr657-shared-99e6ca9dee.json",
+    "docs/evidence/pr657-shared-99e6ca9dee.log.txt",
+    "docs/evidence/pr657-workshop-38fe19dd48.json",
+    "docs/evidence/pr657-workshop-38fe19dd48.log.txt",
+    "docs/evidence/pr657-shared-38fe19dd48.json",
+    "docs/evidence/pr657-shared-38fe19dd48.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -314,10 +322,10 @@
         "docs/evidence/main-510-shared.json",
         "docs/evidence/main-510-workshop.log.txt",
         "docs/evidence/main-510-shared.log.txt",
-        "docs/evidence/pr657-workshop.json",
-        "docs/evidence/pr657-shared.json",
-        "docs/evidence/pr657-workshop.log.txt",
-        "docs/evidence/pr657-shared.log.txt"
+        "docs/evidence/pr657-workshop-38fe19dd48.json",
+        "docs/evidence/pr657-shared-38fe19dd48.json",
+        "docs/evidence/pr657-workshop-38fe19dd48.log.txt",
+        "docs/evidence/pr657-shared-38fe19dd48.log.txt"
       ]
     },
     "handoff": {
@@ -380,7 +388,7 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/pr657-workshop.json",
-    "docs/evidence/pr657-shared.json"
+    "docs/evidence/pr657-workshop-38fe19dd48.json",
+    "docs/evidence/pr657-shared-38fe19dd48.json"
   ]
 }

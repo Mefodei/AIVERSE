@@ -165,9 +165,15 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Targets 5.1.0. Release and site publication pending before main.",
-      "evidence": []
+      "status": "pass",
+      "note": "Public fracture, deformation and plant channels. Local RU/EN devlog package with reviewed captures. The desktop Studio session uses native Place processes and UDP. No web demo under the release-site exception. This checks material readiness only. External publication and release are separate.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-22-network-prediction.json",
+        "docs/evidence/multiplayer-wave-six-policy.png",
+        "docs/evidence/multiplayer-wave-seven-physics.png",
+        "docs/evidence/multiplayer-wave-eight-state.png",
+        "docs/agents/contracts/release-site.md"
+      ]
     }
   },
   "integrations": {

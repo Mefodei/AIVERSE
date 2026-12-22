@@ -9,15 +9,17 @@
   "summary": "Для внешних GLB, PLY и SPZ импортёр проверяет сведения о правах и содержимое файла до записи ресурса в проект.",
   "summaryEn": "For external GLB, PLY and SPZ files, the importer checks rights declarations and file contents before adding an asset to the project.",
   "body": [
-    "Для GLB проверяются данные вершин во встроенном буфере. Сканы PLY и SPZ читает декодер движка. Пользователь должен иметь право на использование файла."
+    "Импортёр проверяет вершины во встроенном буфере GLB, а сканы PLY и SPZ читает декодером движка. Для экспорта FLiTo нужно отдельно подтвердить право на использование.",
+    "В панели Build нажмите Check declarations. Если в реестре запрещено коммерческое использование файла, Studio покажет его имя и заблокирует выпуск. При релизной сборке проверяются также контрольные суммы файлов."
   ],
   "bodyEn": [
-    "GLB checks cover vertex data in the embedded buffer. The engine decodes PLY and SPZ scans. Users must have permission to use their files."
+    "The importer validates vertices in the embedded GLB buffer and reads PLY and SPZ scans with the engine decoder. FLiTo exports require a separate grant.",
+    "Choose Check declarations in the Build panel. If the ledger denies commercial use of a file, Studio identifies it and blocks the release. Release builds also check file hashes."
   ],
-  "verified": "Проверили синтетические файлы, запись в реестр лицензий и повторное чтение проекта через MCP.",
-  "verifiedEn": "Tests covered synthetic assets, licence ledger entries and reopening a project through MCP.",
-  "limits": "Движок не запускает FLiTo и не включает веса модели. Для проверки реального экспорта нужен файл с подтверждённым разрешением. Остались проверки на целевых платформах.",
-  "limitsEn": "The engine does not run FLiTo or include its weights. A real export with confirmed usage rights and target platform checks are still needed.",
+  "verified": "В Studio на Mac повторно открыли проект с синтетическими GLB, PLY и SPZ. Через MCP прочитали узел Vase и по одной точке в обоих сканах. После запрета на один PLY проверка заблокировала выпуск.",
+  "verifiedEn": "We reopened a project with synthetic GLB, PLY and SPZ files in Studio on Mac. MCP read the Vase node and one point in each scan. Denying commercial use of the PLY blocked the release check.",
+  "limits": "Проверка сверяет декларации и не подтверждает подлинность разрешений. Движок не запускает FLiTo и не включает веса модели. Реальный экспорт не проверяли, поскольку нет разрешения.",
+  "limitsEn": "The checks validate declarations and cannot authenticate grants. The engine does not run FLiTo or include its weights. We had no permission to test a real export.",
   "branch": "main",
   "commit": "99c9e654e38757feae8e0f505a6ad157cf66e0ca",
   "links": [
@@ -26,5 +28,21 @@
       "href": "docs/asset-licenses.md"
     }
   ],
-  "media": []
+  "media": [
+    {
+      "src": "docs/evidence/studio-publication-510-static_geometry.png",
+      "caption": "После импорта тестового GLB модель Vase видна в панели статической геометрии Studio.",
+      "captionEn": "The Studio static geometry panel lists Vase after importing the test GLB."
+    },
+    {
+      "src": "docs/evidence/studio-publication-510-approved.png",
+      "caption": "Панель Build приняла декларации трёх тестовых файлов.",
+      "captionEn": "Build accepted the declarations for all three test files."
+    },
+    {
+      "src": "docs/evidence/studio-publication-510-denied.png",
+      "caption": "После изменения разрешения Studio указывает на sample.ply и блокирует выпуск.",
+      "captionEn": "After a permission change, Studio flags sample.ply and blocks the release."
+    }
+  ]
 }

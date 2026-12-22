@@ -1,0 +1,11 @@
+{
+  "sha": "66098cc11b5ed69143f7f23f7314ecb31dd6314d",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -eo pipefail\nexport AIVERSE_NO_FOCUS=1\nbin=\"$Q/engine/actor/aiverse_actor_transport_tests\"\ntest -x \"$bin\"\nfor i in 1 2 3; do\n  log=\"$R/authority-$i.log\"\n  python3.12 -B tests/actor/authority_handoff.py \"$Q/aiverse_actor_server\" \"$bin\" >\"$log\" 2>&1 || { echo \"FAILED authority trial $i\";exit 1; }\n  grep -F \"PASS authority handoff\" \"$log\"\n  grep -F \"PASS authority crash recovery\" \"$log\"\n  grep -F \"PASS authority automatic UDP failover\" \"$log\"\n  grep -F \"PASS missing world\" \"$log\"\ndone"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/network-handoff-66098cc11b.log.txt",
+  "sha256": "2a998187fd44c21e56eaf19f07d76eab88d613d72323708a518217eabfbd1709"
+}

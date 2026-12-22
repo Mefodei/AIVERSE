@@ -1,0 +1,8 @@
+v22.23.5
+# tests 29
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 353.94725

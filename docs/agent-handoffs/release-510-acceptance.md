@@ -1,75 +1,99 @@
 # 5.1.0 acceptance inventory
 
-Candidate based on main `944ddf644ecdd666e8f108446dc3087ebc6eca92` on 2026-12-21. No release authorization.
-The site lists 65 roadmap rows targeting 5.1.0, including 21 done,
-36 in progress and 8 planned. STRATA, VIVID and external import have
+[Main integration](main-510-publication.md) tested at `38fe19dd481878a118cd6de266c2e65181fb8da3` based on main `773b14710f9c5ed8d7ec6a7343a35e13c756c2af`. No release authorization.
+The site lists 65 roadmap rows targeting 5.1.0, including 56 done,
+one in progress and 8 planned. STRATA, VIVID and external import have
 separate delivery and acceptance rows. Count each feature once.
 
 Scope comes from docs/devlog/systems.json (target 5.1.0), mapped through
 docs/agents/feature-policy.json or a matching manifest ID. For each file in the table run
 `python3 tools/agents/check_feature.py --ready docs/features/<id>.json`
-from a clean full-history checkout. The strict check passed six of 54.
-31 have unrun checks. 47 need new evidence because tracked paths changed.
-These groups overlap. A stale report does not establish a runtime failure.
-Repeat the affected suites on one stable candidate before updating reports.
-Do not close missing platform, publishing or permission checks by inference.
+from a clean full-history checkout. The strict check passed 53 of 54.
+Only manual MIMIC physical capture is outstanding in these manifests. All reports
+are current for this candidate. This includes earlier verified platform
+evidence where the feature paths still match.
 
 | Manifest | Unrun checks | Evidence | Strict gate |
 |---|---|---|---|
-| asset-license-ledger | performance, platforms, examples, publishing | repeat | open |
-| chronos-doubles | — | repeat | open |
-| ecs-planet-surface-lights | mcp, performance, platforms, publishing | repeat | open |
-| flito-image-to-3d | studio, platforms, publishing | repeat | open |
-| fold | — | repeat | open |
-| forensics | — | repeat | open |
-| glyph | — | repeat | open |
-| grass-ecosystem-traits | performance, platforms, publishing | repeat | open |
-| living-ecosystem-traits | performance, platforms, publishing | repeat | open |
-| multiplayer-wave-eight | publishing | current | open |
-| multiplayer-wave-eighteen | publishing | repeat | open |
-| multiplayer-wave-eleven | — | repeat | open |
-| multiplayer-wave-fifteen | publishing | repeat | open |
-| multiplayer-wave-five | publishing | repeat | open |
-| multiplayer-wave-four | publishing | repeat | open |
-| multiplayer-wave-fourteen | publishing | repeat | open |
-| multiplayer-wave-nine | publishing | repeat | open |
+| asset-license-ledger | — | current | pass |
+| chronos-doubles | — | current | pass |
+| ecs-planet-surface-lights | — | current | pass |
+| flito-image-to-3d | — | current | pass |
+| fold | — | current | pass |
+| forensics | — | current | pass |
+| glyph | — | current | pass |
+| grass-ecosystem-traits | — | current | pass |
+| living-ecosystem-traits | — | current | pass |
+| multiplayer-wave-eight | — | current | pass |
+| multiplayer-wave-eighteen | — | current | pass |
+| multiplayer-wave-eleven | — | current | pass |
+| multiplayer-wave-fifteen | — | current | pass |
+| multiplayer-wave-five | — | current | pass |
+| multiplayer-wave-four | — | current | pass |
+| multiplayer-wave-fourteen | — | current | pass |
+| multiplayer-wave-nine | — | current | pass |
 | multiplayer-wave-nineteen | — | current | pass |
-| multiplayer-wave-one | platforms, publishing | repeat | open |
-| multiplayer-wave-seven | publishing | repeat | open |
-| multiplayer-wave-seventeen | publishing | repeat | open |
-| multiplayer-wave-six | publishing | repeat | open |
-| multiplayer-wave-sixteen | publishing | repeat | open |
-| multiplayer-wave-ten | publishing | repeat | open |
-| multiplayer-wave-thirteen | publishing | repeat | open |
-| multiplayer-wave-three | publishing | repeat | open |
-| multiplayer-wave-twelve | publishing | repeat | open |
-| multiplayer-wave-two | publishing | repeat | open |
-| nexus | — | repeat | open |
-| oath | — | repeat | open |
-| palimpsest | — | repeat | open |
-| parallax | — | repeat | open |
-| polaris | — | repeat | open |
-| project-place | platforms, publishing | repeat | open |
+| multiplayer-wave-one | — | current | pass |
+| multiplayer-wave-seven | — | current | pass |
+| multiplayer-wave-seventeen | — | current | pass |
+| multiplayer-wave-six | — | current | pass |
+| multiplayer-wave-sixteen | — | current | pass |
+| multiplayer-wave-ten | — | current | pass |
+| multiplayer-wave-thirteen | — | current | pass |
+| multiplayer-wave-three | — | current | pass |
+| multiplayer-wave-twelve | — | current | pass |
+| multiplayer-wave-two | — | current | pass |
+| nexus | — | current | pass |
+| oath | — | current | pass |
+| palimpsest | — | current | pass |
+| parallax | — | current | pass |
+| polaris | — | current | pass |
+| project-place | — | current | pass |
 | rating-sign-520 | — | current | pass |
-| replica-fields | platforms, publishing | repeat | open |
-| replica-mirrors | — | repeat | open |
-| replica-visuals | publishing | repeat | open |
-| resonance | — | repeat | open |
-| simd-hot-loops | — | repeat | open |
-| sprite-deformation | platforms, publishing | repeat | open |
-| strata-vertex-pages | studio, performance, platforms, publishing | repeat | open |
-| terraweave-photo-foliage | performance, platforms, publishing | repeat | open |
+| replica-fields | — | current | pass |
+| replica-mirrors | — | current | pass |
+| replica-visuals | — | current | pass |
+| resonance | — | current | pass |
+| simd-hot-loops | — | current | pass |
+| sprite-deformation | — | current | pass |
+| strata-vertex-pages | — | current | pass |
+| terraweave-photo-foliage | — | current | pass |
 | tests-tools-off-520 | — | current | pass |
 | touch-scroll-test-timing | — | current | pass |
 | transmute | — | current | pass |
-| typed-ecs-replication | platforms, publishing | repeat | open |
-| umbra | — | repeat | open |
-| video-mocap | platforms | repeat | open |
-| vivid-humanoit | platforms, publishing | repeat | open |
-| web-map-ready | — | repeat | open |
-| web-parallel-bootstrap | — | repeat | open |
+| typed-ecs-replication | — | current | pass |
+| umbra | — | current | pass |
+| video-mocap | platforms | current | open |
+| vivid-humanoit | — | current | pass |
+| web-map-ready | — | current | pass |
+| web-parallel-bootstrap | — | current | pass |
 | web-shadow-fit | — | current | pass |
-| web-transfer | — | repeat | open |
+| web-transfer | — | current | pass |
+
+## Fourth QA wave
+
+[Publication verification](qa-wave-four-510.md) covered the assembled site
+and all [30 local publication packages](release-510-publication.md).
+Fifteen bilingual articles include 42 distinct media files. Two new browser
+demos were exercised through their system pages. Publication readiness
+does not imply deployment. The eight planned roadmap items below still
+need a release scope decision. Merged-tree Mac quick passed. See the integration record above.
+
+## Third QA wave
+
+[Wave three](qa-wave-three-510.md) cleared 25 stale report references
+across 22 manifests and completed both outstanding native Studio checks.
+At that stage the strict gate still required [30 publication checks](release-510-publication.md)
+and one manual MIMIC camera check. Eight planned roadmap items below
+are outside this count. Feature compliance covered 38 manifests with no errors.
+
+## Second QA wave
+
+See [measurements and limitations](qa-wave-two-510.md). The 58 strict
+findings comprise 25 stale report references, 30 pending publications,
+two Studio checks (STRATA and authorized external import) and the
+manual MIMIC camera check. No performance or MCP dimension remains
+marked not run. These figures apply to the local candidate only.
 
 ## Planned scope requiring a delivery decision
 

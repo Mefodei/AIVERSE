@@ -1,0 +1,11 @@
+{
+  "sha": "1cc4f362b63c6251fe8e020e02d997f66f03b395",
+  "argv": [
+    "bash",
+    "-ec",
+    "node --version\nnode --experimental-strip-types --test apps/studio-web/tests/lobbyPolicy.test.mjs apps/studio-web/tests/replicaFields.test.mjs >\"$B/netweb.log\" 2>&1\ngrep -E \"^# (tests|pass|fail|skipped|cancelled|todo|duration_ms)\" \"$B/netweb.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/network-studio-web-773b14710f.log.txt",
+  "sha256": "bb9fc662c73103a4e3210ee2c53d4a70fae62585c48d6bd3505456dd9468370c"
+}

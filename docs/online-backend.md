@@ -378,6 +378,15 @@ Run the additional `mechanics520_recovery_loss` case with the default leases
 and simulated packet loss on both paths. The original smoke test uses fast
 leases. Both use local processes, including HTTP and the control channel.
 
+For the five-second target, enable recovery on at least two remote nodes
+in Studio's lobby settings and start Online with `serve --fast-recovery`
+on a monitored control network. Studio configures the hosts. Only the
+operator selects short leases. Run
+`python3.12 -B tests/online/recovery_deadline.py "$BUILD_ROOT"` to check
+two direct transfers and two with the bad gameplay profile, seed 54000.
+Time runs from before primary termination to the first new agreement.
+The default six-second lease alone can exceed this budget.
+
 ### On-demand battle workers
 
 Install one agent per preconfigured process slot on a trusted host. The agent

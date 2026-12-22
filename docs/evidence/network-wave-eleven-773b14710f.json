@@ -1,0 +1,11 @@
+{
+  "sha": "773b14710f9c5ed8d7ec6a7343a35e13c756c2af",
+  "argv": [
+    "bash",
+    "-ec",
+    "ctest --test-dir \"$BUILD_ROOT\" -R \"^online_backend$\" --no-tests=error -V >\"$BUILD_ROOT/wave11.log\" 2>&1\ngrep -E \"online checkpoint:|online managed workers:|tests passed,\" \"$BUILD_ROOT/wave11.log\"\ngrep -q \"0 tests failed out of 1\" \"$BUILD_ROOT/wave11.log\"\ngrep -q \"ECS snapshot and replay agree: ok\" \"$BUILD_ROOT/wave11.log\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/network-wave-eleven-773b14710f.log.txt",
+  "sha256": "eb0dcf2131be379935571475c06a2cb7c636d1500cc2c7385d700666aaf9ad74"
+}

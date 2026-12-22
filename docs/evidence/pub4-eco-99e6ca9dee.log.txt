@@ -1,0 +1,8 @@
+PASS native GameCore map World Processes hydration, opt-in, persistence, replay and rollback
+planet forest visual fixture PASS
+TerraWeave review fixes: PASS
+planet forest MCP authoring/validation/history/save-reopen PASS
+1/1 Test #1162: studio_session ...................   Passed   45.27 sec
+Photo foliage preview, texture budget, PNG alpha and color, cutout, normals, wind, LOD and negative cases passed.
+Photo foliage PASS
+Photo foliage PASS

@@ -109,10 +109,11 @@
     },
     "platforms": {
       "status": "pass",
-      "note": "macOS native and Studio web components verified. Other hosts untested.",
+      "note": "Mac headless and Studio web repeat. Graphical Place and replica MCP passed on Linux arm64, Linux x64 and Windows MSVC in the staged player profile.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-seven.md",
-        "docs/evidence/multiplayer-wave-seven-dc2f3644f8.json"
+        "docs/evidence/multiplayer-wave-seven-dc2f3644f8.json",
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "dependencies": {
@@ -141,10 +142,11 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Five native suites, 50 Replica tests, 22 Node tests, graphical reconnect and MCP scene launch.",
+      "note": "Mac Fast Debug Place, secure, group and Replica tests plus Studio Session, 29 Node checks, 16-client 4G scenario and MCP save and launch. Staged graphical checks from a738060947.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-seven.md",
-        "docs/evidence/multiplayer-wave-seven-dc2f3644f8.json"
+        "docs/evidence/network-tail-66098cc11b.json",
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "handoff": {
@@ -164,9 +166,15 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Targets 5.1.0. Release and site publication pending before main.",
-      "evidence": []
+      "status": "pass",
+      "note": "Nearby prediction and explicit push compensation settings. Local RU/EN devlog package with reviewed captures. The desktop Studio session uses native Place processes and UDP. No web demo under the release-site exception. This checks material readiness only. External publication and release are separate.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-22-network-prediction.json",
+        "docs/evidence/multiplayer-wave-six-policy.png",
+        "docs/evidence/multiplayer-wave-seven-physics.png",
+        "docs/evidence/multiplayer-wave-eight-state.png",
+        "docs/agents/contracts/release-site.md"
+      ]
     }
   },
   "integrations": {
@@ -188,6 +196,7 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/multiplayer-wave-seven-dc2f3644f8.json"
+    "docs/evidence/network-tail-66098cc11b.json",
+    "docs/evidence/network-platform-a738060947.json"
   ]
 }

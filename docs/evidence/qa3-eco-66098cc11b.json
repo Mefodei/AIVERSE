@@ -1,0 +1,11 @@
+{
+  "sha": "66098cc11b5ed69143f7f23f7314ecb31dd6314d",
+  "argv": [
+    "bash",
+    "-ec",
+    "unset TMPDIR\nexport SHELL=/bin/zsh\nexport ZDOTDIR=$(mktemp -d \"$Q/qa3-zdot-XXXXXX\")\nset -o pipefail\nexport AIVERSE_SOURCE_DIR=\"$PWD\"\nexport AIVERSE_TEMPLATES_DIR=\"$(sed -n 's/^AIVERSE_TEMPLATES_DIR:PATH=//p' \"$N/CMakeCache.txt\")\"\n\"$Q/aiverse_world_processes_gamecore_native_test\"\n\"$N/aiverse_planet_forest_visual_test\"\n\"$Q/aiverse_terraweave_review_fixes_test\"\npython3.12 -B tests/editor/planet_forest_mcp.py --binary \"$B/aiversemcp\" --engine \"$PWD\"\nunset AIVERSE_SOURCE_DIR AIVERSE_TEMPLATES_DIR\nctest --test-dir \"$B\" -R \"^studio_session$\" --no-tests=error --timeout 250 > \"$Q/qa3eco.log\" 2>&1\ngrep 'Passed' \"$Q/qa3eco.log\"\n\"$Q/aiverse_terraweave_photo_foliage_test\"\npython3.12 -B tests/terraweave_photo_mcp.py \"$B/aiversemcp\" \"$PWD\"\npython3.12 -B tests/terraweave_photo_mcp.py \"$B/aiversemcp\" \"$PWD\" \"$B/apps/studio-native/aiverse_studio_session_tests\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/qa3-eco-66098cc11b.log.txt",
+  "sha256": "e51786c4ffa2f7811a959f40a19b4305d005758e2fad164c641f7b57d9a35474"
+}

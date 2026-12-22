@@ -1,0 +1,7 @@
+PASS regional group latency, stale fallback, endpoint validation and load
+PASS regional lost allocation reply reconciled with a single lease
+PASS regional crash, drain, cold agent restore, fresh tickets and two ECS peers
+PASS expired lease fences old relay without rating or late renewal
+online checkpoint: invalid seed and history refused, lost reply reconciled: ok
+online checkpoint: two secure peers, spare worker, ECS snapshot and replay agree: ok
+online managed workers: demand, capacity, crash, fresh tickets, idle shutdown: ok

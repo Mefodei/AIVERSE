@@ -1,0 +1,87 @@
+x86_64-w64-mingw32-g++ (GCC) 16.2.0
+MinGW nav_step_mask_tests.cpp with windows.h first passed
+MinGW Session.cpp compiled
+runtime flags: 381 listed, 0 problems
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+Validated 344 skills, 28 intents and isolated library mappings
+337 entries, 0 errors
+Standalone header passed: engine/core/simd/Simd.h
+Standalone header passed: aiverselib/algorithms/GridSimd.h
+Standalone header passed: aiverselib/algorithms/GridFields.h
+Standalone header passed: engine/spatial/SpatialSimd.h
+Scalar cap: scalar
+neon
+emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a)
+clang++ native nav_step_mask_tests.cpp passed strict syntax
+clang++ scalar nav_step_mask_tests.cpp passed strict syntax
+em++ native nav_step_mask_tests.cpp passed strict syntax
+em++ scalar nav_step_mask_tests.cpp passed strict syntax
+em++ default WebAssembly scalar passed strict syntax
+clang++ ScriptEngine.cpp passed strict syntax default
+clang++ ScriptEngine.cpp passed strict syntax -DAIVERSE_GAME_NO_USER_SCRIPTS=1 -DAIVERSE_GAME_NO_ACTOR_SYSTEMS=1 -DAIVERSE_GAME_NO_VOXEL_SYSTEMS=1
+em++ ScriptEngine.cpp passed strict syntax default
+em++ ScriptEngine.cpp passed strict syntax -DAIVERSE_GAME_NO_USER_SCRIPTS=1 -DAIVERSE_GAME_NO_ACTOR_SYSTEMS=1 -DAIVERSE_GAME_NO_VOXEL_SYSTEMS=1
+arm64-native spatial_query_simd_tests: spatial_query_simd: widest=neon checked=40104 failures=0
+arm64-native grid_simd_tests: grid_simd: widest=neon runs=1200 failures=0
+arm64-native nav_step_mask_tests: nav_step_mask_simd: widest=neon runs=1800 failures=0
+arm64-native neighbor_simd_tests: neighbor parity scalar PASS
+neighbor parity neon PASS
+neighbor parity auto PASS
+wasm-simd128 spatial_query_simd_tests: spatial_query_simd: widest=wasm128 checked=40104 failures=0
+wasm-simd128 grid_simd_tests: grid_simd: widest=wasm128 runs=1200 failures=0
+wasm-simd128 nav_step_mask_tests: nav_step_mask_simd: widest=wasm128 runs=1800 failures=0
+wasm-simd128 neighbor_simd_tests: neighbor parity scalar PASS
+neighbor parity wasm128 PASS
+neighbor parity auto PASS
+wasm-scalar spatial_query_simd_tests: spatial_query_simd: widest=scalar checked=26736 failures=0
+wasm-scalar grid_simd_tests: grid_simd: widest=scalar runs=600 failures=0
+wasm-scalar nav_step_mask_tests: nav_step_mask_simd: widest=scalar runs=1200 failures=0
+wasm-scalar neighbor_simd_tests: neighbor parity scalar PASS
+neighbor parity auto PASS
+SIMD parity: PASS
+SPATIUM migration CPU parity PASS integerQueries=2025 planeQueries=51005
+tests/libraries/spatium_migration.cpp passed on arm64
+math3d_alignment: failures=0
+tests/render/math3d_alignment_test.cpp passed on arm64
+Diagnostic only: translated AppleClang, before
+Translated x86_64, CPUID advertises AVX2, public auto backend sse2. Testing the isolated kernel directly.
+PASS translated step8Avx2 exact visible and invalid masks, cases=458752 lanes=3670016
+translated AVX2 aabb n=65536 visible=1801 median15_us=842.542
+translated AVX2 frustum6 n=65536 visible=5986 median15_us=1097.417
+Diagnostic only: translated AppleClang, after
+Translated x86_64, CPUID advertises AVX2, public auto backend sse2. Testing the isolated kernel directly.
+PASS translated step8Avx2 exact visible and invalid masks, cases=458752 lanes=3670016
+translated AVX2 aabb n=65536 visible=1801 median15_us=360.208
+translated AVX2 frustum6 n=65536 visible=5986 median15_us=966.541
+Diagnostic only: translated AppleClang, after
+Translated x86_64, CPUID advertises AVX2, public auto backend sse2. Testing the isolated kernel directly.
+PASS translated step8Avx2 exact visible and invalid masks, cases=458752 lanes=3670016
+translated AVX2 aabb n=65536 visible=1801 median15_us=352.500
+translated AVX2 frustum6 n=65536 visible=5986 median15_us=998.875
+Diagnostic only: translated AppleClang, before
+Translated x86_64, CPUID advertises AVX2, public auto backend sse2. Testing the isolated kernel directly.
+PASS translated step8Avx2 exact visible and invalid masks, cases=458752 lanes=3670016
+translated AVX2 aabb n=65536 visible=1801 median15_us=351.042
+translated AVX2 frustum6 n=65536 visible=5986 median15_us=1065.875
+Diagnostic only: translated AppleClang, before
+Translated x86_64, CPUID advertises AVX2, public auto backend sse2. Testing the isolated kernel directly.
+PASS translated step8Avx2 exact visible and invalid masks, cases=458752 lanes=3670016
+translated AVX2 aabb n=65536 visible=1801 median15_us=383.875
+translated AVX2 frustum6 n=65536 visible=5986 median15_us=1064.792
+Diagnostic only: translated AppleClang, after
+Translated x86_64, CPUID advertises AVX2, public auto backend sse2. Testing the isolated kernel directly.
+PASS translated step8Avx2 exact visible and invalid masks, cases=458752 lanes=3670016
+translated AVX2 aabb n=65536 visible=1801 median15_us=365.167
+translated AVX2 frustum6 n=65536 visible=5986 median15_us=1051.375
+Testing masks arm64
+PASS scalar AABB and 1-6 planes masks=458752 lanes=6881280 flags, fail-open invalid count and ordered append
+PASS neon AABB and 1-6 planes masks=458752 lanes=6881280 flags, fail-open invalid count and ordered append
+Testing masks x86_64
+PASS scalar AABB and 1-6 planes masks=458752 lanes=6881280 flags, fail-open invalid count and ordered append
+PASS sse2 AABB and 1-6 planes masks=458752 lanes=6881280 flags, fail-open invalid count and ordered append
+PASS scalar AABB and 1-6 planes masks=458752 lanes=6881280 flags, fail-open invalid count and ordered append
+PASS wasm128 AABB and 1-6 planes masks=458752 lanes=6881280 flags, fail-open invalid count and ordered append
+PASS apple AVX2 function, movemasks 3 one return, no YMM or branch from vzeroupper to return
+PASS mingw AVX2 function, movemasks 3 one return, no YMM or branch from vzeroupper to return

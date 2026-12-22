@@ -70,7 +70,7 @@
       "note": "game_file_read and game_file_write verified with custom network settings.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-four.md",
-        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "studio": {
@@ -107,15 +107,18 @@
       "note": "Constant-time per-connection counters and bounded 512-byte removal batch test with 900 objects.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-four.md",
-        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json",
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "platforms": {
       "status": "pass",
-      "note": "macOS native and Studio web components verified. Other hosts untested.",
+      "note": "Prior native macOS coverage. Focused Linux x64 and arm64 plus Windows MSVC passed with staged Place, graphical and headless scenes, Studio session and replica MCP. Windows additionally passed ten repeats each of the bundled and project arena headless profiles after the status observer fix.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-four.md",
-        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+        "docs/evidence/multiplayer-wave-four-900e2b3523.json",
+        "docs/evidence/network-platform-a738060947.json",
+        "docs/agent-handoffs/replica-platform-510.md"
       ]
     },
     "dependencies": {
@@ -131,7 +134,7 @@
       "note": "Isolated Place groups, peer telemetry and secure tests passed.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-four.md",
-        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "examples": {
@@ -144,10 +147,10 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Five native suites and 15 Studio web tests, including delivery cadence, cap and peer reuse.",
+      "note": "Ten native CTests with explicit snapshot, loss, RPC, prediction and prefab checks. Studio frontend tests, graphical reconnect and MCP scene launch passed.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-four.md",
-        "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "handoff": {
@@ -167,9 +170,15 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Targets 5.1.0. Release and site publication pending.",
-      "evidence": []
+      "status": "pass",
+      "note": "Snapshot budget controls and delivery counters. Local RU/EN devlog package with reviewed captures. The desktop Studio session uses native Place processes and UDP. No web demo under the release-site exception. This checks material readiness only. External publication and release are separate.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-22-network-traffic.json",
+        "docs/evidence/multiplayer-wave-four-budget.png",
+        "docs/evidence/multiplayer-wave-five-simulation.png",
+        "docs/evidence/multiplayer-wave-six-links.png",
+        "docs/agents/contracts/release-site.md"
+      ]
     }
   },
   "integrations": {
@@ -190,6 +199,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/multiplayer-wave-four-900e2b3523.json"
+    "docs/evidence/network-platform-a738060947.json"
   ]
 }

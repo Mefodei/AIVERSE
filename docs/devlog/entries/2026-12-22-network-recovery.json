@@ -1,0 +1,39 @@
+{
+  "id": "2026-12-22-network-recovery",
+  "date": "2026-12-22",
+  "system": "network",
+  "status": "done",
+  "author": "network",
+  "branch": "main",
+  "commit": "3570cfa870",
+  "title": "Как подготовить резерв для сетевой дуэли",
+  "summary": "Если сервер матча пропадёт, Online может продолжить игру на другом узле с последней согласованной контрольной точки.",
+  "body": [
+    "В Studio откройте Remote servers и включите Recovery у двух готовых узлов одной очереди. До начала игры проверьте совместимость сборок и синхронизацию часов. Разница между часами хостов должна быть меньше секунды.",
+    "Пока длится матч, Online регулярно продлевает право сервера вести игру и получает согласованное состояние. При потере связи Online ждёт окончания этого права с запасом на расхождение часов. Затем игроки получают новые данные для входа на резервный узел."
+  ],
+  "verified": "Переход между двумя серверами проверили на одной машине. На кадре показана конфигурация Studio с учебными адресами.",
+  "limits": "Настройка действует только для новых матчей. Нужны отдельные серверные процессы вне браузера. Время восстановления зависит от связи и параметров ожидания.",
+  "titleEn": "Set up a spare server for a duel",
+  "summaryEn": "If a match server disappears, Online can resume the game on another node from the last agreed checkpoint.",
+  "bodyEn": [
+    "Open Remote servers in Studio and enable Recovery on two ready nodes in the same queue. Check build compatibility and clock synchronization before starting a match. Keep the clocks less than one second apart.",
+    "Online regularly renews the server’s lease to run the match and receives agreed state. If contact breaks, Online waits for the lease to expire with an allowance for clock differences. Players then receive new credentials for the replacement node."
+  ],
+  "verifiedEn": "We checked the transfer between two servers on one machine. The capture shows a Studio configuration with example addresses.",
+  "limitsEn": "Only new matches get this protection. Recovery needs server processes outside the browser. Timing depends on connectivity and timeout settings.",
+  "media": [
+    {
+      "src": "docs/evidence/multiplayer-wave-eighteen-studio.png",
+      "caption": "Учебная очередь duel. На двух готовых узлах включено восстановление новых матчей.",
+      "captionEn": "The sample duel queue has two ready nodes with recovery enabled for new matches."
+    }
+  ],
+  "links": [
+    {
+      "href": "docs/online-backend.md",
+      "title": "Настройка серверов и восстановление",
+      "titleEn": "Server setup and recovery"
+    }
+  ]
+}

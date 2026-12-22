@@ -1,0 +1,11 @@
+{
+  "sha": "6485de6c8f13425b6ca8ba9a9fb014f1665cdc2d",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -o pipefail\ngrep -E \"^AIVERSE_VULKAN:|^ANDROID_ABI:|^ANDROID_PLATFORM:|^AIVERSE_SPIRV_OPT:|^CMAKE_BUILD_TYPE:\" \"$A/CMakeCache.txt\"\nshasum -a 256 \"$A/aiverse_strata_android_orbit\" |cut -c1-64\npython3.12 -B tests/render/strata_android_orbit.py \"$A/aiverse_strata_android_orbit\"\ngrep -E \"^CMAKE_BUILD_TYPE:|^CMAKE_OSX_ARCHITECTURES:|^AIVERSE_STRATA_METAL_GPU_TESTS:\" \"$B/mac/CMakeCache.txt\"\nMTL_DEBUG_LAYER=1 ctest --test-dir \"$B/mac\" --output-on-failure --no-tests=error -R \"^strata_(metal_mesh_pages|index_residency|disk_pages)$\" > \"$Q/ctest\" 2>&1\ngrep -E \"Test .* Passed|100% tests passed\" \"$Q/ctest\"\ngrep -q \"100% tests passed, 0 tests failed out of 3\" \"$Q/ctest\"\nshasum -a 256 demos/model-triplanar/models/sculpt.glb\npython3.12 -B tests/render/strata_metal_orbit.py \"$B/mac/aiverse_strata_metal_mesh_pages\" 2>&1 | grep -E \"Metal device|Sculpt orbit|^frames=|^budget=|^sculpt triangles|^PASS\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/strata-dual-510.log.txt",
+  "sha256": "5ef3c12f60d7c416e7d24766b2a2470885b3e2a92b768ada94ab6c59e8b40039"
+}

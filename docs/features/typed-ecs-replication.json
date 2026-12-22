@@ -23,7 +23,9 @@
     "skills/network/aiverse-place-server/SKILL.md",
     "skills/network/aiverse-replica/SKILL.md",
     "tests/editor/replica_fields_mcp.py",
-    "tests/place/place_tests.cpp"
+    "tests/place/place_tests.cpp",
+    "docs/evidence/network-feed-38fe19dd48.json",
+    "docs/evidence/network-feed-38fe19dd48.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -70,8 +72,7 @@
       "status": "pass",
       "note": "Existing game file read and write with optimistic concurrency and reopen.",
       "evidence": [
-        "tests/editor/replica_fields_mcp.py",
-        "docs/evidence/typed-ecs-replication-7bb5e9eb5b.json"
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "studio": {
@@ -107,14 +108,20 @@
       "status": "pass",
       "note": "Filtered reliable state and payload budgets tested. Place Fast Debug load covers the original scene, not high-frequency transform churn.",
       "evidence": [
-        "docs/evidence/typed-ecs-replication-7bb5e9eb5b.json"
+        "docs/evidence/typed-ecs-replication-7bb5e9eb5b.json",
+        "docs/evidence/network-platform-3a6805c993.json",
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Native macOS tested. Linux and Windows verification pending.",
+      "status": "pass",
+      "note": "Prior native macOS coverage. Focused Linux x64 and arm64 plus Windows MSVC passed with staged Place, graphical and headless scenes, Studio session and replica MCP. Windows additionally passed ten repeats each of the bundled and project arena headless profiles after the status observer fix. The feed recheck verifies the original four CI logs against unchanged scoped sources and validates the combined publication feed locally. No new platform jobs ran.",
       "evidence": [
-        "docs/agent-handoffs/typed-ecs-replication.md"
+        "docs/agent-handoffs/typed-ecs-replication.md",
+        "docs/evidence/network-platform-3a6805c993.json",
+        "docs/agent-handoffs/replica-platform-510.md",
+        "docs/evidence/network-platform-a738060947.json",
+        "docs/evidence/network-feed-38fe19dd48.json"
       ]
     },
     "dependencies": {
@@ -128,8 +135,7 @@
       "status": "pass",
       "note": "Native World writes, transfer and revocation, stale requests, entity removal, mirror and field bounds.",
       "evidence": [
-        "tests/place/place_tests.cpp",
-        "docs/evidence/typed-ecs-replication-7bb5e9eb5b.json"
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "examples": {
@@ -144,7 +150,7 @@
       "status": "pass",
       "note": "Focused native, packaged player, real project launch and web checks.",
       "evidence": [
-        "docs/evidence/typed-ecs-replication-7bb5e9eb5b.json"
+        "docs/evidence/network-platform-a738060947.json"
       ]
     },
     "handoff": {
@@ -162,9 +168,16 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Public showcase and release gate deferred to main.",
-      "evidence": []
+      "status": "pass",
+      "note": "Typed public pose bound to LocalTransform.position. Local RU/EN devlog package with reviewed captures. The desktop Studio session uses native Place processes and UDP. No web demo under the release-site exception. This checks material readiness only. External publication and release are separate.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-22-network-place-scene.json",
+        "docs/evidence/replica-visuals-arena.png",
+        "docs/evidence/replica-visuals-inspector.png",
+        "docs/evidence/multiplayer-wave-four-monitor.png",
+        "docs/agents/contracts/release-site.md",
+        "docs/evidence/network-feed-38fe19dd48.json"
+      ]
     }
   },
   "integrations": {
@@ -184,6 +197,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/typed-ecs-replication-7bb5e9eb5b.json"
+    "docs/evidence/network-feed-38fe19dd48.json"
   ]
 }

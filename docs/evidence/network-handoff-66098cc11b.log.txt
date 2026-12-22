@@ -1,0 +1,12 @@
+PASS authority handoff at tick 96, byte-identical durable state at tick 150
+PASS authority crash recovery from disk at tick 49 with byte-identical durable state
+PASS authority automatic UDP failover after primary loss and failed dial peer exit=0 states=['Primary confirmed', 'Standby confirmed slot 1 tick 141 ack 8']
+PASS missing world, stale tick, wrong seed and wrong UUID refused before bind
+PASS authority handoff at tick 96, byte-identical durable state at tick 150
+PASS authority crash recovery from disk at tick 25 with byte-identical durable state
+PASS authority automatic UDP failover after primary loss and failed dial peer exit=0 states=['Primary confirmed', 'Standby confirmed slot 1 tick 138 ack 11']
+PASS missing world, stale tick, wrong seed and wrong UUID refused before bind
+PASS authority handoff at tick 96, byte-identical durable state at tick 150
+PASS authority crash recovery from disk at tick 61 with byte-identical durable state
+PASS authority automatic UDP failover after primary loss and failed dial peer exit=0 states=['Primary confirmed', 'Standby confirmed slot 1 tick 129 ack 8']
+PASS missing world, stale tick, wrong seed and wrong UUID refused before bind

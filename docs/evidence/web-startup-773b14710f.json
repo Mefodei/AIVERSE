@@ -1,0 +1,11 @@
+{
+  "sha": "773b14710f9c5ed8d7ec6a7343a35e13c756c2af",
+  "argv": [
+    "bash",
+    "-ec",
+    "grep -Fq \"commit=$(git rev-parse --short=10 HEAD)\" \"$QUICK/ship-viewport551.log\"\nbrotli --version\nnode --check platform/web/static/start.js\npython3.12 -B tests/web/serve_test.py >\"$TMPDIR/serve.log\" 2>&1\ngrep \"^web preview\" \"$TMPDIR/serve.log\"\npython3.12 -B tests/web/stage_static_test.py . >\"$TMPDIR/stage.log\" 2>&1\ngrep \"^stage_static passed\" \"$TMPDIR/stage.log\"\nfor test in choice boot_steps; do (cd \"$TMPDIR\"; \"$QUICK/aiverse_splash_${test}_tests\" >\"$test.log\" 2>&1); echo \"PASS splash_$test\";done"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/web-startup-773b14710f.log.txt",
+  "sha256": "ec16144f47d39594f1105ec3277c0504124df5a5421e745b0e1f3247c95188fe"
+}

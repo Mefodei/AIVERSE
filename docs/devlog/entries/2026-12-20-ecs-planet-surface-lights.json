@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-20-ecs-planet-surface-lights",
+  "date": "2026-12-20",
+  "system": "ecs",
+  "author": "ecs",
+  "status": "done",
+  "title": "Как ECS хранит поверхность планеты и свет карты",
+  "titleEn": "How ECS stores planet surfaces and map lights",
+  "summary": "Мир ECS хранит поверхность планеты и номер версии рельефа. Источники света карты получили компонент Light.",
+  "summaryEn": "The ECS world stores the planet surface and its terrain revision. Map lights now use the Light component.",
+  "body": [
+    "При загрузке сохранения игра восстанавливает связь поверхности с пространственной сеткой. Studio и запекание освещения читают источники света из одной структуры данных."
+  ],
+  "bodyEn": [
+    "Loading a save restores the link between the surface and its spatial grid. Studio and the light baker read map lights from the same data structure."
+  ],
+  "verified": "Проверили сохранение и откат состояния планеты. В Studio на Mac после запекания света открыли проект заново и проверили сохранённый результат.",
+  "verifiedEn": "We checked planet saves and rollback. In Studio on Mac we baked lighting, reopened the project and verified the saved result.",
+  "limits": "Это внутренний перенос данных. Формат сохранений AVS5 и визуальные эффекты не менялись.",
+  "limitsEn": "This internal data migration leaves the AVS5 save format and visual effects unchanged.",
+  "branch": "main",
+  "commit": "b0723e838a0060c29691a10ad2c9c2a37d8172ea",
+  "links": [
+    {
+      "title": "ECS",
+      "href": "docs/planets.md"
+    }
+  ],
+  "media": []
+}

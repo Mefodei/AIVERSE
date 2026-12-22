@@ -240,3 +240,12 @@ and 51005 plane cases. The arm64 matrix alignment test passed. The full
 Mac quick on 050e5ae9a1 was for a previous revision. It had 1004 passes,
 seven skips and three failures (aiverse_tests world tree, compute catalog
 and numeric debt). Repeat CI and the Mac gate on the final combined tree.
+
+Stage 8105f63b8784cc45393e1c469e08c4463f37543b repeated the compiler
+and parity matrix on 773b14710f9c5ed8d7ec6a7343a35e13c756c2af.
+docs/features/simd-hot-loops.json now points at
+docs/evidence/simd-repeat-773b14710f.json. The strict gate passed.
+For each backend tested, 458752 masks and 6881280 lanes passed across
+arm64 (scalar, NEON), translated x86_64 (scalar, SSE2) and WebAssembly
+(scalar, SIMD128). Apple and MinGW AVX2 assembly checks passed. Rosetta
+AVX2 timing is diagnostic only. Next verify the aggregate release gate.

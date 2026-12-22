@@ -41,3 +41,36 @@ On codex/landing_510_main, bash demos/mechanics520/build.sh regenerated the bund
 Tested c084059162123fc84cc4271cbe993b4dce3a548f on codex/landing_510_main. The [82 integration tests](../evidence/pr657-workshop.json) and [25 shared API tests](../evidence/pr657-shared.json) passed. Their paired logs record the exact selection, 36 scale cases and the replay and networking outcomes. With 1329 of 5429 packets dropped, both clients matched on 90 + 46 paired ticks. Both COW modes matched after 6001 confirmed ticks, 9 rollbacks and 34 resimulations. All 29 feature records passed structural validation.
 
 The [expanded portable workflow](https://github.com/chromealex/AIVERSE/actions/runs/50727722205) passed on Windows and Linux including optimized GCC, MinGW, MSVC structure restore, Clang checkpoint compilation, both numeric modes and Mesa GLES. Site build with the new demo root passed all 42 parity checks in nine languages. The five pinned demo files passed digest and portability checks. The GameCore optional-module job still hits pre-existing GCC indentation errors in unchanged vehicle headers. No warning flags or historical statuses were relaxed. Next run the complete Mac quick on the exact squash, retain the approved six historical checks, verify the deployed demo and Site after integration.
+
+## Workshop acceptance on main, 2026-12-21
+
+On codex/workshop-qa-510 commit ab3fe75a1a58b86dae46318fb996c735615949d7
+refreshes [the shared report](../evidence/pr657-workshop.json) and
+[log](../evidence/pr657-workshop.log.txt) for clean main
+773b14710f9c5ed8d7ec6a7343a35e13c756c2af. The existing quick build lacked
+Workshop and Metal targets. Use an isolated external build root B with
+mac, check, logs, tmp and modules directories. Configure mac with Ninja,
+Debug, AIVERSE_DEBUG_INFO=none, deterministic numeric mode, native directory
+examples/native/mechanics520/native and AIVERSE_SPATIUM_METAL_GPU_TESTS=ON.
+The first target selection lacked studio_session. Enabling
+AIVERSE_BUILD_STUDIO_HTML5 and AIVERSE_ENABLE_CLOTH matched the original
+profile. The report contains the target list and exact commands.
+
+First filtered quick ran 81/82 successfully. In mechanics520_recovery
+the clients agreed through tick 1260 but the initial checkpoint wait
+expired before the server was stopped. The trace did not distinguish
+missing frames from missing Workshop observations. The loss case passed.
+Two consecutive isolated repeats of the direct case passed in 42.51 s
+total. Without source changes the full rerun passed 82/82, including
+Studio, HUD touch and mouse, Metal client recovery, compiled replay and
+networking. The extra Metal, benchmark, MCP and policy checks passed.
+Direct first fresh checkpoint took 3.477 s. The bad profile took 15.922 s
+with 1445 drops out of 6090 and no differences over 73 + 46 paired ticks.
+The test did not specify --max-seconds. Investigate initial observations
+and the 3–5 s latency goal under loss separately.
+
+Strict check_feature.py --ready passed chronos-doubles, fold, forensics,
+glyph, nexus, oath, palimpsest, parallax, polaris, resonance and umbra.
+Diff check and compliance passed. This refresh covers the shared Mac
+suite only. Mac quick NOT RUN on the evidence commit. Run the full gate
+on the final integration tree before main.

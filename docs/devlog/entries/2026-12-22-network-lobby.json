@@ -1,0 +1,44 @@
+{
+  "id": "2026-12-22-network-lobby",
+  "date": "2026-12-22",
+  "system": "network",
+  "status": "done",
+  "author": "network",
+  "branch": "main",
+  "commit": "3570cfa870",
+  "title": "Как разделить дуэли и командные матчи",
+  "summary": "В Studio можно задать размер комнаты и отдельно выбрать, кого принимать в каждую очередь и где запускать её матчи.",
+  "body": [
+    "В настройках лобби разрешите или запретите показ публичных комнат. В примере для дуэли нужны два одиночных игрока. В командную очередь могут встать группы до четырёх человек. Лимит комнаты можно менять отдельно.",
+    "Выберите External для уже работающего сервера. Для локального запуска под управлением Online выберите Managed. Сохраните изменения и перезапустите Online перед проверкой новых правил."
+  ],
+  "verified": "Проверили правила лобби и управление локальными процессами. На кадрах показаны примеры настроек Studio для двух очередей.",
+  "limits": "Серверная часть Online и запуск выделенных процессов требуют отдельного хоста. Браузер не может запустить такой пул.",
+  "titleEn": "Separate queues for duels and team matches",
+  "summaryEn": "Studio lets you choose room capacity, who can enter each queue and where its matches run.",
+  "bodyEn": [
+    "Use lobby settings to allow or hide public room listings. In the example a duel takes two solo players. The squad queue accepts parties of up to four people. Room size has its own setting.",
+    "Choose External for a server that is already running. Choose Managed for a local server that Online starts for you. Save and restart Online before trying the new rules."
+  ],
+  "verifiedEn": "We checked lobby rules and local process management. The captures show two example queue configurations in Studio.",
+  "limitsEn": "Online needs a host to launch dedicated processes. A browser cannot run this pool.",
+  "media": [
+    {
+      "src": "docs/evidence/multiplayer-wave-nine-lobby.png",
+      "caption": "В примере комната рассчитана на шестерых, а очередь duel принимает одиночных игроков.",
+      "captionEn": "In this example rooms hold six people and the duel queue takes solo players."
+    },
+    {
+      "src": "docs/evidence/multiplayer-wave-ten-pool.png",
+      "caption": "Для duel выбран внешний сервер, для squad запуском управляет Online.",
+      "captionEn": "The duel queue uses an external server. Online manages servers for squad."
+    }
+  ],
+  "links": [
+    {
+      "href": "docs/online-backend.md",
+      "title": "Настройка серверов и восстановление",
+      "titleEn": "Server setup and recovery"
+    }
+  ]
+}

@@ -85,9 +85,12 @@
       ]
     },
     "mcp": {
-      "status": "not_run",
-      "note": "Integrated mcp verification pending on the version branch.",
-      "evidence": []
+      "status": "pass",
+      "note": "Live Mac Studio link exercised lightbake_get, lightbake_set, lightbake_bake and lightbake_status, restored missing UVs and verified saved results after reopen. Separate scene entity and planet forest MCP fixtures verified edits and persistence.",
+      "evidence": [
+        "docs/evidence/studio-first-bake-96cdb65d2d.json",
+        "docs/agent-handoffs/studio-first-bake-510.md"
+      ]
     },
     "studio": {
       "status": "pass",
@@ -116,14 +119,20 @@
       "evidence": []
     },
     "performance": {
-      "status": "not_run",
-      "note": "Integrated performance verification pending on the version branch.",
-      "evidence": []
+      "status": "pass",
+      "note": "macOS arm64 -O2 CPU migration paths only. Five processes, median 1.184 ms for 100000 bind/read pairs and 3.76 us per 4096-light traversal, zero ordinary operator new calls in both steady loops. Import median 1.075 ms, 67 new calls. Peak RSS 14893056 bytes. No GPU work in these APIs. Excludes rendering and geometry construction.",
+      "evidence": [
+        "docs/evidence/cpu-budget-510-4756de8.json"
+      ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Integrated platforms verification pending on the version branch.",
-      "evidence": []
+      "status": "pass",
+      "note": "Mac native and Studio MCP plus Windows and Linux passed surface registration, ECS persistence, planetary authority and Studio authored lights. Does not measure visual fidelity. Windows arena.json headless failed separately.",
+      "evidence": [
+        "docs/evidence/desktop-components-8be861b634.json",
+        "docs/agent-handoffs/qa-wave-two-510.md",
+        "docs/evidence/desktop-mac-7205462b16.json"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -174,9 +183,12 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Integrated publishing verification pending on the version branch.",
-      "evidence": []
+      "status": "pass",
+      "note": "RU/EN publication materials verified locally. Deployment pending. Internal data migration with no visual change. The ECS entry explains saves, rollback and shared authored lights. No visual demo required.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-20-ecs-planet-surface-lights.json",
+        "docs/evidence/studio-first-bake-96cdb65d2d.json"
+      ]
     }
   },
   "integrations": {
@@ -199,6 +211,10 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/combined-510-68ef07ad93.json"
+    "docs/evidence/qa3-combined-66098cc11b.json",
+    "docs/evidence/cpu-budget-510-4756de8.json",
+    "docs/evidence/studio-first-bake-96cdb65d2d.json",
+    "docs/evidence/desktop-components-8be861b634.json",
+    "docs/evidence/desktop-mac-7205462b16.json"
   ]
 }

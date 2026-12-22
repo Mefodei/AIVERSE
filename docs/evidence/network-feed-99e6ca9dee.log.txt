@@ -1,0 +1,155 @@
+Source comparison a738060947c0dee150830b3cd8f9ccde879efaad 99e6ca9dee543b6f30df9d3208184c8503b4bcc4
+337 entries, 0 errors
+multiplayer-wave-one scope 68 differences docs/devlog/live/site.json docs/devlog/systems.json docs/features/multiplayer-wave-one.json
+project-place scope 14 differences docs/devlog/live/site.json docs/devlog/systems.json docs/features/project-place.json
+replica-fields scope 23 differences docs/devlog/live/site.json docs/devlog/systems.json docs/features/replica-fields.json
+typed-ecs-replication scope 21 differences docs/devlog/live/site.json docs/devlog/systems.json docs/features/typed-ecs-replication.json
+Unchanged code and tests tests/actor tests/place tests/replica tests/net engine/ecs engine/net apps/place apps/studio-web apps/studio-native/tests apps/studio-native/StudioSession.cpp
+Earlier focused workflow, not a new binary or general CI run. Workflow and temporary CMake registration differ.
+Regenerated feed in memory 25 files including site.json 6b17ea33bbd916b862b9e1db938fc692334ace4d6e4cebf47ee03756b2bf9b3c
+multiplayer-wave-one 2026-12-22-network-place-scene in feed
+project-place 2026-12-22-network-place-scene in feed
+replica-fields 2026-12-22-network-place-scene in feed
+typed-ecs-replication 2026-12-22-network-place-scene in feed
+Checking prior job identities and original log hashes
+network (ubuntu-24.04, linux-release, gcc, g++) 157041065973 job conclusion success log sha256 8a6302bee645f8b7986e5d0b96ad3f1ed04b8aa82f12db9699a564c858eb3b35
+1/1 Test #583: place ............................   Passed   34.19 sec
+1/1 Test #584: place_input ......................   Passed    0.00 sec
+1/1 Test #585: place_secure .....................   Passed    4.07 sec
+1/1 Test #586: place_studio_group ...............   Passed    7.79 sec
+1/1 Test #1165: studio_session ...................   Passed    4.48 sec
+1/1 Test #60: aiverse_replica_tests ............   Passed    0.54 sec
+1/1 Test #58: mp_execution .....................   Passed    0.00 sec
+1/1 Test #59: ecs_cow_rollback_session_test ....   Passed    0.00 sec
+1/1 Test #759: physis_remote_edit ...............   Passed    0.00 sec
+1/1 Test #267: aiverse_net_tests ................   Passed   22.79 sec
+Replica marker peer_snapshot_cap_splits_large_removal_batches
+Replica marker simulated_port_udp_loopback_and_live_disable
+PASS typed_entity_replication_tracks_native_components
+PASS ecs_field_policy_validates_and_filters_player_data
+PASS replica MCP
+PASS scene.json headless
+PASS scene.json graphical
+PASS arena.json graphical
+PASS arena.json headless
+PASS prefabs.json headless
+PASS prefabs.json graphical
+PASS staged assets and all required checks
+PASS ecs_owner_prediction_under_asymmetric_load
+PASS owner_prediction_replays_assignments_and_retires_lease
+PASS place_snapshot_delivery_policy
+PASS visual_range_owner_rpc_and_reentry
+PASS visual_interest_policy_validation
+PASS owner_rpc_server_tick_limits
+PASS prefab_playback_late_join
+network (ubuntu-24.04, linux-release, clang, clang++) 157041066653 job conclusion success log sha256 6b38be17c4768a89d565e3cec8491857ef1e72a87643efe0ddd877eabf8c2c18
+1/1 Test #583: place ............................   Passed   33.90 sec
+1/1 Test #584: place_input ......................   Passed    0.00 sec
+1/1 Test #585: place_secure .....................   Passed    4.08 sec
+1/1 Test #586: place_studio_group ...............   Passed    7.29 sec
+1/1 Test #1165: studio_session ...................   Passed    4.55 sec
+1/1 Test #60: aiverse_replica_tests ............   Passed    0.70 sec
+1/1 Test #58: mp_execution .....................   Passed    0.00 sec
+1/1 Test #59: ecs_cow_rollback_session_test ....   Passed    0.00 sec
+1/1 Test #759: physis_remote_edit ...............   Passed    0.00 sec
+1/1 Test #267: aiverse_net_tests ................   Passed   24.15 sec
+Replica marker peer_snapshot_cap_splits_large_removal_batches
+Replica marker simulated_port_udp_loopback_and_live_disable
+PASS typed_entity_replication_tracks_native_components
+PASS ecs_field_policy_validates_and_filters_player_data
+PASS replica MCP
+PASS scene.json headless
+PASS scene.json graphical
+PASS arena.json graphical
+PASS arena.json headless
+PASS prefabs.json headless
+PASS prefabs.json graphical
+PASS staged assets and all required checks
+PASS ecs_owner_prediction_under_asymmetric_load
+PASS owner_prediction_replays_assignments_and_retires_lease
+PASS place_snapshot_delivery_policy
+PASS visual_range_owner_rpc_and_reentry
+PASS visual_interest_policy_validation
+PASS owner_rpc_server_tick_limits
+PASS prefab_playback_late_join
+network (ubuntu-24.04-arm, linux-release, gcc, g++) 157041066628 job conclusion success log sha256 04b2260ee278276555d93e9fd204d8ae67996aa53d4f431b0ac2a0d872fdf392
+1/1 Test #583: place ............................   Passed   37.40 sec
+1/1 Test #584: place_input ......................   Passed    0.00 sec
+1/1 Test #585: place_secure .....................   Passed    4.08 sec
+1/1 Test #586: place_studio_group ...............   Passed    7.79 sec
+1/1 Test #1165: studio_session ...................   Passed    4.26 sec
+1/1 Test #60: aiverse_replica_tests ............   Passed    0.63 sec
+1/1 Test #58: mp_execution .....................   Passed    0.00 sec
+1/1 Test #59: ecs_cow_rollback_session_test ....   Passed    0.00 sec
+1/1 Test #759: physis_remote_edit ...............   Passed    0.00 sec
+1/1 Test #267: aiverse_net_tests ................   Passed   18.75 sec
+Replica marker peer_snapshot_cap_splits_large_removal_batches
+Replica marker simulated_port_udp_loopback_and_live_disable
+PASS typed_entity_replication_tracks_native_components
+PASS ecs_field_policy_validates_and_filters_player_data
+PASS replica MCP
+PASS scene.json headless
+PASS scene.json graphical
+PASS arena.json graphical
+PASS arena.json headless
+PASS prefabs.json headless
+PASS prefabs.json graphical
+PASS staged assets and all required checks
+PASS ecs_owner_prediction_under_asymmetric_load
+PASS owner_prediction_replays_assignments_and_retires_lease
+PASS place_snapshot_delivery_policy
+PASS visual_range_owner_rpc_and_reentry
+PASS visual_interest_policy_validation
+PASS owner_rpc_server_tick_limits
+PASS prefab_playback_late_join
+network (windows-2022, windows-msvc, msvc) 157041066662 job conclusion success log sha256 507eb36e9efaf5ce75a806d8d64a87b5bd07d8fe03947f4150db19a063137f2f
+1/1 Test #583: place ............................   Passed   47.77 sec
+1/1 Test #584: place_input ......................   Passed    0.01 sec
+1/1 Test #585: place_secure .....................   Passed    4.16 sec
+1/1 Test #586: place_studio_group ...............   Passed    8.25 sec
+1/1 Test #1124: studio_session ...................   Passed   18.46 sec
+1/1 Test #60: aiverse_replica_tests ............   Passed    1.24 sec
+1/1 Test #58: mp_execution .....................   Passed    0.01 sec
+1/1 Test #59: ecs_cow_rollback_session_test ....   Passed    0.01 sec
+1/1 Test #750: physis_remote_edit ...............   Passed    0.01 sec
+1/1 Test #270: aiverse_net_tests ................   Passed   33.93 sec
+Replica marker peer_snapshot_cap_splits_large_removal_batches
+Replica marker simulated_port_udp_loopback_and_live_disable
+PASS typed_entity_replication_tracks_native_components
+PASS ecs_field_policy_validates_and_filters_player_data
+PASS replica MCP
+PASS scene.json headless
+PASS scene.json graphical
+PASS arena.json graphical
+PASS arena.json headless
+PASS prefabs.json headless
+PASS prefabs.json graphical
+PASS staged assets and all required checks
+PASS ecs_owner_prediction_under_asymmetric_load
+PASS owner_prediction_replays_assignments_and_retires_lease
+PASS place_snapshot_delivery_policy
+PASS visual_range_owner_rpc_and_reentry
+PASS visual_interest_policy_validation
+PASS owner_rpc_server_tick_limits
+PASS prefab_playback_late_join
+PASS repeat 1 scene.json
+PASS repeat 1 arena.json
+PASS repeat 2 scene.json
+PASS repeat 2 arena.json
+PASS repeat 3 scene.json
+PASS repeat 3 arena.json
+PASS repeat 4 scene.json
+PASS repeat 4 arena.json
+PASS repeat 5 scene.json
+PASS repeat 5 arena.json
+PASS repeat 6 scene.json
+PASS repeat 6 arena.json
+PASS repeat 7 scene.json
+PASS repeat 7 arena.json
+PASS repeat 8 scene.json
+PASS repeat 8 arena.json
+PASS repeat 9 scene.json
+PASS repeat 9 arena.json
+PASS repeat 10 scene.json
+PASS repeat 10 arena.json
+Verified exact named results and 20 Windows repetitions

@@ -1,0 +1,11 @@
+{
+  "sha": "7804f3ba56e006dc96376b62aa34003f1ab110e6",
+  "argv": [
+    "bash",
+    "-ec",
+    "set -o pipefail\npython3.12 -B tests/online/recovery_deadline.py \"$B/mac\" 2>&1 | grep -E \"Workshop recovery|seconds|^agreed tick|paired view ticks|dropped [0-9]|local simulation start|^PASS|^Journal|^Failed Workshop|^AssertionError\"\n./run-tests.sh --quick --no-build --build-dir \"$B/mac\" --ctest-jobs 1 --filter \"^(online_backend|online_mcp|mechanics520_recovery_loss|mechanics520_network)$\" >\"$Q/targeted\" 2>&1\ngrep -E \"Test .* Passed|100% tests passed|PASS: all\" \"$Q/targeted\"\ngrep -q \"100% tests passed, 0 tests failed out of 4\" \"$Q/targeted\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/workshop-loss-510.log.txt",
+  "sha256": "6494bde682059911d71b907db22bf713664f711b32f041cde3f188b6666eaf0c"
+}

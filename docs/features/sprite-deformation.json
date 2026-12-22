@@ -78,7 +78,25 @@
     "third_party/box3d/src/solver.c",
     "third_party/box3d/src/solver.h",
     "tools/aiversebuild/main.cpp",
-    "tools/mcp/audit_registry.py"
+    "tools/mcp/audit_registry.py",
+    "tools/site/render.py",
+    "site/manifest.json",
+    "demos/sprite-grid/.gitattributes",
+    "demos/sprite-grid/README.md",
+    "demos/sprite-grid/build.sh",
+    "demos/sprite-grid/check.cjs",
+    "demos/sprite-grid/main.cpp",
+    "demos/sprite-grid/template.html",
+    "docs/evidence/pub4-sprite-38fe19dd48.json",
+    "docs/evidence/pub4-sprite-38fe19dd48.log.txt",
+    "docs/evidence/pub4-desktop-38fe19dd48.json",
+    "docs/evidence/pub4-desktop-38fe19dd48.log.txt",
+    "docs/evidence/pub4-mac-38fe19dd48.json",
+    "docs/evidence/pub4-mac-38fe19dd48.log.txt",
+    "docs/evidence/pub4-web-38fe19dd48.json",
+    "docs/evidence/pub4-web-38fe19dd48.log.txt",
+    "docs/evidence/pub4-portal-38fe19dd48.json",
+    "docs/evidence/pub4-portal-38fe19dd48.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -190,9 +208,13 @@
       ]
     },
     "platforms": {
-      "status": "not_run",
-      "note": "Mac development build only. Other platforms pending.",
-      "evidence": []
+      "status": "pass",
+      "note": "Mac development and Metal tests plus desktop CTest on Windows and Linux for mesh deformation, runtime, physics scenes, object deformation, collider shapes and sprite MCP. No mobile GPU result inferred. Windows arena.json headless failed separately.",
+      "evidence": [
+        "docs/evidence/desktop-components-8be861b634.json",
+        "docs/agent-handoffs/qa-wave-two-510.md",
+        "docs/evidence/desktop-mac-7205462b16.json"
+      ]
     },
     "dependencies": {
       "status": "pass",
@@ -249,9 +271,18 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Public demo and release site pending main integration.",
-      "evidence": []
+      "status": "pass",
+      "note": "Verified local RU/EN publication package with WebGL 2 sprite demo, browser captures, InputFlow and engine deformation grid. Browser example excludes Box3D and 3D. Live deployment is separate.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-22-ui-sprite-grid.json",
+        "demos/sprite-grid/README.md",
+        "demos/sprite-grid/check.cjs",
+        "docs/agent-handoffs/sprite-grid-web.md",
+        "docs/devlog/media/2026-12-22-ui-sprite-grid/preset.png",
+        "docs/devlog/media/2026-12-22-ui-sprite-grid/mesh.png",
+        "docs/devlog/media/2026-12-22-ui-sprite-grid/initial.png",
+        "docs/devlog/media/2026-12-22-ui-sprite-grid/mobile.png"
+      ]
     }
   },
   "integrations": {
@@ -275,6 +306,10 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/sprite-deformation-d6ca00b370.json"
+    "docs/evidence/pub4-sprite-38fe19dd48.json",
+    "docs/evidence/pub4-desktop-38fe19dd48.json",
+    "docs/evidence/pub4-mac-38fe19dd48.json",
+    "docs/evidence/pub4-web-38fe19dd48.json",
+    "docs/evidence/pub4-portal-38fe19dd48.json"
   ]
 }

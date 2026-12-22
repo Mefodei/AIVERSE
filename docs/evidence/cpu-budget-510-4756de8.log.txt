@@ -1,0 +1,30 @@
+planet 100000 bind/read pairs 1468.08 us new calls 0
+lights 256 import 73.54 us new calls 47
+lights 256 one traversal 0.23 us new calls over 500 traversals 0
+lights 4096 import 1102.42 us new calls 67
+lights 4096 one traversal 3.89 us new calls over 500 traversals 0
+planet 100000 bind/read pairs 1184.42 us new calls 0
+lights 256 import 74.04 us new calls 47
+lights 256 one traversal 0.23 us new calls over 500 traversals 0
+lights 4096 import 1408.54 us new calls 67
+lights 4096 one traversal 3.72 us new calls over 500 traversals 0
+planet 100000 bind/read pairs 1219.21 us new calls 0
+lights 256 import 77.83 us new calls 47
+lights 256 one traversal 0.23 us new calls over 500 traversals 0
+lights 4096 import 1074.62 us new calls 67
+lights 4096 one traversal 3.87 us new calls over 500 traversals 0
+planet 100000 bind/read pairs 1172.38 us new calls 0
+lights 256 import 70.50 us new calls 47
+lights 256 one traversal 0.25 us new calls over 500 traversals 0
+lights 4096 import 1006.00 us new calls 67
+lights 4096 one traversal 3.65 us new calls over 500 traversals 0
+planet 100000 bind/read pairs 1179.29 us new calls 0
+lights 256 import 70.67 us new calls 47
+lights 256 one traversal 0.22 us new calls over 500 traversals 0
+lights 4096 import 1053.71 us new calls 67
+lights 4096 one traversal 3.76 us new calls over 500 traversals 0
+peak probe RSS bytes 14893056
+audit bytes 1579572 ms [237.322, 8.662, 9.041, 8.338, 8.747] median 8.747 child RSS upper bound bytes 14893056
+PASS changed tail blocked
+audit bytes 101092608 ms [356.84, 348.623, 352.98, 364.524, 353.412] median 353.412 child RSS upper bound bytes 14893056
+PASS changed tail blocked

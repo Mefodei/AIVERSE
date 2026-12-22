@@ -23,6 +23,9 @@
     }
   ],
   "webDemos": {
+    "sprite-grid": {
+      "index.html": "a8a979ff3d1bcef6e937d49bc84be9ed0e44c835fe1ee7fa712956bb9e63dd93"
+    },
     "transmute": {
       "THIRD_PARTY_NOTICES.txt": "2574ed47442b86aef91b7f56ea7f832ee7893372a77ee68f4d5a2b68b82a1aeb",
       "index.html": "3fdb15d007522db8f6a912277a77ae7665569e9582b6e500ac9965afcde51b06",
@@ -403,6 +406,12 @@
       "index.js": "b8f70f7d0c456601e81a3ccbcd0241a0d62169b04accf388727dfbc4daceaf25",
       "index.wasm": "960a63e39ab23a20802784152902fafbb8542eda0f315f9d9785b453f6eb3d3f",
       "viewer.js": "a41c4964fe0bf91f542be76525224ecb9ed74eb40c11a151e20439be22d51aec"
+    },
+    "ecology": {
+      "THIRD_PARTY_NOTICES.txt": "7b3ced92ede34cc0c6fa442044b264818a66eb467e9361fecac7d329367b77e9",
+      "index.html": "56ababf8be2e67f1bb573e749859e98942af71c1f9e639654e1790fc718b96a7",
+      "index.js": "1737526e2fd8c8961891d55d74ff6932ae4da3845fc0d8c9665b117711197836",
+      "index.wasm": "7dd29b1d43b641571e109b66f987906b016ebdbf17b7b66b555788e5c655c06e"
     }
   }
 }

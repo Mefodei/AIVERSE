@@ -1,0 +1,196 @@
+Compatible Debug source e2cb62dfcb65a730a1d382808a97c5ca3a743f6a
+ 1/82 Test  #218: scene_history .........................   Passed    3.60 sec
+ 2/82 Test  #451: mechanics520_actions ..................   Passed    5.08 sec
+ 3/82 Test  #395: ecs_native_unit_integration_test ......   Passed    0.53 sec
+ 4/82 Test   #54: native_system .........................   Passed    1.23 sec
+ 5/82 Test   #53: script_data ...........................   Passed    1.08 sec
+ 6/82 Test   #56: script_query_access ...................   Passed    0.35 sec
+ 7/82 Test  #404: ecs_native_persistence_test ...........   Passed    0.08 sec
+ 8/82 Test  #627: sun_shadow_cascade_settings ...........   Passed    0.04 sec
+ 9/82 Test    #4: numeric_mode ..........................   Passed    0.15 sec
+10/82 Test    #5: numeric_mode_float ....................   Passed    0.16 sec
+11/82 Test   #34: ecs_transmute_test ....................   Passed    0.19 sec
+12/82 Test   #35: transmute_demo ........................   Passed    0.46 sec
+13/82 Test  #576: ecs_only_engine .......................   Passed    5.77 sec
+14/82 Test   #36: transmute_document ....................   Passed    0.16 sec
+15/82 Test   #37: ecs_transmute_host_test ...............   Passed    0.44 sec
+16/82 Test   #44: ecs_ai_runtime_test ...................   Passed    0.43 sec
+17/82 Test   #45: library_behavior_data .................   Passed    0.20 sec
+18/82 Test   #57: i18n_text .............................   Passed    0.19 sec
+19/82 Test  #201: view_unit_selection_presentation ......   Passed    0.17 sec
+20/82 Test   #59: ecs_cow_rollback_session_test .........   Passed    0.41 sec
+21/82 Test  #244: aiverse_battle_tests ..................   Passed    4.03 sec
+22/82 Test  #243: aiverse_net_tests .....................   Passed  167.51 sec
+23/82 Test  #328: aiverse_hosted_view_tests .............   Passed    7.53 sec
+24/82 Test  #330: library_oath_inventory ................   Passed    0.44 sec
+25/82 Test  #331: library_oath ..........................   Passed    0.19 sec
+26/82 Test  #332: library_fold ..........................   Passed    0.25 sec
+27/82 Test  #335: library_forensics .....................   Passed    0.28 sec
+28/82 Test  #336: library_glyph .........................   Passed    0.27 sec
+29/82 Test  #342: aiverse_gameplay_tests ................   Passed    0.21 sec
+30/82 Test  #343: aiverse_gameplay_generated ............   Passed    0.27 sec
+31/82 Test  #344: aiverse_gameplay_tools ................   Passed   10.33 sec
+32/82 Test  #347: online_backend ........................   Passed   56.83 sec
+33/82 Test  #352: ecs_real_host_replay_test .............   Passed    3.67 sec
+34/82 Test  #359: library_nexus_damage ..................   Passed    0.23 sec
+35/82 Test  #360: library_nexus_channels ................   Passed    0.50 sec
+36/82 Test  #397: ecs_transmute_gamecore_test ...........   Passed    3.42 sec
+37/82 Test  #400: unit_authored_pose_test ...............   Passed    5.71 sec
+38/82 Test  #423: ecs_cross_host_timed_mechanics_test ...   Passed    0.52 sec
+39/82 Test  #425: ecs_cross_host_inventory_test .........   Passed    0.46 sec
+40/82 Test  #433: library_parallax ......................   Passed    0.22 sec
+41/82 Test  #437: library_policy_mechanics ..............   Passed    0.58 sec
+42/82 Test  #438: library_chronos .......................   Passed    0.19 sec
+43/82 Test  #439: library_chronos_ecs ...................   Passed    0.48 sec
+44/82 Test  #440: mechanics520_lab ......................   Passed    1.21 sec
+45/82 Test  #441: mechanics520_project_Time .............   Passed    3.05 sec
+46/82 Test  #442: mechanics520_project_Rules ............   Passed    3.26 sec
+47/82 Test  #443: mechanics520_project_Physics ..........   Passed    2.98 sec
+48/82 Test  #444: mechanics520_actions_Time .............   Passed    3.10 sec
+49/82 Test  #445: mechanics520_actions_Rules ............   Passed    3.08 sec
+50/82 Test  #446: mechanics520_actions_Physics ..........   Passed    3.31 sec
+51/82 Test  #447: mechanics520_time_view ................   Passed    3.27 sec
+52/82 Test  #448: mechanics520_network ..................   Passed   42.87 sec
+53/82 Test  #449: mechanics520_view .....................   Passed    4.89 sec
+54/82 Test  #450: mechanics520_input ....................   Passed    3.12 sec
+55/82 Test  #452: mechanics520_bench ....................   Passed    6.53 sec
+56/82 Test  #453: mechanics520_project ..................   Passed    3.09 sec
+57/82 Test  #454: mechanics520_project_stdio ............   Passed   55.27 sec
+58/82 Test  #455: mechanics520_replay ...................   Passed    0.44 sec
+59/82 Test  #456: mechanics520_rules_host ...............   Passed    2.91 sec
+60/82 Test  #457: library_palimpsest ....................   Passed    0.21 sec
+61/82 Test  #507: transmute_mcp .........................   Passed    3.72 sec
+62/82 Test  #559: compute_profile .......................   Passed    0.19 sec
+63/82 Test  #560: compute_policy ........................   Passed    0.21 sec
+64/82 Test  #571: skill_catalog .........................   Passed    0.57 sec
+65/82 Test  #578: compute_twin_catalog ..................   Passed    0.99 sec
+66/82 Test  #579: numeric_mode_debt .....................   Passed    4.19 sec
+67/82 Test  #772: ai_graph_mcp_stdio ....................   Passed    1.63 sec
+68/82 Test  #785: lockstep_mcp ..........................   Passed    5.70 sec
+69/82 Test  #787: online_mcp ............................   Passed    8.30 sec
+70/82 Test  #832: resonance_policy ......................   Passed    0.17 sec
+71/82 Test  #891: umbra_policy ..........................   Passed    0.16 sec
+72/82 Test  #919: polaris_pairs .........................   Passed    0.18 sec
+73/82 Test  #920: spatium_gpu_contract ..................   Passed    0.15 sec
+74/82 Test #1162: studio_session ........................   Passed   42.17 sec
+75/82 Test  #248: aiverse_tests .........................   Passed  678.40 sec
+76/82 Test  #326: client_controls_frame .................   Passed   21.78 sec
+77/82 Test  #595: mechanics520_recovery .................   Passed   28.44 sec
+78/82 Test  #596: mechanics520_recovery_loss ............   Passed   34.11 sec
+79/82 Test  #597: mechanics520_hud_mouse ................   Passed   23.16 sec
+80/82 Test  #598: mechanics520_hud_mouse_ru .............   Passed    6.92 sec
+81/82 Test  #599: mechanics520_hud_touch ................   Passed    8.68 sec
+82/82 Test  #600: mechanics520_hud_touch_ru .............   Passed    6.26 sec
+100% tests passed, 0 tests failed out of 82
+Passed stages: 1 | Failed stages: 0
+triggerlab
+PASS TRANSMUTE loopback, delayed correction, concurrent resume and duplicate history
+PASS TRANSMUTE GameCore ownership, sequences, restore, expiry and legacy maps
+lua_lab
+PASS TRANSMUTE loopback, delayed correction, concurrent resume and duplicate history
+PASS TRANSMUTE GameCore ownership, sequences, restore, expiry and legacy maps
+PASS compiled GameCore registry, 19 cards, 160 matching ticks, restore window 59/60 after load
+PASS Workshop AI graph, 19 offers and 160 matching ticks
+PASS Workshop saves 3c3272df40: ticks 8/13/31 to 160, 32 schema guards, deterministic full
+PASS Workshop saves 3c3272df40: ticks 8/13/31 to 160, 32 schema guards, deterministic COW
+PASS Workshop 19 cards, duplicate and denied commands, 27 recorded, 3 active saves, full and COW, 160 checksums
+Replay OK: 160 ticks, 27 commands, 160 checkpoints
+da2d6335a92aa862db4d8f9c4ec919291a79dcc244d2369c086dadf34b0cdad7
+149 checks, 0 failed
+first fresh checkpoint seconds 3.213
+Journal oath_equip at tick 16
+Journal nexus_pulse at tick 80
+View latency oath_equip ticks 6 frame ms 291
+phase 1 paired view ticks 60 different []
+View latency nexus_pulse ticks 6 frame ms 300
+phase 2 paired view ticks 46 different []
+first fresh checkpoint seconds 15.861
+Journal oath_equip at tick 16
+Journal nexus_pulse at tick 100
+View latency oath_equip ticks 6 frame ms 375
+phase 1 paired view ticks 77 different []
+View latency nexus_pulse ticks 6 frame ms 358
+phase 2 paired view ticks 46 different []
+bad relay 0 dropped 607 of 2445
+bad relay 1 dropped 579 of 2442
+Workshop mode=deterministic placed=6 hz=20 rounds=20 cards=19 commands=27 verified=160
+idle process_cpu_us_per_step=35.9672 save_bytes_t8_t13_t31_t160=22648,22648,22648,22604
+idle ticks=40 samples=800 wall_ns_p50=32625 wall_ns_p95=66916 wall_ns_max=332625 new_calls=709 new_bytes=200000 max_calls_in_step=46 max_bytes_in_step=8237
+idle ticks=160 samples=3200 wall_ns_p50=32292 wall_ns_p95=46583 wall_ns_max=332625 new_calls=2749 new_bytes=790040 max_calls_in_step=46 max_bytes_in_step=8237
+cards process_cpu_us_per_step=40.5719 save_bytes_t8_t13_t31_t160=24728,24704,26224,30886
+cards ticks=40 samples=800 wall_ns_p50=44709 wall_ns_p95=115250 wall_ns_max=303541 new_calls=971 new_bytes=245376 max_calls_in_step=51 max_bytes_in_step=34093
+cards ticks=160 samples=3200 wall_ns_p50=32583 wall_ns_p95=78042 wall_ns_max=1151833 new_calls=3013 new_bytes=835428 max_calls_in_step=51 max_bytes_in_step=34093
+scale repeats=20 steps=4 interval_ns=50000000 max_schema_bytes=33554432
+scale groups=1 row=idle commands=0 cpu_us_step=39.1875 cpu_delta_us_step=0 p95_ns=89750 max_ns=130375 late=0 save_bytes=25840 largest_chunk=282 new_calls=68 new_bytes=19668
+scale groups=1 row=chronos commands=2 cpu_us_step=56.6375 cpu_delta_us_step=17.45 p95_ns=81166 max_ns=99375 late=0 save_bytes=26259 largest_chunk=282 new_calls=100 new_bytes=50068
+scale groups=1 row=nexus commands=1 cpu_us_step=43.925 cpu_delta_us_step=4.7375 p95_ns=95958 max_ns=130708 late=0 save_bytes=25908 largest_chunk=282 new_calls=72 new_bytes=19732
+scale groups=1 row=polaris commands=1 cpu_us_step=50.2375 cpu_delta_us_step=11.05 p95_ns=76417 max_ns=177125 late=0 save_bytes=25916 largest_chunk=282 new_calls=82 new_bytes=19908
+scale groups=1 row=palimpsest commands=2 cpu_us_step=52.4375 cpu_delta_us_step=13.25 p95_ns=82166 max_ns=162500 late=0 save_bytes=26002 largest_chunk=282 new_calls=98 new_bytes=21468
+scale groups=1 row=oath commands=1 cpu_us_step=44.9375 cpu_delta_us_step=5.75 p95_ns=74667 max_ns=173083 late=0 save_bytes=25876 largest_chunk=282 new_calls=83 new_bytes=21016
+scale groups=1 row=resonance commands=1 cpu_us_step=37.5625 cpu_delta_us_step=-1.625 p95_ns=47459 max_ns=62375 late=0 save_bytes=25916 largest_chunk=282 new_calls=74 new_bytes=19748
+scale groups=1 row=parallax commands=2 cpu_us_step=59.975 cpu_delta_us_step=20.7875 p95_ns=102833 max_ns=234542 late=0 save_bytes=25976 largest_chunk=282 new_calls=132 new_bytes=22756
+scale groups=1 row=forensics commands=1 cpu_us_step=40.5625 cpu_delta_us_step=1.375 p95_ns=54458 max_ns=198375 late=0 save_bytes=25916 largest_chunk=282 new_calls=75 new_bytes=19776
+scale groups=1 row=umbra commands=1 cpu_us_step=45.275 cpu_delta_us_step=6.0875 p95_ns=62667 max_ns=125917 late=0 save_bytes=25916 largest_chunk=282 new_calls=74 new_bytes=19748
+scale groups=1 row=glyph commands=2 cpu_us_step=42.475 cpu_delta_us_step=3.2875 p95_ns=53459 max_ns=127791 late=0 save_bytes=26004 largest_chunk=282 new_calls=81 new_bytes=19836
+scale groups=1 row=fold commands=1 cpu_us_step=49.95 cpu_delta_us_step=10.7625 p95_ns=89417 max_ns=228083 late=0 save_bytes=25933 largest_chunk=282 new_calls=76 new_bytes=20068
+scale groups=8 row=idle commands=0 cpu_us_step=137.1 cpu_delta_us_step=0 p95_ns=145208 max_ns=270375 late=0 save_bytes=46574 largest_chunk=2228 new_calls=196 new_bytes=49124
+scale groups=8 row=chronos commands=16 cpu_us_step=264.113 cpu_delta_us_step=127.013 p95_ns=381542 max_ns=465042 late=0 save_bytes=50038 largest_chunk=2228 new_calls=360 new_bytes=293072
+scale groups=8 row=nexus commands=8 cpu_us_step=157.812 cpu_delta_us_step=20.7125 p95_ns=229834 max_ns=410000 late=0 save_bytes=47118 largest_chunk=2228 new_calls=221 new_bytes=49356
+scale groups=8 row=polaris commands=8 cpu_us_step=221.037 cpu_delta_us_step=83.9375 p95_ns=318875 max_ns=387208 late=0 save_bytes=47182 largest_chunk=2228 new_calls=273 new_bytes=50316
+scale groups=8 row=palimpsest commands=16 cpu_us_step=215.675 cpu_delta_us_step=78.575 p95_ns=348792 max_ns=684250 late=0 save_bytes=47870 largest_chunk=2228 new_calls=410 new_bytes=63356
+scale groups=8 row=oath commands=8 cpu_us_step=178.412 cpu_delta_us_step=41.3125 p95_ns=324375 max_ns=519958 late=0 save_bytes=46862 largest_chunk=2228 new_calls=309 new_bytes=59628
+scale groups=8 row=resonance commands=8 cpu_us_step=166.113 cpu_delta_us_step=29.0125 p95_ns=278708 max_ns=560084 late=0 save_bytes=47182 largest_chunk=2228 new_calls=237 new_bytes=49484
+scale groups=8 row=parallax commands=16 cpu_us_step=293.875 cpu_delta_us_step=156.775 p95_ns=553959 max_ns=737416 late=0 save_bytes=47662 largest_chunk=2228 new_calls=694 new_bytes=73268
+scale groups=8 row=forensics commands=8 cpu_us_step=155.988 cpu_delta_us_step=18.8875 p95_ns=220791 max_ns=351958 late=0 save_bytes=47182 largest_chunk=2228 new_calls=241 new_bytes=49904
+scale groups=8 row=umbra commands=8 cpu_us_step=200.312 cpu_delta_us_step=63.2125 p95_ns=286792 max_ns=301834 late=0 save_bytes=47182 largest_chunk=2228 new_calls=237 new_bytes=49484
+scale groups=8 row=glyph commands=16 cpu_us_step=172.825 cpu_delta_us_step=35.725 p95_ns=219416 max_ns=258584 late=0 save_bytes=47886 largest_chunk=2228 new_calls=286 new_bytes=49908
+scale groups=8 row=fold commands=8 cpu_us_step=230.075 cpu_delta_us_step=92.975 p95_ns=523292 max_ns=777833 late=0 save_bytes=47318 largest_chunk=2228 new_calls=253 new_bytes=52044
+scale groups=32 row=idle commands=0 cpu_us_step=488.55 cpu_delta_us_step=0 p95_ns=596917 max_ns=684750 late=0 save_bytes=117662 largest_chunk=8900 new_calls=436 new_bytes=150116
+scale groups=32 row=chronos commands=64 cpu_us_step=860.4 cpu_delta_us_step=371.85 p95_ns=1117917 max_ns=1400750 late=0 save_bytes=131434 largest_chunk=8900 new_calls=963 new_bytes=1125800
+scale groups=32 row=nexus commands=32 cpu_us_step=566.075 cpu_delta_us_step=77.525 p95_ns=866459 max_ns=1096208 late=0 save_bytes=119838 largest_chunk=8900 new_calls=533 new_bytes=150924
+scale groups=32 row=polaris commands=32 cpu_us_step=808.8 cpu_delta_us_step=320.25 p95_ns=1162416 max_ns=1290208 late=0 save_bytes=120094 largest_chunk=8900 new_calls=729 new_bytes=154572
+scale groups=32 row=palimpsest commands=64 cpu_us_step=723.15 cpu_delta_us_step=234.6 p95_ns=1117917 max_ns=1223500 late=0 save_bytes=122846 largest_chunk=8900 new_calls=1256 new_bytes=206972
+scale groups=32 row=oath commands=32 cpu_us_step=584.375 cpu_delta_us_step=95.825 p95_ns=969542 max_ns=1110458 late=0 save_bytes=118814 largest_chunk=8900 new_calls=885 new_bytes=192012
+scale groups=32 row=resonance commands=32 cpu_us_step=546.837 cpu_delta_us_step=58.2875 p95_ns=758375 max_ns=856916 late=0 save_bytes=120094 largest_chunk=8900 new_calls=597 new_bytes=151436
+scale groups=32 row=parallax commands=64 cpu_us_step=1030.06 cpu_delta_us_step=541.513 p95_ns=1720667 max_ns=1896000 late=0 save_bytes=122014 largest_chunk=8900 new_calls=2422 new_bytes=246452
+scale groups=32 row=forensics commands=32 cpu_us_step=542.413 cpu_delta_us_step=53.8625 p95_ns=774416 max_ns=982000 late=0 save_bytes=120094 largest_chunk=8900 new_calls=603 new_bytes=153200
+scale groups=32 row=umbra commands=32 cpu_us_step=742.138 cpu_delta_us_step=253.588 p95_ns=1114250 max_ns=1240167 late=0 save_bytes=120094 largest_chunk=8900 new_calls=597 new_bytes=151436
+scale groups=32 row=glyph commands=64 cpu_us_step=628.225 cpu_delta_us_step=139.675 p95_ns=931958 max_ns=1031708 late=0 save_bytes=122910 largest_chunk=8900 new_calls=790 new_bytes=153012
+scale groups=32 row=fold commands=32 cpu_us_step=830.788 cpu_delta_us_step=342.238 p95_ns=1969042 max_ns=2294292 late=0 save_bytes=120638 largest_chunk=8900 new_calls=661 new_bytes=161676
+PASS 36 scale cases, effects, access audit, persistent chunks, saves and replayed checksums
+POLARIS fixed pairs 4099 max normalized error 0
+POLARIS float pairs 4099 max normalized error 2.75395e-07
+RESONANCE link transfers 4099 max error 0
+RESONANCE fixed samples 4099 max error 0
+RESONANCE link transfers 4099 max error 1.81913e-08
+RESONANCE float samples 4099 max error 8.28843e-08
+UMBRA supports 220 of 521
+UMBRA fixed triangles 4099 max error in metres 0
+UMBRA supports 220 of 521
+UMBRA float triangles 4099 max error in metres 0.00032918
+Skill routing, ownership and dependency validation passed
+Skill audit multiline registration regression passed
+Skill intent glossary passed
+Skill plan threshold passed
+Skill short list passed
+Skill intent corpus v2 passed
+Weather simulation routing passed
+Workshop authoring routes passed for 11 components and 19 native commands
+PASS Workshop COW=0, 19 cards, 5 denied, 755 duplicate batches, 9 rollbacks, 34 resimulated, 6001 confirmed ticks, result -1, hash 6100ea97512df271
+PASS Workshop COW=1, 19 cards, 5 denied, 755 duplicate batches, 9 rollbacks, 34 resimulated, 6001 confirmed ticks, result -1, hash 6100ea97512df271
+PASS Workshop 19 cards x 2, keyboard and mouse rebinding, touch, focus, selection and targets
+PASS ecs_only_engine: zero findings
+layer edges by debt id: {}
+engine tier inversions: 0 (debt 0)
+layers: OK
+genre registry: 49 areas, {'core': 13, 'partial': 35, 'planned': 1}
+0 error(s), 0 warning(s)
+compute_twin_catalog: OK, 318 algorithms (62 bit-exact, 64 tolerance/conservative, 192 exempt), 40 support headers
+numeric mode debt: ok (18 files / 67 uses of the fixed-point representation (Fixed::raw/fromRaw/kFracBits/kOne); 286 files / 1459 Q16 bridge uses (q16/fromQ16/kQ16One))
+337 entries, 0 errors
+Validated 167 catalog entries
+Validated 344 skills, 28 intents and isolated library mappings
+FEATURE {"agent_bridge": [], "declared_status": "pass", "id": "transmute", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["transmute_get", "transmute_set"], "workspace": ["transmute_get", "transmute_set"]}
+FEATURE {"agent_bridge": [], "declared_status": "pass", "id": "umbra", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["mechanic_get", "mechanic_list", "mechanic_set"], "workspace": ["mechanic_get", "mechanic_list", "mechanic_set"]}
+NOTE: authoring and GPU validation still need dedicated per-system tests.
+PASS sparse ticks, rejected same-tick revision, old 5-tick disagreement, missing HP pair and disjoint views

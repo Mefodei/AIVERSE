@@ -1,0 +1,49 @@
+{
+  "id": "2026-12-22-network-world",
+  "date": "2026-12-22",
+  "system": "network",
+  "status": "done",
+  "author": "network",
+  "branch": "main",
+  "commit": "3570cfa870",
+  "title": "Как передать работающий мир другому серверу",
+  "summary": "В Studio можно назначить передачу мира на определённый тик или подготовить резерв на случай потери основного сервера.",
+  "body": [
+    "Откройте World persistence → Overview → Authority handoff. Для плановой передачи задайте тик. Основной процесс сохранит мир и освободит блокировку. Резервный сможет продолжить после проверки контрольной точки. В режиме Recover on owner loss клиент при долгом отсутствии снимков попробует подключиться к резерву.",
+    "Для проверки на одной машине запустите Local authority pool. Дождитесь, когда один процесс станет активным и счётчик тиков пойдёт вперёд. Перезапустите активный процесс и проследите за ролями в паре."
+  ],
+  "verified": "При передаче на тике 96 сравнили состояние на тике 150 с непрерывным прогоном. Данные совпали побайтно. Кадры показывают примеры настроек Studio.",
+  "limits": "Резерву нужен общий каталог с надёжной эксклюзивной блокировкой. Локальный пул работает только на одной машине и требует нативных процессов вне браузера.",
+  "titleEn": "Hand a running world to another server",
+  "summaryEn": "Studio lets you schedule a handoff at a specific tick or prepare a standby in case the active server goes away.",
+  "bodyEn": [
+    "Open World persistence → Overview → Authority handoff. Choose a tick for a planned transfer. The owner saves the world and releases its lock. The standby can resume after checking the checkpoint. With Recover on owner loss, the client tries the standby after a prolonged gap in snapshots.",
+    "To try this on one machine, launch the local authority pool. Wait for one process to become active and its tick counter to advance. Restart that process and watch the roles change."
+  ],
+  "verifiedEn": "After a handoff at tick 96, we compared state at tick 150 with an uninterrupted run. The data matched byte for byte. The captures show sample Studio settings.",
+  "limitsEn": "The standby needs a shared directory with reliable exclusive locking. The local pool runs on one machine and requires native processes outside the browser.",
+  "media": [
+    {
+      "src": "docs/evidence/multiplayer-wave-twelve-handoff.png",
+      "caption": "Плановая передача. Для примера выбран тик 1200.",
+      "captionEn": "Scheduled handoff at tick 1200 in this example."
+    },
+    {
+      "src": "docs/evidence/multiplayer-wave-thirteen-failover.png",
+      "caption": "В режиме Recover on owner loss появилось время ожидания снимка.",
+      "captionEn": "Recover on owner loss adds a snapshot timeout."
+    },
+    {
+      "src": "docs/evidence/multiplayer-wave-fourteen-pool.png",
+      "caption": "Локальная пара в Studio. У активного процесса виден последний завершённый тик.",
+      "captionEn": "A local pair in Studio. The active process shows the last finalized tick."
+    }
+  ],
+  "links": [
+    {
+      "href": "docs/online-backend.md",
+      "title": "Настройка серверов и восстановление",
+      "titleEn": "Server setup and recovery"
+    }
+  ]
+}

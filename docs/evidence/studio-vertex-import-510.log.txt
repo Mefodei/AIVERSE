@@ -1,0 +1,36 @@
+eaea06ab19033427b8d1cf1b7dfe95ae8eeb84f3e4cca4a10f8bde0612747f8d
+6db3d6b166212324e3eda347887ec98903e832eeaf1b05a25c44fcd76c3fc545
+4fa6150657c6dbde27119c77da2683b5fcfad742174734d50b53ad3e44030c01
+registered=751, required_families=40
+FEATURE {"agent_bridge": [], "declared_status": "pass", "id": "flito-image-to-3d", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["asset_license_check", "model_info", "splat_info"], "workspace": ["asset_license_check", "model_info", "splat_info"]}
+FEATURE {"agent_bridge": [], "declared_status": "pass", "id": "strata-vertex-pages", "missing": [], "registration": "registered", "runtime_verification": "not_run", "tools": ["geometry_instances_list", "geometry_scene_set", "geometry_strata_set"], "workspace": ["geometry_instances_list", "geometry_scene_set", "geometry_strata_set"]}
+mcp_registry PASS
+open_game PASS
+strata_capabilities PASS
+geometry_scene_set PASS
+geometry_scene_get PASS
+geometry_strata_set PASS
+geometry_strata_set PASS
+open_game PASS
+geometry_instances_list PASS
+Cooked bytes 422
+PASS synthetic fixtures only. Missing acknowledgement refused, all three bytes preserved
+PASS linked registry False
+waiting for au-dialog tour
+waiting for au-dialog project-migration
+PASS no modal
+PASS ledger, GLB Vase, one PLY and one SPZ splat
+PASS STRATA 16 MiB and LOD in Studio and MCP
+PASS Check declarations in Studio
+PASS linked registry True
+waiting for au-dialog tour
+waiting for au-dialog project-migration
+PASS no modal
+PASS ledger, GLB Vase, one PLY and one SPZ splat
+PASS STRATA 16 MiB and LOD in Studio and MCP
+visible static_geometry [1140.5625, 73, 298.4375, 771, 1440, 900]
+PASS Check declarations in Studio
+visible build [837, 171, 283.5625, 131, 1440, 900]
+PASS fresh native Studio process, profile and project reopen
+616a1bd824b5d6eab1accc7a7ddc110fb43b4de4726cca6b9d7555785d1e7520
+2de92e56e5af921a8294b86267ca002856493fc736c05c35a4723cf85a800cd3

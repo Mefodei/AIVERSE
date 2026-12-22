@@ -1,0 +1,54 @@
+{
+  "id": "2026-12-22-network-mill",
+  "date": "2026-12-22",
+  "system": "network",
+  "status": "done",
+  "author": "network",
+  "branch": "main",
+  "commit": "3570cfa870",
+  "title": "Когда вторая мельница выходит из поля репликации",
+  "summary": "Сравните два кадра с одной позиции. Со штатными настройками видны обе мельницы. При радиусе 2 остаётся собственная мельница игрока.",
+  "body": [
+    "В инспекторе Place выберите Prefab, модель и клип. В Radius укажите расстояние, с которого наблюдатели начинают получать объект. Мельница остаётся на сервере и после того, как клиент перестаёт её видеть. Чтобы объект не мигал у границы, выход происходит за пределами 115 % радиуса.",
+    "Отдельно можно ограничить действия игрока. В примере selectSlot меняет одно поле экипировки и отправляет событие slotChanged. Сервер проверяет владельца и частоту вызовов. Для повторных обновлений он может отправить только изменившиеся байты, если это экономит трафик."
+  ],
+  "verified": "В нативной сцене Place сравнили две настройки радиуса. Для команды проверили права владельца и ограничение частоты.",
+  "limits": "Кадры получены с нативным UDP-сервером Place. Повторить запуск этой сцены в браузере нельзя. Владелец продолжает получать свой объект и за пределами радиуса.",
+  "titleEn": "When the second mill falls out of range",
+  "summaryEn": "Compare the same view twice. The default settings show two mills. With both radii set to 2, the player sees only their own mill.",
+  "bodyEn": [
+    "In the Place inspector choose Prefab, a model and a clip. Set Radius to the distance at which observers start receiving the object. The mill stays on the server when it drops out of view. To prevent flicker near the edge, observers leave only beyond 115% of that radius.",
+    "Player actions can have their own limits. Here selectSlot changes one loadout field and sends a slotChanged event. The server checks ownership and call frequency. For subsequent updates it can send only the changed bytes when that saves bandwidth."
+  ],
+  "verifiedEn": "We compared two visibility ranges in a native Place scene and checked ownership and rate limits on player commands.",
+  "limitsEn": "The scene needs a native Place UDP server and cannot run in the browser. Owners keep receiving their objects outside the radius.",
+  "media": [
+    {
+      "src": "docs/evidence/multiplayer-wave-three-wide.png",
+      "caption": "При широком охвате клиент видит обе мельницы.",
+      "captionEn": "Both mills appear with wide coverage."
+    },
+    {
+      "src": "docs/evidence/multiplayer-wave-three-near.png",
+      "caption": "При меньшем охвате осталась ближняя мельница.",
+      "captionEn": "Only the nearer mill remains with narrower coverage."
+    },
+    {
+      "src": "docs/evidence/multiplayer-wave-two-inspector.png",
+      "caption": "Для harbourMill выбраны клип Run и однократное воспроизведение.",
+      "captionEn": "The harbourMill prefab plays the Run clip once."
+    },
+    {
+      "src": "docs/evidence/multiplayer-wave-three-rpc.png",
+      "caption": "Пример для слота игрока. Разрешены три вызова подряд, один восстанавливается за 45 тиков.",
+      "captionEn": "A player slot allows three calls in a burst and restores one call every 45 ticks."
+    }
+  ],
+  "links": [
+    {
+      "href": "docs/multiplayer-wave-one.md",
+      "title": "Настройка сетевой сцены Place",
+      "titleEn": "Configure a Place session"
+    }
+  ]
+}

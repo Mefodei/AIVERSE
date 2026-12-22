@@ -776,3 +776,9 @@ reuse saved 14.27 µs of GPU time but added 1,573.23 µs of CPU dispatch time.
 Keep the diagnostic opt-in. Repeat with representative cluster trees,
 moving instances and real pass scheduling before selecting a production route.
 [Method and test provenance](../agent-handoffs/strata-spatial-prefilter-initial.md).
+
+## STRATA scene pressure acceptance
+
+Run the optional sculpt orbit with tests/render/strata_metal_orbit.py and
+the Release aiverse_strata_metal_mesh_pages executable. Keep the synchronous
+offscreen readback and memory observations separate from gameplay FPS.

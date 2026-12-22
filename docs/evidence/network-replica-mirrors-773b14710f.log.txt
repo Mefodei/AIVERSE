@@ -1,0 +1,14 @@
+60: 50 tests, 65979 checks, 0 failed
+1/4 Test  #60: aiverse_replica_tests ............   Passed    3.91 sec
+560:     523 bodies, tick avg 1.258 ms worst 9.588 ms, 26336 B/s per client, convergence: resting bodies worst 0.0070 m, 126 awake mean 0.023 m (missing 0, extra 0)
+560:     500 dynamic bodies: 0 moved > 0.3 m, 0 awake after 10 s, tick avg 0.052 ms
+560: [place 19/27] START typed_entity_replication_tracks_native_components
+560: [place 19/27] PASS typed_entity_replication_tracks_native_components | wall 0.0 s
+560: [place 20/27] START ecs_mirrors_revoke_private_components_and_reject_invalid_updates
+560: [place 20/27] PASS ecs_mirrors_revoke_private_components_and_reject_invalid_updates | wall 0.1 s
+560: 1502 checks, 0 failed
+2/4 Test #560: place ............................   Passed   45.69 sec
+562: 1260 checks, 0 failed
+3/4 Test #562: place_secure .....................   Passed    5.09 sec
+4/4 Test #563: place_studio_group ...............   Passed    9.94 sec
+100% tests passed, 0 tests failed out of 4

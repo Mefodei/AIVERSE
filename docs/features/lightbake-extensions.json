@@ -174,7 +174,9 @@
     "tools/site/build.py",
     "tools/site/render.py",
     "tools/substance/README.md",
-    "tools/vivid-dna-import/README.md"
+    "tools/vivid-dna-import/README.md",
+    "apps/studio-native/StudioLightBakeFiles.h",
+    "tests/studio_plugins/lightbake_mcp.py"
   ],
   "traits": {
     "editable": true,
@@ -298,7 +300,9 @@
       "note": "Final merged-tree Mac quick passed. 587 passed, 6 skipped, 0 failed. Focused replay includes 178 bake checks, 48 shader variants, planet geometry and nine-language footer tests.",
       "evidence": [
         "docs/evidence/lightbake-footer-20261203.json",
-        "docs/agent-handoffs/lightbake-footer-main-2026-12-03.md"
+        "docs/agent-handoffs/lightbake-footer-main-2026-12-03.md",
+        "docs/evidence/pub4-bake-dbf6bb66d0.json",
+        "docs/evidence/pub4-bake-dbf6bb66d0.log.txt"
       ]
     },
     "handoff": {
@@ -349,6 +353,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/lightbake-footer-20261203.json"
+    "docs/evidence/pub4-bake-dbf6bb66d0.json"
   ]
 }

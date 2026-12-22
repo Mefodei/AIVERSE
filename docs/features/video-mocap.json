@@ -126,7 +126,9 @@
     "docs/evidence/mimic-files-218a45b1.json",
     "docs/evidence/mimic-files-218a45b1.log.txt",
     "docs/evidence/live-media-218a45b1.json",
-    "docs/evidence/live-media-218a45b1.log.txt"
+    "docs/evidence/live-media-218a45b1.log.txt",
+    "docs/evidence/pub4-mimic-38fe19dd48.json",
+    "docs/evidence/pub4-mimic-38fe19dd48.log.txt"
   ],
   "traits": {
     "editable": true,
@@ -240,8 +242,9 @@
     },
     "platforms": {
       "status": "not_run",
-      "note": "Before 5.1.0 release verify physical camera capture and visual Windows WebView playback. Integration authorized with these two checks open. Windows Studio MCP and nine file-based tests passed. The native Linux GTK WebView and Mac runs both passed file inference, image checks and playback. Native Windows WebView remains open. Mac Studio sampled two real ONNX takes and reopened both. Linux GCC and MSVC passed eight file-based animation_video_mocap tests each. Mac Studio checked sample scrubbing through the last frame on generated MOVs. The CI run predates this WebView change. Live capture has not been tested. Earlier results follow. Linux x64 (container): all mocap tests, Vulkan lavapipe + GLES twins. macOS (Mac session): Metal twins PASS, RTMPose halpe26/coco17 real weights on two Mixkit clips (PCK@0.2 0.989-0.999 vs MediaPipe, ~4 s/picture on CPU). Not run: Android, iOS, Windows, web, a real webcam.",
+      "note": "Physical capture remains pending manual acceptance. Windows WebView2 job 157019462415 matched 18 visible SVG image sources to decoded frames and stopped on the last frame in three playbacks of synthetic takes. Final compositor pixels were not compared. Windows Studio MCP and nine file-based tests passed. The native Linux GTK WebView and Mac runs both passed file inference, image checks and playback. Mac Studio sampled two real ONNX takes and reopened both. Linux GCC and MSVC passed eight file-based animation_video_mocap tests each. Mac Studio checked sample scrubbing through the last frame on generated MOVs. Live capture has not been tested. Earlier results follow. Linux x64 (container): all mocap tests, Vulkan lavapipe + GLES twins. macOS (Mac session): Metal twins PASS, RTMPose halpe26/coco17 real weights on two Mixkit clips (PCK@0.2 0.989-0.999 vs MediaPipe, ~4 s/picture on CPU). Not run in the earlier Linux and Mac session: Android, iOS, Windows, web, a real webcam.",
       "evidence": [
+        "docs/agent-handoffs/mimic-webview2-510.md",
         "docs/agent-handoffs/pr653-654-platforms.md",
         "docs/evidence/mimic-fingers-windows-1219.json",
         "docs/evidence/video-mocap-c12-file-mac.json",
@@ -391,6 +394,6 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/pr653-654-acceptance-df3a8c4f.json"
+    "docs/evidence/pub4-mimic-38fe19dd48.json"
   ]
 }

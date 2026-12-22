@@ -136,10 +136,11 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Five CTest suites, 28 Studio regression tests, packaged worker comparison and registry audit.",
+      "note": "World persistence, actor transport, world MCP and Studio Session passed. One authority handoff timed out after takeover. Three isolated reruns passed unchanged. Rechecked Studio resources, registry and 29 Node tests.",
       "evidence": [
         "docs/agent-handoffs/multiplayer-wave-fourteen.md",
-        "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+        "docs/evidence/network-tail-66098cc11b.json",
+        "docs/evidence/network-handoff-66098cc11b.json"
       ]
     },
     "handoff": {
@@ -159,9 +160,15 @@
       ]
     },
     "publishing": {
-      "status": "not_run",
-      "note": "Targets 5.1.0. Release and site publication pending before main.",
-      "evidence": []
+      "status": "pass",
+      "note": "Local pool process roles and restart controls. Local RU/EN devlog package with reviewed captures. Studio controls require server processes outside the browser. No web demo under the release-site exception. This checks material readiness only. External publication and release are separate.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-22-network-world.json",
+        "docs/evidence/multiplayer-wave-twelve-handoff.png",
+        "docs/evidence/multiplayer-wave-thirteen-failover.png",
+        "docs/evidence/multiplayer-wave-fourteen-pool.png",
+        "docs/agents/contracts/release-site.md"
+      ]
     }
   },
   "integrations": {
@@ -182,6 +189,7 @@
     ]
   },
   "test_reports": [
-    "docs/evidence/multiplayer-wave-fourteen-81031cff58.json"
+    "docs/evidence/network-tail-66098cc11b.json",
+    "docs/evidence/network-handoff-66098cc11b.json"
   ]
 }

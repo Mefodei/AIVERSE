@@ -1,0 +1,11 @@
+{
+  "sha": "dbf6bb66d0db2da7d499a0a558fba1493e41e926",
+  "argv": [
+    "bash",
+    "-ec",
+    "export PYTHONPATH=\"$Q/p4/deps\"\nset -eo pipefail\n\"$Q/aiverse_bake_tests\"\n\"$Q/aiverse_bake_metal_variants\"\n\"$B/apps/studio-native/aiverse_studio_terrain_tests\"\npython3.12 -B tests/site_brandbook.py \"$Q/p4/site\"\npython3.12 -B tools/site/build.py check\nset -o pipefail\nexport TMPDIR=\"$Q\" PYTHONDONTWRITEBYTECODE=1\npython3.12 -B tools/mcp/audit_registry.py \"$B/aiversemcp\" --engine . |grep -E \"^PASS (tools/list|lighting:)\"\npython3.12 -B tests/editor/scene_entity_mcp.py --binary \"$B/aiversemcp\" --output \"$(mktemp -d \"$B/ecs-mcp-XXXXXXXX\")\"\npython3.12 -B tests/editor/planet_forest_mcp.py --binary \"$B/aiversemcp\" --engine .\npython3.12 -B tests/studio_plugins/lightbake_mcp.py \"$B\"\nctest --test-dir \"$B\" -R \"^studio_metal_lighting$\" --no-tests=error |grep -E \"Test +#|tests passed\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/pub4-bake-dbf6bb66d0.log.txt",
+  "sha256": "2037db12cacca8bc0895bd28e5afc1a4a75843191c4568f6fb60909a6ad94711"
+}
