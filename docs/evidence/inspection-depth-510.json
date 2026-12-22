@@ -1,0 +1,11 @@
+{
+  "sha": "64f65491b242dc0eea2f132644984c7c39721434",
+  "argv": [
+    "bash",
+    "-ec",
+    "c++ -std=c++20 -O2 -I. tests/render/sun_shadow_cascade_settings.cpp engine/data/Json.cpp engine/core/Fixed.cpp -o \"$BUILD_ROOT/shadow-settings\" && \"$BUILD_ROOT/shadow-settings\" && c++ -std=c++20 -I. -fsyntax-only -x c++ engine/render/Renderer3D.h"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/inspection-depth-510.log.txt",
+  "sha256": "d83f20d0911d3f730d33de52258e8238177e214787120a044d03eefaf01309e1"
+}

@@ -2400,8 +2400,8 @@
           "target": "5.1.0",
           "title": "Устойчивые тени и сглаживание при наклоне камеры",
           "titleEn": "Stable shadow coverage and temporal sampling on tilt",
-          "text": "Общий расчёт охвата теней для близких объектов и дальних склонов с фиксированным охватом при наклоне в веб-просмотрщиках.",
-          "textEn": "Shared shadow fitting for nearby models and pitch-stable aerial views in web viewers.",
+          "text": "Общий расчёт охвата теней для близких объектов и дальних склонов с сохранением точности глубины при приближении камеры.",
+          "textEn": "Shared shadow fitting for nearby models and pitch-stable aerial views, with improved depth precision at close range.",
           "date": "2026-12-21"
         }
       ],
@@ -9471,6 +9471,26 @@
           "titleEn": "The Android bench finds a working Python on Windows",
           "text": "android-bench.sh брал python3, который на Windows часто отсутствует или оказывается заглушкой Microsoft Store, и загрузка шаблона skirmish не выполнялась. Теперь берётся первый работающий интерпретатор из $PYTHON, python3, python и py -3, а если ни один не запускается, скрипт останавливается с понятным сообщением.",
           "textEn": "android-bench.sh used python3, which on Windows is often missing or the Microsoft Store stub, so the skirmish template was never fetched. It now uses the first interpreter that runs among $PYTHON, python3, python and py -3, and stops with a clear message if none runs."
+        },
+        {
+          "id": "gles-background-program-builds",
+          "status": "done",
+          "date": "2026-12-22",
+          "target": "5.1.0",
+          "title": "Android: шейдеры первого запуска собираются в фоне",
+          "titleEn": "Android: first-launch shaders build in the background",
+          "text": "На телефонах без KHR_parallel_shader_compile программы GLES теперь собираются в отдельном потоке со своим контекстом EGL, а кадры идут, пока они готовятся. На Galaxy A05s после установки сцена genesis_wild medium становится играбельной через 21 с вместо 70 с, mobile через 12,5 с вместо 38 с.",
+          "textEn": "On phones without KHR_parallel_shader_compile, GLES programs now build on a separate thread with its own EGL context while frames keep coming. On a Galaxy A05s a freshly installed genesis_wild medium scene is playable after 21 s instead of 70 s, mobile after 12.5 s instead of 38 s."
+        },
+        {
+          "id": "android-long-frame-input",
+          "status": "done",
+          "date": "2026-12-22",
+          "target": "5.1.0",
+          "title": "Android: долгий первый запуск без «приложение не отвечает»",
+          "titleEn": "Android: a long first launch without \"app not responding\"",
+          "text": "Пока кадр идёт дольше 2 с (сборка мира, компиляция шейдеров), касания и клавиши закрывает отдельный поток, и система не показывает «не отвечает». Собранные программы GLES сохраняются в файлах приложения: на Galaxy A05s первый кадр повторного запуска сцены genesis_wild medium — 0,55 с вместо 32–46 с.",
+          "textEn": "While a frame runs longer than 2 s (a world build, shader compiles), a separate thread finishes touches and keys, so the system shows no \"not responding\" dialog. Linked GLES programs are kept in the app's files: on a Galaxy A05s the first frame of a later genesis_wild medium launch takes 0.55 s instead of 32–46 s."
         },
         {
           "id": "collab-studio-file-tick-test",

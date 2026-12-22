@@ -1,0 +1,12 @@
+{
+  "sha": "475a737ba8b3d02e55650dcd27f3b3e0497c1ec4",
+  "argv": [
+    "./run-tests.sh",
+    "--quick",
+    "--build-dir",
+    "$BUILD_ROOT/anr659/all-tests"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/android-long-frame-input-510.log.txt",
+  "sha256": "ebdf23d2e7f541210590bb3a92e417899ac86d023a1cd5fb18e05b42141b323b"
+}

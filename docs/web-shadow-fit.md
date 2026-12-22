@@ -29,7 +29,10 @@ The conventional map uses these settings. SunVSM has its own coverage policy.
 
 Use the guaranteed minimum clearance across the orbit. A changing near plane
 on tilt can invalidate temporal history. For a radius of 0.617 and clearance
-of 0.02 the near plane stays at 0.012. Retain normal projection cut handling.
+of 0.02 the near plane stays at 0.012. At radius 0.02 the same clearance still
+gives 0.012. Include foreground geometry in the guaranteed clearance.
+The near plane uses 60% of the smaller of clearance and radius.
+Retain normal projection cut handling.
 For a High quality HDR PRISMA view supporting temporal resolve, try
 
 ```json

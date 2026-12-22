@@ -60,7 +60,9 @@ struct SunShadowFit {
     // Stable near plane for a bounded inspection orbit. Pass the minimum
     // guaranteed clearance over the orbit, not the current tilted height.
     static float inspectionNear(float orbitRadius,float minimumClearance) {
-        return std::min(.1f*orbitRadius,.6f*minimumClearance);
+        // Preserve far depth resolution even when the radius reaches
+        // the clearance bound. Include foreground objects in that bound.
+        return .6f*std::min(orbitRadius,minimumClearance);
     }
 };
 }

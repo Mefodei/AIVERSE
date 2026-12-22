@@ -1,0 +1,13 @@
+Mac quick gate on 6ccb50cb37 (claude/gl-parallel-compile)
+ 650/1082 Test  #657: gl_program_build_pool ...........................   Passed   10.64 sec
+100% tests passed, 0 tests failed out of 1082
+Total Test time (real) = 1626.20 sec
+	173 - museum_range_assets (Skipped)
+	567 - video_clip_ops (Skipped)
+	663 - material_technique_frame (Skipped)
+	667 - model_triplanar_frame (Skipped)
+	668 - prisma_compositor_metal (Skipped)
+	669 - quake3_bsp_frame (Skipped)
+	670 - lens_metal_frame (Skipped)
+Passed stages: 3 | Failed stages: 0
+PASS: all selected test stages

@@ -1,0 +1,11 @@
+{
+  "sha": "d93796f5900b62eebea58dcec2df337df88b5614",
+  "argv": [
+    "bash",
+    "-ec",
+    "c++ -std=c++20 -Wall -Wextra -Werror -pthread -I. tests/gl_program_build_pool.cpp -o \"$BUILD_ROOT/pool\" && for i in {1..5}; do \"$BUILD_ROOT/pool\" || exit 1; done && python3.12 -B tools/flags/runtime_flags.py && echo \"gles-background-program-builds passed\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/gles-background-program-builds-d93796f590.log.txt",
+  "sha256": "c3da1b50e75e417dec04ea155c8020d71115e2089a70f09e7e95766005ed1c6f"
+}

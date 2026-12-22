@@ -34,8 +34,16 @@ int main() {
         require(!fit.includeCaster({1,1,1},{0,0,0},pose) &&
                 fit.lo.x==old.lo.x && fit.hi.y==old.hi.y,"invalid bounds mutated fit");
         require(std::abs(SunShadowFit::inspectionNear(.617f,.02f)-.012f)<1e-6f &&
-                std::abs(SunShadowFit::inspectionNear(.02f,.02f)-.002f)<1e-6f,
-                "inspection near plane");
+                std::abs(SunShadowFit::inspectionNear(.02f,.005f)-.003f)<1e-6f &&
+                std::abs(SunShadowFit::inspectionNear(.01f,.02f)-.006f)<1e-6f,
+                "inspection near plane must respect foreground clearance and radius");
+        for (float units : {1.f,128.f}) {
+            const double n = SunShadowFit::inspectionNear(.02f*units,.02f*units);
+            const double z = 6000.*units, f = 8192.*units;
+            // Perspective depth difference from the far plane in D24 steps.
+            const double steps = 16777215. * n * (f-z) / ((f-n)*z);
+            require(steps > 8. && steps < 10., "inspection D24 far depth separation");
+        }
         const auto empty = parseSunShadowCascadeSettings(Json{});
         require(empty.radius == 0 && empty.size == 4096 && empty.refresh == 1, "legacy defaults");
         const auto project = Json::parse(R"({"sunShadowCascade":450,"sunShadowCascadeSize":8192,"sunShadowCascadeRefresh":4})");

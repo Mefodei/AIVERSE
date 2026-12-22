@@ -1,0 +1,6 @@
+sun shadow cascade and VSM settings PASS
+engine/render/Renderer3D.h:7:9: warning: #pragma once in main file [-Wpragma-once-outside-header]
+    7 | #pragma once
+      |         ^
+1 warning generated.
+inspection-depth passed

@@ -1,0 +1,11 @@
+{
+  "sha": "d93796f5900b62eebea58dcec2df337df88b5614",
+  "argv": [
+    "bash",
+    "-ec",
+    "c++ -std=c++20 -Wall -Wextra -Werror -I. tests/android_input_watchdog.cpp -o \"$BUILD_ROOT/watchdog\" && \"$BUILD_ROOT/watchdog\" && echo \"android-long-frame-input passed\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/android-long-frame-input-d93796f590.log.txt",
+  "sha256": "931ee0c924ebf4b6bb50551ab4f74960a7cb34a3eb94f3d8c4e38baee113fe76"
+}

@@ -24,7 +24,10 @@
     "docs/evidence/pr657-workshop.json",
     "docs/evidence/pr657-shared.json",
     "docs/evidence/pr657-workshop.log.txt",
-    "docs/evidence/pr657-shared.log.txt"
+    "docs/evidence/pr657-shared.log.txt",
+    "docs/agent-handoffs/inspection-depth-510.md",
+    "docs/evidence/inspection-depth-510.json",
+    "docs/evidence/inspection-depth-510.log.txt"
   ],
   "traits": {
     "editable": false,
@@ -35,7 +38,7 @@
   "checks": {
     "implementation": {
       "status": "pass",
-      "note": "Pitch-stable survey and inspection renderer configuration using existing Math3D and PRISMA. See attached implementation evidence.",
+      "note": "Pitch-stable survey and inspection renderer configuration using existing Math3D and PRISMA. Bound the near plane by foreground clearance and test D24 precision at small orbit radii.",
       "evidence": [
         "engine/render/Renderer3D.h"
       ]
@@ -123,7 +126,7 @@
     },
     "tests": {
       "status": "pass",
-      "note": "Mac 5.1.0 integration on c084059162 passed the Workshop and TRANSMUTE selection. Original coverage follows. Per-view renderer configuration using existing Math3D and PRISMA. See attached tests evidence.",
+      "note": "Cascade and VSM settings, foreground clearance, D24 separation and Renderer3D syntax passed on 4bb2825258. Previous Workshop and shared integration reports are historical.",
       "evidence": [
         "docs/evidence/web-shadow-fit.json",
         "docs/evidence/main-510-workshop.json",
@@ -133,7 +136,8 @@
         "docs/evidence/pr657-workshop.json",
         "docs/evidence/pr657-shared.json",
         "docs/evidence/pr657-workshop.log.txt",
-        "docs/evidence/pr657-shared.log.txt"
+        "docs/evidence/pr657-shared.log.txt",
+        "docs/evidence/inspection-depth-4bb2825258.json"
       ]
     },
     "handoff": {
@@ -167,7 +171,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/pr657-workshop.json",
-    "docs/evidence/pr657-shared.json"
+    "docs/evidence/inspection-depth-4bb2825258.json"
   ]
 }

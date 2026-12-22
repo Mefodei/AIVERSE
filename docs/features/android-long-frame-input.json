@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "id": "android-long-frame-input",
+  "owner": "build",
+  "changed_paths": [
+    "engine/platform/android/PlatformAndroid.cpp",
+    "engine/platform/android/InputWatchdog.h",
+    "tests/android_input_watchdog.cpp",
+    "CMakeLists.txt",
+    "docs/startup-loading.md",
+    "docs/agent-handoffs/android-long-frame-input-510.md",
+    "docs/agent-handoffs/main-510-android-depth.md",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/systems.json"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "The Android queue watchdog drains stalled events and forwards cancellations through the existing platform event path.",
+      "evidence": [
+        "engine/platform/android/PlatformAndroid.cpp",
+        "engine/platform/android/InputWatchdog.h"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Platform-specific work remains inside the existing Android host and GLES device. Simulation and action resolution are unchanged.",
+      "evidence": [
+        "engine/platform/android/PlatformAndroid.cpp",
+        "engine/platform/android/InputWatchdog.h"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Existing native entry points are preserved. Internal helpers own thread state and cleanup.",
+      "evidence": [
+        "engine/platform/android/PlatformAndroid.cpp",
+        "engine/platform/android/InputWatchdog.h"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new studio surface.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new persistence surface.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "The Galaxy A05s device trial completed 51 events during stalls and observed zero ANRs after the change.",
+      "evidence": [
+        "docs/agent-handoffs/android-long-frame-input-510.md"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Galaxy A05s device results from the source branch and portable helper checks on the integration Mac. Device limitations are documented.",
+      "evidence": [
+        "docs/agent-handoffs/android-long-frame-input-510.md",
+        "docs/agent-handoffs/main-510-android-depth.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Uses the existing Android NDK and standard C++ thread support. No new package.",
+      "evidence": [
+        "engine/platform/android/PlatformAndroid.cpp",
+        "CMakeLists.txt"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new headless surface.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "The native helper regression passed on 4bb2825258.",
+      "evidence": [
+        "tests/android_input_watchdog.cpp",
+        "docs/evidence/android-long-frame-input-4bb2825258.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source branch measurements and integration results.",
+      "evidence": [
+        "docs/agent-handoffs/android-long-frame-input-510.md",
+        "docs/agent-handoffs/main-510-android-depth.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Startup behavior and limits of the Android implementation.",
+      "evidence": [
+        "docs/agent-handoffs/android-long-frame-input-510.md",
+        "docs/startup-loading.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new publishing surface.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/android-long-frame-input-4bb2825258.json"
+  ]
+}

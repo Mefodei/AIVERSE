@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "id": "gles-background-program-builds",
+  "owner": "build",
+  "changed_paths": [
+    "engine/gfx/gl/GfxGL.cpp",
+    "engine/gfx/gl/ProgramBuildPool.h",
+    "tests/gl_program_build_pool.cpp",
+    "CMakeLists.txt",
+    "docs/startup-loading.md",
+    "docs/agent-handoffs/gles-background-program-builds-510.md",
+    "docs/agent-handoffs/main-510-android-depth.md",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/systems.json",
+    "tools/flags/runtime_flags.json",
+    "docs/runtime-flags.md"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Deferred GLES builds on Android reuse binaries and let one EGL worker compile per source. A device-thread fallback handles unavailable contexts.",
+      "evidence": [
+        "engine/gfx/gl/GfxGL.cpp",
+        "engine/gfx/gl/ProgramBuildPool.h"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Platform-specific work remains inside the existing Android host and GLES device. Simulation and action resolution are unchanged.",
+      "evidence": [
+        "engine/gfx/gl/GfxGL.cpp",
+        "engine/gfx/gl/ProgramBuildPool.h"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "Existing native entry points are preserved. Internal helpers own thread state and cleanup.",
+      "evidence": [
+        "engine/gfx/gl/GfxGL.cpp",
+        "engine/gfx/gl/ProgramBuildPool.h"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new studio surface.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new persistence surface.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Galaxy A05s medium peak frame fell from 7.1 s to 2.7 s with one worker in the device trial.",
+      "evidence": [
+        "docs/agent-handoffs/gles-background-program-builds-510.md"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Galaxy A05s device results from the source branch and portable helper checks on the integration Mac. Device limitations are documented.",
+      "evidence": [
+        "docs/agent-handoffs/gles-background-program-builds-510.md",
+        "docs/agent-handoffs/main-510-android-depth.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Uses the existing Android NDK and standard C++ thread support. No new package.",
+      "evidence": [
+        "engine/gfx/gl/GfxGL.cpp",
+        "CMakeLists.txt"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new headless surface.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "The native helper regression passed on 4bb2825258.",
+      "evidence": [
+        "tests/gl_program_build_pool.cpp",
+        "docs/evidence/gles-background-program-builds-4bb2825258.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Source branch measurements and integration results.",
+      "evidence": [
+        "docs/agent-handoffs/gles-background-program-builds-510.md",
+        "docs/agent-handoffs/main-510-android-depth.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Startup behavior and limits of the Android implementation.",
+      "evidence": [
+        "docs/agent-handoffs/gles-background-program-builds-510.md",
+        "docs/startup-loading.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Internal Android scheduling fix with no new publishing surface.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/gles-background-program-builds-4bb2825258.json"
+  ]
+}

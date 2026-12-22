@@ -4,6 +4,7 @@
 #include "../../pulse/PlatformTiming.h"
 #include "../../pack/ProtectedKey.h"
 #include "GpuExit.h"
+#include "InputWatchdog.h"
 #include "../Plugins.h"
 #include "../GraphicsSettings.h"
 #include "../SystemSpeech.h"
@@ -18,6 +19,7 @@
 #include <GLES3/gl3.h>
 #include <android/asset_manager.h>
 #include <sys/mman.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include <android/input.h>
 #include <android/keycodes.h>
@@ -29,6 +31,7 @@
 #include <jni.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <chrono>
 #include <cstdio>
@@ -54,6 +57,13 @@ std::unique_ptr<gfx::Device> g_device;
 bool g_quarantineGpu = false;
 bool g_inited = false;
 bool g_vulkan = false;   // g_device is the Vulkan backend: no EGL, the swapchain follows the native window
+// Input during long frames (InputWatchdog.h): the game thread holds g_inputMutex while it polls the looper
+// (which reads the input queue); the watchdog finishes queued events itself only when it can take the mutex
+// and the game thread has not polled for InputStall::kStallNs. g_held: what those dropped events may leave held.
+std::mutex g_inputMutex;
+std::atomic<int64_t> g_lastPollNs{0};
+std::atomic<int> g_inputDropped{0};
+detail::HeldInput g_held;
 float g_density = 1.0f;       // physical px per point (touches, insets and the keyboard arrive in physical px)
 float g_renderScale = 1.0f;   // window buffer / physical size; the display hardware scales the buffer up
 int g_bufW = 0, g_bufH = 0;      // window buffer size (render resolution); Vulkan reads it, not the window
@@ -280,6 +290,13 @@ void onCmd(android_app* app, int32_t cmd) {
 #endif
         if (app->window && initEGL()) {
             if (!g_device) {
+                // GfxGL.cpp program binary cache: linked programs kept in the app's files (an explicit
+                // AIVERSE_GL_PROGRAM_CACHE wins; "0" turns it off).
+                if (app->activity && app->activity->internalDataPath) {
+                    const std::string dir = std::string(app->activity->internalDataPath) + "/gl-programs";
+                    mkdir(dir.c_str(), 0700);
+                    setenv("AIVERSE_GL_PROGRAM_CACHE", dir.c_str(), 0);
+                }
                 g_device = gfx::createGLDevice(gfx::Backend::GLES3);
                 if (S.cb.init) S.cb.init(*g_device);
             }
@@ -386,6 +403,7 @@ int32_t onKey(AInputEvent* ev) {
     Event e;
     e.type = action == AKEY_EVENT_ACTION_DOWN ? EventType::KeyDown : EventType::KeyUp;
     e.key = key; e.mods = modsOf(meta); e.repeat = AKeyEvent_getRepeatCount(ev) > 0;
+    if (e.type == EventType::KeyDown) g_held.keyDown(int(key)); else g_held.keyUp(int(key));
     detail::dispatch(e);
     if (action == AKEY_EVENT_ACTION_DOWN && code != AKEYCODE_BACK && !(meta & (AMETA_CTRL_ON | AMETA_META_ON))) {
         uint32_t cp = unicodeOf(action, code, meta);
@@ -435,6 +453,8 @@ int32_t onInput(android_app*, AInputEvent* ev) {
         Event e; e.type = t;
         e.x = AMotionEvent_getX(ev, i) / g_density; e.y = AMotionEvent_getY(ev, i) / g_density;
         e.touchId = AMotionEvent_getPointerId(ev, i);
+        if (t == EventType::TouchBegin || t == EventType::TouchMove) g_held.touchMove(e.touchId, e.x, e.y);
+        else g_held.touchEnd(e.touchId);
         detail::dispatch(e);
     };
     switch (code) {
@@ -743,6 +763,51 @@ bool readContentFile(const std::string& rel, std::string& out) {
     return readOwnContentFile(rel, out);
 }
 
+namespace {
+int64_t monotonicNs() {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+// Watchdog thread: finishes the input events the game thread cannot read during a long frame. Keys the
+// engine does not map (volume, media) go back to the system unhandled, as onKey leaves them; the rest are
+// consumed, so Back does not finish the activity behind the game's back.
+void inputWatchdog(std::atomic<bool>* stop) {
+    while (!stop->load()) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(250));
+        if (!detail::InputStall::stalled(g_lastPollNs.load(), monotonicNs())) continue;
+        std::unique_lock<std::mutex> lock(g_inputMutex, std::try_to_lock);
+        if (!lock.owns_lock()) continue;   // the game thread is polling: it reads them itself
+        AInputQueue* q = g_app ? g_app->inputQueue : nullptr;
+        if (!q) continue;
+        int n = 0;
+        AInputEvent* ev = nullptr;
+        while (AInputQueue_getEvent(q, &ev) >= 0) {
+            if (AInputQueue_preDispatchEvent(q, ev)) continue;
+            int32_t handled = 1;
+            if (AInputEvent_getType(ev) == AINPUT_EVENT_TYPE_KEY && mapKeycode(AKeyEvent_getKeyCode(ev)) == Key::Unknown) handled = 0;
+            AInputQueue_finishEvent(q, ev, handled);
+            ++n;
+        }
+        if (n) g_inputDropped.fetch_add(n);
+    }
+}
+// Game thread, after a poll: release what dropped events may have left held (touches cancelled where they
+// were last seen, keys up) and say once how many events a long frame swallowed.
+void releaseDroppedInput() {
+    const int n = g_inputDropped.exchange(0);
+    if (!n) return;
+    __android_log_print(ANDROID_LOG_WARN, "AIVERSE", "[android] %d input events arrived during a frame over %.0f s and were finished unread",
+                        n, double(detail::InputStall::kStallNs) * 1e-9);
+    for (const auto& t : g_held.takeTouches()) {
+        Event e; e.type = EventType::TouchCancel; e.x = t.x; e.y = t.y; e.touchId = t.id;
+        detail::dispatch(e);
+    }
+    for (int k : g_held.takeKeys()) {
+        Event e; e.type = EventType::KeyUp; e.key = Key(k);
+        detail::dispatch(e);
+    }
+}
+} // namespace
+
 int run(const AppConfig& cfg, AppCallbacks cb) {
     auto& S = state();
     S.cfg = cfg; S.cb = std::move(cb);
@@ -765,13 +830,24 @@ int run(const AppConfig& cfg, AppCallbacks cb) {
     g_app->onInputEvent = onInput;
     plugins::detail::setBackend(&g_pluginBackend);
     const char* loopExitReason = "quit requested";
+    std::atomic<bool> watchdogStop{false};
+    std::thread watchdog(inputWatchdog, &watchdogStop);
+    struct WatchdogJoin {
+        std::atomic<bool>& stop; std::thread& t;
+        ~WatchdogJoin() { stop = true; if (t.joinable()) t.join(); }
+    } watchdogJoin{watchdogStop, watchdog};
     while (!S.quit) {
         int events = 0;
         android_poll_source* src = nullptr;
-        while (ALooper_pollOnce(g_inited ? 0 : -1, nullptr, &events, reinterpret_cast<void**>(&src)) >= 0) {
-            if (src) src->process(g_app, src);
-            if (g_app->destroyRequested) { loopExitReason = "activity destroyed"; S.quit = true; break; }
+        {
+            std::lock_guard<std::mutex> inputLock(g_inputMutex);
+            while (ALooper_pollOnce(g_inited ? 0 : -1, nullptr, &events, reinterpret_cast<void**>(&src)) >= 0) {
+                if (src) src->process(g_app, src);
+                if (g_app->destroyRequested) { loopExitReason = "activity destroyed"; S.quit = true; break; }
+            }
+            g_lastPollNs = monotonicNs();
         }
+        releaseDroppedInput();
         if (g_device) drainTextQueue();
         if (!g_inited || S.quit) continue;
         EGLint w = 0, h = 0;

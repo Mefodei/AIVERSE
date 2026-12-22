@@ -1,0 +1,15 @@
+AIVERSE tests | commit=475a737ba8 | build=$BUILD_ROOT | report=$BUILD_ROOT
+PASS configure
+PASS build
+PASS ctest
+
+========== SUMMARY ==========
+Passed stages: 3 | Failed stages: 0
+Logs: $BUILD_ROOT
+PASS: all selected test stages
+[ 18%] Building CXX object CMakeFiles/aiverse_android_input_watchdog.dir/tests/android_input_watchdog.cpp.o
+[ 18%] Linking CXX executable aiverse_android_input_watchdog
+[ 18%] Built target aiverse_android_input_watchdog
+          Start  656: android_input_watchdog
+ 646/1081 Test  #656: android_input_watchdog ..........................   Passed    1.41 sec
+100% tests passed, 0 tests failed out of 1081

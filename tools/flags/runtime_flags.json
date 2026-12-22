@@ -381,9 +381,21 @@
    "area": "engine/gfx",
    "summary": ""
   },
+  "AIVERSE_GL_BUILD_THREADS": {
+   "area": "engine/gfx",
+   "summary": "Android GLES background compiler threads. Defaults to one, zero disables the pool."
+  },
   "AIVERSE_GL_NATIVE_BASE_VERTEX": {
    "area": "engine/gfx",
    "summary": ""
+  },
+  "AIVERSE_GL_PROGRAM_CACHE": {
+   "area": "engine/gfx",
+   "summary": "Android GLES program binary cache directory. Set to 0 to disable."
+  },
+  "AIVERSE_GL_PROGRAM_LOG": {
+   "area": "engine/gfx",
+   "summary": "Set to 1 to log per-program Android GLES build and cache results."
   },
   "AIVERSE_GL_UBO": {
    "area": "engine/gfx",
