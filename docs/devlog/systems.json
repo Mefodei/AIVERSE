@@ -129,6 +129,15 @@
           "date": "2026-12-06"
         },
         {
+          "id": "terraweave-grown-plants",
+          "status": "in-progress",
+          "target": "5.1.0",
+          "title": "Деревья, выросшие к свету, и трава из геометрии",
+          "titleEn": "Trees grown towards light and grass from geometry",
+          "text": "Кроны растут к свету, листья имеют жилки и строятся из геометрии, дальние уровни сохраняют очертания и яркость, зимой видны мелкие ветви. Есть выгрузка в GLB и крупный план до двух сантиметров.",
+          "textEn": "Crowns grow towards light, leaves have veins and are built from geometry, far levels keep outline and brightness, winter shows the fine branches. GLB export and a close-up down to two centimetres are included."
+        },
+        {
           "id": "terraweave-impostor-contour",
           "status": "done",
           "title": "Контуры дальних деревьев: полосы и границы слоёв",
@@ -713,7 +722,7 @@
         {
           "id": "heat-phase-change",
           "status": "planned",
-          "target": "5.1.0",
+          "target": "5.2.0",
           "title": "Перенос тепла и фазовые переходы",
           "titleEn": "Heat transfer and phase changes",
           "text": "Связать нагрев и охлаждение материалов с плавлением и замерзанием в мире.",
@@ -3565,7 +3574,7 @@
         {
           "id": "distributed-world-sim",
           "status": "planned",
-          "target": "5.1.0",
+          "target": "5.2.0",
           "title": "Распределённая симуляция одного мира",
           "titleEn": "Distributed world simulation",
           "text": "Передавать регионы между серверами с единственным владельцем каждой сущности и проверкой восстановления после сбоя.",
@@ -4023,7 +4032,7 @@
         {
           "id": "deformable-matter",
           "status": "planned",
-          "target": "5.1.0",
+          "target": "5.2.0",
           "title": "Остаточная деформация материалов",
           "titleEn": "Permanent material deformation",
           "text": "Моделировать следы и изменение формы снега, грязи, песка и мягких тел под нагрузкой.",
@@ -6164,7 +6173,7 @@
         {
           "id": "material-contact-sound",
           "status": "planned",
-          "target": "5.1.0",
+          "target": "5.2.0",
           "title": "Звук контакта из свойств предметов",
           "titleEn": "Sound from physical contact",
           "text": "Синтезировать звук удара и трения с учётом материала, формы и скорости контакта.",
@@ -6173,7 +6182,7 @@
         {
           "id": "spatial-sound-propagation",
           "status": "planned",
-          "target": "5.1.0",
+          "target": "5.2.0",
           "title": "Распространение звука в пространстве",
           "titleEn": "Spatial sound propagation",
           "text": "Учитывать путь звука через помещения, проёмы и открытые пространства при изменении геометрии.",
@@ -7883,7 +7892,7 @@
         {
           "id": "description-to-mechanics",
           "status": "planned",
-          "target": "5.1.0",
+          "target": "5.2.0",
           "title": "Сборка механик по описанию",
           "titleEn": "Compose mechanics from a description",
           "text": "Подбирать существующие компоненты и системы ECS, показывать изменения правил и проверять поведение в сценарии.",
@@ -10980,7 +10989,7 @@
         {
           "id": "neural-materials",
           "status": "planned",
-          "target": "5.1.0",
+          "target": "5.2.0",
           "title": "Нейросетевые материалы",
           "titleEn": "Neural materials",
           "text": "Сжимать данные сложных поверхностей и сравнивать детали, расход памяти и время кадра с исходными материалами.",
@@ -13403,7 +13412,7 @@
         {
           "id": "map-softlock-check",
           "status": "planned",
-          "target": "5.1.0",
+          "target": "5.2.0",
           "title": "Проверка «нельзя застрять» для карт любого жанра",
           "titleEn": "A \"cannot get stuck\" check for maps of any genre",
           "text": "Автоматически проверять карту и правила: из любой достижимой точки игрок может дойти до цели или вернуться, ключи и способности не запирают проход, головоломки решаются. Работает на общих данных навигации и правил, без привязки к жанру, и запускается из автотестирования и MCP.",
