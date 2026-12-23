@@ -10255,6 +10255,16 @@
           "titleEn": "Portable tests and builds without editor tools",
           "text": "Проверку имён событий сценария включаем при подключении ядра редактора. Тесты Workshop проверяем на GCC, Clang и MSVC.",
           "textEn": "Run the scenario event name test when the editor core is linked. Check the Workshop tests with GCC, Clang and MSVC."
+        },
+        {
+          "id": "studio-acceptance-stalls",
+          "status": "done",
+          "date": "2026-12-23",
+          "target": "5.1.0",
+          "title": "Проверка Studio на Windows ждёт медленный запуск",
+          "titleEn": "Windows Studio checks wait for a slow start",
+          "text": "На машинах без видеокарты Studio первые полторы минуты может не отвечать. Проверка теперь ждёт и повторяет только чтение.",
+          "textEn": "Without a GPU, Studio may not answer for the first minute and a half. The check now waits and repeats reads only."
         }
       ],
       "group": "delivery"

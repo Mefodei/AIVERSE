@@ -97,8 +97,12 @@ class Desktop:
         u.ShowWindow(self.root, 3)  # Keep both panels inside the CI desktop.
         if not require_focus:  # Widget-only scenarios need panel space, never desktop input.
             return
-        u.SetForegroundWindow(self.root)
-        until(lambda: u.GetForegroundWindow() == self.root, 'Studio foreground')
+        def foreground():
+            if u.GetForegroundWindow() != self.root:
+                u.SetForegroundWindow(self.root)
+            return u.GetForegroundWindow() == self.root
+        # The window activates only after the first software-rendered Scene frame, 45-85 s on a hosted machine.
+        until(foreground, 'Studio foreground', 200)
         self.guard()
 
     def windows(self, parent, kind):

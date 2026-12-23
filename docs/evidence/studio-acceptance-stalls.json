@@ -1,0 +1,12 @@
+{
+  "sha": "0913e38949d32beb0d76dc9b44536b7082f88396",
+  "argv": [
+    "python3",
+    "tests/studio_plugins/project_compatibility.py",
+    "--mcp",
+    "/tmp/aiversemcp"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/studio-acceptance-stalls.log.txt",
+  "sha256": "f0bf8088d24dd002cff531a940809796668b2fd6eba2f2b41a94e2ea3e1cad55"
+}

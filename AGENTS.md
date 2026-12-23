@@ -28,7 +28,7 @@ New mechanics require `skills/workflow/aiverse-new-mechanic/SKILL.md`. World Pro
 
 ## Mandatory feature delivery gate
 
-1. Before implementation update roadmap, delivery record and manifest. Cover applicable native API, skill, MCP, Studio, persistence, examples, tests, real frames and web demos.
+1. Before implementation update roadmap, delivery record and manifest. Cover applicable native API, skill, MCP, Studio, persistence, examples, tests, real frames and web demos. Demos are 3D scenes drawn by the engine’s renderer. Never write page WebGL/Canvas viewers or 2D schematics.
 2. Reuse compatible builds on `$BUILD_VOLUME` on Mac. No fallback. Build smallest relevant targets and test. HTML5 defaults to fast startup. Check first interaction cold and warm.
 3. Commit a separate handoff after each stage including failures, SHA, paths, actual results and next step. Never claim unrun checks.
 4. Before main require `tools/agents/check_feature.py --ready` and merged-tree Mac quick per [exceptions](docs/agents/contracts/build-testing.md#documentation-and-site-metadata-only). Squash once per branch including handoffs. Preserve source history.

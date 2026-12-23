@@ -147,11 +147,20 @@ def stop(process):
 
 
 def until(check, label, timeout=70):
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
+    # The first Scene frame on a software renderer blocks Studio inside a single call for 45-85 s. Such a call answers
+    # with the state from before the frame, so its time does not count, and the condition is read again. A Studio that
+    # stays blocked still fails, after four times the limit at most.
+    start = time.monotonic()
+    deadline = start + timeout
+    while time.monotonic() < min(deadline, start + 4 * timeout):
+        asked = time.monotonic()
         result = check()
         if result:
             return result
+        blocked = time.monotonic() - asked
+        if blocked > 5:
+            print(f'Studio answered after {blocked:.0f} s while waiting for {label}', flush=True)
+            deadline += blocked
         time.sleep(.35)
     raise RuntimeError('Timed out waiting for ' + label)
 
@@ -287,17 +296,24 @@ def run(args, work, stack):
         assert result.get('id') == seq and 'result' in result, method
         return result['result']
 
+    def reads_only(arguments):
+        action, command = arguments.get('action'), arguments.get('command')
+        if action in ('inspect', 'device', 'game', 'physical'):
+            return command is None
+        if action in ('two', 'three', 'camera', 'inspectLua'):
+            return command in ('read', '')
+        return action in ('one', 'rules') and not set(arguments) - {'action', 'view'}
+
     def call(name, **arguments):
         reply = request('tools/call', name=name, arguments=arguments)
-        # Software Vulkan can occupy the UI thread during a device resize.
+        # Software rendering can occupy the UI thread during the first Scene frame or a device resize.
         # Only repeat an idempotent snapshot whose plugin ticket expired.
         # Never resend button presses, simulation steps or arbitrary RPCs.
-        if (reply.get('isError') and args.require_lavapipe and name == 'reviewer_controls'
-                and arguments.get('action') in ('device', 'game') and arguments.get('command') is None):
+        if reply.get('isError') and args.studio and name == 'reviewer_controls' and reads_only(arguments):
             text = reply['content'][0]['text']
             if ('reviewer_controls: the reviewer plugin did not answer in time' in text or
                     'reviewer_controls did not finish in time' in text):
-                print('Expired read-only Game snapshot, requesting current state once', flush=True)
+                print('Expired read-only snapshot, requesting current state once', flush=True)
                 reply = request('tools/call', name=name, arguments=arguments)
         if reply.get('isError'):
             reason = (reply.get('content') or [{}])[0].get('text', '')[:300]

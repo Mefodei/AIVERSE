@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "id": "studio-acceptance-stalls",
+  "owner": "build",
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/agents/feature-policy.json",
+    "tests/studio_plugins/project_compatibility.py",
+    "tests/studio_plugins/windows_physical.py"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Waiting excludes time blocked inside one call; expired answers of read-only requests are asked once more.",
+      "evidence": [
+        "docs/agent-handoffs/studio-acceptance-stalls-510.md"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "The change stays in the existing acceptance harness. Presses and steps are never repeated.",
+      "evidence": [
+        "docs/agent-handoffs/studio-acceptance-stalls-510.md"
+      ]
+    },
+    "native_api": {
+      "status": "not_applicable",
+      "note": "A change of the test harness and agent rules has no native api surface.",
+      "evidence": []
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "A change of the test harness and agent rules has no skill surface.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "A change of the test harness and agent rules has no mcp surface.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "A change of the test harness and agent rules has no studio surface.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "A change of the test harness and agent rules has no inspector surface.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "A change of the test harness and agent rules has no persistence surface.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "A change of the test harness and agent rules has no graphs surface.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_applicable",
+      "note": "A change of the test harness and agent rules has no performance surface.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "not_applicable",
+      "note": "A change of the test harness and agent rules has no platforms surface.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new package or tool.",
+      "evidence": [
+        "docs/agent-handoffs/studio-acceptance-stalls-510.md"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "A change of the test harness and agent rules has no headless surface.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "A change of the test harness and agent rules has no examples surface.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "The harness runs the native MCP on Linux. On Windows run 51305220148 passed three of four full Studio passes; the fourth named the reads that the repeat now covers.",
+      "evidence": [
+        "docs/agent-handoffs/studio-acceptance-stalls-510.md",
+        "docs/evidence/studio-acceptance-stalls.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Cause, paths, results and the check that is still open.",
+      "evidence": [
+        "docs/agent-handoffs/studio-acceptance-stalls-510.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "The agent rules and the handoff describe the change.",
+      "evidence": [
+        "docs/agent-handoffs/studio-acceptance-stalls-510.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "A change of the test harness and agent rules has no publishing surface.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/studio-acceptance-stalls.json"
+  ]
+}
