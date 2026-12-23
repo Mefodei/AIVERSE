@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img alt="Release 5.0.0" src="https://img.shields.io/badge/release-5.0.0-2ea44f">
+  <img alt="Release 5.1.0" src="https://img.shields.io/badge/release-5.1.0-2ea44f">
   <img alt="343 agent skills" src="https://img.shields.io/badge/agent%20skills-343-d97757">
   <img alt="166 libraries" src="https://img.shields.io/badge/libraries-166-6a3de8">
   <img alt="Deterministic" src="https://img.shields.io/badge/simulation-deterministic-111">

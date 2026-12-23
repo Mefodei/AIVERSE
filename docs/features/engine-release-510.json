@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "id": "engine-release-510",
+  "owner": "build",
+  "changed_paths": [
+    "README.de.md",
+    "README.es.md",
+    "README.fr.md",
+    "README.ja.md",
+    "README.ko.md",
+    "README.md",
+    "README.pt-BR.md",
+    "README.ru.md",
+    "README.zh-CN.md",
+    "docs/agent-handoffs/release-510-candidate.md",
+    "docs/agents/contracts/index.json",
+    "docs/agents/contracts/release-site.md",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/live/site.json",
+    "docs/devlog/releases.json",
+    "docs/devlog/systems.json",
+    "docs/evidence/engine-release-510-c4abbb681c.json",
+    "docs/evidence/engine-release-510-c4abbb681c.log.txt",
+    "docs/features/engine-release-510.json"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": false,
+    "runtime": false
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "The CMake project declares 5.1.0.",
+      "evidence": [
+        "CMakeLists.txt"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Only existing project version metadata changes.",
+      "evidence": [
+        "CMakeLists.txt"
+      ]
+    },
+    "native_api": {
+      "status": "not_applicable",
+      "note": "Version metadata only. No new runtime, editor or content capability.",
+      "evidence": []
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "Version metadata only. No new runtime, editor or content capability.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Version metadata only. No new runtime, editor or content capability.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "Version metadata only. No new runtime, editor or content capability.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "Version metadata only. No new runtime, editor or content capability.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Version metadata only. No new runtime, editor or content capability.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "Version metadata only. No new runtime, editor or content capability.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "not_applicable",
+      "note": "Version metadata only. No new runtime, editor or content capability.",
+      "evidence": []
+    },
+    "platforms": {
+      "status": "not_applicable",
+      "note": "Version metadata only. No new runtime, editor or content capability.",
+      "evidence": []
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependencies or targets.",
+      "evidence": [
+        "CMakeLists.txt"
+      ]
+    },
+    "headless": {
+      "status": "not_applicable",
+      "note": "Version metadata only. No new runtime, editor or content capability.",
+      "evidence": []
+    },
+    "examples": {
+      "status": "not_applicable",
+      "note": "Version metadata only. No new runtime, editor or content capability.",
+      "evidence": []
+    },
+    "tests": {
+      "status": "pass",
+      "note": "CI of main 27acedc39 passed on every platform, with the packaged Studio acceptance on Windows. The package dry run and the Mac quick suite passed on the release code. Later changes are the web demos and release texts.",
+      "evidence": [
+        "docs/evidence/engine-release-510-c4abbb681c.json",
+        "docs/agent-handoffs/release-510-candidate.md"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Recorded the version commit and next validation steps.",
+      "evidence": [
+        "docs/agent-handoffs/release-510-candidate.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Release scope and exclusions are documented.",
+      "evidence": [
+        "docs/agent-handoffs/release-510-candidate.md"
+      ]
+    },
+    "publishing": {
+      "status": "not_applicable",
+      "note": "Version metadata only. No new runtime, editor or content capability.",
+      "evidence": []
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/engine-release-510-c4abbb681c.json"
+  ]
+}

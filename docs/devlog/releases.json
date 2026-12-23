@@ -6,19 +6,177 @@
     "branch": "https://github.com/chromealex/AIVERSE/tree/builds"
   },
   "next": {
-    "version": "5.1.0",
-    "summary": "Версия 5.1.0 готова и проходит последние проверки перед выпуском. В ней два игрока могут продолжить матч после остановки сервера. Деревья растут к свету, а у открытого моря появились ветровые волны и прибой. В браузере можно попробовать 12 игровых механик, вырастить дерево и согнуть спрайт в нескольких местах. В Studio можно ограничить память под вершины модели.",
-    "summaryEn": "Version 5.1.0 is complete and going through its last checks before release. Two players can resume a match after a server stops. Trees grow towards light, and the open sea has wind waves and surf. Try twelve game mechanics in a browser, grow a tree or bend a sprite in several places. In Studio, set a vertex memory budget for a model.",
+    "version": "5.2.0",
+    "summary": "В план 5.2.0 перенесены перенос тепла и фазовые переходы, остаточная деформация материалов, звук контакта и его распространение в пространстве, распределённая симуляция одного мира, сборка механик по описанию, нейросетевые материалы и проверка карт на тупики, а также движения пальцев в анимации по видео.",
+    "summaryEn": "Moved to 5.2.0: heat transfer and phase changes, lasting deformation of materials, contact sounds and sound travelling through space, one world simulated across several servers, mechanics assembled from a description, neural materials and a check of maps for dead ends, and finger animation from video.",
     "note": "Planned number of the next tag: system cards say a feature in main 'will appear' in it. The integrator updates this when the release is tagged (then the entry moves into releases). Optional summary/summaryEn show on the release page; versions after it go into \"later\"."
   },
-  "later": [
-    {
-      "version": "5.2.0",
-      "summary": "В план 5.2.0 перенесены перенос тепла и фазовые переходы, остаточная деформация материалов, звук контакта и его распространение в пространстве, распределённая симуляция одного мира, сборка механик по описанию, нейросетевые материалы и проверка карт на тупики, а также движения пальцев в анимации по видео.",
-      "summaryEn": "Moved to 5.2.0: heat transfer and phase changes, lasting deformation of materials, contact sounds and sound travelling through space, one world simulated across several servers, mechanics assembled from a description, neural materials and a check of maps for dead ends, and finger animation from video."
-    }
-  ],
+  "later": [],
   "releases": [
+    {
+      "version": "5.1.0",
+      "tag": "v5.1.0",
+      "date": "2026-12-23",
+      "commit": "7af60402",
+      "title": "Возвращение в матч, живые деревья и 12 игровых механик",
+      "titleEn": "Match recovery, living trees and 12 game mechanics",
+      "summary": "В 5.1.0 два игрока могут продолжить матч после остановки сервера. Деревья растут к свету, а у открытого моря появились ветровые волны и прибой. В браузере можно попробовать 12 игровых механик, вырастить дерево и согнуть спрайт в нескольких местах. В Studio можно ограничить память под вершины модели.",
+      "summaryEn": "In 5.1.0, two players can resume a match after a server stops. Trees grow towards light, and the open sea has wind waves and surf. Try twelve game mechanics in a browser, grow a tree or bend a sprite in several places. In Studio, set a vertex memory budget for a model.",
+      "highlights": [
+        {
+          "title": "Продолжение матча после сбоя",
+          "titleEn": "Resuming a match after a crash",
+          "text": "На карте Training Range оба игрока вернулись в матч после остановки основного сервера. Для этого нужны служба Online и два серверных процесса.",
+          "textEn": "On Training Range, both players rejoined after the primary server stopped. This setup requires the Online service and two server processes.",
+          "media": [
+            {
+              "src": "docs/devlog/media/2026-12-20-online-recovery/a.png",
+              "caption": "Клиент 1 после переподключения к резервному серверу.",
+              "captionEn": "Client 1 after reconnecting to the standby server."
+            },
+            {
+              "src": "docs/devlog/media/2026-12-20-online-recovery/b.png",
+              "caption": "Клиент 2 после переподключения к резервному серверу.",
+              "captionEn": "Client 2 after reconnecting to the standby server."
+            }
+          ]
+        },
+        {
+          "title": "Деревья, которые тянутся к свету",
+          "titleEn": "Trees that reach for the light",
+          "text": "Восемь видов деревьев и кустов с листьями из геометрии. Кроны сохраняют очертания вдали, зимой видны тонкие ветви. В веб-демо можно поменять вид, высоту и время года.",
+          "textEn": "Eight species of trees and bushes with leaves built from geometry. Crowns keep their outline at a distance, and winter shows the fine branches. Change the species, height and season in the web demo.",
+          "media": [
+            {
+              "src": "docs/devlog/media/2026-12-22-terraweave-grown-trees/before-after.jpg",
+              "caption": "Та же сцена, свет и зерно: слева прежние деревья, справа новые.",
+              "captionEn": "The same scene, light and seed: earlier trees on the left, new ones on the right."
+            },
+            {
+              "src": "docs/devlog/media/2026-12-22-terraweave-grown-trees/seasons.jpg",
+              "caption": "Осень, зима и цветение.",
+              "captionEn": "Autumn, winter and blossom."
+            },
+            {
+              "src": "docs/devlog/media/2026-12-23-render-engine-demos/grown-tree.jpg",
+              "caption": "Выращенный дуб и такие же деревья вдали.",
+              "captionEn": "A grown oak with more of its kind in the distance."
+            }
+          ]
+        },
+        {
+          "title": "Море с ветровыми волнами и прибоем",
+          "titleEn": "A sea with wind waves and surf",
+          "text": "Волны считаются по спектру настоящего моря, у берега накатывают на пляж с пеной. Можно нырнуть и посмотреть на поверхность снизу. Режим включается одной строкой в сцене.",
+          "textEn": "Waves follow the spectrum of a real sea and run up the beach with foam. Dive to see the surface from below. One line in the scene turns the mode on.",
+          "media": [
+            {
+              "src": "docs/devlog/media/2026-12-22-nereid-spectral-sea/shore.jpg",
+              "caption": "Прибой, дно сквозь воду и блики солнца.",
+              "captionEn": "Surf, the bed through the water and sun glitter."
+            },
+            {
+              "src": "docs/devlog/media/2026-12-22-nereid-spectral-sea/under.jpg",
+              "caption": "Поверхность из-под воды.",
+              "captionEn": "The surface from under water."
+            }
+          ]
+        },
+        {
+          "title": "Как согнуть спрайт в нескольких местах",
+          "titleEn": "How to bend a sprite in several places",
+          "text": "Нажмите на край пластины. Вместе с контуром сдвинутся заклёпки и краска. Следующий удар можно поставить в любой точке.",
+          "textEn": "Press the edge of the plate. The rivets and paint move with the outline. Place the next dent anywhere.",
+          "media": [
+            {
+              "src": "docs/devlog/media/2026-12-23-render-engine-demos/plate.jpg",
+              "caption": "Пластина AX-07 после двух ударов.",
+              "captionEn": "The AX-07 plate after two strikes."
+            }
+          ]
+        },
+        {
+          "title": "Что наследует росток?",
+          "titleEn": "What does a seedling inherit?",
+          "text": "У дерева выросли два потомка. Один созреет за 52 тика, второй за 61. В опыте можно проследить их родословную, отключить полив и сравнить деревья с травой.",
+          "textEn": "One tree produced two offspring. One will mature in 52 ticks and the other in 61. Trace the family, turn off the water and compare trees with grass.",
+          "media": [
+            {
+              "src": "docs/devlog/media/2026-12-23-render-engine-demos/ecology.jpg",
+              "caption": "Несколько поколений деревьев. Метками отмечены родитель и потомок.",
+              "captionEn": "Several generations of trees. Markers show a parent and its offspring."
+            },
+            {
+              "src": "docs/devlog/media/2026-12-22-terraweave-ecology/forest.png",
+              "caption": "Live forest inspector на тике 100. У родителя и двух потомков разные сроки созревания.",
+              "captionEn": "Live forest inspector at tick 100. The founder and its two offspring have different maturity ages."
+            }
+          ]
+        },
+        {
+          "title": "Два рычага и один игрок",
+          "titleEn": "Two levers, one player",
+          "text": "Запишите путь к левому рычагу, вызовите временного двойника и возьмитесь за правый. Это один из 11 опытов мастерской в браузере.",
+          "textEn": "Record a route to the left lever, summon a time double and pull the right lever. This is one of 11 Workshop experiments in the browser.",
+          "media": [
+            {
+              "src": "docs/devlog/media/2026-12-23-render-engine-demos/chronos.jpg",
+              "caption": "Игрок у правого рычага, временной двойник у левого. Сейф открыт.",
+              "captionEn": "The player at the right lever, the time double at the left one. The safe is open."
+            },
+            {
+              "src": "docs/devlog/media/2026-12-23-render-engine-demos/umbra.jpg",
+              "caption": "Тень от треугольника закрывает робота от лампы.",
+              "captionEn": "The shadow of the triangle covers the robot from the lamp."
+            }
+          ]
+        },
+        {
+          "title": "Как открыть ворота монетой",
+          "titleEn": "Opening a gate with a coin",
+          "text": "В TRANSMUTE можно поменять местами массу монеты и гири. Монета станет достаточно тяжёлой, чтобы удержать нажимную плиту.",
+          "textEn": "In TRANSMUTE you can swap the masses of a coin and a weight. The coin becomes heavy enough to hold down the pressure plate.",
+          "media": [
+            {
+              "src": "docs/devlog/media/2026-12-23-render-engine-demos/transmute.jpg",
+              "caption": "TRANSMUTE: монета держит плиту, ворота открыты.",
+              "captionEn": "TRANSMUTE: the coin holds the plate and the gate is open."
+            }
+          ]
+        },
+        {
+          "title": "Память под вершины STRATA",
+          "titleEn": "STRATA vertex memory",
+          "text": "Для моделей с подгрузкой с диска в Studio можно ограничить объём памяти под вершины. Панель показывает, как сцена использует этот запас.",
+          "textEn": "For models streamed from disk, Studio lets you limit vertex memory. The panel shows how the scene uses that budget.",
+          "media": [
+            {
+              "src": "docs/evidence/studio-publication-510-static_geometry.png",
+              "caption": "В Studio после перезапуска сохранился бюджет вершин 16 МиБ.",
+              "captionEn": "The 16 MiB vertex budget persisted across a Studio restart."
+            }
+          ]
+        },
+        {
+          "title": "Мерки VIVID в сантиметрах",
+          "titleEn": "VIVID measurements in centimetres",
+          "text": "Если известен исходный рост модели, можно задать новый рост и высоту колен и бёдер от пола. На кадрах рост Iris меняется со 160 до 180 см. Форму проверили с экспериментальным адаптером Human Creator 0.3.0. Эта версия пока не выпущена.",
+          "textEn": "Given the original model height, set a new height and the distances from the floor to the knees and hips. The frames show Iris at 160 and 180 cm. The form was tested with an experimental adapter for Human Creator 0.3.0. That version is unreleased.",
+          "media": [
+            {
+              "src": "docs/evidence/vivid-body-510-before.png",
+              "caption": "Iris в окне Studio Metal до изменения роста, 160 см.",
+              "captionEn": "Iris in the Studio Metal viewport at 160 cm."
+            },
+            {
+              "src": "docs/evidence/vivid-body-510-after.png",
+              "caption": "Та же модель после задания роста 180 см.",
+              "captionEn": "The same model after setting height to 180 cm."
+            }
+          ]
+        }
+      ]
+    },
     {
       "version": "5.0.0",
       "tag": "v5.0.0",

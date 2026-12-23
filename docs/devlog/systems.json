@@ -10038,6 +10038,17 @@
           "textEn": "Check CI and the full Mac quick suite for the exact release revision."
         },
         {
+          "id": "accept-engine-release-510",
+          "acceptanceOf": "engine-release-510",
+          "status": "done",
+          "target": "5.1.0",
+          "title": "Приёмка — Версия 5.1.0 в системе сборки",
+          "titleEn": "Verification — Version 5.1.0 in the build system",
+          "text": "CI на всех платформах, пакеты для Windows, macOS, Linux, iOS, Android и веба и полный набор быстрых тестов на Mac прошли.",
+          "textEn": "CI on every platform, the packages for Windows, macOS, Linux, iOS, Android and the web, and the full Mac quick suite passed.",
+          "date": "2026-12-23"
+        },
+        {
           "id": "accept-walk-bodycam-bar",
           "acceptanceOf": "walk-bodycam-bar",
           "status": "planned",
