@@ -84,78 +84,62 @@ std::string status(const World& w,bool ru) {
         (ru?"   Отбито ":"   Blocked ")+std::to_string(r.defended)+(ru?"   Попало ":"   Hits ")+std::to_string(r.hits);
 }
 
-void draw(const World& w,Canvas& c) {
+void draw(const World& w,Set& s) {
     const auto& r=*w.resourceConst<ArcherRange>();
-    bool ward=protectedNow(w,r.hero);
-    bool equipped=!w.tryGetConst<m::InventoryEquipment>(r.hero)->slots.empty();
-    uint32_t accent=ward?mint:coral;
-    c.label(580,45,ward?c.tr("Клятва действует","Oath intact"):c.tr("Клятва нарушена","Oath broken"),accent,28);
-    // Laminated bow, bound grip and nocked arrow.
-    c.box(65,305,174,13,0x071325,7);
-    for(int side:{-1,1}) {
-        c.line(133,194,225,194+side*104,steel,2);
-        for(int i=0;i<8;++i) {
-            auto x=[](int j){return 173.f+.82f*j*j;};
-            c.line(x(i),194+side*13*i,x(i+1),194+side*13*(i+1),0x6d3e2e,14);
-            c.line(x(i)-3,194+side*13*i,x(i+1)-3,194+side*13*(i+1),amber,6);
-        }
-        c.disc(225,194+side*104,7,white);
-    }
-    c.box(161,167,24,54,0x714539,6);
-    for(int i=0;i<5;++i)c.line(163,174+i*9,183,171+i*9,amber,3);
-    c.label(172,350,c.tr("Лучник","Archer"),amber,26);
-
-    // Helm, visor, articulated cuirass and greaves.
-    c.box(478,310,204,21,0x061124,10);
+    const bool ward=protectedNow(w,r.hero);
+    const bool equipped=!w.tryGetConst<m::InventoryEquipment>(r.hero)->slots.empty();
+    const uint32_t accent=ward?mint:coral;
+    constexpr float archer=-5.2f, hero=3.6f, aim=1.35f;
+    const float p=r.flight?std::min(1.f,(54-r.flight)/24.f):0.f;
+    // The archer holds a bow bent by the string.
+    s.robot({archer,0,0},demo::kPi/2,amber,0,1.1f);
+    const auto limb=[&](float u){return float3{archer+1.25f-.55f*u*u,aim+1.15f*u,.18f};};
+    for(int i=-6;i<6;++i)s.rod(limb(float(i)/6),limb(float(i+1)/6),.055f-.004f*std::abs(float(i)),wood);
+    const float pull=r.flight?0:.42f;
+    for(float side:{-1.f,1.f})s.rod(limb(side),{archer+.7f-pull,aim,.18f},.012f,white);
+    s.box({archer-.9f,.3f,-1.f},{.5f,.6f,.5f},wood); // quiver
+    for(int i=0;i<4;++i)s.rod({archer-1.f+.08f*float(i),.4f,-1.f},{archer-1.05f+.12f*float(i),1.3f,-1.05f},.02f,steel);
+    // The knight under the oath: armour, a crest and a shield of light.
+    s.rod({hero,0,0},{hero,.16f,0},1.35f,slate);
+    s.robot({hero,.16f,0},-demo::kPi/2,{0x7ea6da,0,1,.8f},0,1.25f);
+    s.box({hero,2.62f,0},{.62f,.22f,.12f},amber);
+    for(float z:{-.55f,.55f})s.ball({hero,1.68f,z},.24f,{steel,0,1,.9f});
+    s.ball({hero-.36f,1.36f,0},.15f,{accent,.9f});
     if(ward) {
-        c.disc(580,199,119,0x0d3340);
-        c.ring(580,199,120,mint,4);
-        c.ring(580,199,109,0x25665f,3);
-        for(int i=0;i<8;++i) {
-            float a=float(c.seconds)*.52f+i*.785398f;
-            c.disc(580+120*std::cos(a),199+120*std::sin(a),5,white);
+        s.ball({hero,1.55f,0},2.05f,{mint,.35f,.16f,.9f});
+        for(int i=0;i<3;++i) {
+            const float a=float(s.seconds)*.5f+float(i)*1.047f;
+            s.ring({hero,1.55f,0},{std::cos(a),.45f,std::sin(a)},2.06f,.02f,{mint,.9f});
         }
     }
-    for(int side:{-1,1}) {
-        c.line(580+side*22,244,580+side*28,299,0x30466e,25);
-        c.box(580+side*31-19,289,38,19,steel,6);
-        c.line(580+side*45,197,580+side*58,237,0x3e5b82,22);
-        c.disc(580+side*42,190,19,blue);
+    // The sword waits in a stand until the knight draws it.
+    const auto sword=[&](float3 grip,float3 tip) {
+        const float3 d=render::normalize(tip-grip), cross=render::normalize(render::cross(d,{1,0,.01f}));
+        s.rod(grip-d*.18f,grip+d*.18f,.05f,wood);
+        s.rod(grip+d*.2f-cross*.24f,grip+d*.2f+cross*.24f,.045f,gold);
+        s.cone(grip+d*.2f,tip,.075f,{white,.1f,1,.9f});
+        s.ball(grip-d*.2f,.07f,gold);
+    };
+    if(equipped)sword({hero-.35f,1.05f,.72f},{hero-1.1f,2.75f,.95f});
+    else {
+        s.box({hero+.4f,.3f,2.6f},{.8f,.6f,.5f},stone);
+        sword({hero+.4f,1.75f,2.6f},{hero+.4f,.45f,2.6f});
     }
-    c.box(541,174,78,87,0x47638a,14);
-    c.box(545,177,70,65,0x749bd0,12);
-    c.box(572,178,16,66,0xa8cdf5,7);
-    c.box(537,238,86,13,0x4c3538,6); c.box(569,235,22,19,amber,3);
-    c.box(544,112,72,62,0x9ebee0,22);
-    c.box(549,119,62,48,0x557caf,14);
-    c.box(552,138,56,14,ink,6);
-    c.box(558,142,16,5,accent,2); c.box(586,142,16,5,accent,2);
-    c.box(575,99,10,37,amber,5);
-    c.disc(580,206,16,ink);c.disc(580,206,9,accent);
-    if(equipped) {
-        c.line(627,248,701,111,steel,17);
-        c.line(633,234,704,104,white,6);
-        c.line(622,211,663,235,amber,10);
-        c.line(643,222,621,259,0xa16a43,10);
-        c.disc(620,260,8,amber);
+    if(r.burst)for(int i=0;i<14;++i) { // the broken oath scatters
+        const float a=float(i)*.449f, up=std::sin(float(i)*2.3f), d=2.05f+float(40-r.burst)*.035f;
+        const float3 at{hero+d*std::cos(a),1.7f+up*d*.6f,d*std::sin(a)};
+        s.crystal(at,{at.x,at.y+.35f,at.z},.1f,{coral,.9f});
     }
-    if(r.burst)for(int i=0;i<12;++i) {
-        float a=i*.523599f,dist=128+(40-r.burst)*.43f;
-        c.line(580+dist*std::cos(a),199+dist*std::sin(a),
-               580+(dist+11)*std::cos(a),199+(dist+11)*std::sin(a),coral,4);
+    // The arrow stops at the shield or reaches the armour.
+    const float end=r.stopped?hero-2.05f:hero-.5f, start=archer+1.3f;
+    const float x=start+p*(end-start);
+    if(!r.flight || p<1 || r.flight>8) {
+        const float drop=r.stopped && p==1?float(30-r.flight)*.035f:0;
+        s.rod({x-1.1f,aim-drop*.6f,.18f},{x-.1f,aim-drop,.18f},.022f,wood);
+        s.cone({x-.12f,aim-drop,.18f},{x+.05f,aim-drop,.18f},.055f,{white,0,1,.9f});
+        for(float side:{-1.f,1.f})s.box({x-1.02f,aim-drop*.6f+side*.05f,.18f},{.2f,.08f,.015f},coral);
     }
-    c.label(580,357,equipped?c.tr("С мечом","Sword drawn"):c.tr("Без оружия","Unarmed"),white,26);
-    float p=r.flight?std::min(1.f,(54-r.flight)/24.f):0.f;
-    float x=262+p*(r.stopped?195:275);
-    if(r.flight && p==1) {
-        c.ring(x,194,9+(30-r.flight)*.85f,r.stopped?mint:coral,3);
-        c.label(340,132,r.stopped?c.tr("Блок","Blocked"):c.tr("Урон","Hit"),r.stopped?mint:coral,27);
-    }
-    c.line(x-129,194,x,194,amber,5);
-    for(int side:{-1,1}) {
-        c.line(x-126,194+side*10,x-108,194,coral,6);
-        c.line(x-19,194+side*10,x,194,white,5);
-    }
+    if(r.flight && p==1)s.ring({end,aim,.1f},{1,0,0},.2f+float(30-r.flight)*.035f,.03f,{r.stopped?mint:coral,1,float(r.flight)/30});
 }
 } // namespace arrow_ward
 const Exhibit oath{"oath",{"Клятва безоружного","Unarmed oath"},

@@ -117,68 +117,59 @@ std::string status(const World& world, bool ru) {
     });
     return text.get(ru);
 }
-void draw(const World& world, Canvas& c) {
+void draw(const World& world, Set& s) {
     world.eachExistingConst<Vault>([&](Entity, const Vault& v) {
         const auto* player = world.tryGetConst<Runner>(v.player);
         const auto* echo = world.tryGetConst<Runner>(v.echo);
-        const bool left = player->x == -4_fx || (echo && echo->x == -4_fx);
+        const bool left = v.unlocked || player->x == -4_fx || (echo && echo->x == -4_fx);
         const bool right = player->x == 4_fx;
-        c.box(0,296,800,87,0x243b53,6);
-        for (int i=0;i<20;++i) c.line(40*i,300,40*i+18,378,0x0f2136,3);
-        c.box(0,292,800,9,0x6a829b);
-        c.box(285,43,230,242,ink,23);
-        c.box(275,34,250,242,0x4c6886,21);
-        c.box(287,46,226,218,0x1d344c,16);
-        c.box(299,58,202,194,0x081726,14);
-        if (v.unlocked) {
-            for (float row : {185.f,151.f,117.f})
-                for (float x : {327.f,380.f,433.f}) {
-                    c.box(x,row,46,28,0xb97730,4);
-                    c.box(x,row,46,11,amber,4);
-                }
-            c.box(493,56,24,197,steel,4);
-        } else {
-            c.disc(400,145,73,0x324d68);
-            c.ring(400,145,63,steel,6);
-            c.ring(400,145,46,blue,3);
-            c.line(400,107,400,183,steel,10);
-            c.line(362,145,438,145,steel,10);
-            c.disc(400,145,19,ink);
-            c.disc(400,145,10,blue);
+        // The safe: a room of steel behind a round door on a hinge.
+        for (float x : {-2.05f, 2.05f}) s.box({x, 1.9f, -3.2f}, {.5f, 3.8f, 2.4f}, slate, 0, .1f);
+        s.box({0, 3.75f, -3.2f}, {4.6f, .5f, 2.4f}, slate, 0, .1f);
+        s.box({0, .2f, -3.2f}, {4.6f, .4f, 2.4f}, slate, 0, .1f);
+        s.box({0, 1.95f, -4.25f}, {4.f, 3.4f, .3f}, ink);
+        for (int row = 0; row < 3; ++row) for (int i = 0; i < 6 - row; ++i)
+            s.box({-1.2f + .46f * float(i) + .23f * float(row), .53f + .25f * float(row), -3.3f}, {.42f, .24f, .9f}, {gold, .12f, 1, .9f}, 0, .06f);
+        const float open = v.unlocked ? 1.75f : 0;
+        {
+            const Set::Place door(s, Set::at({-1.75f, 2.f, -1.95f}, -open));
+            s.rod({1.75f, 0, -.18f}, {1.75f, 0, .18f}, 1.62f, {steel, 0, 1, .7f});
+            s.ring({1.75f, 0, .18f}, {0, 0, 1}, 1.45f, .09f, {slate, 0, 1, .6f});
+            s.ring({1.75f, 0, .42f}, {0, 0, 1}, .72f, .07f, {v.unlocked ? mint : amber, .15f, 1, .7f});
+            for (int i = 0; i < 3; ++i) {
+                const float a = float(i) * demo::kPi / 3 + (v.unlocked ? .5f : 0), x = std::cos(a) * .7f, y = std::sin(a) * .7f;
+                s.rod({1.75f - x, -y, .42f}, {1.75f + x, y, .42f}, .05f, {white, 0, 1, .7f});
+            }
+            for (int i = 0; i < 8; ++i) {
+                const float a = float(i) * demo::kPi / 4;
+                s.ball({1.75f + 1.2f * std::cos(a), 1.2f * std::sin(a), .19f}, .09f, {ink, 0, 1, .6f});
+            }
         }
-        for (int i=0;i<2;++i) {
-            const float x = i ? 704 : 96;
+        // Two levers wired to the safe.
+        for (int i = 0; i < 2; ++i) {
+            const float x = i ? 5.9f : -5.9f, d = i ? 1.f : -1.f;
             const bool down = i ? right : left;
-            const auto light = down ? mint : steel;
-            c.line(x,141,x,93,light,4);
-            c.line(x,93,i ? 525 : 275,93,light,4);
-            c.disc(x,93,10,light);
-            c.box(x-30,188,60,106,0x385572,8);
-            c.box(x-20,198,40,68,ink,6);
-            c.line(x,235,x,down ? 260 : 158,light,9);
-            c.disc(x,down ? 260 : 158,16,down ? mint : coral);
-            c.label(x+ (i?-31:31),49,i ? c.tr("Правый","Right") : c.tr("Левый","Left"),light,24);
+            const Paint light{down ? mint : coral, down ? .8f : .35f};
+            s.box({x, .45f, 0}, {.8f, .9f, .9f}, slate, 0, .1f);
+            s.box({x, .93f, 0}, {.5f, .1f, .6f}, ink);
+            const float lean = down ? 1.15f : -.35f;
+            const float3 tip{x - d * std::sin(lean) * .9f, .95f + std::cos(lean) * .9f, 0};
+            s.rod({x, .95f, 0}, tip, .06f, {steel, 0, 1, .7f});
+            s.ball(tip, .15f, light);
+            s.rod({x, .08f, -.45f}, {x, .08f, -2.6f}, .05f, light);
+            s.rod({x, .08f, -2.6f}, {d * 2.3f, .08f, -2.6f}, .05f, light);
+            s.ball({d * 2.05f, 3.2f, -1.95f}, .16f, light);
         }
-        auto robot = [&](const Runner& actor, uint32_t tint) {
-            const float x = 400 + float(actor.x.toDouble())*61;
-            c.box(x-29,291,58,9,ink,4);
-            for (float d : {-11.f,11.f}) c.box(x+d-7,270,14,23,tint,6);
-            c.box(x-19,237,38,38,tint,10);
-            c.box(x-25,193,50,42,tint,13);
-            c.box(x-19,204,38,20,ink,8);
-            for (float d : {-8.f,8.f}) c.disc(x+d,214,4,white);
-            c.disc(x,255,8,ink);
-            c.disc(x,255,4,white);
+        const auto actor = [&](const Runner& who, Paint tint, float z) {
+            const float run = float(who.direction) * (std::abs(num(who.x)) < 4 ? 1.f : 0.f);
+            s.robot({num(who.x) * 1.2f, 0, z}, run * demo::kPi / 2, tint, run != 0 ? float(s.seconds) * 11 : 0);
         };
-        if (echo) robot(*echo,violet);
-        robot(*player,amber);
-        c.box(183,308,434,69,ink,14);
-        c.box(214,317,372,10,0x365370,5);
-        if (v.frames) c.box(214,317,372.f*std::min(v.frames,minimumFrames)/minimumFrames,10,
-                            v.unlocked ? mint : violet,5);
-        c.label(400,353,v.unlocked ? c.tr("Сейф открыт","Vault open") :
-                v.echo.valid() ? c.tr("Двойник и игрок","Double and player") :
-                c.tr("Запись пути","Path recording"),v.unlocked ? mint : white,26);
+        if (echo) actor(*echo, {violet, .25f, .6f}, 1.7f);
+        actor(*player, amber, .7f);
+        // The recorded path grows on the ground.
+        s.box({0, .06f, 2.3f}, {8.2f, .1f, .5f}, ink);
+        const float length = 8.f * float(std::min(v.frames, minimumFrames)) / float(minimumFrames);
+        s.bar({4.f - length / 2, .13f, 2.3f}, {length, .08f, .34f}, {v.unlocked ? mint : violet, .6f});
     });
 }
 } // namespace

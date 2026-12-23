@@ -53,8 +53,13 @@ inline std::shared_ptr<const LeafPictures> leafPictures(std::string_view leaf, i
     std::vector<LeafSprig> sprigs; for (uint32_t k = 0; k < kSprigs; ++k) sprigs.push_back(makeSprig(leaf, 97 + k + 1));
     out->sprigCm = sprigs[0].sizeCm;
     {
+        const auto paint = [&](int k) { paintSprig(atlas, sprigs[size_t(k)], {k * cell, 0, cell, cell}, out->sprigCm, 2); };
+#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
+        for (int k = 0; k < int(kSprigs); ++k) paint(k); // a page without threads
+#else
         std::vector<std::jthread> work;
-        for (int k = 0; k < int(kSprigs); ++k) work.emplace_back([&, k] { paintSprig(atlas, sprigs[size_t(k)], {k * cell, 0, cell, cell}, out->sprigCm, 2); });
+        for (int k = 0; k < int(kSprigs); ++k) work.emplace_back(paint, k);
+#endif
     }
     bleedSprigAtlas(atlas);
     const size_t row = size_t(cell) * size_t(n) * 4;

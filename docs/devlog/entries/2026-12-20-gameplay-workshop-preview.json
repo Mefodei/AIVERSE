@@ -22,8 +22,8 @@
   ],
   "verified": "В Chrome с WebGPU проверили все 11 сцен AIVERSE на русском и английском языках, ввод мышью, клавиатурой и касанием, прямые ссылки и повторную загрузку.",
   "verifiedEn": "Tested all 11 AIVERSE scenes in Chrome with WebGPU, including Russian and English text, mouse, keyboard and touch input, direct links and repeat visits.",
-  "limits": "Для опытов нужен WebGPU. В браузере они работают локально. Перенос сетевого матча проверяли в нативном проекте.",
-  "limitsEn": "The experiments run locally in a WebGPU browser. Match recovery was tested in the native project.",
+  "limits": "Нужен WebGL 2. В браузере опыты работают локально. Перенос сетевого матча проверяли в нативном проекте.",
+  "limitsEn": "Requires WebGL 2. The experiments run locally in the browser. Match recovery was tested in the native project.",
   "branch": "5.1.0",
   "commit": "0299a50d482af3b0d9f11998d30b4cb68c5fb607",
   "media": [

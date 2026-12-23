@@ -16,19 +16,11 @@
 | FOLD | Пройдите через шов, отключите зал Б и повторите попытку. |
 | GLYPH | Попробуйте произнести фразу, затем изучите оба знака и повторите её. |
 
-## Запуск
+## Устройство
 
-В корне репозитория активируйте версию Emscripten из `platform/web/emscripten-version.txt`. Для первой сборки нужен порт emdawnwebgpu. Для проверки в браузере нужны Chrome с WebGPU и модуль Node.js Playwright.
+Каждая сцена хранит состояние в своём мире ECS и перечисляет объёмные тела в метрах (`demos/shared/Shapes.h`). Рисует их рендер движка в `main.cpp`. Сцену можно вращать и приближать. Страница выбирает язык, показывает кнопки и передаёт нажатия в контекст InputFlow. Движок принимает команды на границе тика Simulation с частотой 60 Гц. Обработка кнопок и дискретных команд не требует вычислительных ядер GPU или SIMD.
 
-```sh
-source tools/env/build_volume.sh
-export BUILD_ROOT="$(aiverse_build_volume)/AIVERSE-builds/mechanics520-lab"
-bash demos/mechanics520/build.sh
-node demos/mechanics520/check.cjs "$BUILD_ROOT/web" "$BUILD_ROOT/frames"
-python3 -B -m http.server 8520 --bind 127.0.0.1 --directory "$BUILD_ROOT/web"
-```
-
-[Открыть локальную сборку](http://127.0.0.1:8520/?scene=chronos&lang=ru). Веб-страница выбирает язык, показывает доступные кнопки и передаёт их активации в контекст InputFlow. Движок принимает команды на границе тика Simulation с частотой 60 Гц. Все сцены используют C++ и ECS. AIVERSE ImGuiLayer выводит кадр через RHI WebGPU. При отсутствии WebGPU управление отключено. Общий упаковщик шейдеров взят из TRANSMUTE. Обработка кнопок и дискретных команд не требует вычислительных ядер GPU или SIMD.
+Сборка, проверка и публикация страницы описаны в [demos/shared](../shared/README.md).
 
 ## Нативная проверка
 
@@ -39,6 +31,6 @@ cmake --build "$CMAKE_BUILD" --target aiverse_mechanics520_lab_tests
 ctest --test-dir "$CMAKE_BUILD" -R '^mechanics520_lab$' --no-tests=error --output-on-failure
 ```
 
-Тест использует тот же Runtime и холст ImGui. Он проверяет две команды, сброс, изоляцию миров, объявления доступа ECS и четыре канала InputFlow. Проверка браузера дополнительно подтверждает аппаратный интерфейс WebGPU, изменения кадров, ввод, локализации и кеширование.
+Тест использует тот же Runtime и те же списки тел. Он проверяет обе команды, изменение картинки после каждой, сброс, изоляцию миров, объявления доступа ECS, четыре канала InputFlow и поздние сетевые кадры.
 
 [План работ](../../docs/gameplay/mechanics-5.2.md) · [Журнал проверок](../../docs/agent-handoffs/mechanics-520-lab.md)

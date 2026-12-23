@@ -2,7 +2,7 @@
 
 To open a gate, put enough weight on its pressure plate. If a 1 kg coin is already there, swap its mass with a 9 kg weight. In the [demo](https://chromealex.github.io/AIVERSE/demos/transmute/) you can also lend the floor a spring’s bounce for six seconds and compare the rebound heights.
 
-Both scenes run the same AIVERSE C++ code on desktop and in the browser. The browser requires WebGPU. You can also run the desktop sample on machines without browser WebGPU support.
+Both scenes run the same AIVERSE C++ code on desktop and in the browser. The experiments share one 3D scene that you can turn. The browser needs WebGL 2.
 
 ## Setup in Studio
 

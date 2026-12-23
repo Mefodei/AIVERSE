@@ -79,58 +79,45 @@ std::string status(const World& world, bool ru) {
     });
     return text.get(ru);
 }
-void draw(const World& world, Canvas& c) {
+void draw(const World& world, Set& s) {
     world.eachExistingConst<Courier>([&](Entity, const Courier& actor) {
         const auto& hall = *world.tryGetConst<Hall>(actor.hall);
         const auto seam = hall.link.from.x < 5_fx ? 1 : 2;
         const bool open = visibleFoldPoint(hall.seams, seam, hall.link, {},
             [&](Vec3 p) { return hall.resident(p); }).has_value();
         const bool inB = actor.body.position.x > 5_fx;
-        const uint32_t light = open ? mint : coral;
-        for (int i=0; i<2; ++i) {
-            const float x = 33+390*i;
-            const auto trim = i ? violet : blue;
-            c.box(x+6,76,335,284,0x071120,22);
-            c.box(x,68,335,284,0x293d5d,22);
-            c.box(x+7,75,321,270,i ? 0x221f41 : 0x112a40,17);
-            for (float j : {60.f,120.f,180.f,240.f}) {
-                c.line(x+10,75+j,x+325,75+j,0x30405a,2);
-                c.line(x+j+16,78,x+j+16,340,0x30405a,2);
+        const Paint light{open ? mint : coral, .7f};
+        // Two halls that touch only through the seam. The gate of B is turned by 90 degrees.
+        const float3 gate[]{{-3.7f, 0, -2.5f}, {1.6f, 0, 0}};
+        const float yaw[]{0, demo::kPi / 2};
+        for (int i = 0; i < 2; ++i) {
+            const float x = i ? 3.9f : -3.7f;
+            const uint32_t trim = i ? violet : blue;
+            const float fade = i && !hall.loaded ? .22f : 1; // an unloaded hall is only an outline
+            s.box({x, .1f, 0}, {5.6f, .2f, 6.4f}, {i ? 0x4a4478u : 0x35587au, 0, fade}, 0, .06f);
+            for (float dx : {-2.5f, 2.5f}) for (float z : {-2.9f, 2.9f}) {
+                s.rod({x + dx, .2f, z}, {x + dx, 2.7f, z}, .2f, {stone, 0, fade});
+                s.box({x + dx, 2.8f, z}, {.6f, .22f, .6f}, {trim, .1f, fade});
             }
-            c.label(x+167,35,i ? c.tr("Зал Б","Hall B") : c.tr("Зал А","Hall A"),trim,28);
-            for (float dx : {20.f,283.f}) {
-                for (float y : {87.f,300.f}) {
-                    c.box(x+dx,y+4,32,32,ink,6);
-                    c.box(x+dx,y,32,32,0x4c6383,6);
-                    c.disc(x+dx+16,y+16,6,trim);
-                }
-            }
+            for (float z : {-1.6f, 0.f, 1.6f}) s.bar({x, .215f, z}, {5.2f, .03f, .05f}, {trim, .3f, fade});
+            for (float dx : {-1.6f, 0.f, 1.6f}) s.bar({x + dx, .215f, 0}, {.05f, .03f, 6.f}, {trim, .3f, fade});
+            const Set::Place here(s, Set::at(gate[i], yaw[i]));
+            s.ring({0, 1.75f, 0}, {0, 0, 1}, 1.55f, .15f, {trim, .15f, fade, .7f});
+            s.ring({0, 1.75f, 0}, {0, 0, 1}, 1.36f, .06f, {light.rgb, .8f, fade});
+            s.rod({0, 1.75f, -.015f}, {0, 1.75f, .015f}, 1.34f, {open ? mint : coral, .35f, open ? .30f : .7f, .9f});
+            if (open) for (int j = 0; j < 3; ++j) s.ring({0, 1.75f, .02f}, {0, 0, 1}, .15f + (float(j) + s.beat(.5f)) * .4f, .02f, {white, .8f, .5f});
         }
-        for (int i=0; i<2; ++i) {
-            auto bar = [&](float offset, float length, float thickness, uint32_t color) {
-                if (i) c.box(471-thickness/2,210+offset,thickness,length,color,5);
-                else c.box(200+offset,116-thickness/2,length,thickness,color,5);
-            };
-            bar(-76,152,34,ink);
-            bar(-71,142,24,open ? (i ? 0x695a9a : 0x225f86) : 0x783c4a);
-            bar(-67,134,9,light);
-            for (int j=-3;j<=3;++j) bar(j*20-2,4,13,white);
+        // The courier leaves one gate and appears from the other, already turned.
+        const float f = 1.f - float(actor.arrival) / 20.f;
+        const float3 from = gate[inB ? 1 : 0], to = inB ? float3{4.4f, 0, 0} : float3{-3.7f, 0, .6f};
+        const float dx = num(actor.body.facing.x), dz = num(actor.body.facing.z);
+        const float3 at{from.x + (to.x - from.x) * f, .2f, from.z + (to.z - from.z) * f};
+        s.robot(at, std::atan2(dx, dz), amber, actor.arrival ? float(actor.arrival) * .6f : 0, 1.05f);
+        if (actor.blocked) { // refused at the seam
+            s.ring({at.x, .25f, at.z}, {0, 1, 0}, .85f, .05f, {coral, .9f});
+            for (float side : {-1.f, 1.f}) s.rod({at.x - .28f * side, 2.45f, at.z}, {at.x + .28f * side, 3.f, at.z}, .06f, {coral, .9f});
         }
-        for (int i=0;i<6;++i) {
-            c.box(197,152+i*24,6,12,steel,3);
-            c.box(503+i*28,207,12,6,steel,3);
-        }
-        const float f = 1.f-float(actor.arrival)/20.f;
-        const float x = inB ? 471+151*f : 200;
-        const float y = inB ? 210 : 116+157*f;
-        c.disc(x+5,y+7,30,ink);
-        c.ring(x,y,36,light,4);
-        c.disc(x,y,28,amber);
-        c.disc(x-6,y-9,11,0xffdb94);
-        const float dx = float(actor.body.facing.x.toDouble()), dy = float(actor.body.facing.z.toDouble());
-        for (float sign : {-1.f,1.f})
-            c.line(x+15*dx,y+15*dy,x-9*dx+sign*11*dy,y-9*dy-sign*11*dx,ink,6);
-        c.label(400,378,open ? c.tr("Поворот на 90°","90° turn") : c.tr("Переход закрыт","Gate closed"),light,24);
+        s.arrow({at.x + dx * .8f, .3f, at.z + dz * .8f}, {at.x + dx * 1.9f, .3f, at.z + dz * 1.9f}, .06f, {amber, .7f});
     });
 }
 } // namespace

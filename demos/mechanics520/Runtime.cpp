@@ -37,6 +37,13 @@ bool Runtime::start(int index) {
     return true;
 }
 
+Set Runtime::picture() const {
+    Set set;
+    set.seconds = simulation().tick() / 60.;
+    current().draw(simulation().world(), set);
+    return set;
+}
+
 void Runtime::select(int index) {
     cancel();
     selected = index;

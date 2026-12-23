@@ -82,68 +82,63 @@ std::string status(const World& w,bool ru) {
         (ru?"Ворота открыты":"Gate open"):(ru?"Ворота закрыты":"Gate closed");
 }
 
-void draw(const World& w,Canvas& c) {
+void draw(const World& w,Set& s) {
     const auto& p=*w.resourceConst<Puzzle>();
     const auto& book=*w.tryGetConst<GlyphBook>(p.pupil);
     const auto& tile=*w.tryGetConst<Threshold>(p.gate);
-    bool open=tile.blockers==0;
-    float slide=open?1-tile.motion/27.f:tile.motion/27.f;
-    float glow=std::sin(float(c.seconds)*2);
-    // Moonlit arch, stone jambs and twin bronze doors.
-    c.box(419,311,314,22,0x030f20,11);
-    c.box(436,296,280,18,0x415270,4);c.box(448,283,256,16,steel,4);
-    c.disc(576,159,115,0x1c2b49);c.ring(576,159,111,0x607492,12);
-    c.disc(576,159,91,0x103850);c.box(485,151,182,132,0x103850);
-    c.disc(576,137,32,0xc0fff0);
-    for(int i=0;i<5;++i)c.line(512+i*12,217+i*13,640-i*12,217+i*13,0x2d6872,5);
-    for(int side:{-1,1}) {
-        float mid=576+side*(45+41*slide);
-        c.box(mid-46,119,92,165,0x192740,6);
-        for(int i=-1;i<=1;++i)c.box(mid+i*28-12,123,24,156,0x684338,6);
-        for(float y:{147.f,243.f}) {
-            c.box(mid-43,y,86,13,0xbf8656,3);
-            for(int i:{-1,1})c.disc(mid+29*i,y+6,3,amber);
-        }
-        c.ring(mid-side*19,194,10,amber,5);
-        float x=576+side*111;
-        c.box(x-23,125,46,161,0x233555,4);
-        for(int j=0;j<4;++j) {
-            c.box(x-19,130+j*38,38,34,0x516787,4);
-            c.line(x-16,133+j*38,x+15,133+j*38,steel,2);
-        }
-        c.box(x-27,117,54,18,steel,4);c.box(x-28,267,56,17,steel,4);
-        c.disc(x,187,14,0x194677);
-        c.disc(x,187,8+glow*1.6f,open?mint:amber);
+    const bool open=tile.blockers==0;
+    const float slide=open?1-tile.motion/27.f:tile.motion/27.f;
+    const Paint state{p.refused?coral:open?mint:amber,.7f};
+    // A stone arch with two bronze doors that slide apart.
+    constexpr float gate=2.6f, z=-1.2f;
+    for(float side:{-1.f,1.f}) {
+        const float x=gate+side*2.2f;
+        for(int i=0;i<6;++i)s.box({x,.35f+.62f*float(i),z},{1.02f-.04f*float(i%2),.6f,1.3f},i%2?stone:0x777b86);
+        s.box({x,.1f,z},{1.4f,.2f,1.7f},slate);
+        s.ball({x,2.2f,z+.66f},.17f,state);
+        const float mid=gate+side*(.86f+1.75f*slide);
+        s.box({mid,1.95f,z-.1f},{1.7f,3.6f,.22f},{0x9a5f34,0,1,.7f});
+        for(float y:{.9f,2.9f})s.box({mid,y,z+.04f},{1.6f,.2f,.1f},{gold,0,1,.8f});
+        for(float y:{.9f,2.9f})for(float d:{-.6f,0.f,.6f})s.ball({mid+d,y,z+.1f},.07f,{gold,.1f,1,.8f});
+        s.ring({mid-side*.55f,1.9f,z+.12f},{0,0,1},.2f,.04f,{gold,0,1,.8f});
     }
-    c.box(533,55,86,55,ink,14);
-    c.ring(576,83,17,p.refused?coral:open?mint:amber,4);
-    c.disc(576,83,6,p.refused?coral:open?mint:amber);
-    c.label(576,358,open?c.tr("Открыто","Open"):c.tr("Закрыто","Closed"),open?mint:amber,27);
-    c.label(205,72,c.tr("Фраза","Phrase"),white,28);
+    const auto arch=[&](float a){return float3{gate+2.2f*std::cos(a),3.7f+1.25f*std::sin(a),z};};
+    for(int i=0;i<9;++i) {
+        const float a=(float(i)+.5f)*demo::kPi/9;
+        const demo::Shapes::Place here(s,render::mat4::translate(arch(a))*render::mat4::rotateZ(a-demo::kPi/2));
+        s.box({0,0,0},{.72f,.75f,1.2f},i==4?slate:i%2?stone:0x777b86);
+        if(i==4)s.crystal({0,-.28f,.66f},{0,.3f,.66f},.17f,state);
+    }
+    // The garden behind the gate.
+    s.box({gate,.05f,z-2.2f},{3.2f,.1f,2.6f},0x7fa14c);
+    for(int i=0;i<3;++i) {
+        const float x=gate-1.f+float(i);
+        s.rod({x,.1f,z-2.4f},{x,1.2f,z-2.4f},.07f,wood);
+        s.ball({x,1.6f,z-2.4f},.52f,i%2?0x86b04a:0x6f9a3e);
+    }
+    // Two rune stones. A studied sign lights up and shows its meaning in small.
     for(int i=0;i<2;++i) {
-        float x=119+i*170.f;
-        bool known=book.entries[i].possible!=0;
-        uint32_t color=p.refused&&!known?coral:known?mint:violet;
-        bool active=p.glow && p.selected==i+1;
-        float y=190.f-(active?7.f:0.f);
-        c.box(x-63,122,126,161,0x08142b,19);
-        c.box(x-63,y-77,126,155,active?color:0x465678,16);
-        c.box(x-59,y-73,118,147,0x23334e,13);
-        c.box(x-52,y-66,104,133,ink,10);
+        const bool known=book.entries[size_t(i)].possible!=0, active=p.glow && (p.selected==i+1);
+        const Paint line{p.refused&&!known?coral:known?mint:violet,known||p.refused?.8f:.15f};
+        const float lift=active?.18f*std::sin(float(p.glow)*demo::kPi/52):0;
+        const demo::Shapes::Place here(s,demo::Shapes::at({-4.6f+2.4f*float(i),lift,1.1f},.18f));
+        s.box({0,.1f,0},{1.9f,.2f,1.f},slate);
+        s.box({0,1.55f,0},{1.6f,2.7f,.42f},i?0x6d7380:stone,0,.16f);
+        const auto stroke=[&](float x,float y,float x2,float y2){
+            s.rod({x,1.6f+y,.24f},{x2,1.6f+y2,.24f},.05f,line);
+            s.ball({x,1.6f+y,.24f},.05f,line);s.ball({x2,1.6f+y2,.24f},.05f,line);
+        };
         if(i==0) {
-            c.line(x-28,y+28,x+30,y-29,color,8);
-            c.line(x-4,y-29,x+31,y-29,color,8);
-            c.line(x+28,y-29,x+28,y+6,color,8);
-            c.line(x-30,y-5,x-30,y+31,color,6);
-            c.line(x-30,y+28,x+4,y+28,color,6);
+            stroke(-.42f,-.45f,.42f,.45f);stroke(-.08f,.45f,.42f,.45f);stroke(.42f,.45f,.42f,-.05f);
+            stroke(-.42f,.05f,-.42f,-.45f);stroke(-.42f,-.45f,.08f,-.45f);
         } else {
-            c.line(x-30,y+35,x-30,y-30,color,8);
-            c.line(x+30,y+35,x+30,y-30,color,8);
-            c.line(x-41,y-28,x+41,y-28,color,8);
-            c.line(x,y-22,x,y+34,color,6);
+            stroke(-.42f,-.5f,-.42f,.45f);stroke(.42f,-.5f,.42f,.45f);stroke(-.58f,.45f,.58f,.45f);stroke(0,.3f,0,-.5f);
         }
-        c.label(x,317,known?(i==0?c.tr("Двигать","Move"):c.tr("Ворота","Gate")):"?",color,25);
+        if(!known)continue;
+        if(i==0)s.arrow({-.4f,3.3f,0},{.5f,3.3f,0},.06f,line);
+        else for(float d:{-.22f,.22f})s.box({d,3.35f,0},{.36f,.7f,.1f},{gold,.2f,1,.8f});
     }
+    s.robot({-.6f,0,2.3f},demo::kPi*.8f,amber,0);
 }
 } // namespace rune_gate
 const Exhibit glyph{"glyph",{"Язык рун","Rune language"},

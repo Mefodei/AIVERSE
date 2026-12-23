@@ -87,3 +87,5 @@ Seen in the frames:
 The limb change is newer than c05a45ced1: tested on Linux, not yet drawn on Metal.
 
 Windows MSVC passed the test in run 51199106380 at 61ca9c3d92. Next: quick on the Mac, after landing.
+
+- 2026-12-23: the web demo is a 3D scene of the engine (`docs/agent-handoffs/engine-3d-demos.md`). Leaf pictures are painted without threads on pages that have none. The 20 Terra tests passed again on Linux.

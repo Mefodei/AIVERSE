@@ -93,50 +93,46 @@ std::string status(const World& world, bool ru) {
     });
     return text.get(ru);
 }
-void draw(const World& world, Canvas& c) {
+void draw(const World& world, Set& s) {
     world.eachExistingConst<Bridge>([&](Entity id, const Bridge& bridge) {
         const auto* state = world.tryGetConst<StructureState>(id);
         const bool intact = bridge.link.enabled;
-        const auto accent = intact ? mint : coral;
-        c.box(0,296,800,104,0x103659);
-        for (int i = 0; i < 24; ++i) {
-            const float x = float(std::fmod(113*i+36*c.seconds,850.)-50);
-            c.box(x,303+(i*29)%90,20+i%6*7,3,i%4 ? 0x215781 : 0x488ba6,2);
+        const Paint accent{intact ? mint : coral, .6f};
+        const Set::Place middle(s, Set::at({-3.75f, 0, -1.2f}, 0, 1.25f)); // the span is 6 m, piers at 0 and 6
+        // The river never stops: neither damage nor the snapshot touches it.
+        s.box({3, .02f, 1}, {5.6f, .12f, 9.f}, {0x3d86ad, .08f, 1, .9f});
+        for (int i = 0; i < 26; ++i) {
+            const float z = -3.3f + float(std::fmod(1.7 * i + s.seconds * (.9 + .05 * (i % 5)), 8.4)), x = .45f + .2f * float((i * 11) % 26);
+            s.ellipsoid({x, .085f, z}, {.045f, .02f, .32f}, {0xd8f1ff, .25f});
         }
-        for (int side : {0, 1}) {
-            float x = side ? 590 : 130;
-            c.box(x+9,138,80,209,0x071325,7);
-            c.box(x,130,80,200,0x324d6b,6);
-            c.box(x,132,13,195,0x547494,4);
-            for (float y : {190.f, 245.f, 300.f}) c.box(x,y,80,6,0x203750);
-            c.box(x-7,146,94,32,0x7994ad,5);
-            c.box(x-7,170,94,8,0x152840,3);
-            c.box(side ? 627 : 0,104,173,66,0x3e5770);
-            c.box(side ? 627 : 0,104,173,8,0x95b5ce);
-            c.disc(x+40,64,17,0x182b44);
-            c.ring(x+40,64,13,accent,4);
-            c.disc(x+40,64,6,accent);
+        for (float x : {-.35f, 6.35f}) for (int i = 0; i < 9; ++i) // stones of the banks
+            s.ellipsoid({x + .12f * std::sin(float(i) * 7), .08f, -3.2f + float(i) * 1.02f}, {.32f, .22f, .42f}, i % 2 ? stone : slate);
+        for (float side : {-1.f, 1.f}) {
+            const float x = side < 0 ? -.5f : 6.5f;
+            for (int i = 0; i < 6; ++i) s.box({x, .25f + .5f * float(i), 1}, {1.f - .02f * float(i % 2), .48f, 2.05f - .04f * float(i % 2)}, i % 2 ? stone : 0x7b7f8a);
+            s.box({x + side * 1.6f, 3.5f, 1}, {4.2f, 1.f, 2.2f}, slate, 0, .08f); // road to the span
+            s.box({x + side * 2.6f, 1.5f, 1}, {1.2f, 3.f, 1.6f}, 0x6b7280);
+            for (float z : {.15f, 1.85f}) {
+                s.rod({x + side * .6f, 4, z}, {x + side * .6f, 5.f, z}, .06f, ink);
+                s.ball({x + side * .6f, 5.1f, z}, .16f, accent);
+            }
         }
-        float top = 104;
-        if (!intact && !state->debris.empty())
-            top += 54.f * float((3_fx - state->debris.begin()->second.box.min.y).toDouble());
-        c.box(183,top+9,440,48,0x0b1c2b,5);
-        c.box(180,top,440,48,intact ? 0x197c72 : 0x733e42,5);
-        c.box(180,top,440,8,accent,3);
-        for (int i=0; i<10; ++i) {
-            const float x=180+44*i;
-            c.line(x+3,top+43,x+22,top+12,accent,4);
-            c.line(x+22,top+12,x+41,top+43,accent,4);
-            c.disc(x+22,top+12,4,white);
-        }
-        if (!intact) {
-            for (int x=190;x<605;x+=30) c.box(x,107,17,5,0x62859a,2);
-            c.line(385,117,415,147,coral,6);
-            c.line(415,117,385,147,coral,6);
-        }
-        c.label(400,60,intact ? c.tr("Путь открыт","Route open") : c.tr("Обрыв","Route blocked"),accent,30);
-        c.box(266,337,268,44,ink,12);
-        c.label(400,359,c.tr("Снимок сохранён","Snapshot saved"),white,24);
+        const auto deck = [&](float top, bool ghost) {
+            const Paint body{ghost ? mint : 0x2c9486u, ghost ? .3f : 0, ghost ? .16f : 1};
+            s.box({3, top - .14f, 1}, {6.9f, .26f, 2.f}, body);
+            if (ghost) return;
+            for (float z : {.08f, 1.92f}) for (int i = 0; i < 8; ++i) {
+                const float x = -.2f + .8f * float(i);
+                s.rod({x, top - .95f, z}, {x + .4f, top - .2f, z}, .045f, steel);
+                s.rod({x + .4f, top - .2f, z}, {x + .8f, top - .95f, z}, .045f, steel);
+                s.rod({x + .4f, top, z}, {x + .4f, top + .5f, z}, .035f, steel);
+            }
+            for (float z : {.08f, 1.92f}) { s.rod({-.2f, top - .95f, z}, {6.2f, top - .95f, z}, .055f, steel); s.rod({-.2f, top + .5f, z}, {6.2f, top + .5f, z}, .045f, amber); }
+        };
+        float top = 4;
+        if (!intact && !state->debris.empty()) top = 1 + num(state->debris.begin()->second.box.min.y);
+        deck(intact ? 4.f : top, false);
+        if (!intact) deck(4, true); // the snapshot
     });
 }
 } // namespace

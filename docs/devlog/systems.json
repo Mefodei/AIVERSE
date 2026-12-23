@@ -11291,6 +11291,16 @@
           "titleEn": "Verification — WebGPU on the web with a WebGL2 fallback",
           "text": "Проверить работу на целевых платформах и материалы для публикации.",
           "textEn": "Verify target platforms and publication materials."
+        },
+        {
+          "id": "engine-3d-demos",
+          "status": "done",
+          "date": "2026-12-23",
+          "target": "5.1.0",
+          "title": "Веб-демо 5.1.0 в 3D на рендере движка",
+          "titleEn": "5.1.0 web demos in 3D on the engine renderer",
+          "text": "Деревья, экология, пластина, TRANSMUTE и мастерская механик рисует рендер AIVERSE. На странице остались кнопки и текст.",
+          "textEn": "The AIVERSE renderer draws trees, ecology, the plate, TRANSMUTE and the Workshop. The page keeps only buttons and text."
         }
       ],
       "core": true,

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprite deformation · AIVERSE</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="stage.css">
+<style>#preset{background:#e9c3a4;color:#141210}</style></head><body>
+<canvas id="canvas" tabindex="0"></canvas>
+<header><b>AIVERSE</b><h1 id="page"></h1><a id="lang"></a></header>
+<aside>
+<p id="facts"></p>
+<label><span id="nColumns"></span><output id="oColumns"></output><input id="columns" type="range" min="2" max="48" value="18" disabled></label>
+<label><span id="nStrength"></span><output id="oStrength"></output><input id="strength" type="range" min="0" max="100" value="95" disabled></label>
+<label><span id="nRadius"></span><output id="oRadius"></output><input id="radius" type="range" min="15" max="100" value="42" disabled></label>
+<div class="seg"><button id="preset" disabled></button><button id="hit" disabled></button><button id="mesh" disabled aria-pressed="false"></button></div>
+<div class="seg"><button id="undo" disabled></button><button id="reset" disabled></button></div>
+<a id="license" href="THIRD_PARTY_NOTICES.txt"></a>
+</aside>
+<div id="busy" role="status"></div>
+<script src="stage.js"></script>
+<script>
+"use strict";
+// Buttons and numbers only. The engine bends the sprite and draws the scene.
+texts({page:["Нажмите на пластину, чтобы помять её","Click the plate to dent it"],nColumns:["Детализация","Resolution"],nStrength:["Сила","Strength"],nRadius:["Радиус","Radius"],
+  preset:["Две вмятины","Two dents"],hit:["Ударить","Hit"],mesh:["Сетка","Mesh"],undo:["Отменить","Undo"],reset:["Сбросить","Reset"],license:["Лицензии","Licences"]});
+window.plateStatus=(points,columns,rows,triangles,strength,radius)=>{
+  Object.assign(document.body.dataset,{points,triangles});
+  $("facts").textContent=t("Вмятин: ","Dents: ")+points+t(" · треугольников: "," · triangles: ")+triangles;
+  $("columns").value=columns;$("strength").value=strength;$("radius").value=radius;
+  $("oColumns").textContent=columns+" × "+rows;$("oStrength").textContent=strength+"%";$("oRadius").textContent=radius+"%";
+};
+engine(()=>{
+  ["preset","mesh","undo","reset"].forEach((id,i)=>widget($(id),i,()=>0));widget($("hit"),7,()=>0);
+  ["columns","strength","radius"].forEach((id,i)=>slider($(id),4+i));
+  const mesh=$("mesh");mesh.addEventListener("click",()=>mesh.setAttribute("aria-pressed",String(mesh.getAttribute("aria-pressed")!=="true")));
+  $("reset").addEventListener("click",()=>mesh.setAttribute("aria-pressed","false"));
+});
+</script>
+<script src="index.js"></script></body></html>

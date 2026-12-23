@@ -66,52 +66,48 @@ std::string status(const World& world, bool ru) {
     });
     return text.get(ru);
 }
-void draw(const World& world, Canvas& c) {
+void draw(const World& world, Set& s) {
     world.eachExistingConst<Gap>([&](Entity id, const Gap& gap) {
         const auto& prop = *world.tryGetConst<CarryableDef>(id);
         const auto& pose = *world.tryGetConst<CarryObjectPose>(id);
-        const bool far = pose.position.z == 8_fx;
-        const auto light = gap.spans() ? mint : amber;
-        // Front elevation. The near stand sits below the gap so both scales remain legible.
-        c.label(400,34,far ? c.tr("Мост готов","Bridge complete") : c.tr("Разрыв 4 м","4 m gap"),light,30);
-        for (int i=0;i<2;++i) {
-            const float x = i ? 592 : 0;
-            c.box(x,82,208,112,0x263e60,6);
-            c.box(x,105,208,18,0x486488,5);
-            c.box(x,82,208,13,blue,4);
-            for (int j=0;j<4;++j) {
-                const float beam = x+14+48*j;
-                c.box(beam,134,34,50,0x11223b,5);
-                c.line(beam+5,178,beam+29,140,0x456082,5);
-            }
-            c.disc(x+104,55,14,ink);
-            c.ring(x+104,55,11,light,4);
-            c.disc(x+104,55,5,light);
+        const bool ready = gap.spans();
+        const Paint light{ready ? mint : amber, .6f};
+        // The world of the mechanic: the eye at depth 0, the near stand at 4 m, the gap at 8 m.
+        const auto at = [](float x, float y, float depth) { return float3{x, y + 1.2f, 4.2f - depth}; };
+        for (float a : {0.f, 2.1f, 4.2f}) s.rod(at(0, -.15f, 0), {.5f * std::sin(a), 0, 4.2f + .5f * std::cos(a)}, .04f, ink);
+        s.box(at(0, 0, -.1f), {.5f, .36f, .55f}, {ink, 0, 1, .6f}, 0, .06f);
+        s.rod(at(0, 0, .15f), at(0, 0, .36f), .13f, {steel, 0, 1, .9f});
+        s.ball(at(0, 0, .34f), .1f, {blue, .6f});
+        // The near stand.
+        s.box({0, .55f, .2f}, {2.2f, 1.1f, 1.7f}, slate, 0, .08f);
+        s.box({0, 1.13f, .2f}, {2.4f, .12f, 1.9f}, steel);
+        // Two ledges over a pit and a pillar in the middle.
+        for (float side : {-1.f, 1.f}) {
+            s.box({side * 3.6f, 1.1f, -3.8f}, {3.2f, 2.2f, 2.2f}, slate, 0, .08f);
+            s.box({side * 3.6f, 2.21f, -3.8f}, {3.3f, .06f, 2.3f}, {blue, .08f});
+            s.rod({side * 4.8f, 2.2f, -4.6f}, {side * 4.8f, 3.3f, -4.6f}, .06f, ink);
+            s.ball({side * 4.8f, 3.4f, -4.6f}, .18f, light);
         }
-        c.box(351,138,98,63,0x3b5477,7);
-        c.box(340,132,120,18,steel,4);
-        for (int i=0;i<3;++i) c.box(370+i*26,159,9,30,ink,4);
-        for (int side : {-1,1}) {
-            c.line(400+side*96,273,400+side*192,138,0x486384,3);
-            c.box(400+side*96-4,274,8,55,0x527095,3);
+        s.box({0, .04f, -3.8f}, {3.9f, .06f, 2.2f}, {0x1d2733, 0, 1, .6f});
+        s.box({0, .6f, -3.8f}, {1.f, 1.2f, 1.6f}, stone);
+        // Sight lines through the ends of the board: the same angle at both depths.
+        const float half = num(prop.half.x), y = num(pose.position.y), depth = num(pose.position.z), thick = num(prop.half.y);
+        const bool far = depth > 6;
+        const float lift = far ? 1.04f : 0; // ledges stand on the ground of the place, so the view is raised with them
+        for (float side : {-1.f, 1.f}) for (int i = 0; i < 16; ++i) {
+            const float a = .4f + float(i) * .5f;
+            const auto on = [&](float d) { return at(side * d * .25f, y * d / depth + lift * d / 8, d); };
+            s.rod(on(a), on(a + .25f), .014f, {amber, .8f, .8f});
         }
-        c.box(291,275,218,49,0x3b5272,7);
-        c.box(282,275,236,14,steel,4);
-        c.label(153,233,c.tr("Дальше · 8 м","Far · 8 m"),far ? mint : steel,24);
-        c.label(646,300,c.tr("Ближе · 4 м","Near · 4 m"),far ? steel : mint,24);
-        for (int i=0;i<(far?8:16);++i)
-            c.box((far?304:208)+i*24,far?257:108,12,4,0x8d99a7,2);
-        const float width = 192.f*float(prop.half.x.toDouble());
-        const float h = 100.f*float(prop.half.y.toDouble());
-        const float x = 400-width/2, y = (far?132.f:275.f)-h;
-        c.box(x+3,y+8,width,h,0x081525,4);
-        c.box(x,y,width,h,0xba692e,5);
-        c.box(x,y,width,h*0.68f,amber,5);
-        for (int j=1;j<8;++j) c.line(x+j*width/8,y+1,x+j*width/8,y+h-1,0x935633,3);
-        for (float end : {x+12,x+width-12}) c.disc(end,y+h/2,4,ink);
-        const auto mass = std::to_string(prop.mass.toInt()) + c.tr(" кг"," kg");
-        const auto size = std::to_string((prop.half.x*2).toInt()) + c.tr(" м"," m");
-        c.label(400,365,size+"   /   "+mass,white,30);
+        const float3 board = at(0, y + lift, depth);
+        const float k = thick / .25f; // the board grows with the distance
+        s.bar(board, {half * 2, thick * 2, num(prop.half.z) * 2}, {gold, .04f});
+        for (int i = 1; i < 5; ++i) s.bar({board.x - half + half * .4f * float(i), board.y, board.z}, {.03f * k, thick * 2 + .012f, num(prop.half.z) * 2 + .012f}, wood);
+        for (float side : {-1.f, 1.f}) s.bar({board.x + side * half * .93f, board.y, board.z}, {.07f * k, thick * 2 + .02f, num(prop.half.z) * 2 + .02f}, ink);
+        // Weights beside the stand show the mass at constant density.
+        const int kilos = std::max(1, int(prop.mass.toInt()));
+        for (int i = 0; i < std::min(kilos, 16); ++i)
+            s.rod({2.4f + .5f * float(i % 4), .28f * float(i / 4), 2.2f}, {2.4f + .5f * float(i % 4), .28f * float(i / 4) + .25f, 2.2f}, .2f, {i < 1 ? amber : steel, 0, 1, .7f});
     });
 }
 } // namespace

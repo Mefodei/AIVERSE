@@ -1,0 +1,11 @@
+{
+  "sha": "efeb6175905bc44a8c3f0f2d77ae5a4a2337c501",
+  "argv": [
+    "bash",
+    "-ec",
+    "node demos/ecology/check.cjs \"$U/ecology/\" \"$F/ecology\"; node demos/grown-trees/check.cjs \"$U/grown-trees/\" \"$F/grown-trees\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/demos3d-trees-efeb617590.log.txt",
+  "sha256": "0212491b3b33c4a7fd841b4aaaad09ccd27e97c47cc16aa8300314ec50eb8d65"
+}

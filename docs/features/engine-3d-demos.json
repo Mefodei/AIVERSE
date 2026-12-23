@@ -1,0 +1,252 @@
+{
+  "schema": 1,
+  "id": "engine-3d-demos",
+  "owner": "render",
+  "changed_paths": [
+    "CMakeLists.txt",
+    "demos/ecology/Field.cpp",
+    "demos/ecology/README.md",
+    "demos/ecology/build.sh",
+    "demos/ecology/check.cjs",
+    "demos/ecology/index.html",
+    "demos/ecology/main.cpp",
+    "demos/grown-trees/README.md",
+    "demos/grown-trees/Tree.cpp",
+    "demos/grown-trees/build.sh",
+    "demos/grown-trees/check.cjs",
+    "demos/grown-trees/index.html",
+    "demos/grown-trees/main.cpp",
+    "demos/grown-trees/page.html",
+    "demos/grown-trees/viewer.js",
+    "demos/mechanics520/Canvas.cpp",
+    "demos/mechanics520/Chronos.cpp",
+    "demos/mechanics520/Fold.cpp",
+    "demos/mechanics520/Forensics.cpp",
+    "demos/mechanics520/Glyph.cpp",
+    "demos/mechanics520/Lab.h",
+    "demos/mechanics520/Nexus.cpp",
+    "demos/mechanics520/Oath.cpp",
+    "demos/mechanics520/Palimpsest.cpp",
+    "demos/mechanics520/Parallax.cpp",
+    "demos/mechanics520/Polaris.cpp",
+    "demos/mechanics520/README.md",
+    "demos/mechanics520/Resonance.cpp",
+    "demos/mechanics520/Runtime.cpp",
+    "demos/mechanics520/Runtime.h",
+    "demos/mechanics520/Umbra.cpp",
+    "demos/mechanics520/WebHost.cpp",
+    "demos/mechanics520/build.sh",
+    "demos/mechanics520/check.cjs",
+    "demos/mechanics520/index.html",
+    "demos/mechanics520/main.cpp",
+    "demos/mechanics520/viewer.js",
+    "demos/shared/README.md",
+    "demos/shared/ShapeView.h",
+    "demos/shared/Shapes.h",
+    "demos/shared/Stage.h",
+    "demos/shared/build.sh",
+    "demos/shared/check.cjs",
+    "demos/shared/stage.css",
+    "demos/shared/stage.js",
+    "demos/sprite-grid/README.md",
+    "demos/sprite-grid/build.sh",
+    "demos/sprite-grid/check.cjs",
+    "demos/sprite-grid/index.html",
+    "demos/sprite-grid/main.cpp",
+    "demos/sprite-grid/template.html",
+    "demos/transmute/NativeHost.cpp",
+    "demos/transmute/README.md",
+    "demos/transmute/Scene.cpp",
+    "demos/transmute/Scene.h",
+    "demos/transmute/View.cpp",
+    "demos/transmute/WebHost.cpp",
+    "demos/transmute/build.sh",
+    "demos/transmute/check.cjs",
+    "demos/transmute/index.html",
+    "demos/transmute/shader_pack.py",
+    "demos/transmute/viewer.js",
+    "docs/agent-handoffs/engine-3d-demos.md",
+    "docs/agent-handoffs/terraweave-grown-plants.md",
+    "docs/agents/contracts/release-site.md",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/entries/2026-12-20-gameplay-transmute.json",
+    "docs/devlog/entries/2026-12-20-gameplay-workshop-preview.json",
+    "docs/devlog/entries/2026-12-22-terraweave-ecology.json",
+    "docs/devlog/entries/2026-12-22-terraweave-grown-trees.json",
+    "docs/devlog/entries/2026-12-23-render-engine-demos.json",
+    "docs/devlog/live/entries/2026-12-20.json",
+    "docs/devlog/live/entries/2026-12-22.json",
+    "docs/devlog/live/entries/2026-12-23.json",
+    "docs/devlog/live/site.json",
+    "docs/devlog/media/2026-12-23-render-engine-demos/chronos.jpg",
+    "docs/devlog/media/2026-12-23-render-engine-demos/ecology.jpg",
+    "docs/devlog/media/2026-12-23-render-engine-demos/grown-tree.jpg",
+    "docs/devlog/media/2026-12-23-render-engine-demos/plate.jpg",
+    "docs/devlog/media/2026-12-23-render-engine-demos/transmute.jpg",
+    "docs/devlog/media/2026-12-23-render-engine-demos/umbra.jpg",
+    "docs/devlog/systems.json",
+    "docs/en/gameplay/transmute.md",
+    "docs/evidence/demos3d-plate-efeb617590.json",
+    "docs/evidence/demos3d-plate-efeb617590.log.txt",
+    "docs/evidence/demos3d-trees-efeb617590.json",
+    "docs/evidence/demos3d-trees-efeb617590.log.txt",
+    "docs/evidence/demos3d-workshop-efeb617590.json",
+    "docs/evidence/demos3d-workshop-efeb617590.log.txt",
+    "docs/evidence/terraweave-grown-plants-linux-111e67a4f5.json",
+    "docs/evidence/terraweave-grown-plants-linux-111e67a4f5.log.txt",
+    "docs/features/terraweave-grown-plants.json",
+    "docs/gameplay/mechanics-5.2.md",
+    "docs/gameplay/transmute.md",
+    "docs/ru/gameplay/transmute.md",
+    "engine/render/TerraWeaveGrownTreeModel.h",
+    "site/manifest.json",
+    "tests/libraries/mechanics520_lab_tests.cpp"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Five demos draw 3D scenes with render::Renderer3D. Their rules are unchanged.",
+      "evidence": [
+        "demos/shared/Stage.h",
+        "demos/shared/ShapeView.h"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "One shared stage. Input goes through InputFlow. The page holds buttons and text only.",
+      "evidence": [
+        "demos/shared/README.md"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "The scenes use the public Renderer3D, InputFlow and library APIs. The grown tree model now also builds without threads.",
+      "evidence": [
+        "engine/render/TerraWeaveGrownTreeModel.h",
+        "demos/shared/Stage.h"
+      ]
+    },
+    "skill": {
+      "status": "not_applicable",
+      "note": "No engine feature was added. The demo rule is in the release contract.",
+      "evidence": []
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "No tool changed.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "No Studio surface changed.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "No authored data changed.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "The demos save nothing.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph changed.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "Every demo runs a 720p frame or steps down by itself on a slow device. Cold and repeat visits timed in Chromium with a software GPU. No real GPU measured.",
+      "evidence": [
+        "demos/shared/Stage.h",
+        "docs/evidence/demos3d-plate-efeb617590.json",
+        "docs/evidence/demos3d-trees-efeb617590.json",
+        "docs/evidence/demos3d-workshop-efeb617590.json"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Chromium 159 on Linux with WebGL 2, desktop and phone layout. Safari, Firefox and real phones not measured.",
+      "evidence": [
+        "docs/evidence/demos3d-plate-efeb617590.json",
+        "docs/evidence/demos3d-trees-efeb617590.json",
+        "docs/evidence/demos3d-workshop-efeb617590.json"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new package. ImGui is no longer linked into the Workshop and TRANSMUTE pages.",
+      "evidence": [
+        "CMakeLists.txt"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "Workshop logic and pictures and the TRANSMUTE rules run without a window.",
+      "evidence": [
+        "tests/libraries/mechanics520_lab_tests.cpp",
+        "docs/evidence/demos3d-plate-efeb617590.json",
+        "docs/evidence/demos3d-trees-efeb617590.json",
+        "docs/evidence/demos3d-workshop-efeb617590.json"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "The five demos are the examples.",
+      "evidence": [
+        "demos/shared/README.md"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Native checks and a browser run of each page.",
+      "evidence": [
+        "docs/evidence/demos3d-plate-efeb617590.json",
+        "docs/evidence/demos3d-trees-efeb617590.json",
+        "docs/evidence/demos3d-workshop-efeb617590.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Scope, results, limits and next step.",
+      "evidence": [
+        "docs/agent-handoffs/engine-3d-demos.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Demo READMEs, player guides and older devlog notes match the new pages.",
+      "evidence": [
+        "demos/shared/README.md",
+        "docs/gameplay/transmute.md",
+        "docs/devlog/entries/2026-12-23-render-engine-demos.json"
+      ]
+    },
+    "publishing": {
+      "status": "pass",
+      "note": "Digests of the checked builds are in the site manifest.",
+      "evidence": [
+        "site/manifest.json"
+      ]
+    }
+  },
+  "integrations": {
+    "skills": [],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/demos3d-plate-efeb617590.json",
+    "docs/evidence/demos3d-trees-efeb617590.json",
+    "docs/evidence/demos3d-workshop-efeb617590.json"
+  ]
+}

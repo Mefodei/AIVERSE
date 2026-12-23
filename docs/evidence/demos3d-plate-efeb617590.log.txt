@@ -1,0 +1,10 @@
+Chromium 159.0.8154.112
+cold 17296 ms to the first picture
+repeat 13339 ms to the first picture
+mobile 10990 ms to the first picture
+PASS click and touch on the plate, turning the view, 8 to 1824 triangles, keyboard, undo, reset, no page errors
+Chromium 159.0.8154.112
+cold 13557 ms to the first picture
+repeat 10283 ms to the first picture
+mobile 8264 ms to the first picture
+PASS mass, gate, rebound before and after, expiry, drop, reset by keyboard, touch, no page errors

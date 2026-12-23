@@ -5,12 +5,10 @@
   "changed_paths": [
     "CMakeLists.txt",
     "demos/grown-trees/README.md",
-    "demos/grown-trees/Tree.cpp",
     "demos/grown-trees/build.sh",
     "demos/grown-trees/check.cjs",
     "demos/grown-trees/index.html",
-    "demos/grown-trees/page.html",
-    "demos/grown-trees/viewer.js",
+    "demos/grown-trees/main.cpp",
     "docs/agent-handoffs/terraweave-grown-plants.md",
     "docs/agents/feature-policy.json",
     "docs/devlog/entries/2026-12-22-terraweave-grown-trees.json",
@@ -20,6 +18,8 @@
     "docs/devlog/media/2026-12-22-terraweave-grown-trees/demo.jpg",
     "docs/devlog/media/2026-12-22-terraweave-grown-trees/seasons.jpg",
     "docs/devlog/systems.json",
+    "docs/evidence/terraweave-grown-plants-linux-111e67a4f5.json",
+    "docs/evidence/terraweave-grown-plants-linux-111e67a4f5.log.txt",
     "docs/evidence/terraweave-grown-plants-linux-2155c530cb.json",
     "docs/evidence/terraweave-grown-plants-linux-2155c530cb.log.txt",
     "docs/evidence/terraweave-grown-plants/before-after.jpg",
@@ -154,7 +154,7 @@
       "note": "Terra and wind rig tests on Linux x64, with the forest on lavapipe Vulkan and Mesa GLES; the vegetation MCP tests and the CPU tests passed in CI on macOS arm64. 19 focused tests with the Metal forest passed on a Mac. Mac quick is pending.",
       "evidence": [
         "tests/terraweave_grown_plants_test.cpp",
-        "docs/evidence/terraweave-grown-plants-linux-2155c530cb.json"
+        "docs/evidence/terraweave-grown-plants-linux-111e67a4f5.json"
       ]
     },
     "handoff": {
@@ -190,6 +190,6 @@
     "studio_methods": []
   },
   "test_reports": [
-    "docs/evidence/terraweave-grown-plants-linux-2155c530cb.json"
+    "docs/evidence/terraweave-grown-plants-linux-111e67a4f5.json"
   ]
 }

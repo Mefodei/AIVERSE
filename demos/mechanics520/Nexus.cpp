@@ -63,57 +63,55 @@ std::string status(const World& w,bool ru) {
            "   /   "+hp(d.target)+" + "+hp(d.partner)+(ru?" ОЗ":" HP");
 }
 
-void draw(const World& w,Canvas& c) {
+void draw(const World& w,Set& s) {
     const auto& d=*w.resourceConst<Duel>();
-    bool linked=w.tryGetConst<m::NexusDamageLink>(d.target)->shareBps!=0;
-    float t=float(c.seconds);
-    constexpr float y=192;
-    for(int dir:{-1,1}) {
-        float a=400+dir*6.f,b=400+dir*(linked?0.f:52.f);
-        c.line(400+dir*156.f,y,b,y,0x071325,30);
-        c.line(400+dir*156.f,y,b,y,linked?0x17616c:0x394765,16);
-        c.line(400+dir*156.f,y,b,y,linked?mint:steel,3);
-        if(!linked)c.line(a+dir*20,y-12,a+dir*4,y+12,coral,6);
-    }
-    if(linked) {
-        for(int i=0;i<5;++i) {
-            float x=262+std::fmod(t*95+i*55,276.f);
-            c.disc(x,y,7,0x40b8a9); c.disc(x,y,3,white);
+    const bool linked=w.tryGetConst<m::NexusDamageLink>(d.target)->shareBps!=0;
+    const float t=float(s.seconds);
+    constexpr float y=2.5f, apart=3.6f;
+    // The link: a glass pipe with moving charges, or two torn ends.
+    for(float side:{-1.f,1.f}) {
+        s.rod({side*2.6f,y,0},{side*(linked?0:1.f),y,0},.16f,{linked?mint:steel,linked?.25f:0,.35f,.8f});
+        s.ring({side*2.55f,y,0},{1,0,0},.3f,.08f,{steel,0,1,.7f});
+        if(!linked) {
+            s.ring({side*1.f,y,0},{1,0,0},.19f,.05f,{coral,.7f});
+            for(int i=0;i<4;++i) {
+                const float a=float(i)*1.57f+side, r=.12f+.1f*std::abs(std::sin(t*9+float(i)*2));
+                s.rod({side*.98f,y,0},{side*.72f,y+std::sin(a)*r,std::cos(a)*r},.018f,{coral,.9f});
+            }
         }
     }
-    c.label(400,135,linked?"50%":c.tr("Разрыв","Cut"),linked?mint:coral,30);
-    c.label(400,247,c.tr("Удар 20","Hit 20"),steel,24);
-    auto reactor=[&](Entity e,float x,uint32_t accent,uint32_t mid,const char* title) {
-        int hp=w.tryGetConst<m::HitPointsComponent>(e)->current;
-        int loss=w.tryGetConst<Impact>(e)->amount;
-        float z=y+4.f*std::sin(t*2+(x>400?1:0));
-        c.box(x-87,286,174,14,0x050e1d,7);
-        c.box(x-72,277,144,14,0x203754,6);
-        c.line(x-47,279,x+47,279,accent,3);
-        c.disc(x,z,88,0x091427); c.ring(x,z,84,mid,6);
+    if(linked)for(int i=0;i<6;++i)
+        s.ball({-2.5f+std::fmod(t*1.6f+float(i)*.833f,5.f),y,0},.1f,{white,1});
+    const auto reactor=[&](Entity e,float x,uint32_t accent,float phase) {
+        const int hp=w.tryGetConst<m::HitPointsComponent>(e)->current;
+        const int loss=w.tryGetConst<Impact>(e)->amount;
+        const float shock=d.flash && loss?float(d.flash)/58:0, shake=shock*.07f*std::sin(t*70);
+        s.rod({x,0,0},{x,.35f,0},1.25f,slate);
+        s.rod({x,.35f,0},{x,.6f,0},.95f,ink);
+        s.ring({x,.36f,0},{0,1,0},1.12f,.05f,{accent,.6f});
+        const float lift=y+.09f*std::sin(t*2+phase);
+        s.crystal({x+shake,lift-1.15f,0},{x+shake,lift+1.25f,0},.68f,{shock>.5f?coral:accent,.35f+.4f*shock,1,.9f});
+        // Ten cells of health stand around the crystal.
         for(int i=0;i<10;++i) {
-            float u=(i-2.f)*.62831853f;
-            float dx=std::cos(u),dy=std::sin(u);
-            c.line(x+dx*72,z+dy*72,x+dx*79,z+dy*79,i<hp/10?accent:0x354361,8);
+            const float a=(float(i)+.5f)*demo::kPi/5+demo::kPi/2;
+            const bool full=i<(hp+9)/10;
+            const float3 at{x+1.5f*std::cos(a),lift,1.5f*std::sin(a)};
+            s.box(at,{.16f,.62f,.34f},{full?accent:ink,full?.55f:0},-a);
         }
-        c.disc(x,z,61,mid); c.ring(x,z,61,accent,3);
-        c.disc(x,z,53,ink);
-        // Faceted energy crystal and a white specular ridge.
-        for(int side:{-1,1}) {
-            float q=x+side*35;
-            c.line(x,z-40,q,z-2,accent,5); c.line(q,z-2,x,z+40,accent,5);
-            c.line(q,z-2,x,z+11,side<0?white:mid,4);
+        if(shock>0)for(int i=0;i<loss/5;++i) { // fragments fly off: one for five points of damage
+            const float a=float(i)*2.1f+.6f, r=1.f+(1-shock)*2.2f;
+            s.crystal({x+std::cos(a)*r,lift+.6f+(1-shock)*1.2f,std::sin(a)*r},{x+std::cos(a)*r,lift+1.f+(1-shock)*1.2f,std::sin(a)*r},.11f,{coral,.9f});
         }
-        c.line(x,z-38,x,z+37,accent,4);
-        c.line(x-19,z-14,x-6,z-29,white,3);
-        if(d.flash && loss) {
-            if(d.flash>30)c.ring(x,z,88+(58-d.flash)*.46f,coral,3);
-            c.label(x,57.f+d.flash*.26f,"-"+std::to_string(loss),coral,32);
-        } else c.label(x,60,title,accent,28);
-        c.label(x,336,std::to_string(hp)+" / 100",white,30);
+        if(shock>0)s.ring({x,lift,0},{0,1,0},1.7f+(1-shock)*1.4f,.03f,{coral,.9f,.3f+.6f*shock});
     };
-    reactor(d.target,184,blue,0x214b80,c.tr("Цель","Target"));
-    reactor(d.partner,616,violet,0x543d84,c.tr("Союзник","Ally"));
+    reactor(d.target,-apart,blue,0);
+    reactor(d.partner,apart,violet,1);
+    // The weapon that strikes the target.
+    const float recoil=d.flash>48?.25f:0;
+    s.rod({-apart,0,4.6f},{-apart,1.f,4.6f},.35f,slate);
+    s.box({-apart,1.4f,4.7f+recoil},{.7f,.6f,1.2f},{steel,0,1,.6f},0,.12f);
+    s.rod({-apart,1.45f,4.2f+recoil},{-apart,1.6f,3.3f+recoil},.13f,{ink,0,1,.6f});
+    if(d.flash>46)s.rod({-apart,1.6f,3.3f},{-apart,y,.4f},.07f,{coral,1});
 }
 } // namespace shared_hit
 const Exhibit nexus{"nexus",{"Общий урон","Shared damage"},

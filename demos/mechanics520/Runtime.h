@@ -21,7 +21,8 @@ public:
     Simulation& simulation() { return *sim; }
     const Simulation& simulation() const { return *sim; }
     std::string status(bool ru) const { return current().status(sim->world(),ru); }
-    void draw(bool ru) const;
+    // The picture of the current tick as a list of solids. The scene ticks at 60 Hz.
+    Set picture() const;
 private:
     void select(int index);
     std::unique_ptr<Simulation> sim;

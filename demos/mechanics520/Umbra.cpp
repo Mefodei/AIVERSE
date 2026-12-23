@@ -84,62 +84,44 @@ std::string status(const World& world,bool ru) {
         + (held ? (ru ? " · Приколот" : " · Pinned") : (ru ? " · Идёт" : " · Walking"));
 }
 
-void draw(const World& w,Canvas& c) {
+void draw(const World& w,Set& s) {
     const auto ids = *w.resourceConst<Stage>();
     const auto& light = *w.tryGetConst<Lamp>(ids.light);
     const auto& screen = *w.tryGetConst<Screen>(ids.caster);
     const auto shape = shadow(light,screen);
-    const auto px = [](Real value){return 400+53*float(value.toDouble());};
-    const float l = px(light.position.x);
-    const float x = px(w.tryGetConst<Walker>(ids.rider)->foot.x);
-    const float a = px(shape[0].x), b = px(shape[1].x);
+    const auto& walker = *w.tryGetConst<Walker>(ids.rider);
     const bool held = w.tryGetConst<Pin>(ids.rider)->owner.valid();
-    const auto color = held ? coral : mint;
-    // The side view aligns light, screen edges and the projected base.
-    c.box(201,29,398,10,0x405778,5);
-    for (int stop : {-1,1}) c.disc(400+stop*159,34,8,steel);
-    c.box(l-18,22,36,26,steel,6);
-    for (int i=0;i<=26;++i) {
-        const float u = i/26.f;
-        c.line(l,57,a+(b-a)*u,307,i==0 || i==26 ? amber : 0x524937,i==0 || i==26 ? 3 : 1.5f);
+    const auto at = [](Vec3 p) {return float3{num(p.x),num(p.y)*.72f,num(p.z)};};
+    const float3 lamp = at(light.position);
+    // The lamp runs on a rail over the plate that casts the shadow.
+    for (float x : {-4.6f,4.6f}) s.rod({x,0,-3.4f},{x,6.3f,-3.4f},.1f,slate);
+    s.rod({-4.6f,6.3f,-3.4f},{4.6f,6.3f,-3.4f},.08f,{steel,0,1,.7f});
+    s.rod({lamp.x,6.3f,-3.4f},{lamp.x,6.05f,0},.06f,{steel,0,1,.7f});
+    s.cone({lamp.x,5.72f,0},{lamp.x,6.35f,0},.42f,ink);
+    s.ball(lamp,.27f,{0xffedb0,1});
+    std::array<float3,3> plate,ground;
+    for (size_t i = 0; i < 3; ++i) {
+        plate[i] = at(screen.vertices[i]);
+        ground[i] = {num(shape[i].x),.09f,num(shape[i].y)};
     }
-    c.ring(l,57,33,0x73532b,3);
-    c.disc(l,57,24,amber);
-    c.disc(l,57,15,0xfff0c2);
-    c.disc(l-4,52,6,white);
-    c.label(l<400 ? 630 : 170,78,c.tr("Источник света","Light source"),amber,24);
-
-    c.box(310,171,180,28,ink,8);
-    c.box(317,171,166,19,steel,5);
-    c.box(323,174,154,6,white,3);
-    for (int stop : {-1,1}) c.disc(400+stop*70,183,4,ink);
-
-    // Silhouette and leading edge of the walkable section.
-    c.box(41,300,718,30,0x6a7599,8);
-    c.box(41,300,718,7,0xb7bedb,4);
-    c.box(a,295,b-a,35,0x1d1947,8);
-    c.box(a,295,b-a,7,violet,3);
-    for (int i=0;i<12;++i) c.line(a+9+25*i,324,a+19+25*i,309,0x544985,4);
-    const float stride = held ? 0.f : float(std::sin(c.seconds*10))*8;
-    c.line(x-6,270,x-10+stride,294,white,8);
-    c.line(x+6,270,x+10-stride,294,white,8);
-    c.line(x-15,247,x-21-stride,264,color,7);
-    c.line(x+15,247,x+21+stride,264,color,7);
-    c.box(x-15,239,30,35,color,8);
-    c.box(x-8,248,16,8,ink,4);
-    c.disc(x,224,20,ink);
-    c.disc(x,224,17,white);
-    c.box(x-13,217,26,13,ink,6);
-    c.disc(x-6,223,3,color);
-    c.disc(x+6,223,3,color);
-    if (held) {
-        c.box(x-29,266,58,8,coral,3);
-        for (int d : {-1,1}) {
-            c.line(x+25*d,270,x+33*d,294,coral,5);
-            c.disc(x+33*d,294,7,coral);
-        }
+    s.wedge(plate[0],plate[1],plate[2],.12f,{steel,0,.97f,.7f}); // the lamp makes its shadow, not the sun
+    for (size_t i = 0; i < 3; ++i) {
+        s.rod(plate[i],{plate[i].x,6.3f,-3.4f},.012f,white); // wires
+        s.rod(lamp,ground[i],.02f,{amber,.8f,.55f});
+        s.rod(ground[i],ground[(i+1)%3],.05f,{violet,.8f});
     }
-    c.label((a+b)/2,365,held ? c.tr("Приколот","Pinned") : c.tr("Идёт по тени","Walking on shadow"),color,25);
+    // The shadow is a floor that carries the walker over water.
+    s.box({0,.02f,1},{13.4f,.05f,7.2f},{0x2f6f98,.05f,1,.9f});
+    for (float x : {-6.4f,6.4f}) s.box({x,.05f,1},{.7f,.12f,7.2f},stone);
+    s.wedge(ground[0],ground[1],ground[2],.05f,{0x3a3270,.15f});
+    const float x = num(walker.foot.x), z = num(walker.foot.y);
+    const bool right = w.tryGetConst<LocomotionInputComponent>(ids.rider)->value.wish.x > 0_fx;
+    s.robot({x,.09f,z},held ? 0 : right ? demo::kPi/2 : -demo::kPi/2,held ? coral : mint,held ? 0 : float(s.seconds)*9,.95f);
+    if (held) for (float a : {.8f,2.3f,3.9f,5.5f}) {
+        const float3 pin{x+.6f*std::cos(a),.09f,z+.6f*std::sin(a)};
+        s.cone({pin.x,.55f,pin.z},pin,.07f,{white,.1f,1,.8f});
+        s.ball({pin.x,.6f,pin.z},.12f,{coral,.7f});
+    }
 }
 } // namespace
 

@@ -81,77 +81,55 @@ std::string status(const World& world,bool ru) {
     return text + (ru ? "Ниже порога" : "Below threshold");
 }
 
-void draw(const World& world,Canvas& c) {
+void draw(const World& world,Set& s) {
     const auto ids = *world.resourceConst<Bench>();
     const bool joined = world.tryGetConst<fracture::Bond>(ids.coupling)->enabled;
     const auto hz = world.tryGetConst<Drive>(ids.driver)->frequencyHz.toInt();
-    const float t = float(c.seconds);
-    const auto unit = c.tr(" Гц"," Hz");
-    // A sliding clutch connects the exciter to a common steel bar.
-    c.box(78,301,644,34,0x07121f,13);
-    c.box(75,293,650,32,0x344c6c,10);
-    c.box(75,293,650,6,steel,3);
-    c.box(383,216,34,79,steel,7);
-    c.box(390,217,20,78,0x374865,4);
-    c.box(382,143,36,39,steel,7);
-    c.box(373,172,54,10,amber,4);
-    c.box(373,210,54,10,joined ? amber : coral,4);
-    if (joined) c.box(389,181,22,30,amber,3);
-    else {
-        c.line(390,187,410,205,coral,4);
-        c.line(410,187,390,205,coral,4);
+    const float t = float(s.seconds), phase = t*(hz == 80 ? 16 : 32);
+    // A common steel bar carries the vibration from the exciter to both forks.
+    for (float x : {-5.f,0.f,5.f}) s.box({x,.3f,0},{.8f,.6f,1.4f},slate,0,.08f);
+    s.box({0,.72f,0},{11.2f,.24f,.8f},{steel,0,1,.8f});
+    s.rod({0,.8f,0},{0,1.5f,0},.17f,{steel,0,1,.8f});
+    const float gap = joined ? 0 : .5f; // the clutch lifts the exciter off the bar
+    s.rod({0,1.45f,0},{0,1.62f,0},.34f,{joined ? amber : coral,.4f});
+    s.rod({0,1.62f+gap,0},{0,1.8f+gap,0},.34f,{joined ? amber : coral,.4f});
+    s.rod({0,1.8f+gap,0},{0,2.3f+gap,0},.17f,{steel,0,1,.8f});
+    s.rod({0,3.1f+gap,-.45f},{0,3.1f+gap,.26f},.95f,{ink,0,1,.6f});
+    s.ring({0,3.1f+gap,.32f},{0,0,1},.9f,.08f,{amber,.35f,1,.7f});
+    const float push = .09f*std::sin(phase);
+    s.rod({0,3.1f+gap,.2f},{0,3.1f+gap,.30f+push*.4f},.78f,{0x6a4a2c,0,1,.1f});
+    s.ball({0,3.1f+gap,.34f+push},.26f,{amber,.6f});
+    if (joined) for (int i = 0; i < 6; ++i) {
+        const float d = (float(i)+s.beat(1.5f))*.95f;
+        for (float side : {-1.f,1.f}) s.ball({side*d,.9f,.3f},.09f,{amber,1});
     }
-    const float phase = t*(hz==80 ? 16 : 32);
-    if (joined) {
-        for (int i=0;i<5;++i) {
-            const float distance = (i+std::fmod(t*3,1.f))*64;
-            if (distance<88) c.disc(400,218+distance,5,amber);
-            else for (int d : {-1,1}) c.disc(400+d*(distance-88),306,5,amber);
-        }
-    }
-    c.disc(400,96,60,ink);
-    c.ring(400,96,55,amber,5);
-    c.disc(400,96,43,0x392f2a);
-    c.ring(400,96,34+6*std::sin(phase),amber,4);
-    c.disc(400,96,16,amber);
-    c.disc(395,91,5,white);
-    c.label(400,361,std::to_string(hz)+unit,amber,28);
-
-    auto fork = [&](float x,Entity id,uint32_t color) {
+    const auto fork = [&](float x,Entity id,uint32_t color) {
         const auto& f = *world.tryGetConst<Fork>(id);
-        const float strength = float(f.level.toDouble())*6; // maximum local share in this topology
+        const float strength = num(f.level)*6; // maximum local share in this topology
         const bool active = f.level >= f.tuning.threshold;
         const float wave = std::sin(t*(id == ids.low ? 16 : 32))*strength;
-        const auto metal = active ? color : steel;
-        c.box(x-47,279,94,14,metal,4);
-        c.box(x-12,222,24,60,metal,6);
-        c.box(x-63,214,126,25,metal,10);
-        for (int d : {-1,1}) {
-            const float tip = x+d*(51+wave*14);
-            c.line(x+d*51,226,tip,109,metal,23);
-            c.disc(tip,109,11.5f,metal);
-            c.line(x+d*51-4,212,tip-4,111,active ? white : 0xb9cbe1,4);
-            if (strength>0.04f) {
-                for (int k=0;k<2;++k) {
-                    const float u = x+d*(83+k*15+wave*7);
-                    c.line(u,122,u+d*7,148,color,3);
-                    c.line(u+d*7,148,u,174,color,3);
-                }
+        const Paint metal{active ? color : steel,active ? .25f : 0,1,.9f};
+        const float tall = id == ids.low ? 3.2f : 2.3f; // a lower note needs a longer fork
+        s.rod({x,.8f,0},{x,1.6f,0},.13f,metal);
+        const auto arch = [&](float a) {return float3{x+.55f*std::cos(a),2.15f+.55f*std::sin(a),0};};
+        for (int i = 0; i < 10; ++i) s.rod(arch(demo::kPi+float(i)*demo::kPi/10),arch(demo::kPi+float(i+1)*demo::kPi/10),.14f,metal);
+        for (float d : {-1.f,1.f}) {
+            const auto bend = [&](float u) {return float3{x+d*(.55f+wave*.22f*u*u),2.15f+tall*u,0};};
+            for (int i = 0; i < 6; ++i) {
+                s.rod(bend(float(i)/6),bend(float(i+1)/6),.14f,metal);
+                s.ball(bend(float(i+1)/6),.14f,metal);
             }
         }
-        c.disc(x,162,20,ink);
-        c.disc(x,162,13,active ? color : 0x384766);
-        if (active && f.lastRise != UINT32_MAX) {
-            const float age = t - float(f.lastRise)/60;
-            if (age >= 0 && age < 0.6f) c.ring(x,162,18+age*40,color,3);
+        // Air around a sounding fork.
+        for (int i = 0; i < 3; ++i) if (strength > .04f) {
+            const float grow = (float(i)+s.beat(1.4f))/3;
+            s.ring({x,2.15f+tall*.8f,0},{0,1,0},.9f+grow*1.3f,.02f,{color,.8f,strength*(1-grow)});
         }
-        c.label(x,53,std::to_string(f.tuning.naturalHz.toInt())+unit,metal,27);
-        for (int i=0;i<10;++i)
-            c.box(x-80+16*i,353,12,17,strength*10>i+.5f ? color : 0x344664,3);
-        c.line(x+14,347,x+14,375,white,2);
+        for (int i = 0; i < 10; ++i)
+            s.box({x-.99f+.22f*float(i),.16f,1.5f},{.17f,.32f,.3f},{strength*10 > float(i)+.5f ? color : ink,strength*10 > float(i)+.5f ? .7f : 0});
     };
-    fork(157,ids.low,mint);
-    fork(643,ids.high,violet);
+    fork(-4.4f,ids.low,mint);
+    fork(4.4f,ids.high,violet);
 }
 } // namespace
 

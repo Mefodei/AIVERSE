@@ -1,0 +1,11 @@
+{
+  "sha": "efeb6175905bc44a8c3f0f2d77ae5a4a2337c501",
+  "argv": [
+    "bash",
+    "-ec",
+    "\"$B/aiverse_mechanics520_lab_tests\"; \"$B/aiverse_transmute_demo_test\"; node demos/mechanics520/check.cjs \"$U/mechanics520/\" \"$F/mechanics520\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/demos3d-workshop-efeb617590.log.txt",
+  "sha256": "27729f776e3889c8b6a72b41df41756cc0b313af338739b4af57657997904a39"
+}

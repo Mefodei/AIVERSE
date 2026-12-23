@@ -3,7 +3,7 @@
 #include "engine/net/LockstepMode.h"
 #include "engine/net/Protocol.h"
 #include "engine/net/Rollback.h"
-#include "imgui.h"
+#include <cmath>
 #include <iostream>
 #include <set>
 
@@ -18,11 +18,21 @@ void checkSceneAccess(lab::Runtime& run) {
     AIVERSE_TEST_CHECK(sim.accessAudit() && sim.commandAccess());
 }
 
-void render(lab::Runtime& run,bool ru) {
-    ImGui::NewFrame();
-    run.draw(ru);
-    ImGui::Render();
-    AIVERSE_TEST_CHECK(ImGui::GetDrawData()->TotalVtxCount > 100);
+// The scene lists its solids without a device: enough of them, all finite and near the paved place.
+std::vector<aiverse::demo::Piece> render(const lab::Runtime& run) {
+    auto pieces=run.picture().pieces;
+    AIVERSE_TEST_CHECK(pieces.size() > 20 && pieces.size() < 600);
+    for (const auto& piece : pieces) {
+        for (float v : piece.world.m) AIVERSE_TEST_CHECK(std::isfinite(v));
+        for (int axis=0;axis<3;++axis) AIVERSE_TEST_CHECK(std::abs(piece.world.at(axis,3)) < 14);
+        AIVERSE_TEST_CHECK(piece.paint.alpha >= 0 && piece.paint.alpha <= 1);
+    }
+    return pieces;
+}
+bool same(const std::vector<aiverse::demo::Piece>& a,const std::vector<aiverse::demo::Piece>& b) {
+    return std::equal(a.begin(),a.end(),b.begin(),b.end(),[](const auto& x,const auto& y) {
+        return x.solid==y.solid && x.paint.rgb==y.paint.rgb && std::equal(std::begin(x.world.m),std::end(x.world.m),std::begin(y.world.m));
+    });
 }
 
 // Compare the visible result of a late authoritative frame with on-time input.
@@ -107,12 +117,15 @@ void exercise(int index,int device) {
     run.pulse(device,-1);
     AIVERSE_TEST_CHECK(run.status(false)==initial && index==run.index());
     run.cancel();
-    render(run,false);
+    auto shown=render(run);
+    AIVERSE_TEST_CHECK(same(shown,render(run)));
     auto advance = [&](int widget) {
         run.pulse(device,widget);
         for (int i=0;i<180;++i) run.step();
         AIVERSE_TEST_CHECK(sim.accessViolations().empty());
-        render(run,true);
+        auto next=render(run);
+        AIVERSE_TEST_CHECK(!same(shown,next)); // every command changes the picture
+        shown=std::move(next);
         return run.status(false);
     };
     auto first = advance(0);
@@ -143,13 +156,6 @@ void exercise(int index,int device) {
 }
 }
 int main() {
-    ImGui::CreateContext();
-    auto& io=ImGui::GetIO();
-    io.DisplaySize={800,400};
-    io.IniFilename=nullptr;
-    unsigned char* pixels=nullptr;
-    int width=0,height=0;
-    io.Fonts->GetTexDataAsRGBA32(&pixels,&width,&height);
     std::set<std::string> ids;
     for (int i=0;i<int(lab::exhibits.size());++i) {
         std::cout << lab::exhibits[i]->id << std::endl;
@@ -162,5 +168,4 @@ int main() {
     }
     if (aiverse::net::lockstepSupported())
         std::cout << "44 delayed and duplicate TickBatch scenarios passed" << std::endl;
-    ImGui::DestroyContext();
 }

@@ -1,0 +1,28 @@
+chronos
+nexus
+polaris
+palimpsest
+oath
+resonance
+parallax
+forensics
+umbra
+fold
+glyph
+44 delayed and duplicate TickBatch scenarios passed
+TRANSMUTE mass, plate, rebound, slot expiry, reset and ECS access checks passed
+Chromium 159.0.8154.112
+cold 13516 ms to the first picture
+chronos ok
+nexus ok
+polaris ok
+palimpsest ok
+oath ok
+resonance ok
+parallax ok
+forensics ok
+umbra ok
+fold ok
+glyph ok
+mobile 9001 ms to the first picture
+PASS 11 scenes, both commands, reset by keyboard, links, touch, RU and EN, no page errors

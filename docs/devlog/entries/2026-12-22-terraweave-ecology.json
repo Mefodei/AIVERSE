@@ -20,8 +20,8 @@
   ],
   "verified": "В Chrome проверили оба режима, засуху, повторный полив и сброс. В инспектор Studio загрузили снимок того же опыта из нативного движка.",
   "verifiedEn": "Tested both modes, drought, rewatering and reset in Chrome. The Studio inspector displays a native engine snapshot of the same experiment.",
-  "limits": "В браузере показана схема участка до 20 растений. Состояние рассчитывает ECS в WebAssembly. Панель Studio показана отдельно на сохранённом снимке.",
-  "limitsEn": "The browser shows a schematic plot of up to 20 plants. ECS runs in WebAssembly. The Studio panel is shown separately with a recorded snapshot.",
+  "limits": "В браузере показан участок до 20 растений. Состояние рассчитывает ECS в WebAssembly. Панель Studio показана отдельно на сохранённом снимке.",
+  "limitsEn": "The browser shows a plot of up to 20 plants. ECS runs in WebAssembly. The Studio panel is shown separately with a recorded snapshot.",
   "branch": "5.1.0",
   "commit": "79a2bcda2a21c320e4da7a42d262c1fb545c6d38",
   "media": [

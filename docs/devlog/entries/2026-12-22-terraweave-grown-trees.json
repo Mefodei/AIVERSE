@@ -20,8 +20,8 @@
   ],
   "verified": "Тест роста, уровней и моделей прошёл на Linux x64 и ARM, Windows и macOS с Apple Silicon: контрольные суммы древесины шести пород совпали везде. Лес целиком через Renderer3D снят на Vulkan и OpenGL ES 3 с программной отрисовкой в Linux. Веб-демо проверено в Chromium. На Mac Studio с M3 Ultra лес из 576 дубов в кадре 2560 × 1440 идёт вровень с обычными деревьями из одного меша вблизи и быстрее их вдали; видеокарта при замере была занята и другими программами. Телефоны не проверялись.",
   "verifiedEn": "The test of growth, levels and models passed on Linux x64 and ARM, Windows and macOS with Apple Silicon: the wood checksums of six species match on all of them. Whole forests through Renderer3D were drawn on Vulkan and OpenGL ES 3 with software rendering on Linux. The web demo was checked in Chromium. On a Mac Studio with M3 Ultra a forest of 576 oaks at 2560 × 1440 is level with ordinary single-mesh trees up close and faster in the distance; other programs were using the GPU during the measurement. Phones were not tested.",
-  "limits": "На создание одного дерева при загрузке уходит около пяти секунд одного ядра. У дальних зимних деревьев видны только толстые ветви. На лугу в игре пока прежняя трава. Веб-демо выращивает дерево кодом движка, но рисует его отдельным небольшим просмотрщиком.",
-  "limitsEn": "Making one tree takes about five seconds of one core while loading. Distant winter trees show only thick branches. Meadows in the game still use the earlier grass. The web demo grows the tree with engine code but draws it with a small viewer of its own.",
+  "limits": "На создание одного дерева при загрузке уходит около пяти секунд одного ядра. У дальних зимних деревьев видны только толстые ветви. На лугу в игре пока прежняя трава.",
+  "limitsEn": "Making one tree takes about five seconds of one core while loading. Distant winter trees show only thick branches. Meadows in the game still use the earlier grass.",
   "branch": "5.1.0",
   "commit": "d1f93e927731beb88e4c3f46b9c3649279d77411",
   "media": [

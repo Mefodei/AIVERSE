@@ -10,18 +10,18 @@
   "summaryEn": "The pressure plate needs five kilograms. The coin on it weighs just one. Exchange its mass with the weight and watch the gate open.",
   "body": [
     "Монета и гиря остаются на своих местах. После обмена монета весит девять килограммов, а гиря один. Повторный обмен закрывает ворота.",
-    "Во втором опыте пол на шесть секунд получает упругость пружины. Бросьте мяч, пока идёт отсчёт, а затем ещё раз после возврата свойств. Пунктирная линия показывает высоту отскока.",
+    "Во втором опыте пол на шесть секунд получает упругость пружины. Бросьте мяч, пока идёт отсчёт, а затем ещё раз после возврата свойств. Кольцо у линейки показывает высоту отскока.",
     "Чтобы настроить обмен в своей сцене, добавьте компонент TRANSMUTE двум объектам в инспекторе Studio. Выберите доступные свойства, укажите, кто может их передавать и получать, задайте цену действия и срок в тиках."
   ],
   "bodyEn": [
     "The coin and the weight stay in place. The coin now weighs nine kilograms and the weight just one. Swap again to close the gate.",
-    "In the second experiment the floor gains the spring’s bounce for six seconds. Drop the ball during the countdown and again after the properties return. A dashed line marks the rebound height.",
+    "In the second experiment the floor gains the spring’s bounce for six seconds. Drop the ball during the countdown and again after the properties return. A ring by the ruler marks the rebound height.",
     "To set up an exchange in your own scene, add TRANSMUTE to two objects in the Studio Inspector. Choose which properties they can send or receive. Set an action cost and a time limit in ticks."
   ],
   "verified": "Обе сцены AIVERSE проверили на Mac с Metal и в Chrome с WebGPU. В браузере проверили мышь, клавиатуру, эмуляцию касаний и запуск из кеша. В сетевом тесте опоздавшая команда и повторная доставка истории дали тот же результат без двойного списания.",
   "verifiedEn": "Both AIVERSE scenes ran on Mac with Metal and in Chrome with WebGPU. Browser tests covered mouse, keyboard, emulated touch and a warm cache. A delayed command and repeated history produced matching results without a second charge in the network test.",
-  "limits": "Для запуска нужен WebGPU. Если он недоступен, над обоими опытами появится подсказка. В примере заданы две пары предметов. После перезагрузки страницы оба опыта начинаются заново.",
-  "limitsEn": "The demo requires WebGPU. If it is unavailable, a message appears above both experiments. The demo uses two preset pairs of objects. Reloading the page resets both experiments.",
+  "limits": "Нужен WebGL 2. В примере заданы две пары предметов. После перезагрузки страницы оба опыта начинаются заново.",
+  "limitsEn": "Requires WebGL 2. The demo uses two preset pairs of objects. Reloading the page resets both experiments.",
   "branch": "feature/aiv510_transmute_tools",
   "commit": "c2cb179218a3a6d8de88ddec6b1832b5116ab906",
   "media": [

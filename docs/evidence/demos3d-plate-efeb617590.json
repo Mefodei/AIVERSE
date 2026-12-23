@@ -1,0 +1,11 @@
+{
+  "sha": "efeb6175905bc44a8c3f0f2d77ae5a4a2337c501",
+  "argv": [
+    "bash",
+    "-ec",
+    "node demos/sprite-grid/check.cjs \"$U/sprite-grid/\" \"$F/sprite-grid\"; node demos/transmute/check.cjs \"$U/transmute/\" \"$F/transmute\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/demos3d-plate-efeb617590.log.txt",
+  "sha256": "c5a50182d9cf7b5dca9bccb3ca95e5a954186276cae01db7a8629629982cafcd"
+}

@@ -1,69 +1,49 @@
 <!doctype html>
-<html lang="ru">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090f1a">
-<link rel="icon" href="data:,">
-<title>AIVERSE · 5.1.0</title>
-<style>
-*{box-sizing:border-box}
-:root{color-scheme:dark;--line:#25364a;--dim:#a5bad1;--mint:#65efc3}
-body{margin:0 auto;width:min(1140px,94%);background:#090f1a;color:#f2f6ff;font:16px/1.45 system-ui,sans-serif}
-header,footer,.row,#actions{display:flex;align-items:center;gap:14px}
-header{height:74px;border-bottom:1px solid var(--line);margin-bottom:28px}
-strong{font-size:19px;letter-spacing:.13em}
-strong::before{content:"";display:inline-block;background:var(--mint);width:19px;height:17px;clip-path:polygon(0% 100%,50% 0,100% 100%,70% 100%,50% 56%,30% 100%);margin-right:9px}
-header span,#state,footer,#mark,nav span{font:13px ui-monospace,monospace;color:var(--dim)}
-#state,footer a,#reset{margin-left:auto}
-a{color:inherit;text-underline-offset:4px}
-#language{font-size:14px;text-decoration:none;padding:10px 6px}
-main{display:grid;grid-template-columns:212px minmax(0,1fr);gap:clamp(24px,4vw,60px)}
-nav{display:flex;flex-direction:column;gap:4px}
-button{color:inherit;cursor:pointer;background:none;font:inherit;font-weight:600;min-height:44px;border:1px solid #3c526d;border-radius:8px;padding:10px 18px;transition:background .12s}
-button:hover:enabled{background:#20344a}
-button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:2px solid #ffca7c;outline-offset:2px}
-nav button{display:flex;align-items:center;text-align:left;gap:15px;letter-spacing:.04em;border:0;color:#b9c9de;font-size:14px}
-nav button[aria-current=true],nav button[aria-current=true]:hover{color:var(--mint);background:#123335}
-nav button[aria-current=true] span,#mark,body[data-ready=true] #state{color:var(--mint)}
-#mark{letter-spacing:.1em}
-#reset{color:var(--dim);font-size:14px;border:0}
-h1{font-size:clamp(24px,3vw,34px);line-height:1.16;letter-spacing:-.03em;margin:0}
-p{margin:9px 0 18px;color:#c0d0e0}
-#board{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b1626}
-canvas{width:100%;height:auto;display:block}
-output{display:block;border-top:1px solid var(--line);padding:13px 20px;font-variant-numeric:tabular-nums;font-weight:500;min-height:51px;overflow-wrap:anywhere}
-#actions{margin-top:16px}
-#primary{background:var(--mint);color:#082323;border-color:transparent}
-#primary:hover:enabled{background:#abffdf}
-footer{padding:24px 0}
-body[data-ready=unsupported] #board canvas,body[data-ready=unsupported] #actions{display:none}
-@media(max-width:850px){
- main{display:block}header{height:56px;margin-bottom:12px}
- nav{flex-direction:row;overflow-x:auto;padding:5px 3px;scrollbar-width:thin}
- nav button{padding:8px 12px;font-size:13px}
- nav span{display:none}
- p{font-size:15px;margin-bottom:14px}
- #actions{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:8px}
- #actions button{font-size:15px;padding:9px}
- output{padding:10px 12px;font-size:15px}
-}
-@media(max-width:470px){header span{display:none}header{gap:7px}strong{font-size:16px}footer{font-size:11px}}
-</style>
-<header><strong>AIVERSE</strong><span>5.1.0</span><div id="state" role="status">…</div><a id="language"></a></header>
-<main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mechanics · AIVERSE</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="stage.css">
+<style>aside h2{font-size:19px;font-weight:560;margin:0}#hint{margin:0;font-size:14px;color:#cfc7ba}
+#result{display:block;border-left:3px solid #65efc3;padding:4px 10px;font-weight:550;font-variant-numeric:tabular-nums;min-height:2.2em;overflow-wrap:anywhere}
+#primary{background:#e9c3a4;color:#141210}#actions button{white-space:normal}
+#menu{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#menu button{font-size:11px;letter-spacing:.03em;padding:7px 2px;border-radius:9px}
+#menu button[aria-current=true]{background:#e9c3a4;color:#141210}
+@media(max-width:700px){#menu{display:flex;overflow-x:auto;padding:3px;scrollbar-width:none}#menu button{flex:none;padding:8px 10px;min-height:40px}#hint{font-size:13px}aside h2{font-size:16px}#license{display:none}}</style></head><body>
+<canvas id="canvas" tabindex="0"></canvas>
+<header><b>AIVERSE</b><h1 id="page"></h1><a id="lang"></a></header>
+<aside>
 <nav id="menu"></nav>
-<section>
-<div class="row"><b id="mark"></b><button id="reset" data-widget="2" disabled></button></div>
-<h1 id="title"></h1>
+<h2 id="title"></h2>
 <p id="hint"></p>
-<div id="board">
-<canvas id="canvas" width="1600" height="800" role="img" aria-labelledby="title" aria-describedby="hint result"></canvas>
 <output id="result" aria-live="polite"></output>
-</div>
-<div id="actions"><button id="primary" data-widget="0" disabled></button><button id="secondary" data-widget="1" disabled></button></div>
-</section>
-</main>
-<footer><span id="version"></span><a id="credits" href="THIRD_PARTY_NOTICES.txt"></a></footer>
-<script src="viewer.js"></script>
-</html>
+<div class="seg" id="actions"><button id="primary" disabled></button><button id="secondary" disabled></button><button id="reset" disabled></button></div>
+<a id="license" href="THIRD_PARTY_NOTICES.txt"></a>
+</aside>
+<div id="busy" role="status"></div>
+<script src="stage.js"></script>
+<script>
+"use strict";
+// Buttons and text only. Every scene is an ECS world of the engine, drawn by its renderer.
+texts({page:["Мастерская механик","Mechanics workshop"],reset:["Сбросить","Reset"],license:["Лицензии","Licences"]});
+$("menu").ariaLabel=t("Механики","Mechanics");
+const names=[];
+Object.assign(Module,{russian:ru,
+  addScene(index,id){
+    const b=document.createElement("button");b.textContent=id.toUpperCase();b.dataset.scene=id;b.disabled=true;
+    $("menu").append(b);names[index]=b;return (address.searchParams.get("scene")||"").toLowerCase()===id;
+  },
+  describe(index,id,title,hint,primary,secondary){
+    names.forEach((b,i)=>b.setAttribute("aria-current",String(i===index)));
+    names[index].scrollIntoView({block:"nearest",inline:"nearest"});
+    for(const [key,text] of Object.entries({title,hint,primary,secondary,result:""}))$(key).textContent=text;
+    document.title=id.toUpperCase()+" · AIVERSE";
+    const here=new URL(location.href);here.searchParams.set("scene",id);history.replaceState(null,"",here);
+    address.searchParams.set("scene",id);$("lang").href=address;
+  },
+  present(text){$("result").textContent=text}
+});
+engine(()=>{
+  ["primary","secondary","reset"].forEach((id,i)=>widget($(id),i,()=>0));
+  names.forEach((b,i)=>widget(b,3+i,()=>0));
+});
+</script>
+<script src="index.js"></script></body></html>

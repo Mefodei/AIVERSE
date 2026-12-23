@@ -59,67 +59,60 @@ std::string status(const World& w, bool ru) {
         + (ru ? " Н на полюс" : " N per pole") + (stopped ? (ru ? " · Упор" : " · At stop") : "");
 }
 
-void draw(const World& w, Canvas& c) {
+void draw(const World& w, Set& s) {
     const auto ids = *w.resourceConst<Rail>();
     const auto& slide = *w.tryGetConst<Slide>(ids.sled);
-    const float x = 400 + 52*float(slide.position.x.toDouble());
-    const float sign = slide.thrust < 0_fx ? -1.f : 1.f;
-    const float forceN = float(fxAbs(slide.thrust).toDouble());
     const auto& left = *w.tryGetConst<Magnet>(ids.left);
-    const bool high = left.maxForceN > 8_fx;
-    // Field lines flow from N to S. Bead speed follows the selected field strength.
-    for (int i=0;i<2;++i) {
-        const float h = i ? 64 : 105;
-        auto y = [h](float u) {return 190 - h*4*u*(1-u);};
-        for (int j=0;j<40;++j)
-            c.line(114+j*14.3f,y(j/40.f),114+(j+1)*14.3f,y((j+1)/40.f),high ? 0x397596 : 0x294863,3);
-        for (int j=0;j<6;++j) {
-            float u = (j+float(std::fmod(c.seconds*(high ? 2.4 : 1.2),1.0)))/6;
-            if (sign < 0) u = 1-u;
-            c.disc(114+572*u,y(u),high ? 5 : 3,high ? mint : blue);
+    constexpr float axis = 1.9f, reach = 1.15f; // height of the field axis; metres of the scene for a metre of the rail
+    const float x = num(slide.position.x) * reach, sign = slide.thrust < 0_fx ? -1.f : 1.f;
+    const float newtons = num(fxAbs(slide.thrust));
+    const bool strong = left.maxForceN > 8_fx;
+    // Field lines leave N and enter S. Beads run faster in the stronger field.
+    for (int i = 0; i < 6; ++i) {
+        const float a = (float(i) + .5f) * demo::kPi / 6, wide = i % 2 ? 1.5f : 2.3f;
+        const auto on = [&](float u) {
+            const float h = .5f + wide * 4 * u * (1 - u);
+            return float3{-5.f + 10 * u, axis + std::sin(a) * h, -std::cos(a) * h};
+        };
+        for (int j = 0; j < 22; ++j) s.rod(on(float(j) / 22), on(float(j + 1) / 22), strong ? .028f : .016f, {strong ? mint : blue, .5f, .7f});
+        for (int j = 0; j < 4; ++j) {
+            float u = (float(j) + s.beat(strong ? 1.2f : .6f)) / 4;
+            if (sign < 0) u = 1 - u;
+            s.ball(on(u), strong ? .085f : .06f, {strong ? mint : blue, 1});
         }
     }
-    c.box(34,274,732,35,0x071120,12);
-    c.box(32,262,736,32,0x385676,8);
-    c.box(32,259,736,7,steel,3);
-    for (int i=0;i<=30;++i)
-        c.line(166+i*15.6f,272,166+i*15.6f,i%5 ? 280 : 290,steel,2);
-
-    auto coil = [&](float cx,Pole pole) {
-        const bool north = pole == Pole::North;
-        const uint32_t color = north ? coral : blue;
-        c.box(cx-58,127,116,132,0x061021,15);
-        c.box(cx-54,121,108,130,0x456182,13);
-        c.box(cx-48,127,96,118,ink,10);
-        for(int i=0;i<6;++i) c.box(cx-43,133+i*18,86,12,color,5);
-        c.disc(cx,186,37,ink);
-        c.disc(cx,186,31,color);
-        c.label(cx,186,north ? "N" : "S",ink,34);
-        c.box(cx-56,245,112,14,steel,5);
-        c.label(cx,336,north ? c.tr("Толкает","Push") : c.tr("Тянет","Pull"),color,24);
+    const auto coil = [&](float cx, Pole pole) {
+        const Paint paint{pole == Pole::North ? coral : blue, .12f, 1, .6f};
+        const float in = cx < 0 ? 1.f : -1.f;
+        s.box({cx, .35f, 0}, {1.7f, .7f, 2.2f}, slate, 0, .1f);
+        s.rod({cx - .75f, axis, 0}, {cx + .75f, axis, 0}, .62f, {ink, 0, 1, .6f});
+        for (int i = 0; i < 7; ++i) s.ring({cx - .6f + .2f * float(i), axis, 0}, {1, 0, 0}, .86f, .12f, paint);
+        for (float e : {-.8f, .8f}) s.rod({cx + e - .06f, axis, 0}, {cx + e + .06f, axis, 0}, 1.08f, {steel, 0, 1, .7f});
+        // The letter of the pole on the face that looks at the shuttle and on the front.
+        const demo::Shapes::Place face(s, demo::Shapes::at({cx, .36f, 1.14f}));
+        if (pole == Pole::North) {
+            s.rod({-.16f, -.2f, 0}, {-.16f, .2f, 0}, .04f, {white, .5f}); s.rod({.16f, -.2f, 0}, {.16f, .2f, 0}, .04f, {white, .5f});
+            s.rod({-.16f, .2f, 0}, {.16f, -.2f, 0}, .04f, {white, .5f});
+        } else {
+            const float3 p[]{{.15f, .2f, 0}, {-.15f, .2f, 0}, {-.15f, 0, 0}, {.15f, 0, 0}, {.15f, -.2f, 0}, {-.15f, -.2f, 0}};
+            for (int i = 0; i < 5; ++i) s.rod(p[i], p[i + 1], .04f, {white, .5f});
+        }
+        (void)in;
     };
-    coil(98,left.pole);
-    coil(702,w.tryGetConst<Magnet>(ids.right)->pole);
-    for (int d : {-1,1}) {
-        const float stop = 400+d*225;
-        c.box(stop-11,219,22,40,steel,4);
-        c.box(stop-7,222,14,22,amber,3);
-        c.disc(stop,251,4,ink);
+    coil(-6.1f, left.pole);
+    coil(6.1f, w.tryGetConst<Magnet>(ids.right)->pole);
+    // The guide with two stops, and the shuttle: an N magnet on wheels.
+    for (float z : {-.42f, .42f}) s.rod({-5.2f, .95f, z}, {5.2f, .95f, z}, .07f, {steel, 0, 1, .8f});
+    for (int i = -5; i <= 5; ++i) {
+        s.box({float(i), .85f, 0}, {.16f, .1f, 1.3f}, wood);
+        if (i % 2) s.rod({float(i), 0, 0}, {float(i), .8f, 0}, .08f, slate);
     }
-    c.box(x-58,196,116,50,0x061120,8);
-    for (int side : {-1,1}) {
-        c.disc(x+side*35,244,15,ink);
-        c.disc(x+side*35,244,9,steel);
-        c.disc(x+side*35,244,4,ink);
-    }
-    c.box(x-58,183,116,51,white,9);
-    c.box(x-53,188,106,41,coral,6);
-    c.label(x,209,"N",ink,28);
-    // Keep the traction arrow inside the rail even at a stop.
-    const float end = 400 + sign*(48+forceN*3);
-    c.line(400-sign*42,344,end,344,mint,7);
-    for (int side : {-1,1}) c.line(end-sign*17,344+side*14,end,344,mint,7);
-    c.label(400,41,std::to_string(int(std::lround(forceN))) + c.tr(" Н тяги"," N pull"),white,28);
+    for (float d : {-1.f, 1.f}) s.box({d * (3 * reach + .85f), 1.25f, 0}, {.2f, .55f, 1.1f}, {amber, .1f});
+    for (float dx : {-.42f, .42f}) for (float z : {-.42f, .42f}) s.rod({x + dx, 1.12f, z - .07f}, {x + dx, 1.12f, z + .07f}, .15f, {ink, 0, 1, .5f});
+    s.box({x, 1.5f, 0}, {1.4f, .55f, .9f}, white, 0, .1f);
+    s.rod({x - .62f, axis + .12f, 0}, {x + .62f, axis + .12f, 0}, .34f, {coral, .1f, 1, .7f});
+    // Pull of the field: the length of the arrow follows the force.
+    s.arrow({x, 3.f, 0}, {x + sign * (.7f + newtons * .11f), 3.f, 0}, .09f, {mint, .7f});
 }
 } // namespace
 

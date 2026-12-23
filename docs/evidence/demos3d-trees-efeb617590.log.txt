@@ -1,0 +1,8 @@
+Chromium 159.0.8154.112
+cold 45338 ms to the first picture
+mobile 13724 ms to the first picture
+PASS lineage, drought, reset by keyboard, grass sites, touch, no page errors
+Chromium 159.0.8154.112
+cold 45913 ms to the first picture
+mobile 19818 ms to the first picture
+PASS seasons, levels, winter wood, evergreen, new seed, height by keyboard, reset, touch, no page errors

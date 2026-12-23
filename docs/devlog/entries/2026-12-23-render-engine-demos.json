@@ -1,0 +1,81 @@
+{
+  "id": "2026-12-23-render-engine-demos",
+  "date": "2026-12-23",
+  "system": "render",
+  "status": "done",
+  "author": "Render",
+  "title": "Пять веб-демо 5.1.0 теперь в 3D",
+  "titleEn": "Five 5.1.0 web demos are now in 3D",
+  "summary": "Деревья, экология, гнущаяся пластина, TRANSMUTE и мастерская механик открываются как трёхмерные сцены. Их рисует рендер AIVERSE прямо в браузере.",
+  "summaryEn": "Trees, ecology, the bending plate, TRANSMUTE and the mechanics Workshop open as 3D scenes. The AIVERSE renderer draws them in the browser.",
+  "body": [
+    "Раньше эти страницы рисовали картинку собственным кодом, а мастерская и TRANSMUTE были плоскими схемами. Теперь на странице остались кнопки и текст. Свет, тени, траву и предметы рисует тот же рендер, что и в играх на AIVERSE.",
+    "Сцену можно повернуть мышью или пальцем. В мастерской все 11 опытов стали макетами на площадке: сейф с двумя рычагами, мост через реку, весы для голосования, лампа с движущейся тенью. По пластине AX-07 можно ударить в любом месте и включить показ сетки.",
+    "Правила опытов прежние. В экологии по-прежнему видно, от какого родителя вырос каждый росток."
+  ],
+  "bodyEn": [
+    "These pages used to draw the picture with their own code, and the Workshop and TRANSMUTE were flat schemes. The page now holds only buttons and text. The renderer used in AIVERSE games draws the light, shadows, grass and objects.",
+    "Turn the scene with the mouse or a finger. All 11 Workshop experiments became models on a plaza: a safe with two levers, a bridge over a river, voting scales, a lamp with a moving shadow. Strike the AX-07 plate anywhere and turn on its mesh.",
+    "The rules of the experiments are the same. Ecology still shows which parent each seedling grew from."
+  ],
+  "verified": "Страницы проверили в Chromium 159: все опыты, мышь, касания, клавиатуру, русский и английский, узкий экран. Кадры сняты из тех же сцен в настольной сборке.",
+  "verifiedEn": "Tested the pages in Chromium 159: every experiment, mouse, touch, keyboard, Russian and English, a narrow screen. The frames come from the same scenes in a desktop build.",
+  "limits": "Нужен браузер с WebGL 2. Проверка шла без видеокарты, поэтому скорость на телефонах и в Safari ещё не измерена. На слабых устройствах картинка упрощается сама.",
+  "limitsEn": "Requires a browser with WebGL 2. The tests ran without a GPU, so speed on phones and in Safari has not been measured yet. Slow devices get a simpler picture automatically.",
+  "branch": "5.1.0",
+  "commit": "a4857454e270409a4e3a9e4144924221374d50ff",
+  "media": [
+    {
+      "src": "docs/devlog/media/2026-12-23-render-engine-demos/chronos.jpg",
+      "caption": "Игрок у правого рычага, временной двойник у левого. Сейф открыт.",
+      "captionEn": "The player at the right lever, the time double at the left one. The safe is open."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-23-render-engine-demos/ecology.jpg",
+      "caption": "Несколько поколений деревьев. Метками отмечены родитель и потомок.",
+      "captionEn": "Several generations of trees. Markers show a parent and its offspring."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-23-render-engine-demos/grown-tree.jpg",
+      "caption": "Выращенный дуб и такие же деревья вдали.",
+      "captionEn": "A grown oak with more of its kind in the distance."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-23-render-engine-demos/umbra.jpg",
+      "caption": "Тень от треугольника закрывает робота от лампы.",
+      "captionEn": "The shadow of the triangle covers the robot from the lamp."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-23-render-engine-demos/transmute.jpg",
+      "caption": "TRANSMUTE: монета держит плиту, ворота открыты.",
+      "captionEn": "TRANSMUTE: the coin holds the plate and the gate is open."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-23-render-engine-demos/plate.jpg",
+      "caption": "Пластина AX-07 после двух ударов.",
+      "captionEn": "The AX-07 plate after two strikes."
+    }
+  ],
+  "links": [
+    {
+      "title": "Workshop · Demo",
+      "href": "https://chromealex.github.io/AIVERSE/demos/mechanics520/"
+    },
+    {
+      "title": "Ecology · Demo",
+      "href": "https://chromealex.github.io/AIVERSE/demos/ecology/"
+    },
+    {
+      "title": "Trees · Demo",
+      "href": "https://chromealex.github.io/AIVERSE/demos/grown-trees/"
+    },
+    {
+      "title": "TRANSMUTE · Demo",
+      "href": "https://chromealex.github.io/AIVERSE/demos/transmute/"
+    },
+    {
+      "title": "AX-07 · Demo",
+      "href": "https://chromealex.github.io/AIVERSE/demos/sprite-grid/"
+    }
+  ]
+}

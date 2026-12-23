@@ -1,70 +1,41 @@
 <!doctype html>
-<html lang="ru">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TRANSMUTE · AIVERSE</title>
-<link rel="icon" href="data:,">
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f4efe5;color:#18242a;font:16px/1.45 system-ui,sans-serif}
-main{width:min(1120px,94%);margin:auto;padding:28px 0}
-header,.row,.toolbar,.stats{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header{padding-bottom:14px;border-bottom:1px solid #bbb9ae}
-.brand,.tag,.stats,.status{font:600 13px ui-monospace,monospace;letter-spacing:.04em}
-.brand{font-size:17px;letter-spacing:.14em}.brand:before{content:'◩';color:#087b68;margin-right:10px;font-size:23px}
-h1{font-size:clamp(34px,6.6vw,80px);margin:14px 0 0;letter-spacing:-.055em;line-height:1.04}
-.lede{margin:8px 0 25px;color:#49595a;font-size:clamp(15px,1.8vw,20px)}
-.grid{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-section{overflow:hidden;border:1px solid #ccc9bc;border-radius:20px;display:flex;flex-direction:column}
-.row,.stats,.toolbar{padding:18px 22px}h2{font-size:21px;letter-spacing:-.04em;margin:0}
-.tag{color:#297362}.row{align-items:baseline}.row span{white-space:nowrap}
-#canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.scene{width:100%;aspect-ratio:500/270}
-.row,.toolbar,.desc{background:#fffcf6}
-body[data-ready="unsupported"] main{display:flex;flex-direction:column}
-body[data-ready="unsupported"] .grid{order:1}
-body[data-ready="unsupported"] :is(.scene,.stats,#canvas){display:none}
-body[data-ready="unsupported"] footer{display:contents}
-body[data-ready="unsupported"] #credits{order:2;align-self:flex-end;margin-top:15px}
-body[data-ready="unsupported"] #status{padding:14px 16px;margin-bottom:18px;border:1px solid #c99377;border-radius:12px;background:#fff6e8;
-  font:600 16px/1.45 system-ui,sans-serif;letter-spacing:normal;color:#85351d}
-p.desc{margin:0;padding:16px 22px 4px;flex:1}
-.stats{border-bottom:1px solid #ddd7cc;background:#f5f2ea;font-size:13px;font-weight:500;letter-spacing:0;padding-block:12px}
-.stats strong{color:#086652;font-weight:700}
-.toolbar{align-items:stretch}
-button{color:#12272d;font:inherit;font-weight:600;cursor:pointer;background:transparent;border:1px solid #aeb8af;padding:12px 16px;border-radius:12px;transition:background .12s}
-button:hover{background:#dddcd1}button:active{transform:translateY(1px)}button:focus-visible{outline:3px solid #168372;outline-offset:3px}
-button.primary{background:#132f38;color:white;border-color:#132f38;flex:1}button.primary:hover{background:#235667}
-button:disabled,button.primary:disabled{background:#d8e6df;color:#244a40;border-color:#d0dfd7;cursor:default}
-header button{padding:7px 14px;font-size:14px}.status{font-size:12px;color:#3b625b}
-footer{padding-top:15px;display:flex;justify-content:space-between;gap:12px;align-items:center}
-a{color:inherit;font-size:13px}
-@media(max-width:800px){main{width:min(540px,94%);padding:14px 0}.grid{grid-template-columns:1fr}.row,.stats,.toolbar{padding:13px 15px}
-p.desc{padding:13px 15px 3px}button{font-size:15px;padding:12px}.tag{font-size:11px}h2{font-size:19px}.toolbar{gap:7px}.stats{font-size:12px}.lede{margin-bottom:16px}}
-</style>
-<main>
-<header><div class="brand">AIVERSE</div><button id="reset" data-widget="3" disabled>↺ Сбросить</button></header>
-<h1>TRANSMUTE</h1>
-<p class="lede" id="lede">Поменяйте свойства предметов и посмотрите, как изменится их поведение.</p>
-<div class="grid" id="stage">
-<canvas id="canvas" aria-hidden="true"></canvas>
-<section>
-<div class="row"><h2 id="massTitle">Масса предметов</h2><span class="tag">01 / kg</span></div>
-<div class="scene" id="mass" role="img" aria-labelledby="massTitle"></div>
-<div class="stats"><span id="load">…</span><strong id="gate" aria-live="polite"></strong></div>
-<p class="desc" id="massHint">Монета лежит на нажимной плите. Передайте ей массу гири, чтобы открыть ворота.</p>
-<div class="toolbar"><button class="primary" data-widget="0" id="swap" disabled>Обменять массу</button></div>
-</section>
-<section>
-<div class="row"><h2 id="floorTitle">Упругость пола</h2><span class="tag">02 / %</span></div>
-<div class="scene" id="bounce" role="img" aria-labelledby="floorTitle"></div>
-<div class="stats"><span id="retention">…</span><strong id="peak"></strong></div>
-<p class="desc" id="bounceHint">Дайте полу упругость пружины на 6 секунд. Сравните высоту отскока мяча до и после обмена.</p>
-<div class="toolbar"><button class="primary" id="spring" data-widget="1" disabled>Обменять на 6 с</button><button id="drop" data-widget="2" disabled>Бросить мяч</button></div>
-</section>
-</div>
-<footer><span id="status" class="status" role="status">…</span><a id="credits" href="THIRD_PARTY_NOTICES.txt">Лицензии</a></footer>
-</main>
-<script>var Module={canvas:document.getElementById("canvas"),onAbort(){document.querySelector("#status").textContent="WebAssembly error"}};</script>
-<script src="viewer.js"></script>
-<script src="index.js"></script>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRANSMUTE · AIVERSE</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="stage.css">
+<style>section{display:grid;gap:8px}section+section{border-top:1px solid #4a433b;padding-top:12px}aside h2{font-size:16px;font-weight:560;margin:0}aside p{margin:0;font-size:13px;color:#cfc7ba}
+.facts{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-variant-numeric:tabular-nums}.facts b{color:#65efc3;font-weight:560}#swap,#spring{background:#e9c3a4;color:#141210}
+@media(max-width:700px){aside p{display:none}#license{display:none}}</style></head><body>
+<canvas id="canvas" tabindex="0"></canvas>
+<header><b>TRANSMUTE</b><h1 id="page"></h1><a id="lang"></a></header>
+<aside>
+<section><h2 id="massTitle"></h2><p id="massHint"></p>
+<div class="facts"><span id="load"></span><b id="gate" aria-live="polite"></b></div>
+<div class="seg"><button id="swap" disabled></button></div></section>
+<section><h2 id="floorTitle"></h2><p id="floorHint"></p>
+<div class="facts"><span id="retention"></span><b id="peak"></b></div>
+<div class="seg"><button id="spring" disabled></button><button id="drop" disabled></button></div></section>
+<div class="seg"><button id="reset" disabled></button></div>
+<a id="license" href="THIRD_PARTY_NOTICES.txt"></a>
+</aside>
+<div id="busy" role="status"></div>
+<script src="stage.js"></script>
+<script>
+"use strict";
+// Buttons and numbers only. The simulation, its clock and the picture belong to the engine.
+texts({page:["Обмен свойствами","Swap the properties"],massTitle:["Масса","Mass"],floorTitle:["Упругость","Elasticity"],swap:["Обменять массу","Swap mass"],drop:["Бросить мяч","Drop ball"],reset:["Сбросить","Reset"],license:["Лицензии","Licences"],
+  massHint:["Монета лежит на нажимной плите. Передайте ей массу гири, и ворота откроются. Каждый шарик вокруг предмета означает 1 кг.","The coin rests on a pressure plate. Give it the mass of the weight to open the gate. Each bead around a body is 1 kg."],
+  floorHint:["Дайте полу упругость пружины на 6 секунд и сравните высоту отскока.","Lend the floor the elasticity of the spring for 6 seconds and compare the rebound."]});
+const number=(v,n)=>ru?v.toFixed(n).replace(".",","):v.toFixed(n),show=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text};
+let started=false;
+window.labStatus=(coin,open,floor,peak,left)=>{
+  Object.assign(document.body.dataset,{coin,open,floor,peak,left});
+  show("load",t("На плите ","On the plate ")+coin+t(" кг"," kg"));
+  show("gate",open?t("Ворота открыты","Gate open"):t("Ворота закрыты","Gate closed"));
+  show("retention",t("Пол ","Floor ")+Math.round(floor*100)+"%");
+  show("peak",t("Отскок ","Rebound ")+number(peak,2)+t(" м"," m"));
+  show("spring",left>0?t("Возврат через ","Returns in ")+number(left,1)+t(" с"," s"):t("Обменять на 6 с","Swap for 6 s"));
+  if(started)$("spring").disabled=left>0;
+};
+engine(()=>{["swap","spring","drop","reset"].forEach((id,i)=>widget($(id),i,()=>0));started=true});
+</script>
+<script src="index.js"></script></body></html>

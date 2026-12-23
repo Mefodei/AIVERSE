@@ -3564,9 +3564,9 @@ if(AIVERSE_BUILD_TESTS AND NOT EMSCRIPTEN)
 endif()
 
 # Exported game sources omit the optional desktop examples.
-if(AIVERSE_DESKTOP AND EXISTS "${PROJECT_SOURCE_DIR}/demos/transmute/NativeHost.cpp")
+if(AIVERSE_DESKTOP AND EXISTS "${PROJECT_SOURCE_DIR}/demos/transmute/View.cpp")
     add_executable(aiverse_transmute_native EXCLUDE_FROM_ALL
-        demos/transmute/NativeHost.cpp demos/transmute/Scene.cpp demos/transmute/main.cpp)
+        demos/transmute/View.cpp demos/transmute/main.cpp)
     target_compile_definitions(aiverse_transmute_native PRIVATE TRANSMUTE_NATIVE_WINDOW=1)
     target_link_libraries(aiverse_transmute_native PRIVATE
         aiverse_runtime aiverse_world AIVERSE::InputFlow AIVERSE::lib_transmute)
@@ -5269,13 +5269,13 @@ if(AIVERSE_BUILD_TESTS AND TARGET aiverse_world)
     add_test(NAME library_chronos_ecs COMMAND aiverse_chronos_ecs_tests)
     if(EXISTS "${PROJECT_SOURCE_DIR}/demos/mechanics520/Runtime.cpp")
         add_executable(aiverse_mechanics520_lab_tests tests/libraries/mechanics520_lab_tests.cpp
-            demos/mechanics520/Runtime.cpp demos/mechanics520/Canvas.cpp
+            demos/mechanics520/Runtime.cpp
             demos/mechanics520/Chronos.cpp demos/mechanics520/Nexus.cpp demos/mechanics520/Polaris.cpp
             demos/mechanics520/Palimpsest.cpp demos/mechanics520/Oath.cpp demos/mechanics520/Resonance.cpp
             demos/mechanics520/Parallax.cpp demos/mechanics520/Forensics.cpp demos/mechanics520/Umbra.cpp
             demos/mechanics520/Fold.cpp demos/mechanics520/Glyph.cpp)
         target_link_libraries(aiverse_mechanics520_lab_tests PRIVATE
-            AIVERSE::gameplay_native AIVERSE::InputFlow aiverse_engine aiverse_world aiverse_imgui aiverse_net)
+            AIVERSE::gameplay_native AIVERSE::InputFlow aiverse_engine aiverse_world aiverse_net)
         add_test(NAME mechanics520_lab COMMAND aiverse_mechanics520_lab_tests)
     endif()
     foreach(_group IN ITEMS Time Rules Physics)
