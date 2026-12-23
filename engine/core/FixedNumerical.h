@@ -19,13 +19,13 @@ struct FixedRoot {Real value;bool converged;};
 template<class Fn> inline std::optional<FixedRoot> fxBisect(Fn f,Real a,Real b,Real tolerance=fromQ16(1),size_t budget=64){
     if(!fxNumericalBounded(a)||!fxNumericalBounded(b)||a>b||tolerance <= Real{}||!budget||budget>1024)return {};
     auto x=f(a),y=f(b);if(!x||!y)return {};
-    if(!q16(x))return FixedRoot{a,true};if(!q16(y))return FixedRoot{b,true};
+    if(!q16(*x))return FixedRoot{a,true};if(!q16(*y))return FixedRoot{b,true};
     if((x < Real{})==(y < Real{}))return {};
     for(size_t i=0;i<budget;++i){
         auto m=a+(b-a)/2;
         if(q16(b)-q16(a)<=q16(tolerance)||m==a||m==b)return FixedRoot{m,true};
         auto z=f(m);if(!z)return {};
-        if(!q16(z))return FixedRoot{m,true};
+        if(!q16(*z))return FixedRoot{m,true};
         if((z < Real{})==(x < Real{})){a=m;x=z;}else b=m;
     }return FixedRoot{a+(b-a)/2,false};
 }

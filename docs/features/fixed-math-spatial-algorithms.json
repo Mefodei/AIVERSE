@@ -4,6 +4,7 @@
   "owner": "Core deterministic math and shared algorithm libraries",
   "changed_paths": [
     "docs/handoffs/algorithms-stage50-noise-benchmark.md",
+    "docs/handoffs/fxbisect-optional-2026-12-22.md",
     "engine/core/FixedCurves.h",
     "engine/core/FixedInterpolation.h",
     "engine/core/FixedLinear.h",
@@ -53,6 +54,7 @@
     "tests/libraries/noise_benchmark.cpp",
     "tests/libraries/noise_simd_tests.inc",
     "tests/libraries/noise_tests.cpp",
+    "tests/numeric_mode_test.cpp",
     "tools/skills/catalog.py"
   ],
   "traits": {
@@ -177,10 +179,11 @@
     },
     "tests": {
       "status": "pass",
-      "note": "The current library_noise CTest passed on x86_64. The arm64 release test and -O3 benchmark passed all 48 workload groups with identical checksums for Scalar, Auto and NEON.",
+      "note": "Mac quick on x86_64 passed with every function of FixedNumerical.h called and library_noise included. In the older noise record the arm64 release test and -O3 benchmark passed all 48 workload groups with identical checksums for Scalar, Auto and NEON.",
       "evidence": [
         "docs/evidence/pr124-shared-algorithms-13c013c7.log.txt",
         "docs/evidence/pr124-world-processes-48352ee2.json",
+        "docs/evidence/fxbisect-mac-quick-969dc7ec.json",
         "docs/evidence/r50-noise-619-mac-1217.json"
       ]
     },
@@ -202,6 +205,6 @@
     }
   },
   "test_reports": [
-    "docs/evidence/r50-noise-619-mac-1217.json"
+    "docs/evidence/fxbisect-mac-quick-969dc7ec.json"
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "sha": "969dc7ec0256fec12be2f6ab6b6843659d3d41b4",
+  "argv": [
+    "python3",
+    "-B",
+    "-c",
+    "import os,hashlib,subprocess,xml.etree.ElementTree as ET\nfrom pathlib import Path\nhead=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()\nr=max((Path(os.environ['B'])/'test-reports').glob('*'))\ns=(r/'summary.txt').read_text()\nassert 'commit='+head[:10]+' ' in s and 'PASS: all selected test stages' in s and 'Failed stages: 0' in s\nx=(r/'ctest.xml').read_bytes()\ncases=[(c.get('name'),c.get('time'),'skip' if c.find('skipped') is not None else 'fail' if c.find('failure') is not None or c.get('status') not in ('run',None) else 'pass') for c in ET.fromstring(x).iter('testcase')]\nby=lambda k:[c for c in cases if c[2]==k]\nassert cases and not by('fail')\nassert {'numeric_mode','numeric_mode_float','numeric_mode_debt','library_noise'}<={c[0] for c in by('pass')}\nprint('Verified Mac quick (run-tests.sh --quick) summary and JUnit for',head)\nprint('JUnit sha256',hashlib.sha256(x).hexdigest())\nprint('Passed',len(by('pass')),'failed 0 skipped',len(by('skip')))\nfor c in by('skip'): print('SKIP',c[0])\nfor c in by('pass'): print('PASS',c[0],c[1])"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/fxbisect-mac-quick-969dc7ec.log.txt",
+  "sha256": "af634965bc017a0f38372c3990e06735b2445837d14609c335515681140728c0"
+}
