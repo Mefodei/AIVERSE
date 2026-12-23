@@ -28,6 +28,15 @@ Repeating a type weights the mix within the 32-slot limit. Project history chang
 the palette, map history changes strokes. Keep the pack available for Redo. See [vegetation authoring](../../../docs/terrain/vegetation-authoring.md).
 Run CTest `terraweave_photo_foliage` for the CPU import and reload path.
 
+## Grown trees and grass tufts
+
+For trees seen from near to far prefer grown forms: `setGrownForm(profile, "oak")` with `crownRadiusCm`
+(`engine/world/TerraWeaveArborGrownTree.h`), then the usual ArborForestAdapter or ForestScene. Crowns grow towards
+light, leaves need no texture package, winter wood and lit far cards come with it. Register three or more seeds a
+species. Leaves are near grey: always set `CanopyPhenology` to the leaf colour (linear, divided by the mean albedo
+0.62). For GLB files, close-ups and geometric grass use the tool `aiverse_terraweave_plants`.
+Read [Terra plants](../../../docs/terrain/terra-plants.md). CTest `terraweave_grown_plants`.
+
 ## Trees
 
 Reuse `engine/world/TerraWeaveArbor.h`, `engine/world/TerraWeaveArborMesh.h` and

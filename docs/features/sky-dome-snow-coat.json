@@ -74,7 +74,7 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "render::Lighting skyDome/zenithColor/zenithHeight/sunGlowColor/sunGlow/sunDisc/snowCoat, DrawFlags kDrawNoSnowCoat, TerrainRenderer::modelSnowCoat.",
+      "note": "render::Lighting skyDome/zenithColor/zenithHeight/sunGlowColor/sunGlow/sunDisc/snowCoat, DrawFlags kDrawNoSnowCoat, TerrainRenderer::modelSnowCoat.\nNEREID spectral sea, 2026-12-22: Renderer3D gains the read-only accessor opaqueCaptureDepth(). No existing declaration, layout or behaviour changes; this feature is unaffected.",
       "evidence": [
         "engine/render/Renderer3D.h",
         "engine/view/game/GameTerrainRender.h"

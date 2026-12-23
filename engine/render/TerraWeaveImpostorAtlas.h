@@ -23,6 +23,9 @@ namespace aiverse::terraweave {
 struct ArborImpostorAtlasSettings {
     ArborBillboardSettings tile{};
     uint32_t azimuthViews = 8; // 4, 8, or 16
+    // Bake a second picture with the normals of the tree and leave the light to the frame. Off: light is
+    // baked into the colour and the card is lit once more as a flat board.
+    bool relief = false;
 };
 
 // Keep two materials (bark, foliage) per azimuth in ModelDraw::materials.
@@ -210,7 +213,7 @@ inline void enableArborImpostorCasters(ArborImpostorAtlas& atlas) {
         return materials.size()==2&&materials[0].alpha==render::AlphaMode::Mask&&
                materials[1].alpha==render::AlphaMode::Mask&&materials[0].baseTex==0&&materials[1].baseTex==0;
     };
-    if(!valid(atlas.model->materials)||atlas.model->images.size()!=1)
+    if(!valid(atlas.model->materials)||atlas.model->images.empty()||atlas.model->images.size()>2)
         throw std::logic_error("TerraWeave impostor caster material layout");
     for(const auto& materials:atlas.viewMaterials)
         if(!valid(materials))throw std::logic_error("TerraWeave impostor caster variant layout");
@@ -240,6 +243,12 @@ inline void bakeArborImpostorFromModel(ArborImpostorAtlas& out,
     const uint32_t views = out.views;
     const int W = int(settings.tile.width), H = int(settings.tile.height);
     const int gutter = int(settings.tile.margin);
+    if (settings.relief && out.model->images.size() == 1) {
+        render::Image relief; relief.name = "TerraWeave Arbor impostor relief"; relief.width = W * int(views) * 2; relief.height = H; relief.repeat = false;
+        relief.rgba.resize(size_t(relief.width) * size_t(H) * 4);
+        for (size_t i = 0; i < relief.rgba.size(); i += 4) { relief.rgba[i] = relief.rgba[i + 1] = 128; relief.rgba[i + 2] = relief.rgba[i + 3] = 255; }
+        out.model->images.push_back(std::move(relief));
+    }
     render::Image& atlas = out.model->images[0];
     if (atlas.width != W * int(views) * 2 || atlas.height != H)
         throw std::invalid_argument("TerraWeave impostor atlas size");
@@ -270,7 +279,7 @@ inline void bakeArborImpostorFromModel(ArborImpostorAtlas& out,
     const float pxX = float(SW / 2 - gutter * SS) / radius;
     const float pxY = float(SH - 2 * gutter * SS) / top;
     std::fill(atlas.rgba.begin(), atlas.rgba.end(), uint8_t(0));
-    std::vector<float> depth(size_t(SW) * SH), color(size_t(SW) * SH * 3);
+    std::vector<float> depth(size_t(SW) * SH), color(size_t(SW) * SH * 3), normals(settings.relief ? size_t(SW) * SH * 3 : 0);
     std::vector<uint8_t> cover(size_t(SW) * SH);
     constexpr double tau = 6.283185307179586476925286766559;
     auto sample = [&](const render::Material& m, render::float2 uv, float rgba[4]) {
@@ -287,6 +296,12 @@ inline void bakeArborImpostorFromModel(ArborImpostorAtlas& out,
         // sRGB texel -> linear-ish (gamma 2.2) so lighting mixes sensibly.
         for (int k = 0; k < 3; ++k) rgba[k] *= std::pow(float(t[k]) / 255.f, 2.2f);
         rgba[3] *= float(t[3]) / 255.f;
+    };
+    const auto occlusion = [&](const render::Material& m, render::float2 uv) {
+        const auto* img = render::resolveMaterialImage(nearModel, m, &render::Material::occlusionTex);
+        if (!img || img->width <= 0 || img->height <= 0 || size_t(img->width) > img->rgba.size() / 4 / size_t(img->height)) return 1.f;
+        const int x = std::clamp(int((uv.x - std::floor(uv.x)) * float(img->width)), 0, img->width - 1), y = std::clamp(int((uv.y - std::floor(uv.y)) * float(img->height)), 0, img->height - 1);
+        return float(img->rgba[(size_t(y) * size_t(img->width) + size_t(x)) * 4]) / 255.f;
     };
     for (uint32_t frame = 0; frame < views; ++frame) {
         const double angle = tau * double(frame) / double(views);
@@ -352,7 +367,12 @@ inline void bakeArborImpostorFromModel(ArborImpostorAtlas& out,
                                 if (n.x * toCamera.x + n.z * toCamera.z < 0 && layer == 1) { n.x = -n.x; n.y = -n.y; n.z = -n.z; }
                                 const float ndl = n.x * light.x + n.y * light.y + n.z * light.z;
                                 // Self-shadow inside the crown: deeper (farther) texels darker.
-                                const float shade = 0.42f + 0.58f * std::clamp(ndl * 0.5f + 0.5f, 0.f, 1.f);
+                                float shade = 0.42f + 0.58f * std::clamp(ndl * 0.5f + 0.5f, 0.f, 1.f);
+                                if (settings.relief) { // only the light that the crown itself takes away
+                                    shade = .35f + .65f * occlusion(mat, uv);
+                                    // Leaves scatter light: the crown is rounder than its cards. Camera frame, tilted out of grazing.
+                                    normals[at * 3] = n.x * c - n.z * sn; normals[at * 3 + 1] = n.y; normals[at * 3 + 2] = std::max(.12f, n.x * sn + n.z * c);
+                                }
                                 depth[at] = z;
                                 cover[at] = 1;
                                 for (int k = 0; k < 3; ++k) color[at * 3 + size_t(k)] = rgba[k] * shade;
@@ -375,6 +395,12 @@ inline void bakeArborImpostorFromModel(ArborImpostorAtlas& out,
                         }
                     if (n == 0) continue;
                     const size_t o = (size_t(y) * size_t(atlas.width) + tileLeft + size_t(x)) * 4;
+                    if (settings.relief) {
+                        float q[3] = {0, 0, 0};
+                        for (int dy = 0; dy < SS; ++dy) for (int dx = 0; dx < SS; ++dx) { const size_t at = size_t(y * SS + dy) * SW + size_t(x * SS + dx); if (cover[at]) for (int k = 0; k < 3; ++k) q[k] += normals[at * 3 + size_t(k)]; }
+                        const float len = std::max(1e-6f, std::sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2]));
+                        for (int k = 0; k < 3; ++k) out.model->images[1].rgba[o + size_t(k)] = uint8_t(std::clamp(q[k] / len * 127.5f + 128.f, 0.f, 255.f));
+                    }
                     for (int k = 0; k < 3; ++k)
                         atlas.rgba[o + size_t(k)] = uint8_t(std::clamp(
                             std::pow(sum[k] / float(n), 1.f / 2.2f) * 255.f + 0.5f, 0.f, 255.f));
@@ -420,6 +446,12 @@ inline void bakeArborImpostorFromModel(ArborImpostorAtlas& out,
     for (auto& variant : out.viewMaterials)
         for (auto& m : variant) { m.baseColor = {1, 1, 1, 1}; m.alphaCutoff = 0.5f; }
     for (auto& m : out.model->materials) { m.baseColor = {1, 1, 1, 1}; m.alphaCutoff = 0.5f; }
+    if (settings.relief) {
+        for (auto& v : out.model->vertices) { v.nrm = {0, 0, 1}; v.tangent = {1, 0, 0, 1}; }
+        for (auto& variant : out.viewMaterials) for (size_t k = 0; k < variant.size(); ++k) { variant[k].normalTex = 1; variant[k].roughness = .85f; if (k == 1 && nearModel.materials.size() > 1) { variant[k].thinTransmission = nearModel.materials[1].thinTransmission; } }
+        out.model->materials = out.viewMaterials.front();
+        out.model->finalize();
+    }
 }
 
 // Build once, after the final atlas bake and before upload. A shared envelope

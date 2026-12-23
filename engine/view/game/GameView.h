@@ -70,7 +70,7 @@ namespace aiverse::render { class CameraModelSnapshot; }
 // talks to GameView does not compile the terrain / planet / overlay / fog renderers (build memory).
 namespace aiverse::render { class GeometryScene; class SunVsmEnvelopeBuilder; }
 namespace aiverse::game::terrain { struct DetailSurface; }
-namespace aiverse::world { class NereidWaterScene; }
+namespace aiverse::world { class NereidWaterScene; class NereidSeaScene; }
 namespace aiverse::view { struct VisibilityLook; class VisibilityField; }
 namespace aiverse::game {
 class TerrainRenderer; class GameLights; class GamePaintLayers; class GameGroundCanvas; class GameGroundFx;
@@ -1513,8 +1513,10 @@ private:
     render::Mesh projectile_;
     Indirect<TerrainRenderer> terrain_;    // chunked terrain + water (GameTerrainRender.cpp)
     Indirect<world::NereidWaterScene> nereidLegacy_;   // map water cells drawn by NEREID (GameWaterNereid.h)
+    Indirect<world::NereidSeaScene> nereidSea_;       // the body of that water with "waves": {"mode": "spectral"}
     std::string nereidLegacySignature_;
-    void drawNereidLegacyWater(render::Renderer3D& r,bool terrainReady);
+    const MapGrid* nereidSeaGrid_=nullptr;            // while the water draws: ground under the sea
+    void drawNereidLegacyWater(render::Renderer3D& r,const MapGrid& grid,double time,bool terrainReady);
     void applySeasonPresentation(const GameScene& s,const MapGrid& grid);
     bool hasTerrain_ = false;
     std::vector<ViewEvent> events_;

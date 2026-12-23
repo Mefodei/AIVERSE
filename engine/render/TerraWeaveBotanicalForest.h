@@ -45,6 +45,7 @@ inline bool applyBotanicalTexture(render::Model& model, size_t slot, const std::
     m.mrTex = add("orm");
     m.occlusionTex = m.mrTex;
     m.baseColor = {1, 1, 1, 1};
+    m.uvScale = {1, 1};
     m.roughness = 1;
     m.metallic = 0;
     if (slot == 1) {

@@ -1,0 +1,55 @@
+{
+  "id": "2026-12-22-nereid-spectral-sea",
+  "date": "2026-12-22",
+  "system": "nereid",
+  "title": "Море NEREID с ветровыми волнами, прибоем и видом из-под воды",
+  "summary": "Открытое море теперь можно рисовать полным спектром волн вместо шести синусов. Сцене нужна одна строка, старая вода не меняется.",
+  "body": [
+    "Ветровые волны и зыбь считаются по измеренному спектру моря, от волн в сотни метров до ряби в сантиметр. Чем ближе камера, тем больше мелких волн видно, и ничего не появляется скачком.",
+    "У берега волны становятся ниже и накатывают на пляж с пеной. Сквозь воду видно дно с сеткой бликов. Под водой видна поверхность снизу, свет слабеет с глубиной, даль уходит в синеву.",
+    "Режим включает ключ waves в описании водоёма. То же море рисует планеты в просмотрщике GENESIS."
+  ],
+  "verified": "Кадры целиком через Renderer3D: Metal на M3 Ultra, Vulkan и OpenGL ES 3.2 на программной отрисовке в Linux. Высоты волн на процессоре и видеокарте расходятся не больше чем на 10 см. На M3 Ultra лучший кадр 2560 × 1440 занял 4,0–4,5 мс, со старой сеткой волн 1,3–1,6 мс.",
+  "limits": "Одно море на мир, только открытое. Следы лодок и течения на нём пока не рисуются, плавучесть работает на прежних волнах. На телефонах скорость не мерили.",
+  "status": "done",
+  "branch": "feature/aiv661_nereid_spectral_sea",
+  "commit": null,
+  "media": [
+    {
+      "src": "docs/devlog/media/2026-12-22-nereid-spectral-sea/shore.jpg",
+      "caption": "Новое море у берега: прибой, дно сквозь воду, блики солнца",
+      "captionEn": "The new sea by the shore: surf, the bed through the water, sun glitter"
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-nereid-spectral-sea/before.jpg",
+      "caption": "То же место с прежней сеткой волн",
+      "captionEn": "The same place with the earlier wave mesh"
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-nereid-spectral-sea/above.jpg",
+      "caption": "Остров с высоты 45 метров: волны накатывают на пляж",
+      "captionEn": "An island from 45 metres: waves run up the beach"
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-nereid-spectral-sea/under.jpg",
+      "caption": "Под водой: поверхность снизу и блики на дне",
+      "captionEn": "Under water: the surface from below and light on the bed"
+    }
+  ],
+  "links": [
+    {
+      "href": "docs/nereid/spectral-sea.md",
+      "title": "Как включить и что внутри",
+      "titleEn": "How to turn it on and what is inside"
+    }
+  ],
+  "titleEn": "A NEREID sea with wind waves, surf and a view from under water",
+  "summaryEn": "The open sea can now be drawn from a full spectrum of waves instead of six sines. A scene needs one line; existing water is unchanged.",
+  "bodyEn": [
+    "Wind waves and swell follow a measured spectrum of the sea, from waves hundreds of metres long down to centimetre ripples. The closer the camera, the more small waves it sees, and nothing pops in.",
+    "Near the shore waves lose height and run up the beach with foam. The bed shows through the water under a net of light. From below you see the surface, light fades with depth and the distance turns blue.",
+    "The waves key of a water body turns the mode on. The same sea draws the planets in the GENESIS viewer."
+  ],
+  "verifiedEn": "Whole Renderer3D frames: Metal on M3 Ultra, Vulkan and OpenGL ES 3.2 with software rendering on Linux. Wave heights on the CPU and GPU differ by at most 10 cm. On M3 Ultra the best 2560 × 1440 frame took 4.0–4.5 ms, against 1.3–1.6 ms with the earlier wave mesh.",
+  "limitsEn": "One sea per world, open sea only. Boat wakes and currents are not drawn on it yet, buoyancy rides the earlier waves. Phones are not measured."
+}

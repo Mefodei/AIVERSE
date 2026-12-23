@@ -7,7 +7,7 @@
       "## Mandatory feature delivery gate"
     ],
     "docs/agents/contracts/release-site.md": [
-      "## Current release: 4.2.0 released, 5.0.0 in preparation (2026-12-15)",
+      "## Current release: 5.0.0 released, 5.1.0 in preparation (2026-12-22)",
       "## Ход разработки на сайте — обязательная запись (2026-11-21, указание пользователя)",
       "## 8. Published builds (`builds` branch)",
       "## 11. README: keep it current when you ship a feature"

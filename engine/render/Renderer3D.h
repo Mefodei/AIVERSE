@@ -1678,6 +1678,8 @@ public:
     // the main pass); an invalid handle when the capture could not be taken (draw without refraction then).
     void requestOpaqueCapture() { customCaptureDemand_ = true; }
     gfx::TextureHandle opaqueCaptureColor() const { return customCaptureTaken_ ? sceneColor_ : gfx::TextureHandle{}; }
+    // Depth of the same capture, 0..1 as the main pass keeps it; valid together with the colour.
+    gfx::TextureHandle opaqueCaptureDepth() const { return customCaptureTaken_ ? sceneDepth_ : gfx::TextureHandle{}; }
     // Inside a custom draw: bind what the lit shaders share (U1 frame, U2 + tex1 point lights, tex0
     // shadow map), so custom lit shaders built on AIVERSE_*_SHADOW / AIVERSE_*_LIGHTS get the same lighting.
     void bindLitFrame();

@@ -182,7 +182,7 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "Existing draw call sites keep default unknown bounds. Resident ring packets carry optional bounds and a native diagnostic toggle. No GPU uniform layout or serialized format change. Optional Device::copyColorDepth transfers distinct same-size, same-format single-sample attachments between passes, with a default false and full shader fallback. The branch adds opt-in native budget setters, camera snapshot morph data and renderer-local reflection transitions. Native runtime acceptance is outstanding.",
+      "note": "Existing draw call sites keep default unknown bounds. Resident ring packets carry optional bounds and a native diagnostic toggle. No GPU uniform layout or serialized format change. Optional Device::copyColorDepth transfers distinct same-size, same-format single-sample attachments between passes, with a default false and full shader fallback. The branch adds opt-in native budget setters, camera snapshot morph data and renderer-local reflection transitions. Native runtime acceptance is outstanding.\nNEREID spectral sea, 2026-12-22: NereidSceneSurface gains an optional waves record, off by default, and the mesh skips a body the spectral sea draws. Bodies without it keep the ocean path accepted here.",
       "evidence": [
         "engine/render/Renderer3D.cpp",
         "engine/render/NereidWaterRenderer.h",

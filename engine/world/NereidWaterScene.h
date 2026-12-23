@@ -22,6 +22,18 @@
 
 namespace aiverse::world {
 
+// Opt-in: an infinite body drawn by the spectral sea (NereidSeaScene.h) instead of the wave mesh. Presentation only.
+struct NereidSpectralWaves {
+    bool enabled=false;
+    float wind=7.f;             // m/s, mean over the sea; 0: a mirror
+    float direction=0.f;        // degrees it blows to: 0 along +X, 90 along +Z
+    float swell=1.f;            // 0..2, share of the swell from far storms
+    float clarity=-1.f;         // of the water: 0 green coast, 1 blue ocean; below 0: by depth
+    float gravity=9.81f;        // m/s2; low gravity: long slow waves
+    uint32_t seed=1;
+    bool operator==(const NereidSpectralWaves&)const=default;
+};
+
 struct NereidSceneSurface {
     // Stable nonzero id supplied by host; 0 means legacy index-based id.
     // Live ECS adapters must supply generation-safe entity id, never a pool index.
@@ -35,6 +47,7 @@ struct NereidSceneSurface {
     bool useVortices=false;
     lib::nereid::WaterSurfaceMeshOptions mesh{};
     lib::nereid::WaterSurfaceStyle style{};
+    NereidSpectralWaves waves{};
     // Optional camera-distance LOD; fixed thresholds are presentation-only.
     bool autoLod=false;
     float mediumDistance=120.f, farDistance=400.f;
@@ -47,6 +60,7 @@ inline bool sameNereidSceneSurface(const NereidSceneSurface& a,
     const auto& x=a.body;const auto& y=b.body;
     const auto& m=a.mesh;const auto& n=b.mesh;
     const auto& u=a.style;const auto& v=b.style;
+    if(!(a.waves==b.waves))return false;
     if(x.kind!=y.kind || x.footprint!=y.footprint ||
        x.center.x!=y.center.x || x.center.y!=y.center.y ||
        x.center.z!=y.center.z || x.surfaceY!=y.surfaceY ||
@@ -495,6 +509,8 @@ public:
     }
     // Shared residency: host chooses one tier before preparing geometry.
     void setWaterTier(render::NereidWaterTier tier){waterBudget_=render::nereidWaterBudget(tier);}
+    // While the spectral sea draws, its surfaces keep no mesh and queue no draw; queries and flow stay.
+    void setSpectralDrawn(bool drawn){spectralDrawn_=drawn;}
     void setWaterBudget(const render::NereidWaterBudget& budget){waterBudget_=budget;}
     void setDiscGeomorphEnabled(bool enabled){discGeomorphEnabled_=enabled;}
     void setDiscGpuGeomorphEnabled(bool enabled){discGpuGeomorphEnabled_=enabled;}
@@ -513,7 +529,7 @@ public:
         stats_.stagingReservedBytes=pendingJob_?pendingJob_->reservation:0;
         if(slots_.empty()){nextUpload_=0;return;}
         for(auto& slot:slots_) {
-            slot.visible=visibleFrom(slot.source,observer,visibilityRange_);
+            slot.visible=visibleFrom(slot.source,observer,visibilityRange_)&&!(spectralDrawn_&&slot.source.waves.enabled);
             if(observer){slot.oceanFollowX=observer->x.toDouble();slot.oceanFollowZ=observer->z.toDouble();}
             if(slot.visible)++stats_.visible;
             if(!slot.source.body.enabled) {
@@ -869,6 +885,7 @@ private:
     bool discGeomorphEnabled_=false,discGpuGeomorphEnabled_=false,oceanFollowCameraEnabled_=false;
     render::NereidFlowTextureCache flowTextures_;
     size_t nextFlow_=0;
+    bool spectralDrawn_=false;
     std::vector<Slot> slots_;
     std::vector<std::unique_ptr<render::NereidSurfaceResident>> retired_;
     uint64_t nextRevision_=0;

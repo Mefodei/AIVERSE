@@ -1,0 +1,11 @@
+{
+  "sha": "5becb71dd521108e38bbad073e19faa796256a2a",
+  "argv": [
+    "bash",
+    "-c",
+    "set -o pipefail; ctest --test-dir \"$BUILD_ROOT/e510\" -R \"^(terraweave|wind_rig|physis_terraweave)\" -E \"caverns|snow|sparse|micro|glsl|editor|landscape|rocks|heightmap|erosion|stage70|mixed|mcp\" -j3 --timeout 300 | sed \"s#$BUILD_ROOT#\\$BUILD_ROOT#g\""
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/terraweave-grown-plants-linux.log.txt",
+  "sha256": "e2d31c062c249a89898d8fa4fc1ab4787d0051af5400abc1b52d4d8c7d55fbe1"
+}

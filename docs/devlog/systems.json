@@ -9,6 +9,11 @@
           "webDemo": "ecology",
           "demoTitle": "Сравнить поколения",
           "demoTitleEn": "Compare generations"
+        },
+        {
+          "webDemo": "grown-trees",
+          "demoTitle": "Вырастить дерево",
+          "demoTitleEn": "Grow a tree"
         }
       ],
       "name": "TerraWeave",
@@ -130,8 +135,9 @@
         },
         {
           "id": "terraweave-grown-plants",
-          "status": "in-progress",
+          "status": "done",
           "target": "5.1.0",
+          "date": "2026-12-22",
           "title": "Деревья, выросшие к свету, и трава из геометрии",
           "titleEn": "Trees grown towards light and grass from geometry",
           "text": "Кроны растут к свету, листья имеют жилки и строятся из геометрии, дальние уровни сохраняют очертания и яркость, зимой видны мелкие ветви. Есть выгрузка в GLB и крупный план до двух сантиметров.",
@@ -905,6 +911,15 @@
           "titleEn": "RTS map water in NEREID",
           "textEn": "The converter keeps water levels intact. Ten templates use NEREID. Existing maps retain the legacy default.",
           "date": "2026-11-22"
+        },
+        {
+          "status": "done",
+          "date": "2026-12-22",
+          "id": "nereid-spectral-sea",
+          "title": "Море из ветровых волн с прибоем и видом из-под воды",
+          "titleEn": "A sea of wind waves with surf and a view from under water",
+          "text": "Ветровые волны и зыбь по спектру, прибой на берегу, дно сквозь воду, окно неба снизу. Включается в сцене одной строкой, старая вода не меняется. На телефонах скорость ещё не мерили.",
+          "textEn": "Wind waves and swell from a spectrum, surf on the beach, the bed through the water, the window of the sky from below. One line in the scene turns it on; existing water is unchanged. Phones are not measured yet."
         },
         {
           "id": "accept-nereid-ocean-acceptance",

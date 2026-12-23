@@ -88,6 +88,10 @@ WorldScene::WorldScene(const Json& manifest,AssetReader reader,std::shared_ptr<r
     // manifest has no terraweaveForest block.
     terraForest_=forestSceneFromManifest(manifest,reader);
     terraHorizon_=horizonSceneFromManifest(manifest,terraForest_.get(),reader);
+    if(terraForest_)nereidSea_.setBed([forest=terraForest_.get()](double x,double z,double) {
+        const auto cm=[](double v){return int64_t(std::llround(std::clamp(v*100,-double(terraweave::kWorldLimitCm),double(terraweave::kWorldLimitCm))));};
+        return terraweave::heightAtCm(forest->settings().terrain,cm(x),cm(z))/100.0;
+    });
     // Explicit finite-world opt-in. The already authored Forest cell list
     // determines ownership; no camera/residency-dependent partition.
     if(manifest.has("vegetationOwnership")){
@@ -914,6 +918,7 @@ void WorldScene::update(gfx::Device& device,std::span<const Vec3> observers,int 
             const Vec3 current=cascades_.flowAtConnection(stableWaterId,position,joined,nereidWater_);
             return resolveNereidFlowObstructions(stableWaterId,position,current);
         };
+    nereidWater_.setSpectralDrawn(nereidSea_.update(device,nereidWater_,nereidWater_.presentationLift()));
     nereidWater_.update(device,observers.empty()?nullptr:&observers.front(),resolveFlow);
     floodVisual_.update(device);
     cascades_.update(device,&nereidWater_);
@@ -1304,6 +1309,7 @@ void WorldScene::drawImpl(render::Renderer3D& renderer,Cell origin,int size,
             return resolveNereidFlowObstructions(stableWaterId,position,current);
         };
     nereidWater_.draw(renderer,origin,size,&ripples_,&windField_,resolveFlow);
+    nereidSea_.draw(renderer,origin,size);
     cascades_.draw(renderer,origin,size);
     const int64_t floodOriginCm=int64_t(size)*100;
     floodVisual_.draw(renderer,
@@ -1445,6 +1451,7 @@ void WorldScene::shutdown(gfx::Device& device) {
     sunVsmAuthoredLandscape_.clear();sunVsmAuthoredBounds_.clear();
     floodVisual_.shutdown(device);
     nereidWater_.shutdown(device);
+    nereidSea_.shutdown(device);
     cascades_.shutdown(device);
     ripples_.clear();
     if(terraHorizon_)terraHorizon_->shutdown(device);

@@ -12,6 +12,7 @@
 #include "engine/world/NereidRipples.h"
 #include "engine/world/NereidWindPresentation.h"
 #include "engine/world/NereidWindField.h"
+#include "engine/world/NereidSeaScene.h"
 #include "engine/world/nereid/NereidFlowObstacles.h"
 #include <cmath>
 #include <algorithm>
@@ -205,6 +206,7 @@ public:
                         std::forward<Callback>(onSpectraFxOrAudio));
     }
     void advanceNereidRipples(float deltaSeconds) {
+        nereidSea_.advance(deltaSeconds);
         ripples_.advance(deltaSeconds,[this](uint64_t waterId,
                                      double x,double y,double z) {
             // Presentation-only coordinate quantization before an immutable
@@ -230,6 +232,11 @@ public:
                 return windField_.sample(x,z);
             });
     }
+    // The spectral sea: heights of the ground in world metres for its shoal and surf. Without them, and without a procedural
+    // forest terrain, both come from the depth of the picture. Scene thread.
+    void setNereidSeaBed(NereidSeaScene::Bed bed){nereidSea_.setBed(std::move(bed));}
+    const NereidSeaScene& nereidSea()const{return nereidSea_;}
+    NereidSeaScene& nereidSea(){return nereidSea_;}
     void setNereidVisualWind(NereidVisualWind wind) {
         windField_.setBase(wind);
     }
@@ -450,6 +457,7 @@ private:
     uint32_t buildingRenderElapsedMs_=16;
     std::string buildingDrawError_;
     NereidWaterScene nereidWater_;
+    NereidSeaScene nereidSea_;                                // bodies with "waves": {"mode": "spectral"}
     NereidFloodVisualScene floodVisual_;
     std::vector<NereidSceneFlowObstruction> nereidFlowObstructions_;
     NereidCascadeScene cascades_;

@@ -4,6 +4,7 @@
 #pragma once
 #include "GameView.h"
 #include "engine/render/GeometryScene.h"
+#include "engine/world/NereidSeaScene.h"
 #include "engine/world/NereidWaterScene.h"
 #include "Game2DView.h"
 #include "GameGroundFx.h"

@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "id": "nereid-spectral-sea",
+  "owner": "NEREID",
+  "changed_paths": [
+    "CMakeLists.txt",
+    "docs/agent-handoffs/nereid-spectral-sea-2026-12-22.md",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/entries/2026-12-22-nereid-spectral-sea.json",
+    "docs/devlog/live/entries/2026-12-22.json",
+    "docs/devlog/live/site.json",
+    "docs/devlog/media/2026-12-22-nereid-spectral-sea/above.jpg",
+    "docs/devlog/media/2026-12-22-nereid-spectral-sea/before.jpg",
+    "docs/devlog/media/2026-12-22-nereid-spectral-sea/shore.jpg",
+    "docs/devlog/media/2026-12-22-nereid-spectral-sea/under.jpg",
+    "docs/devlog/systems.json",
+    "docs/features/nereid-ocean-acceptance.json",
+    "docs/features/nereid-spectral-sea.json",
+    "docs/features/particle-display-blending.json",
+    "docs/features/rt-accel.json",
+    "docs/features/rt-dynamic-geometry.json",
+    "docs/features/rt-reflections.json",
+    "docs/features/sky-dome-snow-coat.json",
+    "docs/features/structure-upgrade-appearance.json",
+    "docs/nereid/HANDOFF.md",
+    "docs/nereid/spectral-sea.md",
+    "engine/render/NereidSea.h",
+    "engine/render/NereidSeaGpu.h",
+    "engine/render/NereidSeaHeight.h",
+    "engine/render/NereidSeaWaves.h",
+    "engine/render/PortableShader.h",
+    "engine/render/Renderer3D.h",
+    "engine/view/game/GameView.cpp",
+    "engine/view/game/GameView.h",
+    "engine/view/game/GameViewParts.h",
+    "engine/world/NereidSeaScene.h",
+    "engine/world/NereidUnderwaterView.h",
+    "engine/world/NereidWaterManifest.h",
+    "engine/world/NereidWaterScene.h",
+    "engine/world/WorldScene.cpp",
+    "engine/world/WorldScene.h",
+    "skills/gameplay/aiverse-nereid-water/SKILL.md",
+    "tests/ecs_nereid_spectral_sea_test.cpp",
+    "tests/render/nereid_sea_renderer.cpp"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Opt-in spectral mode of the one infinite NEREID body: wind waves and swell by a GPU transform, surf, bed seen through water, view from below. The default wave mesh is untouched.",
+      "evidence": [
+        "engine/render/NereidSea.h",
+        "engine/render/NereidSeaWaves.h",
+        "engine/world/NereidSeaScene.h",
+        "engine/world/NereidWaterManifest.h"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "Presentation only: no ECS component, save, checksum or sampling change. NereidSea knows no scene; a host gives air, depth and ground. One GLSL body for every backend.",
+      "evidence": [
+        "engine/render/NereidSea.h",
+        "engine/world/NereidSeaScene.h",
+        "engine/render/PortableShader.h"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "NereidSpectralWaves on NereidSceneSurface, WorldScene::setNereidSeaBed, NereidSeaScene::heightAt, NereidSea for hosts with an own renderer.",
+      "evidence": [
+        "engine/world/NereidSeaScene.h",
+        "engine/world/WorldScene.h"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Canonical NEREID skill names the mode, its limits and the one-owner rule.",
+      "evidence": [
+        "skills/gameplay/aiverse-nereid-water/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "Scene JSON key only; existing scene tools carry it as is. No new tool.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "No Studio surface added; the shared native renderer draws the JSON key.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "No editable component added.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "Nothing authoritative or saved; the sea is a function of the scene JSON and time.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "No graph nodes.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "M3 Ultra, Metal, 2560x1440 HDR: best frame 4.0 to 4.5 ms with the spectral sea, 1.3 to 1.6 ms with the wave mesh, 0.9 ms without water. Weak mobile GPUs get 128 points, half the sectors, waves every second frame; NOT measured on a phone.",
+      "evidence": [
+        "docs/nereid/spectral-sea.md",
+        "docs/agent-handoffs/nereid-spectral-sea-2026-12-22.md"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "Metal on M3 Ultra, Vulkan and GLES 3.2 on Linux software rasterisers. Phones and Windows not run on a device.",
+      "evidence": [
+        "tests/render/nereid_sea_renderer.cpp",
+        "docs/agent-handoffs/nereid-spectral-sea-2026-12-22.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "No new dependency. The GLES test links EGL and GLESv2 as its neighbours do.",
+      "evidence": [
+        "CMakeLists.txt"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "CPU test runs without a device; GPU test renders off screen.",
+      "evidence": [
+        "tests/ecs_nereid_spectral_sea_test.cpp",
+        "tests/render/nereid_sea_renderer.cpp"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "JSON example and native host notes in the guide; the renderer test writes stills.",
+      "evidence": [
+        "docs/nereid/spectral-sea.md",
+        "tests/render/nereid_sea_renderer.cpp"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Shader rewriter, SIMD bit equality, manifest, underwater owner; Renderer3D frames LDR and HDR with CPU heights against GPU sheets; earlier NEREID tests unchanged.",
+      "evidence": [
+        "tests/ecs_nereid_spectral_sea_test.cpp",
+        "tests/render/nereid_sea_renderer.cpp"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Dated handoff and the NEREID log.",
+      "evidence": [
+        "docs/agent-handoffs/nereid-spectral-sea-2026-12-22.md",
+        "docs/nereid/HANDOFF.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide with keys, parts, limits and checks.",
+      "evidence": [
+        "docs/nereid/spectral-sea.md"
+      ]
+    },
+    "publishing": {
+      "status": "pass",
+      "note": "Bilingual devlog entry with four engine frames prepared; MAIN publishes the site. The GENESIS world viewer runs the layer this sea was ported from in the browser (WebGL2). A WebGPU game records its WGSL pack again after the switch.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-22-nereid-spectral-sea.json"
+      ]
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-nereid-water"
+    ],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/nereid-spectral-sea-linux-2155c530cb.json"
+  ]
+}

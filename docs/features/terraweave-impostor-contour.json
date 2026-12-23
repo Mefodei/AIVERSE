@@ -44,7 +44,7 @@
     },
     "native_api": {
       "status": "pass",
-      "note": "Adapter selects contour mode during prototype creation.\n2026-12-02 integration: Arbor caster geometry is opt-in through the existing atlas, and the host defaults retain the prior submission path. static_impostor_lod and terraweave_forest_scene passed.",
+      "note": "Adapter selects contour mode during prototype creation.\n2026-12-02 integration: Arbor caster geometry is opt-in through the existing atlas, and the host defaults retain the prior submission path. static_impostor_lod and terraweave_forest_scene passed.\n2026-12-22: ArborImpostorAtlasSettings::relief (off by default) adds a second image with normals for grown trees; casters accept one or two images. Contour and caster geometry are unchanged.",
       "evidence": [
         "engine/render/TerraWeaveForestAdapter.h",
         "docs/evidence/macro-consumer-review-dec02.json"

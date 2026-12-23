@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "id": "terraweave-grown-plants",
+  "owner": "terraweave",
+  "changed_paths": [
+    "CMakeLists.txt",
+    "demos/grown-trees/README.md",
+    "demos/grown-trees/Tree.cpp",
+    "demos/grown-trees/build.sh",
+    "demos/grown-trees/check.cjs",
+    "demos/grown-trees/index.html",
+    "demos/grown-trees/page.html",
+    "demos/grown-trees/viewer.js",
+    "docs/agent-handoffs/terraweave-grown-plants.md",
+    "docs/agents/feature-policy.json",
+    "docs/devlog/entries/2026-12-22-terraweave-grown-trees.json",
+    "docs/devlog/live/entries/2026-12-22.json",
+    "docs/devlog/live/site.json",
+    "docs/devlog/media/2026-12-22-terraweave-grown-trees/before-after.jpg",
+    "docs/devlog/media/2026-12-22-terraweave-grown-trees/demo.jpg",
+    "docs/devlog/media/2026-12-22-terraweave-grown-trees/seasons.jpg",
+    "docs/devlog/systems.json",
+    "docs/evidence/terraweave-grown-plants-linux-2155c530cb.json",
+    "docs/evidence/terraweave-grown-plants-linux-2155c530cb.log.txt",
+    "docs/evidence/terraweave-grown-plants/before-after.jpg",
+    "docs/evidence/terraweave-grown-plants/seasons.jpg",
+    "docs/features/terraweave-grown-plants.json",
+    "docs/features/terraweave-impostor-contour.json",
+    "docs/terrain/AGENT_HANDOFF.md",
+    "docs/terrain/terra-plants.md",
+    "engine/render/TerraWeaveBotanicalForest.h",
+    "engine/render/TerraWeaveForestAdapter.h",
+    "engine/render/TerraWeaveGrownTreeModel.h",
+    "engine/render/TerraWeaveImpostorAtlas.h",
+    "engine/world/TerraWeaveArbor.h",
+    "engine/world/TerraWeaveArborForms.h",
+    "engine/world/TerraWeaveArborGrownTree.h",
+    "engine/world/TerraWeaveArborGrowth.h",
+    "engine/world/TerraWeaveArborGrowthMesh.h",
+    "engine/world/TerraWeaveGrassTuft.h",
+    "engine/world/TerraWeaveLeafForm.h",
+    "engine/world/TerraWeaveLeafSprig.h",
+    "engine/world/TerraWeavePlantImpostor.h",
+    "engine/world/TerraWeavePlantMacro.h",
+    "engine/world/TerraWeaveSprigAtlas.h",
+    "site/manifest.json",
+    "skills/world/aiverse-terra-vegetation/SKILL.md",
+    "tests/terraweave_grown_plants_test.cpp",
+    "tools/terrain/PlantGlb.h",
+    "tools/terrain/plants.cpp"
+  ],
+  "traits": {
+    "editable": false,
+    "simulation": false,
+    "visible": true,
+    "runtime": true
+  },
+  "checks": {
+    "implementation": {
+      "status": "pass",
+      "note": "Growth, leaves, shoots, levels, winter wood and far cards behind TreeProfile::grownForm; geometric grass and close-ups for GLB export.",
+      "evidence": [
+        "engine/world/TerraWeaveArborGrownTree.h",
+        "engine/render/TerraWeaveGrownTreeModel.h"
+      ]
+    },
+    "architecture": {
+      "status": "pass",
+      "note": "One owner: generateTree hands grown profiles to the grower, so colliders, rigs, felling and drawing read one tree. Skeleton in integers, meshes are presentation.",
+      "evidence": [
+        "engine/world/TerraWeaveArbor.h",
+        "engine/render/TerraWeaveForestAdapter.h"
+      ]
+    },
+    "native_api": {
+      "status": "pass",
+      "note": "setGrownForm on an ordinary TreeProfile, then ArborForestAdapter or ForestScene.",
+      "evidence": [
+        "engine/world/TerraWeaveArborGrownTree.h",
+        "docs/terrain/terra-plants.md"
+      ]
+    },
+    "skill": {
+      "status": "pass",
+      "note": "Routing in the vegetation skill.",
+      "evidence": [
+        "skills/world/aiverse-terra-vegetation/SKILL.md"
+      ]
+    },
+    "mcp": {
+      "status": "not_applicable",
+      "note": "A native profile field with no editor document or stored state in this step; no tree preset, project file or graph names it yet.",
+      "evidence": []
+    },
+    "studio": {
+      "status": "not_applicable",
+      "note": "A native profile field with no editor document or stored state in this step; no tree preset, project file or graph names it yet.",
+      "evidence": []
+    },
+    "inspector": {
+      "status": "not_applicable",
+      "note": "A native profile field with no editor document or stored state in this step; no tree preset, project file or graph names it yet.",
+      "evidence": []
+    },
+    "persistence": {
+      "status": "not_applicable",
+      "note": "A native profile field with no editor document or stored state in this step; no tree preset, project file or graph names it yet.",
+      "evidence": []
+    },
+    "graphs": {
+      "status": "not_applicable",
+      "note": "A native profile field with no editor document or stored state in this step; no tree preset, project file or graph names it yet.",
+      "evidence": []
+    },
+    "performance": {
+      "status": "pass",
+      "note": "M3 Ultra, Metal, 2560x1440, 576 oaks, 600 frames a case, two runs: level with the single-mesh recipe tree at 7 and 60 m, about a quarter faster at 140 m, far fewer draws than the branch mode. The GPU was 91-100 percent busy with other programs, so the comparison holds and the absolute numbers do not. Not measured on a phone. A prototype takes about 5 s of one core to make.",
+      "evidence": [
+        "docs/agent-handoffs/terraweave-grown-plants.md"
+      ]
+    },
+    "platforms": {
+      "status": "pass",
+      "note": "CI run 51162550721 at c05a45ced1: the grown plants test with its six wood digests passed on Linux x64 clang, Linux arm64 gcc and macOS arm64. Windows MSVC passed it in run 51199106380 at 61ca9c3d92. MinGW only built it. Linux x64 gcc failed only the outline limit, which stood on the clang value; fixed in the test and passed locally. Forest renders on lavapipe Vulkan and Mesa GLES. Metal forest and frames on M3 Ultra at the same commit. No frames on a phone or a Windows GPU.",
+      "evidence": [
+        "tests/terraweave_grown_plants_test.cpp",
+        "docs/agent-handoffs/terraweave-grown-plants.md"
+      ]
+    },
+    "dependencies": {
+      "status": "pass",
+      "note": "Existing TerraWeave, Model, WindRig and subsurface owners; no new library. The export tool needs no engine library.",
+      "evidence": [
+        "CMakeLists.txt"
+      ]
+    },
+    "headless": {
+      "status": "pass",
+      "note": "The whole test runs without a graphics device.",
+      "evidence": [
+        "tests/terraweave_grown_plants_test.cpp"
+      ]
+    },
+    "examples": {
+      "status": "pass",
+      "note": "aiverse_terraweave_plants exports every species; the guide has a native example.",
+      "evidence": [
+        "tools/terrain/plants.cpp",
+        "docs/terrain/terra-plants.md"
+      ]
+    },
+    "tests": {
+      "status": "pass",
+      "note": "Terra and wind rig tests on Linux x64, with the forest on lavapipe Vulkan and Mesa GLES; the vegetation MCP tests and the CPU tests passed in CI on macOS arm64. 19 focused tests with the Metal forest passed on a Mac. Mac quick is pending.",
+      "evidence": [
+        "tests/terraweave_grown_plants_test.cpp",
+        "docs/evidence/terraweave-grown-plants-linux-2155c530cb.json"
+      ]
+    },
+    "handoff": {
+      "status": "pass",
+      "note": "Scope, tested parts, checks not run, limits.",
+      "evidence": [
+        "docs/agent-handoffs/terraweave-grown-plants.md"
+      ]
+    },
+    "documentation": {
+      "status": "pass",
+      "note": "Guide for native use, export, levels and close-ups.",
+      "evidence": [
+        "docs/terrain/terra-plants.md"
+      ]
+    },
+    "publishing": {
+      "status": "pass",
+      "note": "Bilingual devlog entry with frames and a web demo that grows a tree in the browser, checked cold, repeat and at mobile width in Chromium.",
+      "evidence": [
+        "docs/devlog/entries/2026-12-22-terraweave-grown-trees.json",
+        "demos/grown-trees/index.html",
+        "demos/grown-trees/check.cjs"
+      ]
+    }
+  },
+  "integrations": {
+    "skills": [
+      "aiverse-terra-vegetation"
+    ],
+    "mcp_tools": [],
+    "studio_panels": [],
+    "studio_methods": []
+  },
+  "test_reports": [
+    "docs/evidence/terraweave-grown-plants-linux-2155c530cb.json"
+  ]
+}

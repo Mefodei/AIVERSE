@@ -82,6 +82,23 @@ inline NereidSceneSurface surface(const Json& j) {
         s.mesh.rippleTileGrid=uint8_t(worldInteger(j,"rippleTileGrid",1,1,8));
     if(j.has("maxVertices"))
         s.mesh.maxVertices=uint32_t(worldInteger(j,"maxVertices",65536,4,65536));
+    if(j.has("waves")) {
+        const auto& v=j["waves"];
+        if(!v.isObject()||!v.has("mode")||!v["mode"].isString())
+            throw JsonError("nereidWater.waves: expected object with \"mode\"");
+        const std::string mode=v["mode"].str();
+        if(mode=="spectral") {
+            if(s.useGeometry||s.mesh.useGrade||s.body.footprint!=WaterFootprint::Infinite)
+                throw JsonError("nereidWater.waves: \"spectral\" needs an infinite body without geometry or grade");
+            s.waves.enabled=true;
+            if(v.has("wind"))s.waves.wind=scalar(v["wind"],"waves.wind",0.f,40.f);
+            if(v.has("direction"))s.waves.direction=scalar(v["direction"],"waves.direction",-360.f,360.f);
+            if(v.has("swell"))s.waves.swell=scalar(v["swell"],"waves.swell",0.f,2.f);
+            if(v.has("clarity"))s.waves.clarity=scalar(v["clarity"],"waves.clarity",0.f,1.f);
+            if(v.has("gravity"))s.waves.gravity=scalar(v["gravity"],"waves.gravity",.1f,40.f);
+            s.waves.seed=uint32_t(worldInteger(v,"seed",1,0,1000000));
+        }else if(mode!="sines")throw JsonError("nereidWater.waves.mode: expected \"sines\" or \"spectral\"");
+    }
     if(j.has("style")) {
         const auto& v=j["style"];
         if(!v.isObject())throw JsonError("nereidWater.style: expected object");
@@ -138,6 +155,8 @@ inline NereidManifest parseNereidWaterManifest(const Json& root) {
     out.surfaces.reserve(surfaces.size());
     for(const auto& j:surfaces.items())
         out.surfaces.push_back(nereid_manifest_detail::surface(j));
+    if(std::count_if(out.surfaces.begin(),out.surfaces.end(),[](const NereidSceneSurface& s){return s.waves.enabled;})>1)
+        throw JsonError("nereidWater.waves: one spectral sea per world");
     // Validate explicit and synthetic identifiers before constructing GPU state.
     std::vector<uint64_t> seen;
     for(size_t i=0;i<out.surfaces.size();++i) {

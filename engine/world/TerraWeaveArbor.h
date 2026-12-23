@@ -36,7 +36,10 @@ struct TreeProfile {
     CanopyHabit canopyHabit = CanopyHabit::Automatic; // larch is a deciduous conifer
     uint32_t crownRoundnessPermille = 1000; // blend cone to mature rounded envelope
     uint32_t terminalDroopPermille = 0; // added downward slope on tertiary axes
-
+    // Opt-in: 1 + index in arborSpecies() (TerraWeaveArborForms.h). The tree then grows towards light with
+    // leaves from TerraWeaveLeafForm.h; heights, trunk and crownRadiusCm size it, the recipe above is unused.
+    uint32_t grownForm = 0;
+    int32_t crownRadiusCm = 0; // grown trees: 0 keeps the proportion of the species
 };
 
 inline bool treeIsEvergreen(const TreeProfile& p) {
@@ -68,8 +71,12 @@ struct TreeSkeleton {
     std::vector<LeafCluster> leaves;
 };
 
+// The thick branches of a grown tree (TerraWeaveArborGrownTree.h, included below).
+inline TreeSkeleton generateGrownTree(const TreeProfile& p, uint64_t instanceSeed, TreeLOD lod);
+
 inline TreeSkeleton generateTree(const TreeProfile& p, uint64_t instanceSeed,
                                  TreeLOD lod = TreeLOD::High) {
+    if (p.grownForm) return generateGrownTree(p, instanceSeed, lod);
     if (p.minHeightCm < 100 || p.maxHeightCm < p.minHeightCm ||
         p.maxHeightCm > 100000 || p.trunkRadiusCm <= 0 ||
         p.trunkRadiusCm > p.minHeightCm / 2 ||
@@ -316,3 +323,5 @@ inline TreeSkeleton generateTree(const TreeProfile& profile,
 }
 
 } // namespace aiverse::terraweave
+
+#include "engine/world/TerraWeaveArborGrownTree.h"

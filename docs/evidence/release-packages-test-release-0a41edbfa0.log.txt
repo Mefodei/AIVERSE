@@ -1,0 +1,3 @@
+index.json: ok
+macOS architectures: ok
+release workflow helpers: ok

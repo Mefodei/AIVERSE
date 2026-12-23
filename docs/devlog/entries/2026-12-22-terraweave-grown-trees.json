@@ -1,0 +1,54 @@
+{
+  "id": "2026-12-22-terraweave-grown-trees",
+  "date": "2026-12-22",
+  "system": "terraweave",
+  "status": "done",
+  "author": "TerraWeave",
+  "title": "Деревья, которые тянутся к свету",
+  "titleEn": "Trees that reach for the light",
+  "summary": "Ветви деревьев теперь соревнуются за свет, а листья собраны из геометрии с жилками. В браузере можно вырастить дуб, берёзу или ель, поменять высоту, крону и время года.",
+  "summaryEn": "Branches now compete for light, and leaves are built from geometry with veins. Grow an oak, a birch or a spruce in your browser, then change its height, crown and season.",
+  "body": [
+    "Готовы восемь видов: дуб, берёза, ель, сосна, зонтичная и жёлтая акации, колючий куст и кустарник. Вид выбирают по имени, например setGrownForm(profile, \"oak\"). Деревья без этой настройки выглядят как раньше.",
+    "У каждого дерева три уровня детализации. У дуба это примерно 16,5, 4,6 и 0,6 тысячи треугольников, а очертания и яркость кроны почти не меняются. Дальние деревья рисуются картинкой с рельефом и освещаются вместе со сценой, поэтому больше не темнеют на горизонте.",
+    "Зимой видны тонкие ветви, которые летом скрыты листвой. Столкновения, ветер и рубка следуют тем же ветвям, что и на экране. Деревья и пучки травы можно выгрузить в GLB."
+  ],
+  "bodyEn": [
+    "Eight species are ready: oak, birch, spruce, pine, umbrella acacia, fever tree, thorn bush and shrub. Pick one by name, for example setGrownForm(profile, \"oak\"). Trees without this setting look the same as before.",
+    "Every tree has three levels of detail. For an oak they take about 16.5, 4.6 and 0.6 thousand triangles, while the outline and brightness of the crown barely change. Distant trees are pictures with relief, lit together with the scene, so they no longer turn dark on the horizon.",
+    "Winter shows the fine branches that leaves hide in summer. Collisions, wind and felling follow the same branches you see. Trees and grass tufts can be exported to GLB."
+  ],
+  "verified": "Тест роста, уровней и моделей прошёл на Linux x64 и ARM, Windows и macOS с Apple Silicon: контрольные суммы древесины шести пород совпали везде. Лес целиком через Renderer3D снят на Vulkan и OpenGL ES 3 с программной отрисовкой в Linux. Веб-демо проверено в Chromium. На Mac Studio с M3 Ultra лес из 576 дубов в кадре 2560 × 1440 идёт вровень с обычными деревьями из одного меша вблизи и быстрее их вдали; видеокарта при замере была занята и другими программами. Телефоны не проверялись.",
+  "verifiedEn": "The test of growth, levels and models passed on Linux x64 and ARM, Windows and macOS with Apple Silicon: the wood checksums of six species match on all of them. Whole forests through Renderer3D were drawn on Vulkan and OpenGL ES 3 with software rendering on Linux. The web demo was checked in Chromium. On a Mac Studio with M3 Ultra a forest of 576 oaks at 2560 × 1440 is level with ordinary single-mesh trees up close and faster in the distance; other programs were using the GPU during the measurement. Phones were not tested.",
+  "limits": "На создание одного дерева при загрузке уходит около пяти секунд одного ядра. У дальних зимних деревьев видны только толстые ветви. На лугу в игре пока прежняя трава. Веб-демо выращивает дерево кодом движка, но рисует его отдельным небольшим просмотрщиком.",
+  "limitsEn": "Making one tree takes about five seconds of one core while loading. Distant winter trees show only thick branches. Meadows in the game still use the earlier grass. The web demo grows the tree with engine code but draws it with a small viewer of its own.",
+  "branch": "5.1.0",
+  "commit": "d1f93e927731beb88e4c3f46b9c3649279d77411",
+  "media": [
+    {
+      "src": "docs/devlog/media/2026-12-22-terraweave-grown-trees/before-after.jpg",
+      "caption": "Та же сцена, свет и зерно: слева прежние деревья, справа новые.",
+      "captionEn": "The same scene, light and seed: earlier trees on the left, new ones on the right."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-terraweave-grown-trees/seasons.jpg",
+      "caption": "Осень, зима и цветение. Зимой остаются тонкие ветви.",
+      "captionEn": "Autumn, winter and blossom. Fine branches remain in winter."
+    },
+    {
+      "src": "docs/devlog/media/2026-12-22-terraweave-grown-trees/demo.jpg",
+      "caption": "Веб-демо: дуб осенью, 16 346 треугольников.",
+      "captionEn": "The web demo: an oak in autumn, 16,346 triangles."
+    }
+  ],
+  "links": [
+    {
+      "title": "AIVERSE 5.1.0 · Demo",
+      "href": "https://chromealex.github.io/AIVERSE/demos/grown-trees/"
+    },
+    {
+      "title": "TerraWeave · Plants",
+      "href": "https://github.com/chromealex/AIVERSE/blob/main/docs/terrain/terra-plants.md"
+    }
+  ]
+}

@@ -6,6 +6,7 @@
 #pragma once
 #include <functional>
 
+#include "engine/render/TerraWeaveGrownTreeModel.h"
 #include "engine/render/TerraWeaveModelAdapter.h"
 #include "engine/render/TerraWeaveRootModel.h"
 #include "engine/render/TerraWeaveImpostorAtlas.h"
@@ -182,9 +183,12 @@ public:
         if (profile.speciesId == 0 || models_.contains(profile.speciesId))
             throw std::invalid_argument("TerraWeave duplicate/zero forest species");
         std::vector<int32_t> owners;
-        const bool merged=treeGeometry()==ArborTreeGeometry::Merged;
+        // Grown trees are one merged mesh a tier, in every geometry mode.
+        const bool merged=treeGeometry()==ArborTreeGeometry::Merged||profile.grownForm;
         std::unique_ptr<render::Model> model;
-        if(merged) {
+        if(profile.grownForm) {
+            model=makeGrownTreeModel(profile,meshSeed,{},hierarchicalWind_ ? &owners : nullptr);
+        } else if(merged) {
             TreeLodSettings settings=treeLod_;
             settings.mesh=mesh;
             model=makeArborTreeLodModel(profile,meshSeed,settings,
@@ -207,7 +211,7 @@ public:
         }
         std::vector<render::float3> pivots;
         pivots.reserve(skeleton.branches.size());
-        if(mesh.organicBranches) {
+        if(mesh.organicBranches&&!profile.grownForm) {
             const auto curves=arbor_detail::branchCurves(skeleton,mesh);
             for(const auto& curve:curves){const auto at=arbor_detail::curveSample(curve,0);
                 pivots.push_back({at.x*.01f,at.y*.01f,at.z*.01f});}
@@ -225,12 +229,24 @@ public:
         // bakes use 256x512 view tiles (4096x512 atlas per species).
         ArborImpostorAtlasSettings impostorSettings;
         if(impostorFromNearModel_) impostorSettings.tile={256,512,8};
+        impostorSettings.relief=profile.grownForm!=0; // lit in the frame like the near tree, not in the picture
         auto impostor = makeArborImpostorAtlas(profile, meshSeed, impostorSettings);
         if(impostorFromNearModel_)
             bakeArborImpostorFromModel(impostor,*model,impostorSettings);
         const int bands = impostorContourBands_.value_or(impostor.trimBakedLayers ? 1 : 0);
         if (bands) trimArborImpostorCards(impostor, bands);
         if(lumaImpostorCasters_)enableArborImpostorCasters(impostor);
+        if(profile.grownForm && leafForm(grownSpecies(profile).leaf).kind!=LeafKind::Needle) { // needles stay in winter
+            auto bare=makeBareGrownTreeModel(profile,meshSeed,{},hierarchicalWind_ ? &owners : nullptr);
+            if(decorator_)decorator_(profile.speciesId,*bare);
+            if(hierarchicalWind_) {
+                const auto found=windProfiles_.find(profile.speciesId);
+                applyArborWind(*bare,skeleton,owners,
+                    found!=windProfiles_.end()?found->second:defaultWindProfile_,
+                    windMasks_,*windAtlas_);
+            }
+            bareModels_.emplace(profile.speciesId,std::move(bare));
+        }
         models_.emplace(profile.speciesId, std::move(model));
         billboardMaterials_.emplace(profile.speciesId, std::move(impostor.viewMaterials));
         billboards_.emplace(profile.speciesId, std::move(impostor.model));
@@ -397,7 +413,7 @@ public:
         };
         // A finite VSM route borrows the same retained exact upload used
         // by checked Luma geometry. Ordinary forests allocate no proof.
-        if(!upload(models_,proveWind)||!upload(billboards_,proveImpostor)||!upload(rootModels_,false))return false;
+        if(!upload(models_,proveWind)||!upload(bareModels_,false)||!upload(billboards_,proveImpostor)||!upload(rootModels_,false))return false;
         if(proveWind){
             for(const auto& [id,model]:models_){
                 const auto old=sunVsmWindSources_.find(id);
@@ -424,6 +440,10 @@ public:
     void releaseModels(gfx::Device& device) {
         sunVsmWindSources_.clear();sunVsmImpostorSources_.clear();
         for (auto& [id, model] : models_) {
+            (void)id;
+            render::releaseModel(device, *model);
+        }
+        for (auto& [id, model] : bareModels_) {
             (void)id;
             render::releaseModel(device, *model);
         }
@@ -463,10 +483,11 @@ public:
         const ForestWindState macroWind=sampleForestWindField(
             windField_.get(),macroCamera.x,macroCamera.z,wind_);
         for (const FloraBatch& batch : batches) {
-            const render::Model* model = batch.lod == TreeLOD::Impostor
+            const render::Model* leafy = batch.lod == TreeLOD::Impostor
                 ? billboardPrototype(batch.speciesId)
                 : prototype(batch.speciesId);
-            if (!model) throw std::invalid_argument("TerraWeave unregistered forest species");
+            if (!leafy) throw std::invalid_argument("TerraWeave unregistered forest species");
+            const auto wood = batch.lod == TreeLOD::Impostor ? bareModels_.end() : bareModels_.find(batch.speciesId);
             for (const FoliageInstance& instance : batch.instances) {
                 if (instance.speciesId != batch.speciesId ||
                     instance.scalePermille == 0 || instance.scalePermille > 10000 ||
@@ -507,14 +528,18 @@ public:
                 }
                 const bool localWindActive=windAtTree.maxLeanMilliDegrees>0 &&
                     (windAtTree.xCmPerSec!=0 || windAtTree.zCmPerSec!=0);
-                render::ModelDraw draw;
-                draw.model = model;
                 const uint32_t canopyCover=canopyCoverPermille(
                     phenology_,evergreen_.at(batch.speciesId));
                 // Both the branch model and the impostor use bark material 0
                 // and foliage material 1. Bare deciduous trees submit ONLY
-                // bark, eliminating invisible leaf draws in winter.
-                if(canopyCover==0u || instance.foliagePermille==0u)
+                // bark, eliminating invisible leaf draws in winter. Grown trees
+                // have a model of wood with the fine branches that leaves hide.
+                const bool bare=canopyCover==0u || instance.foliagePermille==0u;
+                const bool woodOnly=bare && wood!=bareModels_.end();
+                const render::Model* model=woodOnly ? wood->second.get() : leafy;
+                render::ModelDraw draw;
+                draw.model = model;
+                if(bare && !woodOnly)
                     draw.primitiveMaterialFilter=0;
                 const float brightness=0.65f+
                     0.35f*float(std::min(instance.foliagePermille,1000u))*0.001f;
@@ -531,8 +556,8 @@ public:
                             static_cast<uint32_t>(variants.size()))
                         : 0u;
                     draw.materials = &variants[azimuth]; // stable per-species override
-                } else if(phenology_!=CanopyPhenology{} ||
-                          gpuCrownWindActive()) {
+                } else if(!woodOnly && (phenology_!=CanopyPhenology{} ||
+                          gpuCrownWindActive())) {
                     draw.materials=&seasonalNearMaterials_.at(batch.speciesId);
                 }
                 draw.world = render::mat4::translate(relative);
@@ -1080,6 +1105,7 @@ private:
     std::map<uint32_t,render::SunVsmPackedWindSource> sunVsmWindSources_;
     std::map<uint32_t,render::SunVsmImpostorSource> sunVsmImpostorSources_;
     std::map<uint32_t, std::unique_ptr<render::Model>> models_;
+    std::map<uint32_t, std::unique_ptr<render::Model>> bareModels_; // grown trees without leaves
     std::map<uint32_t, std::unique_ptr<render::Model>> billboards_;
     // Lifetime of these vectors covers all queued ModelDraws until render().
     // Distinct views have distinct UV transforms; GPU texture stays shared.

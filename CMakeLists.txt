@@ -28,7 +28,7 @@ if(CMAKE_HOST_APPLE AND CMAKE_GENERATOR STREQUAL "Xcode" AND CMAKE_OSX_DEPLOYMEN
         endif()
     endif()
 endif()
-project(AIVERSE VERSION 5.0.0 LANGUAGES C CXX)
+project(AIVERSE VERSION 5.1.0 LANGUAGES C CXX)
 include(platform/cmake/PortablePaths.cmake)
 include(platform/cmake/WebToolchain.cmake)
 include(platform/cmake/WebExceptions.cmake)
@@ -4895,6 +4895,9 @@ if(AIVERSE_BUILD_TESTS AND NOT EMSCRIPTEN)
     add_test(NAME ecs_nereid_ocean_lod_test
         COMMAND aiverse_ecs_nereid_ocean_lod_test
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/nereid/ocean-large-world.json)
+    add_executable(aiverse_ecs_nereid_spectral_sea_test tests/ecs_nereid_spectral_sea_test.cpp)
+    target_link_libraries(aiverse_ecs_nereid_spectral_sea_test PRIVATE aiverse_models aiverse_world aiverse_zstd_dec AIVERSE::lib_nereid_water)
+    add_test(NAME ecs_nereid_spectral_sea_test COMMAND aiverse_ecs_nereid_spectral_sea_test)
     # NEREID stages 41-44: JSON links, reference/indexed/scene flow parity
     # and shader-only water mesh upload identity (CPU-only).
     add_executable(aiverse_ecs_nereid_confluence_contract_test
@@ -5652,6 +5655,19 @@ if(AIVERSE_BUILD_TESTS AND AIVERSE_VULKAN AND AIVERSE_PLATFORM STREQUAL "linux")
     target_link_libraries(aiverse_rt_renderer_vulkan_tests PRIVATE aiverse_runtime)
     add_test(NAME rt_renderer_vulkan COMMAND aiverse_rt_renderer_vulkan_tests)
     set_tests_properties(rt_renderer_vulkan PROPERTIES SKIP_RETURN_CODE 77 LABELS "Render")
+endif()
+
+# NEREID spectral sea in the production renderer (docs/nereid/spectral-sea.md): Vulkan on Linux, Metal on macOS; the GLES twin
+# needs AIVERSE_GLES_CAPTURE_GPU_TESTS.
+if(AIVERSE_BUILD_TESTS AND TARGET aiverse_world AND TARGET aiverse_client_runtime AND (APPLE OR (AIVERSE_VULKAN AND AIVERSE_PLATFORM STREQUAL "linux")))
+    add_executable(aiverse_nereid_sea_renderer_test tests/render/nereid_sea_renderer.cpp)
+    target_link_libraries(aiverse_nereid_sea_renderer_test PRIVATE aiverse_client_runtime aiverse_world)
+    if(NOT APPLE)
+        target_compile_definitions(aiverse_nereid_sea_renderer_test PRIVATE NEREID_SEA_VULKAN=1)
+        target_link_libraries(aiverse_nereid_sea_renderer_test PRIVATE aiverse_gfx_vulkan)
+    endif()
+    add_test(NAME nereid_sea_renderer COMMAND aiverse_nereid_sea_renderer_test)
+    set_tests_properties(nereid_sea_renderer PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600 LABELS "NEREID;PRISMA;GPU;Render")
 endif()
 
 # Headless Vulkan host of the same HDR / GI scene (Linux, Android device push).
@@ -8549,6 +8565,11 @@ if(AIVERSE_BUILD_TESTS AND NOT EMSCRIPTEN)
     target_link_libraries(aiverse_terraweave_flora_test PRIVATE aiverse_engine Threads::Threads)
     aiverse_keep_test_asserts(aiverse_terraweave_flora_test)
     add_test(NAME terraweave_flora COMMAND aiverse_terraweave_flora_test)
+    # Grown trees, their levels, sprig pictures and grass tufts (CPU, no device).
+    add_executable(aiverse_terraweave_grown_plants_test tests/terraweave_grown_plants_test.cpp)
+    target_link_libraries(aiverse_terraweave_grown_plants_test PRIVATE aiverse_models aiverse_zstd_dec Threads::Threads)
+    aiverse_keep_test_asserts(aiverse_terraweave_grown_plants_test)
+    add_test(NAME terraweave_grown_plants COMMAND aiverse_terraweave_grown_plants_test)
     # Hierarchical wind masks: library reuse, rig packing, reference evaluation,
     # node-tree rigs, sidecars and TerraWeave Arbor rigs (CPU, no device).
     add_executable(aiverse_wind_rig_test tests/wind_rig_test.cpp)
@@ -8747,6 +8768,14 @@ if(TARGET aiverse_modeling)
         target_link_libraries(aiverse_terraweave_photo_foliage_test PRIVATE aiverse_photo_foliage aiverse_modeling aiverse_zstd_dec)
         add_test(NAME terraweave_photo_foliage COMMAND aiverse_terraweave_photo_foliage_test)
     endif()
+endif()
+if(AIVERSE_BUILD_TOOLS)
+    # Grown trees and grass tufts as GLB (docs/terrain/terra-plants.md).
+    find_package(Threads REQUIRED)
+    add_executable(aiverse_terraweave_plants tools/terrain/plants.cpp)
+    target_include_directories(aiverse_terraweave_plants PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_features(aiverse_terraweave_plants PRIVATE cxx_std_20)
+    target_link_libraries(aiverse_terraweave_plants PRIVATE Threads::Threads)
 endif()
 if(AIVERSE_BUILD_TOOLS AND TARGET aiverse_modeling)
     add_executable(aiverse_terraweave_landscape tools/terrain/landscape.cpp)
@@ -9080,6 +9109,16 @@ if(AIVERSE_BUILD_TESTS AND AIVERSE_PLATFORM STREQUAL "linux" AND AIVERSE_GLES_CA
     add_test(NAME nereid_gles_ripple_selection COMMAND aiverse_nereid_gles_ripple_selection_test)
     set_tests_properties(nereid_gles_ripple_selection PROPERTIES
         LABELS "NEREID;GLES;GPU" TIMEOUT 90 ENVIRONMENT "EGL_PLATFORM=surfaceless")
+
+    # NEREID spectral sea in the production renderer (docs/nereid/spectral-sea.md).
+    add_executable(aiverse_nereid_sea_gles_test tests/render/nereid_sea_renderer.cpp)
+    target_include_directories(aiverse_nereid_sea_gles_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_definitions(aiverse_nereid_sea_gles_test PRIVATE NEREID_SEA_GLES=1)
+    target_link_libraries(aiverse_nereid_sea_gles_test PRIVATE aiverse_client_runtime aiverse_world EGL GLESv2)
+    target_compile_features(aiverse_nereid_sea_gles_test PRIVATE cxx_std_20)
+    add_test(NAME nereid_sea_gles COMMAND aiverse_nereid_sea_gles_test)
+    set_tests_properties(nereid_sea_gles PROPERTIES
+        LABELS "NEREID;PRISMA;GLES;GPU" TIMEOUT 600 SKIP_RETURN_CODE 77 ENVIRONMENT "EGL_PLATFORM=surfaceless")
 
     add_executable(aiverse_gles_capture_lens_prisma_test tests/render/gles_capture_lens_prisma.cpp)
     target_include_directories(aiverse_gles_capture_lens_prisma_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

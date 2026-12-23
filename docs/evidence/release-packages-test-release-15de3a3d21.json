@@ -1,0 +1,11 @@
+{
+  "sha": "15de3a3d21746b9a98a72bd93b6d917dbe12f340",
+  "argv": [
+    "python3.12",
+    "-B",
+    "tools/release/test_release.py"
+  ],
+  "exit_code": 0,
+  "log": "docs/evidence/release-packages-test-release-15de3a3d21.log.txt",
+  "sha256": "2a7bb5f7f066ff0bc60c5d2f3fd98eea176e46c5f2fece127c70510b84f8d404"
+}

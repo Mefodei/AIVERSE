@@ -432,6 +432,15 @@ square, now centred on its cell (r/2 of water in every direction). See `docs/ner
 converts the legacy sheet/bodies layout to NEREID surfaces and fails closed to the legacy mesh.
 `AIVERSE_WATER_RENDERER=legacy|nereid` for A/B. See `docs/nereid/legacy-water-migration.md`.
 
+## Spectral sea: wind waves, surf, under water (2026-12-22, opt-in)
+
+For a realistic open sea set `"waves": {"mode": "spectral", "wind": 9, "direction": 30}` on the one infinite body of the world;
+keys, limits and files: `docs/nereid/spectral-sea.md`. `WorldScene` and `GameView` then draw `engine/world/NereidSeaScene.h`
+instead of the wave mesh; other bodies keep theirs. A native world without procedural terrain gives ground heights by
+`WorldScene::setNereidSeaBed`. Presentation only: buoyancy rides `WaterWaveComponent`, never `NereidSeaScene::heightAt`.
+Do not add a second fog or underwater filter for that body: it draws its own water before the eye. Extend the shared shaders in
+`engine/render/NereidSea.h`, one GLSL body for every backend (`PortableShader.h`); never fork them in a game.
+
 ## Stage 26/27 — ocean tile waves and universal waterfalls
 
 **Ocean/large boxes:** use `"rippleTileGrid": 4` (range 1..8) on an

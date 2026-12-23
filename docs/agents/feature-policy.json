@@ -1465,6 +1465,17 @@
         "engine/world/TerraWeaveArborShoots.h"
       ]
     },
+    "terraweave-grown-plants": {
+      "requires": [],
+      "roadmap": {
+        "system": "terraweave",
+        "id": "terraweave-grown-plants"
+      },
+      "api_paths": [
+        "engine/world/TerraWeaveArborGrownTree.h",
+        "engine/render/TerraWeaveGrownTreeModel.h"
+      ]
+    },
     "terraweave-impostor-contour": {
       "requires": [
         "impostor-mask-authoring"
@@ -1781,6 +1792,17 @@
       "api_paths": [
         "engine/world/TerraWeaveGrassSpecies.h",
         "engine/world/TerraWeaveGrassSpeciesJson.h"
+      ]
+    },
+    "nereid-spectral-sea": {
+      "requires": [],
+      "roadmap": {
+        "system": "nereid",
+        "id": "nereid-spectral-sea"
+      },
+      "api_paths": [
+        "engine/render/NereidSea.h",
+        "engine/world/NereidSeaScene.h"
       ]
     },
     "nereid-ocean-acceptance": {

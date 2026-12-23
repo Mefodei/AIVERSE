@@ -300,7 +300,8 @@ def run(args, work, stack):
                 print('Expired read-only Game snapshot, requesting current state once', flush=True)
                 reply = request('tools/call', name=name, arguments=arguments)
         if reply.get('isError'):
-            raise RuntimeError('MCP rejected ' + name)
+            reason = (reply.get('content') or [{}])[0].get('text', '')[:300]
+            raise RuntimeError('MCP rejected ' + name + ': ' + reason)
         return json.loads(reply['content'][0]['text'])
 
     def frame(name):

@@ -4705,3 +4705,9 @@ ecs_nereid_native_pipeline_test, ecs_nereid_sphere_water_test and
 ecs_world_access_test passed. See docs/evidence/ecs-world-physis-50-mac.json
 and docs/agent-handoffs/ecs-world-physis-50.md. Check the linked GameCore
 terrain path on the combined tree.
+
+## 2026-12-22 · Spectral sea
+
+`"waves": {"mode": "spectral"}` on the one infinite body: wind waves and swell by a GPU transform, surf, the bed through the
+water, the view from below. Default bodies are untouched. Guide `docs/nereid/spectral-sea.md`, decisions and traps
+`docs/agent-handoffs/nereid-spectral-sea-2026-12-22.md`. Presentation only; phones not measured.

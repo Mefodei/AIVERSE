@@ -1,0 +1,54 @@
+Internal ctest changing into directory: BUILD
+Test project BUILD
+      Start 672: terraweave_vulkan_forest
+      Start 756: terraweave_model
+ 1/20 Test #756: terraweave_model .................   Passed    3.82 sec
+      Start 673: terraweave_gles3_forest
+ 2/20 Test #673: terraweave_gles3_forest ..........   Passed    0.65 sec
+      Start 766: terraweave_tree_life
+ 3/20 Test #766: terraweave_tree_life .............   Passed    2.47 sec
+      Start 763: terraweave_forest_scene
+ 4/20 Test #763: terraweave_forest_scene ..........   Passed    2.00 sec
+      Start 748: terraweave_grown_plants
+ 5/20 Test #672: terraweave_vulkan_forest .........   Passed    9.84 sec
+      Start 749: wind_rig
+ 6/20 Test #749: wind_rig .........................   Passed    1.02 sec
+      Start 319: terraweave_photo_mcp
+ 7/20 Test #319: terraweave_photo_mcp .............   Passed    0.21 sec
+      Start 764: terraweave_streaming
+ 8/20 Test #764: terraweave_streaming .............   Passed    0.25 sec
+      Start 775: terraweave_photo_foliage
+ 9/20 Test #775: terraweave_photo_foliage .........   Passed    0.10 sec
+      Start 757: terraweave_grass_meadow
+10/20 Test #757: terraweave_grass_meadow ..........   Passed    0.22 sec
+      Start 746: terraweave_arbor
+11/20 Test #746: terraweave_arbor .................   Passed    0.18 sec
+      Start 320: terraweave_meadow_mcp
+12/20 Test #320: terraweave_meadow_mcp ............   Passed    0.10 sec
+      Start 767: terraweave_horizon
+13/20 Test #767: terraweave_horizon ...............   Passed    0.04 sec
+      Start 742: terraweave
+14/20 Test #742: terraweave .......................   Passed    0.03 sec
+      Start 765: terraweave_tree_lifecycle
+15/20 Test #765: terraweave_tree_lifecycle ........   Passed    0.07 sec
+      Start 410: terraweave_review_fixes
+16/20 Test #410: terraweave_review_fixes ..........   Passed    0.04 sec
+      Start 747: terraweave_flora
+17/20 Test #747: terraweave_flora .................   Passed    0.00 sec
+      Start 760: terraweave_ops
+18/20 Test #760: terraweave_ops ...................   Passed    0.00 sec
+      Start 761: terraweave_preview
+19/20 Test #761: terraweave_preview ...............   Passed    0.00 sec
+20/20 Test #748: terraweave_grown_plants ..........   Passed    6.39 sec
+
+100% tests passed, 0 tests failed out of 20
+
+Label Time Summary:
+LinuxGPU      =  10.49 sec*proc (2 tests)
+RENDER        =   1.02 sec*proc (1 test)
+RHI           =  10.49 sec*proc (2 tests)
+Renderer3D    =  10.49 sec*proc (2 tests)
+TERRAWEAVE    =  11.51 sec*proc (3 tests)
+WIND          =   1.02 sec*proc (1 test)
+
+Total Test time (real) =  15.35 sec

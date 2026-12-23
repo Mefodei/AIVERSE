@@ -186,12 +186,12 @@ jobs:
           else
             cmake --preset windows-msvc
           fi
-      - name: Native TerraWeave clipmap contracts on Windows
+      - name: Native TerraWeave clipmap and grown tree contracts on Windows
         if: inputs.terrain_receivers
         shell: bash
         run: |
-          cmake --build build/windows-msvc --config Release --parallel 3 --target aiverse_geometry_clipmap_test aiverse_geometry_clipmap_height_test aiverse_geometry_clipmap_coverage_test aiverse_geometry_clipmap_masked_test aiverse_geometry_clipmap_gpu_test
-          ctest --test-dir build/windows-msvc -C Release --output-on-failure --no-tests=error -R '^geometry_clipmap($|_(height|coverage|masked|gpu_contract)$)'
+          cmake --build build/windows-msvc --config Release --parallel 3 --target aiverse_geometry_clipmap_test aiverse_geometry_clipmap_height_test aiverse_geometry_clipmap_coverage_test aiverse_geometry_clipmap_masked_test aiverse_geometry_clipmap_gpu_test aiverse_terraweave_grown_plants_test
+          ctest --test-dir build/windows-msvc -C Release --output-on-failure --no-tests=error -R '^(geometry_clipmap(_(height|coverage|masked|gpu_contract))?|terraweave_grown_plants)$'
       - name: Build
         run: cmake --build build/windows-msvc --config Release
       - name: Tests (all CTest cases)

@@ -242,6 +242,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
+      AIVERSE_WEBGPU_SWIFTSHADER: '1'
       NAME: AIVERSE-${{ needs.info.outputs.version }}-sample-${{ needs.info.outputs.exe }}
     steps:
       - uses: actions/checkout@v4
@@ -260,10 +261,15 @@ jobs:
       - name: Host tools and Tint
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q ninja-build
-          cmake -S . -B build/host -G Ninja -DCMAKE_BUILD_TYPE=Release -DAIVERSE_BUILD_CLIENT=OFF -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_TESTS=OFF -DAIVERSE_BUILD_HEADLESS=OFF
+          cmake -S . -B build/host -G Ninja -DCMAKE_BUILD_TYPE=Release -DAIVERSE_BUILD_CLIENT=OFF -DAIVERSE_BUILD_EDITOR=OFF -DAIVERSE_BUILD_TESTS=OFF -DAIVERSE_BUILD_HEADLESS=OFF -DAIVERSE_FETCH_TEMPLATES=OFF
           cmake --build build/host --target aiversebuild aiverse_glsl_webgpu_spv
           tools/webgpu/build_tint.sh "$GITHUB_WORKSPACE/.tint"
-          npm install --no-save playwright@1.48.2 && npx playwright install --with-deps chromium
+      - name: Browser
+        run: |
+          npm install --no-save playwright@1.59.1
+          npx playwright install --with-deps chromium
+          node tests/web/webgpu_chrome_flags_test.mjs
+          node tests/web/webgpu_miss_reload_test.mjs
       - name: WebGPU pack
         run: tools/webgpu/ship_pack.sh record build/host/aiversebuild "$GAME" .tint/tint build/host/aiverse_glsl_webgpu_spv build/.temp/webgpu-record --portable-paths
       - name: Package
@@ -273,8 +279,12 @@ jobs:
           mkdir -p out && (cd dist/web && zip -qr "../../out/$NAME-web.zip" .)
       - name: WebGPU check (player page stays on WebGPU, WebGL2 without the pack)
         run: tools/webgpu/ship_pack.sh verify dist/web build/.temp/webgpu-verify
-      - name: Smoke test in headless Chromium
-        run: node platform/web/smoke.mjs dist/web web-smoke
+      - name: Smoke test (WebGL2 page path unchanged)
+        # Bound software rasterization cost while requiring a real match before capture.
+        env:
+          AIVERSE_SMOKE_VIEWPORT: 640x380
+          AIVERSE_SMOKE_REQUIRE_MATCH: '1'
+        run: node platform/web/smoke.mjs dist/web web-smoke 20 'map=0&spectate&gfx=webgl2'
       - uses: actions/upload-artifact@v4
         with: { name: release-web, path: out/*, compression-level: 0 }
       - uses: actions/upload-artifact@v4

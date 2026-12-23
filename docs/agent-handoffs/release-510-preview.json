@@ -1,9 +1,9 @@
 {
   "version": "5.1.0",
-  "title": "Возвращение в матч и 12 игровых механик",
-  "titleEn": "Match recovery and 12 game mechanics",
-  "summary": "В предварительной версии 5.1.0 два игрока могут продолжить матч после остановки сервера. В браузере уже можно попробовать 12 игровых механик. В Studio можно ограничить память под вершины модели, а в браузере согнуть спрайт в нескольких местах.",
-  "summaryEn": "In the 5.1.0 preview, two players can resume a match after a server stops. Twelve game mechanics are available to try in a browser. Set a vertex memory budget in Studio or bend a sprite in several places in your browser.",
+  "title": "Возвращение в матч, живые деревья и 12 игровых механик",
+  "titleEn": "Match recovery, living trees and 12 game mechanics",
+  "summary": "В 5.1.0 два игрока могут продолжить матч после остановки сервера. Деревья растут к свету, а у открытого моря появились ветровые волны и прибой. В браузере можно попробовать 12 игровых механик, вырастить дерево и согнуть спрайт в нескольких местах. В Studio можно ограничить память под вершины модели.",
+  "summaryEn": "In 5.1.0, two players can resume a match after a server stops. Trees grow towards light, and the open sea has wind waves and surf. Try twelve game mechanics in a browser, grow a tree or bend a sprite in several places. In Studio, set a vertex memory budget for a model.",
   "verified": "На одном Mac два клиента AiverseGame вернулись в матч через резервный сервер. В Chrome с WebGPU проверили 11 сцен мастерской и оба опыта TRANSMUTE. Для STRATA и VIVID есть проверки на Metal.",
   "verifiedEn": "Two AiverseGame clients on one Mac rejoined a match through a standby server. Tests in Chrome with WebGPU covered 11 Workshop scenes and both TRANSMUTE experiments. STRATA and VIVID were tested on Metal.",
   "highlights": [
@@ -22,6 +22,42 @@
           "src": "docs/devlog/media/2026-12-20-online-recovery/b.png",
           "caption": "Клиент 2 после переподключения к резервному серверу.",
           "captionEn": "Client 2 after reconnecting to the standby server."
+        }
+      ]
+    },
+    {
+      "title": "Деревья, которые тянутся к свету",
+      "titleEn": "Trees that reach for the light",
+      "text": "Восемь видов деревьев и кустов с листьями из геометрии. Кроны сохраняют очертания вдали, зимой видны тонкие ветви. В веб-демо можно поменять вид, высоту и время года.",
+      "textEn": "Eight species of trees and bushes with leaves built from geometry. Crowns keep their outline at a distance, and winter shows the fine branches. Change the species, height and season in the web demo.",
+      "media": [
+        {
+          "src": "docs/devlog/media/2026-12-22-terraweave-grown-trees/before-after.jpg",
+          "caption": "Та же сцена, свет и зерно: слева прежние деревья, справа новые.",
+          "captionEn": "The same scene, light and seed: earlier trees on the left, new ones on the right."
+        },
+        {
+          "src": "docs/devlog/media/2026-12-22-terraweave-grown-trees/seasons.jpg",
+          "caption": "Осень, зима и цветение.",
+          "captionEn": "Autumn, winter and blossom."
+        }
+      ]
+    },
+    {
+      "title": "Море с ветровыми волнами и прибоем",
+      "titleEn": "A sea with wind waves and surf",
+      "text": "Волны считаются по спектру настоящего моря, у берега накатывают на пляж с пеной. Можно нырнуть и посмотреть на поверхность снизу. Режим включается одной строкой в сцене.",
+      "textEn": "Waves follow the spectrum of a real sea and run up the beach with foam. Dive to see the surface from below. One line in the scene turns the mode on.",
+      "media": [
+        {
+          "src": "docs/devlog/media/2026-12-22-nereid-spectral-sea/shore.jpg",
+          "caption": "Прибой, дно сквозь воду и блики солнца.",
+          "captionEn": "Surf, the bed through the water and sun glitter."
+        },
+        {
+          "src": "docs/devlog/media/2026-12-22-nereid-spectral-sea/under.jpg",
+          "caption": "Поверхность из-под воды.",
+          "captionEn": "The surface from under water."
         }
       ]
     },

@@ -4664,3 +4664,9 @@ TerraWeaveCavernsPlanetNativeHost.h. PlanetCavernsDemo.cpp declares the
 ActorPosition read for repath and intent. CPU discovery, snapshot restore
 and planet authority passed. The full collision executable, physical demo
 and merged Mac gate remain for integration. See docs/agent-handoffs/ecs-view-strict.md.
+
+### 2026-12-22 · Grown trees, geometric grass, close-ups
+
+`TreeProfile::grownForm` selects a tree that grows towards light; recipes without a form are unchanged.
+See `docs/terrain/terra-plants.md` and `docs/agent-handoffs/terraweave-grown-plants.md` for the tested scope,
+checks that were not run and limits.

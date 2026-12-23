@@ -63,6 +63,8 @@ inline NereidUnderwaterView sampleNereidUnderwaterFrom(
     out.waterId=winnerId;
     out.waterSurfaceY=body.surfaceY.toDouble();
     out.depthMetres=std::max(0.0,signedDepth);
+    // The spectral sea draws the water between the eye and what it sees itself: nothing is left for the compositor.
+    if(winner->waves.enabled){out.surfaceBlend=0;out.silt=0;return out;}
     out.absorption=std::clamp(style.absorption,0.f,4.f);
     out.transmission=float(std::exp(-std::clamp(out.depthMetres,0.0,10000.0)*
                                      double(out.absorption)));

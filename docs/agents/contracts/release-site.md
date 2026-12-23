@@ -2,17 +2,16 @@
 
 Extracted verbatim from the previous root AGENTS.md; original section numbering and repository-root-relative paths remain intentional. Follow cross-references via the root routing table. These rules are binding, not optional guidance.
 
-## Current release: 4.2.0 released, 5.0.0 in preparation (2026-12-15)
+## Current release: 5.0.0 released, 5.1.0 in preparation (2026-12-22)
 
-- **4.2.0** is out (tag `v4.2.0`, GitHub release, site `releases.html`); **4.1.0** before it. Do not
+- **5.0.0** is out (tag `v5.0.0`, GitHub release, site `releases.html`); **4.2.0** before it. Do not
   change their entries in `docs/devlog/releases.json` and do not move the tags.
 - Follow [Version branches](workflow-parallel.md#version-branches) for every release.
-  Each version has its own integration branch named exactly `X.Y.Z`. Work for `5.1.0`
-  targets `5.1.0` even while `5.0.0` is next. Keep the roadmap target on the assigned
-  version. Integration into a version branch does not mark a feature released or done.
-- **The next release is 5.0.0.**
-  `next.version` in `docs/devlog/releases.json` is `5.0.0`. A flagship system that reaches
-  `main` gets `"release": "5.0.0"` in `docs/devlog/systems.json` (site: «появится в 5.0.0»).
+  Each version has its own integration branch named exactly `X.Y.Z`. Keep the roadmap target on the
+  assigned version. Integration into a version branch does not mark a feature released or done.
+- **The next release is 5.1.0, then 5.2.0.**
+  `next.version` in `docs/devlog/releases.json` is `5.1.0`. A flagship system that reaches
+  `main` gets `"release": "5.1.0"` in `docs/devlog/systems.json` (site: «появится в 5.1.0»).
 - Do not bump `project(AIVERSE VERSION ...)` in `CMakeLists.txt` and do not tag or publish
   builds yourself: the integrator (MAIN agent) does it at release time (§8). Write in your
   handoff what of your work should be mentioned in the assigned version’s release notes, including breaking changes
