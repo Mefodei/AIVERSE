@@ -2800,7 +2800,7 @@
         {
           "id": "video-mocap",
           "status": "in-progress",
-          "target": "5.1.0",
+          "target": "5.2.0",
           "date": "2026-12-19",
           "title": "Движения пальцев в анимации по видео",
           "titleEn": "Finger animation from video",

@@ -7,15 +7,15 @@
   },
   "next": {
     "version": "5.1.0",
-    "summary": "В 5.1.0 работаем над восстановлением сетевых матчей после сбоя, ростом растительности и деформацией спрайтов и 3D-объектов. Переносим поверхность планет и освещение карт в ECS, добавляем в Studio мерки тела VIVID и проверку лицензий ресурсов. В план версии входят TRANSMUTE и ещё 11 игровых механик, включая временных двойников, распределение урона и мосты из теней.",
-    "summaryEn": "Work on 5.1.0 covers multiplayer recovery after a crash, vegetation growth and deformation of sprites and 3D objects. Planet surfaces and map lights are moving to ECS. Studio gains VIVID body measurements and asset licence checks. Version 5.1.0 also targets TRANSMUTE and eleven more gameplay mechanics, including time doubles, damage sharing and shadow bridges.",
+    "summary": "Версия 5.1.0 готова и проходит последние проверки перед выпуском. В ней два игрока могут продолжить матч после остановки сервера. Деревья растут к свету, а у открытого моря появились ветровые волны и прибой. В браузере можно попробовать 12 игровых механик, вырастить дерево и согнуть спрайт в нескольких местах. В Studio можно ограничить память под вершины модели.",
+    "summaryEn": "Version 5.1.0 is complete and going through its last checks before release. Two players can resume a match after a server stops. Trees grow towards light, and the open sea has wind waves and surf. Try twelve game mechanics in a browser, grow a tree or bend a sprite in several places. In Studio, set a vertex memory budget for a model.",
     "note": "Planned number of the next tag: system cards say a feature in main 'will appear' in it. The integrator updates this when the release is tagged (then the entry moves into releases). Optional summary/summaryEn show on the release page; versions after it go into \"later\"."
   },
   "later": [
     {
       "version": "5.2.0",
-      "summary": "В план 5.2.0 перенесены перенос тепла и фазовые переходы, остаточная деформация материалов, звук контакта и его распространение в пространстве, распределённая симуляция одного мира, сборка механик по описанию, нейросетевые материалы и проверка карт на тупики.",
-      "summaryEn": "Moved to 5.2.0: heat transfer and phase changes, lasting deformation of materials, contact sounds and sound travelling through space, one world simulated across several servers, mechanics assembled from a description, neural materials and a check of maps for dead ends."
+      "summary": "В план 5.2.0 перенесены перенос тепла и фазовые переходы, остаточная деформация материалов, звук контакта и его распространение в пространстве, распределённая симуляция одного мира, сборка механик по описанию, нейросетевые материалы и проверка карт на тупики, а также движения пальцев в анимации по видео.",
+      "summaryEn": "Moved to 5.2.0: heat transfer and phase changes, lasting deformation of materials, contact sounds and sound travelling through space, one world simulated across several servers, mechanics assembled from a description, neural materials and a check of maps for dead ends, and finger animation from video."
     }
   ],
   "releases": [
